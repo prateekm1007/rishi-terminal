@@ -167,6 +167,16 @@ await row("anonymous", "chat valid persona", "POST", "/api/chat", { body: { pers
 await row("anonymous", "chat any canonical persona", "POST", "/api/chat", { body: { personaId: "soros", message: "x" } }, "200 (M3: no tier gates personas)");
 
 for (const [tier, cookie] of Object.entries(tierCookie)) {
+  // A427 (audit 2026-12): sleep one burst window (60s) before each tier.
+  // Pre-fix, the invalid probes in each tier burned per-IP burst tokens
+  // (the burst check ran before validation), so a tier's LATER rows
+  // tripped spurious 429s — the disciple rows in the 2026-10 capture.
+  // Post-fix the invalid rows consume NO burst token, but each tier
+  // still makes 4 BILLABLE POSTs (allowed + soros + Jim Chanos + the
+  // roster GET is free), and 3 tiers × 4 = 12 fills the 12/60s window
+  // exactly — pacing keeps a sequential run inside it without ever
+  // weakening the threshold.
+  await new Promise(r => setTimeout(r, 60_000));
   await row(tier, "personas (roster)", "GET", "/api/chat/personas", { cookie }, `roster per tier (1/17/21)`);
   const allowed = tier === "seeker" ? "damani" : tier === "student" ? "buffett" : "soros";
   await row(tier, `chat allowed persona (${allowed})`, "POST", "/api/chat", { cookie, body: { personaId: allowed, message: "One short question about this stock's fundamentals." } }, "200; capture provenance/grounding truthfully");

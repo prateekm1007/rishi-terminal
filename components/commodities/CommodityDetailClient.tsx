@@ -7,6 +7,8 @@ import type { CommodityData as Commodity } from '../../data/markets';
 import { usePrice } from '../../hooks/useLivePrices';
 import type { UniversalAsset } from '../../lib/types/asset';
 import { AssetPriceChart } from '../terminal/AssetPriceChart';
+import { AssetTerminal } from '../terminal/AssetTerminal';
+import { adaptCommodity } from '../../lib/adapters/commodityAdapter';
 import { COMMODITY_GURUS } from '../../lib/gurus/commodity';
 import GuruHeuristicNote from '../shared/GuruHeuristicNote';
 import SimulatedPersonaChip from '../shared/SimulatedPersonaChip';
@@ -109,15 +111,14 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
   const insightLine = (r: { result: { insight: string; category: string | null } }) =>
     r.result.insight || (r.result.category !== null ? `Heuristic category: ${r.result.category}` : '—');
 
+  // Commit 4 (audit 2026-12): the UniversalAsset is built by the ONE
+  // commodityAdapter (lib/adapters) — live price/change observations
+  // override the seed values on the adapter output, keeping the honest
+  // null state (rule 16) instead of hand-rolling the shape inline.
   const chartAsset: UniversalAsset = {
-    symbol: commodity.symbol,
-    name: commodity.name,
-    category: 'commodity',
+    ...adaptCommodity(commodity),
     price: displayPrice,
-    // Commit L3 (§9): null is a real state — an unobserved change stays
-    // null (rule 16), never a 0.00% shape filler.
     change24h: displayChange,
-    metadata: commodity,
   };
 
   const range52w = commodity.high52w - commodity.low52w;
@@ -591,6 +592,10 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
             {/* Live Price Chart */}
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>LIVE PRICE CHART</div>
+              {/* Universal asset header (Commit 4: adapters wired; the
+                  AI-context disclosure shows the exact prompt block the
+                  evidence pipeline assembles for this asset). */}
+              <AssetTerminal asset={chartAsset} />
               <AssetPriceChart asset={chartAsset} />
             </div>
 

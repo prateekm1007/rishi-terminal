@@ -1,32 +1,8 @@
 {
-  "generatedAt": "2026-10-04T17:43:52.937Z",
-  "scannedModules": 270,
-  "zeroImporterCount": 39,
+  "generatedAt": "2026-12-22T09:46:24.618Z",
+  "scannedModules": 341,
+  "zeroImporterCount": 28,
   "zeroImporterModules": [
-    {
-      "file": "lib/adapters/assetContext.ts",
-      "fabricationHint": false
-    },
-    {
-      "file": "lib/adapters/bondAdapter.ts",
-      "fabricationHint": false
-    },
-    {
-      "file": "lib/adapters/commodityAdapter.ts",
-      "fabricationHint": false
-    },
-    {
-      "file": "lib/adapters/cryptoAdapter.ts",
-      "fabricationHint": false
-    },
-    {
-      "file": "lib/adapters/forexAdapter.ts",
-      "fabricationHint": false
-    },
-    {
-      "file": "lib/adapters/stockAdapter.ts",
-      "fabricationHint": false
-    },
     {
       "file": "lib/consensus/graph.ts",
       "fabricationHint": false
@@ -88,15 +64,7 @@
       "fabricationHint": false
     },
     {
-      "file": "lib/wisdom/graph.ts",
-      "fabricationHint": false
-    },
-    {
       "file": "lib/wisdom/lens.ts",
-      "fabricationHint": false
-    },
-    {
-      "file": "lib/wisdom/wisdom-of-day.ts",
       "fabricationHint": false
     },
     {
@@ -109,14 +77,6 @@
     },
     {
       "file": "components/fno/PayoffChart.tsx",
-      "fabricationHint": false
-    },
-    {
-      "file": "components/gamification/DailyRitual.tsx",
-      "fabricationHint": false
-    },
-    {
-      "file": "components/gamification/ProgressBar.tsx",
       "fabricationHint": false
     },
     {
@@ -141,10 +101,6 @@
     },
     {
       "file": "components/stock/ShareButton.tsx",
-      "fabricationHint": false
-    },
-    {
-      "file": "components/stock/WisdomGraph.tsx",
       "fabricationHint": false
     },
     {

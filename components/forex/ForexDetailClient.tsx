@@ -6,6 +6,8 @@ import Link from 'next/link';
 import type { ForexPair } from '../../data/forex';
 import { usePrice } from '../../hooks/useLivePrices';
 import { AssetPriceChart } from '../terminal/AssetPriceChart';
+import { AssetTerminal } from '../terminal/AssetTerminal';
+import { adaptForex } from '../../lib/adapters/forexAdapter';
 import { dataQualityFromAssetInputs, verdictsAllowed } from '../../lib/dataQuality';
 
 const TABS = [
@@ -343,13 +345,25 @@ const { price: livePriceData } = usePrice(forexSymbol);
                 LIVE PRICE CHART
               </div>
 
+              {/* Commit 4 (audit 2026-12): the UniversalAsset is built by the
+                  ONE forexAdapter (lib/adapters) over the live-observed
+                  pair — the adapter carries the full ForexPair metadata and
+                  the honest null change (rule 16), replacing the previous
+                  hand-rolled partial `as any` shape. The universal header
+                  discloses the AI context assembled for this pair. */}
+              <AssetTerminal
+                asset={adaptForex({
+                  ...pair,
+                  spotRate: livePair.spotRate,
+                  change24h: displayChange,
+                })}
+              />
               <AssetPriceChart
-                asset={{
-                  symbol: forexSymbol,
-                  name: pair.name,
-                  category: 'forex',
-                  price: livePair.spotRate,
-                } as any}
+                asset={adaptForex({
+                  ...pair,
+                  spotRate: livePair.spotRate,
+                  change24h: displayChange,
+                })}
               />
             </div>
 

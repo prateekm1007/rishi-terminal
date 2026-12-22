@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-10-02T02:43:54.219Z",
-  "commit": "f1f30b02d03780d9e677c74f563686e7c4f05b62",
+  "generatedAt": "2026-12-22T08:56:40.156Z",
+  "commit": "dbc5f5836c01a10b22f35cab83b60a06d9c78408",
   "terms": [
     "TIER_CONFIG",
     "WisdomTier",
@@ -22,40 +22,36 @@
     "paid",
     "premium"
   ],
-  "totalOccurrences": 1089,
-  "totalFiles": 131,
+  "totalOccurrences": 568,
+  "totalFiles": 87,
   "byCategory": {
     "documentation": {
       "files": 16,
-      "occurrences": 73
+      "occurrences": 107
     },
     "runtime-entitlement": {
-      "files": 22,
-      "occurrences": 204
+      "files": 6,
+      "occurrences": 17
     },
     "payment-surface": {
-      "files": 13,
-      "occurrences": 157
+      "files": 6,
+      "occurrences": 39
     },
     "legitimate-concept": {
-      "files": 39,
-      "occurrences": 196
+      "files": 32,
+      "occurrences": 127
     },
     "ui-copy": {
-      "files": 9,
-      "occurrences": 60
+      "files": 8,
+      "occurrences": 40
     },
     "db-persistence": {
-      "files": 6,
-      "occurrences": 142
-    },
-    "dead-code": {
-      "files": 1,
-      "occurrences": 15
+      "files": 5,
+      "occurrences": 145
     },
     "test": {
-      "files": 25,
-      "occurrences": 242
+      "files": 14,
+      "occurrences": 93
     }
   },
   "files": [
@@ -64,29 +60,8 @@
       "category": "documentation",
       "note": "RAZORPAY_* section + CHAT_MODEL default",
       "hits": {
-        "Razorpay": 5
-      },
-      "total": 5
-    },
-    {
-      "file": "AUDIT_FINDINGS_COMPREHENSIVE.md",
-      "category": "documentation",
-      "note": "historical audit report — preserved verbatim (evidence)",
-      "hits": {
-        "disciple": 1,
-        "pricing": 1,
-        "paid": 1,
-        "premium": 5
-      },
-      "total": 8
-    },
-    {
-      "file": "AUDIT_REPORT_20260616_233109.md",
-      "category": "documentation",
-      "note": "historical audit report — preserved verbatim (evidence)",
-      "hits": {
-        "paid": 1,
-        "premium": 1
+        "checkout": 1,
+        "Razorpay": 1
       },
       "total": 2
     },
@@ -95,14 +70,10 @@
       "category": "documentation",
       "note": "governing rules — DO NOT MODIFY (tier mentions are rule evidence)",
       "hits": {
-        "student": 1,
-        "disciple": 1,
-        "seeker": 1,
         "pricing": 1,
-        "paid": 5,
-        "premium": 1
+        "paid": 5
       },
-      "total": 10
+      "total": 6
     },
     {
       "file": "README.md",
@@ -114,131 +85,61 @@
       "total": 1
     },
     {
-      "file": "app/api/auth/me/route.ts",
-      "category": "runtime-entitlement",
-      "note": "returns tier + tierExpiresAt to clients (feeds client gates)",
-      "hits": {
-        "seeker": 1,
-        "tierExpiresAt": 2
-      },
-      "total": 3
-    },
-    {
-      "file": "app/api/chat/personas/route.ts",
-      "category": "runtime-entitlement",
-      "note": "serves the caller tier roster",
-      "hits": {
-        "getRishisByTier": 2
-      },
-      "total": 2
-    },
-    {
       "file": "app/api/chat/route.ts",
       "category": "runtime-entitlement",
       "note": "persona 403 by tier + tier-keyed DAILY_QUOTA",
       "hits": {
-        "student": 2,
-        "disciple": 2,
-        "seeker": 5,
-        "premium": 1
-      },
-      "total": 10
-    },
-    {
-      "file": "app/api/gurus/route.ts",
-      "category": "runtime-entitlement",
-      "note": "isPremium() locks crypto/commodity guru verdicts into teasers",
-      "hits": {
-        "isPremium": 2,
         "student": 1,
-        "disciple": 1,
-        "seeker": 2,
-        "paid": 3,
-        "premium": 7
+        "disciple": 2,
+        "seeker": 1,
+        "paid": 1
       },
-      "total": 16
+      "total": 5
     },
     {
       "file": "app/api/payment/route.ts",
       "category": "payment-surface",
       "note": "Razorpay order create (POST) + client verify (PUT)",
       "hits": {
-        "tier_purchased": 1,
-        "Razorpay": 19
+        "checkout": 1,
+        "Razorpay": 1,
+        "paid": 1
       },
-      "total": 20
+      "total": 3
     },
     {
       "file": "app/api/payment/webhook/route.ts",
       "category": "payment-surface",
       "note": "Razorpay webhook -> grant_tier_for_payment",
       "hits": {
-        "Razorpay": 12,
-        "paid": 2
+        "Razorpay": 2
       },
-      "total": 14
-    },
-    {
-      "file": "app/api/rishis/[symbol]/route.ts",
-      "category": "runtime-entitlement",
-      "note": "verdict slice by TIER_CONFIG[user.tier].rishisVisible",
-      "hits": {
-        "TIER_CONFIG": 2,
-        "paid": 1,
-        "premium": 1
-      },
-      "total": 4
-    },
-    {
-      "file": "app/commodities/page.tsx",
-      "category": "runtime-entitlement",
-      "note": "premium flag + UpgradePrompt + category gate",
-      "hits": {
-        "seeker": 1,
-        "premium": 4
-      },
-      "total": 5
-    },
-    {
-      "file": "app/crypto/page.tsx",
-      "category": "runtime-entitlement",
-      "note": "premium flag + UpgradePrompt + locked-teaser copy",
-      "hits": {
-        "student": 1,
-        "seeker": 2,
-        "premium": 3
-      },
-      "total": 6
+      "total": 2
     },
     {
       "file": "app/pricing/layout.tsx",
       "category": "payment-surface",
       "note": "pricing page metadata mentioning tiers",
       "hits": {
-        "student": 1,
-        "disciple": 1,
-        "seeker": 1,
-        "pricing": 2
+        "pricing": 4
       },
-      "total": 5
+      "total": 4
     },
     {
       "file": "app/pricing/page.tsx",
       "category": "payment-surface",
       "note": "paid-tier storefront with upgrade buttons + Razorpay checkout",
       "hits": {
-        "TIER_CONFIG": 2,
-        "WisdomTier": 6,
-        "student": 3,
-        "disciple": 3,
-        "seeker": 7,
-        "pricing": 16,
-        "checkout": 1,
-        "Razorpay": 2,
-        "paid": 1,
-        "premium": 2
+        "student": 1,
+        "disciple": 1,
+        "seeker": 1,
+        "pricing": 14,
+        "upgrade": 2,
+        "checkout": 3,
+        "Razorpay": 1,
+        "paid": 1
       },
-      "total": 43
+      "total": 24
     },
     {
       "file": "app/privacy/page.tsx",
@@ -263,25 +164,22 @@
       "category": "runtime-entitlement",
       "note": "RSC embeds only the seeker slice",
       "hits": {
-        "TIER_CONFIG": 2,
-        "seeker": 2,
+        "seeker": 1,
         "upgrade": 1,
-        "paid": 2,
-        "premium": 1
+        "paid": 1
       },
-      "total": 8
+      "total": 3
     },
     {
       "file": "app/terms/page.tsx",
       "category": "documentation",
       "note": "terms section 4 (paid tiers and refunds) — rewritten for the free product; counsel review still FD-14",
       "hits": {
-        "student": 1,
-        "disciple": 1,
-        "pricing": 2,
-        "paid": 4
+        "pricing": 1,
+        "checkout": 1,
+        "paid": 3
       },
-      "total": 8
+      "total": 5
     },
     {
       "file": "components/Sidebar.tsx",
@@ -302,68 +200,6 @@
       "total": 2
     },
     {
-      "file": "components/chat/RishiChat.tsx",
-      "category": "runtime-entitlement",
-      "note": "roster-fallback surface described as the seeker set {damani}",
-      "hits": {
-        "seeker": 1
-      },
-      "total": 1
-    },
-    {
-      "file": "components/crypto/CryptoDetailClient.tsx",
-      "category": "runtime-entitlement",
-      "note": "premium-locked guru verdict display",
-      "hits": {
-        "paid": 1
-      },
-      "total": 1
-    },
-    {
-      "file": "components/dashboard/DashboardClient.tsx",
-      "category": "ui-copy",
-      "note": "View Plans CTA to /pricing — relabel (no plans exist)",
-      "hits": {
-        "pricing": 1
-      },
-      "total": 1
-    },
-    {
-      "file": "components/gamification/ProgressBar.tsx",
-      "category": "legitimate-concept",
-      "note": "XP level display (EnlightenmentLevel)",
-      "hits": {
-        "seeker": 4
-      },
-      "total": 4
-    },
-    {
-      "file": "components/lab/CompareTab.tsx",
-      "category": "runtime-entitlement",
-      "note": "verdict upgrade only for paid tiers",
-      "hits": {
-        "student": 1,
-        "disciple": 1,
-        "seeker": 3,
-        "upgrade": 3,
-        "paid": 3
-      },
-      "total": 11
-    },
-    {
-      "file": "components/lab/IntelligenceTab.tsx",
-      "category": "runtime-entitlement",
-      "note": "verdict upgrade only for paid tiers",
-      "hits": {
-        "student": 1,
-        "disciple": 1,
-        "seeker": 3,
-        "upgrade": 2,
-        "paid": 2
-      },
-      "total": 9
-    },
-    {
       "file": "components/markets/WorldMarketsGrid.tsx",
       "category": "legitimate-concept",
       "note": "pricing-power market commentary",
@@ -371,32 +207,6 @@
         "pricing": 1
       },
       "total": 1
-    },
-    {
-      "file": "components/premium/PaymentButton.tsx",
-      "category": "payment-surface",
-      "note": "Razorpay Checkout integration",
-      "hits": {
-        "WisdomTier": 1,
-        "student": 1,
-        "disciple": 1,
-        "pricing": 1,
-        "checkout": 6,
-        "Razorpay": 16,
-        "premium": 1
-      },
-      "total": 27
-    },
-    {
-      "file": "components/premium/UpgradePrompt.tsx",
-      "category": "payment-surface",
-      "note": "upgrade modal (Rs 499/year paid perks)",
-      "hits": {
-        "pricing": 1,
-        "upgrade": 1,
-        "premium": 3
-      },
-      "total": 5
     },
     {
       "file": "components/stock/KnowledgeGraphView.tsx",
@@ -413,37 +223,18 @@
       "category": "runtime-entitlement",
       "note": "upgrade banner / lock teasers keyed on tier",
       "hits": {
-        "WisdomTier": 2,
-        "student": 2,
-        "seeker": 1,
-        "pricing": 2,
-        "upgrade": 4,
-        "paid": 1,
-        "premium": 4
+        "upgrade": 1
       },
-      "total": 16
+      "total": 1
     },
     {
       "file": "components/stock/StockPageClient.tsx",
       "category": "runtime-entitlement",
       "note": "skips verdict upgrade when tier === seeker",
       "hits": {
-        "student": 1,
-        "disciple": 1,
-        "seeker": 2,
-        "paid": 3
+        "upgrade": 1
       },
-      "total": 7
-    },
-    {
-      "file": "components/stock/WisdomSidebar.tsx",
-      "category": "legitimate-concept",
-      "note": "pricing-power lesson copy",
-      "hits": {
-        "pricing": 1,
-        "premium": 1
-      },
-      "total": 2
+      "total": 1
     },
     {
       "file": "data/economyPlus/macroData.bn.ts",
@@ -535,16 +326,6 @@
       "total": 1
     },
     {
-      "file": "data/stockDetails/index.ts",
-      "category": "legitimate-concept",
-      "note": "stock commentary (premium as valuation concept)",
-      "hits": {
-        "pricing": 1,
-        "premium": 1
-      },
-      "total": 2
-    },
-    {
       "file": "data/stocks/index.ts",
       "category": "legitimate-concept",
       "note": "comment describing the N1 boundary + Zaggle PREPAID company name",
@@ -567,9 +348,10 @@
       "category": "documentation",
       "note": "data-source doc mentioning tiers",
       "hits": {
-        "Razorpay": 1
+        "Razorpay": 1,
+        "paid": 1
       },
-      "total": 1
+      "total": 2
     },
     {
       "file": "docs/FREE_OPEN_DATA_RESEARCH.md",
@@ -589,9 +371,10 @@
         "disciple": 2,
         "seeker": 2,
         "upgrade": 1,
-        "paid": 8
+        "checkout": 1,
+        "paid": 9
       },
-      "total": 15
+      "total": 17
     },
     {
       "file": "docs/PROVENANCE.md",
@@ -607,21 +390,28 @@
       "category": "documentation",
       "note": "release notes mentioning tiers",
       "hits": {
+        "pricing": 3,
+        "upgrade": 1,
         "Razorpay": 2
       },
-      "total": 2
+      "total": 6
     },
     {
       "file": "docs/ROADMAP-STATUS.md",
       "category": "documentation",
       "note": "FD-7 register + tier references",
       "hits": {
-        "pricing": 1,
-        "upgrade": 1,
-        "Razorpay": 1,
-        "paid": 2
+        "student": 1,
+        "disciple": 1,
+        "seeker": 1,
+        "pricing": 9,
+        "upgrade": 7,
+        "checkout": 2,
+        "Razorpay": 5,
+        "paid": 8,
+        "premium": 2
       },
-      "total": 5
+      "total": 36
     },
     {
       "file": "docs/ROADMAP.md",
@@ -630,32 +420,33 @@
       "hits": {
         "disciple": 1,
         "tierExpiresAt": 2,
-        "pricing": 2,
+        "pricing": 5,
         "Razorpay": 1,
-        "paid": 4
+        "paid": 6
       },
-      "total": 10
+      "total": 15
     },
     {
-      "file": "docs/evidence/commit-l/prod-ai-ugly-path-anonymous.json",
-      "category": "db-persistence",
-      "note": "historical Commit-L evidence — preserved verbatim",
+      "file": "docs/archive/AUDIT_FINDINGS_COMPREHENSIVE.md",
+      "category": "documentation",
+      "note": "historical audit report — preserved verbatim (evidence); archived 2026-12-22",
       "hits": {
-        "premium": 1
+        "disciple": 1,
+        "pricing": 1,
+        "paid": 1,
+        "premium": 5
       },
-      "total": 1
+      "total": 8
     },
     {
-      "file": "hooks/useTier.ts",
-      "category": "runtime-entitlement",
-      "note": "client tier state that drives client-side gates",
+      "file": "docs/archive/AUDIT_REPORT_20260616_233109.md",
+      "category": "documentation",
+      "note": "historical audit report — preserved verbatim (evidence); archived 2026-12-22, superseded notice added",
       "hits": {
-        "WisdomTier": 3,
-        "seeker": 3,
-        "tierExpiresAt": 4,
-        "premium": 1
+        "paid": 1,
+        "premium": 2
       },
-      "total": 11
+      "total": 3
     },
     {
       "file": "lib/adapters/stockAdapter.ts",
@@ -680,9 +471,9 @@
       "category": "legitimate-concept",
       "note": "anti-upgrade wording rule in the model contract",
       "hits": {
-        "upgrade": 1
+        "upgrade": 2
       },
-      "total": 1
+      "total": 2
     },
     {
       "file": "lib/ai/schemas.ts",
@@ -698,70 +489,34 @@
       "category": "runtime-entitlement",
       "note": "Tier type + resolveTier — DB tier currently drives product policy",
       "hits": {
-        "student": 2,
-        "disciple": 2,
-        "seeker": 9,
-        "tierExpiresAt": 11
+        "student": 1,
+        "disciple": 1,
+        "seeker": 1,
+        "tierExpiresAt": 1
       },
-      "total": 24
-    },
-    {
-      "file": "lib/chat/personaAccess.ts",
-      "category": "runtime-entitlement",
-      "note": "getRishisByTier / isPersonaAllowed — tier roster for chat personas",
-      "hits": {
-        "getRishisByTier": 1,
-        "student": 3,
-        "disciple": 3,
-        "seeker": 3
-      },
-      "total": 10
+      "total": 4
     },
     {
       "file": "lib/chat/registry.ts",
       "category": "legitimate-concept",
       "note": "rank axis = display (kept); access + fnoAccess axes = entitlement (removed in M3)",
       "hits": {
-        "getRishisByTier": 1,
-        "student": 25,
-        "disciple": 10,
-        "seeker": 4,
-        "pricing": 2,
-        "paid": 2,
-        "premium": 4
+        "student": 2,
+        "disciple": 1,
+        "pricing": 3,
+        "paid": 1,
+        "premium": 1
       },
-      "total": 48
+      "total": 8
     },
     {
       "file": "lib/chat/registryDisplay.ts",
       "category": "legitimate-concept",
       "note": "rank strings / formula copy (Listing Premium, PE Premium) / bios (Graham student)",
       "hits": {
-        "student": 1,
-        "premium": 2
+        "student": 1
       },
-      "total": 3
-    },
-    {
-      "file": "lib/chat/rishiEngine.ts",
-      "category": "runtime-entitlement",
-      "note": "client fallback engine personas carry the access axis as tier",
-      "hits": {
-        "getRishisByTier": 1,
-        "student": 1,
-        "disciple": 1
-      },
-      "total": 3
-    },
-    {
-      "file": "lib/consensus/sanitize.ts",
-      "category": "runtime-entitlement",
-      "note": "sanitizes verdicts to a tier visibility count (comments describe the paid slice)",
-      "hits": {
-        "seeker": 1,
-        "paid": 2
-      },
-      "total": 3
+      "total": 1
     },
     {
       "file": "lib/db/migrations/001_initial_schema.sql",
@@ -806,19 +561,6 @@
       "total": 48
     },
     {
-      "file": "lib/fno/rishiPrompts.ts",
-      "category": "dead-code",
-      "note": "zero runtime importers (only its test) — F&O fnoAccess tier axis + getRishisByTier",
-      "hits": {
-        "getRishisByTier": 1,
-        "student": 3,
-        "disciple": 3,
-        "seeker": 3,
-        "premium": 5
-      },
-      "total": 15
-    },
-    {
       "file": "lib/fno/strategyEngine.ts",
       "category": "legitimate-concept",
       "note": "options premium = price paid for an option (market term)",
@@ -826,16 +568,6 @@
         "premium": 5
       },
       "total": 5
-    },
-    {
-      "file": "lib/gamification/index.ts",
-      "category": "legitimate-concept",
-      "note": "EnlightenmentLevel XP progress names (Seeker/Apprentice/Practitioner/Rishi) — achievement levels, NOT payment tiers",
-      "hits": {
-        "seeker": 6,
-        "pricing": 1
-      },
-      "total": 7
     },
     {
       "file": "lib/gurus/crypto.ts",
@@ -854,47 +586,6 @@
         "pricing": 1
       },
       "total": 1
-    },
-    {
-      "file": "lib/payments/grantTier.ts",
-      "category": "payment-surface",
-      "note": "grant RPC wrapper + TIER_PRICES (499/1999 INR paise)",
-      "hits": {
-        "student": 2,
-        "disciple": 2,
-        "tierExpiresAt": 1,
-        "Razorpay": 8
-      },
-      "total": 13
-    },
-    {
-      "file": "lib/payments/signatures.ts",
-      "category": "payment-surface",
-      "note": "Razorpay signature verification",
-      "hits": {
-        "checkout": 1,
-        "Razorpay": 5
-      },
-      "total": 6
-    },
-    {
-      "file": "lib/premium.ts",
-      "category": "runtime-entitlement",
-      "note": "TIER_CONFIG, tier predicates, anonymous stock-view counter — the tier model itself",
-      "hits": {
-        "TIER_CONFIG": 5,
-        "WisdomTier": 8,
-        "isPremium": 1,
-        "isDisciple": 1,
-        "canAccess": 1,
-        "canViewStock": 1,
-        "getRishisVisible": 1,
-        "student": 6,
-        "disciple": 7,
-        "seeker": 9,
-        "paid": 1
-      },
-      "total": 41
     },
     {
       "file": "lib/scorers/bond/buffett.ts",
@@ -972,31 +663,9 @@
       "total": 14
     },
     {
-      "file": "lib/scoring/slimIndex.ts",
-      "category": "runtime-entitlement",
-      "note": "freeScores sliced to seeker visibility",
-      "hits": {
-        "TIER_CONFIG": 2,
-        "seeker": 2,
-        "upgrade": 1,
-        "paid": 4,
-        "premium": 1
-      },
-      "total": 10
-    },
-    {
       "file": "lib/types/asset.ts",
       "category": "legitimate-concept",
       "note": "Core pricing field-group comment",
-      "hits": {
-        "pricing": 1
-      },
-      "total": 1
-    },
-    {
-      "file": "lib/wisdom/graph.ts",
-      "category": "legitimate-concept",
-      "note": "wisdom graph copy",
       "hits": {
         "pricing": 1
       },
@@ -1014,160 +683,104 @@
       "total": 4
     },
     {
-      "file": "lib/wisdom/stockParallels.ts",
-      "category": "legitimate-concept",
-      "note": "wisdom parallels copy",
-      "hits": {
-        "pricing": 9,
-        "premium": 2
-      },
-      "total": 11
-    },
-    {
-      "file": "lib/wisdom/universalParallels.ts",
-      "category": "legitimate-concept",
-      "note": "wisdom parallels copy",
-      "hits": {
-        "premium": 1
-      },
-      "total": 1
-    },
-    {
       "file": "messages/bn.json",
       "category": "ui-copy",
       "note": "locale copy (same treatment as en.json)",
       "hits": {
-        "student": 1,
-        "disciple": 1,
-        "seeker": 1,
         "pricing": 2,
-        "upgrade": 1,
+        "checkout": 2,
         "premium": 1
       },
-      "total": 7
+      "total": 5
     },
     {
       "file": "messages/en.json",
       "category": "ui-copy",
       "note": "locale copy: pricing/tiers/personaLocked keys (updated), formula premium strings (kept)",
       "hits": {
-        "student": 2,
-        "disciple": 3,
-        "seeker": 3,
-        "pricing": 3,
-        "upgrade": 3,
+        "pricing": 4,
+        "upgrade": 1,
+        "checkout": 2,
         "premium": 2
       },
-      "total": 16
+      "total": 9
     },
     {
       "file": "messages/gu.json",
       "category": "ui-copy",
       "note": "locale copy (same treatment as en.json)",
       "hits": {
-        "student": 1,
-        "disciple": 1,
-        "seeker": 1,
         "pricing": 2,
-        "upgrade": 1
+        "checkout": 2
       },
-      "total": 6
+      "total": 4
     },
     {
       "file": "messages/hi.json",
       "category": "ui-copy",
       "note": "locale copy (same treatment as en.json)",
       "hits": {
-        "student": 1,
-        "disciple": 1,
-        "seeker": 1,
         "pricing": 2,
-        "upgrade": 1,
+        "checkout": 2,
         "premium": 1
       },
-      "total": 7
+      "total": 5
     },
     {
       "file": "messages/mr.json",
       "category": "ui-copy",
       "note": "locale copy (same treatment as en.json)",
       "hits": {
-        "student": 1,
-        "disciple": 1,
-        "seeker": 1,
         "pricing": 2,
-        "upgrade": 1,
+        "checkout": 2,
         "premium": 1
       },
-      "total": 7
+      "total": 5
     },
     {
       "file": "messages/ta.json",
       "category": "ui-copy",
       "note": "locale copy (same treatment as en.json)",
       "hits": {
-        "student": 1,
-        "disciple": 1,
-        "seeker": 1,
         "pricing": 2,
-        "upgrade": 1,
+        "checkout": 2,
         "premium": 1
       },
-      "total": 7
+      "total": 5
     },
     {
       "file": "messages/te.json",
       "category": "ui-copy",
       "note": "locale copy (same treatment as en.json)",
       "hits": {
-        "student": 1,
-        "disciple": 1,
-        "seeker": 1,
         "pricing": 2,
-        "upgrade": 1,
+        "checkout": 2,
         "premium": 1
       },
-      "total": 7
+      "total": 5
     },
     {
-      "file": "next.config.js",
+      "file": "next.config.ts",
       "category": "payment-surface",
       "note": "CSP allows checkout.razorpay.com / api.razorpay.com origins — obsolete once payments retire",
       "hits": {
         "upgrade": 3,
-        "checkout": 4,
-        "Razorpay": 6
-      },
-      "total": 13
-    },
-    {
-      "file": "package-lock.json",
-      "category": "payment-surface",
-      "note": "transitive lock entries — regenerated when the dependency is removed",
-      "hits": {
-        "Razorpay": 4
-      },
-      "total": 4
-    },
-    {
-      "file": "package.json",
-      "category": "payment-surface",
-      "note": "unused razorpay npm dependency (no importers; checkout loads via script tag)",
-      "hits": {
+        "checkout": 1,
         "Razorpay": 1
       },
-      "total": 1
+      "total": 5
     },
     {
       "file": "production-receipt.json",
       "category": "db-persistence",
       "note": "historical deployment receipt (probe output mentions tiers) — superseded by the M12 receipt",
       "hits": {
-        "student": 1,
-        "disciple": 1,
-        "seeker": 1
+        "student": 2,
+        "disciple": 2,
+        "seeker": 2,
+        "pricing": 1
       },
-      "total": 3
+      "total": 7
     },
     {
       "file": "production-ugly-path-matrix.json",
@@ -1181,22 +794,13 @@
       "total": 67
     },
     {
-      "file": "proxy.ts",
-      "category": "payment-surface",
-      "note": "webhook matcher/routing comment",
-      "hits": {
-        "Razorpay": 1
-      },
-      "total": 1
-    },
-    {
       "file": "scripts/checkEnv.ts",
       "category": "payment-surface",
       "note": "env checker referencing RAZORPAY vars",
       "hits": {
-        "Razorpay": 5
+        "Razorpay": 1
       },
-      "total": 5
+      "total": 1
     },
     {
       "file": "scripts/evalChatRunner.ts",
@@ -1223,20 +827,12 @@
       "category": "test",
       "note": "receipt generator tier probes — updated for the M12 receipt",
       "hits": {
-        "student": 1,
-        "disciple": 1,
-        "seeker": 1
+        "student": 2,
+        "disciple": 2,
+        "seeker": 2,
+        "pricing": 1
       },
-      "total": 3
-    },
-    {
-      "file": "scripts/prodUglyPathAnonymous.mjs",
-      "category": "test",
-      "note": "anonymous probe (premium mention) — updated for the M11 matrix",
-      "hits": {
-        "premium": 2
-      },
-      "total": 2
+      "total": 7
     },
     {
       "file": "scripts/prodUglyPathMatrix.mjs",
@@ -1244,11 +840,11 @@
       "note": "tier probes — updated for the M11 matrix",
       "hits": {
         "student": 4,
-        "disciple": 7,
+        "disciple": 3,
         "seeker": 7,
         "tierExpiresAt": 4
       },
-      "total": 22
+      "total": 18
     },
     {
       "file": "test/chat.grounding.l2.test.ts",
@@ -1260,53 +856,11 @@
       "total": 9
     },
     {
-      "file": "test/chat.limits.test.ts",
-      "category": "test",
-      "note": "quota by tier expectations — updated to the single free quota",
-      "hits": {
-        "disciple": 1,
-        "seeker": 1,
-        "tierExpiresAt": 1
-      },
-      "total": 3
-    },
-    {
-      "file": "test/chat.provider.test.ts",
-      "category": "test",
-      "note": "provider tests with tier mocks — updated",
-      "hits": {
-        "disciple": 1,
-        "tierExpiresAt": 1
-      },
-      "total": 2
-    },
-    {
-      "file": "test/chat.quota.assembly.test.ts",
-      "category": "test",
-      "note": "quota assembly by tier — updated",
-      "hits": {
-        "disciple": 1,
-        "tierExpiresAt": 1
-      },
-      "total": 2
-    },
-    {
       "file": "test/chat.quota.order.test.ts",
       "category": "test",
       "note": "quota order (tier mention in mocks) — updated",
       "hits": {
-        "disciple": 1,
-        "tierExpiresAt": 1
-      },
-      "total": 2
-    },
-    {
-      "file": "test/chat.route.canonicalEvidence.test.ts",
-      "category": "test",
-      "note": "route tests with tier mocks — updated",
-      "hits": {
-        "disciple": 1,
-        "tierExpiresAt": 1
+        "disciple": 2
       },
       "total": 2
     },
@@ -1315,22 +869,21 @@
       "category": "test",
       "note": "persona 403-by-tier contract — replaced by all-personas-for-all-users contract",
       "hits": {
-        "student": 9,
-        "disciple": 8,
-        "seeker": 10,
-        "tierExpiresAt": 1,
-        "premium": 1
+        "student": 1,
+        "disciple": 2,
+        "seeker": 5,
+        "tierExpiresAt": 1
       },
-      "total": 29
+      "total": 9
     },
     {
       "file": "test/clientBoundary.test.ts",
       "category": "test",
       "note": "client-graph boundary incl. premium.ts import rules — updated",
       "hits": {
-        "paid": 2
+        "paid": 1
       },
-      "total": 2
+      "total": 1
     },
     {
       "file": "test/csp.headers.test.ts",
@@ -1364,66 +917,27 @@
       "total": 12
     },
     {
-      "file": "test/fno.registry.test.ts",
-      "category": "test",
-      "note": "F&O tier policy verbatim expectations — deleted with the dead module",
-      "hits": {
-        "getRishisByTier": 4,
-        "student": 5,
-        "disciple": 4,
-        "seeker": 6
-      },
-      "total": 19
-    },
-    {
-      "file": "test/payments.grantTier.test.ts",
-      "category": "test",
-      "note": "grant RPC wrapper tests — deleted with the retired surface",
-      "hits": {
-        "student": 1,
-        "disciple": 4,
-        "tierExpiresAt": 1,
-        "Razorpay": 3
-      },
-      "total": 9
-    },
-    {
-      "file": "test/payments.signatures.test.ts",
-      "category": "test",
-      "note": "signature tests — deleted with the retired surface",
-      "hits": {
-        "checkout": 2,
-        "Razorpay": 1,
-        "paid": 1
-      },
-      "total": 4
-    },
-    {
       "file": "test/persona.registry.test.ts",
       "category": "test",
       "note": "registry access-axis expectations — updated",
       "hits": {
-        "getRishisByTier": 4,
-        "student": 14,
-        "disciple": 8,
-        "seeker": 9
+        "getRishisByTier": 1,
+        "student": 1
       },
-      "total": 35
+      "total": 2
     },
     {
       "file": "test/rishis.route.test.ts",
       "category": "test",
       "note": "tier-slice expectations for /api/rishis/[symbol] — updated",
       "hits": {
-        "TIER_CONFIG": 3,
-        "student": 8,
-        "disciple": 3,
-        "seeker": 8,
-        "tierExpiresAt": 7,
-        "paid": 1,
-        "premium": 1
+        "student": 4,
+        "disciple": 2,
+        "seeker": 2,
+        "tierExpiresAt": 4,
+        "upgrade": 1
       },
-      "total": 31
+      "total": 13
     },
     {
       "file": "test/seo.sitemap.test.ts",
@@ -1435,18 +949,6 @@
       "total": 1
     },
     {
-      "file": "test/session.tier.test.ts",
-      "category": "test",
-      "note": "resolveTier policy tests — subject removed in M3",
-      "hits": {
-        "student": 3,
-        "disciple": 8,
-        "seeker": 11,
-        "paid": 2
-      },
-      "total": 24
-    },
-    {
       "file": "test/setup.ts",
       "category": "test",
       "note": "test bootstrap tier references — updated",
@@ -1454,25 +956,731 @@
         "Razorpay": 2
       },
       "total": 2
-    },
-    {
-      "file": "test/webhook.grantStatus.test.ts",
-      "category": "test",
-      "note": "webhook grant tests — deleted with the retired surface",
-      "hits": {
-        "Razorpay": 3
-      },
-      "total": 3
-    },
-    {
-      "file": "test/webhook.signature.test.ts",
-      "category": "test",
-      "note": "webhook signature tests — deleted; replaced by the 410 retirement contract",
-      "hits": {
-        "Razorpay": 7
-      },
-      "total": 7
     }
   ],
-  "unclassified": []
+  "unclassified": [
+    {
+      "file": "app/api/intelligence/route.ts",
+      "hits": {
+        "upgrade": 1
+      }
+    },
+    {
+      "file": "components/screener/IntelligenceDrawer.tsx",
+      "hits": {
+        "upgrade": 1
+      }
+    },
+    {
+      "file": "docs/ACCESS_MODEL.md",
+      "hits": {
+        "student": 2,
+        "disciple": 2,
+        "seeker": 2,
+        "pricing": 3,
+        "upgrade": 2,
+        "Razorpay": 1,
+        "paid": 3,
+        "premium": 3
+      }
+    },
+    {
+      "file": "docs/DR.md",
+      "hits": {
+        "checkout": 1
+      }
+    },
+    {
+      "file": "docs/HF_STAGING_MEASUREMENTS.md",
+      "hits": {
+        "paid": 1
+      }
+    },
+    {
+      "file": "docs/INTELLIGENCE_INVENTORY.md",
+      "hits": {
+        "upgrade": 1,
+        "paid": 1
+      }
+    },
+    {
+      "file": "docs/INTELLIGENCE_ROADMAP.md",
+      "hits": {
+        "pricing": 2
+      }
+    },
+    {
+      "file": "docs/evidence/commit-m/m5-gate-bite-proof.txt",
+      "hits": {
+        "TIER_CONFIG": 1,
+        "seeker": 1,
+        "checkout": 2,
+        "Razorpay": 1,
+        "premium": 2
+      }
+    },
+    {
+      "file": "docs/evidence/commit-m/m9-ci-jobs.txt",
+      "hits": {
+        "checkout": 6
+      }
+    },
+    {
+      "file": "docs/evidence/commit-m/m9-ci-workflow-runs.json",
+      "hits": {
+        "pricing": 1
+      }
+    },
+    {
+      "file": "docs/evidence/commit-m/production-free-access-matrix.json",
+      "hits": {
+        "student": 7,
+        "disciple": 8,
+        "seeker": 10,
+        "pricing": 1,
+        "upgrade": 2,
+        "checkout": 1
+      }
+    },
+    {
+      "file": "docs/evidence/commit-n/n1-failfirst-lab-data.txt",
+      "hits": {
+        "student": 23,
+        "disciple": 22,
+        "seeker": 16,
+        "tierExpiresAt": 3,
+        "pricing": 1,
+        "upgrade": 1,
+        "checkout": 1,
+        "Razorpay": 1,
+        "paid": 1
+      }
+    },
+    {
+      "file": "docs/evidence/commit-n/production-free-access-matrix.json",
+      "hits": {
+        "student": 7,
+        "disciple": 8,
+        "seeker": 10,
+        "pricing": 1,
+        "upgrade": 2,
+        "checkout": 1
+      }
+    },
+    {
+      "file": "docs/evidence/commit-o/deploy-blocker-and-closure-runbook.md",
+      "hits": {
+        "checkout": 1
+      }
+    },
+    {
+      "file": "docs/evidence/commit-o/failfirst-o7-route-audit-raw.txt",
+      "hits": {
+        "pricing": 1
+      }
+    },
+    {
+      "file": "docs/evidence/commit-o/raw-provider-diagnostics.md",
+      "hits": {
+        "upgrade": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round10/ai-latency-battery-r10-baseline.json",
+      "hits": {
+        "pricing": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round10/production-receipt-03ef7fe.json",
+      "hits": {
+        "student": 2,
+        "disciple": 2,
+        "seeker": 2,
+        "pricing": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round10/r912-registry-production-proof.json",
+      "hits": {
+        "pricing": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round11/ai-latency-battery-r10-03-after-7dbe1e8.json",
+      "hits": {
+        "seeker": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round11/ai-multitool-composition-probe.json",
+      "hits": {
+        "upgrade": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round11/x1-deploy-budget.md",
+      "hits": {
+        "upgrade": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round12/feature-depth-audit-round1.md",
+      "hits": {
+        "pricing": 1,
+        "upgrade": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round12/production-closure-e214b52.md",
+      "hits": {
+        "disciple": 1,
+        "checkout": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round12/production-receipt-751d5b6.json",
+      "hits": {
+        "student": 2,
+        "disciple": 2,
+        "seeker": 2,
+        "pricing": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round12/production-receipt-e214b52.json",
+      "hits": {
+        "student": 2,
+        "disciple": 2,
+        "seeker": 2,
+        "pricing": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round12/ugly-path-matrix-e214b52.json",
+      "hits": {
+        "student": 8,
+        "disciple": 12,
+        "seeker": 8
+      }
+    },
+    {
+      "file": "docs/evidence/round12/y1-failfirst-vitest.txt",
+      "hits": {
+        "seeker": 2,
+        "upgrade": 2,
+        "paid": 2
+      }
+    },
+    {
+      "file": "docs/evidence/round14/rate-limit-catchup.md",
+      "hits": {
+        "upgrade": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round14/x3-07-portfolio-import.md",
+      "hits": {
+        "pricing": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round15/ai-latency-battery-r15-after.json",
+      "hits": {
+        "upgrade": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round15/ai-latency-battery-r15-baseline.json",
+      "hits": {
+        "upgrade": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round15/ai-latency-battery-r15l-baseline.json",
+      "hits": {
+        "seeker": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round15/b7-e6-09-rollback-drill.md",
+      "hits": {
+        "checkout": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round15/b7-r4-06-i18n.md",
+      "hits": {
+        "pricing": 4
+      }
+    },
+    {
+      "file": "docs/evidence/round16/ai-battery-r16-fresh.json",
+      "hits": {
+        "pricing": 1,
+        "upgrade": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round18/ai-battery-r18-after.json",
+      "hits": {
+        "seeker": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round18/ai-latency-battery-r18-authenticated.json",
+      "hits": {
+        "seeker": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round18/e4-scheduler-decision.md",
+      "hits": {
+        "paid": 3
+      }
+    },
+    {
+      "file": "docs/evidence/round18/e4-scheduler-diagnostic.md",
+      "hits": {
+        "paid": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round23/g7-latency-battery.json",
+      "hits": {
+        "pricing": 1,
+        "upgrade": 2
+      }
+    },
+    {
+      "file": "docs/evidence/round25/g7-driver1-battery.json",
+      "hits": {
+        "seeker": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round25/g7-fastpath-after.json",
+      "hits": {
+        "upgrade": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round42/red-d3-output.txt",
+      "hits": {
+        "seeker": 1,
+        "upgrade": 1,
+        "paid": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round44/defect-repro-output.txt",
+      "hits": {
+        "pricing": 6
+      }
+    },
+    {
+      "file": "docs/evidence/round44/defect-repro2-output.txt",
+      "hits": {
+        "pricing": 2
+      }
+    },
+    {
+      "file": "docs/evidence/round44/int-wp1.md",
+      "hits": {
+        "pricing": 5
+      }
+    },
+    {
+      "file": "docs/evidence/round44/red-pricing-claim.txt",
+      "hits": {
+        "pricing": 5
+      }
+    },
+    {
+      "file": "docs/evidence/round44/red-rishi-count.txt",
+      "hits": {
+        "pricing": 2
+      }
+    },
+    {
+      "file": "docs/evidence/round44/wp1-crawl-RED3.txt",
+      "hits": {
+        "pricing": 2
+      }
+    },
+    {
+      "file": "docs/evidence/round45/b1-removal.md",
+      "hits": {
+        "pricing": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round45/green-c1-vitest.txt",
+      "hits": {
+        "seeker": 21
+      }
+    },
+    {
+      "file": "docs/evidence/round45/red-b1-vitest.txt",
+      "hits": {
+        "seeker": 1,
+        "upgrade": 1,
+        "paid": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round45/red-c1-vitest-full.txt",
+      "hits": {
+        "seeker": 21
+      }
+    },
+    {
+      "file": "docs/evidence/round45/red-d3-removal.txt",
+      "hits": {
+        "seeker": 1,
+        "upgrade": 1,
+        "paid": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round46/audit-intake.md",
+      "hits": {
+        "pricing": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round46/green-p02-build.txt",
+      "hits": {
+        "pricing": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round46/green-p02-vitest.txt",
+      "hits": {
+        "seeker": 21
+      }
+    },
+    {
+      "file": "docs/evidence/round46/green-p02b-vitest.txt",
+      "hits": {
+        "seeker": 21
+      }
+    },
+    {
+      "file": "docs/evidence/round47/p0-8-license-gate.md",
+      "hits": {
+        "pricing": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round47/red-p07-personaattribution-vitest.txt",
+      "hits": {
+        "pricing": 7,
+        "upgrade": 1,
+        "checkout": 1,
+        "paid": 2,
+        "premium": 2
+      }
+    },
+    {
+      "file": "docs/evidence/round47/red-p08-liveclaims-vitest.txt",
+      "hits": {
+        "pricing": 9,
+        "upgrade": 1,
+        "checkout": 1,
+        "premium": 2
+      }
+    },
+    {
+      "file": "docs/evidence/round49/red-resp2-news-unhide.txt",
+      "hits": {
+        "pricing": 4
+      }
+    },
+    {
+      "file": "docs/evidence/round50/rules3-rishi-count-wording.md",
+      "hits": {
+        "pricing": 3
+      }
+    },
+    {
+      "file": "docs/evidence/round51/red-rishi21-decision.txt",
+      "hits": {
+        "disciple": 1,
+        "tierExpiresAt": 2,
+        "pricing": 2,
+        "Razorpay": 1,
+        "paid": 6
+      }
+    },
+    {
+      "file": "docs/evidence/round51/red-rishis-formula.txt",
+      "hits": {
+        "premium": 4
+      }
+    },
+    {
+      "file": "docs/evidence/round55/r55-batch2-adoption-record.md",
+      "hits": {
+        "upgrade": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round56/promptfoo-ci.md",
+      "hits": {
+        "upgrade": 3
+      }
+    },
+    {
+      "file": "docs/evidence/round57/nseperm-live-today.md",
+      "hits": {
+        "premium": 1
+      }
+    },
+    {
+      "file": "docs/evidence/round9/production-receipt.json",
+      "hits": {
+        "student": 2,
+        "disciple": 2,
+        "seeker": 2,
+        "pricing": 1
+      }
+    },
+    {
+      "file": "docs/intelligence/chatContext.md",
+      "hits": {
+        "upgrade": 2
+      }
+    },
+    {
+      "file": "docs/intelligence/stockIntelligence.md",
+      "hits": {
+        "upgrade": 1
+      }
+    },
+    {
+      "file": "docs/methodology/lynch.md",
+      "hits": {
+        "paid": 1
+      }
+    },
+    {
+      "file": "lib/chat/challenge.ts",
+      "hits": {
+        "paid": 1
+      }
+    },
+    {
+      "file": "lib/chat/globalSpend.ts",
+      "hits": {
+        "paid": 1
+      }
+    },
+    {
+      "file": "lib/i18n/coreNamespaces.ts",
+      "hits": {
+        "pricing": 2
+      }
+    },
+    {
+      "file": "lib/intelligence/types.ts",
+      "hits": {
+        "upgrade": 2
+      }
+    },
+    {
+      "file": "lib/quoteCache.ts",
+      "hits": {
+        "paid": 1
+      }
+    },
+    {
+      "file": "lib/scorers/sectorGate.ts",
+      "hits": {
+        "paid": 1
+      }
+    },
+    {
+      "file": "lib/services/rishiMemory.ts",
+      "hits": {
+        "paid": 1
+      }
+    },
+    {
+      "file": "lib/wisdom/historicalParallels.ts",
+      "hits": {
+        "pricing": 1,
+        "premium": 1
+      }
+    },
+    {
+      "file": "messages/pseudo.json",
+      "hits": {
+        "pricing": 4,
+        "upgrade": 1,
+        "checkout": 2,
+        "premium": 2
+      }
+    },
+    {
+      "file": "scripts/aiLatencyBattery.mjs",
+      "hits": {
+        "seeker": 1
+      }
+    },
+    {
+      "file": "scripts/aiLoopAudit.mjs",
+      "hits": {
+        "Razorpay": 1
+      }
+    },
+    {
+      "file": "scripts/ci/account_deletion_invariants.sql",
+      "hits": {
+        "student": 1,
+        "tier_purchased": 1
+      }
+    },
+    {
+      "file": "scripts/ci/branchCheck.mjs",
+      "hits": {
+        "checkout": 1
+      }
+    },
+    {
+      "file": "scripts/drill/rollbackDrill.mjs",
+      "hits": {
+        "checkout": 1
+      }
+    },
+    {
+      "file": "scripts/prodFreeAccessMatrix.mjs",
+      "hits": {
+        "student": 6,
+        "disciple": 7,
+        "seeker": 14,
+        "tierExpiresAt": 2,
+        "pricing": 2,
+        "upgrade": 2,
+        "checkout": 3,
+        "Razorpay": 1
+      }
+    },
+    {
+      "file": "scripts/provenanceAudit.ts",
+      "hits": {
+        "checkout": 2
+      }
+    },
+    {
+      "file": "scripts/round44/defectRepro.mjs",
+      "hits": {
+        "pricing": 7
+      }
+    },
+    {
+      "file": "scripts/round44/defectRepro2.mjs",
+      "hits": {
+        "pricing": 4
+      }
+    },
+    {
+      "file": "scripts/wp1RouteCrawl.mjs",
+      "hits": {
+        "pricing": 1
+      }
+    },
+    {
+      "file": "test/anonymous.access.test.ts",
+      "hits": {
+        "upgrade": 1
+      }
+    },
+    {
+      "file": "test/copyAudit.zero.test.ts",
+      "hits": {
+        "pricing": 15,
+        "checkout": 1
+      }
+    },
+    {
+      "file": "test/financialIntent.test.ts",
+      "hits": {
+        "seeker": 1
+      }
+    },
+    {
+      "file": "test/freeAccess.contract.test.ts",
+      "hits": {
+        "TIER_CONFIG": 1,
+        "student": 9,
+        "disciple": 10,
+        "seeker": 12,
+        "tierExpiresAt": 3,
+        "pricing": 4,
+        "upgrade": 5,
+        "checkout": 5,
+        "Razorpay": 2,
+        "paid": 2
+      }
+    },
+    {
+      "file": "test/liveClaims.zero.test.ts",
+      "hits": {
+        "pricing": 6,
+        "checkout": 3
+      }
+    },
+    {
+      "file": "test/portfolio.import.test.ts",
+      "hits": {
+        "pricing": 1
+      }
+    },
+    {
+      "file": "test/pricingClaim.honesty.test.ts",
+      "hits": {
+        "pricing": 9
+      }
+    },
+    {
+      "file": "test/rishiCount.decision.test.ts",
+      "hits": {
+        "pricing": 3
+      }
+    },
+    {
+      "file": "test/rishiCount.unification.test.ts",
+      "hits": {
+        "pricing": 13
+      }
+    },
+    {
+      "file": "test/session.free.test.ts",
+      "hits": {
+        "student": 1,
+        "disciple": 3,
+        "seeker": 3,
+        "tierExpiresAt": 4
+      }
+    },
+    {
+      "file": "test/vercelIgnore.test.ts",
+      "hits": {
+        "checkout": 2
+      }
+    },
+    {
+      "file": "test/wp1.routeMetadata.test.ts",
+      "hits": {
+        "pricing": 2
+      }
+    },
+    {
+      "file": "test/z1.vercelIgnore.test.ts",
+      "hits": {
+        "checkout": 3
+      }
+    }
+  ]
 }

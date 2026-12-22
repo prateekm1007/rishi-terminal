@@ -13,8 +13,8 @@ let quotaCount = 0;           // units consumed by consume_chat_quota
 let quotaRpcMode: "ok" | "error" = "ok";
 let refundCalls = 0;          // refund_chat_quota invocations
 let rateHits: Record<string, number> = {}; // per-key burst counters
-const QUOTA_LIMIT = 15;       // the MOCKED RPC threshold — proves the route honours the RPC refusal (the real limit is FREE_CHAT_DAILY_QUOTA)
-const BURST_LIMIT = 12;       // matches BURST_MAX_REQUESTS in the route
+let quotaLimit = 15;         // the MOCKED RPC threshold — proves the route honours the RPC refusal (the real limit is FREE_CHAT_DAILY_QUOTA)
+const BURST_LIMIT = 30;       // matches BURST_MAX_REQUESTS in the route (audit 2026-12: sized past the matrix run)
 
 vi.mock("@/lib/services/supabaseAdmin", () => ({
   getAdminSupabase: () => ({
@@ -22,7 +22,7 @@ vi.mock("@/lib/services/supabaseAdmin", () => ({
       if (fn === "consume_chat_quota") {
         if (quotaRpcMode === "error") return { data: null, error: { message: "connection refused" } };
         quotaCount += 1;
-        if (quotaCount > QUOTA_LIMIT) return { data: { ok: false }, error: null };
+        if (quotaCount > quotaLimit) return { data: { ok: false }, error: null };
         return { data: { ok: true, count: quotaCount }, error: null };
       }
       if (fn === "refund_chat_quota") {
@@ -50,6 +50,7 @@ let upstreamMode: "ok" | "upstream-500" = "ok";
 beforeEach(() => {
   geminiCalls = [];
   quotaCount = 0;
+  quotaLimit = 15;
   quotaRpcMode = "ok";
   refundCalls = 0;
   rateHits = {};
@@ -92,6 +93,9 @@ describe("T7 — chat route limits", () => {
   });
 
   it("429s the call after the burst limit from one IP (persistent limiter)", async () => {
+    // The burst loop must not collide with the daily-quota mock threshold:
+    // this test is about the per-IP limiter only.
+    quotaLimit = 1000;
     let last: { status: number };
     for (let i = 0; i < BURST_LIMIT + 1; i++) {
       last = await POST(makeReq(okBody, "10.0.0.5"));
@@ -119,10 +123,10 @@ describe("T7 — chat route limits", () => {
 
 describe("R6 — atomic quota with refund", () => {
   it("429s when the daily quota RPC says the limit is reached", async () => {
-    quotaCount = QUOTA_LIMIT; // already at the limit
+    quotaCount = quotaLimit; // already at the limit
     const res = await POST(makeReq(okBody, "10.7.7.1"));
     expect(res.status).toBe(429);
-    expect(quotaCount).toBe(QUOTA_LIMIT + 1); // consume was called (and refused server-side in real life)
+    expect(quotaCount).toBe(quotaLimit + 1); // consume was called (and refused server-side in real life)
   });
 
   it("refunds the consumed unit when the upstream call fails", async () => {

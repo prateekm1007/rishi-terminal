@@ -29,7 +29,7 @@ vi.mock("@/lib/auth/session", () => ({
 const consumeCalls: Array<Record<string, unknown>> = [];
 let quotaRpcMode: "ok" | "exhausted" | "error" = "ok";
 const rateHits: Record<string, number> = {};
-const BURST_LIMIT = 12; // matches BURST_MAX_REQUESTS in the route
+const BURST_LIMIT = 30; // matches BURST_MAX_REQUESTS in the route (audit 2026-12: sized past the matrix run)
 
 vi.mock("@/lib/services/supabaseAdmin", () => ({
   getAdminSupabase: () => ({

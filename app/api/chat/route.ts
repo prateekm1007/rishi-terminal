@@ -50,6 +50,11 @@ import { generateEvidenceGroundedAnswer, toChatWire } from '@/lib/ai/router';
  * - Quotas: per-IDENTITY daily quota (Supabase chat_usage — account id,
  *   or the deterministic per-IP uuid for anonymous callers) plus a per-IP
  *   burst limit. One common free quota either way (Commit M5).
+ * - Ordering (audit 2026-12, P0): the rate-limit checks (per-IP burst
+ *   429, global cap 503, daily quota 429) run ONLY after the full
+ *   contract validated (JSON 400, size 413, persona existence 400):
+ *   non-billable, invalid requests fail closed BEFORE consuming any
+ *   rate-limit token or quota unit.
  * - Providers (resolved per request from env):
  *     1. OpenAI-compatible endpoint — CHAT_API_BASE_URL + CHAT_API_KEY
  *        (+ optional CHAT_MODEL). The key is sent via the
@@ -76,8 +81,13 @@ const MAX_HISTORY_CHARS = 8000;
 export const FREE_CHAT_DAILY_QUOTA = 150;
 
 // ── per-IP burst limiter: PERSISTENT, shared across instances (R6) ──
+// Sized so a full ugly-path-matrix verification run (~11 validated
+// POSTs per pass over ~30-60 s wall clock, audit 2026-12) and
+// legitimate chat bursts stay under the cap. The HARD spend bound is
+// FREE_CHAT_DAILY_QUOTA (per identity); this only throttles bursts.
+// 12/60s (the pre-audit value) tripped on the sequential matrix run.
 const BURST_WINDOW_SECONDS = 60;
-const BURST_MAX_REQUESTS = 12;
+const BURST_MAX_REQUESTS = 30;
 
 function clientIp(req: NextRequest): string {
   // VERIFIED against the Vercel docs (N4, round 3):
@@ -271,15 +281,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Chat unavailable' }, { status: 503 });
   }
 
-  // 2. Burst limit per IP.
-  if (await ipBurstExceeded(clientIp(req))) {
-    return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
-  }
-
-  // 3. Validate the contract FIRST (N4, round 3): a malformed request
-  //    (bad JSON, unknown persona, oversized message/history, bad symbol)
-  //    must never consume one of the user's daily units. Consumption moved
-  //    below, after every 400/413 path has returned.
+  // 3. Validate the contract FIRST (N4, round 3 + audit 2026-12): a
+  //    malformed request (bad JSON, unknown persona, oversized
+  //    message/history, bad symbol) must never consume one of the
+  //    user's daily units — and, per the audit fix, never a rate-limit
+  //    token either. The per-IP burst check (step 4 below) moved AFTER
+  //    this whole validation region, so every 400/413 path returns
+  //    without touching the counter.
   let body: {
     personaId?: unknown;
     symbol?: unknown;
@@ -406,6 +414,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'History too long' }, { status: 413 });
     }
     history.push({ role: t.role, content: t.content });
+  }
+
+  // 4. Per-IP burst limit — RUN AFTER the validation region (audit 2026-12
+  //    fix, P0): the ugly-path matrix (production-ugly-path-matrix.json)
+  //    captured 429s on the disciple tier because the counter was filled
+  //    by malformed/oversized rows that now fail closed above without
+  //    consuming a token. Every 400/413 path returned without touching
+  //    hit_rate_limit; a request that reaches HERE validated cleanly and
+  //    is entitled to spend a burst token.
+  if (await ipBurstExceeded(clientIp(req))) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
   }
 
   // 4.4 X7 (Round 13, Z6b): the SELF-HOSTED anonymous chat challenge.

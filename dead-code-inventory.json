@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-22T15:38:46.990Z",
-  "scannedModules": 340,
-  "zeroImporterCount": 27,
+  "generatedAt": "2026-12-23T11:56:17.742Z",
+  "scannedModules": 316,
+  "zeroImporterCount": 5,
   "zeroImporterModules": [
     {
       "file": "lib/consensus/graph.ts",
@@ -12,103 +12,15 @@
       "fabricationHint": false
     },
     {
-      "file": "lib/freshness.ts",
+      "file": "lib/fno/strategyEngine.ts",
       "fabricationHint": false
     },
     {
-      "file": "lib/portfolio.ts",
-      "fabricationHint": false
-    },
-    {
-      "file": "lib/responsive.ts",
-      "fabricationHint": false
-    },
-    {
-      "file": "lib/stockApi.ts",
-      "fabricationHint": false
-    },
-    {
-      "file": "lib/text/sanitizeEncoding.ts",
-      "fabricationHint": false
-    },
-    {
-      "file": "lib/theme.tsx",
-      "fabricationHint": false
-    },
-    {
-      "file": "lib/types/bonds.ts",
-      "fabricationHint": false
-    },
-    {
-      "file": "lib/types/forex.ts",
-      "fabricationHint": false
-    },
-    {
-      "file": "lib/types/portfolio.ts",
-      "fabricationHint": false
-    },
-    {
-      "file": "lib/useTranslation.ts",
-      "fabricationHint": false
-    },
-    {
-      "file": "lib/utils/hydration.ts",
-      "fabricationHint": false
-    },
-    {
-      "file": "lib/watchlist.ts",
+      "file": "lib/wisdom/dialogue.ts",
       "fabricationHint": false
     },
     {
       "file": "lib/wisdom/lens.ts",
-      "fabricationHint": false
-    },
-    {
-      "file": "components/PageWrapper.tsx",
-      "fabricationHint": false
-    },
-    {
-      "file": "components/RishiLogo.tsx",
-      "fabricationHint": false
-    },
-    {
-      "file": "components/fno/PayoffChart.tsx",
-      "fabricationHint": false
-    },
-    {
-      "file": "components/shared/PriceChartPanel.tsx",
-      "fabricationHint": false
-    },
-    {
-      "file": "components/shared/TechnicalIndicatorsPanel.tsx",
-      "fabricationHint": false
-    },
-    {
-      "file": "components/stock/LensInsights.tsx",
-      "fabricationHint": false
-    },
-    {
-      "file": "components/stock/LensSelector.tsx",
-      "fabricationHint": false
-    },
-    {
-      "file": "components/stock/RishiDialogue.tsx",
-      "fabricationHint": false
-    },
-    {
-      "file": "components/stock/ShareButton.tsx",
-      "fabricationHint": false
-    },
-    {
-      "file": "hooks/useHydration.ts",
-      "fabricationHint": false
-    },
-    {
-      "file": "hooks/useLivePrice.ts",
-      "fabricationHint": false
-    },
-    {
-      "file": "hooks/useSession.ts",
       "fabricationHint": false
     }
   ],

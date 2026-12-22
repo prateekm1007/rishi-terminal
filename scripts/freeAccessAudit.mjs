@@ -89,6 +89,7 @@ const MUST_NOT_EXIST = [
   { path: "components/premium/PaymentButton.tsx", why: "Razorpay checkout UI" },
   { path: "components/premium/UpgradePrompt.tsx", why: "upgrade modal" },
   { path: "lib/fno/rishiPrompts.ts", why: "dead tier-gated F&O prompt module" },
+  { path: ".github/workflows/zzz_ci.yml", why: "SEC1 2026-12-22: exfil workflow added to main in 665fb6c (2026-11-24, no PR); deleted per founder security order; must never return" },
 ];
 
 // ── helpers ────────────────────────────────────────────────────────────────

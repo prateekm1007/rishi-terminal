@@ -3,6 +3,8 @@
 import type { Bond } from '../../data/bonds';
 import { usePrice } from '../../hooks/useLivePrices';
 import { AssetPriceChart } from '../terminal/AssetPriceChart';
+import { AssetTerminal } from '../terminal/AssetTerminal';
+import { adaptBond } from '../../lib/adapters/bondAdapter';
 import type { UniversalAsset } from '../../lib/types/asset';
 import { dataQualityFromAssetInputs, verdictsAllowed } from '../../lib/dataQuality';
 
@@ -114,11 +116,13 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
   ];
 
 
+  // Commit 4 (audit 2026-12): the UniversalAsset is built by the ONE
+  // bondAdapter (lib/adapters) — the live price observation and the
+  // honest null change (rule 16) override the adapter's seed YTM, and
+  // the display country/type travel as optional header fields instead
+  // of the hand-rolled inline shape.
   const chartAsset = {
-    symbol: bond.symbol,
-    name: bond.name,
-    assetClass: 'bond',
-    category: 'bond',
+    ...adaptBond(bond),
     price: displayPrice,
     // Commit L3 (§9): null is a real state — an unobserved change stays
     // null (rendered as an em dash below), never a 0.00% filler. The unused
@@ -132,6 +136,12 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
     <main style={{ maxWidth: 1400, margin: '0 auto', padding: 24 }}>
       <div style={{ marginBottom: 24 }}>
         <div style={{ marginBottom: 24 }}>
+          {/* Universal asset header (Commit 4: adapters wired; the
+              AI-context disclosure shows the exact prompt block the
+              evidence pipeline assembles for this asset). */}
+          <div style={{ marginBottom: 12 }}>
+            <AssetTerminal asset={chartAsset} />
+          </div>
           <AssetPriceChart asset={chartAsset} />
         </div>
         <div style={{ fontSize: 12, color: '#888', marginBottom: 8 }}>

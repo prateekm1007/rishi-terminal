@@ -55,7 +55,7 @@ source" is no longer a payment bypass. UI hiding remains only as UX.
    per-verdict content is never rendered there.
 4. **(N1, round 3) The seed dataset and the scoring engine no longer ship
    to the client.** `data/stocks/index.ts`, `lib/consensus/**`,
-   `lib/scorers/**` and `lib/scoring/**` are `server-only` (the build fails
+   `lib/scoring/scorers/**` and `lib/scoring/**` are `server-only` (the build fails
    on any client import); list surfaces receive the slim index via RSC
    props; the per-stock display record comes via RSC props on
    /stock/[symbol] or `GET /api/stock/[symbol]`; lab analytics aggregate

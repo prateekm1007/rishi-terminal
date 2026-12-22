@@ -30,7 +30,7 @@ import { vi, describe, it, expect } from "vitest";
 
 import { STOCKS } from "@/data/stocks";
 import type { Stock } from "@/lib/types";
-import { scoreNemish } from "@/lib/scorers/nemish";
+import { scoreNemish } from "@/lib/scoring/scorers/nemish";
 import { runAllScorers } from "@/lib/consensus/orchestrator";
 import { buildConsensus } from "@/lib/consensus/engine";
 import { getStockScore, resolveStockMetrics } from "@/lib/scoring";

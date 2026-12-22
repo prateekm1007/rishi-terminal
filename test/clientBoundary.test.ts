@@ -2,7 +2,7 @@
  * N1 (round 3) — client bundle boundary.
  *
  * The seed dataset (data/stocks/index.ts) and the scoring engine
- * (lib/consensus/**, lib/scorers/**, lib/scoring/**) are server-only:
+ * (lib/consensus/**, lib/scoring/scorers/**, lib/scoring/**) are server-only:
  * any browser that receives them can recompute every per-Rishi verdict.
  * (Commit M3: the verdicts are free for everyone now — the boundary
  * still matters because the ENGINE and the raw dataset are server
@@ -29,7 +29,7 @@ const CLIENT_DIRS = ["app", "components", "hooks"];
 
 /**
  * Modules that must never be reachable from client code.
- * - everything under lib/consensus, lib/scorers, lib/scoring
+ * - everything under lib/consensus, lib/scoring/scorers
  *   EXCEPT the pure-type modules (lib/<tree>/types.ts) — type-only imports
  *   are erased and carry zero runtime bytes;
  * - the numeric seed dataset (data/stocks/index.ts). seedMeta.ts and
@@ -37,8 +37,8 @@ const CLIENT_DIRS = ["app", "components", "hooks"];
  */
 function isBanned(resolvedAbs: string): boolean {
   const rel = path.relative(REPO, resolvedAbs).split(path.sep).join("/");
-  if (rel.startsWith("lib/consensus/") || rel.startsWith("lib/scorers/") || rel.startsWith("lib/scoring/")) {
-    return rel !== "lib/consensus/types.ts" && rel !== "lib/scorers/types.ts";
+  if (rel.startsWith("lib/consensus/") || rel.startsWith("lib/scoring/scorers/") || rel.startsWith("lib/scoring/")) {
+    return rel !== "lib/consensus/types.ts" && rel !== "lib/scoring/scorers/types.ts";
   }
   if (rel === "data/stocks/index.ts" || rel === "data/stocks/index.tsx") return true;
   return false;

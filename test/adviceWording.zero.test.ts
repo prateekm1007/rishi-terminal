@@ -38,7 +38,7 @@
  *
  * Round-47 follow-up (founder audit, same day): the earlier "internal
  * enum keys" exception is WITHDRAWN — the audit named
- * STRONG_BUY/BUY/HOLD/SELL and REDUCE in lib/scorers/types.ts, so the
+ * STRONG_BUY/BUY/HOLD/SELL and REDUCE in lib/scoring/scorers/types.ts, so the
  * enum keys themselves are now descriptive (STRONGLY_FAVORABLE … ) and
  * the LONG/SHORT ScoreMode became UPSIDE/DOWNSIDE. No surface, internal
  * or rendered, carries the advice vocabulary.
@@ -64,7 +64,7 @@ import {
   getAction,
   getGrade,
   type ActionType,
-} from "@/lib/scorers/types";
+} from "@/lib/scoring/scorers/types";
 import { SCREENER_PRESETS } from "@/lib/screener/presets";
 
 /** The founder's listed vocabulary, as standalone words (hyphenated
@@ -166,8 +166,8 @@ describe("P0-6 — the advice vocabulary is gone from UI strings", () => {
 
   it("the audit's five named sites carry none of the vocabulary (round-47 follow-up)", () => {
     const dual = readFileSync("components/score/RishiScoreDual.tsx", "utf8");
-    // 1. lib/scorers/types.ts — the enum keys themselves are descriptive
-    const types = readFileSync("lib/scorers/types.ts", "utf8");
+    // 1. lib/scoring/scorers/types.ts — the enum keys themselves are descriptive
+    const types = readFileSync("lib/scoring/scorers/types.ts", "utf8");
     expect(types).not.toMatch(/STRONG_BUY|REDUCE|"LONG"|"SHORT"|AVOID/);
     expect(types).toContain('"UPSIDE" | "DOWNSIDE"');
     expect(types).toContain('"STRONGLY_FAVORABLE" | "FAVORABLE" | "BALANCED"');

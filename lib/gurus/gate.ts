@@ -31,7 +31,7 @@
 
 import type { DataQuality } from '../dataQuality';
 import { noVerdictCategory, verdictsAllowed } from '../dataQuality';
-import { actionLabel, getAction } from '../scorers/types';
+import { actionLabel, getAction } from '../scoring/scorers/types';
 import type { RishiScore } from '../types';
 import { GURU_HEURISTIC_LABEL } from './heuristic';
 

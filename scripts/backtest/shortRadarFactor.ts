@@ -6,7 +6,7 @@
 // No scoring logic lives here: the factor builds StockMetrics from the
 // world's visible facts and calls the same production function the
 // dashboard calls. The candidate gate (>= 2 trigger flags) mirrors the
-// product path and uses the ONE flag definition (lib/scorers/shortFlags).
+// product path and uses the ONE flag definition (lib/scoring/scorers/shortFlags).
 
 import type { FactorFn } from "../../lib/backtest/engine";
 import type { PricePoint } from "../../lib/backtest/engine";
@@ -15,8 +15,8 @@ import {
   type ShortFundamentalFact,
   type ShortField,
 } from "./shortWorld";
-import { shortFlagsFromMetrics } from "../../lib/scorers/shortFlags";
-import type { StockMetrics } from "../../lib/scorers/types";
+import { shortFlagsFromMetrics } from "../../lib/scoring/scorers/shortFlags";
+import type { StockMetrics } from "../../lib/scoring/scorers/types";
 
 export function metricsFromFields(
   symbol: string,

@@ -1,6 +1,6 @@
 # Damani — Zero-Debt Fortress (Radhakishan Damani)
 
-Tier: **Master** · consensus weight: **2.0** · code: `lib/scorers/damani.ts`
+Tier: **Master** · consensus weight: **2.0** · code: `lib/scoring/scorers/damani.ts`
 
 Defensive quality: no leverage, sustainable returns on capital, predictable
 cash conversion, and a moat that shows up in margins.

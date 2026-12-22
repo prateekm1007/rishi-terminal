@@ -1,7 +1,7 @@
 // lib/gurus/crypto.ts
 // Client-safe METADATA for the crypto guru cards (R3, round 2).
 //
-// The guru SCORERS (lib/scorers/crypto/*) are server-side only: they are
+// The guru SCORERS (lib/scoring/scorers/crypto/*) are server-side only: they are
 // imported exclusively by app/api/gurus/route.ts, which computes the
 // verdicts and tier-slices the response. This module carries only the UI
 // chrome (names, bios, tags) so the client can render what the server

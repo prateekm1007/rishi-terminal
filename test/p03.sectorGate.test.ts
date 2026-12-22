@@ -32,7 +32,7 @@ import { vi, describe, it, expect } from "vitest";
 
 import {
   SCORER_VERDICT_CONTRACT,
-} from "@/lib/scorers/verdictGuards";
+} from "@/lib/scoring/scorers/verdictGuards";
 import { runAllScorers, seedScoringContext, TOTAL_RISHIS } from "@/lib/consensus/orchestrator";
 import { buildConsensus } from "@/lib/consensus/engine";
 import { STOCKS } from "@/data/stocks";
@@ -89,7 +89,7 @@ const observedStock = (sector: string): Stock => ({
 
 describe("P0-3 — the sector gate", () => {
   it("the implementation declares exactly the founder's vocabulary", async () => {
-    const gate = await import("@/lib/scorers/sectorGate");
+    const gate = await import("@/lib/scoring/scorers/sectorGate");
     expect([...gate.LENDER_SECTORS].sort()).toEqual([...FOUNDER_LENDER_SECTORS].sort());
     expect([...gate.LENDER_INAPPLICABLE_FIELDS].sort()).toEqual([...FOUNDER_INAPPLICABLE].sort());
     expect(gate.isLenderSector("Banking")).toBe(true);

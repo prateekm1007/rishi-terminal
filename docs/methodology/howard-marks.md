@@ -1,6 +1,6 @@
 # Howard Marks — Risk Cycle (Howard Marks)
 
-Tier: **Master** · consensus weight: **2.0** · code: `lib/scorers/howardmarks.ts`
+Tier: **Master** · consensus weight: **2.0** · code: `lib/scoring/scorers/howardmarks.ts`
 
 Where in the risk cycle does this price sit: leverage and valuation vs
 safety, asymmetry and size.

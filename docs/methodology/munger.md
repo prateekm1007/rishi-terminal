@@ -1,6 +1,6 @@
 # Munger — Mental Models (Charlie Munger)
 
-Tier: **Master** · consensus weight: **2.0** · code: `lib/scorers/munger.ts`
+Tier: **Master** · consensus weight: **2.0** · code: `lib/scoring/scorers/munger.ts`
 
 Four filters in the Munger spirit: competence circle, inversion, lollapalooza
 quality convergence, and patience.

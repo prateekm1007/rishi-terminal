@@ -12,7 +12,7 @@ const REPO_ROOT = path.dirname(fileURLToPath(import.meta.url));
  * Second line of defence (the first is `import 'server-only'` failing the
  * Next.js build; the third is test/clientBoundary.test.ts walking the
  * transitive runtime graph). A 'use client' file must not import:
- *   - anything under lib/consensus, lib/scorers, lib/scoring
+ *   - anything under lib/consensus, lib/scoring
  *     (except the pure-type modules lib/<tree>/types — `import type` is legal
  *     and carries zero runtime bytes),
  *   - data/stocks (the seed dataset; data/stocks/seedMeta and
@@ -50,13 +50,11 @@ const noServerOnlyImportsInClient = {
       const r = rel.replace(/\.(ts|tsx)$/, "").replace(/\/index$/, "");
       if (
         r === "lib/consensus" ||
-        r === "lib/scorers" ||
         r === "lib/scoring" ||
         r.startsWith("lib/consensus/") ||
-        r.startsWith("lib/scorers/") ||
         r.startsWith("lib/scoring/")
       ) {
-        return r !== "lib/consensus/types" && r !== "lib/scorers/types";
+        return r !== "lib/consensus/types" && r !== "lib/scoring/scorers/types";
       }
       return r === "data/stocks";
     };
@@ -163,7 +161,7 @@ const eslintConfig = defineConfig([
                 "Score via lib/scoring (getStockScore / resolveStockScore). The consensus engine is an internal module (T10).",
             },
             {
-              group: ["**/lib/scorers/rishiScoreV2", "**/lib/scorers/rishiScoreV2.ts"],
+              group: ["**/lib/scoring/scorers/rishiScoreV2", "**/lib/scoring/scorers/rishiScoreV2.ts"],
               message:
                 "The QVPS engine must be imported through lib/scoring (getQvps / calculateQvps re-export). Never present it as the 'Rishi Score' (T10).",
             },

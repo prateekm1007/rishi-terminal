@@ -10,9 +10,9 @@ import { STOCKS } from "@/data/stocks";
 import { dataQualityFromSeedStock, verdictsAllowed } from "@/lib/dataQuality";
 import { getStockScore } from "@/lib/scoring";
 import { rankTopBuy, computeShortRadar, pickStockOfTheDay } from "@/lib/scoring/rankings";
-import { scoreGraham } from "@/lib/scorers/graham";
-import { generateCommentary, generateHeadline } from "@/lib/scorers/commentary";
-import type { StockMetrics } from "@/lib/scorers/types";
+import { scoreGraham } from "@/lib/scoring/scorers/graham";
+import { generateCommentary, generateHeadline } from "@/lib/scoring/scorers/commentary";
+import type { StockMetrics } from "@/lib/scoring/scorers/types";
 import type { Stock } from "@/lib/types";
 
 // Round-47 P0-8: this file pins the LICENSED state — the scorer

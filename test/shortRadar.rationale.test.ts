@@ -14,7 +14,7 @@ import { describe, expect, it } from "vitest";
 import { computeShortRadar, shortFlags } from "@/lib/scoring/rankings";
 import { resolveStockMetrics, calculateQvps } from "@/lib/scoring";
 import { STOCKS } from "@/data/stocks";
-import type { StockMetrics } from "@/lib/scorers/types";
+import type { StockMetrics } from "@/lib/scoring/scorers/types";
 import { SHORT_RADAR_VALIDATION } from "@/lib/shortRadarValidation";
 
 /** Each trigger flag maps to exactly ONE scoring feature. */

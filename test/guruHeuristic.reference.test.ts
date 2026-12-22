@@ -41,13 +41,13 @@ import {
   guruHeuristicProvenanceLine,
   SIMULATED_PERSONA_LABEL,
 } from '@/lib/gurus/heuristic';
-import { actionLabel, getAction } from '@/lib/scorers/types';
-import { scoreSatoshiBodhi } from '@/lib/scorers/crypto/satoshibodhi';
-import { scoreVitalikVeda } from '@/lib/scorers/crypto/vitalikVeda';
-import { scoreMichaelSaylor } from '@/lib/scorers/crypto/michaelsaylor';
-import { scoreJimRogers } from '@/lib/scorers/commodity/jimrogers';
-import { scoreRickRule } from '@/lib/scorers/commodity/rickrule';
-import { scoreDanielYergin } from '@/lib/scorers/commodity/danielyergin';
+import { actionLabel, getAction } from '@/lib/scoring/scorers/types';
+import { scoreSatoshiBodhi } from '@/lib/scoring/scorers/crypto/satoshibodhi';
+import { scoreVitalikVeda } from '@/lib/scoring/scorers/crypto/vitalikVeda';
+import { scoreMichaelSaylor } from '@/lib/scoring/scorers/crypto/michaelsaylor';
+import { scoreJimRogers } from '@/lib/scoring/scorers/commodity/jimrogers';
+import { scoreRickRule } from '@/lib/scoring/scorers/commodity/rickrule';
+import { scoreDanielYergin } from '@/lib/scoring/scorers/commodity/danielyergin';
 import { STOCKS } from '@/data/stocks';
 import { getStockScore } from '@/lib/scoring';
 

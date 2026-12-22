@@ -1,6 +1,6 @@
 # Philip Fisher — Scuttlebutt Growth (Philip Fisher)
 
-Tier: **Specialist** · consensus weight: **1.0** · code: `lib/scorers/philipfisher.ts`
+Tier: **Specialist** · consensus weight: **1.0** · code: `lib/scoring/scorers/philipfisher.ts`
 
 Growth worth holding long: insiders with skin, real reinvestment, EPS
 compounding, and a market big enough to matter.

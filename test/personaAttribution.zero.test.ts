@@ -79,13 +79,13 @@ describe("P0-7 — real-person quotes and attributions are gone", () => {
   });
 
   it("the Jhunjhunwala commentary line is deleted", () => {
-    const commentary = read("lib/scorers/commentary.ts");
+    const commentary = read("lib/scoring/scorers/commentary.ts");
     expect(commentary).not.toContain("As Jhunjhunwala would say");
     expect(commentary).not.toMatch(/Jhunjhunwala/);
   });
 
   it("the Graham attribution is corrected — margin of safety, not the Buffett 'first rule'", () => {
-    const commentary = read("lib/scorers/commentary.ts");
+    const commentary = read("lib/scoring/scorers/commentary.ts");
     // The misattributed formulation is gone...
     expect(commentary).not.toContain("the first rule of investing is: do not lose money");
     // ...and Graham is correctly credited with HIS documented concept.

@@ -5,9 +5,29 @@ import { yahooChartSchema } from "@/lib/validation/schemas";
 import { normalizeSymbolInput } from "@/lib/registry/validateInput";
 import { checkRateLimit } from "@/lib/rateLimit";
 
-function cleanNumArray(arr: unknown): number[] {
-  if (!Array.isArray(arr)) return [];
-  return arr.filter((v): v is number => typeof v === "number" && Number.isFinite(v));
+/** F005 (2026-12-22): filter OHLCV rows WHOLE — a day missing any of
+ *  high/low/close/volume is dropped entirely, keeping the arrays
+ *  aligned (the previous per-array filters shifted days out of
+ *  alignment whenever Yahoo returned a null in one field). */
+function cleanRows(quote: { high?: unknown[]; low?: unknown[]; close?: unknown[]; volume?: unknown[] } | undefined) {
+  const n = Math.min(
+    quote?.high?.length ?? 0,
+    quote?.low?.length ?? 0,
+    quote?.close?.length ?? 0,
+    quote?.volume?.length ?? 0,
+  );
+  const highs: number[] = [];
+  const lows: number[] = [];
+  const closes: number[] = [];
+  const volumes: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const h = quote?.high?.[i], l = quote?.low?.[i], c = quote?.close?.[i], v = quote?.volume?.[i];
+    const ok = (x: unknown) => typeof x === "number" && Number.isFinite(x);
+    if (ok(h) && ok(l) && ok(c) && ok(v)) {
+      highs.push(h as number); lows.push(l as number); closes.push(c as number); volumes.push(v as number);
+    }
+  }
+  return { highs, lows, closes, volumes };
 }
 
 export async function GET(req: NextRequest) {
@@ -29,11 +49,13 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: `Unknown symbol: ${symbolRaw.slice(0, 20)}` }, { status: 400 });
   }
 
-  // Default mapping for Indian equities
-  const yahooSymbol =
-    symbolRaw.includes(".") || symbolRaw.startsWith("^") || symbolRaw.includes("=")
-      ? symbolRaw
-      : `${symbolRaw}.NS`;
+  // F005: build the Yahoo symbol from the NORMALIZED registry symbol
+  // (the old code forwarded the raw input — 'tcs' reached Yahoo as
+  // 'tcs.NS'). Composite tokens (indexes '^…', forex '=X', dots)
+  // pass through as-is after canonicalization.
+  const yahooSymbol = symbol.includes(".") || symbol.startsWith("^") || symbol.includes("=")
+    ? symbol
+    : `${symbol}.NS`;
 
   try {
     const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSymbol)}?interval=1d&range=6mo`;
@@ -52,12 +74,11 @@ export async function GET(req: NextRequest) {
     const result = json.chart.result?.[0];
     const quote = result?.indicators?.quote?.[0];
 
-    const closes = cleanNumArray(quote?.close);
-    const highs = cleanNumArray(quote?.high);
-    const lows = cleanNumArray(quote?.low);
-    const volumes = cleanNumArray(quote?.volume);
+    const { highs, lows, closes, volumes } = cleanRows(quote);
 
-    if (closes.length < 20 || highs.length < 20 || lows.length < 20) {
+    if (closes.length < 35) {
+      // 35 = MACD's honest minimum; the indicator module nulls fields
+      // below their own cutoffs (F004).
       return NextResponse.json({ error: "Insufficient OHLCV data" }, { status: 502 });
     }
 
@@ -65,7 +86,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json(
       {
-        symbol: symbolRaw,
+        symbol,
         yahooSymbol,
         indicators,
         lastUpdated: new Date().toISOString(),
@@ -80,10 +101,9 @@ export async function GET(req: NextRequest) {
       }
     );
   } catch (e) {
-    return NextResponse.json(
-      { error: e instanceof Error ? e.message : "Failed to compute technicals" },
-      { status: 500 }
-    );
+    // F005 (rule 10): generic outward, detailed inward.
+    console.error("[/api/technical] upstream/compute failed:", e);
+    return NextResponse.json({ error: "Technical data unavailable" }, { status: 502 });
   }
 }
 function clientIp(req: NextRequest): string {

@@ -20,24 +20,12 @@ function scoreColor(s: number): string {
   return s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444';
 }
 
-function scoreLabel(s: number): string {
-  return s >= 75 ? 'High Conviction' : s >= 55 ? 'Balanced' : s >= 35 ? 'Conflict' : 'Low Conviction';
-}
-
 function spreadLabel(spread: number): string {
   return spread < 20 ? 'Strong Consensus'
     : spread < 40 ? 'Mild Disagreement'
     : spread < 60 ? 'Moderate Disagreement'
     : spread < 80 ? 'Significant Disagreement'
     : 'Sharp Division';
-}
-
-function spreadNarrative(spread: number): string {
-  return spread < 20 ? 'The Council broadly agrees.'
-    : spread < 40 ? 'The Council mildly disagrees.'
-    : spread < 60 ? 'The Council is divided.'
-    : spread < 80 ? 'The Council strongly disagrees.'
-    : 'The Council is sharply divided.';
 }
 
 function spreadColor(spread: number): string {
@@ -138,6 +126,22 @@ export default function IntelligenceTab({ rows }: Props) {
   const portfolioBull = rishiAverages[0];
   const portfolioBear = rishiAverages[rishiAverages.length - 1];
 
+  // Philosophy grid cap (audit 2026-12): Top 5 bulls + Top 5 bears. For
+  // a mid-size roster this is the whole list; for the full 21-Rishi
+  // registry it keeps the grid at 10 decision-relevant rows instead of
+  // every row. Deterministic merge: bulls first (avg desc), then bears
+  // (avg asc) not already shown.
+  const philosophyRishis = useMemo(() => {
+    if (rishiAverages.length === 0) return [];
+    const bulls = rishiAverages.slice(0, 5);
+    const bears = [...rishiAverages]
+      .sort((a, b) => a.avg - b.avg)
+      .filter(r => !bulls.some(b => b.name === r.name))
+      .slice(0, 5)
+      .sort((a, b) => b.avg - a.avg);
+    return [...bulls, ...bears];
+  }, [rishiAverages]);
+
   // Portfolio-wide disagreement
   const avgSpread = useMemo(() => {
     if (enriched.length === 0) return 0;
@@ -184,14 +188,6 @@ export default function IntelligenceTab({ rows }: Props) {
       }
     }
     return conflicts.sort((a, b) => b.spread - a.spread).slice(0, 6);
-  }, [enriched]);
-
-  // Knowledge Coverage %: % of portfolio where score >= 55 AND spread < 40
-  const knowledgeCoverage = useMemo(() => {
-    const total = enriched.reduce((s, h) => s + h.current, 0);
-    if (total <= 0) return 0;
-    const covered = enriched.filter(h => h.score >= 55 && h.tensionSpread < 40).reduce((s, h) => s + h.current, 0);
-    return Math.round((covered / total) * 100);
   }, [enriched]);
 
   // Macro Regime Fit: cyclical vs defensive positioning
@@ -318,11 +314,14 @@ export default function IntelligenceTab({ rows }: Props) {
         </div>
       </div>
 
-      {/* Row 2: Philosophy Alignment Table */}
+      {/* Row 2: Philosophy Alignment — Top 5 Bulls + Top 5 Bears
+          (audit 2026-12: the full 20-Rishi grid was too much data for a
+          decision surface; the heatmap below still covers the top 6 × all
+          holdings for anyone who wants the long view) */}
       <div style={card}>
-        <div style={sectionLabel}>Philosophy Alignment — All {rishiAverages.length} Rishis</div>
+        <div style={sectionLabel}>Philosophy Alignment — Top 5 Bulls / Top 5 Bears</div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 10 }}>
-          {rishiAverages.map((r, idx) => (
+          {philosophyRishis.map((r, idx) => (
             <div key={r.name} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', borderBottom: '1px solid rgba(30,41,59,0.4)' }}>
               <div style={{ width: 24, fontFamily: 'monospace', fontSize: 11, color: 'var(--text-muted)', textAlign: 'right' }}>
                 #{idx + 1}
@@ -428,56 +427,6 @@ export default function IntelligenceTab({ rows }: Props) {
             ))}
           </div>
         )}
-      </div>
-
-      {/* Row 5: Per-holding debate */}
-      <div style={card}>
-        <div style={sectionLabel}>Per-Holding Rishi Verdict</div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 10 }}>
-          {enriched.map(h => (
-            <div key={h.symbol} style={{ padding: 14, border: '1px solid rgba(30,41,59,0.8)', borderRadius: 8, background: 'rgba(15,23,42,0.4)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
-                <Link href={`/stock/${h.symbol}`} style={{ color: '#D4AF37', fontFamily: 'monospace', fontWeight: 900, textDecoration: 'none' }}>
-                  {h.symbol}
-                </Link>
-                <span style={{ fontFamily: 'monospace', fontWeight: 900, color: scoreColor(h.score) }}>{h.score}</span>
-              </div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8 }}>{h.category}</div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                <div style={{ fontSize: 11 }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Bull: </span>
-                  <span style={{ color: '#22C55E', fontWeight: 700 }}>{h.topBull?.full ?? '—'}</span>
-                </div>
-                <div style={{ fontSize: 11 }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Bear: </span>
-                  <span style={{ color: '#EF4444', fontWeight: 700 }}>{h.topBear?.full ?? '—'}</span>
-                </div>
-              </div>
-              <div style={{ marginTop: 8, fontSize: 10, color: spreadColor(h.tensionSpread) }}>
-                {spreadNarrative(h.tensionSpread)} (spread: {h.tensionSpread})
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-
-      {/* Knowledge Coverage */}
-      <div style={{ ...card, borderLeft: '3px solid #38BDF8' }}>
-        <div style={sectionLabel}>{t("intel.knowledgeCoverage")}</div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 48, fontWeight: 900, fontFamily: 'monospace', color: knowledgeCoverage >= 75 ? '#22C55E' : knowledgeCoverage >= 50 ? '#D4AF37' : '#EF4444' }}>
-              {knowledgeCoverage}%
-            </div>
-            <div style={{ fontSize: 12, color: '#94A3B8', marginTop: 4 }}>
-              of portfolio value has adequate conviction (score ≥ 55 + low conflict)
-            </div>
-          </div>
-          <div style={{ width: 200, height: 10, background: 'rgba(30,41,59,0.8)', borderRadius: 5, overflow: 'hidden' }}>
-            <div style={{ width: knowledgeCoverage + '%', height: '100%', background: knowledgeCoverage >= 75 ? '#22C55E' : knowledgeCoverage >= 50 ? '#D4AF37' : '#EF4444', transition: 'width 0.3s ease' }} />
-          </div>
-        </div>
       </div>
 
       {/* Top Conflict Pairs */}

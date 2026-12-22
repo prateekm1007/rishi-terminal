@@ -58,29 +58,38 @@ function fmtPeriod(p: string): string {
 
 export function QuarterlyChart({ symbol, refreshMs = 3_600_000 }: Props) {
   const [rows, setRows] = useState<QuarterRow[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<"loading" | "unavailable" | "live">("loading");
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   const fetchData = useCallback(async () => {
     if (!symbol) return;
     try {
-      setLoading(true);
+      setStatus("loading");
       const res = await fetch(
         `/api/fundamentals?symbol=${encodeURIComponent(symbol)}&type=quarterly`,
         { cache: "no-store" }
       );
+      if (res.status === 503) {
+        // F001: unavailable upstream — empty state, no LIVE badge, no
+        // numbers. The old code badged any 200 as LIVE, including the
+        // source:"generated" fabrication it then rendered as numbers.
+        setRows([]);
+        setStatus("unavailable");
+        setError(null);
+        return;
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
       const q: QuarterRow[] = Array.isArray(json?.quarters) ? json.quarters.slice(-8) : [];
       setRows(q);
       setError(null);
+      setStatus(q.length > 0 && json?.source === "screener" ? "live" : "unavailable");
     } catch (e) {
       // ENG-6: unknown-typed catch — the message renders only when the
       // thrown value actually carries one (a bare string throw included).
       setError(e instanceof Error ? e.message : typeof e === "string" && e ? e : "Failed");
-    } finally {
-      setLoading(false);
+      setStatus("unavailable");
     }
   }, [symbol]);
 
@@ -108,6 +117,12 @@ export function QuarterlyChart({ symbol, refreshMs = 3_600_000 }: Props) {
 
   if (!symbol) return null;
 
+  const badge =
+    status === "loading" ? { text: "LOADING…", bg: "rgba(245,158,11,0.15)", fg: "#F59E0B", border: "rgba(245,158,11,0.3)" } :
+    status === "unavailable" ? { text: "UNAVAILABLE", bg: "rgba(148,163,184,0.12)", fg: "#94A3B8", border: "rgba(148,163,184,0.3)" } :
+    error ? { text: "OFFLINE", bg: "rgba(239,68,68,0.15)", fg: "#EF4444", border: "rgba(239,68,68,0.3)" } :
+    { text: "LIVE", bg: "rgba(34,197,94,0.12)", fg: "#22C55E", border: "rgba(34,197,94,0.25)" };
+
   return (
     <div className="card-sacred p-6" style={{ borderRadius: 16, background: COLORS.cardBg, border: `1px solid ${COLORS.border}`, position: "relative", overflow: "hidden" }}>
       {/* Ambient glow */}
@@ -126,17 +141,18 @@ export function QuarterlyChart({ symbol, refreshMs = 3_600_000 }: Props) {
         <div style={{
           fontSize: 9, fontWeight: 700, letterSpacing: 1,
           padding: "3px 10px", borderRadius: 20,
-          background: loading ? "rgba(245,158,11,0.15)" : error ? "rgba(239,68,68,0.15)" : "rgba(34,197,94,0.12)",
-          color: loading ? "#F59E0B" : error ? "#EF4444" : "#22C55E",
-          border: `1px solid ${loading ? "rgba(245,158,11,0.3)" : error ? "rgba(239,68,68,0.3)" : "rgba(34,197,94,0.25)"}`,
+          background: badge.bg, color: badge.fg,
+          border: `1px solid ${badge.border}`,
         }}>
-          {loading ? "LOADING…" : error ? "OFFLINE" : "LIVE"}
+          {badge.text}
         </div>
       </div>
 
       {/* Empty / error fallback */}
-      {!loading && !error && data.length === 0 && (
-        <div style={{ color: COLORS.textMuted, fontSize: 12, padding: "40px 0", textAlign: "center" }}>No quarterly data available.</div>
+      {status === "unavailable" && !error && (
+        <div style={{ color: COLORS.textMuted, fontSize: 12, padding: "40px 0", textAlign: "center" }}>
+          Quarterly results unavailable — live source not reachable; no data is shown rather than estimated numbers.
+        </div>
       )}
 
       {/* Bar Graph */}

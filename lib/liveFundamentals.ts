@@ -43,16 +43,19 @@ export interface FullFundamentals {
   source: "screener" | "yahoo+nse" | "static";
 }
 
+/** F001 2026-12-22: "generated" is gone from the vocabulary — quarterly
+ *  data is either live (screener) or the route answers 503 unavailable. */
 export interface QuarterlyData {
   symbol: string;
   quarters: { period: string; revenue: number; netProfit: number; opm: number }[];
-  source: "screener" | "generated";
+  source: "screener";
 }
 
+/** F001 2026-12-22: same contract as QuarterlyData. */
 export interface ShareholdingData {
   symbol: string;
   history: { period: string; promoter: number; fii: number; dii: number; public: number }[];
-  source: "screener" | "generated";
+  source: "screener";
 }
 
 const cachedFundamentals: Map<string, FullFundamentals> | null = null;

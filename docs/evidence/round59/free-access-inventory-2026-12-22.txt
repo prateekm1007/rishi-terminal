@@ -1,0 +1,115 @@
+files=86 occurrences=565
+  documentation: 16 files / 107 occurrences
+  runtime-entitlement: 6 files / 16 occurrences
+  payment-surface: 6 files / 39 occurrences
+  legitimate-concept: 32 files / 127 occurrences
+  ui-copy: 8 files / 40 occurrences
+  db-persistence: 5 files / 145 occurrences
+  test: 13 files / 91 occurrences
+
+UNCLASSIFIED matches (105) — classify before any deletion:
+  app/api/intelligence/route.ts: {"upgrade":1}
+  components/screener/IntelligenceDrawer.tsx: {"upgrade":1}
+  docs/ACCESS_MODEL.md: {"student":2,"disciple":2,"seeker":2,"pricing":3,"upgrade":2,"Razorpay":1,"paid":3,"premium":3}
+  docs/DR.md: {"checkout":1}
+  docs/HF_STAGING_MEASUREMENTS.md: {"paid":1}
+  docs/INTELLIGENCE_INVENTORY.md: {"upgrade":1,"paid":1}
+  docs/INTELLIGENCE_ROADMAP.md: {"pricing":2}
+  docs/evidence/commit-m/m5-gate-bite-proof.txt: {"TIER_CONFIG":1,"seeker":1,"checkout":2,"Razorpay":1,"premium":2}
+  docs/evidence/commit-m/m9-ci-jobs.txt: {"checkout":6}
+  docs/evidence/commit-m/m9-ci-workflow-runs.json: {"pricing":1}
+  docs/evidence/commit-m/production-free-access-matrix.json: {"student":7,"disciple":8,"seeker":10,"pricing":1,"upgrade":2,"checkout":1}
+  docs/evidence/commit-n/n1-failfirst-lab-data.txt: {"student":23,"disciple":22,"seeker":16,"tierExpiresAt":3,"pricing":1,"upgrade":1,"checkout":1,"Razorpay":1,"paid":1}
+  docs/evidence/commit-n/production-free-access-matrix.json: {"student":7,"disciple":8,"seeker":10,"pricing":1,"upgrade":2,"checkout":1}
+  docs/evidence/commit-o/deploy-blocker-and-closure-runbook.md: {"checkout":1}
+  docs/evidence/commit-o/failfirst-o7-route-audit-raw.txt: {"pricing":1}
+  docs/evidence/commit-o/raw-provider-diagnostics.md: {"upgrade":1}
+  docs/evidence/round10/ai-latency-battery-r10-baseline.json: {"pricing":1}
+  docs/evidence/round10/production-receipt-03ef7fe.json: {"student":2,"disciple":2,"seeker":2,"pricing":1}
+  docs/evidence/round10/r912-registry-production-proof.json: {"pricing":1}
+  docs/evidence/round11/ai-latency-battery-r10-03-after-7dbe1e8.json: {"seeker":1}
+  docs/evidence/round11/ai-multitool-composition-probe.json: {"upgrade":1}
+  docs/evidence/round11/x1-deploy-budget.md: {"upgrade":1}
+  docs/evidence/round12/feature-depth-audit-round1.md: {"pricing":1,"upgrade":1}
+  docs/evidence/round12/production-closure-e214b52.md: {"disciple":1,"checkout":1}
+  docs/evidence/round12/production-receipt-751d5b6.json: {"student":2,"disciple":2,"seeker":2,"pricing":1}
+  docs/evidence/round12/production-receipt-e214b52.json: {"student":2,"disciple":2,"seeker":2,"pricing":1}
+  docs/evidence/round12/ugly-path-matrix-e214b52.json: {"student":8,"disciple":12,"seeker":8}
+  docs/evidence/round12/y1-failfirst-vitest.txt: {"seeker":2,"upgrade":2,"paid":2}
+  docs/evidence/round14/rate-limit-catchup.md: {"upgrade":1}
+  docs/evidence/round14/x3-07-portfolio-import.md: {"pricing":1}
+  docs/evidence/round15/ai-latency-battery-r15-after.json: {"upgrade":1}
+  docs/evidence/round15/ai-latency-battery-r15-baseline.json: {"upgrade":1}
+  docs/evidence/round15/ai-latency-battery-r15l-baseline.json: {"seeker":1}
+  docs/evidence/round15/b7-e6-09-rollback-drill.md: {"checkout":1}
+  docs/evidence/round15/b7-r4-06-i18n.md: {"pricing":4}
+  docs/evidence/round16/ai-battery-r16-fresh.json: {"pricing":1,"upgrade":1}
+  docs/evidence/round18/ai-battery-r18-after.json: {"seeker":1}
+  docs/evidence/round18/ai-latency-battery-r18-authenticated.json: {"seeker":1}
+  docs/evidence/round18/e4-scheduler-decision.md: {"paid":3}
+  docs/evidence/round18/e4-scheduler-diagnostic.md: {"paid":1}
+  docs/evidence/round23/g7-latency-battery.json: {"pricing":1,"upgrade":2}
+  docs/evidence/round25/g7-driver1-battery.json: {"seeker":1}
+  docs/evidence/round25/g7-fastpath-after.json: {"upgrade":1}
+  docs/evidence/round42/red-d3-output.txt: {"seeker":1,"upgrade":1,"paid":1}
+  docs/evidence/round44/defect-repro-output.txt: {"pricing":6}
+  docs/evidence/round44/defect-repro2-output.txt: {"pricing":2}
+  docs/evidence/round44/int-wp1.md: {"pricing":5}
+  docs/evidence/round44/red-pricing-claim.txt: {"pricing":5}
+  docs/evidence/round44/red-rishi-count.txt: {"pricing":2}
+  docs/evidence/round44/wp1-crawl-RED3.txt: {"pricing":2}
+  docs/evidence/round45/b1-removal.md: {"pricing":1}
+  docs/evidence/round45/green-c1-vitest.txt: {"seeker":21}
+  docs/evidence/round45/red-b1-vitest.txt: {"seeker":1,"upgrade":1,"paid":1}
+  docs/evidence/round45/red-c1-vitest-full.txt: {"seeker":21}
+  docs/evidence/round45/red-d3-removal.txt: {"seeker":1,"upgrade":1,"paid":1}
+  docs/evidence/round46/audit-intake.md: {"pricing":1}
+  docs/evidence/round46/green-p02-build.txt: {"pricing":1}
+  docs/evidence/round46/green-p02-vitest.txt: {"seeker":21}
+  docs/evidence/round46/green-p02b-vitest.txt: {"seeker":21}
+  docs/evidence/round47/p0-8-license-gate.md: {"pricing":1}
+  docs/evidence/round47/red-p07-personaattribution-vitest.txt: {"pricing":7,"upgrade":1,"checkout":1,"paid":2,"premium":2}
+  docs/evidence/round47/red-p08-liveclaims-vitest.txt: {"pricing":9,"upgrade":1,"checkout":1,"premium":2}
+  docs/evidence/round49/red-resp2-news-unhide.txt: {"pricing":4}
+  docs/evidence/round50/rules3-rishi-count-wording.md: {"pricing":3}
+  docs/evidence/round51/red-rishi21-decision.txt: {"disciple":1,"tierExpiresAt":2,"pricing":2,"Razorpay":1,"paid":6}
+  docs/evidence/round51/red-rishis-formula.txt: {"premium":4}
+  docs/evidence/round55/r55-batch2-adoption-record.md: {"upgrade":1}
+  docs/evidence/round56/promptfoo-ci.md: {"upgrade":3}
+  docs/evidence/round57/nseperm-live-today.md: {"premium":1}
+  docs/evidence/round9/production-receipt.json: {"student":2,"disciple":2,"seeker":2,"pricing":1}
+  docs/intelligence/chatContext.md: {"upgrade":2}
+  docs/intelligence/stockIntelligence.md: {"upgrade":1}
+  docs/methodology/lynch.md: {"paid":1}
+  lib/chat/challenge.ts: {"paid":1}
+  lib/chat/globalSpend.ts: {"paid":1}
+  lib/i18n/coreNamespaces.ts: {"pricing":2}
+  lib/intelligence/types.ts: {"upgrade":2}
+  lib/quoteCache.ts: {"paid":1}
+  lib/scorers/sectorGate.ts: {"paid":1}
+  lib/services/rishiMemory.ts: {"paid":1}
+  lib/wisdom/historicalParallels.ts: {"pricing":1,"premium":1}
+  messages/pseudo.json: {"pricing":4,"upgrade":1,"checkout":2,"premium":2}
+  scripts/aiLatencyBattery.mjs: {"seeker":1}
+  scripts/aiLoopAudit.mjs: {"Razorpay":1}
+  scripts/ci/account_deletion_invariants.sql: {"student":1,"tier_purchased":1}
+  scripts/ci/branchCheck.mjs: {"checkout":1}
+  scripts/drill/rollbackDrill.mjs: {"checkout":1}
+  scripts/prodFreeAccessMatrix.mjs: {"student":6,"disciple":7,"seeker":14,"tierExpiresAt":2,"pricing":2,"upgrade":2,"checkout":3,"Razorpay":1}
+  scripts/provenanceAudit.ts: {"checkout":2}
+  scripts/round44/defectRepro.mjs: {"pricing":7}
+  scripts/round44/defectRepro2.mjs: {"pricing":4}
+  scripts/wp1RouteCrawl.mjs: {"pricing":1}
+  test/anonymous.access.test.ts: {"upgrade":1}
+  test/copyAudit.zero.test.ts: {"pricing":15,"checkout":1}
+  test/financialIntent.test.ts: {"seeker":1}
+  test/freeAccess.contract.test.ts: {"TIER_CONFIG":1,"student":9,"disciple":10,"seeker":12,"tierExpiresAt":3,"pricing":4,"upgrade":5,"checkout":5,"Razorpay":2,"paid":2}
+  test/liveClaims.zero.test.ts: {"pricing":6,"checkout":3}
+  test/portfolio.import.test.ts: {"pricing":1}
+  test/pricingClaim.honesty.test.ts: {"pricing":9}
+  test/rishiCount.decision.test.ts: {"pricing":3}
+  test/rishiCount.unification.test.ts: {"pricing":13}
+  test/session.free.test.ts: {"student":1,"disciple":3,"seeker":3,"tierExpiresAt":4}
+  test/vercelIgnore.test.ts: {"checkout":2}
+  test/wp1.routeMetadata.test.ts: {"pricing":2}
+  test/z1.vercelIgnore.test.ts: {"checkout":3}

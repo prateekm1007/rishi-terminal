@@ -46,7 +46,12 @@ import { generateEvidenceGroundedAnswer, toChatWire } from '@/lib/ai/router';
  *   Non-equity instruments receive the canonical price observation plus
  *   an explicit non-equity note from the evidence assembler.
  * - Limits: message <= 2000 chars; history <= 20 turns and <= 8000 chars
- *   total; roles restricted to user|assistant.
+ *   total; roles restricted to user|assistant. Ordering (P0 fix, audit
+ *   2026-12): ALL non-billable validation (JSON parse, persona, message,
+ *   symbol, history) returns BEFORE the per-IP burst limiter consumes its
+ *   first token; the burst check then precedes every billable admission
+ *   (challenge, global reservation, daily quota). Invalid requests fail
+ *   with their target 400/413 codes, never a spurious 429.
  * - Quotas: per-IDENTITY daily quota (Supabase chat_usage — account id,
  *   or the deterministic per-IP uuid for anonymous callers) plus a per-IP
  *   burst limit. One common free quota either way (Commit M5).
@@ -76,8 +81,17 @@ const MAX_HISTORY_CHARS = 8000;
 export const FREE_CHAT_DAILY_QUOTA = 150;
 
 // ── per-IP burst limiter: PERSISTENT, shared across instances (R6) ──
+// P0 fix (audit 2026-12): the burst check used to run BEFORE the contract
+// validation, so a matrix/scan of invalid requests (malformed JSON,
+// oversized payloads, unknown personas) burned burst tokens and the
+// production ugly-path capture surfaced spurious 429s instead of the
+// target 400/413 codes. Ordering is now strict (production-ugly-path-
+// matrix.json, disciple tier): every non-billable failure returns
+// BEFORE the first rate-limit token is consumed; the burst check runs
+// after the validation region and before the challenge/quota admission
+// (it still bounds every billable request).
 const BURST_WINDOW_SECONDS = 60;
-const BURST_MAX_REQUESTS = 12;
+const BURST_MAX_REQUESTS = 20;
 
 function clientIp(req: NextRequest): string {
   // VERIFIED against the Vercel docs (N4, round 3):
@@ -259,10 +273,11 @@ export async function POST(req: NextRequest) {
   //    ANON_ID_PEPPER over the /64-truncated IP). Neither path is a
   //    feature gate — every caller gets the same pipeline, evidence loop,
   //    grounding and ONE common free quota (R12 spend control retained).
+  const ip = clientIp(req);
   const user = await getSessionUser();
   let quotaIdentity: string;
   try {
-    quotaIdentity = user?.id ?? anonQuotaIdFromEnv(clientIp(req));
+    quotaIdentity = user?.id ?? anonQuotaIdFromEnv(ip);
   } catch {
     // W3: no pepper configured — the anonymous identity REFUSES to degrade
     // to a pepperless digest (Constitution rule 6: fail closed, never a
@@ -271,12 +286,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Chat unavailable' }, { status: 503 });
   }
 
-  // 2. Burst limit per IP.
-  if (await ipBurstExceeded(clientIp(req))) {
-    return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
-  }
-
-  // 3. Validate the contract FIRST (N4, round 3): a malformed request
+  // 2. Validate the contract FIRST (N4, round 3): a malformed request
   //    (bad JSON, unknown persona, oversized message/history, bad symbol)
   //    must never consume one of the user's daily units. Consumption moved
   //    below, after every 400/413 path has returned.
@@ -406,6 +416,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'History too long' }, { status: 413 });
     }
     history.push({ role: t.role, content: t.content });
+  }
+
+  // 2.5 Burst limit per IP — AFTER the whole validation region (P0 fix,
+  //     audit 2026-12): a malformed or oversized request now returns its
+  //     400/413 above WITHOUT consuming a burst token, so an ugly-path
+  //     matrix run (or any scan of invalid requests) no longer exhausts
+  //     the burst window and trips spurious 429s on subsequent legitimate
+  //     requests. Still BEFORE every billable admission (challenge, global
+  //     reservation, daily quota) so the limiter keeps bounding real spend.
+  if (await ipBurstExceeded(ip)) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
   }
 
   // 4.4 X7 (Round 13, Z6b): the SELF-HOSTED anonymous chat challenge.

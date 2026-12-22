@@ -138,8 +138,8 @@ const CLASSIFY = {
   'app/privacy/page.tsx': { cat: 'documentation', note: 'privacy copy: subscription/tier/Razorpay statements — updated to reflect the free product + retained historical records' },
   'app/terms/page.tsx': { cat: 'documentation', note: 'terms section 4 (paid tiers and refunds) — rewritten for the free product; counsel review still FD-14' },
   'README.md': { cat: 'documentation', note: 'pricing mention in overview' },
-  'AUDIT_FINDINGS_COMPREHENSIVE.md': { cat: 'documentation', note: 'historical audit report — preserved verbatim (evidence)' },
-  'AUDIT_REPORT_20260616_233109.md': { cat: 'documentation', note: 'historical audit report — preserved verbatim (evidence)' },
+  'docs/archive/AUDIT_FINDINGS_COMPREHENSIVE.md': { cat: 'documentation', note: 'historical audit report — preserved verbatim (evidence); archived 2026-12-22' },
+  'docs/archive/AUDIT_REPORT_20260616_233109.md': { cat: 'documentation', note: 'historical audit report — preserved verbatim (evidence); archived 2026-12-22, superseded notice added' },
   'CONSTITUTION.md': { cat: 'documentation', note: 'governing rules — DO NOT MODIFY (tier mentions are rule evidence)' },
   'data/security-master/SOURCES.md': { cat: 'documentation', note: 'NSE column documentation (PAID UP VALUE is an exchange field name)' },
 

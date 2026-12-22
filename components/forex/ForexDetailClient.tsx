@@ -6,6 +6,7 @@ import Link from 'next/link';
 import type { ForexPair } from '../../data/forex';
 import { usePrice } from '../../hooks/useLivePrices';
 import { AssetPriceChart } from '../terminal/AssetPriceChart';
+import { adaptForex } from '../../lib/adapters/forexAdapter';
 import { dataQualityFromAssetInputs, verdictsAllowed } from '../../lib/dataQuality';
 
 const TABS = [
@@ -344,12 +345,7 @@ const { price: livePriceData } = usePrice(forexSymbol);
               </div>
 
               <AssetPriceChart
-                asset={{
-                  symbol: forexSymbol,
-                  name: pair.name,
-                  category: 'forex',
-                  price: livePair.spotRate,
-                } as any}
+                asset={adaptForex({ ...pair, symbol: forexSymbol, spotRate: livePair.spotRate })}
               />
             </div>
 

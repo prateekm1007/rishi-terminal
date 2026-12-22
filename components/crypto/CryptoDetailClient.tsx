@@ -8,6 +8,7 @@ import { formatUsdCompact } from '../../lib/format';
 import { usePrice } from '../../hooks/useLivePrices';
 import { CRYPTO_ONCHAIN } from '../../data/crypto';
 import type { UniversalAsset } from '../../lib/types/asset';
+import { adaptCrypto } from '../../lib/adapters/cryptoAdapter';
 import { AssetPriceChart } from '../terminal/AssetPriceChart';
 import { CRYPTO_GURUS } from '../../lib/gurus/crypto';
 import { ProvenanceChip } from '../shared/ProvenanceChip';
@@ -127,15 +128,14 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
   const bears = rishiScores.filter(r => r.result.score !== null && r.result.score < 45);
   const neutrals = rishiScores.filter(r => r.result.score !== null && r.result.score >= 45 && r.result.score < 65);
 
+  // Audit 2026-12 (adapter wiring): hand-built literal -> the ONE crypto
+  // adapter; the live observation overrides the registry price/change.
   const chartAsset: UniversalAsset = {
-    symbol: asset.symbol,
-    name: asset.name,
-    category: 'crypto',
+    ...adaptCrypto(asset),
     price: displayPrice,
     // Commit L3 (§9): null is a real state — an unobserved change stays
     // null (rule 16), never a 0.00% shape filler.
     change24h: displayChange,
-    metadata: asset,
   };
 
   const onchain = CRYPTO_ONCHAIN[asset.symbol] ?? {};

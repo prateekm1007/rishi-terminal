@@ -10,9 +10,12 @@
  * Usage: node scripts/deadCodeInventory.mjs
  */
 import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { join, relative, dirname, resolve, normalize } from "node:path";
+import { join, relative, dirname, resolve, normalize, sep } from "node:path";
 
 const ROOT = process.cwd();
+// Windows path.relative() yields backslashes; every path check below and in
+// the report is written with forward slashes, so normalize once here.
+const relPosix = (from, to) => relative(from, to).split(sep).join("/");
 const SCAN_DIRS = ["lib", "components", "hooks", "app", "test", "scripts"];
 const EXTS = [".ts", ".tsx", ".js", ".jsx", ".mjs", ".mts", ".json"];
 
@@ -29,7 +32,7 @@ function walk(dir, out = []) {
 
 const allFiles = SCAN_DIRS.flatMap(d => walk(join(ROOT, d)));
 const moduleFiles = allFiles.filter(f => {
-  const rel = relative(ROOT, f);
+  const rel = relPosix(ROOT, f);
   return /^(lib|components|hooks)\//.test(rel) && !/\.test\.|\.d\.ts$/.test(rel) && !rel.endsWith(".json");
 });
 const fileSet = new Set(allFiles);
@@ -67,14 +70,14 @@ function srcCache(f) {
 
 const inventory = [];
 for (const f of moduleFiles) {
-  const rel = relative(ROOT, f);
+  const rel = relPosix(ROOT, f);
   const importerSet = importersOf.get(normalize(f)) ?? new Set();
   // route reachability for components: bare name referenced inside app/**
   let routeRefs = 0;
   if (rel.startsWith("components/")) {
     const bare = rel.split("/").pop().replace(/\.(ts|tsx)$/, "");
     for (const other of allFiles) {
-      if (relative(ROOT, other).startsWith("app/") && srcCache(other).includes(bare)) routeRefs += 1;
+      if (relPosix(ROOT, other).startsWith("app/") && srcCache(other).includes(bare)) routeRefs += 1;
     }
   }
   const src = srcCache(f);
@@ -84,7 +87,7 @@ for (const f of moduleFiles) {
   inventory.push({
     file: rel,
     importers: importerSet.size,
-    importerFiles: [...importerSet].slice(0, 4).map(x => relative(ROOT, x)),
+    importerFiles: [...importerSet].slice(0, 4).map(x => relPosix(ROOT, x)),
     routeRefs,
     fabricationHint,
   });

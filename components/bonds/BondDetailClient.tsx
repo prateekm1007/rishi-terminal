@@ -4,6 +4,7 @@ import type { Bond } from '../../data/bonds';
 import { usePrice } from '../../hooks/useLivePrices';
 import { AssetPriceChart } from '../terminal/AssetPriceChart';
 import type { UniversalAsset } from '../../lib/types/asset';
+import { adaptBond } from '../../lib/adapters/bondAdapter';
 import { dataQualityFromAssetInputs, verdictsAllowed } from '../../lib/dataQuality';
 
 function scoreColor(v: number) {
@@ -114,19 +115,16 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
   ];
 
 
-  const chartAsset = {
-    symbol: bond.symbol,
-    name: bond.name,
-    assetClass: 'bond',
-    category: 'bond',
+  // Audit 2026-12 (adapter wiring): the hand-built UniversalAsset literal is
+  // now the ONE bond adapter's output. The live price observation overrides
+  // the adapter's static registry fields, keeping the chart on the same
+  // display values as before (null change stays null, never a 0.00% fill).
+  const chartAsset: UniversalAsset = {
+    ...adaptBond(bond),
     price: displayPrice,
-    // Commit L3 (§9): null is a real state — an unobserved change stays
-    // null (rendered as an em dash below), never a 0.00% filler. The unused
-    // marketCap/volume24h shape-fillers are OMITTED (absence ≠ 0).
     change24h: displayChange,
-    country: bond.country,
     sector: bond.type,
-  } as unknown as UniversalAsset;
+  };
 
   return (
     <main style={{ maxWidth: 1400, margin: '0 auto', padding: 24 }}>

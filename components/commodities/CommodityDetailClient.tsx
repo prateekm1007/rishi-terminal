@@ -6,6 +6,7 @@ import Link from 'next/link';
 import type { CommodityData as Commodity } from '../../data/markets';
 import { usePrice } from '../../hooks/useLivePrices';
 import type { UniversalAsset } from '../../lib/types/asset';
+import { adaptCommodity } from '../../lib/adapters/commodityAdapter';
 import { AssetPriceChart } from '../terminal/AssetPriceChart';
 import { COMMODITY_GURUS } from '../../lib/gurus/commodity';
 import GuruHeuristicNote from '../shared/GuruHeuristicNote';
@@ -109,15 +110,14 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
   const insightLine = (r: { result: { insight: string; category: string | null } }) =>
     r.result.insight || (r.result.category !== null ? `Heuristic category: ${r.result.category}` : '—');
 
+  // Audit 2026-12 (adapter wiring): hand-built literal -> the ONE
+  // commodity adapter; the live observation overrides price/change.
   const chartAsset: UniversalAsset = {
-    symbol: commodity.symbol,
-    name: commodity.name,
-    category: 'commodity',
+    ...adaptCommodity(commodity),
     price: displayPrice,
     // Commit L3 (§9): null is a real state — an unobserved change stays
     // null (rule 16), never a 0.00% shape filler.
     change24h: displayChange,
-    metadata: commodity,
   };
 
   const range52w = commodity.high52w - commodity.low52w;

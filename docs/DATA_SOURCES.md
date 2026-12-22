@@ -240,6 +240,14 @@ points:
   `promoterHolding` and `marketCap` when the seed has no value, and
   `overlaySourced` no longer overlays `source: "static"` entries at all
   (seed numbers may never relabel as `vendor:live-fundamentals`);
+- **F001 (audit 2026-12, P0-1)** the `quarterly`/`shareholding` series
+  endpoints no longer have a seed-derived synthetic fallback at all: when
+  Screener.in serves nothing, the route returns an explicit
+  `status: "UNAVAILABLE"` with an empty series (not cached, `no-store`),
+  and the charts' badges derive from the disclosed source + row count —
+  a green "LIVE" is possible only on real delivered rows (the old
+  fallback fabricated FY23–FY24 quarters and a shareholding history that
+  rendered TCS's public holding as -15.3%);
 - Banking-sector stocks hide D/E, OPM and FCF yield in MetricsPanel
   (leverage accounting makes them misleading — the seed's bank D/E 0 and
   OPM 32-44% were artifacts), keep P/B and ROE, and say so inline; NIM

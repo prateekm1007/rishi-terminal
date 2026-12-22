@@ -46,24 +46,16 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(live);
     }
 
-    // Fallback: synthetic
-    const stock = STOCKS[symbol];
-    if (!stock) return NextResponse.json({ error: "Not found" }, { status: 404 });
-
-    const revPerQ = Math.round((stock.rev || 0) * 0.25);
-    const npPerQ = Math.round((stock.np || 0) * 0.25);
-    const synthetic = {
-      symbol,
-      quarters: [
-        { period: "Q3 FY24", revenue: revPerQ, netProfit: npPerQ, opm: stock.opm || 0 },
-        { period: "Q2 FY24", revenue: Math.round(revPerQ * 0.96), netProfit: Math.round(npPerQ * 0.92), opm: Math.round((stock.opm || 0) * 0.98) },
-        { period: "Q1 FY24", revenue: Math.round(revPerQ * 1.04), netProfit: Math.round(npPerQ * 1.08), opm: Math.round((stock.opm || 0) * 1.02) },
-        { period: "Q4 FY23", revenue: revPerQ, netProfit: npPerQ, opm: Math.round((stock.opm || 0) * 0.95) },
-      ],
-      source: "generated",
-    };
-    setCache(cacheKey, synthetic);
-    return NextResponse.json(synthetic);
+    // F001: no live quarterly data → explicit unavailable state with an
+    // empty series. The old fallback fabricated four FY23–FY24 "quarters"
+    // from annual seed numbers (source "generated") — Rule 4/16 + C1: if
+    // it cannot be sourced, the series is empty and the status says so.
+    // NOT cached (server-side or proxy): caching "we have nothing" would
+    // freeze the refusal for the TTL and hide upstream recovery.
+    return NextResponse.json(
+      { symbol, quarters: [], status: "UNAVAILABLE" },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   }
 
   if (type === "shareholding") {
@@ -73,23 +65,14 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(live);
     }
 
-    // Fallback: synthetic
-    const stock = STOCKS[symbol];
-    if (!stock) return NextResponse.json({ error: "Not found" }, { status: 404 });
-
-    const promo = stock.promo || 0;
-    const synthetic = {
-      symbol,
-      history: [
-        { period: "Current", promoter: promo, fii: 25, dii: 18, public: 100 - promo - 25 - 18 },
-        { period: "6M Ago", promoter: Math.max(0, promo - 1), fii: 24, dii: 17, public: 100 - Math.max(0, promo - 1) - 24 - 17 },
-        { period: "1Y Ago", promoter: Math.max(0, promo - 2), fii: 22, dii: 16, public: 100 - Math.max(0, promo - 2) - 22 - 16 },
-        { period: "2Y Ago", promoter: Math.max(0, promo - 4), fii: 20, dii: 15, public: 100 - Math.max(0, promo - 4) - 20 - 15 },
-      ],
-      source: "generated",
-    };
-    setCache(cacheKey, synthetic);
-    return NextResponse.json(synthetic);
+    // F001: no live shareholding data → explicit unavailable state with
+    // an empty history. The old fallback invented a 4-period pattern with
+    // hard-coded FII/DII/public splits (TCS public: -15.3%) — Rule 4/16.
+    // NOT cached: same reasoning as the quarterly branch.
+    return NextResponse.json(
+      { symbol, history: [], status: "UNAVAILABLE" },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   }
 
   // Default: fundamentals

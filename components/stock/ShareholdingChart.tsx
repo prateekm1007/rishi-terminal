@@ -26,10 +26,17 @@ const COLORS = {
   textMuted: "#94A3B8",
 };
 
+// F001: badge styles live in chartPresentation (one source of truth for
+// both series charts — the old inline ternaries could drift apart).
+import { seriesBadge, SERIES_BADGE_STYLES } from "@/lib/chartPresentation";
+
 export function ShareholdingChart({ symbol, refreshMs = 3_600_000 }: Props) {
   const [history, setHistory] = useState<HoldingRow[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  // F001: the badge derives from the server's disclosed provenance —
+  // status/source off the payload — never from fetch success alone.
+  const [prov, setProv] = useState<{ status: string | null; source: string | null }>({ status: null, source: null });
 
   useEffect(() => {
     let mounted = true;
@@ -46,6 +53,7 @@ export function ShareholdingChart({ symbol, refreshMs = 3_600_000 }: Props) {
         const h: HoldingRow[] = Array.isArray(json?.history) ? json.history.slice(-8) : [];
         if (mounted) {
           setHistory(h);
+          setProv({ status: json?.status ?? null, source: json?.source ?? null });
           setError(null);
         }
       } catch (e) {
@@ -61,6 +69,7 @@ export function ShareholdingChart({ symbol, refreshMs = 3_600_000 }: Props) {
   }, [symbol, refreshMs]);
 
   const latest = history.length > 0 ? history[history.length - 1] : null;
+  const badge = seriesBadge({ status: prov.status, source: prov.source, rowCount: history.length }, loading, error);
 
   if (!symbol) return null;
 
@@ -78,11 +87,9 @@ export function ShareholdingChart({ symbol, refreshMs = 3_600_000 }: Props) {
         <div style={{
           fontSize: 9, fontWeight: 700, letterSpacing: 1,
           padding: "3px 10px", borderRadius: 20,
-          background: loading ? "rgba(245,158,11,0.15)" : error ? "rgba(239,68,68,0.15)" : "rgba(34,197,94,0.12)",
-          color: loading ? "#F59E0B" : error ? "#EF4444" : "#22C55E",
-          border: `1px solid ${loading ? "rgba(245,158,11,0.3)" : error ? "rgba(239,68,68,0.3)" : "rgba(34,197,94,0.25)"}`,
+          ...SERIES_BADGE_STYLES[badge.tone],
         }}>
-          {loading ? "LOADING…" : error ? "OFFLINE" : "LIVE"}
+          {badge.label}
         </div>
       </div>
 

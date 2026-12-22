@@ -14,6 +14,10 @@ interface Props {
   refreshMs?: number;
 }
 
+// F001: badge styles live in chartPresentation (one source of truth for
+// both series charts — the old inline ternaries could drift apart).
+import { seriesBadge, SERIES_BADGE_STYLES } from "@/lib/chartPresentation";
+
 const COLORS = {
   revenue: "#D4AF37",
   revenueGlow: "rgba(212,175,55,0.25)",
@@ -61,6 +65,9 @@ export function QuarterlyChart({ symbol, refreshMs = 3_600_000 }: Props) {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  // F001: the badge derives from the server's disclosed provenance —
+  // status/source off the payload — never from fetch success alone.
+  const [prov, setProv] = useState<{ status: string | null; source: string | null }>({ status: null, source: null });
 
   const fetchData = useCallback(async () => {
     if (!symbol) return;
@@ -74,6 +81,7 @@ export function QuarterlyChart({ symbol, refreshMs = 3_600_000 }: Props) {
       const json = await res.json();
       const q: QuarterRow[] = Array.isArray(json?.quarters) ? json.quarters.slice(-8) : [];
       setRows(q);
+      setProv({ status: json?.status ?? null, source: json?.source ?? null });
       setError(null);
     } catch (e) {
       // ENG-6: unknown-typed catch — the message renders only when the
@@ -126,11 +134,9 @@ export function QuarterlyChart({ symbol, refreshMs = 3_600_000 }: Props) {
         <div style={{
           fontSize: 9, fontWeight: 700, letterSpacing: 1,
           padding: "3px 10px", borderRadius: 20,
-          background: loading ? "rgba(245,158,11,0.15)" : error ? "rgba(239,68,68,0.15)" : "rgba(34,197,94,0.12)",
-          color: loading ? "#F59E0B" : error ? "#EF4444" : "#22C55E",
-          border: `1px solid ${loading ? "rgba(245,158,11,0.3)" : error ? "rgba(239,68,68,0.3)" : "rgba(34,197,94,0.25)"}`,
+          ...SERIES_BADGE_STYLES[seriesBadge({ status: prov.status, source: prov.source, rowCount: data.length }, loading, error).tone],
         }}>
-          {loading ? "LOADING…" : error ? "OFFLINE" : "LIVE"}
+          {seriesBadge({ status: prov.status, source: prov.source, rowCount: data.length }, loading, error).label}
         </div>
       </div>
 

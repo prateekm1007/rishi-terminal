@@ -46,13 +46,13 @@ export interface FullFundamentals {
 export interface QuarterlyData {
   symbol: string;
   quarters: { period: string; revenue: number; netProfit: number; opm: number }[];
-  source: "screener" | "generated";
+  source: "screener";
 }
 
 export interface ShareholdingData {
   symbol: string;
   history: { period: string; promoter: number; fii: number; dii: number; public: number }[];
-  source: "screener" | "generated";
+  source: "screener";
 }
 
 const cachedFundamentals: Map<string, FullFundamentals> | null = null;

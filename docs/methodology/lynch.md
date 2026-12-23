@@ -1,6 +1,6 @@
 # Lynch — GARP (Peter Lynch)
 
-Tier: **Legend** · consensus weight: **2.5** · code: `lib/scorers/lynch.ts`
+Tier: **Legend** · consensus weight: **2.5** · code: `lib/scoring/scorers/lynch.ts`
 
 Growth at a reasonable price: the PEG discipline with growth, cash generation
 and revenue follow-through.

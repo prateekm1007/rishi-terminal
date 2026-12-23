@@ -1,6 +1,6 @@
 # George Soros — Reflexivity Macro (George Soros)
 
-Tier: **Master** · consensus weight: **2.0** · code: `lib/scorers/soros.ts`
+Tier: **Master** · consensus weight: **2.0** · code: `lib/scoring/scorers/soros.ts`
 
 The contrarian-momentum pair: is the crowd wrong about value, and is the
 macro confirming?

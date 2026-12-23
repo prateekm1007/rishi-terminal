@@ -12,7 +12,7 @@ import { describe, it, expect } from 'vitest';
  */
 import { STOCKS } from '../data/stocks';
 import { nlToQuery } from '../lib/screener/nl';
-import { LENDER_SECTORS, isLenderSector } from '../lib/scorers/sectorGate';
+import { LENDER_SECTORS, isLenderSector } from '../lib/scoring/scorers/sectorGate';
 
 const sectors = Object.values(STOCKS).map((s) => s.sector);
 const count = (label: string) => sectors.filter((s) => s === label).length;

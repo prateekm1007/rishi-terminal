@@ -48,7 +48,7 @@ export interface ShortRadarValidationClaims {
 /**
  * The canonical Short Radar model identity (contract section 5, v2-4 as
  * relocated by amendment A3: it lives HERE — the one isomorphic source —
- * because the N1 client-boundary gate bans lib/scorers/** from 'use
+ * because the N1 client-boundary gate bans lib/scoring/scorers/** from 'use
  * client' reachability and the UI must render the version).
  */
 export const QVPS_SHORT_MODEL = {

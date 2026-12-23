@@ -26,8 +26,8 @@ import { seedScoringContext } from "@/lib/consensus/orchestrator";
 import {
   calculateQvps,
   calculateQvpsDual,
-} from "@/lib/scorers/rishiScoreV2";
-import type { StockMetrics, RishiScoreResult, ScoreMode } from "@/lib/scorers/types";
+} from "@/lib/scoring/scorers/rishiScoreV2";
+import type { StockMetrics, RishiScoreResult, ScoreMode } from "@/lib/scoring/scorers/types";
 import type { FullFundamentals } from "@/hooks/useFundamentals";
 import { toSourced, type Sourced } from "@/lib/types/sourced";
 import { isAdmissibleLive } from "@/lib/types/admissibility";

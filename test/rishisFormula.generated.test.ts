@@ -20,7 +20,7 @@ import { CANONICAL_PERSONAS } from '@/lib/chat/registry';
 import { runAllScorers } from '@/lib/consensus/orchestrator';
 import type { ScoringContext } from '@/lib/consensus/orchestrator';
 import type { Stock } from '@/lib/types';
-import { formulaTextFor } from '@/lib/scorers/formulaText';
+import { formulaTextFor } from '@/lib/scoring/scorers/formulaText';
 
 // The arithmetic world (same pattern as test/scorerBoundaries.test.ts):
 // the licence mock opens the price gate so the pillars compute.

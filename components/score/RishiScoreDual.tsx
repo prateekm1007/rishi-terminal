@@ -3,8 +3,8 @@
 import { useState, useEffect } from "react";
 import { useLanguage } from '../../lib/language';
 import { getScoreColors, colors, fonts, shadows } from "@/lib/design";
-import type { RishiScoreResult, ScoreMode, PillarScore } from "@/lib/scorers/types";
-import { actionLabel } from "@/lib/scorers/types";
+import type { RishiScoreResult, ScoreMode, PillarScore } from "@/lib/scoring/scorers/types";
+import { actionLabel } from "@/lib/scoring/scorers/types";
 import { describeDataQuality, type DataQuality } from "@/lib/dataQuality";
 
 function getConvictionLabel(c: string): string {

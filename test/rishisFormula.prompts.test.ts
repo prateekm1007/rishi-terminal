@@ -27,7 +27,7 @@ import { CANONICAL_PERSONAS } from '@/lib/chat/registry';
 import { runAllScorers } from '@/lib/consensus/orchestrator';
 import type { ScoringContext } from '@/lib/consensus/orchestrator';
 import type { Stock } from '@/lib/types';
-import { formulaTextFor } from '@/lib/scorers/formulaText';
+import { formulaTextFor } from '@/lib/scoring/scorers/formulaText';
 
 vi.mock('@/lib/licensing', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/licensing')>();

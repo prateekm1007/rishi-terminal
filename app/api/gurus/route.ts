@@ -5,12 +5,12 @@ import { COMMODITIES } from '@/data/markets';
 import { fetchLivePrice } from '@/lib/livePrice';
 import { dataQualityFromAssetInputs, type DataQuality } from '@/lib/dataQuality';
 import { gateAssetVerdict, type GatedGuruVerdict } from '@/lib/gurus/gate';
-import { scoreSatoshiBodhi } from '@/lib/scorers/crypto/satoshibodhi';
-import { scoreVitalikVeda } from '@/lib/scorers/crypto/vitalikVeda';
-import { scoreMichaelSaylor } from '@/lib/scorers/crypto/michaelsaylor';
-import { scoreJimRogers } from '@/lib/scorers/commodity/jimrogers';
-import { scoreRickRule } from '@/lib/scorers/commodity/rickrule';
-import { scoreDanielYergin } from '@/lib/scorers/commodity/danielyergin';
+import { scoreSatoshiBodhi } from '@/lib/scoring/scorers/crypto/satoshibodhi';
+import { scoreVitalikVeda } from '@/lib/scoring/scorers/crypto/vitalikVeda';
+import { scoreMichaelSaylor } from '@/lib/scoring/scorers/crypto/michaelsaylor';
+import { scoreJimRogers } from '@/lib/scoring/scorers/commodity/jimrogers';
+import { scoreRickRule } from '@/lib/scoring/scorers/commodity/rickrule';
+import { scoreDanielYergin } from '@/lib/scoring/scorers/commodity/danielyergin';
 import { normalizeSymbolInput } from '@/lib/registry/validateInput';
 import { guruCategory } from '@/lib/gurus/gate';
 

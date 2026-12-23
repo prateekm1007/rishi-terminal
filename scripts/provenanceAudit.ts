@@ -7,7 +7,7 @@
  *
  *   seed             renders seed-derived numbers (imports the seed /
  *                    scoring surface: data/stocks, lib/scoring,
- *                    lib/scorers, lib/consensus)
+ *                    lib/consensus)
  *   sourced          renders live/sourced data (live-price hooks, price
  *                    history, live API routes) and no seed surface
  *   static-editorial renders curated editorial metadata only (personas,

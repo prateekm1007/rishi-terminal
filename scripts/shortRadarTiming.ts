@@ -5,7 +5,7 @@
 // Run: npx tsx --conditions react-server scripts/shortRadarTiming.ts
 
 import { computeShortRadar } from "@/lib/scoring/rankings";
-import { clearScoreCache } from "@/lib/scorers/rishiScoreV2";
+import { clearScoreCache } from "@/lib/scoring/scorers/rishiScoreV2";
 
 function once(label: string): number {
   const t0 = performance.now();

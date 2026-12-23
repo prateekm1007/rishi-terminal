@@ -41,17 +41,17 @@ import { readFileSync } from "node:fs";
 
 import {
   SCORER_VERDICT_CONTRACT,
-} from "@/lib/scorers/verdictGuards";
+} from "@/lib/scoring/scorers/verdictGuards";
 import { runAllScorers, seedScoringContext } from "@/lib/consensus/orchestrator";
 import { getStockScore } from "@/lib/scoring/index";
 import { STOCKS } from "@/data/stocks";
-import { isLenderSector } from "@/lib/scorers/sectorGate";
+import { isLenderSector } from "@/lib/scoring/scorers/sectorGate";
 import type { Stock, RishiScore } from "@/lib/types";
 
 /** The letter's ref — the written answer the module now rests on. */
 const LETTER_REF = "NSE/MD/DATA/PERM/2026/0847";
 /** The frameworks whose verdict READS a price-derived input (audited by
- *  grep over lib/scorers: pe / price / mktcap / price-derived ratios). */
+ *  grep over lib/scoring/scorers: pe / price / mktcap / price-derived ratios). */
 const FOUNDER_PRICE_BASED = [
   "Graham", "Buffett", "Howard Marks", "Jhunjhunwala", "Basant",
   "Kacholia", "Kedia", "Lynch", "Pabrai", "Philip Fisher", "Porinju",

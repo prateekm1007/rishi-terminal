@@ -1,6 +1,6 @@
 # Pabrai — Dhandho Cloner (Mohnish Pabrai)
 
-Tier: **Master** · consensus weight: **2.0** · code: `lib/scorers/pabrai.ts`
+Tier: **Master** · consensus weight: **2.0** · code: `lib/scoring/scorers/pabrai.ts`
 
 Cloning with owner alignment, low risk, and an uncertainty discount.
 

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-22T09:46:24.618Z",
-  "scannedModules": 341,
-  "zeroImporterCount": 28,
+  "generatedAt": "2026-12-22T15:38:46.990Z",
+  "scannedModules": 340,
+  "zeroImporterCount": 27,
   "zeroImporterModules": [
     {
       "file": "lib/consensus/graph.ts",
@@ -21,10 +21,6 @@
     },
     {
       "file": "lib/responsive.ts",
-      "fabricationHint": false
-    },
-    {
-      "file": "lib/scorers/index.ts",
       "fabricationHint": false
     },
     {

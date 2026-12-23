@@ -72,8 +72,11 @@ export function ConsensusHero({ consensus }: Props) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
         {[
           { label: 'Rishis Analyzed', value: consensus.scoresCount.toString(), color: '#F8FAFC' },
-          { label: `Top Bull: ${consensus.topBull.name}`, value: consensus.topBull.score === null ? '\u2014' : String(consensus.topBull.score), color: '#00BA7C' },
-          { label: `Top Bear: ${consensus.topBear.name}`, value: consensus.topBear.score === null ? '\u2014' : String(consensus.topBear.score), color: '#F4212E' },
+          // D1 (Round 61): topBull/topBear are null when the verdicts are
+          // suppressed — render "—" with no attribution, never a suppressed
+          // bull/bear name (Rule 3/16: unknown renders "—").
+          { label: 'Top Bull', value: consensus.topBull === null || consensus.topBull.score === null ? '\u2014' : String(consensus.topBull.score), color: '#00BA7C' },
+          { label: 'Top Bear', value: consensus.topBear === null || consensus.topBear.score === null ? '\u2014' : String(consensus.topBear.score), color: '#F4212E' },
         ].map((stat, idx) => (
           <div key={idx} style={{ textAlign: 'center', padding: '12px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(51,65,85,0.5)' }}>
             <div style={{ fontSize: '24px', fontWeight: 700, fontFamily: 'monospace', color: stat.color }}>

@@ -1,0 +1,167 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/my-project/rishi-terminal-worktrees/G
+
+stderr | test/d1.seedTruth.test.ts > D1: the seed EPS is unknown — null on the wire, never derived > GET static fallback: eps is null (not the np/sh derivation, not 0)
+[rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+stderr | test/d1.seedTruth.test.ts > D1: the seed EPS is unknown — null on the wire, never derived > GET static fallback: no derived eps number survives on the raw wire
+[rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+stderr | test/d1.seedTruth.test.ts > D1: the seed EPS is unknown — null on the wire, never derived > POST static fallback: eps is null (not the hardcoded 0)
+[rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+ ❯ test/d1.seedTruth.test.ts (6 tests | 5 failed) 21ms
+   ❯ D1: the seed EPS is unknown — null on the wire, never derived (3)
+     × GET static fallback: eps is null (not the np/sh derivation, not 0) 10ms
+     × GET static fallback: no derived eps number survives on the raw wire 2ms
+     × POST static fallback: eps is null (not the hardcoded 0) 2ms
+   ❯ D1: topBull/topBear are suppressed ENTIRELY with the consensus (3)
+     × the suppressed report (seed data): topBull/topBear are null, not objects 5ms
+     × the API sanitizer serves the suppressed shape honestly (wire contract) 1ms
+     ✓ positive control: verdict-allowed data still ships the summaries 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/d1.seedTruth.test.ts > D1: the seed EPS is unknown — null on the wire, never derived > GET static fallback: eps is null (not the np/sh derivation, not 0)
+AssertionError: expected 3.15 to be null
+
+- Expected:
+null
+
++ Received:
+3.15
+
+ ❯ test/d1.seedTruth.test.ts:66:22
+     64|     const body = (await res.json()) as Record<string, unknown>;
+     65|     expect(body.source).toBe("static");
+     66|     expect(body.eps).toBeNull();
+       |                      ^
+     67|   });
+     68|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  test/d1.seedTruth.test.ts > D1: the seed EPS is unknown — null on the wire, never derived > GET static fallback: no derived eps number survives on the raw wire
+AssertionError: expected '{"symbol":"TATAELXSI","pe":50,"eps":1…' to match /"eps":\s*null/
+
+- Expected:
+/"eps":\s*null/
+
++ Received:
+"{\"symbol\":\"TATAELXSI\",\"pe\":50,\"eps\":16.13,\"marketCap\":45000,\"roe\":36,\"roce\":40,\"bookValue\":420,\"dividendYield\":null,\"faceValue\":10,\"debtToEquity\":null,\"opm\":28,\"revCagr3y\":25,\"epsCagr\":28,\"promoterHolding\":43.9,\"fcf\":null,\"roa\":null,\"lastUpdated\":null,\"source\":\"static\"}"
+
+ ❯ test/d1.seedTruth.test.ts:73:17
+     71|     const res = await getFundamentals(getReq("/api/fundamentals?symbol…
+     72|     const raw = await res.text();
+     73|     expect(raw).toMatch(/"eps":\s*null/);
+       |                 ^
+     74|   });
+     75|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/d1.seedTruth.test.ts > D1: the seed EPS is unknown — null on the wire, never derived > POST static fallback: eps is null (not the hardcoded 0)
+AssertionError: expected +0 to be null
+
+- Expected:
+null
+
++ Received:
+0
+
+ ❯ test/d1.seedTruth.test.ts:82:36
+     80|     const body = (await res.json()) as Record<string, Record<string, u…
+     81|     expect(body["TATAINVEST"].source).toBe("static");
+     82|     expect(body["TATAINVEST"].eps).toBeNull();
+       |                                    ^
+     83|   });
+     84| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/d1.seedTruth.test.ts > D1: topBull/topBear are suppressed ENTIRELY with the consensus > the suppressed report (seed data): topBull/topBear are null, not objects
+AssertionError: expected { name: 'Basant', …(7) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "comps": [
+    {
+      "detail": "IT",
+      "label": "Consumer Trend",
+      "v": 50,
+      "wt": 30,
+    },
+    {
+      "detail": "10%",
+      "label": "Revenue Trend",
+      "v": 66.7,
+      "wt": 25,
+    },
+    {
+      "detail": "OPM 25%",
+      "label": "Margin Visibility",
+      "v": 100,
+      "wt": 25,
+    },
+    {
+      "detail": "P/E 28",
+      "label": "Valuation",
+      "v": 100,
+      "wt": 20,
+    },
+  ],
+  "full": "Basant Maheshwari",
+  "insight": "India consumption. Sector IT dot Revenue 10%. Riding wave",
+  "label": "Consumption Growth",
+  "name": "Basant",
+  "origin": "Bharat",
+  "score": null,
+  "scoreRaw": 76.675,
+}
+
+ ❯ test/d1.seedTruth.test.ts:96:28
+     94|     // RED pre-fix: the names/narratives survive today (only the scores
+     95|     // are nulled by F007's suppressDerivedJudgements).
+     96|     expect(report.topBull).toBeNull();
+       |                            ^
+     97|     expect(report.topBear).toBeNull();
+     98|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  test/d1.seedTruth.test.ts > D1: topBull/topBear are suppressed ENTIRELY with the consensus > the API sanitizer serves the suppressed shape honestly (wire contract)
+AssertionError: expected { name: 'Basant', …(3) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "full": "Basant Maheshwari",
+  "label": "Consumption Growth",
+  "name": "Basant",
+  "score": null,
+}
+
+ ❯ test/d1.seedTruth.test.ts:106:31
+    104|     // Not { name, full, label, score: null } — null on the wire, so no
+    105|     // surface can render a suppressed bull/bear attribution.
+    106|     expect(sanitized.topBull).toBeNull();
+       |                               ^
+    107|     expect(sanitized.topBear).toBeNull();
+    108|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 1 passed (6)
+   Start at  13:07:11
+   Duration  926ms (transform 77%, import 19%, tests 3%, setup 1%)
+

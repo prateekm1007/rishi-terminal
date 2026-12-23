@@ -41,7 +41,9 @@ describe("T10 — score parity across entry paths", () => {
       const a = buildConsensus(STOCKS[sym]);
       const b = buildConsensus(STOCKS[sym]);
       expect(a.consensus).toBe(b.consensus);
-      expect(a.topBull.name).toBe(b.topBull.name);
+      // D1: topBull may be null on the suppressed path — the barrel stays
+      // deterministic either way (null === null).
+      expect(a.topBull?.name ?? null).toBe(b.topBull?.name ?? null);
     }
   });
 

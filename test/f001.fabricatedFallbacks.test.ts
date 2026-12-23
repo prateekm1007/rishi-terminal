@@ -29,7 +29,7 @@
  * vi.mock'ed — the route's own behavior (503 + no-store + no-cache) is
  * what's under test; the upstream transports are not.
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
 import { GET as getFundamentals } from "@/app/api/fundamentals/route";
 import {
@@ -42,7 +42,18 @@ vi.mock("@/lib/liveFundamentals", async (importOriginal) => {
   return { ...real,
     fetchLiveQuarterly: vi.fn(real.fetchLiveQuarterly),
     fetchLiveShareholding: vi.fn(real.fetchLiveShareholding),
+    fetchFullFundamentals: vi.fn(real.fetchFullFundamentals),
   };
+});
+vi.mock("@/lib/rateLimit", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/lib/rateLimit")>();
+  return { ...real, checkRateLimit: vi.fn(real.checkRateLimit) };
+});
+import { checkRateLimit } from "@/lib/rateLimit";
+beforeEach(() => {
+  // F002 (rebase): GET is now rate-limited; these tests target the
+  // fallback semantics, not the limiter — no-op it.
+  vi.mocked(checkRateLimit).mockResolvedValue({ allowed: true, count: 0 });
 });
 
 const REAL_FETCH = globalThis.fetch;
@@ -52,7 +63,13 @@ afterEach(() => {
 });
 
 function req(path: string): NextRequest {
-  return { nextUrl: new URL(`https://x${path}`) } as unknown as NextRequest;
+  // F002 (rebase): the route's rate limiter now reads req.headers via
+  // clientIp(); the tests no-op the limiter, but the stub must still be
+  // shaped like a NextRequest (nextUrl + headers).
+  return {
+    nextUrl: new URL(`https://x${path}`),
+    headers: new Headers(),
+  } as unknown as NextRequest;
 }
 
 describe("F001: no fabricated quarterly/shareholding fallbacks", () => {

@@ -69,7 +69,7 @@ function fakePostgrest(triggers: FakeTrigger[]) {
 function run() {
   return evaluateAlerts({
     store: alertsStore(),
-    price: async () => 2600,
+    price: async () => ({ value: 2600, observedAt: NOW.toISOString(), source: "nse" }),
     score: async () => ({ value: null, dataQuality: "seed" as const }),
     now: NOW,
     rateCapPerHour: 10,
@@ -129,5 +129,14 @@ describe("D3 — the shipped store against PostgREST semantics", () => {
 
     expect(res.triggersConsidered).toBe(1001);
     expect(db.events.size).toBe(1001);
+  });
+
+  it("a failed opt-out read is an error, never 'not opted out'", async () => {
+    vi.stubGlobal("fetch", async () =>
+      new Response(JSON.stringify({ code: "XX000", message: "db down" }), {
+        status: 400, headers: { "content-type": "application/json" },
+      }),
+    );
+    await expect(alertsStore().isOptedOut("u1")).rejects.toThrow("db down");
   });
 });

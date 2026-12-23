@@ -58,6 +58,7 @@ function makeStore(opts: { optedOut?: boolean } = {}) {
 }
 
 let triggers: AlertTriggerRow[] = [];
+const seen = (value: number) => ({ value, observedAt: NOW.toISOString(), source: "nse" });
 
 function deps(overrides: Partial<Parameters<typeof evaluateAlerts>[0]> = {}) {
   return {
@@ -80,7 +81,7 @@ describe("X3-08 — alerts v2 acceptance", () => {
     ];
     const { store, events } = makeStore();
     const provider = fakeProvider();
-    const price = async () => 2600 as number | null;
+    const price = async () => seen(2600);
 
     const first = await evaluateAlerts(deps({ store, price, provider }));
     const second = await evaluateAlerts(deps({ store, price, provider }));
@@ -98,7 +99,7 @@ describe("X3-08 — alerts v2 acceptance", () => {
     const { store, events } = makeStore({ optedOut: true });
     const provider = fakeProvider();
 
-    const res = await evaluateAlerts(deps({ store, price: async () => 3900, provider }));
+    const res = await evaluateAlerts(deps({ store, price: async () => seen(3900), provider }));
 
     expect(res.eventsCreated).toBe(1);
     expect(res.skippedUnsubscribed).toBe(1);
@@ -117,7 +118,7 @@ describe("X3-08 — alerts v2 acceptance", () => {
     const provider = fakeProvider();
 
     const res = await evaluateAlerts(
-      deps({ store, rateCapPerHour: 2, price: async () => 11, provider }),
+      deps({ store, rateCapPerHour: 2, price: async () => seen(11), provider }),
     );
 
     expect(res.eventsCreated).toBe(3);
@@ -134,7 +135,7 @@ describe("X3-08 — alerts v2 acceptance", () => {
     const { store, events } = makeStore();
 
     const res = await evaluateAlerts(
-      deps({ store, score: async () => 75, provider: null }),
+      deps({ store, score: async () => ({ value: 75, dataQuality: "live" }), provider: null }),
     );
 
     expect(res.eventsCreated).toBe(1);
@@ -146,12 +147,13 @@ describe("X3-08 — alerts v2 acceptance", () => {
   it("every email body carries the unsubscribe link", () => {
     const url = buildUnsubscribeUrl("https://rishi-terminal.vercel.app/", "tok-42");
     const body = buildAlertEmailBody({
-      symbol: "RELIANCE", kind: "price_above", observed: 2600, threshold: 2500,
+      symbol: "RELIANCE", kind: "price_above", observed: 2600, threshold: 2500, source: "nse",
       unsubscribeUrl: url,
     });
     expect(body).toContain(url);
     expect(body).toContain("RELIANCE");
     expect(body).toContain("2600");
+    expect(body).toContain("Source: NSE");
   });
 
   it("missing observation is NOT zero (fail-closed: no event)", async () => {
@@ -173,7 +175,7 @@ describe("X3-08 — alerts v2 acceptance", () => {
     const { store } = makeStore();
     const provider = fakeProvider();
 
-    const res = await evaluateAlerts(deps({ store, price: async () => 1, provider }));
+    const res = await evaluateAlerts(deps({ store, price: async () => seen(1), provider }));
     expect(res.eventsCreated).toBe(0);
   });
 

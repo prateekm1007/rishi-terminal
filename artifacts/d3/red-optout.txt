@@ -1,0 +1,4 @@
+     × a failed opt-out read is an error, never 'not opted out' 12ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: promise resolved "false" instead of rejecting
+      Tests  1 failed | 3 passed (4)

@@ -1,0 +1,68 @@
+ ❯ test/d3.alertsServer.test.ts (40 tests | 17 failed) 279ms
+   ❯ D3 — the evaluator's gates (6)
+     × skips a score alert on seed data even when a number is supplied 13ms
+     × positive control: the same score alert fires on live data 4ms
+     ✓ no registry stock has a score an alert could fire on today (whole dataset, C20) 105ms
+     × counts filing alerts as skipped and never fires them 1ms
+     × one trigger that throws does not stop the ones after it 2ms
+     × loads all prices in one pass, one entry per symbol 1ms
+   ❯ D3 — the price an alert may fire on (12)
+     ✓ ten minutes old, market open 0ms
+     ✓ 45 minutes old, market open 0ms
+     ✓ yesterday's close, market open 1ms
+     ✓ today's close, after the close 0ms
+     ✓ yesterday's close, after the close 0ms
+     ✓ undated 0ms
+     ✓ unparseable 0ms
+     ✓ dated in the future 0ms
+     ✓ Friday's close read on Saturday 0ms
+     ✓ after the close, a cached morning price is refetched, not used 1ms
+     ✓ a cached close is used without an upstream call 0ms
+     × upstream down: no prices, no events, and the run is partial (C18) 2ms
+   ✓ D3 — every run is logged (3)
+     ✓ logs a completed run with its counts 1ms
+     ✓ logs a run that threw as failed, and still reports the failure 2ms
+     ✓ evaluates nothing when the log row cannot be written 0ms
+   ❯ D3 — the evaluator route refuses callers without the secret (3)
+     × refuses when CRON_SECRET is not configured 36ms
+     × GET refuses a missing or wrong secret 1ms
+     ✓ POST refuses a missing or wrong secret 3ms
+   ❯ D3 — creating an alert (7)
+     ✓ requires a signed-in user 75ms
+     × refuses an unknown symbol and writes nothing 5ms
+     × refuses a non-stock symbol and writes nothing 2ms
+     × refuses a score alert and writes nothing 1ms
+     × refuses a filing alert and writes nothing 1ms
+     × refuses a zero price and writes nothing 1ms
+     ✓ creates a price alert, owned by the session user, under the canonical symbol 1ms
+   ❯ D3 — alerts left in the browser by the old page (6)
+     × keeps price alerts for moving and separates the kinds the server does not check 2ms
+     ✓ survives null 0ms
+     ✓ survives "" 0ms
+     ✓ survives "{" 0ms
+     ✓ survives "{}" 0ms
+     ✓ survives "[null]" 0ms
+   ❯ D3 — reachable and scheduled (C21) (3)
+     × vercel.json schedules the evaluator once per weekday, after the NSE close 0ms
+     × the page calls the server API and the browser-only engine is gone 8ms
+     × the navigation links to /alerts 3ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+ ❯ test/d3.alertsServer.test.ts:87:34
+ ❯ test/d3.alertsServer.test.ts:93:20
+ ❯ test/d3.alertsServer.test.ts:106:39
+ ❯ Object.store.insertEventIfAbsent test/d3.alertsServer.test.ts:116:41
+ ❯ Module.evaluateAlerts lib/alerts/evaluate.ts:131:33
+ ❯ test/d3.alertsServer.test.ts:119:17
+ ❯ test/d3.alertsServer.test.ts:133:24
+ ❯ test/d3.alertsServer.test.ts:185:39
+ ❯ call test/d3.alertsServer.test.ts:239:25
+ ❯ test/d3.alertsServer.test.ts:244:13
+ ❯ call test/d3.alertsServer.test.ts:239:25
+ ❯ test/d3.alertsServer.test.ts:248:13
+ ❯ test/d3.alertsServer.test.ts:272:39
+ ❯ test/d3.alertsServer.test.ts:291:21
+ ❯ test/d3.alertsServer.test.ts:302:18
+ ❯ test/d3.alertsServer.test.ts:314:18
+ ❯ test/d3.alertsServer.test.ts:320:60
+ Test Files  1 failed (1)
+      Tests  17 failed | 23 passed (40)

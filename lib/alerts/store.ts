@@ -73,11 +73,12 @@ export function alertsStore(): AlertsStore {
     },
 
     async isOptedOut(user_id: string): Promise<boolean> {
-      const { data } = await db
+      const { data, error } = await db
         .from('alerts_preferences')
         .select('opted_out')
         .eq('user_id', user_id)
         .maybeSingle();
+      if (error) throw new Error(`alerts store: ${error.message}`);
       return data?.opted_out === true;
     },
 

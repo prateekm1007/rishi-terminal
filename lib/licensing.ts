@@ -84,6 +84,80 @@ export const PRICE_DATA_LICENSE: PriceDataLicense = {
     "Permission to access, use, display and commercially exploit data from the NSE website quote API endpoints under www.nseindia.com/api/ (quote-equity and all related equity, index and market-status quote endpoints): public display (§2a), commercial use and monetisation (§2b), and integration into charts, dashboards, alerts and screening tools (§2c). Derived figures, rankings, lists and analytics are expressly authorised (§3): top gainers, top losers, most active by volume or value, percentage-change rankings, sectoral movers, custom screeners, technical indicators. Term (§5): 3 years from 13 October 2026, auto-renewing one-year periods, terminable on 30 days' written notice — on termination this switch reverts to 'unresolved'. Attribution duty (§4): 'Source: NSE' displayed in a clear and legible manner on every page or screen where the data or any derived figure appears, never altered, obscured or minimised. Conditions (§6): no bulk raw-feed resale to unaffiliated third parties as a standalone data product; no authorised-data-vendor or official-data-partner representation without a separate vendor agreement; compliance with all applicable laws and SEBI regulations on market-data dissemination; no agency, partnership or joint-venture created.",
 } as const;
 
+/** C26: the live decisions file is docs/FOUNDER_DECISIONS.md; licensing records are mirrored here.
+ * Pre-flight wording for pending letters: founder-confirmed; letter pending archive.
+ * SEBI / securities-law review is owner-handled by the owner, an NLSIU Bangalore
+ * securities lawyer; no external legal-review blocker is recorded here. */
+
+/**
+ * Company filings and shareholding data (Founder Order 2, 23 Dec 2026).
+ *
+ * The founder states that NSE and BSE have given permission and that the
+ * letter will be shared later. Nobody working in this repository has read
+ * it, so its terms (storage, display, attribution, term) are unknown and
+ * are not summarised here. When the letter is archived, set `letterRef`
+ * and record its actual scope in the same PR.
+ *
+ * NOT WIRED (C21): nothing reads this record yet. It opens no switch; the
+ * filing ingestion (D4) is its first intended reader.
+ */
+export interface FilingsDataPermission {
+  record: "founder-confirmed; letter pending archive";
+  asOf: string;
+  authority: string;
+  exchanges: readonly string[];
+  covers: readonly string[];
+  notCovered: readonly string[];
+  /** The letter's reference number, or null until it is archived. */
+  letterRef: string | null;
+}
+
+export const FILINGS_DATA_PERMISSION: FilingsDataPermission = {
+  record: "founder-confirmed; letter pending archive",
+  asOf: "2026-12-23",
+  authority: "Founder's statement, Founder Order 2, 23 December 2026",
+  exchanges: ["NSE", "BSE"],
+  covers: ["company filings", "shareholding data"],
+  notCovered: [
+    "NSE Indices data (Nifty 50 constituents, Nifty 500 TRI): covered by the separate NSE Indices permission below, not by this filings letter",
+  ],
+  letterRef: null,
+};
+
+/**
+ * NSE Indices data — Nifty 50 constituents and Nifty 500 TRI (Founder statement, 23 Dec 2026).
+ *
+ * The founder states that NSE Indices consent has been given. Nobody
+ * working in this repository has read the letter, so its terms
+ * (storage, display, attribution, term) are unknown and are not
+ * summarised here. When the letter is archived, set `letterRef` and
+ * record its actual scope in the same PR.
+ *
+ * NOT WIRED (C21): nothing reads this record yet, and no TRI data
+ * source exists in the codebase — the TRI slot still renders `null` /
+ * "—" until a feed is wired through this record.
+ */
+export interface IndexDataPermission {
+  record: "founder-confirmed; letter pending archive";
+  asOf: string;
+  authority: string;
+  covers: readonly string[];
+  notCovered: readonly string[];
+  /** The letter's reference number, or null until it is archived. */
+  letterRef: string | null;
+}
+
+export const NSE_INDICES_PERMISSION: IndexDataPermission = {
+  record: "founder-confirmed; letter pending archive",
+  asOf: "2026-12-23",
+  authority: "Founder's statement, 23 December 2026",
+  // Distinct from the NSE/BSE filings letter: these are index-data
+  // permissions (constituent lists and the total-return index).
+  covers: ["Nifty 50 constituents", "Nifty 500 TRI"],
+  notCovered: ["company filings", "shareholding data", "NSE website quote-API data (covered by PRICE_DATA_LICENSE)"],
+  letterRef: null,
+};
+
 /**
  * FD-26 (founder default, 11 Oct 2026, recorded in ROADMAP): "licence
  * pending" is the label on EVERY price-based score while the licence is

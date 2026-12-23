@@ -1,4 +1,4 @@
-# CONSTITUTION — Rishi Terminal (v2)
+# CONSTITUTION — Rishi Terminal (v3)
 
 > **Agent pre-flight (required before your first edit):** print (a) your session tag
 > (e.g. `[coder-1]`), (b) your claimed task token, (c) the open-PR / remote-branch
@@ -6,6 +6,7 @@
 
 **Ratified 2026-10-05** from the founder's amendment proposal (12 amendments plus a
 "keep as is" set, delivered in-session; the PR that carries this file is the record).
+**C25–C30 amendment:** founder directive, 2026-12-23.
 Supersedes v1 (Articles I–VI, rules 1–37). Nothing was weakened by the restructure:
 
 - Every v1 rule keeps its original number in **Appendix A** — cross-references like
@@ -17,7 +18,7 @@ Supersedes v1 (Articles I–VI, rules 1–37). Nothing was weakened by the restr
 
 **How to read this document**
 
-- **Core (C1–C16, C18–C24)** — the rulebook. Re-read every session, before writing
+- **Core (C1–C16, C18–C30)** — the rulebook. Re-read every session, before writing
   code and before opening a PR.
 - **Appendix A** — the full rulebook (v1 rules 1–37, normative text preserved).
   Read on demand: before working in an area it governs (credentials → Article VI is
@@ -233,6 +234,15 @@ contents on every remote branch, not one filename on `main`. *Evidence: B-33.*
 names the `origin/main` SHA it checked and re-checks PR state before calling work
 open or merged. Report progress as gates passed or failed, not self-assigned scores.
 *Evidence: B-34.*
+
+- **C25 — Unpushed Is Not Done:** No task, test pass, or fix may be reported as completed unless committed and pushed to a remote branch with a verifiable commit SHA and `git diff --stat`. Uncommitted local work must be labeled `LOCAL_UNVERIFIED`.
+- **C26 — Single Live Decisions File:** All active founder orders, licensing confirmations (`founder-confirmed; letter pending archive` vs. `letterRef` archived), and legal scope live in one versioned file (`docs/FOUNDER_DECISIONS.md` + mirrored in `lib/licensing.ts`). Never assert a source is "blocked" or "approved" from memory without reading it at the start of the turn.
+- **C27 — Collision-Free Ownership Across All Open PRs:** Before creating a branch or editing code, the agent must verify **all** open PRs (not just recent ones — e.g., `#443`) and active `arena/*` heads by task token **and** target file paths. If another PR or commit already implements the task, rebase/reuse it; never start a parallel duplicate.
+- **C28 — Global Migration Number Reservation:** New SQL migrations must reserve the next number above `max(main, all open PRs)`, never just `max(main)`. Any PR adding a migration must declare `DEPLOY_ORDER: apply NNN before deploy` in its PR header.
+- **C29 — Data-Provenance & License Isolation:** Never derive rankings, scores, or badges from `placeholder`/`seed` rows (e.g., seed `mktcap`). Never bundle an unlicensed source (e.g., `lib/scrapers/screener.ts`) inside a PR for a licensed or core-ledger feature — split it into a separate PR.
+- **C30 — Verbatim Counts & Honest Comments:** Test and browser counts (e.g., `20/20`, `10/10`) must come verbatim from tool output or a committed artifact path — never rounded or recalled. Comments must describe actual runtime behavior (e.g., `ON CONFLICT DO NOTHING` / `ignoreDuplicates: true`, never *"not an upsert"* if calling `.upsert()`).
+
+*Evidence (C25–C30): B-31–B-34 and the 2026-12-23 auditor findings: unpushed duplicate work, stale licensing assertions, overlapping migration 037s, seed-derived rankings, and non-verbatim counts/comments.*
 
 Credentials are governed by Article VI (rules 32–37, Appendix A): two stores only
 (local vault + HF mirror), rule-37 caches, tokens never in the repo. Read it before

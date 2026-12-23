@@ -15,6 +15,9 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { AlertsStore, AlertTriggerRow, NewAlertEvent } from './evaluate';
 import { buildUnsubscribeToken } from './unsubToken';
 
+/** Page size for the active-trigger sweep (PostgREST's default row cap). */
+const TRIGGER_PAGE = 1000;
+
 function serviceClient(): SupabaseClient {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -29,24 +32,35 @@ export function alertsStore(): AlertsStore {
   const db = serviceClient();
   return {
     async listActiveTriggers(): Promise<AlertTriggerRow[]> {
-      const { data, error } = await db
-        .from('alerts_triggers')
-        .select('id, user_id, symbol, kind, threshold')
-        .eq('active', true);
-      if (error) throw new Error(`alerts store: ${error.message}`);
-      return (data ?? []) as AlertTriggerRow[];
+      // PostgREST caps a response at 1000 rows without an error, so a single
+      // select would silently never evaluate trigger 1001. Page to the end.
+      const rows: AlertTriggerRow[] = [];
+      for (let from = 0; ; from += TRIGGER_PAGE) {
+        const { data, error } = await db
+          .from('alerts_triggers')
+          .select('id, user_id, symbol, kind, threshold')
+          .eq('active', true)
+          .order('id')
+          .range(from, from + TRIGGER_PAGE - 1);
+        if (error) throw new Error(`alerts store: ${error.message}`);
+        rows.push(...((data ?? []) as AlertTriggerRow[]));
+        if ((data ?? []).length < TRIGGER_PAGE) return rows;
+      }
     },
 
     async insertEventIfAbsent(event: NewAlertEvent): Promise<boolean> {
-      // ON CONFLICT DO NOTHING + a returned row = the row was created;
-      // a conflict returns null and nothing is delivered again.
+      // ignoreDuplicates sends INSERT ... ON CONFLICT DO NOTHING: a returned
+      // row means this call created it, no row means it already existed. A
+      // plain insert raises 23505 on the second run and aborts the whole run.
       const { data, error } = await db
         .from('alerts_events')
-        .insert({ ...event, delivery_status: 'pending' })
-        .select('id')
-        .maybeSingle();
+        .upsert(
+          { ...event, delivery_status: 'pending' },
+          { onConflict: 'trigger_id,event_key', ignoreDuplicates: true },
+        )
+        .select('id');
       if (error) throw new Error(`alerts store: ${error.message}`);
-      return data !== null;
+      return (data ?? []).length > 0;
     },
 
     async markDeliveryStatus(event_key: string, trigger_id: string, status: string): Promise<void> {

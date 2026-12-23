@@ -18,8 +18,10 @@
  * still holds the five founder-confirmed symbols. Wiring this slice
  * in requires (a) #467 merged (C22 field_values/engine_version
  * storage), and (b) a founder decision to adopt a seed-registry slice
- * despite the placeholder data, or sourced mktcap values. The Nifty
- * 500 TRI slot stays null / "—" until NSE Indices consents in writing.
+ * despite the placeholder data, or sourced mktcap values. NSE Indices
+ * consent for the Nifty 500 TRI is founder-confirmed (letter pending
+ * archive, NSE_INDICES_PERMISSION); the slot still renders null / "—"
+ * until a TRI data source is wired.
  */
 
 export interface RegistryEntry {

@@ -2,13 +2,14 @@
  * Founder Order 2 (2026-12-23), C1: the founder states that NSE and BSE
  * permit use of company filings and shareholding data, and that the letter
  * will be shared later. The record must say exactly that — a founder's
- * statement, not a letter this repository has seen — and must not widen to
- * NSE Indices data (the canonical record in lib/licensing.ts, da09dc2,
- * covers indices under its own separate permission with letterRef null).
+ * statement, not a letter this repository has seen. NSE Indices data
+ * (the Nifty 500 TRI) is recorded separately: the founder confirmed
+ * its consent on 23 Dec 2026, likewise letter pending archive.
  */
 import { describe, it, expect } from "vitest";
 import {
   FILINGS_DATA_PERMISSION,
+  NSE_INDICES_PERMISSION,
   PRICE_DATA_LICENSE,
 } from "@/lib/licensing";
 
@@ -29,10 +30,14 @@ describe("filings and shareholding permission record", () => {
     ]);
   });
 
-  it("names the Nifty 500 TRI as NOT covered", () => {
-    expect(FILINGS_DATA_PERMISSION.notCovered.join(" ")).toMatch(
-      /NSE Indices.*Nifty 500 TRI/,
+  it("keeps NSE Indices data out of the filings record (separate record)", () => {
+    expect(FILINGS_DATA_PERMISSION.notCovered).toEqual([]);
+    expect(NSE_INDICES_PERMISSION.record).toBe(
+      "Founder-confirmed; letter pending archive",
     );
+    expect(NSE_INDICES_PERMISSION.covers).toEqual(["Nifty 500 TRI"]);
+    expect(NSE_INDICES_PERMISSION.letterRef).toBeNull();
+    expect(NSE_INDICES_PERMISSION.asOf).toBe("2026-12-23");
   });
 
   it("does not borrow the quote letter's reference, and leaves that record alone", () => {

@@ -12,8 +12,10 @@
  * NOT WIRED (C21): `VERDICT_CANDIDATES` in lib/verdicts/produce.ts still
  * holds the five founder-confirmed symbols. This ranker is the input the
  * 5 → 50 expansion consumes once #467 (C22 storage) has merged and the
- * founder approves the expansion. Nifty 500 TRI stays null / "—" until
- * NSE Indices consents in writing.
+ * founder approves the expansion. NSE Indices consent for the Nifty 500
+ * TRI is founder-confirmed (letter pending archive,
+ * NSE_INDICES_PERMISSION); the slot still renders null / "—" until a
+ * TRI data source is wired.
  */
 
 import type { FullFundamentals } from "@/lib/liveFundamentals";

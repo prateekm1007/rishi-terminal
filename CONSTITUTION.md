@@ -1,5 +1,9 @@
 # CONSTITUTION — Rishi Terminal (v2)
 
+> **Agent pre-flight (required before your first edit):** print (a) your session tag
+> (e.g. `[coder-1]`), (b) your claimed task token, (c) the open-PR / remote-branch
+> collision check for that token, and (d) your target file list. (C11–C16.)
+
 **Ratified 2026-10-05** from the founder's amendment proposal (12 amendments plus a
 "keep as is" set, delivered in-session; the PR that carries this file is the record).
 Supersedes v1 (Articles I–VI, rules 1–37). Nothing was weakened by the restructure:
@@ -13,7 +17,7 @@ Supersedes v1 (Articles I–VI, rules 1–37). Nothing was weakened by the restr
 
 **How to read this document**
 
-- **Core (C1–C10)** — the one-page rulebook. Re-read every session, before writing
+- **Core (C1–C16)** — the one-page rulebook. Re-read every session, before writing
   code and before opening a PR.
 - **Appendix A** — the full rulebook (v1 rules 1–37, normative text preserved).
   Read on demand: before working in an area it governs (credentials → Article VI is
@@ -127,6 +131,55 @@ never fixed by weakening the check.
   (Next.js 16 docs — your memory of Next.js is out of date), leave the repo clean,
   docs are part of the change, and escalate what is not yours to decide — rules
   26–31 in Appendix A.
+
+**C11 — Exclusive task leasing & single-owner branches.** [multi-agent amendments]
+One task token = one owner agent = one branch = one PR. Before starting any task,
+check all open PRs and remote branches for that task token and claim ownership in
+the handoff/board before coding. Never push to, amend, rebase, force-push, or
+cancel CI on another agent's branch unless the owner explicitly hands off or the
+Founder/Auditor declares it stalled.
+
+**C12 — Isolated worktrees & staged-file gate.** [multi-agent amendments]
+Every agent session runs in its own isolated clone or `git worktree` — never share
+a working directory or `node_modules`/lockfile state between tasks or agents.
+Before every commit and push, run `git diff --cached --name-only` (and
+`git diff --stat origin/main...HEAD`) and confirm every file belongs strictly to
+the active task token: zero stray test files, zero accidental `package-lock.json`
+leakage.
+
+**C13 — Disjoint file scopes & single merge steward.** [multi-agent amendments]
+Agents may work in parallel only when their target file sets are disjoint. If two
+tasks touch the same hot file (e.g. `app/api/fundamentals/route.ts`,
+`package.json`, `docs/PROVENANCE.md`, `lib/scoring/*`), serialize them — the second
+waits until the first merges, then rebases onto `origin/main`. Only one designated
+Merge Steward merges to `main`, enforcing C8 (max 1 production-relevant merge/hour)
+and keeping `main` conflict-free.
+
+**C14 — First-PR-wins duplicate resolution.** [multi-agent amendments]
+If two agents accidentally open PRs for the same task token, the earliest opened PR
+survives (unless Auditor/Founder rules otherwise). The second agent immediately
+stops work on that item, closes its duplicate PR with a linking comment, and
+deletes its duplicate branch — never race or counter-push.
+
+**C15 — Agent session attribution & handoff protocol.** [multi-agent amendments]
+Because agents may share the same GitHub PAT, every PR comment, review note, and
+handoff log must begin with an explicit session tag (e.g. `[coder-1]`, `[coder-2]`,
+`[auditor]`) so actions are traceable. Before ending or pausing a session, write one
+structured handoff snapshot containing: `active branch`, `exact HEAD SHA`,
+`last CI run ID + status`, `uncommitted/pending work`, `C8 next safe merge time
+(UTC)`, and `next exact command`.
+
+**C16 — Read-only audit boundary & stop-on-conflict.** [multi-agent amendments]
+Auditing/verifying agents operate read-only on builders' branches (they run tests
+in separate checkouts and comment raw evidence — never push fixes to a builder's
+branch). Any unexpected workflow file, secret risk, billing block, unexplained
+force-push, or cross-agent conflict triggers an immediate halt and
+`FOUNDER DECISION NEEDED` escalation.
+
+- Logic: shared-coordinate failures already hit this repo — duplicate PRs for one
+  item (B-23) and work landed on the wrong branch (B-25). Exclusive leasing,
+  isolated worktrees, disjoint scopes, and attributed handoffs make the next
+  collision visible before it becomes a push.
 
 Credentials are governed by Article VI (rules 32–37, Appendix A): two stores only
 (local vault + HF mirror), rule-37 caches, tokens never in the repo. Read it before
@@ -374,6 +427,8 @@ machine, whenever the claim is about production (C6).
 
 ### Before you code
 
+- [ ] Agent pre-flight printed: session tag, claimed task token, open-PR /
+      remote-branch collision check result, target file list (C11, C15).
 - [ ] I re-read the task and its acceptance commands.
 - [ ] I grepped for existing code that already does this.
 - [ ] I read the relevant Next.js 16 docs if the task touches framework conventions.
@@ -391,6 +446,8 @@ machine, whenever the claim is about production (C6).
 - [ ] Diff contains no secrets, no new `any`, no `Math.random()`, no hardcoded
       market numbers, no `NEXT_PUBLIC_*` secrets
 - [ ] Commit subjects carry the task token; the branch still carries it
+- [ ] `git diff --cached --name-only` and `git diff --stat origin/main...HEAD`
+      show only files belonging to the active task token (C12)
 
 ### Tier 2 — full battery (CI runs it on every PR; hand-run before reporting or merging)
 

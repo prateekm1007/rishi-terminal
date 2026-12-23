@@ -125,10 +125,24 @@ test.describe("HYD-PINS — hydrated-or-empty states on the real surfaces", () =
     await page.goto("/stocks", { waitUntil: "networkidle" });
 
     const badges = page.locator("[data-intelligence-badge]");
-    // Positive control: the affordances exist at breadth (the CI server
-    // and production both carry the 896-row universe).
+    // Positive control: the affordances exist at breadth — the F008 page
+    // slice equals PAGE_SIZE (50 rows) on every /stocks page; the full
+    // 896-row universe stays reachable via the server-rendered
+    // pagination nav (asserted below, C9: the guard travels with the
+    // optimization).
     const count = await badges.count();
-    expect(count).toBeGreaterThanOrEqual(100);
+    expect(count).toBeGreaterThanOrEqual(50);
+
+    // C9 paired breadth guard: pagination must not silently shrink the
+    // reachable universe. The nav is server-rendered by app/stocks/page.tsx
+    // as <nav aria-label="Pagination"> with one numbered <a> per page —
+    // the CI seed universe is 896 rows / 50 per page = 18 pages, so
+    // >= 18 links proves every row stays one server-rendered hop away.
+    // (The nav is the page's ONLY aria-label="Pagination" element —
+    // verified by grep across app/ and components/.)
+    const paginationLinks = page.locator('nav[aria-label="Pagination"] a');
+    const linkCount = await paginationLinks.count();
+    expect(linkCount).toBeGreaterThanOrEqual(18);
 
     const badge = badges.first();
     // the accessible name contract (the D2 pin: the opener tells you what

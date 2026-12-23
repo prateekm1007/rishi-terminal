@@ -85,6 +85,41 @@ export const PRICE_DATA_LICENSE: PriceDataLicense = {
 } as const;
 
 /**
+ * Company filings and shareholding data (Founder Order 2, 23 Dec 2026).
+ *
+ * The founder states that NSE and BSE have given permission and that the
+ * letter will be shared later. Nobody working in this repository has read
+ * it, so its terms (storage, display, attribution, term) are unknown and
+ * are not summarised here. When the letter is archived, set `letterRef`
+ * and record its actual scope in the same PR.
+ *
+ * NOT WIRED (C21): nothing reads this record yet. It opens no switch; the
+ * filing ingestion (D4) is its first intended reader.
+ */
+export interface FilingsDataPermission {
+  record: "Founder-confirmed; letter pending archive";
+  asOf: string;
+  authority: string;
+  exchanges: readonly string[];
+  covers: readonly string[];
+  notCovered: readonly string[];
+  /** The letter's reference number, or null until it is archived. */
+  letterRef: string | null;
+}
+
+export const FILINGS_DATA_PERMISSION: FilingsDataPermission = {
+  record: "Founder-confirmed; letter pending archive",
+  asOf: "2026-12-23",
+  authority: "Founder's statement, Founder Order 2, 23 December 2026",
+  exchanges: ["NSE", "BSE"],
+  covers: ["company filings", "shareholding data"],
+  notCovered: [
+    "NSE Indices data, including the Nifty 500 TRI: stays null until NSE Indices consents in writing",
+  ],
+  letterRef: null,
+};
+
+/**
  * FD-26 (founder default, 11 Oct 2026, recorded in ROADMAP): "licence
  * pending" is the label on EVERY price-based score while the licence is
  * unresolved — recorded as the FOUNDER'S DEFAULT, not as the coder's

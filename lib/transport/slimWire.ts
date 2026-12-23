@@ -67,9 +67,10 @@ export interface SlimStockRow {
   dataQuality: DataQuality;
   topBull: SlimVerdictSummary | null;
   topBear: SlimVerdictSummary | null;
-  /** Council tension summary (free fields, part of SanitizedConsensus). */
-  tension: string;
-  tensionSpread: number;
+  /** Council tension summary (free fields, part of SanitizedConsensus).
+   *  F007: null when the verdicts are suppressed (rendered "—"). */
+  tension: string | null;
+  tensionSpread: number | null;
   /** Bounded per-Rishi summary slice for LIST payloads (see slimIndex). */
   summaryScores: SlimVerdictScore[];
   /** Free display / preset-filter fields (shown on every stock page).

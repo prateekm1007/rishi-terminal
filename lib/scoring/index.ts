@@ -307,7 +307,7 @@ export function getStockScore(input: Stock | ResolvedStockMetrics): ConsensusRes
     const dq = dataQualityFromResolvedFields(input.fields, { now: Date.now() });
     const report = buildConsensus(input.stock, { unknownFields, dataQuality: dq });
     if (!verdictsAllowed(dq)) {
-      return { ...report, consensus: null, category: noVerdictCategory(dq) };
+      return suppressDerivedJudgements(report, noVerdictCategory(dq));
     }
     return report;
   }
@@ -319,9 +319,37 @@ export function getStockScore(input: Stock | ResolvedStockMetrics): ConsensusRes
   const dq = dataQualityFromSeedStock(input);
   const report = buildConsensus(input, { ...seedScoringContext(input), dataQuality: dq });
   if (!verdictsAllowed(dq)) {
-    return { ...report, consensus: null, category: noVerdictCategory(dq) };
+    return suppressDerivedJudgements(report, noVerdictCategory(dq));
   }
   return report;
+}
+
+/**
+ * F007 (consultant P2-1, 2026-12-22): when the verdict gate suppresses
+ * the consensus, EVERY derived judgement dies with it — the old shape
+ * kept tension ("Moderate Disagreement"), tensionSpread and the
+ * topBull/topBear scores on data whose verdicts were suppressed (the
+ * consultant's finding on /api/rishis/TCS: no consensus, yet
+ * "Moderate Disagreement" with a spread of 50). Rule 3/16: unknown
+ * renders as "—"; on the wire that is null.
+ */
+function suppressDerivedJudgements(
+  report: ReturnType<typeof buildConsensus>,
+  category: string,
+): ReturnType<typeof buildConsensus> {
+  return {
+    ...report,
+    consensus: null,
+    category,
+    tension: null,
+    tensionSpread: null,
+    dispersion: null,
+    topBull: { ...report.topBull, score: null },
+    topBear: { ...report.topBear, score: null },
+    // F007: the per-Rishi verdicts are suppressed with the panel — each
+    // score renders "—" (the narratives stay; they are labelled prose).
+    scores: report.scores.map((s) => ({ ...s, score: null })),
+  };
 }
 
 /** Quality-Value Pillar Score (QVPS) — the demoted former "v2" engine. */

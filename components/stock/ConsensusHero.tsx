@@ -29,7 +29,7 @@ export function ConsensusHero({ consensus }: Props) {
           </div>
           <div style={{ display: 'flex', gap: '16px', fontSize: '13px' }}>
             <span style={{ color: 'var(--text-muted)' }}>
-              Tension: <span style={{ color: hasScore && score >= 55 ? '#00BA7C' : '#f59e0b' }}>{consensus.tension}</span>
+              Tension: <span style={{ color: hasScore && score >= 55 ? '#00BA7C' : '#f59e0b' }}>{consensus.tension ?? '—'}</span>
             </span>
             <span style={{ color: 'rgba(51,65,85,0.5)' }}>•</span>
             <span style={{ color: 'var(--text-muted)' }}>

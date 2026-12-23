@@ -116,7 +116,7 @@ export function pickStockOfTheDay(now: Date = new Date(), poolSize = 10): StockO
     category: report.category,
     tag: report.category,
     rishi: report.topBull.full,
-    why: `${report.topBull.full} is today's lead advocate: "${report.topBull.insight}" ${report.topBull.name} scores it ${report.topBull.score}/100 on the ${report.topBull.label.toLowerCase()} framework. Panel consensus: ${pick.consensus}/100 (${report.category}) with ${report.tension.toLowerCase()} across the rishis.`,
+    why: `${report.topBull.full} is today's lead advocate: "${report.topBull.insight}" ${report.topBull.name} scores it ${report.topBull.score}/100 on the ${report.topBull.label.toLowerCase()} framework. Panel consensus: ${pick.consensus}/100 (${report.category}) with ${(report.tension ?? '—').toLowerCase()} across the rishis.`,
   };
 }
 

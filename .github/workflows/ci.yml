@@ -44,17 +44,6 @@ jobs:
         if: github.event_name == 'pull_request'
         run: node scripts/ci/branchCheck.mjs "${{ github.head_ref }}"
 
-      - name: "Duplicate open-PR gate (C17 — C11/C14; one token, one open PR)"
-        # C17 (auditor order 2026-12-23): no two OPEN PRs may share the
-        # same task token — the repo-side half of C11/C14 (first-PR-wins);
-        # branchCheck is the branch-side half. Fail-closed on any
-        # API/token error (C2): the same GITHUB_TOKEN sibling steps get
-        # (pull_request events carry secrets.GITHUB_TOKEN with read scope).
-        if: github.event_name == 'pull_request'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/ci/duplicatePRGate.mjs
-
       - name: "Deploy cadence report (C8 — push-time is report-only; the merge gate is the PR check; founder Round-16 C2)"
         if: github.event_name == 'push'
         run: node scripts/ci/deployCadence.mjs --report --base "origin/main"

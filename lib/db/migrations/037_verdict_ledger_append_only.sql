@@ -20,7 +20,7 @@
 -- Layers (same shape as 010's rishi_snapshots guard, which this
 -- completes for the verdict ledger):
 --   1. verdicts_produced: BEFORE UPDATE OR DELETE row trigger raising
---      for EVERY role (service_role bypasses RLS — triggers do not).
+--      for all roles (service_role bypasses RLS — triggers do not).
 --   2. verdicts_meta: stays mutable (it is disclosure, not a scored
 --      judgment — the candidate set and the last run's outcome), but
 --      only its ONE row exists (id=1 check constraint, 036).
@@ -37,7 +37,7 @@
 --      migration runs (CI re-applies migrations on every run).
 
 -- ── 0. C22 columns on the existing ledger (additive) ──────────
--- Store the input values and engine version with every verdict row.
+-- Store the input values and engine version with each verdict row.
 -- Both are NULLABLE: pre-037 rows keep NULL (their inputs are
 -- reconstructed from field_sources disclosure, never fabricated).
 alter table public.verdicts_produced

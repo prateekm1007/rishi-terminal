@@ -1,121 +1,136 @@
 // lib/technical.ts
-// Real technical indicators computed from OHLCV data
+// Real technical indicators computed from OHLCV data.
+//
+// F004 (consultant audit P1-1, 2026-12-22): the three headline defects
+// this rewrite removes —
+//   - MACD signal was a SIMPLE average of the last 9 MACD values (on the
+//     consultant's series: −0.047 vs +0.014 standard, opposite sign);
+//     now it is a 9-period EMA seeded over the FULL MACD series.
+//   - "ADX" was a single unsmoothed DX; now it is Wilder's ADX (smoothed
+//     +DI/−DI, DX series, 14-period Wilder average of DX).
+//   - RSI skipped Wilder smoothing; now it is Wilder-smoothed.
+//   - Short histories returned fabricated defaults (RSI 50, ADX 20,
+//     MACD 0, Bollinger ±5% of price); every not-honestly-computable
+//     field is now null (rule 16) and consumers render "—".
 
 export interface TechnicalIndicators {
-  rsi: number;
-  macd: number;
-  macdSignal: number;
-  macdHistogram: number;
-  bollingerUpper: number;
-  bollingerMiddle: number;
-  bollingerLower: number;
-  adx: number; // approximated via trend strength
-  priceChange1d: number;
-  priceChange5d: number;
-  volumeSMA: number;
-  lastPrice: number;
+  rsi: number | null;
+  macd: number | null;
+  macdSignal: number | null;
+  macdHistogram: number | null;
+  bollingerUpper: number | null;
+  bollingerMiddle: number | null;
+  bollingerLower: number | null;
+  adx: number | null;
+  priceChange1d: number | null;
+  priceChange5d: number | null;
+  volumeSMA: number | null;
+  lastPrice: number | null;
 }
 
-/** Calculate RSI for given period (default 14) */
-function computeRSI(closes: number[], period = 14): number {
-  if (closes.length < period + 1) return 50; // fallback
-  let gains = 0, losses = 0;
-  for (let i = closes.length - period; i < closes.length; i++) {
-    const diff = closes[i] - closes[i - 1];
-    if (diff >= 0) gains += diff; else losses -= diff;
+/** EMA over a series, returned as the full series of EMA values
+ *  (seed: SMA of the first `period` points). */
+function emaSeries(data: number[], period: number): number[] {
+  if (data.length < period) return [];
+  const k = 2 / (period + 1);
+  const out: number[] = [];
+  let e = data.slice(0, period).reduce((a, b) => a + b, 0) / period;
+  out.push(e);
+  for (let i = period; i < data.length; i++) {
+    e = data[i] * k + e * (1 - k);
+    out.push(e);
   }
-  const avgGain = gains / period;
-  const avgLoss = losses / period;
+  return out;
+}
+
+/** Wilder RSI (default 14). Requires period+1 points; null otherwise. */
+function computeRSI(closes: number[], period = 14): number | null {
+  if (closes.length < period + 1) return null;
+  let avgGain = 0;
+  let avgLoss = 0;
+  for (let i = 1; i <= period; i++) {
+    const diff = closes[i] - closes[i - 1];
+    if (diff >= 0) avgGain += diff; else avgLoss -= diff;
+  }
+  avgGain /= period;
+  avgLoss /= period;
+  for (let i = period + 1; i < closes.length; i++) {
+    const diff = closes[i] - closes[i - 1];
+    avgGain = (avgGain * (period - 1) + (diff >= 0 ? diff : 0)) / period;
+    avgLoss = (avgLoss * (period - 1) + (diff < 0 ? -diff : 0)) / period;
+  }
   if (avgLoss === 0) return 100;
   const rs = avgGain / avgLoss;
   return 100 - 100 / (1 + rs);
 }
 
-/** Calculate MACD (12,26,9) */
-function computeMACD(closes: number[]): { macd: number; signal: number; histogram: number } {
-  if (closes.length < 35) return { macd: 0, signal: 0, histogram: 0 };
-
-  const ema12 = ema(closes, 12);
-  const ema26 = ema(closes, 26);
-  const macdLine = ema12 - ema26;
-
-  // Signal line: 9-period EMA of MACD line
-  const macdSeries: number[] = [];
-  // We need to compute MACD for last 9 periods to get signal.
-  // Approximate: single point MACD signal from last N closes.
-  // Better: compute MACD for each day in last 9 days.
-  const len = closes.length;
-  const values: number[] = [];
-  for (let i = len - 9; i < len; i++) {
-    const slice = closes.slice(0, i + 1);
-    const e12 = ema(slice, 12);
-    const e26 = ema(slice, 26);
-    values.push(e12 - e26);
+/** MACD (12,26,9) — signal is a 9-EMA over the full MACD series. */
+function computeMACD(closes: number[]): { macd: number | null; signal: number | null; histogram: number | null } {
+  if (closes.length < 35) return { macd: null, signal: null, histogram: null };
+  const ema12 = emaSeries(closes, 12);
+  const ema26 = emaSeries(closes, 26);
+  // emaSeries indexes values from data index period-1 onward; the value
+  // at data index i is out[i - (period - 1)].
+  const at12 = (i: number) => ema12[i - 11];
+  const at26 = (i: number) => ema26[i - 25];
+  // MACD is defined from index 25 (when EMA26 exists) onward.
+  const macdLine: number[] = [];
+  for (let i = 25; i < closes.length; i++) {
+    macdLine.push(at12(i) - at26(i));
   }
-  const signal = values.length > 0 ? simpleMovingAverage(values, 9) : macdLine;
-  return {
-    macd: Number(macdLine.toFixed(4)),
-    signal: Number(signal.toFixed(4)),
-    histogram: Number((macdLine - signal).toFixed(4)),
-  };
+  if (macdLine.length < 9) return { macd: null, signal: null, histogram: null };
+  const signalLine = emaSeries(macdLine, 9);
+  const macd = macdLine[macdLine.length - 1];
+  const signal = signalLine[signalLine.length - 1];
+  return { macd, signal, histogram: macd - signal };
 }
 
-function ema(data: number[], period: number): number {
-  if (data.length < period) return simpleMovingAverage(data, data.length);
-  const k = 2 / (period + 1);
-  let ema = data.slice(0, period).reduce((a, b) => a + b, 0) / period;
-  for (let i = period; i < data.length; i++) {
-    ema = data[i] * k + ema * (1 - k);
-  }
-  return ema;
-}
-
-function simpleMovingAverage(data: number[], period: number): number {
-  if (data.length < period) return data.reduce((a, b) => a + b, 0) / data.length;
-  const slice = data.slice(-period);
-  return slice.reduce((a, b) => a + b, 0) / period;
-}
-
-/** Bollinger Bands (20,2) */
-function computeBollinger(closes: number[]): { upper: number; middle: number; lower: number } {
-  if (closes.length < 20) {
-    const price = closes[closes.length - 1] || 100;
-    return { upper: price * 1.05, middle: price, lower: price * 0.95 };
-  }
+/** Bollinger Bands (20, 2). Requires 20 points; null otherwise. */
+function computeBollinger(closes: number[]): { upper: number | null; middle: number | null; lower: number | null } {
+  if (closes.length < 20) return { upper: null, middle: null, lower: null };
   const period = 20;
   const slice = closes.slice(-period);
   const mean = slice.reduce((a, b) => a + b, 0) / period;
-  const squaredDiffs = slice.map(v => (v - mean) ** 2);
-  const variance = squaredDiffs.reduce((a, b) => a + b, 0) / period;
+  const variance = slice.map((v) => (v - mean) ** 2).reduce((a, b) => a + b, 0) / period;
   const std = Math.sqrt(variance);
-  return {
-    upper: Number((mean + 2 * std).toFixed(2)),
-    middle: Number(mean.toFixed(2)),
-    lower: Number((mean - 2 * std).toFixed(2)),
-  };
+  return { upper: mean + 2 * std, middle: mean, lower: mean - 2 * std };
 }
 
-/** Approximate ADX using directional movement over 14 days */
-function computeADX(highs: number[], lows: number[], closes: number[]): number {
-  if (closes.length < 15) return 20;
-  const period = 14;
-  const trVals: number[] = [];
-  const plusDM: number[] = [];
-  const minusDM: number[] = [];
-
-  for (let i = closes.length - period; i < closes.length; i++) {
-    const h = highs[i], l = lows[i], prevC = closes[i - 1];
-    const tr = Math.max(h - l, Math.abs(h - prevC), Math.abs(l - prevC));
-    trVals.push(tr);
-    plusDM.push((h - highs[i - 1]) > (lows[i - 1] - l) ? Math.max(h - highs[i - 1], 0) : 0);
-    minusDM.push((lows[i - 1] - l) > (h - highs[i - 1]) ? Math.max(lows[i - 1] - l, 0) : 0);
+/** Wilder ADX (14): smoothed +DI/−DI, DX series, 14-period Wilder
+ *  average of DX. Requires 2*period+1 points; null otherwise. */
+function computeADX(highs: number[], lows: number[], closes: number[], period = 14): number | null {
+  const minPoints = 2 * period + 1;
+  if (closes.length < minPoints || highs.length !== closes.length || lows.length !== closes.length) {
+    return null;
   }
-
-  const atr = trVals.reduce((a, b) => a + b, 0) / period;
-  const plusDI = plusDM.reduce((a, b) => a + b, 0) / period / atr * 100;
-  const minusDI = minusDM.reduce((a, b) => a + b, 0) / period / atr * 100;
-  const dx = Math.abs(plusDI - minusDI) / (plusDI + minusDI) * 100;
-  return Number(dx.toFixed(1));
+  const tr: number[] = [];
+  const pdm: number[] = [];
+  const mdm: number[] = [];
+  for (let i = 1; i < closes.length; i++) {
+    tr.push(Math.max(highs[i] - lows[i], Math.abs(highs[i] - closes[i - 1]), Math.abs(lows[i] - closes[i - 1])));
+    const up = highs[i] - highs[i - 1];
+    const down = lows[i - 1] - lows[i];
+    pdm.push(up > down && up > 0 ? up : 0);
+    mdm.push(down > up && down > 0 ? down : 0);
+  }
+  let atr = 0, apdm = 0, amdm = 0;
+  for (let i = 0; i < period; i++) { atr += tr[i]; apdm += pdm[i]; amdm += mdm[i]; }
+  const dxSeries: number[] = [];
+  for (let i = period; i < tr.length; i++) {
+    atr = atr - atr / period + tr[i];
+    apdm = apdm - apdm / period + pdm[i];
+    amdm = amdm - amdm / period + mdm[i];
+    const plusDI = atr === 0 ? 0 : (apdm / atr) * 100;
+    const minusDI = atr === 0 ? 0 : (amdm / atr) * 100;
+    const sum = plusDI + minusDI;
+    dxSeries.push(sum === 0 ? 0 : (Math.abs(plusDI - minusDI) / sum) * 100);
+  }
+  if (dxSeries.length < period) return null;
+  let adx = dxSeries.slice(0, period).reduce((a, b) => a + b, 0) / period;
+  for (let i = period; i < dxSeries.length; i++) {
+    adx = (adx * (period - 1) + dxSeries[i]) / period;
+  }
+  return adx;
 }
 
 export function computeIndicators(
@@ -124,27 +139,40 @@ export function computeIndicators(
   lows: number[],
   volumes: number[]
 ): TechnicalIndicators {
+  const lastPrice = closes.length > 0 ? closes[closes.length - 1] : null;
+  const priceChange1d =
+    closes.length >= 2 && closes[closes.length - 2] !== 0
+      ? ((closes[closes.length - 1] - closes[closes.length - 2]) / closes[closes.length - 2]) * 100
+      : null;
+  const priceChange5d =
+    closes.length >= 6 && closes[closes.length - 6] !== 0
+      ? ((closes[closes.length - 1] - closes[closes.length - 6]) / closes[closes.length - 6]) * 100
+      : null;
+  const volumeSMA =
+    volumes.length >= 20
+      ? volumes.slice(-20).reduce((a, b) => a + b, 0) / 20
+      : null;
+
   const rsi = computeRSI(closes);
   const { macd, signal, histogram } = computeMACD(closes);
   const bollinger = computeBollinger(closes);
   const adx = computeADX(highs, lows, closes);
-  const lastPrice = closes[closes.length - 1] || 0;
-  const priceChange1d = closes.length >= 2 ? ((lastPrice - closes[closes.length - 2]) / closes[closes.length - 2]) * 100 : 0;
-  const priceChange5d = closes.length >= 6 ? ((lastPrice - closes[closes.length - 6]) / closes[closes.length - 6]) * 100 : 0;
-  const volumeSMA = volumes.length >= 20 ? simpleMovingAverage(volumes, 20) : (volumes.length > 0 ? simpleMovingAverage(volumes, volumes.length) : 0);
+
+  const round = (v: number | null, dp: number): number | null =>
+    v === null ? null : Number(v.toFixed(dp));
 
   return {
-    rsi: Number(rsi.toFixed(1)),
-    macd,
-    macdSignal: signal,
-    macdHistogram: histogram,
-    bollingerUpper: bollinger.upper,
-    bollingerMiddle: bollinger.middle,
-    bollingerLower: bollinger.lower,
-    adx,
-    priceChange1d: Number(priceChange1d.toFixed(2)),
-    priceChange5d: Number(priceChange5d.toFixed(2)),
-    volumeSMA: Number(volumeSMA.toFixed(0)),
+    rsi: round(rsi, 1),
+    macd: round(macd, 4),
+    macdSignal: round(signal, 4),
+    macdHistogram: round(histogram, 4),
+    bollingerUpper: round(bollinger.upper, 2),
+    bollingerMiddle: round(bollinger.middle, 2),
+    bollingerLower: round(bollinger.lower, 2),
+    adx: round(adx, 1),
+    priceChange1d: round(priceChange1d, 2),
+    priceChange5d: round(priceChange5d, 2),
+    volumeSMA: round(volumeSMA, 0),
     lastPrice,
   };
 }

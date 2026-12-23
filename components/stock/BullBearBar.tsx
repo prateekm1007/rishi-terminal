@@ -7,7 +7,8 @@ import { ProgressBar } from './StyleGuide';
 interface Props {
   topBull: TrimmedVerdict;
   topBear: TrimmedVerdict;
-  spread: number;
+  /** F007: null when the verdicts are suppressed — renders "—", never 0. */
+  spread: number | null;
 }
 
 export function BullBearBar({ topBull, topBear, spread }: Props) {
@@ -41,13 +42,22 @@ export function BullBearBar({ topBull, topBear, spread }: Props) {
       {/* Opinion Spread */}
       <div className="mt-6 pt-6 border-t border-border-primary">
         <div className="philosophy-subheading text-xs mb-4">{t("common.philosophicalSpread")}</div>
-        <ProgressBar value={spread} max={100} color="gold" />
-        <div className="text-xs text-secondary mt-3">
-          {spread < 15 && '✓ Strong consensus among Rishis'}
-          {spread >= 15 && spread < 30 && '→ Moderate disagreement'}
-          {spread >= 30 && spread < 50 && '⚠️ Philosophical tension'}
-          {spread >= 50 && '⚡ Deep conflict in views'}
-        </div>
+        {spread === null ? (
+          <>
+            <div className="text-3xl font-mono text-muted">—</div>
+            <div className="text-xs text-muted mt-3">No spread — verdicts suppressed on this data quality.</div>
+          </>
+        ) : (
+          <>
+            <ProgressBar value={spread} max={100} color="gold" />
+            <div className="text-xs text-secondary mt-3">
+              {spread < 15 && '✓ Strong consensus among Rishis'}
+              {spread >= 15 && spread < 30 && '→ Moderate disagreement'}
+              {spread >= 30 && spread < 50 && '⚠️ Philosophical tension'}
+              {spread >= 50 && '⚡ Deep conflict in views'}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

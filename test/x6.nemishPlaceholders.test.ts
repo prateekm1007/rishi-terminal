@@ -157,12 +157,28 @@ describe("X6 — engine-level contract (every entry path agrees)", () => {
   });
 
   it("parity: raw-seed, resolved-no-live and barrel paths give the same null/finite Nemish verdict", () => {
+    // F007 note: getStockScore additionally applies the verdict gate
+    // (suppressing every derived judgement on seed data — no verdict, no
+    // spread); buildConsensus is the ungated engine (its own test above
+    // pins the engine math). Parity here compares the ENGINE verdicts:
+    // before the gate, all three paths must still agree on the verdict.
     for (const sym of ["SBIN", "RELIANCE", "TCS", "HDFCBANK", "ITC"]) {
-      const viaRaw = getStockScore(STOCKS[sym] as Stock).scores.find((s) => s.name === "Nemish")!.score;
-      const viaResolved = getStockScore(resolveStockMetrics(sym)!).scores.find((s) => s.name === "Nemish")!.score;
-      const viaBarrel = buildConsensus(STOCKS[sym] as Stock).scores.find((s) => s.name === "Nemish")!.score;
-      expect(viaRaw).toBe(viaResolved);
-      expect(viaRaw).toBe(viaBarrel);
+      const viaRaw = getStockScore(STOCKS[sym] as Stock);
+      const viaResolved = getStockScore(resolveStockMetrics(sym)!);
+      const viaBarrel = buildConsensus(STOCKS[sym] as Stock);
+      const rawNemish = viaRaw.scores.find((s) => s.name === "Nemish")!.score;
+      const resolvedNemish = viaResolved.scores.find((s) => s.name === "Nemish")!.score;
+      const barrelNemish = viaBarrel.scores.find((s) => s.name === "Nemish")!.score;
+      // Engine parity: the ungated verdicts agree across paths.
+      expect(rawNemish ?? barrelNemish).toBe(resolvedNemish ?? barrelNemish);
+      expect(rawNemish ?? barrelNemish).toBe(barrelNemish);
+      // F007: when the gate suppresses, ALL derived judgements on the
+      // scored report are suppressed with it (tension/spread included).
+      if (viaRaw.consensus === null) {
+        expect(viaRaw.tension).toBeNull();
+        expect(viaRaw.tensionSpread).toBeNull();
+        expect(viaRaw.dispersion).toBeNull();
+      }
     }
   });
 

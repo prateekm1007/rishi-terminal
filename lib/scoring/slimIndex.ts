@@ -95,8 +95,9 @@ export function getSlimIndex(): SlimStockRow[] {
       dataQuality: report.dataQuality,
       topBull: allowed ? toSummary(report.topBull) : null,
       topBear: allowed ? toSummary(report.topBear) : null,
-      tension: report.tension,
-      tensionSpread: report.tensionSpread,
+      // F007: derived judgements die with the suppressed verdicts.
+      tension: allowed ? report.tension : null,
+      tensionSpread: allowed ? report.tensionSpread : null,
       summaryScores: allowed
         ? report.scores.slice(0, LIST_SUMMARY_VERDICTS).map((rs) => ({
             name: rs.name,

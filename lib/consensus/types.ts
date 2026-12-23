@@ -16,8 +16,10 @@ export interface ConsensusResult {
    *  former OK | INCOMPLETE pair. Verdicts are allowed only on live and
    *  delayed records — the gate itself lives on getStockScore. */
   dataQuality: DataQuality;
-  tension: string;
-  tensionSpread: number;
+  /** F007: null when the verdict gate suppresses the panel — every
+   *  derived judgement dies with the suppressed consensus (rendered "—"). */
+  tension: string | null;
+  tensionSpread: number | null;
   /** S2-06: the disagreement metric — population σ of the valid verdicts
    *  (docs/methodology/dispersion.md). null when fewer than 2 verdicts
    *  are valid: one voice is not agreement, and 0 would pretend it is. */

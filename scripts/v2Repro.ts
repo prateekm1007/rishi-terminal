@@ -83,13 +83,19 @@ for (const s of sample) {
 }
 
 // ── 4. tension spread / Sharp Division ──────────────────────────────
-let spreadGE90 = 0; let spreadGE80 = 0; let counted = 0; let insufficient = 0;
+let spreadGE90 = 0;
+let spreadGE80 = 0; let counted = 0; let insufficient = 0;
+// F007: spreads suppressed with the verdicts (null), counted separately.
+let spreadSuppressed = 0;
 const spreadHist: Record<string, number> = { '<20 Strong Consensus': 0, '20-39 Mild': 0, '40-59 Moderate': 0, '60-79 Significant': 0, '>=80 Sharp Division': 0 };
 for (const s of stocks) {
   const c = buildConsensus(s);
   if (c.consensus === null) { insufficient += 1; continue; }
   counted += 1;
   const sp = c.tensionSpread;
+  // F007: tensionSpread is null when suppressed — count those separately,
+  // never as a 0-observation.
+  if (sp === null) { spreadSuppressed += 1; continue; }
   if (sp >= 90) spreadGE90 += 1;
   if (sp >= 80) spreadGE80 += 1;
   if (sp < 20) spreadHist['<20 Strong Consensus'] += 1;
@@ -101,4 +107,6 @@ for (const s of stocks) {
 console.log(`\nuniverse=${stocks.length} scored=${counted} insufficient=${insufficient}`);
 console.log(`spread >= 80 (Sharp Division+): ${(spreadGE80 / counted * 100).toFixed(1)}%`);
 console.log(`spread >= 90:                   ${(spreadGE90 / counted * 100).toFixed(1)}%`);
+// F007: nulls counted, never treated as 0-observations.
+console.log(`spread suppressed (null):        ${spreadSuppressed}`);
 for (const [k, v] of Object.entries(spreadHist)) console.log(`  ${k.padEnd(24)} ${v} (${(v / counted * 100).toFixed(1)}%)`);

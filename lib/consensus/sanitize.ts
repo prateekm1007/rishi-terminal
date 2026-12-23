@@ -37,8 +37,9 @@ export interface SanitizedConsensus {
   /** The closed P0-1 vocabulary (live | delayed | seed | missing) — the
    *  badge reads THIS. */
   dataQuality: DataQuality;
-  tension: string;
-  tensionSpread: number;
+  /** F007: null when the verdicts are suppressed (rendered "—"). */
+  tension: string | null;
+  tensionSpread: number | null;
   /** S2-06: the disagreement metric — population σ of the valid verdicts
    *  (docs/methodology/dispersion.md). null when fewer than 2 verdicts
    *  are valid. */

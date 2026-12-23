@@ -8,7 +8,7 @@
 import { useState, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import type { ScreenerPickerRow } from '@/lib/transport/slimWire';
-import { verdictsAllowed } from '@/lib/dataQuality';
+import type { StatPillCounts } from '@/app/stocks/page';
 import { StockTable } from '@/components/screener/StockTable';
 import { useLanguage } from '@/lib/language';
 import { SCREENER_PRESETS, applyFilters } from '@/lib/screener/presets';
@@ -37,9 +37,13 @@ interface Props {
   rows: ScreenerPickerRow[];
   /** F008: the honest universe count (the page renders one slice). */
   totalCount: number;
+  /** F008 C1 fix: the five pill counts, computed server-side over the
+   *  FULL universe (see app/stocks/page.tsx statPillCounts) — the client
+   *  never recounts them over the 50-row slice. */
+  pillCounts: StatPillCounts;
 }
 
-export function ScreenerClient({ rows, totalCount }: Props) {
+export function ScreenerClient({ rows, totalCount, pillCounts }: Props) {
   const { t, locale } = useLanguage();
   const [activePreset, setActivePreset] = useState<string | null>(null);
   // X3-05: custom-expression results (server-evaluated). Null = the
@@ -64,35 +68,24 @@ export function ScreenerClient({ rows, totalCount }: Props) {
 
   const activePresetData = SCREENER_PRESETS.find(p => p.id === activePreset);
 
-  const STAT_PILLS = useMemo(() => {
-    // Round-5 audit (finding 1): the "STRONG BUY" pill counted a raw
-    // pe>0 && roe>15 proxy — 440 rows (47% of the universe) — which had
-    // nothing to do with the engine's verdicts and made the threshold
-    // meaningless. It now counts the consensus engine's own buy-side
-    // categories (>= 75 = High Conviction / Legendary), and LARGE CAP is
-    // the actual definition (top 100 by market cap). Round-46 P0-1: the
-    // pool is the verdict-ALLOWED rows only (live | delayed) — seed/
-    // missing rows carry no verdict, so they count in none of these
-    // pills; on the current placeholder dataset the counts are honestly 0.
-    // F008 (C9 paired guard): the page renders one 50-row slice and
-    // these pills count THAT slice (rows = the server's page prop), not
-    // the full universe — the full-universe number rides the header
-    // subtitle (totalCount, from the server). Pill counts stay
-    // slice-scoped so they always agree with the rows on screen.
-    const all = rows; // the server's rendered page slice (50 rows)
-    const okRows = all.filter(s => verdictsAllowed(s.dataQuality));
-    const largeCapCount = [...okRows]
-      .sort((a, b) => b.mktcap - a.mktcap)
-      .slice(0, 100)
-      .filter(s => s.mktcap > 0).length;
-    return [
-    { label: t('screener.highConviction'),  count: okRows.filter(s => s.consensus !== null && s.consensus >= 75).length, color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)',  border: 'rgba(16,185,129,0.2)',  title: 'Consensus >= 75 (High Conviction / Legendary bands)' },
-    { label: t('screener.lowPE'), count: okRows.filter(s => s.pe !== null && s.pe < 20 && s.pe > 0).length,  color: 'var(--accent-gold)',  bg: 'rgba(245,158,11,0.08)',  border: 'rgba(245,158,11,0.2)',  title: 'P/E below 20 with positive earnings' },
-    { label: t('screener.largeCap'),   count: largeCapCount,       color: '#c084fc',             bg: 'rgba(192,132,252,0.08)', border: 'rgba(192,132,252,0.2)', title: 'Top 100 by market cap (AMFI definition)' },
-    { label: t('screener.highROE'),    count: okRows.filter(s => s.roe !== null && s.roe > 25).length,              color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)',  border: 'rgba(16,185,129,0.2)',  title: 'ROE above 25%' },
-    { label: t('screener.debtFree'),   count: okRows.filter(s => s.de !== null && s.de < 0.3).length,             color: '#f472b6',             bg: 'rgba(244,114,182,0.08)', border: 'rgba(244,114,182,0.2)', title: 'Debt-to-equity below 0.3' },
-    ];
-  }, [t, locale, rows]);
+  // F008 C1 fix (run-1341 follow-up): the pill COUNTS arrive from the
+  // server (computed over the FULL universe — see statPillCounts in
+  // app/stocks/page.tsx); this client block only attaches the labels,
+  // colors and tooltip titles. The old code recounted here over `rows`
+  // — the 50-row page slice — so the comments' "FULL universe" claim
+  // was false twice over (rule 1/2): the LARGE CAP pill ("top 100 by
+  // market cap") was structurally capped at 50, and every pill shrank
+  // with the slice. Round-5 semantics (>= 75 = High Conviction /
+  // Legendary; LARGE CAP = actual top-100-by-mktcap; verdict-ALLOWED
+  // pool only — seed/missing rows count in none of the pills) are
+  // unchanged, just computed at the honest scope.
+  const STAT_PILLS = [
+    { label: t('screener.highConviction'),  count: pillCounts.highConviction, color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)',  border: 'rgba(16,185,129,0.2)',  title: 'Consensus >= 75 (High Conviction / Legendary bands)' },
+    { label: t('screener.lowPE'), count: pillCounts.lowPE,  color: 'var(--accent-gold)',  bg: 'rgba(245,158,11,0.08)', border: 'rgba(245,158,11,0.2)', title: 'P/E below 20 with positive earnings' },
+    { label: t('screener.largeCap'),   count: pillCounts.largeCap,     color: '#c084fc',             bg: 'rgba(192,132,252,0.08)', border: 'rgba(192,132,252,0.2)', title: 'Top 100 by market cap (AMFI definition)' },
+    { label: t('screener.highROE'),    count: pillCounts.highROE,      color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)',  border: 'rgba(16,185,129,0.2)',  title: 'ROE above 25%' },
+    { label: t('screener.debtFree'),   count: pillCounts.debtFree,     color: '#f472b6',             bg: 'rgba(244,114,182,0.08)', border: 'rgba(244,114,182,0.2)', title: 'Debt-to-equity below 0.3' },
+  ];
   return (
     <main className="page-bg">
 
@@ -128,8 +121,11 @@ export function ScreenerClient({ rows, totalCount }: Props) {
               <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 8 }}>
                 {activePreset || queryRows ? 'FILTERED' : 'TOTAL COVERAGE'}
               </div>
+              {/* F008 C1 fix: TOTAL COVERAGE shows the FULL universe count
+                  (server-provided totalCount) — never the 50-row slice
+                  length; FILTERED stays the interactive count. */}
               <div style={{ fontSize: 48, fontFamily: 'monospace', fontWeight: 700, color: 'var(--accent-gold)', lineHeight: 1 }}>
-                {filteredStocks.length}
+                {activePreset || queryRows ? filteredStocks.length : totalCount}
               </div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>
                 {activePreset ? 'stocks matching' : 'NSE / BSE stocks'}

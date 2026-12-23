@@ -268,7 +268,11 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
 
             {/* Modal Body */}
             <div style={{ padding: 28, overflowY: 'auto', maxHeight: 'calc(90vh - 80px)' }}>
-              <KnowledgeGraphView stock={stock} graph={graph ?? eliteGraph} verdicts={verdicts} topBull={consensus.topBull} topBear={consensus.topBear} />
+              {/* D1 (Round 61): topBull/topBear are null on suppressed
+                  verdicts — the modal is only reachable when `allowed`
+                  (verdict-allowed data), so the summaries exist there;
+                  null maps to the component's own "—"/placeholder path. */}
+              <KnowledgeGraphView stock={stock} graph={graph ?? eliteGraph} verdicts={verdicts} topBull={consensus.topBull ?? undefined} topBear={consensus.topBear ?? undefined} />
             </div>
           </div>
         </div>
@@ -519,8 +523,8 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
               <>
                 <div className="wisdom-reveal">
                   <BullBearBar
-                    topBull={consensus.topBull}
-                    topBear={consensus.topBear}
+                    topBull={consensus.topBull ?? undefined}
+                    topBear={consensus.topBear ?? undefined}
                     spread={consensus.tensionSpread}
                   />
                 </div>

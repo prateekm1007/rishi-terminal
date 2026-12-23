@@ -47,8 +47,11 @@ export interface SanitizedConsensus {
   weightedBy: string;
   /** How many Rishi verdicts exist in total. */
   scoresCount: number;
-  topBull: TrimmedVerdict;
-  topBear: TrimmedVerdict;
+  /** D1 (Round 61): null when the verdicts are suppressed — the
+   *  attribution (name, narrative, score) is suppressed ENTIRELY with
+   *  the consensus, never an object with a null score. */
+  topBull: TrimmedVerdict | null;
+  topBear: TrimmedVerdict | null;
   /** Per-Rishi verdicts — ALL of them (free access: no visibility slice). */
   verdicts: RishiScore[];
 }
@@ -70,8 +73,9 @@ export function sanitizeConsensus(consensus: ConsensusResult): SanitizedConsensu
     dispersion: consensus.dispersion,
     weightedBy: consensus.weightedBy,
     scoresCount: consensus.scores.length,
-    topBull: trim(consensus.topBull),
-    topBear: trim(consensus.topBear),
+    // D1: null passes through — a suppressed panel has no top anything.
+    topBull: consensus.topBull ? trim(consensus.topBull) : null,
+    topBear: consensus.topBear ? trim(consensus.topBear) : null,
     // Free access: the full verdict set crosses — there is no hidden remainder.
     verdicts: consensus.scores,
   };

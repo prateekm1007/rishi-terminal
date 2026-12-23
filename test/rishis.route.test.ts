@@ -94,13 +94,38 @@ describe("R3/M3/N1 — GET /api/rishis/[symbol]", () => {
 
 describe("R3/M3 — sanitizeConsensus carries every verdict", () => {
   it("returns the FULL verdict set and trims topBull/topBear to attribution fields", () => {
-    const consensus = getStockScore(STOCKS.RELIANCE);
+    // D1 (Round 61): seed data suppresses topBull/topBear to null, so the
+    // trimming assertions need verdict-ALLOWED input — a live-resolved
+    // record (the shape /api/rishis serves for live-overlay symbols).
+    const live = {
+      symbol: "RELIANCE",
+      seed: STOCKS.RELIANCE,
+      fields: Object.fromEntries(
+        ["pe", "roe", "roce", "de", "opm", "revcagr", "epscagr", "mktcap", "bvps", "promo", "pb", "fcfMargin"].map((k) => [
+          k,
+          { value: 10, source: "live", asOf: "2026-12-20" },
+        ]),
+      ),
+      stock: STOCKS.RELIANCE,
+      seedStatus: "live",
+      seedCapturedAt: "2026-12-20",
+      pbPriceBasis: "displayed",
+    } as unknown as Parameters<typeof getStockScore>[0];
+    const consensus = getStockScore(live);
+    expect(consensus.dataQuality).toBe("live");
     const sanitized = sanitizeConsensus(consensus);
     expect(sanitized.verdicts.length).toBe(consensus.scores.length);
     expect(sanitized.scoresCount).toBe(consensus.scores.length);
     for (const field of ["consensus", "category", "tension", "tensionSpread", "scoresCount", "verdicts"] as const) {
       expect(field in sanitized).toBe(true);
     }
+    // D1: on suppressed (seed) data the attribution is null ENTIRELY.
+    const suppressed = sanitizeConsensus(getStockScore(STOCKS.RELIANCE));
+    expect(suppressed.topBull).toBeNull();
+    expect(suppressed.topBear).toBeNull();
+    // On verdict-allowed data the attribution is trimmed to name/label/
+    // full/score — comps and insight never cross the wire.
+    expect(sanitized.topBull).not.toBeNull();
     expect(sanitized.topBull).not.toHaveProperty("comps");
     expect(sanitized.topBull).not.toHaveProperty("insight");
     expect(sanitized.topBull).toHaveProperty("name");

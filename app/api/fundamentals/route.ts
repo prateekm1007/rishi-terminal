@@ -134,7 +134,14 @@ export async function GET(req: NextRequest) {
   const staticData = {
     symbol,
     pe: stock.pe || 0,
-    eps: stock.np && stock.sh ? Math.round((stock.np / stock.sh) * 100) / 100 : 0,
+    // D1 (Round 61): the seed has NO sourced EPS. The old np/sh derivation
+    // (Math.round((np/sh)*100)/100) disagreed with the record's own
+    // price/pe by >10% in 821/825 complete records — the np/sh units are
+    // not reconcilable with price, so the ratio invents a number instead
+    // of recovering one. Consultant P0 "Data Truth": with no sourced
+    // reference, null is the sanctioned option (Rule 3/16 — "—" in UI).
+    // The LIVE overlay path keeps real values (lib/liveFundamentals.ts).
+    eps: null,
     // Y4 (Round 12): seed placeholder zeros are "unknown", not observations
     // — null them here so the live-overlay path can never launder a 0.0%
     // promoter or a 0.0x D/E into the UI as vendor data (Rule 3/16).
@@ -209,7 +216,10 @@ export async function POST(req: NextRequest) {
       result[sym] = {
         symbol: sym,
         pe: stock.pe ?? 0,
-        eps: 0,
+        // D1 (Round 61): same contract as the GET fallback — the seed has
+        // no sourced EPS, so the batch path serves null (never the old
+        // hardcoded 0, which was an observation nobody made).
+        eps: null,
         // Y4: seed placeholder zeros -> null (see the GET fallback).
         marketCap: stock.mktcap || null,
         roe: stock.roe ?? 0,

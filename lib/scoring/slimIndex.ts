@@ -57,7 +57,9 @@ function toSummary(v: {
   full: string;
   label: string;
   score: number | null;
-} | undefined): SlimVerdictSummary | null {
+} | null | undefined): SlimVerdictSummary | null {
+  // D1 (Round 61): a fully-suppressed topBull/topBear (verdict-blocked
+  // record) is null in and null out — the list surfaces render "—".
   if (!v) return null;
   return { name: v.name, full: v.full, label: v.label, score: v.score };
 }

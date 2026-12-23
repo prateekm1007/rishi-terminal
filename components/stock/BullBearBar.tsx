@@ -5,8 +5,10 @@ import type { TrimmedVerdict } from '../../lib/consensus/sanitize';
 import { ProgressBar } from './StyleGuide';
 
 interface Props {
-  topBull: TrimmedVerdict;
-  topBear: TrimmedVerdict;
+  /** D1 (Round 61): optional — null/undefined when the verdicts are
+   *  suppressed (the component hides itself; no suppressed attribution). */
+  topBull?: TrimmedVerdict;
+  topBear?: TrimmedVerdict;
   /** F007: null when the verdicts are suppressed — renders "—", never 0. */
   spread: number | null;
 }

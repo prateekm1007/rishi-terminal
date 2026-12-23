@@ -444,7 +444,12 @@ export function buildScoreItem(resolved: ResolvedStockMetrics): AiEvidenceItem {
         : `${consensus.consensus}/100`) +
       ` | category: ${consensus.category} | data quality: ${consensus.dataQuality}` +
       ` | tension: ${consensus.tension}` +
-      ` | top bull: ${consensus.topBull.name} ${consensus.topBull.score}, top bear: ${consensus.topBear.name} ${consensus.topBear.score}. ` +
+      // D1 (Round 61): topBull/topBear are null when the verdicts are
+      // suppressed — the AI evidence says so instead of quoting a
+      // suppressed bull/bear attribution (rules 3/16).
+      (consensus.topBull && consensus.topBear
+        ? ` | top bull: ${consensus.topBull.name} ${consensus.topBull.score}, top bear: ${consensus.topBear.name} ${consensus.topBear.score}. `
+        : ' | top bull/bear: unavailable (verdicts suppressed on this data quality). ') +
       `This is the platform's only official score — do not recompute or second-guess it. ${inputsNote}.` +
       factAnnotation(scoreFacts),
     ...(scoreFacts.length > 0 ? { facts: scoreFacts } : {}),

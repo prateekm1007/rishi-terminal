@@ -25,8 +25,12 @@ export interface ConsensusResult {
    *  are valid: one voice is not agreement, and 0 would pretend it is. */
   dispersion: number | null;
   weightedBy: string;
-  topBull: RishiScore;
-  topBear: RishiScore;
+  /** D1 (Round 61): null when the verdict gate suppresses the panel —
+   *  the attribution is suppressed ENTIRELY (names, narratives, scores),
+   *  extending F007's "derived judgements die with the suppressed
+   *  consensus" to the bull/bear ranking itself. */
+  topBull: RishiScore | null;
+  topBear: RishiScore | null;
 }
 
 export interface RishiWeight {

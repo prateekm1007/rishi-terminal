@@ -37,8 +37,11 @@ describe("F007: derived judgements die with the suppressed consensus", () => {
     expect(report.tension).toBeNull();
     expect(report.tensionSpread).toBeNull();
     expect(report.dispersion).toBeNull();
-    expect(report.topBull.score).toBeNull();
-    expect(report.topBear.score).toBeNull();
+    // D1 (Round 61) extends the contract: the attributions are
+    // suppressed ENTIRELY — null on the wire, not objects with null
+    // scores (F007's original assertion was scores-only).
+    expect(report.topBull).toBeNull();
+    expect(report.topBear).toBeNull();
   });
 
   it("the API sanitizer serves the suppressed shape honestly (wire contract)", () => {

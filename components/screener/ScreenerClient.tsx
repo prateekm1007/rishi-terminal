@@ -10,7 +10,6 @@ import dynamic from 'next/dynamic';
 import type { ScreenerPickerRow } from '@/lib/transport/slimWire';
 import { verdictsAllowed } from '@/lib/dataQuality';
 import { StockTable } from '@/components/screener/StockTable';
-import { ScreenerQueryBar } from '@/components/screener/ScreenerQueryBar';
 import { useLanguage } from '@/lib/language';
 import { SCREENER_PRESETS, applyFilters } from '@/lib/screener/presets';
 import SeedDataBanner from '@/components/shared/SeedDataBanner';
@@ -25,11 +24,22 @@ const IntelligenceDrawer = dynamic(
   { ssr: false },
 );
 
+// F008 (E6-02 bundle ratchet, run 51208862103): the custom-query bar is
+// an on-demand mode — it rode the FIRST-LOAD bundle statically and CI's
+// ratchet caught /stocks at 164.9 kB vs the 162.9 kB floor. Same C1
+// pattern as IntelligenceDrawer above: ssr:false, zero first-load JS.
+const ScreenerQueryBar = dynamic(
+  () => import('@/components/screener/ScreenerQueryBar').then(m => m.ScreenerQueryBar),
+  { ssr: false, loading: () => null },
+);
+
 interface Props {
   rows: ScreenerPickerRow[];
+  /** F008: the honest universe count (the page renders one slice). */
+  totalCount: number;
 }
 
-export function ScreenerClient({ rows }: Props) {
+export function ScreenerClient({ rows, totalCount }: Props) {
   const { t, locale } = useLanguage();
   const [activePreset, setActivePreset] = useState<string | null>(null);
   // X3-05: custom-expression results (server-evaluated). Null = the
@@ -64,7 +74,13 @@ export function ScreenerClient({ rows }: Props) {
     // pool is the verdict-ALLOWED rows only (live | delayed) — seed/
     // missing rows carry no verdict, so they count in none of these
     // pills; on the current placeholder dataset the counts are honestly 0.
-    const okRows = rows.filter(s => verdictsAllowed(s.dataQuality));
+    // F008 (C9 paired guard): the page renders one 50-row slice and
+    // these pills count THAT slice (rows = the server's page prop), not
+    // the full universe — the full-universe number rides the header
+    // subtitle (totalCount, from the server). Pill counts stay
+    // slice-scoped so they always agree with the rows on screen.
+    const all = rows; // the server's rendered page slice (50 rows)
+    const okRows = all.filter(s => verdictsAllowed(s.dataQuality));
     const largeCapCount = [...okRows]
       .sort((a, b) => b.mktcap - a.mktcap)
       .slice(0, 100)
@@ -103,7 +119,7 @@ export function ScreenerClient({ rows }: Props) {
                 {activePresetData ? (
                   <><strong style={{ color: '#D4AF37' }}>{activePresetData.emoji} {activePresetData.name}:</strong> {activePresetData.description}</>
                 ) : (
-                  `Filter ${rows.length} Indian stocks by Rishi wisdom — Buffett Mode, Damani Mode, Graham Mode, Deterioration Mode & more`
+                  `Filter ${totalCount} Indian stocks by Rishi wisdom — Buffett Mode, Damani Mode, Graham Mode, Deterioration Mode & more`
                 )}
               </p>
             </div>

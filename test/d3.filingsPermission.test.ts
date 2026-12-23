@@ -3,11 +3,13 @@
  * permit use of company filings and shareholding data, and that the letter
  * will be shared later. The record must say exactly that — a founder's
  * statement, not a letter this repository has seen — and must not widen to
- * NSE Indices data (the Nifty 500 TRI stays null until its own consent).
+ * NSE Indices data, which the Auditor Update of the same day records as a
+ * separate permission.
  */
 import { describe, it, expect } from "vitest";
 import {
   FILINGS_DATA_PERMISSION,
+  NSE_INDICES_DATA_PERMISSION,
   PRICE_DATA_LICENSE,
 } from "@/lib/licensing";
 
@@ -32,6 +34,16 @@ describe("filings and shareholding permission record", () => {
     expect(FILINGS_DATA_PERMISSION.notCovered.join(" ")).toMatch(
       /NSE Indices.*Nifty 500 TRI/,
     );
+  });
+
+  it("keeps the NSE Indices permission as its own record, also with no letter claimed", () => {
+    expect(NSE_INDICES_DATA_PERMISSION).toMatchObject({
+      record: "Founder-confirmed; letter pending archive",
+      letterRef: null,
+      covers: ["Nifty 500 TRI", "Nifty 50 constituents"],
+    });
+    expect(NSE_INDICES_DATA_PERMISSION.authority).not.toBe(FILINGS_DATA_PERMISSION.authority);
+    expect(NSE_INDICES_DATA_PERMISSION.covers.join(" ")).not.toMatch(/filing|shareholding/i);
   });
 
   it("does not borrow the quote letter's reference, and leaves that record alone", () => {

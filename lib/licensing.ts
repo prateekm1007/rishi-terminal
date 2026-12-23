@@ -93,10 +93,10 @@ export const PRICE_DATA_LICENSE: PriceDataLicense = {
  * are not summarised here. When the letter is archived, set `letterRef`
  * and record its actual scope in the same PR.
  *
- * NOT WIRED (C21): nothing reads this record yet. It opens no switch; the
- * filing ingestion (D4) is its first intended reader.
+ * Read by the filings worker (scripts/ingest/filings.ts), which prints it in
+ * every run summary. It opens no display switch.
  */
-export interface FilingsDataPermission {
+export interface FounderConfirmedPermission {
   record: "Founder-confirmed; letter pending archive";
   asOf: string;
   authority: string;
@@ -107,15 +107,33 @@ export interface FilingsDataPermission {
   letterRef: string | null;
 }
 
-export const FILINGS_DATA_PERMISSION: FilingsDataPermission = {
+export const FILINGS_DATA_PERMISSION: FounderConfirmedPermission = {
   record: "Founder-confirmed; letter pending archive",
   asOf: "2026-12-23",
   authority: "Founder's statement, Founder Order 2, 23 December 2026",
   exchanges: ["NSE", "BSE"],
   covers: ["company filings", "shareholding data"],
   notCovered: [
-    "NSE Indices data, including the Nifty 500 TRI: stays null until NSE Indices consents in writing",
+    "NSE Indices data, including the Nifty 500 TRI: see NSE_INDICES_DATA_PERMISSION",
   ],
+  letterRef: null,
+};
+
+/**
+ * NSE Indices data (Auditor Update, 23 Dec 2026): a separate permission from
+ * a separate company. Same limits as above: the letter has not been read
+ * here, so its terms are unknown. The Nifty 500 TRI has no data source yet.
+ *
+ * Used so far: data/filings-universe.json, the companies the filings worker
+ * covers.
+ */
+export const NSE_INDICES_DATA_PERMISSION: FounderConfirmedPermission = {
+  record: "Founder-confirmed; letter pending archive",
+  asOf: "2026-12-23",
+  authority: "Founder's statement, Auditor Update, 23 December 2026",
+  exchanges: ["NSE Indices"],
+  covers: ["Nifty 500 TRI", "Nifty 50 constituents"],
+  notCovered: ["company filings and shareholding data: see FILINGS_DATA_PERMISSION"],
   letterRef: null,
 };
 

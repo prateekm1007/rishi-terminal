@@ -15,6 +15,12 @@ type HoldingRow = {
   public: number;
 };
 
+/** F001 2026-12-22: the badge shows the data's real status. LIVE only
+ *  when the rows came from the live source (the API now answers 503 with
+ *  empty history when Screener is down — the old code badged ANY 200 as
+ *  LIVE, including source:"generated" fabrications). */
+type Availability = "loading" | "unavailable" | "live";
+
 const COLORS = {
   promoter: "#10B981",
   fii: "#3B82F6",
@@ -28,31 +34,38 @@ const COLORS = {
 
 export function ShareholdingChart({ symbol, refreshMs = 3_600_000 }: Props) {
   const [history, setHistory] = useState<HoldingRow[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<Availability>("loading");
 
   useEffect(() => {
     let mounted = true;
     async function fetchData() {
       if (!symbol) return;
       try {
-        if (mounted) setLoading(true);
+        if (mounted) setStatus("loading");
         const res = await fetch(
           `/api/fundamentals?symbol=${encodeURIComponent(symbol)}&type=shareholding`,
           { cache: "no-store" }
         );
+        if (res.status === 503) {
+          // F001: unavailable upstream — render the empty state, never
+          // numbers and never a LIVE badge.
+          if (mounted) { setHistory([]); setStatus("unavailable"); setError(null); }
+          return;
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         const h: HoldingRow[] = Array.isArray(json?.history) ? json.history.slice(-8) : [];
         if (mounted) {
           setHistory(h);
           setError(null);
+          setStatus(h.length > 0 && json?.source === "screener" ? "live" : "unavailable");
         }
       } catch (e) {
         // ENG-6: unknown-typed catch — same guard as QuarterlyChart.
-        if (mounted) setError(e instanceof Error ? e.message : typeof e === "string" && e ? e : "Failed");
+        if (mounted) { setError(e instanceof Error ? e.message : typeof e === "string" && e ? e : "Failed"); setStatus("unavailable"); }
       } finally {
-        if (mounted) setLoading(false);
+        if (mounted) setStatus((s) => (s === "unavailable" || s === "live" ? s : "loading"));
       }
     }
     fetchData();
@@ -63,6 +76,12 @@ export function ShareholdingChart({ symbol, refreshMs = 3_600_000 }: Props) {
   const latest = history.length > 0 ? history[history.length - 1] : null;
 
   if (!symbol) return null;
+
+  const badge =
+    status === "loading" ? { text: "LOADING…", bg: "rgba(245,158,11,0.15)", fg: "#F59E0B", border: "rgba(245,158,11,0.3)" } :
+    status === "unavailable" ? { text: "UNAVAILABLE", bg: "rgba(148,163,184,0.12)", fg: "#94A3B8", border: "rgba(148,163,184,0.3)" } :
+    error ? { text: "OFFLINE", bg: "rgba(239,68,68,0.15)", fg: "#EF4444", border: "rgba(239,68,68,0.3)" } :
+    { text: "LIVE", bg: "rgba(34,197,94,0.12)", fg: "#22C55E", border: "rgba(34,197,94,0.25)" };
 
   return (
     <div className="card-sacred p-6" style={{ borderRadius: 16, background: COLORS.cardBg, border: `1px solid ${COLORS.border}`, position: "relative", overflow: "hidden" }}>
@@ -78,16 +97,17 @@ export function ShareholdingChart({ symbol, refreshMs = 3_600_000 }: Props) {
         <div style={{
           fontSize: 9, fontWeight: 700, letterSpacing: 1,
           padding: "3px 10px", borderRadius: 20,
-          background: loading ? "rgba(245,158,11,0.15)" : error ? "rgba(239,68,68,0.15)" : "rgba(34,197,94,0.12)",
-          color: loading ? "#F59E0B" : error ? "#EF4444" : "#22C55E",
-          border: `1px solid ${loading ? "rgba(245,158,11,0.3)" : error ? "rgba(239,68,68,0.3)" : "rgba(34,197,94,0.25)"}`,
+          background: badge.bg, color: badge.fg,
+          border: `1px solid ${badge.border}`,
         }}>
-          {loading ? "LOADING…" : error ? "OFFLINE" : "LIVE"}
+          {badge.text}
         </div>
       </div>
 
-      {!loading && !error && !latest && (
-        <div style={{ color: COLORS.textMuted, fontSize: 12, padding: "40px 0", textAlign: "center" }}>No shareholding data available.</div>
+      {status === "unavailable" && !error && (
+        <div style={{ color: COLORS.textMuted, fontSize: 12, padding: "40px 0", textAlign: "center" }}>
+          Shareholding pattern unavailable — live source not reachable; no data is shown rather than estimated numbers.
+        </div>
       )}
 
       {latest && (

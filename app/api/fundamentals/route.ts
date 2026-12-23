@@ -1,6 +1,11 @@
 // app/api/fundamentals/route.ts
-// Live fundamentals endpoint with Screener.in + Yahoo fallback
-// Cache: 24 hours
+// Live fundamentals endpoint (Screener.in, Yahoo fallback for the
+// fundamentals type). F001 2026-12-22: the quarterly/shareholding types
+// NO LONGER have a synthetic fallback — when live data is unavailable
+// they return 503 with empty arrays and Cache-Control: no-store, and
+// the response is never cached (the old path invented four quarters
+// from annual rev*0.25 arithmetic and FII/DII figures out of thin air,
+// then cached the fabrication for 24h).
 
 import { NextRequest, NextResponse } from "next/server";
 import { fetchFullFundamentals, fetchLiveQuarterly, fetchLiveShareholding } from "@/lib/liveFundamentals";
@@ -40,56 +45,33 @@ export async function GET(req: NextRequest) {
   }
 
   if (type === "quarterly") {
+    // F001: live or unavailable — never fabricated. Unavailable is
+    // 503 + empty arrays + no-store, and is not cached.
     const live = await fetchLiveQuarterly(symbol);
     if (live) {
       setCache(cacheKey, live);
       return NextResponse.json(live);
     }
-
-    // Fallback: synthetic
-    const stock = STOCKS[symbol];
-    if (!stock) return NextResponse.json({ error: "Not found" }, { status: 404 });
-
-    const revPerQ = Math.round((stock.rev || 0) * 0.25);
-    const npPerQ = Math.round((stock.np || 0) * 0.25);
-    const synthetic = {
-      symbol,
-      quarters: [
-        { period: "Q3 FY24", revenue: revPerQ, netProfit: npPerQ, opm: stock.opm || 0 },
-        { period: "Q2 FY24", revenue: Math.round(revPerQ * 0.96), netProfit: Math.round(npPerQ * 0.92), opm: Math.round((stock.opm || 0) * 0.98) },
-        { period: "Q1 FY24", revenue: Math.round(revPerQ * 1.04), netProfit: Math.round(npPerQ * 1.08), opm: Math.round((stock.opm || 0) * 1.02) },
-        { period: "Q4 FY23", revenue: revPerQ, netProfit: npPerQ, opm: Math.round((stock.opm || 0) * 0.95) },
-      ],
-      source: "generated",
-    };
-    setCache(cacheKey, synthetic);
-    return NextResponse.json(synthetic);
+    return NextResponse.json(
+      { symbol, quarters: [], available: false, reason: "live source unavailable" },
+      { status: 503, headers: { "Cache-Control": "no-store" } }
+    );
   }
 
   if (type === "shareholding") {
+    // F001: live or unavailable — never fabricated (the old synthetic
+    // history computed public = 100 - promo - invented FII - invented
+    // DII, which produced negative public holdings for high-promoter
+    // stocks like TCS).
     const live = await fetchLiveShareholding(symbol);
     if (live) {
       setCache(cacheKey, live);
       return NextResponse.json(live);
     }
-
-    // Fallback: synthetic
-    const stock = STOCKS[symbol];
-    if (!stock) return NextResponse.json({ error: "Not found" }, { status: 404 });
-
-    const promo = stock.promo || 0;
-    const synthetic = {
-      symbol,
-      history: [
-        { period: "Current", promoter: promo, fii: 25, dii: 18, public: 100 - promo - 25 - 18 },
-        { period: "6M Ago", promoter: Math.max(0, promo - 1), fii: 24, dii: 17, public: 100 - Math.max(0, promo - 1) - 24 - 17 },
-        { period: "1Y Ago", promoter: Math.max(0, promo - 2), fii: 22, dii: 16, public: 100 - Math.max(0, promo - 2) - 22 - 16 },
-        { period: "2Y Ago", promoter: Math.max(0, promo - 4), fii: 20, dii: 15, public: 100 - Math.max(0, promo - 4) - 20 - 15 },
-      ],
-      source: "generated",
-    };
-    setCache(cacheKey, synthetic);
-    return NextResponse.json(synthetic);
+    return NextResponse.json(
+      { symbol, history: [], available: false, reason: "live source unavailable" },
+      { status: 503, headers: { "Cache-Control": "no-store" } }
+    );
   }
 
   // Default: fundamentals

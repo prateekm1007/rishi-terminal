@@ -30,7 +30,7 @@
 // injectable (rule 18 — no hidden Date.now in pure paths).
 
 import { STOCKS } from "@/data/stocks";
-import { getStockScore, resolveStockMetrics } from "@/lib/scoring";
+import { getStockScore, resolveStockMetrics, SCORE_ENGINE_VERSION } from "@/lib/scoring";
 import { verdictsAllowed, QUALITY_FIELDS } from "@/lib/dataQuality";
 import { fetchFullFundamentals, type FullFundamentals } from "@/lib/liveFundamentals";
 import { peekCachedQuote } from "@/lib/quoteCache";
@@ -161,6 +161,13 @@ export async function produceVerdictFor(
       fieldSources: Object.fromEntries(
         QUALITY_FIELDS.map((f) => [f, resolved.fields[f]?.source ?? "unknown"]),
       ),
+      // C22: store the input VALUES (not just sources) and the engine
+      // version with every verdict row — the track record is auditable
+      // against the exact inputs that produced it.
+      fieldValues: Object.fromEntries(
+        QUALITY_FIELDS.map((f) => [f, resolved.fields[f]?.value ?? null]),
+      ),
+      engineVersion: SCORE_ENGINE_VERSION,
       fundamentalsSource: live.source,
       baseline,
       producedAt: new Date(nowMs).toISOString(),

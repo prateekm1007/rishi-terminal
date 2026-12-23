@@ -17,7 +17,7 @@ Supersedes v1 (Articles I–VI, rules 1–37). Nothing was weakened by the restr
 
 **How to read this document**
 
-- **Core (C1–C16)** — the one-page rulebook. Re-read every session, before writing
+- **Core (C1–C16, C18–C24)** — the rulebook. Re-read every session, before writing
   code and before opening a PR.
 - **Appendix A** — the full rulebook (v1 rules 1–37, normative text preserved).
   Read on demand: before working in an area it governs (credentials → Article VI is
@@ -36,6 +36,21 @@ An independent auditor will clone the repo and re-run everything you claim. Assu
 that, always.
 
 ---
+
+## North Star — what every task serves
+
+A market terminal where **every claim quotes its filing, every thesis has automated
+tripwires, and every judgment is publicly scored against what happened next.**
+
+- **Claim:** document URL, hash, publication date, exact quote and page, verified by
+  code. Otherwise the UI says "Not found in filings".
+- **Tripwire:** a user-confirmed condition, evaluated server-side on a schedule, that
+  fires with the browser closed and is logged. Factual wording, never buy or sell.
+- **Score:** permanent record (C22). Public performance claims wait for legal review
+  (rule 31).
+
+Until all three work end to end, no new AI surfaces, personas or asset classes
+without a founder order. *Logic: more surface on unsourced data adds more to fix.*
 
 ## Core — read every session
 
@@ -180,6 +195,44 @@ force-push, or cross-agent conflict triggers an immediate halt and
   item (B-23) and work landed on the wrong branch (B-25). Exclusive leasing,
   isolated worktrees, disjoint scopes, and attributed handoffs make the next
   collision visible before it becomes a push.
+
+*C17 is reserved for the duplicate-PR gate proposed in #464.*
+
+**C18 — Test every data surface with its upstream down.** The test asserts an
+explicit unavailable state, no numbers and no caching. Badges such as `LIVE` come
+from the data's source and age, never from HTTP success. *Evidence: B-29.*
+
+**C19 — A named formula is checked against an independent reference.** RSI, MACD,
+ADX, CAGR and the like are tested on a fixed series against values not produced by
+the code under test. Short history returns `null`. Multi-series inputs are filtered
+by whole row. *Evidence: B-30.*
+
+**C20 — Check the whole dataset and the whole response.** Cross-field invariants
+(for example EPS against price and P/E) run over every record, not a sample. When a
+judgement is suppressed, every field derived from it is suppressed, and the test
+asserts the whole payload. *Evidence: B-31.*
+
+**C21 — Reachable, or not built.** (extends C6) Before calling a feature done, name
+its user path, its production caller and, if periodic, its scheduler, and prove one
+end-to-end run. Code reached only by tests is reported as `NOT WIRED`.
+*Evidence: B-32.*
+
+**C22 — Scored judgments are append-only.** Verdicts and outcomes live in separate
+insert-only tables, enforced by triggers and revoked `UPDATE`/`DELETE`/`TRUNCATE`
+(the service role bypasses RLS). Writes ignore conflicts. Store the input values and
+engine version. Keep losses and missing results, and compare like-for-like returns
+(dividends included on both sides or neither). *Logic: an editable track record
+proves nothing. Evidence: B-32.*
+
+**C23 — A workflow is production code that holds secrets.** Never serialize the
+`secrets` context or send it to an outside host. Never approve a run GitHub has held.
+An unexpected workflow triggers C16. Sweeps for a malicious file search file
+contents on every remote branch, not one filename on `main`. *Evidence: B-33.*
+
+**C24 — State only current status, as pass or fail.** Every plan, handoff and report
+names the `origin/main` SHA it checked and re-checks PR state before calling work
+open or merged. Report progress as gates passed or failed, not self-assigned scores.
+*Evidence: B-34.*
 
 Credentials are governed by Article VI (rules 32–37, Appendix A): two stores only
 (local vault + HF mirror), rule-37 caches, tokens never in the repo. Read it before
@@ -394,6 +447,12 @@ rewritten; supersede with a new entry.
 | B-26 | 2026-10-03/04 | `CRON_SECRET` rotation and the live migration stalled waiting on the founder; deploy-counter lesson: retry sporadically — resets on oldest-event expiry, not a fixed clock | C10 | founder audit; `docs/evidence/round12/y2-cron-secret-recovery.md`, `docs/evidence/commit-o/deploy-blocker-and-closure-runbook.md` |
 | B-27 | Rounds 9–14 | The commit-scope registry added a push-blocking step and constant per-task registry maintenance; retired in favor of the branch-name check (founder amendment 10 — a sanctioned gate replacement, not a weakening-by-stealth) | C7 | founder audit; `scripts/ci/commit-scope-registry.json` (retired) |
 | B-28 | 2026-10-11 | The founder **reversed P0-5 for asset-side guru cards on reference data** (FD-23, words verbatim: "Crypto cards score and category back on reference data."): the round-47 gate had withheld the crypto and commodity guru scores entirely ("No Verdict — Seed Data"); they return as a labelled heuristic-reference output (score + P0-6 category, verdict content withheld, `Heuristic reference — static reference inputs, not a verdict` + source/attribution/as-of on every card). The closed dataQuality vocabulary is unchanged — "reference" is a separate output type, not a data-quality class. Stock verdicts stay gated on seed data; the stock-side P0-5 rule is untouched. | C1, C5, C10 | founder order 11 Oct 2026; FD-23 in `docs/ROADMAP.md`; `test/guruHeuristic.reference.test.ts` |
+| B-29 | 2026-12-23 | The fundamentals route invented quarterly and shareholding history when the scrape failed (public holding −15.3% for TCS) and the charts badged it `LIVE`, with 2,535 tests passing; C1 and rule 4 already forbade it (fixed, F001) | C18 | auditor clone + local run at `afa40d9` |
+| B-30 | 2026-12-23 | MACD signal used an SMA (−0.047 against +0.014 by EMA), "ADX" was unsmoothed DX, RSI skipped Wilder smoothing, and OHLC arrays were filtered separately (fixed, F004/F005) | C19 | auditor reference script and code read at `afa40d9` |
+| B-31 | 2026-12-23 | 809 of 828 seed records with the four fields had price/PE differing from np/sh by more than 1.5×; `topBull`/`topBear` were still emitted after consensus was suppressed (open at `eaf0e54`) | C20 | auditor data sweep and local run |
+| B-32 | 2026-12-23 | At `eaf0e54`: the server alert evaluator had tests but no UI caller and no scheduler in the repo, `/alerts` used browser storage, no code emitted `GUIDANCE`/`FILING` events, the invalidator set was empty, and the verdict ledger used upserts | C21, C22 | auditor code read |
+| B-33 | 2026-11-24 to 2026-12-23 | A workflow that sends all secrets to an outside host was pushed straight to `main`; GitHub held its runs and none was seen to execute. Removed from `main` (SEC1), still on `fix/audit-remediation-2026-12`; the added guard matches the filename only | C23 | commit `665fb6c`, public Actions pages, branch sweep |
+| B-34 | 2026-12-23 | Plans handed to the coder asked to finish #449 and later to merge #450 after each had already merged | C24 | auditor check against `origin/main` |
 
 ## Appendix C — PR template and evidence economy
 
@@ -434,6 +493,9 @@ machine, whenever the claim is about production (C6).
 - [ ] I read the relevant Next.js 16 docs if the task touches framework conventions.
 - [ ] I know which Core rules and Appendix rules this task can violate.
 - [ ] I know what the negative-path test looks like before I write the fix.
+- [ ] For data: I have the upstream-down test (C18) and any reference values or
+      dataset invariant (C19, C20).
+- [ ] For features: I can name the user path, production caller and scheduler (C21).
 - [ ] I branched from `origin/main` and the branch name carries the task token
       (`npm run check:branch`).
 

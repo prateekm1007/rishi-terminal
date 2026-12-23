@@ -37,18 +37,15 @@ describe('C25–C30 governance amendments', () => {
     expect(text('AGENT.md').startsWith(agentBlock)).toBe(true);
   });
 
-  it('mirrors the confirmed filing and index scopes without inventing archived letters', async () => {
+  it('records the confirmed filing and index scopes without inventing archived letters', () => {
+    // The licensing mirror lives in lib/licensing.ts on its own canonical PR
+    // (da09dc2) — this governance PR only asserts the decisions ledger.
     const decisions = text('docs/FOUNDER_DECISIONS.md');
-    const licensing = await import('@/lib/licensing');
     expect(decisions).toContain('founder-confirmed; letter pending archive');
     expect(decisions).toContain('NSE/BSE filings and shareholding');
     expect(decisions).toContain('Nifty 50 constituents');
     expect(decisions).toContain('Nifty 500 TRI');
     expect(decisions).toContain('NLSIU Bangalore');
     expect(decisions).toContain('D4A reuse');
-    expect(text('lib/licensing.ts')).toContain('founder-confirmed; letter pending archive');
-    expect(text('lib/licensing.ts')).toContain('NLSIU Bangalore');
-    expect(Reflect.get(licensing, 'FILINGS_DATA_PERMISSION')).toMatchObject({ record: 'founder-confirmed; letter pending archive', exchanges: ['NSE', 'BSE'], covers: ['company filings', 'shareholding data'], letterRef: null });
-    expect(Reflect.get(licensing, 'NSE_INDICES_PERMISSION')).toMatchObject({ record: 'founder-confirmed; letter pending archive', covers: ['Nifty 50 constituents', 'Nifty 500 TRI'], letterRef: null });
   });
 });

@@ -108,6 +108,15 @@ export function pickStockOfTheDay(now: Date = new Date(), poolSize = 10): StockO
   const stock = STOCKS[pick.symbol];
   const report = getStockScore(stock);
 
+  // D1 (Round 61): the pick comes from the verdict-allowed pool
+  // (rankTopBuy filters consensus !== null), so the report is a
+  // verdict-allowed one and topBull exists. If that invariant ever
+  // breaks, the honest result is no pick — never a suppressed
+  // attribution laundered into the dashboard.
+  if (!report.topBull) {
+    return null;
+  }
+
   return {
     symbol: pick.symbol,
     name: pick.name,

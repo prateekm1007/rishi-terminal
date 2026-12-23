@@ -332,6 +332,16 @@ export function getStockScore(input: Stock | ResolvedStockMetrics): ConsensusRes
  * consultant's finding on /api/rishis/TCS: no consensus, yet
  * "Moderate Disagreement" with a spread of 50). Rule 3/16: unknown
  * renders as "—"; on the wire that is null.
+ *
+ * D1 (consultant P0 "Data Truth", Round 61) extends the contract: the
+ * topBull/topBear attributions are suppressed ENTIRELY — null on the
+ * wire, not objects with null scores. Ranking "top" rishis on data whose
+ * verdicts were suppressed is itself a derived judgement, so the names
+ * and narratives die with the scores; a suppressed panel has no "top"
+ * anything. F007's scores-only nulling is preserved for per-Rishi
+ * verdict rows (report.scores) — those render as labelled prose with an
+ * em-dash score, which is a different surface from a bull/bear
+ * attribution.
  */
 function suppressDerivedJudgements(
   report: ReturnType<typeof buildConsensus>,
@@ -344,8 +354,10 @@ function suppressDerivedJudgements(
     tension: null,
     tensionSpread: null,
     dispersion: null,
-    topBull: { ...report.topBull, score: null },
-    topBear: { ...report.topBear, score: null },
+    // D1: suppressed with the consensus ENTIRELY (names, narratives and
+    // scores) — never a "top bull" attribution on suppressed data.
+    topBull: null,
+    topBear: null,
     // F007: the per-Rishi verdicts are suppressed with the panel — each
     // score renders "—" (the narratives stay; they are labelled prose).
     scores: report.scores.map((s) => ({ ...s, score: null })),

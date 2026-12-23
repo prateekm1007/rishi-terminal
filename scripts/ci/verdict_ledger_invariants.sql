@@ -66,7 +66,7 @@ on conflict (symbol, ist_date) do nothing;
 do $$
 declare c numeric; v numeric;
 begin
-  select consensus into c, (field_values->>'pe')::numeric into v
+  select consensus, (field_values->>'pe')::numeric into c, v
   from public.verdicts_produced where symbol = 'TCS' and ist_date = '2026-12-23';
   if c <> 62.5 or v <> 25.0 then
     raise exception 'V3 FAILED: the re-INSERT rewrote the day''s verdict (consensus=%, pe=%)', c, v;

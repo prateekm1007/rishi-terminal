@@ -168,7 +168,9 @@ export const NSE_INDICES_PERMISSION: IndexDataPermission = {
   record: "Founder-confirmed; letter pending archive",
   asOf: "2026-12-23",
   authority: "Founder's statement, 23 December 2026",
-  covers: ["Nifty 500 TRI"],
+  // Distinct from the NSE/BSE filings letter: these are index-data
+  // permissions (constituent lists and the total-return index).
+  covers: ["Nifty 50 constituents", "Nifty 500 TRI"],
   letterRef: null,
 };
 

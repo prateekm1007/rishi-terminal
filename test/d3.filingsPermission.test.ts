@@ -35,7 +35,10 @@ describe("filings and shareholding permission record", () => {
     expect(NSE_INDICES_PERMISSION.record).toBe(
       "Founder-confirmed; letter pending archive",
     );
-    expect(NSE_INDICES_PERMISSION.covers).toEqual(["Nifty 500 TRI"]);
+    expect(NSE_INDICES_PERMISSION.covers).toEqual([
+      "Nifty 50 constituents",
+      "Nifty 500 TRI",
+    ]);
     expect(NSE_INDICES_PERMISSION.letterRef).toBeNull();
     expect(NSE_INDICES_PERMISSION.asOf).toBe("2026-12-23");
   });

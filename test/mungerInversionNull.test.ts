@@ -11,7 +11,7 @@ import { describe, it, expect } from 'vitest';
  * `toBeNull` pin fails) -> GREEN after the fix. Raw outputs ride the
  * round-50 evidence file.
  */
-import { scoreMunger } from '@/lib/scorers/munger';
+import { scoreMunger } from '@/lib/scoring/scorers/munger';
 import type { Stock } from '@/lib/types';
 import type { ScoringContext } from '@/lib/consensus/orchestrator';
 

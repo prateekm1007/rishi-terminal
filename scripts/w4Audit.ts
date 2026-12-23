@@ -12,11 +12,11 @@
  */
 import 'server-only';
 import { STOCKS } from '../data/stocks/index';
-import { scorePabrai } from '../lib/scorers/pabrai';
-import { scorePorinju } from '../lib/scorers/porinju';
-import { scoreSoros } from '../lib/scorers/soros';
-import { scoreGreenblatt } from '../lib/scorers/greenblatt';
-import { scoreNemish } from '../lib/scorers/nemish';
+import { scorePabrai } from '../lib/scoring/scorers/pabrai';
+import { scorePorinju } from '../lib/scoring/scorers/porinju';
+import { scoreSoros } from '../lib/scoring/scorers/soros';
+import { scoreGreenblatt } from '../lib/scoring/scorers/greenblatt';
+import { scoreNemish } from '../lib/scoring/scorers/nemish';
 import { clamp } from '../lib/utils';
 import type { Stock } from '../lib/types';
 

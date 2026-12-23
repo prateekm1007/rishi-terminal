@@ -1,6 +1,6 @@
 # Raamdeo Agrawal — QGLP Framework (Raamdeo Agrawal)
 
-Tier: **Specialist** · consensus weight: **1.0** · code: `lib/scorers/raamdeo.ts`
+Tier: **Specialist** · consensus weight: **1.0** · code: `lib/scoring/scorers/raamdeo.ts`
 
 Quality, Growth, Longevity, Price — the QGLP screen in equal spirit.
 

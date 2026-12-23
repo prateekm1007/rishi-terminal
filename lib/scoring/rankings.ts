@@ -18,9 +18,9 @@ import { STOCKS } from "@/data/stocks";
 import type { Stock } from "@/lib/consensus/types";
 import { getStockScore } from "./index";
 import { verdictsAllowed } from "@/lib/dataQuality";
-import { calculateQvps } from "@/lib/scorers/rishiScoreV2";
-import { shortFlagsFromMetrics } from "@/lib/scorers/shortFlags";
-import type { StockMetrics } from "@/lib/scorers/types";
+import { calculateQvps } from "@/lib/scoring/scorers/rishiScoreV2";
+import { shortFlagsFromMetrics } from "@/lib/scoring/scorers/shortFlags";
+import type { StockMetrics } from "@/lib/scoring/scorers/types";
 import { resolveStockMetrics } from "./index";
 
 export interface RankedStock {
@@ -138,7 +138,7 @@ interface Flag {
 
 /**
  * Round 20: THE one Short Radar trigger-flag path (rule 14). Delegates to
- * lib/scorers/shortFlags (the single definition) with seed-record
+ * lib/scoring/scorers/shortFlags (the single definition) with seed-record
  * semantics: in the seed dataset a 0 is a PLACEHOLDER for unknown (X6),
  * so zero-valued fields are passed as unknown and fire no flag — missing
  * data is never reinterpreted as a value (rules 3/16).

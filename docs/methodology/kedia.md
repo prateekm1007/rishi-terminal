@@ -1,6 +1,6 @@
 # Vijay Kedia — SMILE Formula (Vijay Kedia)
 
-Tier: **Specialist** · consensus weight: **1.0** · code: `lib/scorers/kedia.ts`
+Tier: **Specialist** · consensus weight: **1.0** · code: `lib/scoring/scorers/kedia.ts`
 
 Small, manageable debt, innovative margins, emerging growth — with a
 deliberate 20% neutral reserve.

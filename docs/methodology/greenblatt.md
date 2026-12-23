@@ -1,6 +1,6 @@
 # Greenblatt — Magic Formula (Joel Greenblatt)
 
-Tier: **Specialist** · consensus weight: **1.0** · code: `lib/scorers/greenblatt.ts`
+Tier: **Specialist** · consensus weight: **1.0** · code: `lib/scoring/scorers/greenblatt.ts`
 
 The Magic Formula: high return on capital bought cheaply, equal-weighted.
 

@@ -12,7 +12,7 @@ Every scorer doc carries the same six sections (enforced by
 does not apply**.
 
 What these documents claim: they describe what the CODE computes
-(`lib/scorers/*.ts`), including the constants, the ramp shapes and the
+(`lib/scoring/scorers/*.ts`), including the constants, the ramp shapes and the
 provenance contracts. They are not claims about what the real investors
 would do — the panel is an educational simulation (rule 1: this page says
 what it is, and the docs say it too).

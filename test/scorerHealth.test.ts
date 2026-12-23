@@ -1,7 +1,7 @@
 import { vi, describe, it, expect } from 'vitest';
 
 import { STOCKS } from '@/data/stocks';
-import { scoreGreenblatt } from '@/lib/scorers/greenblatt';
+import { scoreGreenblatt } from '@/lib/scoring/scorers/greenblatt';
 import { runAllScorers } from '@/lib/consensus/orchestrator';
 import type { Stock } from '@/lib/types';
 

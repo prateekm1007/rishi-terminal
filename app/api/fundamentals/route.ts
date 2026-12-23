@@ -142,15 +142,17 @@ export async function GET(req: NextRequest) {
     roe: stock.roe || 0,
     roce: stock.roce || 0,
     bookValue: stock.bvps || 0,
-    dividendYield: 0,
+    // F006: quantities the seed does not contain are null (unknown),
+    // never fabricated 0s (C1/rules 3/16) — the consumer renders "—".
+    dividendYield: null,
     faceValue: 10,
     debtToEquity: stock.de || null,
     opm: stock.opm || 0,
     revCagr3y: stock.revcagr || 0,
     epsCagr: stock.epscagr || 0,
     promoterHolding: stock.promo || null,
-    fcf: 0,
-    roa: 0,
+    fcf: null,
+    roa: null,
     // Static SEED fallback: R1 — the seed dataset has no provable capture
     // date, so it may never claim one (the old `now` stamp was a double
     // violation: fabricated observation time ON seed data).
@@ -213,15 +215,18 @@ export async function POST(req: NextRequest) {
         roe: stock.roe ?? 0,
         roce: stock.roce ?? 0,
         bookValue: stock.bvps ?? 0,
-        dividendYield: 0,
+        // F006: same contract as GET — quantities the seed does not
+        // contain are null (unknown), never fabricated 0s (C1/rules
+        // 3/16) — the consumer renders "—".
+        dividendYield: null,
         faceValue: 10,
         debtToEquity: stock.de || null,
         opm: stock.opm ?? 0,
         revCagr3y: stock.revcagr ?? 0,
         epsCagr: stock.epscagr ?? 0,
         promoterHolding: stock.promo || null,
-        fcf: stock.fcf ?? 0,
-        roa: 0,
+        fcf: null,
+        roa: null,
         // Seed fallback — no provable capture date (R1), never `now`.
         lastUpdated: null,
         source: "static",

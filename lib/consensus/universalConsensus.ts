@@ -7,32 +7,32 @@ import type { CryptoAsset } from '../../data/crypto';
 import type { CommodityData } from '../../data/markets';
 
 // Import crypto scorers
-import { scoreBitcoinMaximalist } from '../scorers/crypto/bitcoin';
-import { scoreMichaelSaylor } from '../scorers/crypto/michaelsaylor';
-import { scoreEthereumProtocol } from '../scorers/crypto/ethereum';
-import { scoreDeFiYieldFarmer } from '../scorers/crypto/defi';
-import { scoreSatoshiBodhi } from '../scorers/crypto/satoshibodhi';
+import { scoreBitcoinMaximalist } from '../scoring/scorers/crypto/bitcoin';
+import { scoreMichaelSaylor } from '../scoring/scorers/crypto/michaelsaylor';
+import { scoreEthereumProtocol } from '../scoring/scorers/crypto/ethereum';
+import { scoreDeFiYieldFarmer } from '../scoring/scorers/crypto/defi';
+import { scoreSatoshiBodhi } from '../scoring/scorers/crypto/satoshibodhi';
 
 // Import commodity scorers
-import { scoreGoldRishi } from '../scorers/commodity/gold';
-import { scoreSilverRishi } from '../scorers/commodity/silver';
-import { scoreCrudeRishi } from '../scorers/commodity/crude';
-import { scoreJimRogers } from '../scorers/commodity/jimrogers';
-import { scoreDanielYergin } from '../scorers/commodity/danielyergin';
-import { scoreRickRule } from '../scorers/commodity/rickrule';
+import { scoreGoldRishi } from '../scoring/scorers/commodity/gold';
+import { scoreSilverRishi } from '../scoring/scorers/commodity/silver';
+import { scoreCrudeRishi } from '../scoring/scorers/commodity/crude';
+import { scoreJimRogers } from '../scoring/scorers/commodity/jimrogers';
+import { scoreDanielYergin } from '../scoring/scorers/commodity/danielyergin';
+import { scoreRickRule } from '../scoring/scorers/commodity/rickrule';
 
 // Import forex scorers
-import { scoreGeorgeSoros } from '../scorers/forex/soros';
-import { scoreRayDalio } from '../scorers/forex/dalio';
-import { scoreDruckenmiller } from '../scorers/forex/druckenmiller';
-import { scorePaulTudorJones } from '../scorers/forex/paultudjones';
+import { scoreGeorgeSoros } from '../scoring/scorers/forex/soros';
+import { scoreRayDalio } from '../scoring/scorers/forex/dalio';
+import { scoreDruckenmiller } from '../scoring/scorers/forex/druckenmiller';
+import { scorePaulTudorJones } from '../scoring/scorers/forex/paultudjones';
 
 // Import bond scorers
-import { scoreBuffettBond } from '../scorers/bond/buffett';
-import { scoreDalioBond } from '../scorers/bond/dalio';
-import { scoreGrahamBond } from '../scorers/bond/graham';
-import { scoreLynchBond } from '../scorers/bond/lynch';
-import { scoreMarksBond } from '../scorers/bond/marks';
+import { scoreBuffettBond } from '../scoring/scorers/bond/buffett';
+import { scoreDalioBond } from '../scoring/scorers/bond/dalio';
+import { scoreGrahamBond } from '../scoring/scorers/bond/graham';
+import { scoreLynchBond } from '../scoring/scorers/bond/lynch';
+import { scoreMarksBond } from '../scoring/scorers/bond/marks';
 
 export interface UniversalConsensusResult {
   asset: UniversalAsset;

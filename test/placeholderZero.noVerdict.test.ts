@@ -50,9 +50,9 @@ import type { NextRequest } from "next/server";
 const isBank = (s: Stock) => s.sector === "Banking";
 
 // The required-inputs contract is THE MERGED #337 declaration
-// (lib/scorers/verdictGuards SCORER_VERDICT_CONTRACT) — one source of
+// (lib/scoring/scorers/verdictGuards SCORER_VERDICT_CONTRACT) — one source of
 // truth (rule 14). This test pins the DATA-LAYER leg against it.
-import { SCORER_VERDICT_CONTRACT } from "@/lib/scorers/verdictGuards";
+import { SCORER_VERDICT_CONTRACT } from "@/lib/scoring/scorers/verdictGuards";
 const REQUIRED_INPUTS: Record<string, readonly string[]> = Object.fromEntries(
   Object.entries(SCORER_VERDICT_CONTRACT).map(([k, v]) => [k, v.required]),
 );

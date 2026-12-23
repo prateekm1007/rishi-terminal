@@ -1,6 +1,6 @@
 # Nemish Shah — Steady Compounder (Nemish Shah)
 
-Tier: **Specialist** · consensus weight: **1.0** · code: `lib/scorers/nemish.ts`
+Tier: **Specialist** · consensus weight: **1.0** · code: `lib/scoring/scorers/nemish.ts`
 
 The steady compounder: consistent EPS, no debt, honest management stakes,
 and a sane multiple. The first scorer with the FULL X6 provenance contract.

@@ -26,9 +26,9 @@ import { vi, describe, it, expect } from 'vitest';
  *  - weights still sum to 100; scores stay 0-100 and finite;
  *  - detail strings describe the formula actually used (rule 2).
  */
-import { scorePabrai } from '@/lib/scorers/pabrai';
-import { scorePorinju } from '@/lib/scorers/porinju';
-import { scoreSoros } from '@/lib/scorers/soros';
+import { scorePabrai } from '@/lib/scoring/scorers/pabrai';
+import { scorePorinju } from '@/lib/scoring/scorers/porinju';
+import { scoreSoros } from '@/lib/scoring/scorers/soros';
 import type { Stock } from '@/lib/types';
 
 // P0-2 re-pin (founder audit 2026-10-11: "use null, never 0"): these probes
@@ -128,7 +128,7 @@ describe('W4 closure — Pabrai ramp boundaries (direction 10)', () => {
   it('the docstring no longer claims a 0-at-35% ramp (direction 10: words = code)', () => {
     // Read the module source: the Clone comment must state the real ramp.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'scorers', 'pabrai.ts'), 'utf8');
+    const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'scoring', 'scorers', 'pabrai.ts'), 'utf8');
     expect(src).not.toContain('0 at promoter 35%');
     expect(src).toContain('35 at promoter 35%');
   });

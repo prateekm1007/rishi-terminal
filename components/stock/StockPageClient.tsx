@@ -75,7 +75,7 @@ interface Props {
    *  MetricsPanel via overlaySourced — the engine itself never ships). */
   resolved: ResolvedStockMetrics | null;
   /** N1: both QVPS modes precomputed on the server. */
-  qvpsDual: { long: import('../../lib/scorers/types').RishiScoreResult; short: import('../../lib/scorers/types').RishiScoreResult } | null;
+  qvpsDual: { long: import('../../lib/scoring/scorers/types').RishiScoreResult; short: import('../../lib/scoring/scorers/types').RishiScoreResult } | null;
   /** N1: knowledge graph for the full verdict set. */
   eliteGraph: EliteKnowledgeGraph;
   /** X3 (Round 11): the SSR price — a read-only peek at the shared quote

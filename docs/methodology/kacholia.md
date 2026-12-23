@@ -1,6 +1,6 @@
 # Ashish Kacholia — Whale Small-Cap Hunter (Ashish Kacholia)
 
-Tier: **Specialist** · consensus weight: **1.0** · code: `lib/scorers/kacholia.ts`
+Tier: **Specialist** · consensus weight: **1.0** · code: `lib/scoring/scorers/kacholia.ts`
 
 Small-cap conviction: promoter skin, accelerating earnings, niche dominance,
 and the right size band.

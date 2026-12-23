@@ -29,8 +29,8 @@ import {
 } from "@/scripts/backtest/shortRadarFactor";
 import { createRng } from "@/scripts/backtest/syntheticWorld";
 import { calculateQvps, resolveStockMetrics } from "@/lib/scoring";
-import { getConviction } from "@/lib/scorers/types";
-import type { StockMetrics } from "@/lib/scorers/types";
+import { getConviction } from "@/lib/scoring/scorers/types";
+import type { StockMetrics } from "@/lib/scoring/scorers/types";
 import { STOCKS } from "@/data/stocks";
 import { SHORT_RADAR_VALIDATION } from "@/lib/shortRadarValidation";
 import { shortRadarModelStatus } from "@/lib/modelStatus";

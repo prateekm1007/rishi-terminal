@@ -1,6 +1,6 @@
 # Buffett — Quality Moat (Warren Buffett)
 
-Tier: **Legend** · consensus weight: **3.0** · code: `lib/scorers/buffett.ts`
+Tier: **Legend** · consensus weight: **3.0** · code: `lib/scoring/scorers/buffett.ts`
 
 Owner-earnings quality: durable returns on equity, a wide operating moat, real
 owner earnings relative to market value, and management with skin in the game.

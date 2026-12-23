@@ -21,7 +21,7 @@ import {
   SCORER_VERDICT_CONTRACT,
   unknownAmong,
   noVerdictScore,
-} from "@/lib/scorers/verdictGuards";
+} from "@/lib/scoring/scorers/verdictGuards";
 import { runAllScorers, seedScoringContext, TOTAL_RISHIS } from "@/lib/consensus/orchestrator";
 import { STOCKS } from "@/data/stocks";
 import type { Stock, RishiScore } from "@/lib/types";

@@ -3,7 +3,7 @@
  * by ENG-1b (founder order, 2026-10-12: "return null, 'not assessed',
  * when forensic inputs are absent" + "Remove the 50 default"):
  *
- *   "Munger: lib/scorers/munger.ts:24 passes by default unless a red flag
+ *   "Munger: lib/scoring/scorers/munger.ts:24 passes by default unless a red flag
  *    is detected. 'PASS: No red flags' is asserted with no forensic data
  *    behind it."
  *   CODER order (round 47): "Change Munger's default from 'pass' to
@@ -27,7 +27,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
-import { scoreMunger } from "@/lib/scorers/munger";
+import { scoreMunger } from "@/lib/scoring/scorers/munger";
 import type { Stock } from "@/lib/types";
 
 const base: Stock = {
@@ -79,7 +79,7 @@ describe("P1 — Munger's Inversion Check defaults to NOT ASSESSED, never a clea
   });
 
   it("'PASS: No red flags' is gone; the replacement is present (grep-zero + positive control)", () => {
-    const src = readFileSync("lib/scorers/munger.ts", "utf8");
+    const src = readFileSync("lib/scoring/scorers/munger.ts", "utf8");
     expect(src).not.toContain("PASS: No red flags");
     expect(src).toContain("NOT ASSESSED");
     // docs are part of the change (rule 30)

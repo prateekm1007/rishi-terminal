@@ -162,7 +162,7 @@ export async function produceVerdictFor(
         QUALITY_FIELDS.map((f) => [f, resolved.fields[f]?.source ?? "unknown"]),
       ),
       // C22: store the input VALUES (not just sources) and the engine
-      // version with every verdict row — the track record is auditable
+      // version with each verdict row — the track record is auditable
       // against the exact inputs that produced it.
       fieldValues: Object.fromEntries(
         QUALITY_FIELDS.map((f) => [f, resolved.fields[f]?.value ?? null]),

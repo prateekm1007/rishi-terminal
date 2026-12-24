@@ -2,7 +2,6 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { LanguageProvider } from "@/lib/language";
 import type { Stock } from "@/lib/types";
 import type { UniversalAsset } from "@/lib/types/asset";
 import { usePriceHistory } from "@/hooks/usePriceHistory";
@@ -14,8 +13,17 @@ vi.mock("@/hooks/usePriceHistory", async (importOriginal) => {
   return { ...actual, usePriceHistory: vi.fn() };
 });
 
+vi.mock("@/lib/language", () => ({
+  useLanguage: () => ({
+    t: (key: string) => key === "chart.priceChart"
+      ? "Price chart"
+      : key === "chart.loadFailed"
+        ? "Load failed"
+        : key === "chart.noData" ? "No data" : key,
+  }),
+}));
+
 const mockedUsePriceHistory = vi.mocked(usePriceHistory);
-const shell = { chart: { priceChart: "Price chart", loadFailed: "Load failed", noData: "No data" } };
 const asset: UniversalAsset = {
   symbol: "TEST",
   name: "Test asset",
@@ -29,7 +37,7 @@ function renderChart(kind: "asset" | "stock"): string {
   const child = kind === "asset"
     ? React.createElement(AssetPriceChart, { asset })
     : React.createElement(PriceChart, { stock });
-  return renderToStaticMarkup(React.createElement(LanguageProvider, { shell, children: child }));
+  return renderToStaticMarkup(child);
 }
 
 beforeEach(() => {

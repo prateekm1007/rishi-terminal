@@ -1,8 +1,7 @@
 # D4B: fetches earnings-call transcripts, shareholding patterns and promoter
 # pledges from NSE for the companies in data/filings-universe.json.
 #
-# NOT INSTALLED here: GitHub lets only the owner add workflow files. Install:
-#   git mv scripts/ingest/filings-ingest.workflow.yml .github/workflows/filings-ingest.yml
+# Installed by the owner (D4B) at .github/workflows/filings-ingest.yml.
 #
 # Off until the owner turns it on. In order:
 #   1. Run it by hand with "probe" (the default). That stores nothing and

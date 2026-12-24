@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { INDIAN_INDEXES, GLOBAL_INDEXES, getIndexBySymbol } from '../../../data/indexes';
+import { INDIAN_INDEXES, GLOBAL_INDEXES, getIndexBySymbol, formatIndexValue } from '../../../data/indexes';
 
 export default function IndexPage() {
   const params = useParams();
@@ -25,7 +25,7 @@ export default function IndexPage() {
     );
   }
 
-  const posChange = indexData.change >= 0;
+  const posChange = indexData.change !== null && indexData.change >= 0;
   const allIndexes = [...INDIAN_INDEXES, ...GLOBAL_INDEXES];
 
   return (
@@ -56,10 +56,10 @@ export default function IndexPage() {
 
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: 48, fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1 }}>
-                {indexData.value.toLocaleString()}
+                {formatIndexValue(indexData.value)}
               </div>
-              <div style={{ fontSize: 20, color: posChange ? 'var(--accent-green)' : 'var(--accent-red)', fontWeight: 700, marginTop: 8 }}>
-                {posChange ? '+' : ''}{indexData.change} ({posChange ? '+' : ''}{indexData.changePct}%)
+              <div style={{ fontSize: 20, color: indexData.change === null ? 'var(--text-muted)' : posChange ? 'var(--accent-green)' : 'var(--accent-red)', fontWeight: 700, marginTop: 8 }}>
+                {indexData.change === null || indexData.changePct === null ? 'Unavailable' : `${posChange ? '+' : ''}${indexData.change} (${posChange ? '+' : ''}${indexData.changePct}%)`}
               </div>
             </div>
           </div>
@@ -67,13 +67,13 @@ export default function IndexPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 12, marginTop: 32 }}>
             <div className="card" style={{ padding: 12 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 6 }}>52W HIGH</div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>{indexData.high52w.toLocaleString()}</div>
+              <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>{formatIndexValue(indexData.high52w)}</div>
             </div>
             <div className="card" style={{ padding: 12 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 6 }}>52W LOW</div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>{indexData.low52w.toLocaleString()}</div>
+              <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>{formatIndexValue(indexData.low52w)}</div>
             </div>
-            {indexData.pe && (
+            {indexData.pe !== null && indexData.pe !== undefined && (
               <div className="card" style={{ padding: 12 }}>
                 <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 6 }}>PE RATIO</div>
                 <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>{indexData.pe}x</div>
@@ -108,17 +108,17 @@ export default function IndexPage() {
             </div>
             <div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8 }}>Current Value</div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)' }}>{indexData.value.toLocaleString()}</div>
+              <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)' }}>{formatIndexValue(indexData.value)}</div>
             </div>
             <div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8 }}>52-Week Range</div>
               <div style={{ fontSize: 14, color: 'var(--text-secondary)' }}>
-                {indexData.low52w.toLocaleString()} to {indexData.high52w.toLocaleString()}
+                {formatIndexValue(indexData.low52w)} to {formatIndexValue(indexData.high52w)}
               </div>
               <div style={{ marginTop: 8, height: 6, background: 'var(--border-primary)', borderRadius: 3, position: 'relative' }}>
                 <div style={{
                   position: 'absolute',
-                  left: `${((indexData.value - indexData.low52w) / (indexData.high52w - indexData.low52w)) * 100}%`,
+                  left: `${indexData.value !== null && indexData.low52w !== null && indexData.high52w !== null && indexData.high52w !== indexData.low52w ? ((indexData.value - indexData.low52w) / (indexData.high52w - indexData.low52w)) * 100 : 50}%`,
                   top: -2,
                   width: 10,
                   height: 10,
@@ -144,7 +144,7 @@ export default function IndexPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 16 }}>
             {allIndexes.map(idx => {
               const isActive = idx.symbol === indexData.symbol;
-              const idxPos = idx.change >= 0;
+              const idxPos = idx.change !== null && idx.change >= 0;
               return (
                 <Link key={idx.symbol} href={`/index/${idx.symbol}`}
                   style={{
@@ -168,9 +168,9 @@ export default function IndexPage() {
                   <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 4 }}>{idx.flag}</div>
                   <div style={{ fontSize: 13, fontWeight: 700, color: isActive ? 'var(--accent-gold)' : 'var(--text-primary)' }}>{idx.symbol}</div>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8 }}>{idx.name}</div>
-                  <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)' }}>{idx.value.toLocaleString()}</div>
-                  <div style={{ fontSize: 12, color: idxPos ? 'var(--accent-green)' : 'var(--accent-red)', marginTop: 4, fontWeight: 700 }}>
-                    {idxPos ? '+' : ''}{idx.changePct}%
+                  <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)' }}>{formatIndexValue(idx.value)}</div>
+                  <div style={{ fontSize: 12, color: idx.change === null || idx.changePct === null ? 'var(--text-muted)' : idxPos ? 'var(--accent-green)' : 'var(--accent-red)', marginTop: 4, fontWeight: 700 }}>
+                    {idx.change === null || idx.changePct === null ? 'Unavailable' : `${idxPos ? '+' : ''}${idx.changePct}%`}
                   </div>
                 </Link>
               );

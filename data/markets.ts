@@ -1,13 +1,17 @@
+// S0G-1: static seed rows carry NO feed. Price-like fields are null
+// (unavailable), never invented levels. COMMODITIES below is different:
+// its rows feed FD-23 heuristic-reference cards (founder order B-28),
+// so their metrics stay typed and labelled reference data.
 export interface IndexData {
   symbol: string;
   name: string;
   flag: string;
-  value: number;
-  change: number;
-  changePct: number;
-  high52w: number;
-  low52w: number;
-  pe?: number;
+  value: number | null;
+  change: number | null;
+  changePct: number | null;
+  high52w: number | null;
+  low52w: number | null;
+  pe?: number | null;
   country?: string;
 }
 
@@ -36,33 +40,33 @@ export interface CommodityData {
 }
 
 export const INDIAN_INDEXES: IndexData[] = [
-  { symbol: 'NIFTY50', name: 'NIFTY 50', flag: '🇮🇳', value: 24850, change: 185.5, changePct: 0.75, high52w: 26277, low52w: 21281, pe: 22.5 },
-  { symbol: 'SENSEX', name: 'SENSEX', flag: '🇮🇳', value: 81950, change: 420.8, changePct: 0.52, high52w: 85978, low52w: 70001, pe: 23.8 },
-  { symbol: 'NIFTYBANK', name: 'NIFTY Bank', flag: '🇮🇳', value: 52800, change: -125.2, changePct: -0.24, high52w: 55000, low52w: 43500, pe: 15.2 },
-  { symbol: 'NIFTYIT', name: 'NIFTY IT', flag: '🇮🇳', value: 42150, change: 280.5, changePct: 0.67, high52w: 45000, low52w: 32800, pe: 28.5 },
-  { symbol: 'NIFTYFMCG', name: 'NIFTY FMCG', flag: '🇮🇳', value: 58200, change: 95.2, changePct: 0.16, high52w: 62000, low52w: 52000, pe: 45.2 },
-  { symbol: 'NIFTYPHARMA', name: 'NIFTY Pharma', flag: '🇮🇳', value: 22400, change: 145.8, changePct: 0.65, high52w: 24500, low52w: 18200, pe: 32.5 },
-  { symbol: 'NIFTYAUTO', name: 'NIFTY Auto', flag: '🇮🇳', value: 25600, change: -85.5, changePct: -0.33, high52w: 28000, low52w: 20500, pe: 26.8 },
-  { symbol: 'NIFTYMETAL', name: 'NIFTY Metal', flag: '🇮🇳', value: 9280, change: 45.2, changePct: 0.49, high52w: 10500, low52w: 7800, pe: 12.5 },
-  { symbol: 'NIFTYREALTY', name: 'NIFTY Realty', flag: '🇮🇳', value: 1050, change: 18.5, changePct: 1.79, high52w: 1150, low52w: 750, pe: 18.2 },
-  { symbol: 'INDIAVIX', name: 'India VIX', flag: '🇮🇳', value: 13.8, change: -0.5, changePct: -3.5, high52w: 28.5, low52w: 10.2 },
+  { symbol: 'NIFTY50', name: 'NIFTY 50', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'SENSEX', name: 'SENSEX', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'NIFTYBANK', name: 'NIFTY Bank', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'NIFTYIT', name: 'NIFTY IT', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'NIFTYFMCG', name: 'NIFTY FMCG', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'NIFTYPHARMA', name: 'NIFTY Pharma', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'NIFTYAUTO', name: 'NIFTY Auto', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'NIFTYMETAL', name: 'NIFTY Metal', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'NIFTYREALTY', name: 'NIFTY Realty', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'INDIAVIX', name: 'India VIX', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null },
 ];
 
 export const FOREIGN_INDEXES: IndexData[] = [
-  { symbol: 'SPX', name: 'S&P 500', flag: '🇺🇸', country: 'USA', value: 5850, change: 45.2, changePct: 0.78, high52w: 6100, low52w: 4900, pe: 21.5 },
-  { symbol: 'DJI', name: 'Dow Jones', flag: '🇺🇸', country: 'USA', value: 43500, change: 280.5, changePct: 0.65, high52w: 45000, low52w: 38000, pe: 19.8 },
-  { symbol: 'IXIC', name: 'NASDAQ', flag: '🇺🇸', country: 'USA', value: 18800, change: 125.8, changePct: 0.67, high52w: 19500, low52w: 15500, pe: 28.5 },
-  { symbol: 'FTSE', name: 'FTSE 100', flag: '🇬🇧', country: 'UK', value: 8200, change: -15.5, changePct: -0.19, high52w: 8500, low52w: 7400, pe: 14.2 },
-  { symbol: 'DAX', name: 'DAX', flag: '🇩🇪', country: 'Germany', value: 19800, change: 85.2, changePct: 0.43, high52w: 20500, low52w: 17200, pe: 16.8 },
-  { symbol: 'CAC', name: 'CAC 40', flag: '🇫🇷', country: 'France', value: 7650, change: 25.8, changePct: 0.34, high52w: 8000, low52w: 6800, pe: 15.5 },
-  { symbol: 'N225', name: 'Nikkei 225', flag: '🇯🇵', country: 'Japan', value: 39500, change: -125.5, changePct: -0.32, high52w: 42000, low52w: 32000, pe: 18.2 },
-  { symbol: 'HSI', name: 'Hang Seng', flag: '🇭🇰', country: 'Hong Kong', value: 20800, change: 185.5, changePct: 0.90, high52w: 22500, low52w: 16500, pe: 12.5 },
-  { symbol: 'SSEC', name: 'Shanghai Composite', flag: '🇨🇳', country: 'China', value: 3420, change: 45.2, changePct: 1.34, high52w: 3700, low52w: 2900, pe: 14.8 },
-  { symbol: 'KOSPI', name: 'KOSPI', flag: '🇰🇷', country: 'South Korea', value: 2680, change: 28.5, changePct: 1.08, high52w: 2850, low52w: 2350, pe: 13.2 },
-  { symbol: 'ASX', name: 'ASX 200', flag: '🇦🇺', country: 'Australia', value: 8150, change: -12.8, changePct: -0.16, high52w: 8500, low52w: 7200, pe: 17.5 },
-  { symbol: 'TSX', name: 'TSX Composite', flag: '🇨🇦', country: 'Canada', value: 24200, change: 85.5, changePct: 0.35, high52w: 25500, low52w: 21800, pe: 16.2 },
-  { symbol: 'BOVESPA', name: 'BOVESPA', flag: '🇧🇷', country: 'Brazil', value: 125000, change: 580.5, changePct: 0.47, high52w: 135000, low52w: 105000, pe: 11.8 },
-  { symbol: 'VIX', name: 'VIX (Fear Index)', flag: '🇺🇸', country: 'USA', value: 14.5, change: -0.8, changePct: -5.2, high52w: 32.5, low52w: 11.2 },
+  { symbol: 'SPX', name: 'S&P 500', flag: '🇺🇸', country: 'USA', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'DJI', name: 'Dow Jones', flag: '🇺🇸', country: 'USA', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'IXIC', name: 'NASDAQ', flag: '🇺🇸', country: 'USA', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'FTSE', name: 'FTSE 100', flag: '🇬🇧', country: 'UK', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'DAX', name: 'DAX', flag: '🇩🇪', country: 'Germany', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'CAC', name: 'CAC 40', flag: '🇫🇷', country: 'France', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'N225', name: 'Nikkei 225', flag: '🇯🇵', country: 'Japan', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'HSI', name: 'Hang Seng', flag: '🇭🇰', country: 'Hong Kong', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'SSEC', name: 'Shanghai Composite', flag: '🇨🇳', country: 'China', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'KOSPI', name: 'KOSPI', flag: '🇰🇷', country: 'South Korea', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'ASX', name: 'ASX 200', flag: '🇦🇺', country: 'Australia', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'TSX', name: 'TSX Composite', flag: '🇨🇦', country: 'Canada', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'BOVESPA', name: 'BOVESPA', flag: '🇧🇷', country: 'Brazil', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
+  { symbol: 'VIX', name: 'VIX (Fear Index)', flag: '🇺🇸', country: 'USA', value: null, change: null, changePct: null, high52w: null, low52w: null },
 ];
 
 export const COMMODITIES: CommodityData[] = [
@@ -146,12 +150,12 @@ export const COMMODITIES: CommodityData[] = [
 ];
 
 export function getMarketSummary() {
-  const indianUp = INDIAN_INDEXES.filter(i => i.changePct > 0).length;
-  const indianDown = INDIAN_INDEXES.filter(i => i.changePct < 0).length;
-  const foreignUp = FOREIGN_INDEXES.filter(i => i.changePct > 0).length;
-  const foreignDown = FOREIGN_INDEXES.filter(i => i.changePct < 0).length;
-  const commUp = COMMODITIES.filter(c => c.changePct > 0).length;
-  const commDown = COMMODITIES.filter(c => c.changePct < 0).length;
+  const indianUp = INDIAN_INDEXES.filter(i => i.changePct !== null && i.changePct > 0).length;
+  const indianDown = INDIAN_INDEXES.filter(i => i.changePct !== null && i.changePct < 0).length;
+  const foreignUp = FOREIGN_INDEXES.filter(i => i.changePct !== null && i.changePct > 0).length;
+  const foreignDown = FOREIGN_INDEXES.filter(i => i.changePct !== null && i.changePct < 0).length;
+  const commUp = COMMODITIES.filter(c => c.changePct !== null && c.changePct > 0).length;
+  const commDown = COMMODITIES.filter(c => c.changePct !== null && c.changePct < 0).length;
   
   const nifty = INDIAN_INDEXES.find(i => i.symbol === 'NIFTY50');
   const sp500 = FOREIGN_INDEXES.find(i => i.symbol === 'SPX');

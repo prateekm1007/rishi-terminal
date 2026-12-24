@@ -85,6 +85,132 @@ export const PRICE_DATA_LICENSE: PriceDataLicense = {
 } as const;
 
 /**
+ * Founder-confirmed permissions recorded 23 December 2026 (Auditor
+ * Update, founder-confirmed). TWO DISTINCT letters — do not conflate:
+ *
+ *   1. NSE/BSE filings & shareholding (`FILINGS_DATA_PERMISSION`).
+ *   2. NSE Indices — Nifty 50 constituents (as in #443) and the
+ *      Nifty 500 TRI (`NSE_INDICES_PERMISSION`).
+ *
+ * Per C1, both are recorded as `founder-confirmed; letter pending
+ * archive`: the founder confirmed permission, but neither letter file
+ * has been inspected or archived in this repository, so both carry
+ * `letterRef: null`. When a letter is archived, set its `letterRef`
+ * and record its actual scope, term and attribution duty in the same
+ * PR — do not back-fill terms from the other letter. Neither record
+ * borrows the inspected NSE quote-API letter above
+ * (NSE/MD/DATA/PERM/2026/0847), which covers a different scope.
+ *
+ * SEBI / securities-law review is cleared to the owner: the owner, a
+ * securities lawyer, handles the review directly, so no external
+ * lawyer booking is recorded as a blocker for these records. This
+ * module states provenance only; it is not legal advice and uses
+ * factual, non-advisory wording throughout.
+ */
+export interface FounderConfirmedPermission {
+  /** The exact record state — a founder confirmation, not an inspected letter. */
+  record: "founder-confirmed; letter pending archive";
+  /** The date the founder confirmation was recorded (IST calendar date). */
+  asOf: string;
+  /** The founder statement this record rests on (rule 1: no unattributed state). */
+  authority: string;
+  /** The archived letter's reference, or null until the letter is archived. */
+  letterRef: string | null;
+}
+
+export interface FilingsDataPermission extends FounderConfirmedPermission {
+  exchanges: readonly string[];
+  covers: readonly string[];
+  /** Scope boundary of THIS letter only — not a claim about other letters. */
+  notCovered: readonly string[];
+}
+
+/** NSE/BSE company filings and shareholding data. NOT WIRED (C21): no
+ *  reader of this record exists yet; D4 filings ingestion is its first
+ *  intended reader. It opens no switch. */
+export const FILINGS_DATA_PERMISSION: FilingsDataPermission = {
+  record: "founder-confirmed; letter pending archive",
+  asOf: "2026-12-23",
+  authority: "Founder's statement, Auditor Update, 23 December 2026",
+  letterRef: null,
+  exchanges: ["NSE", "BSE"],
+  covers: ["company filings", "shareholding data"],
+  notCovered: [
+    "NSE Indices data (Nifty 50 constituents, Nifty 500 TRI): covered, if at all, by the separate NSE Indices permission below, not by this filings letter",
+  ],
+};
+
+export interface NseIndicesPermission extends FounderConfirmedPermission {
+  covers: readonly string[];
+  /** Scope boundary of THIS letter only — not a claim about other letters. */
+  notCovered: readonly string[];
+}
+
+/** NSE Indices data: Nifty 50 constituents (as in #443) and the
+ *  Nifty 500 TRI. Distinct from `FILINGS_DATA_PERMISSION` and from
+ *  the NSE quote-API letter above. NOT WIRED (C21): no NSE Indices
+ *  feed is connected yet — see the Nifty 500 TRI benchmark slot. */
+export const NSE_INDICES_PERMISSION: NseIndicesPermission = {
+  record: "founder-confirmed; letter pending archive",
+  asOf: "2026-12-23",
+  authority:
+    "Founder's statement, Auditor Update, 23 December 2026 — NSE Indices permission (separate from the NSE/BSE filings letter)",
+  letterRef: null,
+  covers: ["Nifty 50 constituents", "Nifty 500 TRI"],
+  notCovered: [
+    "company filings",
+    "shareholding data",
+    "NSE website quote-API data (covered by PRICE_DATA_LICENSE, 13 October 2026)",
+  ],
+};
+
+/** One Nifty 500 TRI observation once a source feed is wired. */
+export interface Nifty500TriObservation {
+  date: string;
+  level: number;
+  source: string;
+}
+
+export interface Nifty500TriBenchmark {
+  id: "NIFTY_500_TRI";
+  label: "Nifty 500 TRI";
+  kind: "total-return-index";
+  /** Fail-closed (C18): only a connected feed may move this off "unavailable". */
+  status: "unavailable";
+  /** The connected feed's name, or null until a feed is wired. */
+  source: string | null;
+  /** Like-for-like rule (C22): TRI is total return, so stock returns in
+   *  any comparison must be dividend-adjusted too — dividends on both
+   *  sides or neither. A price-only series must never be substituted. */
+  comparison: "total-return-vs-dividend-adjusted-stock-returns";
+  totalReturn: true;
+  dividendAdjustedStockReturns: true;
+}
+
+/**
+ * The Nifty 500 TRI benchmark slot. NOT WIRED (C21): no source feed
+ * is connected on main and no production caller reads this slot yet,
+ * so `status` stays "unavailable" and `nifty500TriSeries()` returns
+ * null (missing data renders as `—`, never a fabricated series).
+ * Wire a feed only when its source is connected, then fill `source`
+ * and return real observations from it.
+ */
+export const NIFTY_500_TRI_BENCHMARK: Nifty500TriBenchmark = {
+  id: "NIFTY_500_TRI",
+  label: "Nifty 500 TRI",
+  kind: "total-return-index",
+  status: "unavailable",
+  source: null,
+  comparison: "total-return-vs-dividend-adjusted-stock-returns",
+  totalReturn: true,
+  dividendAdjustedStockReturns: true,
+};
+
+export function nifty500TriSeries(): readonly Nifty500TriObservation[] | null {
+  return null;
+}
+
+/**
  * FD-26 (founder default, 11 Oct 2026, recorded in ROADMAP): "licence
  * pending" is the label on EVERY price-based score while the licence is
  * unresolved — recorded as the FOUNDER'S DEFAULT, not as the coder's

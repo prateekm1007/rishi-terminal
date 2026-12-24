@@ -24,7 +24,7 @@
  * economies (CI's Playwright job already builds and boots the app); the
  * classification and bite tests always run.
  */
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
   classifyHolder,
   parseSsListeners,
@@ -34,13 +34,46 @@ import {
   procUnavailableMessage,
 } from "../scripts/ci/withCleanServer.mjs";
 import { spawn, spawnSync } from "node:child_process";
+import { createServer } from "node:net";
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const SELF = process.pid;
 const HARNESS = new URL("../scripts/ci/withCleanServer.mjs", import.meta.url).pathname;
-const PORT = 3997; // never 3000: keeps the subprocess tests hermetic
+/**
+ * E2S-PORT (auditor finding #1, 2026-12-24): the subprocess tests used ONE
+ * hard-coded port (3997). Every test in this file spawns a REAL server on
+ * it, so a lagging teardown from the previous test — or any other process
+ * that happens to hold the port — made the harness classify the leftover
+ * as an UNRECOGNIZED holder and exit 3. Three unrelated tests then failed
+ * with "expected 3 to be 7" / "expected 3 to be 0", which is how this file
+ * went red on a clean clone (2 of 4 clean-clone runs observed).
+ *
+ * Each test now takes its OWN ephemeral port from the kernel
+ * (listen(0)) — never 3000, so a dev server is still untouched, and no two
+ * tests can collide by construction. The lifecycle tests are NOT skipped:
+ * the port is the flake, so the port is what changed.
+ */
+let PORT = 0;
+
+/** Ask the kernel for a free port, then release it for the harness. */
+async function allocateFreePort() {
+  const srv = createServer();
+  await new Promise((resolve, reject) => {
+    srv.once("error", reject);
+    srv.listen(0, "127.0.0.1", resolve);
+  });
+  const address = srv.address();
+  const port = typeof address === "object" && address ? address.port : 0;
+  await new Promise((resolve) => srv.close(resolve));
+  if (!port) throw new Error("e2s: could not allocate an ephemeral port");
+  return port;
+}
+
+beforeEach(async () => {
+  PORT = await allocateFreePort();
+}, 10_000);
 
 /** A stub project that satisfies the harness's npm contracts instantly.
  *  NOTE the \\" escapes: the start script's node -e argument is a

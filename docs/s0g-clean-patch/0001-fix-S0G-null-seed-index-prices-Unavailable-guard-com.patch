@@ -1,0 +1,637 @@
+From 059719802c5abdb8cdcd809c5f4e03c545b69259 Mon Sep 17 00:00:00 2001
+From: prateekm1007 <240354214+prateekm1007@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 15:07:30 +0000
+Subject: [S0G 1/2] fix(S0G): null seed index prices (Unavailable), guard
+ commodity/forex scorers, factual chat wording
+
+Co-authored-by: arena-ai-coding-agent[bot] <298482267+arena-ai-coding-agent[bot]@users.noreply.github.com>
+---
+ app/index/[symbol]/page.tsx                   | 30 ++++----
+ components/chat/ChatClient.tsx                |  2 +-
+ data/indexes.ts                               | 48 +++++++-----
+ data/markets.ts                               | 76 ++++++++++---------
+ lib/scoring/scorers/commodity/availability.ts | 28 +++++++
+ lib/scoring/scorers/commodity/crude.ts        |  4 +-
+ lib/scoring/scorers/commodity/danielyergin.ts |  4 +-
+ lib/scoring/scorers/commodity/gold.ts         |  4 +-
+ lib/scoring/scorers/commodity/jimrogers.ts    |  4 +-
+ lib/scoring/scorers/commodity/rickrule.ts     |  4 +-
+ lib/scoring/scorers/commodity/silver.ts       |  4 +-
+ lib/scoring/scorers/forex/dalio.ts            |  2 +
+ lib/scoring/scorers/forex/druckenmiller.ts    |  2 +
+ lib/scoring/scorers/forex/paultudjones.ts     |  2 +
+ lib/scoring/scorers/forex/soros.ts            |  2 +
+ test/s0g1.seedNulls.test.ts                   | 60 +++++++++++++++
+ 16 files changed, 198 insertions(+), 78 deletions(-)
+ create mode 100644 lib/scoring/scorers/commodity/availability.ts
+ create mode 100644 test/s0g1.seedNulls.test.ts
+
+diff --git a/app/index/[symbol]/page.tsx b/app/index/[symbol]/page.tsx
+index 741f2ac..955b983 100644
+--- a/app/index/[symbol]/page.tsx
++++ b/app/index/[symbol]/page.tsx
+@@ -2,7 +2,7 @@
+ 
+ import Link from 'next/link';
+ import { useParams } from 'next/navigation';
+-import { INDIAN_INDEXES, GLOBAL_INDEXES, getIndexBySymbol } from '../../../data/indexes';
++import { INDIAN_INDEXES, GLOBAL_INDEXES, getIndexBySymbol, formatIndexValue } from '../../../data/indexes';
+ 
+ export default function IndexPage() {
+   const params = useParams();
+@@ -25,7 +25,7 @@ export default function IndexPage() {
+     );
+   }
+ 
+-  const posChange = indexData.change >= 0;
++  const posChange = indexData.change !== null && indexData.change >= 0;
+   const allIndexes = [...INDIAN_INDEXES, ...GLOBAL_INDEXES];
+ 
+   return (
+@@ -56,10 +56,10 @@ export default function IndexPage() {
+ 
+             <div style={{ textAlign: 'right' }}>
+               <div style={{ fontSize: 48, fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1 }}>
+-                {indexData.value.toLocaleString()}
++                {formatIndexValue(indexData.value)}
+               </div>
+-              <div style={{ fontSize: 20, color: posChange ? 'var(--accent-green)' : 'var(--accent-red)', fontWeight: 700, marginTop: 8 }}>
+-                {posChange ? '+' : ''}{indexData.change} ({posChange ? '+' : ''}{indexData.changePct}%)
++              <div style={{ fontSize: 20, color: indexData.change === null ? 'var(--text-muted)' : posChange ? 'var(--accent-green)' : 'var(--accent-red)', fontWeight: 700, marginTop: 8 }}>
++                {indexData.change === null || indexData.changePct === null ? 'Unavailable' : `${posChange ? '+' : ''}${indexData.change} (${posChange ? '+' : ''}${indexData.changePct}%)`}
+               </div>
+             </div>
+           </div>
+@@ -67,13 +67,13 @@ export default function IndexPage() {
+           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 12, marginTop: 32 }}>
+             <div className="card" style={{ padding: 12 }}>
+               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 6 }}>52W HIGH</div>
+-              <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>{indexData.high52w.toLocaleString()}</div>
++              <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>{formatIndexValue(indexData.high52w)}</div>
+             </div>
+             <div className="card" style={{ padding: 12 }}>
+               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 6 }}>52W LOW</div>
+-              <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>{indexData.low52w.toLocaleString()}</div>
++              <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>{formatIndexValue(indexData.low52w)}</div>
+             </div>
+-            {indexData.pe && (
++            {indexData.pe !== null && indexData.pe !== undefined && (
+               <div className="card" style={{ padding: 12 }}>
+                 <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 6 }}>PE RATIO</div>
+                 <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>{indexData.pe}x</div>
+@@ -108,17 +108,17 @@ export default function IndexPage() {
+             </div>
+             <div>
+               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8 }}>Current Value</div>
+-              <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)' }}>{indexData.value.toLocaleString()}</div>
++              <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)' }}>{formatIndexValue(indexData.value)}</div>
+             </div>
+             <div>
+               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8 }}>52-Week Range</div>
+               <div style={{ fontSize: 14, color: 'var(--text-secondary)' }}>
+-                {indexData.low52w.toLocaleString()} to {indexData.high52w.toLocaleString()}
++                {formatIndexValue(indexData.low52w)} to {formatIndexValue(indexData.high52w)}
+               </div>
+               <div style={{ marginTop: 8, height: 6, background: 'var(--border-primary)', borderRadius: 3, position: 'relative' }}>
+                 <div style={{
+                   position: 'absolute',
+-                  left: `${((indexData.value - indexData.low52w) / (indexData.high52w - indexData.low52w)) * 100}%`,
++                  left: `${indexData.value !== null && indexData.low52w !== null && indexData.high52w !== null && indexData.high52w !== indexData.low52w ? ((indexData.value - indexData.low52w) / (indexData.high52w - indexData.low52w)) * 100 : 50}%`,
+                   top: -2,
+                   width: 10,
+                   height: 10,
+@@ -144,7 +144,7 @@ export default function IndexPage() {
+           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 16 }}>
+             {allIndexes.map(idx => {
+               const isActive = idx.symbol === indexData.symbol;
+-              const idxPos = idx.change >= 0;
++              const idxPos = idx.change !== null && idx.change >= 0;
+               return (
+                 <Link key={idx.symbol} href={`/index/${idx.symbol}`}
+                   style={{
+@@ -168,9 +168,9 @@ export default function IndexPage() {
+                   <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 4 }}>{idx.flag}</div>
+                   <div style={{ fontSize: 13, fontWeight: 700, color: isActive ? 'var(--accent-gold)' : 'var(--text-primary)' }}>{idx.symbol}</div>
+                   <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8 }}>{idx.name}</div>
+-                  <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)' }}>{idx.value.toLocaleString()}</div>
+-                  <div style={{ fontSize: 12, color: idxPos ? 'var(--accent-green)' : 'var(--accent-red)', marginTop: 4, fontWeight: 700 }}>
+-                    {idxPos ? '+' : ''}{idx.changePct}%
++                  <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)' }}>{formatIndexValue(idx.value)}</div>
++                  <div style={{ fontSize: 12, color: idx.change === null || idx.changePct === null ? 'var(--text-muted)' : idxPos ? 'var(--accent-green)' : 'var(--accent-red)', marginTop: 4, fontWeight: 700 }}>
++                    {idx.change === null || idx.changePct === null ? 'Unavailable' : `${idxPos ? '+' : ''}${idx.changePct}%`}
+                   </div>
+                 </Link>
+               );
+diff --git a/components/chat/ChatClient.tsx b/components/chat/ChatClient.tsx
+index ae040e3..2a4594b 100644
+--- a/components/chat/ChatClient.tsx
++++ b/components/chat/ChatClient.tsx
+@@ -62,7 +62,7 @@ export function ChatClient({ rows }: Props) {
+             💬 Chat with Rishis
+           </h1>
+           <p style={{ color: 'var(--text-secondary)', fontSize: 14 }}>
+-            Have philosophical conversations with 21 Rishis: 20 scored, Jim Chanos chat-only. Get investment advice in their distinct voice.
++            Have philosophical conversations with 21 Rishis: 20 scored, Jim Chanos chat-only. Factual market data and analysis in their distinct voice.
+           </p>
+         </div>
+ 
+diff --git a/data/indexes.ts b/data/indexes.ts
+index 24cc221..a0884e0 100644
+--- a/data/indexes.ts
++++ b/data/indexes.ts
+@@ -1,33 +1,41 @@
++// S0G-1: static seed rows carry NO feed. Price-like fields are null
++// (unavailable), never invented levels. A live index feed must supply
++// these before any value is rendered.
+ export interface IndexData {
+   symbol: string;
+   name: string;
+-  value: number;
+-  change: number;
+-  changePct: number;
+-  high52w: number;
+-  low52w: number;
+-  pe?: number;
+-  pb?: number;
+-  dividend?: number;
++  value: number | null;
++  change: number | null;
++  changePct: number | null;
++  high52w: number | null;
++  low52w: number | null;
++  pe: number | null;
++  pb: number | null;
++  dividend: number | null;
+   flag?: string;
+ }
+ 
++/** Render a seed-null price field honestly. */
++export function formatIndexValue(v: number | null): string {
++  return v === null ? 'Unavailable' : v.toLocaleString();
++}
++
+ export const INDIAN_INDEXES: IndexData[] = [
+-  { symbol: 'NIFTY50',      name: 'Nifty 50',          value: 24850, change: 185,  changePct: 0.75, high52w: 26050, low52w: 21200, pe: 22.5, pb: 3.2, dividend: 1.8, flag: 'IN' },
+-  { symbol: 'SENSEX',       name: 'BSE Sensex',         value: 81500, change: 550,  changePct: 0.68, high52w: 85200, low52w: 72500, pe: 22.1, pb: 3.1, dividend: 1.9, flag: 'IN' },
+-  { symbol: 'NIFTYMIDCAP',  name: 'Nifty Midcap 50',   value: 12450, change: 143,  changePct: 1.15, high52w: 13200, low52w: 10500, pe: 24.5, pb: 2.8, dividend: 1.2, flag: 'IN' },
+-  { symbol: 'NIFTYSMALL',   name: 'Nifty Smallcap 50', value: 18200, change: 280,  changePct: 1.56, high52w: 19500, low52w: 15800, pe: 26.2, pb: 2.5, dividend: 0.9, flag: 'IN' },
+-  { symbol: 'NIFTYBANK',    name: 'Nifty Bank',         value: 52400, change: 320,  changePct: 0.61, high52w: 55000, low52w: 44500, pe: 14.2, pb: 2.1, dividend: 1.5, flag: 'IN' },
+-  { symbol: 'NIFTYIT',      name: 'Nifty IT',           value: 38500, change: 480,  changePct: 1.26, high52w: 42000, low52w: 32000, pe: 28.5, pb: 6.5, dividend: 1.1, flag: 'IN' },
++  { symbol: 'NIFTY50',      name: 'Nifty 50',          value: null, change: null,  changePct: null, high52w: null, low52w: null, pe: null, pb: null, dividend: null, flag: 'IN' },
++  { symbol: 'SENSEX',       name: 'BSE Sensex',         value: null, change: null,  changePct: null, high52w: null, low52w: null, pe: null, pb: null, dividend: null, flag: 'IN' },
++  { symbol: 'NIFTYMIDCAP',  name: 'Nifty Midcap 50',   value: null, change: null,  changePct: null, high52w: null, low52w: null, pe: null, pb: null, dividend: null, flag: 'IN' },
++  { symbol: 'NIFTYSMALL',   name: 'Nifty Smallcap 50', value: null, change: null,  changePct: null, high52w: null, low52w: null, pe: null, pb: null, dividend: null, flag: 'IN' },
++  { symbol: 'NIFTYBANK',    name: 'Nifty Bank',         value: null, change: null,  changePct: null, high52w: null, low52w: null, pe: null, pb: null, dividend: null, flag: 'IN' },
++  { symbol: 'NIFTYIT',      name: 'Nifty IT',           value: null, change: null,  changePct: null, high52w: null, low52w: null, pe: null, pb: null, dividend: null, flag: 'IN' },
+ ];
+ 
+ export const GLOBAL_INDEXES: IndexData[] = [
+-  { symbol: 'SP500',   name: 'S&P 500',          value: 5850,  change: 45,  changePct: 0.78,  high52w: 6090,  low52w: 5200,  pe: 21.5, pb: 4.2, dividend: 1.4, flag: 'US' },
+-  { symbol: 'NASDAQ',  name: 'NASDAQ Composite',  value: 18450, change: 225, changePct: 1.22,  high52w: 19500, low52w: 16200, pe: 28.5, pb: 8.2, dividend: 0.6, flag: 'US' },
+-  { symbol: 'DAX',     name: 'DAX Germany',       value: 18950, change: 85,  changePct: 0.45,  high52w: 20200, low52w: 17500, pe: 14.2, pb: 1.8, dividend: 2.8, flag: 'DE' },
+-  { symbol: 'FTSE',    name: 'FTSE 100 UK',       value: 8200,  change: 30,  changePct: 0.37,  high52w: 8500,  low52w: 7600,  pe: 12.5, pb: 1.6, dividend: 4.1, flag: 'GB' },
+-  { symbol: 'NIKKEI',  name: 'Nikkei 225 Japan',  value: 33450, change: 520, changePct: 1.58,  high52w: 35200, low52w: 28500, pe: 15.8, pb: 1.9, dividend: 2.1, flag: 'JP' },
+-  { symbol: 'HSI',     name: 'Hang Seng HK',      value: 18200, change: -85, changePct: -0.46, high52w: 22700, low52w: 15000, pe: 9.8,  pb: 0.9, dividend: 4.8, flag: 'HK' },
++  { symbol: 'SP500',   name: 'S&P 500',          value: null,  change: null,  changePct: null,  high52w: null,  low52w: null,  pe: null, pb: null, dividend: null, flag: 'US' },
++  { symbol: 'NASDAQ',  name: 'NASDAQ Composite',  value: null, change: null, changePct: null,  high52w: null, low52w: null, pe: null, pb: null, dividend: null, flag: 'US' },
++  { symbol: 'DAX',     name: 'DAX Germany',       value: null, change: null,  changePct: null,  high52w: null, low52w: null, pe: null, pb: null, dividend: null, flag: 'DE' },
++  { symbol: 'FTSE',    name: 'FTSE 100 UK',       value: null,  change: null,  changePct: null,  high52w: null,  low52w: null,  pe: null, pb: null, dividend: null, flag: 'GB' },
++  { symbol: 'NIKKEI',  name: 'Nikkei 225 Japan',  value: null, change: null, changePct: null,  high52w: null, low52w: null, pe: null, pb: null, dividend: null, flag: 'JP' },
++  { symbol: 'HSI',     name: 'Hang Seng HK',      value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null,  pb: null, dividend: null, flag: 'HK' },
+ ];
+ 
+ export function getIndexBySymbol(symbol: string): IndexData | undefined {
+diff --git a/data/markets.ts b/data/markets.ts
+index 54869fa..4c2783e 100644
+--- a/data/markets.ts
++++ b/data/markets.ts
+@@ -1,13 +1,17 @@
++// S0G-1: static seed rows carry NO feed. Price-like fields are null
++// (unavailable), never invented levels. COMMODITIES below is different:
++// its rows feed FD-23 heuristic-reference cards (founder order B-28),
++// so their metrics stay typed and labelled reference data.
+ export interface IndexData {
+   symbol: string;
+   name: string;
+   flag: string;
+-  value: number;
+-  change: number;
+-  changePct: number;
+-  high52w: number;
+-  low52w: number;
+-  pe?: number;
++  value: number | null;
++  change: number | null;
++  changePct: number | null;
++  high52w: number | null;
++  low52w: number | null;
++  pe?: number | null;
+   country?: string;
+ }
+ 
+@@ -36,33 +40,33 @@ export interface CommodityData {
+ }
+ 
+ export const INDIAN_INDEXES: IndexData[] = [
+-  { symbol: 'NIFTY50', name: 'NIFTY 50', flag: '🇮🇳', value: 24850, change: 185.5, changePct: 0.75, high52w: 26277, low52w: 21281, pe: 22.5 },
+-  { symbol: 'SENSEX', name: 'SENSEX', flag: '🇮🇳', value: 81950, change: 420.8, changePct: 0.52, high52w: 85978, low52w: 70001, pe: 23.8 },
+-  { symbol: 'NIFTYBANK', name: 'NIFTY Bank', flag: '🇮🇳', value: 52800, change: -125.2, changePct: -0.24, high52w: 55000, low52w: 43500, pe: 15.2 },
+-  { symbol: 'NIFTYIT', name: 'NIFTY IT', flag: '🇮🇳', value: 42150, change: 280.5, changePct: 0.67, high52w: 45000, low52w: 32800, pe: 28.5 },
+-  { symbol: 'NIFTYFMCG', name: 'NIFTY FMCG', flag: '🇮🇳', value: 58200, change: 95.2, changePct: 0.16, high52w: 62000, low52w: 52000, pe: 45.2 },
+-  { symbol: 'NIFTYPHARMA', name: 'NIFTY Pharma', flag: '🇮🇳', value: 22400, change: 145.8, changePct: 0.65, high52w: 24500, low52w: 18200, pe: 32.5 },
+-  { symbol: 'NIFTYAUTO', name: 'NIFTY Auto', flag: '🇮🇳', value: 25600, change: -85.5, changePct: -0.33, high52w: 28000, low52w: 20500, pe: 26.8 },
+-  { symbol: 'NIFTYMETAL', name: 'NIFTY Metal', flag: '🇮🇳', value: 9280, change: 45.2, changePct: 0.49, high52w: 10500, low52w: 7800, pe: 12.5 },
+-  { symbol: 'NIFTYREALTY', name: 'NIFTY Realty', flag: '🇮🇳', value: 1050, change: 18.5, changePct: 1.79, high52w: 1150, low52w: 750, pe: 18.2 },
+-  { symbol: 'INDIAVIX', name: 'India VIX', flag: '🇮🇳', value: 13.8, change: -0.5, changePct: -3.5, high52w: 28.5, low52w: 10.2 },
++  { symbol: 'NIFTY50', name: 'NIFTY 50', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'SENSEX', name: 'SENSEX', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'NIFTYBANK', name: 'NIFTY Bank', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'NIFTYIT', name: 'NIFTY IT', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'NIFTYFMCG', name: 'NIFTY FMCG', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'NIFTYPHARMA', name: 'NIFTY Pharma', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'NIFTYAUTO', name: 'NIFTY Auto', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'NIFTYMETAL', name: 'NIFTY Metal', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'NIFTYREALTY', name: 'NIFTY Realty', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'INDIAVIX', name: 'India VIX', flag: '🇮🇳', value: null, change: null, changePct: null, high52w: null, low52w: null },
+ ];
+ 
+ export const FOREIGN_INDEXES: IndexData[] = [
+-  { symbol: 'SPX', name: 'S&P 500', flag: '🇺🇸', country: 'USA', value: 5850, change: 45.2, changePct: 0.78, high52w: 6100, low52w: 4900, pe: 21.5 },
+-  { symbol: 'DJI', name: 'Dow Jones', flag: '🇺🇸', country: 'USA', value: 43500, change: 280.5, changePct: 0.65, high52w: 45000, low52w: 38000, pe: 19.8 },
+-  { symbol: 'IXIC', name: 'NASDAQ', flag: '🇺🇸', country: 'USA', value: 18800, change: 125.8, changePct: 0.67, high52w: 19500, low52w: 15500, pe: 28.5 },
+-  { symbol: 'FTSE', name: 'FTSE 100', flag: '🇬🇧', country: 'UK', value: 8200, change: -15.5, changePct: -0.19, high52w: 8500, low52w: 7400, pe: 14.2 },
+-  { symbol: 'DAX', name: 'DAX', flag: '🇩🇪', country: 'Germany', value: 19800, change: 85.2, changePct: 0.43, high52w: 20500, low52w: 17200, pe: 16.8 },
+-  { symbol: 'CAC', name: 'CAC 40', flag: '🇫🇷', country: 'France', value: 7650, change: 25.8, changePct: 0.34, high52w: 8000, low52w: 6800, pe: 15.5 },
+-  { symbol: 'N225', name: 'Nikkei 225', flag: '🇯🇵', country: 'Japan', value: 39500, change: -125.5, changePct: -0.32, high52w: 42000, low52w: 32000, pe: 18.2 },
+-  { symbol: 'HSI', name: 'Hang Seng', flag: '🇭🇰', country: 'Hong Kong', value: 20800, change: 185.5, changePct: 0.90, high52w: 22500, low52w: 16500, pe: 12.5 },
+-  { symbol: 'SSEC', name: 'Shanghai Composite', flag: '🇨🇳', country: 'China', value: 3420, change: 45.2, changePct: 1.34, high52w: 3700, low52w: 2900, pe: 14.8 },
+-  { symbol: 'KOSPI', name: 'KOSPI', flag: '🇰🇷', country: 'South Korea', value: 2680, change: 28.5, changePct: 1.08, high52w: 2850, low52w: 2350, pe: 13.2 },
+-  { symbol: 'ASX', name: 'ASX 200', flag: '🇦🇺', country: 'Australia', value: 8150, change: -12.8, changePct: -0.16, high52w: 8500, low52w: 7200, pe: 17.5 },
+-  { symbol: 'TSX', name: 'TSX Composite', flag: '🇨🇦', country: 'Canada', value: 24200, change: 85.5, changePct: 0.35, high52w: 25500, low52w: 21800, pe: 16.2 },
+-  { symbol: 'BOVESPA', name: 'BOVESPA', flag: '🇧🇷', country: 'Brazil', value: 125000, change: 580.5, changePct: 0.47, high52w: 135000, low52w: 105000, pe: 11.8 },
+-  { symbol: 'VIX', name: 'VIX (Fear Index)', flag: '🇺🇸', country: 'USA', value: 14.5, change: -0.8, changePct: -5.2, high52w: 32.5, low52w: 11.2 },
++  { symbol: 'SPX', name: 'S&P 500', flag: '🇺🇸', country: 'USA', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'DJI', name: 'Dow Jones', flag: '🇺🇸', country: 'USA', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'IXIC', name: 'NASDAQ', flag: '🇺🇸', country: 'USA', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'FTSE', name: 'FTSE 100', flag: '🇬🇧', country: 'UK', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'DAX', name: 'DAX', flag: '🇩🇪', country: 'Germany', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'CAC', name: 'CAC 40', flag: '🇫🇷', country: 'France', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'N225', name: 'Nikkei 225', flag: '🇯🇵', country: 'Japan', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'HSI', name: 'Hang Seng', flag: '🇭🇰', country: 'Hong Kong', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'SSEC', name: 'Shanghai Composite', flag: '🇨🇳', country: 'China', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'KOSPI', name: 'KOSPI', flag: '🇰🇷', country: 'South Korea', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'ASX', name: 'ASX 200', flag: '🇦🇺', country: 'Australia', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'TSX', name: 'TSX Composite', flag: '🇨🇦', country: 'Canada', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'BOVESPA', name: 'BOVESPA', flag: '🇧🇷', country: 'Brazil', value: null, change: null, changePct: null, high52w: null, low52w: null, pe: null },
++  { symbol: 'VIX', name: 'VIX (Fear Index)', flag: '🇺🇸', country: 'USA', value: null, change: null, changePct: null, high52w: null, low52w: null },
+ ];
+ 
+ export const COMMODITIES: CommodityData[] = [
+@@ -146,12 +150,12 @@ export const COMMODITIES: CommodityData[] = [
+ ];
+ 
+ export function getMarketSummary() {
+-  const indianUp = INDIAN_INDEXES.filter(i => i.changePct > 0).length;
+-  const indianDown = INDIAN_INDEXES.filter(i => i.changePct < 0).length;
+-  const foreignUp = FOREIGN_INDEXES.filter(i => i.changePct > 0).length;
+-  const foreignDown = FOREIGN_INDEXES.filter(i => i.changePct < 0).length;
+-  const commUp = COMMODITIES.filter(c => c.changePct > 0).length;
+-  const commDown = COMMODITIES.filter(c => c.changePct < 0).length;
++  const indianUp = INDIAN_INDEXES.filter(i => i.changePct !== null && i.changePct > 0).length;
++  const indianDown = INDIAN_INDEXES.filter(i => i.changePct !== null && i.changePct < 0).length;
++  const foreignUp = FOREIGN_INDEXES.filter(i => i.changePct !== null && i.changePct > 0).length;
++  const foreignDown = FOREIGN_INDEXES.filter(i => i.changePct !== null && i.changePct < 0).length;
++  const commUp = COMMODITIES.filter(c => c.changePct !== null && c.changePct > 0).length;
++  const commDown = COMMODITIES.filter(c => c.changePct !== null && c.changePct < 0).length;
+   
+   const nifty = INDIAN_INDEXES.find(i => i.symbol === 'NIFTY50');
+   const sp500 = FOREIGN_INDEXES.find(i => i.symbol === 'SPX');
+diff --git a/lib/scoring/scorers/commodity/availability.ts b/lib/scoring/scorers/commodity/availability.ts
+new file mode 100644
+index 0000000..46ee1c6
+--- /dev/null
++++ b/lib/scoring/scorers/commodity/availability.ts
+@@ -0,0 +1,28 @@
++import type { CommodityData } from '../../../../data/markets';
++import type { RishiScore } from '../../../types';
++
++/** S0G-1/S0G-2: a commodity scorer may only run on observed price data.
++ *  Seed rows carry null price-like fields (data/markets.ts); scoring
++ *  them would fabricate a verdict from unobserved numbers. */
++export function commodityPriceData(
++  c: CommodityData,
++): c is CommodityData & { price: number; changePct: number; high52w: number; low52w: number } {
++  return (
++    typeof c.price === 'number' &&
++    typeof c.changePct === 'number' &&
++    typeof c.high52w === 'number' &&
++    typeof c.low52w === 'number'
++  );
++}
++
++export function insufficientDataScore(name: string, full: string, label: string, origin: 'Commodity' | 'Forex/Macro' = 'Commodity'): RishiScore {
++  return {
++    name,
++    full,
++    label,
++    score: null,
++    origin,
++    comps: [],
++    insight: 'Insufficient Data — no live price observation.',
++  };
++}
+diff --git a/lib/scoring/scorers/commodity/crude.ts b/lib/scoring/scorers/commodity/crude.ts
+index edb229b..296d707 100644
+--- a/lib/scoring/scorers/commodity/crude.ts
++++ b/lib/scoring/scorers/commodity/crude.ts
+@@ -2,17 +2,19 @@ import 'server-only';
+ 
+ import type { CommodityData } from '../../../../data/markets';
+ import type { RishiScore } from '../../../types';
++import { commodityPriceData, insufficientDataScore } from './availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+-function rangePosition(c: CommodityData): number {
++function rangePosition(c: CommodityData & { price: number; high52w: number; low52w: number }): number {
+   const range = c.high52w - c.low52w;
+   return range > 0 ? clamp(((c.price - c.low52w) / range) * 100) : 50;
+ }
+ 
+ export function scoreCrudeRishi(c: CommodityData): RishiScore {
++  if (!commodityPriceData(c)) return insufficientDataScore('Crude Rishi', 'Crude Oil Cycle Sage', 'Energy Supply-Demand Cycle');
+   const rangePos = rangePosition(c);
+   const symbol = c.symbol.toUpperCase();
+   const name = c.name.toLowerCase();
+diff --git a/lib/scoring/scorers/commodity/danielyergin.ts b/lib/scoring/scorers/commodity/danielyergin.ts
+index 1e00a5a..a9952b5 100644
+--- a/lib/scoring/scorers/commodity/danielyergin.ts
++++ b/lib/scoring/scorers/commodity/danielyergin.ts
+@@ -2,17 +2,19 @@ import 'server-only';
+ 
+ import type { CommodityData } from '../../../../data/markets';
+ import type { RishiScore } from '../../../types';
++import { commodityPriceData, insufficientDataScore } from './availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+-function rangePosition(c: CommodityData): number {
++function rangePosition(c: CommodityData & { price: number; high52w: number; low52w: number }): number {
+   const range = c.high52w - c.low52w;
+   return range > 0 ? clamp(((c.price - c.low52w) / range) * 100) : 50;
+ }
+ 
+ export function scoreDanielYergin(c: CommodityData): RishiScore {
++  if (!commodityPriceData(c)) return insufficientDataScore('Daniel Yergin', 'Daniel Yergin', 'Energy History & Geopolitics');
+   const rangePos = rangePosition(c);
+   const symbol = c.symbol.toUpperCase();
+   const name = c.name.toLowerCase();
+diff --git a/lib/scoring/scorers/commodity/gold.ts b/lib/scoring/scorers/commodity/gold.ts
+index c29c5bd..85966a8 100644
+--- a/lib/scoring/scorers/commodity/gold.ts
++++ b/lib/scoring/scorers/commodity/gold.ts
+@@ -2,17 +2,19 @@ import 'server-only';
+ 
+ import type { CommodityData } from '../../../../data/markets';
+ import type { RishiScore } from '../../../types';
++import { commodityPriceData, insufficientDataScore } from './availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+-function rangePosition(c: CommodityData): number {
++function rangePosition(c: CommodityData & { price: number; high52w: number; low52w: number }): number {
+   const range = c.high52w - c.low52w;
+   return range > 0 ? clamp(((c.price - c.low52w) / range) * 100) : 50;
+ }
+ 
+ export function scoreGoldRishi(c: CommodityData): RishiScore {
++  if (!commodityPriceData(c)) return insufficientDataScore('Gold Rishi', 'Gold Safe-Haven Sage', 'Monetary Metal & Crisis Hedge');
+   const rangePos = rangePosition(c);
+   const symbol = c.symbol.toUpperCase();
+   const name = c.name.toLowerCase();
+diff --git a/lib/scoring/scorers/commodity/jimrogers.ts b/lib/scoring/scorers/commodity/jimrogers.ts
+index ded3ece..f1bed2d 100644
+--- a/lib/scoring/scorers/commodity/jimrogers.ts
++++ b/lib/scoring/scorers/commodity/jimrogers.ts
+@@ -2,17 +2,19 @@ import 'server-only';
+ 
+ import type { CommodityData } from '../../../../data/markets';
+ import type { RishiScore } from '../../../types';
++import { commodityPriceData, insufficientDataScore } from './availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+-function rangePosition(c: CommodityData): number {
++function rangePosition(c: CommodityData & { price: number; high52w: number; low52w: number }): number {
+   const range = c.high52w - c.low52w;
+   return range > 0 ? clamp(((c.price - c.low52w) / range) * 100) : 50;
+ }
+ 
+ export function scoreJimRogers(c: CommodityData): RishiScore {
++  if (!commodityPriceData(c)) return insufficientDataScore('Jim Rogers', 'Jim Rogers', 'Multi-Year Commodity Cycles');
+   const rangePos = rangePosition(c);
+   const category = c.category.toLowerCase();
+ 
+diff --git a/lib/scoring/scorers/commodity/rickrule.ts b/lib/scoring/scorers/commodity/rickrule.ts
+index 415f583..1b6f0df 100644
+--- a/lib/scoring/scorers/commodity/rickrule.ts
++++ b/lib/scoring/scorers/commodity/rickrule.ts
+@@ -2,17 +2,19 @@ import 'server-only';
+ 
+ import type { CommodityData } from '../../../../data/markets';
+ import type { RishiScore } from '../../../types';
++import { commodityPriceData, insufficientDataScore } from './availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+-function rangePosition(c: CommodityData): number {
++function rangePosition(c: CommodityData & { price: number; high52w: number; low52w: number }): number {
+   const range = c.high52w - c.low52w;
+   return range > 0 ? clamp(((c.price - c.low52w) / range) * 100) : 50;
+ }
+ 
+ export function scoreRickRule(c: CommodityData): RishiScore {
++  if (!commodityPriceData(c)) return insufficientDataScore('Rick Rule', 'Rick Rule', 'Resource Contrarian');
+   const rangePos = rangePosition(c);
+   const category = c.category.toLowerCase();
+   const name = c.name.toLowerCase();
+diff --git a/lib/scoring/scorers/commodity/silver.ts b/lib/scoring/scorers/commodity/silver.ts
+index a284e5c..5646a4a 100644
+--- a/lib/scoring/scorers/commodity/silver.ts
++++ b/lib/scoring/scorers/commodity/silver.ts
+@@ -2,17 +2,19 @@ import 'server-only';
+ 
+ import type { CommodityData } from '../../../../data/markets';
+ import type { RishiScore } from '../../../types';
++import { commodityPriceData, insufficientDataScore } from './availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+-function rangePosition(c: CommodityData): number {
++function rangePosition(c: CommodityData & { price: number; high52w: number; low52w: number }): number {
+   const range = c.high52w - c.low52w;
+   return range > 0 ? clamp(((c.price - c.low52w) / range) * 100) : 50;
+ }
+ 
+ export function scoreSilverRishi(c: CommodityData): RishiScore {
++  if (!commodityPriceData(c)) return insufficientDataScore('Silver Rishi', 'Silver Dual-Use Sage', 'Industrial Metal + Monetary Beta');
+   const rangePos = rangePosition(c);
+   const symbol = c.symbol.toUpperCase();
+   const name = c.name.toLowerCase();
+diff --git a/lib/scoring/scorers/forex/dalio.ts b/lib/scoring/scorers/forex/dalio.ts
+index c748246..1a825f7 100644
+--- a/lib/scoring/scorers/forex/dalio.ts
++++ b/lib/scoring/scorers/forex/dalio.ts
+@@ -2,12 +2,14 @@ import 'server-only';
+ 
+ import { CommodityData } from '../../../../data/markets';
+ import { RishiScore } from '../../../types';
++import { commodityPriceData, insufficientDataScore } from '../commodity/availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+ export function scoreRayDalio(c: CommodityData): RishiScore {
++  if (!commodityPriceData(c)) return insufficientDataScore('Ray Dalio', 'Ray Dalio', 'All Weather Principles', 'Forex/Macro');
+   const range52w = c.high52w - c.low52w;
+   const rangePos = range52w > 0 ? ((c.price - c.low52w) / range52w) * 100 : 50;
+   const rangePosS = clamp(rangePos);
+diff --git a/lib/scoring/scorers/forex/druckenmiller.ts b/lib/scoring/scorers/forex/druckenmiller.ts
+index 7a5efd5..139cd47 100644
+--- a/lib/scoring/scorers/forex/druckenmiller.ts
++++ b/lib/scoring/scorers/forex/druckenmiller.ts
+@@ -2,12 +2,14 @@ import 'server-only';
+ 
+ import { CommodityData } from '../../../../data/markets';
+ import { RishiScore } from '../../../types';
++import { commodityPriceData, insufficientDataScore } from '../commodity/availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+ export function scoreDruckenmiller(c: CommodityData): RishiScore {
++  if (!commodityPriceData(c)) return insufficientDataScore('Druckenmiller', 'Druckenmiller', 'Top-Down Macro + Timing', 'Forex/Macro');
+   const range52w = c.high52w - c.low52w;
+   const rangePos = range52w > 0 ? ((c.price - c.low52w) / range52w) * 100 : 50;
+   const rangePosS = clamp(rangePos);
+diff --git a/lib/scoring/scorers/forex/paultudjones.ts b/lib/scoring/scorers/forex/paultudjones.ts
+index 4671592..b264095 100644
+--- a/lib/scoring/scorers/forex/paultudjones.ts
++++ b/lib/scoring/scorers/forex/paultudjones.ts
+@@ -2,12 +2,14 @@ import 'server-only';
+ 
+ import { CommodityData } from '../../../../data/markets';
+ import { RishiScore } from '../../../types';
++import { commodityPriceData, insufficientDataScore } from '../commodity/availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+ export function scorePaulTudorJones(c: CommodityData): RishiScore {
++  if (!commodityPriceData(c)) return insufficientDataScore('Paul Tudor Jones', 'Paul Tudor Jones', 'Macro + Technical Trader', 'Forex/Macro');
+   const range52w = c.high52w - c.low52w;
+   const rangePos = range52w > 0 ? ((c.price - c.low52w) / range52w) * 100 : 50;
+   const rangePosS = clamp(rangePos);
+diff --git a/lib/scoring/scorers/forex/soros.ts b/lib/scoring/scorers/forex/soros.ts
+index f7c9451..7d48a6e 100644
+--- a/lib/scoring/scorers/forex/soros.ts
++++ b/lib/scoring/scorers/forex/soros.ts
+@@ -2,12 +2,14 @@ import 'server-only';
+ 
+ import { CommodityData } from '../../../../data/markets';
+ import { RishiScore } from '../../../types';
++import { commodityPriceData, insufficientDataScore } from '../commodity/availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+ export function scoreGeorgeSoros(c: CommodityData): RishiScore {
++  if (!commodityPriceData(c)) return insufficientDataScore('George Soros', 'George Soros', 'Reflexivity & Macro', 'Forex/Macro');
+   const range52w = c.high52w - c.low52w;
+   const rangePos = range52w > 0 ? ((c.price - c.low52w) / range52w) * 100 : 50;
+   const rangePosS = clamp(rangePos);
+diff --git a/test/s0g1.seedNulls.test.ts b/test/s0g1.seedNulls.test.ts
+new file mode 100644
+index 0000000..a4fe0ca
+--- /dev/null
++++ b/test/s0g1.seedNulls.test.ts
+@@ -0,0 +1,60 @@
++import { readFileSync } from "node:fs";
++import { describe, expect, it } from "vitest";
++import { GLOBAL_INDEXES, INDIAN_INDEXES, formatIndexValue } from "@/data/indexes";
++import { COMMODITIES, FOREIGN_INDEXES, getMarketSummary } from "@/data/markets";
++import { scoreGoldRishi } from "@/lib/scoring/scorers/commodity/gold";
++import { scoreCrudeRishi } from "@/lib/scoring/scorers/commodity/crude";
++import { scoreRayDalio } from "@/lib/scoring/scorers/forex/dalio";
++
++describe("S0G-1 — seed price fields are null (unavailable), never invented levels", () => {
++  it("data/indexes rows carry null price-like fields", () => {
++    for (const idx of [...INDIAN_INDEXES, ...GLOBAL_INDEXES]) {
++      expect(idx.value).toBeNull();
++      expect(idx.change).toBeNull();
++      expect(idx.changePct).toBeNull();
++      expect(idx.high52w).toBeNull();
++      expect(idx.low52w).toBeNull();
++    }
++  });
++
++  it("data/markets index rows carry null price-like fields (COMMODITIES stays typed: FD-23)", () => {
++    for (const idx of [...INDIAN_INDEXES, ...FOREIGN_INDEXES]) {
++      expect(idx.value).toBeNull();
++      expect(idx.changePct).toBeNull();
++    }
++    // COMMODITIES metrics stay typed: FD-23 (B-28) serves heuristic-
++    // reference scores on reference data, labelled as such.
++    expect(COMMODITIES.length).toBeGreaterThan(0);
++  });
++
++  it("formatIndexValue renders Unavailable for null", () => {
++    expect(formatIndexValue(null)).toBe("Unavailable");
++    expect(formatIndexValue(24850)).toBe("24,850");
++  });
++
++  it("getMarketSummary counts no up/down moves on null index data", () => {
++    const summary = getMarketSummary();
++    expect(summary.indianUp).toBe(0);
++    expect(summary.indianDown).toBe(0);
++    expect(summary.foreignUp).toBe(0);
++    expect(summary.foreignDown).toBe(0);
++    // COMMODITIES stay typed (FD-23 heuristic-reference inputs), so
++    // their counts still reflect the reference rows.
++    expect(summary.commUp).toBe(COMMODITIES.filter((c) => c.changePct > 0).length);
++  });
++
++  it("commodity and forex scorers score on reference data (FD-23 heuristic path)", () => {
++    const gold = COMMODITIES.find((c) => c.symbol === "GOLD")!;
++    expect(scoreGoldRishi(gold).score).not.toBeNull();
++    expect(scoreCrudeRishi(gold).score).not.toBeNull();
++    expect(scoreRayDalio(gold).score).not.toBeNull();
++  });
++});
++
++describe("S0G-2 — no positive investment-advice claims in UI copy", () => {
++  it("ChatClient no longer promises investment advice (factual wording)", () => {
++    const src = readFileSync("components/chat/ChatClient.tsx", "utf8");
++    expect(src).not.toMatch(/Get investment advice/i);
++    expect(src).toMatch(/Factual market data and analysis/);
++  });
++});
+-- 
+2.39.5
+

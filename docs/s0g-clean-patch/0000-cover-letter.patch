@@ -1,0 +1,71 @@
+From e896afe5126e6d9739481054ae43c7fbd1ec8b1e Mon Sep 17 00:00:00 2001
+From: prateekm1007 <240354214+prateekm1007@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 15:54:52 +0000
+Subject: [S0G 0/2] *** SUBJECT HERE ***
+
+*** BLURB HERE ***
+
+prateekm1007 (2):
+  fix(S0G): null seed index prices (Unavailable), guard commodity/forex
+    scorers, factual chat wording
+  fix(S0G): null bond/crypto/forex/commodity seed numerics, guard
+    scorers, supersede FD-23
+
+ app/bonds/page.tsx                            |  16 +-
+ app/commodities/page.tsx                      |   8 +-
+ app/crypto/page.tsx                           |   7 +-
+ app/forex/page.tsx                            |  36 +--
+ app/index/[symbol]/page.tsx                   |  30 +--
+ components/bonds/BondDetailClient.tsx         |  58 +++--
+ components/chat/ChatClient.tsx                |   2 +-
+ .../commodities/CommodityDetailClient.tsx     |  67 +++---
+ components/crypto/CryptoDetailClient.tsx      |  42 ++--
+ components/forex/ForexDetailClient.tsx        | 114 +++++-----
+ data/bonds.ts                                 |  46 ++--
+ data/crypto.ts                                |  79 ++++---
+ data/forex.ts                                 |  86 +++----
+ data/indexes.ts                               |  48 ++--
+ data/markets.ts                               | 209 +++++++++---------
+ docs/FOUNDER_DECISIONS.md                     |   6 +
+ lib/adapters/assetContext.ts                  |   2 +-
+ lib/adapters/bondAdapter.ts                   |  20 +-
+ lib/consensus/universalKnowledgeGraph.ts      |   2 +-
+ lib/registry/validateInput.ts                 |   3 +-
+ lib/scoring/scorers/bond/availability.ts      |  17 ++
+ lib/scoring/scorers/bond/buffett.ts           |   3 +
+ lib/scoring/scorers/bond/dalio.ts             |   3 +
+ lib/scoring/scorers/bond/graham.ts            |   3 +
+ lib/scoring/scorers/bond/lynch.ts             |   3 +
+ lib/scoring/scorers/bond/marks.ts             |   3 +
+ lib/scoring/scorers/commodity/availability.ts |  28 +++
+ lib/scoring/scorers/commodity/crude.ts        |   4 +-
+ lib/scoring/scorers/commodity/danielyergin.ts |   4 +-
+ lib/scoring/scorers/commodity/gold.ts         |   4 +-
+ lib/scoring/scorers/commodity/jimrogers.ts    |   4 +-
+ lib/scoring/scorers/commodity/rickrule.ts     |   4 +-
+ lib/scoring/scorers/commodity/silver.ts       |   4 +-
+ lib/scoring/scorers/crypto/availability.ts    |  20 ++
+ lib/scoring/scorers/crypto/bitcoin.ts         |   3 +
+ lib/scoring/scorers/crypto/defi.ts            |   3 +
+ lib/scoring/scorers/crypto/ethereum.ts        |   3 +
+ lib/scoring/scorers/crypto/michaelsaylor.ts   |   3 +
+ lib/scoring/scorers/crypto/satoshibodhi.ts    |   3 +
+ lib/scoring/scorers/crypto/vitalikVeda.ts     |   3 +
+ lib/scoring/scorers/forex/dalio.ts            |   2 +
+ lib/scoring/scorers/forex/druckenmiller.ts    |   2 +
+ lib/scoring/scorers/forex/paultudjones.ts     |   2 +
+ lib/scoring/scorers/forex/soros.ts            |   2 +
+ lib/types/asset.ts                            |   3 +-
+ test/crypto.dominance.test.ts                 |  38 +++-
+ test/guruHeuristic.reference.test.ts          |  79 +++----
+ test/gurusNullSemantics.test.ts               |  36 ++-
+ test/s0g1.seedNulls.test.ts                   |  65 ++++++
+ 49 files changed, 746 insertions(+), 486 deletions(-)
+ create mode 100644 lib/scoring/scorers/bond/availability.ts
+ create mode 100644 lib/scoring/scorers/commodity/availability.ts
+ create mode 100644 lib/scoring/scorers/crypto/availability.ts
+ create mode 100644 test/s0g1.seedNulls.test.ts
+
+-- 
+2.39.5
+

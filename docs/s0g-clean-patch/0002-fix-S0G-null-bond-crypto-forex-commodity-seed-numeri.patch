@@ -1,0 +1,2296 @@
+From e896afe5126e6d9739481054ae43c7fbd1ec8b1e Mon Sep 17 00:00:00 2001
+From: prateekm1007 <240354214+prateekm1007@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 15:34:36 +0000
+Subject: [S0G 2/2] fix(S0G): null bond/crypto/forex/commodity seed numerics,
+ guard scorers, supersede FD-23
+
+Co-authored-by: arena-ai-coding-agent[bot] <298482267+arena-ai-coding-agent[bot]@users.noreply.github.com>
+---
+ app/bonds/page.tsx                            |  16 +-
+ app/commodities/page.tsx                      |   8 +-
+ app/crypto/page.tsx                           |   7 +-
+ app/forex/page.tsx                            |  36 +++--
+ components/bonds/BondDetailClient.tsx         |  58 +++++---
+ .../commodities/CommodityDetailClient.tsx     |  67 +++++----
+ components/crypto/CryptoDetailClient.tsx      |  42 +++---
+ components/forex/ForexDetailClient.tsx        | 114 +++++++-------
+ data/bonds.ts                                 |  46 +++---
+ data/crypto.ts                                |  79 +++++-----
+ data/forex.ts                                 |  86 +++++------
+ data/markets.ts                               | 139 +++++++++---------
+ docs/FOUNDER_DECISIONS.md                     |   6 +
+ lib/adapters/assetContext.ts                  |   2 +-
+ lib/adapters/bondAdapter.ts                   |  20 +--
+ lib/consensus/universalKnowledgeGraph.ts      |   2 +-
+ lib/registry/validateInput.ts                 |   3 +-
+ lib/scoring/scorers/bond/availability.ts      |  17 +++
+ lib/scoring/scorers/bond/buffett.ts           |   3 +
+ lib/scoring/scorers/bond/dalio.ts             |   3 +
+ lib/scoring/scorers/bond/graham.ts            |   3 +
+ lib/scoring/scorers/bond/lynch.ts             |   3 +
+ lib/scoring/scorers/bond/marks.ts             |   3 +
+ lib/scoring/scorers/commodity/availability.ts |   2 +-
+ lib/scoring/scorers/crypto/availability.ts    |  20 +++
+ lib/scoring/scorers/crypto/bitcoin.ts         |   3 +
+ lib/scoring/scorers/crypto/defi.ts            |   3 +
+ lib/scoring/scorers/crypto/ethereum.ts        |   3 +
+ lib/scoring/scorers/crypto/michaelsaylor.ts   |   3 +
+ lib/scoring/scorers/crypto/satoshibodhi.ts    |   3 +
+ lib/scoring/scorers/crypto/vitalikVeda.ts     |   3 +
+ lib/types/asset.ts                            |   3 +-
+ test/crypto.dominance.test.ts                 |  38 +++--
+ test/guruHeuristic.reference.test.ts          |  79 +++++-----
+ test/gurusNullSemantics.test.ts               |  36 ++---
+ test/s0g1.seedNulls.test.ts                   |  27 ++--
+ 36 files changed, 563 insertions(+), 423 deletions(-)
+ create mode 100644 lib/scoring/scorers/bond/availability.ts
+ create mode 100644 lib/scoring/scorers/crypto/availability.ts
+
+diff --git a/app/bonds/page.tsx b/app/bonds/page.tsx
+index 5d78975..a3ea600 100644
+--- a/app/bonds/page.tsx
++++ b/app/bonds/page.tsx
+@@ -18,7 +18,8 @@ function typeColor(type: string) {
+   return '#c084fc';
+ }
+ 
+-function ytmColor(ytm: number) {
++function ytmColor(ytm: number | null) {
++  if (ytm === null) return 'var(--text-secondary)';
+   if (ytm >= 8) return 'var(--accent-green)';
+   if (ytm >= 7) return 'var(--accent-gold)';
+   return '#60a5fa';
+@@ -63,8 +64,9 @@ export default function BondsPage() {
+     : enrichedBonds.filter(b => b.type === typeFilter);
+ 
+   const sorted = [...filtered].sort((a, b) => {
+-    if (sortBy === 'ytm')      return b.ytm - a.ytm;
+-    if (sortBy === 'duration') return b.duration - a.duration;
++    // S0G-2: unobserved (null) values sort last, never as 0.
++    if (sortBy === 'ytm')      return (b.ytm ?? -Infinity) - (a.ytm ?? -Infinity);
++    if (sortBy === 'duration') return (b.duration ?? -Infinity) - (a.duration ?? -Infinity);
+     return new Date(a.maturityDate).getTime() - new Date(b.maturityDate).getTime();
+   });
+ 
+@@ -87,7 +89,9 @@ export default function BondsPage() {
+   const avgYTM = liveYtms.length > 0
+     ? (liveYtms.reduce((s, y) => s + y, 0) / liveYtms.length).toFixed(2)
+     : null;
+-  const avgDuration = (enrichedBonds.reduce((sum, b) => sum + b.duration, 0) / enrichedBonds.length).toFixed(1);
++  // S0G-2: average over observed durations only; none observed -> '—'.
++  const observedDurations = enrichedBonds.map(b => b.duration).filter((d): d is number => d !== null);
++  const avgDuration = observedDurations.length > 0 ? (observedDurations.reduce((sum, d) => sum + d, 0) / observedDurations.length).toFixed(1) : '—';
+ 
+   const types: BondType[] = ['All', 'G-Sec', 'SDL', 'Corporate', 'T-Bill', 'US-Treasury'];
+ 
+@@ -294,7 +298,7 @@ export default function BondsPage() {
+                       </span>
+                     </td>
+                     <td style={{ textAlign: 'right', padding: '16px 24px', fontWeight: 700, fontSize: 16, color: ytmColor(bond.ytm), fontFamily: 'monospace' }}>
+-                      {bond.ytm.toFixed(2)}%{bond.maturity === 'matured' ? ' (at maturity)' : ''}
++                      {bond.ytm === null ? 'Unavailable' : `${bond.ytm.toFixed(2)}%`}{bond.maturity === 'matured' ? ' (at maturity)' : ''}
+                       <ProvenanceChip state={bond.ytmIsLive ? 'live' : 'reference'} title={bond.ytmIsLive ? 'Live yield observation' : 'Static reference yield — live yield unavailable'} />
+                     </td>
+                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
+@@ -304,7 +308,7 @@ export default function BondsPage() {
+                       )}
+                     </td>
+                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
+-                      {bond.duration.toFixed(1)}y
++                      {bond.duration === null ? 'Unavailable' : `${bond.duration.toFixed(1)}y`}
+                     </td>
+                     <td style={{ textAlign: 'right', padding: '16px 24px', fontWeight: 600, color: 'var(--accent-gold)' }}>
+                       {bond.riskRating || 'AAA'}
+diff --git a/app/commodities/page.tsx b/app/commodities/page.tsx
+index 9f70ca2..76d0a63 100644
+--- a/app/commodities/page.tsx
++++ b/app/commodities/page.tsx
+@@ -174,7 +174,7 @@ export default function CommoditiesPage() {
+                 </div>
+                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                   <div style={{ fontSize: 20, fontFamily: 'monospace', fontWeight: 700, color: stat.color }}>
+-                    {loading ? '...' : stat.data ? stat.prefix + stat.data.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}
++                    {loading ? '...' : stat.data?.price === null || stat.data?.price === undefined ? 'Unavailable' : stat.data ? stat.prefix + stat.data.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}
+                   </div>
+                   {!loading && stat.data && (
+                     <div style={{ fontSize: 11, fontFamily: 'monospace', color: changeColor(stat.data.change24h ?? 0) }}>
+@@ -301,7 +301,9 @@ export default function CommoditiesPage() {
+                   <div style={{ fontSize: 28, fontFamily: 'monospace', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                     {loading && !prices[commodity.symbol]
+                       ? '...'
+-                      : <>{'$' + commodity.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state={isLive ? 'live' : 'reference'} title={isLive ? 'Live quote' : 'Static reference price — live quote unavailable'} /></>
++                      : commodity.price === null
++                        ? 'Unavailable'
++                        : <>{'$' + commodity.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state={isLive ? 'live' : 'reference'} title={isLive ? 'Live quote' : 'Static reference price — live quote unavailable'} /></>
+                     }
+                   </div>
+                   <div style={{ fontSize: 13, fontFamily: 'monospace', color: changeColor(commodity.change24h ?? 0), fontWeight: 700 }}>
+@@ -312,7 +314,7 @@ export default function CommoditiesPage() {
+                 </div>
+ 
+                 {/* 52W Range Bar */}
+-                {commodity.high52w && commodity.low52w && (
++                {commodity.high52w !== null && commodity.low52w !== null && commodity.price !== null && (
+                   <div style={{ marginBottom: 12 }}>
+                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9, color: 'var(--text-muted)', fontFamily: 'monospace', marginBottom: 4 }}>
+                       <span>${commodity.low52w.toLocaleString()}</span>
+diff --git a/app/crypto/page.tsx b/app/crypto/page.tsx
+index f731a21..46fbfc7 100644
+--- a/app/crypto/page.tsx
++++ b/app/crypto/page.tsx
+@@ -80,11 +80,12 @@ export default function CryptoPage() {
+     CRYPTO_ASSETS.forEach(asset => {
+       const livePrice = prices[asset.symbol];
+       // G6: an unobserved price is skipped in the derivation — never read as 0.
+-      if (livePrice && typeof livePrice.price === 'number') {
++      // S0G-2: seed caps/prices are null until a feed observes them.
++      if (livePrice && typeof livePrice.price === 'number' && asset.marketCap !== null && asset.price !== null) {
+         sum += livePrice.price * (asset.marketCap / asset.price);
+       }
+     });
+-    return sum > 0 ? sum : CRYPTO_ASSETS.reduce((s, a) => s + a.marketCap, 0);
++    return sum > 0 ? sum : CRYPTO_ASSETS.reduce((s, a) => s + (a.marketCap ?? 0), 0);
+   }, [prices]);
+ 
+   return (
+@@ -152,7 +153,7 @@ export default function CryptoPage() {
+               title: 'Static reference label — not derived from live data',
+             },
+             {
+-              label: t('crypto.btcDominance'), value: MARKET_DOMINANCE.btc + '%', color: 'var(--accent-gold)',
++              label: t('crypto.btcDominance'), value: MARKET_DOMINANCE.btc === null ? 'Unavailable' : MARKET_DOMINANCE.btc + '%', color: 'var(--accent-gold)',
+               state: 'reference' as const,
+               title: 'Static reference dataset — illustrative',
+             },
+diff --git a/app/forex/page.tsx b/app/forex/page.tsx
+index b4a642a..6d85d1e 100644
+--- a/app/forex/page.tsx
++++ b/app/forex/page.tsx
+@@ -111,7 +111,8 @@ export default function ForexPage() {
+       // only a genuine price observation marks the pair spotIsLive.
+       if (liveData && typeof liveData.price === 'number' && liveData.price > 0) {
+         const liveSpot = liveData.price;
+-        const spread = pair.spread || (pair.ask - pair.bid);
++        // S0G-2: seed bid/ask/spread are null — fall back to a 0 spread around the live spot.
++        const spread = pair.spread ?? (pair.ask !== null && pair.bid !== null ? pair.ask - pair.bid : 0);
+         const liveVol = typeof liveData.volume24h === 'number' && liveData.volume24h > 0
+           ? liveData.volume24h : null;
+         return {
+@@ -132,13 +133,16 @@ export default function ForexPage() {
+     });
+   }, [prices, pairList]);
+ 
+-  const avgVol = (enrichedPairs.reduce((sum, p) => sum + p.volatility, 0) / enrichedPairs.length).toFixed(1);
++  // S0G-2: average over observed volatilities only; none -> '—'.
++  const observedVols = enrichedPairs.map(p => p.volatility).filter((v): v is number => v !== null);
++  const avgVol = observedVols.length > 0 ? (observedVols.reduce((sum, v) => sum + v, 0) / observedVols.length).toFixed(1) : '—';
+   // P1: only genuinely live volumes count toward the total — the forex rate
+   // API discloses none, so this renders the static total WITH a reference
+   // chip instead of posing as a live aggregate next to the LIVE badge.
+   const liveVolumes = enrichedPairs.filter(p => p.volumeIsLive).map(p => p.volume24h);
+-  const totalVolume = (liveVolumes.length > 0 ? liveVolumes : enrichedPairs.map(p => p.volume24h))
+-    .reduce((sum, v) => sum + v, 0);
++  const observedVolumes = (liveVolumes.length > 0 ? liveVolumes : enrichedPairs.map(p => p.volume24h))
++    .filter((v): v is number => v !== null);
++  const totalVolume: number | null = observedVolumes.length > 0 ? observedVolumes.reduce((sum, v) => sum + v, 0) : null;
+   const volumeIsLive = liveVolumes.length > 0;
+ 
+   const usdInrPair = enrichedPairs.find(p => p.symbol === 'USDINR');
+@@ -194,10 +198,10 @@ export default function ForexPage() {
+           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
+             {[
+               { label: t('forex.avgVolatility'), value: avgVol + '%', color: 'var(--accent-gold)', bg: 'rgba(255,215,0,0.08)', border: 'rgba(255,215,0,0.2)', chipState: 'reference' as const, chipTitle: 'Static reference volatilities — illustrative' },
+-              { label: t('forex.volume24h'), value: '$' + (totalVolume / 1e9).toFixed(1) + 'B', color: 'var(--accent-green)', bg: 'rgba(0,186,124,0.08)', border: 'rgba(0,186,124,0.2)', chipState: volumeIsLive ? ('live' as const) : ('reference' as const), chipTitle: volumeIsLive ? 'Sum of live volumes' : 'FX is over-the-counter — no consolidated volume exists. Static reference aggregates, illustrative only; the rate API discloses no live volume' },
++              { label: t('forex.volume24h'), value: totalVolume === null ? 'Unavailable' : '$' + (totalVolume / 1e9).toFixed(1) + 'B', color: 'var(--accent-green)', bg: 'rgba(0,186,124,0.08)', border: 'rgba(0,186,124,0.2)', chipState: volumeIsLive ? ('live' as const) : ('reference' as const), chipTitle: volumeIsLive ? 'Sum of live volumes' : 'FX is over-the-counter — no consolidated volume exists. Static reference aggregates, illustrative only; the rate API discloses no live volume' },
+               { 
+                 label: t('forex.usdInrSpot'), 
+-                value: usdInrPair ? usdInrPair.spotRate.toFixed(2) : '—',
++                value: usdInrPair?.spotRate != null ? usdInrPair.spotRate.toFixed(2) : 'Unavailable',
+                 change: usdInrPair?.change24h ?? undefined,
+                 color: '#60a5fa', 
+                 bg: 'rgba(96,165,250,0.08)', 
+@@ -207,7 +211,7 @@ export default function ForexPage() {
+               },
+               { 
+                 label: t('forex.eurInrSpot'), 
+-                value: eurInrPair ? eurInrPair.spotRate.toFixed(2) : '—',
++                value: eurInrPair?.spotRate != null ? eurInrPair.spotRate.toFixed(2) : 'Unavailable',
+                 change: eurInrPair?.change24h ?? undefined,
+                 color: '#c084fc', 
+                 bg: 'rgba(192,132,252,0.08)', 
+@@ -323,7 +327,7 @@ export default function ForexPage() {
+                       <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{pair.name}</div>
+                     </td>
+                     <td style={{ textAlign: 'right', padding: '16px 24px', fontWeight: 700, fontSize: 18, color: 'var(--accent-gold)', fontFamily: 'monospace' }}>
+-                      {pair.spotRate.toFixed(fxDp(pair.spotRate))}
++                      {pair.spotRate === null ? 'Unavailable' : pair.spotRate.toFixed(fxDp(pair.spotRate))}
+                     </td>
+                     <td style={{ textAlign: 'right', padding: '16px 24px', fontFamily: 'monospace' }}>
+                       <span style={{ 
+@@ -337,16 +341,16 @@ export default function ForexPage() {
+                       </span>
+                     </td>
+                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--accent-green)', fontFamily: 'monospace' }}>
+-                      {pair.bid.toFixed(fxDp(pair.bid))}
++                      {pair.bid === null ? 'Unavailable' : pair.bid.toFixed(fxDp(pair.bid))}
+                     </td>
+                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--accent-red)', fontFamily: 'monospace' }}>
+-                      {pair.ask.toFixed(fxDp(pair.ask))}
++                      {pair.ask === null ? 'Unavailable' : pair.ask.toFixed(fxDp(pair.ask))}
+                     </td>
+                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace', fontSize: 12 }}>
+-                      {((pair as any).spread || (pair.ask - pair.bid)).toFixed(fxDp(pair.spread ?? (pair.ask - pair.bid)))}
++                      {pair.spread === null || pair.bid === null || pair.ask === null ? 'Unavailable' : (pair.spread ?? (pair.ask - pair.bid)).toFixed(fxDp(pair.spread))}
+                     </td>
+                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
+-                      {((pair as any).forward1M || pair.forward3M).toFixed(fxDp(pair.forward1M || pair.forward3M))}
++                      {(pair.forward1M ?? pair.forward3M) === null || (pair.forward1M ?? pair.forward3M) === undefined ? 'Unavailable' : (pair.forward1M ?? pair.forward3M)!.toFixed(fxDp(pair.forward1M ?? pair.forward3M))}
+                     </td>
+                     <td style={{ textAlign: 'right', padding: '16px 24px' }}>
+                       <span style={{
+@@ -354,15 +358,15 @@ export default function ForexPage() {
+                         fontWeight: 700,
+                         padding: '4px 10px',
+                         borderRadius: 6,
+-                        background: volColor(pair.volatility) + '20',
+-                        color: volColor(pair.volatility),
++                        background: pair.volatility === null ? 'var(--text-secondary)20' : volColor(pair.volatility) + '20',
++                        color: pair.volatility === null ? 'var(--text-secondary)' : volColor(pair.volatility),
+                         fontFamily: 'monospace',
+                       }}>
+-                        {pair.volatility.toFixed(1)}%
++                        {pair.volatility === null ? 'Unavailable' : `${pair.volatility.toFixed(1)}%`}
+                       </span>
+                     </td>
+                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
+-                      {pair.pppRate.toFixed(2)}
++                      {pair.pppRate === null ? 'Unavailable' : pair.pppRate.toFixed(2)}
+                     </td>
+                   </tr>
+                 ))}
+diff --git a/components/bonds/BondDetailClient.tsx b/components/bonds/BondDetailClient.tsx
+index 11fcd00..474185a 100644
+--- a/components/bonds/BondDetailClient.tsx
++++ b/components/bonds/BondDetailClient.tsx
+@@ -24,7 +24,13 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
+   const priceState: 'live' | 'reference' = hasLivePrice ? 'live' : 'reference';
+   const displayChange: number | null = livePriceData?.changePercent24h ?? null;
+ 
++  // S0G-2: seed rows carry null numerics. Derived scores below use 0
++  // placeholders only when unobserved — all verdict renders are gated
++  // by verdictsAllowedHere, so placeholders never surface as verdicts.
++  const hasObs = bond.duration !== null && bond.spread !== null && bond.ytm !== null
++    && bond.couponRate !== null && bond.maturityYears !== null && bond.price !== null;
+   const durationScore =
++    bond.duration === null ? 0 :
+     bond.duration < 3 ? 85 :
+     bond.duration < 7 ? 70 :
+     bond.duration < 12 ? 55 : 40;
+@@ -38,37 +44,43 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
+     bond.rating === 'AA' ? 70 : 50;
+ 
+   const spreadScore =
++    bond.spread === null ? 0 :
+     bond.spread < 25 ? 90 :
+     bond.spread < 75 ? 70 :
+     bond.spread < 150 ? 55 : 40;
+ 
+-  const convexity = Number((bond.duration * bond.duration * 0.12).toFixed(2));
+-  const dv01 = Number((bond.duration * bond.price * 0.0001).toFixed(4));
++  const convexity = bond.duration === null ? null : Number((bond.duration * bond.duration * 0.12).toFixed(2));
++  const dv01 = (bond.duration === null || bond.price === null) ? null : Number((bond.duration * bond.price * 0.0001).toFixed(4));
+ 
+   
+   const durationBucket =
++    bond.duration === null ? "UNAVAILABLE" :
+     bond.duration < 3 ? "SHORT DURATION" :
+     bond.duration < 10 ? "INTERMEDIATE DURATION" :
+     "LONG DURATION";
+ 
+   const curvePosition =
++    bond.maturityYears === null ? "UNAVAILABLE" :
+     bond.maturityYears < 2 ? "FRONT END" :
+     bond.maturityYears < 10 ? "BELLY" :
+     "LONG END";
+ 
+   const termPremium =
+-    Number(Math.max(0, bond.ytm - bond.couponRate).toFixed(2));
++    (bond.ytm === null || bond.couponRate === null) ? null
++    : Number(Math.max(0, bond.ytm - bond.couponRate).toFixed(2));
+ 
+   const realYield =
+-    Number((bond.ytm - 3.5).toFixed(2));
++    bond.ytm === null ? null : Number((bond.ytm - 3.5).toFixed(2));
+ 
+   const rateSensitivity =
++    bond.duration === null ? "UNAVAILABLE" :
+     bond.duration < 3 ? "LOW" :
+     bond.duration < 8 ? "MEDIUM" :
+     "HIGH";
+ 
+   const curveRegime =
+-    bond.maturityYears >= 10 && bond.ytm > 7
++    bond.maturityYears === null || bond.ytm === null ? "UNAVAILABLE"
++    : bond.maturityYears >= 10 && bond.ytm > 7
+       ? "STEEPENING"
+       : bond.maturityYears >= 10
+       ? "NEUTRAL"
+@@ -96,15 +108,15 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
+       name: 'Bill Gross',
+       tag: 'Bond King',
+       score: Math.round((durationScore * 0.40) + (spreadScore * 0.35) + (creditScore * 0.25)),
+-      signal: bond.duration <= 5 ? 'DURATION CONTROLLED' : 'WATCH RATE RISK',
+-      thesis: bond.duration <= 5 ? 'Shorter duration keeps rate shocks contained.' : 'Extended duration needs tighter rate-risk discipline.' ,
++      signal: bond.duration !== null && bond.duration <= 5 ? 'DURATION CONTROLLED' : 'WATCH RATE RISK',
++      thesis: bond.duration !== null && bond.duration <= 5 ? 'Shorter duration keeps rate shocks contained.' : 'Extended duration needs tighter rate-risk discipline.' ,
+     },
+     {
+       name: 'Jeffrey Gundlach',
+       tag: 'DoubleLine',
+-      score: Math.round((spreadScore * 0.40) + (Math.max(0, 100 - Math.abs(termPremium) * 10) * 0.30) + (durationScore * 0.30)),
++      score: Math.round((spreadScore * 0.40) + (Math.max(0, 100 - Math.abs(termPremium ?? 0) * 10) * 0.30) + (durationScore * 0.30)),
+       signal: curveRegime === 'STEEPENING' ? 'CURVE COMPENSATION' : 'CURVE IS FLAT',
+-      thesis: termPremium > 0 ? 'Positive term premium supports selective carry.' : 'Curve compensation is thin; prefer quality and carry.',
++      thesis: (termPremium ?? 0) > 0 ? 'Positive term premium supports selective carry.' : 'Curve compensation is thin; prefer quality and carry.',
+     },
+     {
+       name: 'Mohamed El-Erian',
+@@ -169,10 +181,10 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
+       }}>
+         <div>
+           <div style={{ fontSize: 12, color: '#888', marginBottom: 4 }}>
+-            {priceState === 'live' ? 'LIVE PRICE' : 'REFERENCE PRICE (static registry)'}
++            {displayPrice === null ? 'UNAVAILABLE' : priceState === 'live' ? 'LIVE PRICE' : 'REFERENCE PRICE (static registry)'}
+           </div>
+           <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace' }}>
+-            {displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}
++            {displayPrice === null ? 'Unavailable' : displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}
+           </div>
+           <div style={{ fontSize: 13, fontFamily: 'monospace', marginTop: 4,
+             color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
+@@ -183,8 +195,8 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
+           <div style={{ fontSize: 12, color: '#888' }}>
+             YTM <span style={{ color: '#94A3B8' }}>· REFERENCE</span>
+           </div>
+-          <div style={{ fontSize: 22, fontWeight: 700 }}>{bond.ytm}%</div>
+-          <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>Duration: {bond.duration}y</div>
++          <div style={{ fontSize: 22, fontWeight: 700 }}>{bond.ytm === null ? 'Unavailable' : `${bond.ytm}%`}</div>
++          <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>Duration: {bond.duration === null ? 'Unavailable' : `${bond.duration}y`}</div>
+         </div>
+       </div>
+ 
+@@ -195,10 +207,10 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
+         marginBottom: 24
+       }}>
+         {[
+-          ['YTM', `${bond.ytm}%`],
+-          ['Duration', `${bond.duration}y`],
+-          ['Spread', `${bond.spread} bps`],
+-          ['Coupon', `${bond.couponRate}%`],
++          ['YTM', bond.ytm === null ? 'Unavailable' : `${bond.ytm}%`],
++          ['Duration', bond.duration === null ? 'Unavailable' : `${bond.duration}y`],
++          ['Spread', bond.spread === null ? 'Unavailable' : `${bond.spread} bps`],
++          ['Coupon', bond.couponRate === null ? 'Unavailable' : `${bond.couponRate}%`],
+           ['Rating', bond.rating],
+           ['Maturity', bond.maturityDate]
+         ].map(([label,value]) => (
+@@ -223,7 +235,7 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
+           <div style={{ fontSize:28, fontWeight:700, color:scoreColor(durationScore) }}>
+             {durationScore}
+           </div>
+-          <div>{bond.duration} year duration</div>
++          <div>{bond.duration === null ? 'Unavailable' : `${bond.duration} year duration`}</div>
+         </div>
+ 
+         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
+@@ -239,20 +251,20 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
+           <div style={{ fontSize:28, fontWeight:700, color:scoreColor(spreadScore) }}>
+             {spreadScore}
+           </div>
+-          <div>{bond.spread} bps</div>
++          <div>{bond.spread === null ? 'Unavailable' : `${bond.spread} bps`}</div>
+         </div>
+ 
+         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
+           <h3>Convexity</h3>
+           <div style={{ fontSize:28, fontWeight:700 }}>
+-            {convexity}
++            {convexity === null ? 'Unavailable' : convexity}
+           </div>
+         </div>
+ 
+         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
+           <h3>DV01</h3>
+           <div style={{ fontSize:28, fontWeight:700 }}>
+-            {dv01}
++            {dv01 === null ? 'Unavailable' : dv01}
+           </div>
+         </div>
+ 
+@@ -296,14 +308,14 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
+         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
+           <h3>Real Yield</h3>
+           <div style={{ fontSize:24, fontWeight:700 }}>
+-            {realYield}%
++            {realYield === null ? 'Unavailable' : `${realYield}%`}
+           </div>
+         </div>
+ 
+         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
+           <h3>Term Premium</h3>
+           <div style={{ fontSize:24, fontWeight:700 }}>
+-            {termPremium}%
++            {termPremium === null ? 'Unavailable' : `${termPremium}%`}
+           </div>
+         </div>
+ 
+diff --git a/components/commodities/CommodityDetailClient.tsx b/components/commodities/CommodityDetailClient.tsx
+index b7ee085..c1c732f 100644
+--- a/components/commodities/CommodityDetailClient.tsx
++++ b/components/commodities/CommodityDetailClient.tsx
+@@ -121,8 +121,9 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+     change24h: displayChange,
+   };
+ 
+-  const range52w = commodity.high52w - commodity.low52w;
+-  const pos52w = range52w > 0 ? ((displayPrice - commodity.low52w) / range52w) * 100 : 50;
++  // S0G-2: seed rows carry null 52W bounds; position is null until observed.
++  const range52w = (commodity.high52w === null || commodity.low52w === null) ? null : commodity.high52w - commodity.low52w;
++  const pos52w: number | null = (range52w === null || range52w <= 0 || displayPrice === null || commodity.low52w === null) ? null : ((displayPrice - commodity.low52w) / range52w) * 100;
+ 
+   // Knowledge graph data
+   const bulls = rishiScores.filter(r => r.result.score !== null && r.result.score >= 65);
+@@ -131,13 +132,13 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+   // Technical edge vs commodity benchmarks
+   // NOTE: For commodities, stock-style RSI/SMA/MACD are low-utility without a true OHLC history pipeline.
+   // We instead show commodity-specific fundamentals that matter most: curve structure, inventories, supercycle, cost, seasonality, USD sensitivity.
+-  const costMargin = commodity.costMargin ??
+-    (commodity.productionCost
++  const costMargin: number | null | undefined = commodity.costMargin ??
++    (commodity.productionCost !== null && commodity.productionCost !== undefined && displayPrice !== null
+       ? Number((((displayPrice - commodity.productionCost) / commodity.productionCost) * 100).toFixed(1))
+       : undefined);
+ 
+   const technicalEdge = [
+-    ...(commodity.contango !== undefined ? [{
++    ...(commodity.contango !== undefined && commodity.contango !== null ? [{
+       metric: 'Contango/Backwardation',
+       stockVal: commodity.contango,           // signed (%); negative = backwardation (bullish structure)
+       sectorAvg: 0,
+@@ -150,7 +151,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+           : 'Flat curve — balanced supply/demand',
+     }] : []),
+ 
+-    ...(commodity.inventoryVs5YAvg !== undefined ? [{
++    ...(commodity.inventoryVs5YAvg !== undefined && commodity.inventoryVs5YAvg !== null ? [{
+       metric: 'Inventory vs 5Y Avg',
+       stockVal: commodity.inventoryVs5YAvg,   // signed (%); negative = tight (bullish)
+       sectorAvg: 0,
+@@ -163,7 +164,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+           : `Near normal inventories (${commodity.inventoryDays ?? 'n/a'} days)`,
+     }] : []),
+ 
+-    ...(commodity.supercycleScore !== undefined ? [{
++    ...(commodity.supercycleScore !== undefined && commodity.supercycleScore !== null ? [{
+       metric: 'Supercycle Position (Rogers)',
+       stockVal: commodity.supercycleScore,    // 0-100
+       sectorAvg: 50,
+@@ -180,7 +181,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+               : 'Cycle unknown',
+     }] : []),
+ 
+-    ...(costMargin !== undefined ? [{
++    ...(costMargin !== undefined && costMargin !== null ? [{
+       metric: 'Price vs Production Cost',
+       stockVal: costMargin,                  // %
+       sectorAvg: 20,
+@@ -191,7 +192,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+         : `Cost margin ${costMargin.toFixed(0)}%`,
+     }] : []),
+ 
+-    ...(commodity.seasonalityIndex !== undefined ? [{
++    ...(commodity.seasonalityIndex !== undefined && commodity.seasonalityIndex !== null ? [{
+       metric: 'Seasonality Strength',
+       stockVal: commodity.seasonalityIndex,  // 0-100
+       sectorAvg: 50,
+@@ -204,7 +205,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+           : 'Normal seasonal conditions',
+     }] : []),
+ 
+-    ...(commodity.usdCorrelation !== undefined ? [{
++    ...(commodity.usdCorrelation !== undefined && commodity.usdCorrelation !== null ? [{
+       metric: 'USD Sensitivity (|corr|)',
+       stockVal: Math.abs(commodity.usdCorrelation) * 100, // 0..100
+       sectorAvg: 50,
+@@ -219,7 +220,9 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+       sectorAvg: 50,
+       unit: '%',
+       higherIsBetter: true,
+-      insight: pos52w > 70
++      insight: pos52w === null
++        ? '52W range position unavailable — no live observation.'
++        : pos52w > 70
+         ? 'Near 52W high — strong momentum'
+         : pos52w < 30
+           ? 'Near 52W low — potential accumulation'
+@@ -356,7 +359,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+             </div>
+             <div style={{ textAlign: 'right' }}>
+               <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1 }}>
+-                {displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}<span style={{ fontSize: 16, color: 'var(--text-muted)', marginLeft: 6 }}>{commodity.unit}</span>
++                {displayPrice === null ? 'Unavailable' : displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}<span style={{ fontSize: 16, color: 'var(--text-muted)', marginLeft: 6 }}>{commodity.unit}</span>
+               </div>
+               <div style={{ fontSize: 14, fontWeight: 700, fontFamily: 'monospace', marginTop: 6, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
+                 {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}%`}
+@@ -423,7 +426,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 20 }}>COMMODITY FUNDAMENTALS</div>
+ 
+               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
+-                {commodity.contango !== undefined && (
++                {commodity.contango !== undefined && commodity.contango !== null && (
+                   <div style={{
+                     padding: 18,
+                     borderRadius: 10,
+@@ -443,7 +446,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+                   </div>
+                 )}
+ 
+-                {commodity.inventoryVs5YAvg !== undefined && (
++                {commodity.inventoryVs5YAvg !== undefined && commodity.inventoryVs5YAvg !== null && (
+                   <div style={{
+                     padding: 18,
+                     borderRadius: 10,
+@@ -463,7 +466,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+                   </div>
+                 )}
+ 
+-                {commodity.productionCost !== undefined && (
++                {commodity.productionCost !== undefined && commodity.productionCost !== null && (
+                   <div style={{
+                     padding: 18,
+                     borderRadius: 10,
+@@ -483,7 +486,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+                   </div>
+                 )}
+ 
+-                {commodity.seasonalityIndex !== undefined && (
++                {commodity.seasonalityIndex !== undefined && commodity.seasonalityIndex !== null && (
+                   <div style={{
+                     padding: 18,
+                     borderRadius: 10,
+@@ -508,7 +511,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+                   </div>
+                 )}
+ 
+-                {commodity.supercycleScore !== undefined && (
++                {commodity.supercycleScore !== undefined && commodity.supercycleScore !== null && (
+                   <div style={{
+                     padding: 18,
+                     borderRadius: 10,
+@@ -528,7 +531,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+                   </div>
+                 )}
+ 
+-                {commodity.usdCorrelation !== undefined && (
++                {commodity.usdCorrelation !== undefined && commodity.usdCorrelation !== null && (
+                   <div style={{
+                     padding: 18,
+                     borderRadius: 10,
+@@ -553,13 +556,13 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+             <div className="card-sacred" style={{ padding: 24 }}>
+               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>52-WEEK PRICE RANGE</div>
+               <div style={{ position: 'relative', height: 48, background: 'var(--bg-secondary)', borderRadius: 8, overflow: 'hidden', marginBottom: 12 }}>
+-                <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pos52w}%`, background: scoreColor(pos52w), opacity: 0.15, borderRadius: '8px 0 0 8px' }} />
+-                <div style={{ position: 'absolute', left: `calc(${pos52w}% - 2px)`, top: 0, bottom: 0, width: 4, background: scoreColor(pos52w) }} />
+-                <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>Low: {commodity.low52w.toLocaleString()}</div>
+-                <div style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>High: {commodity.high52w.toLocaleString()}</div>
++                <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pos52w ?? 0}%`, background: scoreColor(pos52w ?? 0), opacity: 0.15, borderRadius: '8px 0 0 8px' }} />
++                <div style={{ position: 'absolute', left: `calc(${pos52w ?? 0}% - 2px)`, top: 0, bottom: 0, width: 4, background: scoreColor(pos52w ?? 0) }} />
++                <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>Low: {commodity.low52w === null ? 'Unavailable' : commodity.low52w.toLocaleString()}</div>
++                <div style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>High: {commodity.high52w === null ? 'Unavailable' : commodity.high52w.toLocaleString()}</div>
+               </div>
+               <div style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-secondary)' }}>
+-                At <strong style={{ color: scoreColor(pos52w) }}>{pos52w.toFixed(0)}%</strong> of 52-week range
++                At <strong style={{ color: scoreColor(pos52w ?? 0) }}>{pos52w === null ? 'Unavailable' : `${pos52w.toFixed(0)}%`}</strong> of 52-week range
+               </div>
+             </div>
+ 
+@@ -604,13 +607,13 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>COMMODITY FUNDAMENTALS</div>
+               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+                 {[
+-                  ...(commodity.contango !== undefined ? [{
++                  ...(commodity.contango !== undefined && commodity.contango !== null ? [{
+                     label: 'Curve',
+                     value: `${commodity.contango >= 0 ? '+' : ''}${commodity.contango.toFixed(2)}%`,
+                     signal: commodity.contango < -1 ? 'FAVORABLE' : commodity.contango > 1 ? 'UNFAVORABLE' : 'NEUTRAL'
+                   }] : []),
+ 
+-                  ...(commodity.inventoryVs5YAvg !== undefined ? [{
++                  ...(commodity.inventoryVs5YAvg !== undefined && commodity.inventoryVs5YAvg !== null ? [{
+                     label: 'Inventory vs 5Y',
+                     value: `${commodity.inventoryVs5YAvg >= 0 ? '+' : ''}${commodity.inventoryVs5YAvg.toFixed(0)}%`,
+                     signal: commodity.inventoryVs5YAvg < -10 ? 'FAVORABLE' : commodity.inventoryVs5YAvg > 10 ? 'UNFAVORABLE' : 'NEUTRAL'
+@@ -622,13 +625,13 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+                     signal: costMargin < 10 ? 'FAVORABLE' : costMargin > 40 ? 'UNFAVORABLE' : 'NEUTRAL'
+                   }] : []),
+ 
+-                  ...(commodity.seasonalityIndex !== undefined ? [{
++                  ...(commodity.seasonalityIndex !== undefined && commodity.seasonalityIndex !== null ? [{
+                     label: 'Seasonality',
+                     value: `${commodity.seasonalityIndex.toFixed(0)}/100`,
+                     signal: commodity.seasonalityIndex > 70 ? 'FAVORABLE' : commodity.seasonalityIndex < 40 ? 'UNFAVORABLE' : 'NEUTRAL'
+                   }] : []),
+ 
+-                  ...(commodity.supercycleScore !== undefined ? [{
++                  ...(commodity.supercycleScore !== undefined && commodity.supercycleScore !== null ? [{
+                     label: 'Supercycle',
+                     value: `${commodity.supercycleScore.toFixed(0)}/100`,
+                     signal: commodity.supercycleScore > 70 ? 'FAVORABLE' : commodity.supercycleScore < 40 ? 'UNFAVORABLE' : 'NEUTRAL'
+@@ -636,8 +639,8 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+ 
+                   {
+                     label: '52W Position',
+-                    value: `${pos52w.toFixed(0)}%`,
+-                    signal: pos52w > 70 ? 'FAVORABLE' : pos52w < 30 ? 'UNFAVORABLE' : 'NEUTRAL'
++                    value: pos52w === null ? 'Unavailable' : `${pos52w.toFixed(0)}%`,
++                    signal: pos52w === null ? 'UNAVAILABLE' : pos52w > 70 ? 'FAVORABLE' : pos52w < 30 ? 'UNFAVORABLE' : 'NEUTRAL'
+                   },
+                 ].map(ind => (
+                   <div key={ind.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+@@ -656,9 +659,9 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
+                 {[
+                   { label: '1D Change', value: displayChange === null ? '—' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}%`, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' },
+-                  { label: 'From 52W Low', value: `+${((displayPrice - commodity.low52w) / commodity.low52w * 100).toFixed(1)}%`, color: '#22C55E' },
+-                  { label: 'From 52W High', value: `${((displayPrice - commodity.high52w) / commodity.high52w * 100).toFixed(1)}%`, color: '#EF4444' },
+-                  { label: '52W Avg', value: `${((commodity.low52w + commodity.high52w) / 2).toFixed(2)} ${commodity.unit}`, color: '#D4AF37' },
++                  { label: 'From 52W Low', value: (displayPrice === null || commodity.low52w === null || commodity.low52w === 0) ? 'Unavailable' : `+${((displayPrice - commodity.low52w) / commodity.low52w * 100).toFixed(1)}%`, color: '#22C55E' },
++                  { label: 'From 52W High', value: (displayPrice === null || commodity.high52w === null || commodity.high52w === 0) ? 'Unavailable' : `${((displayPrice - commodity.high52w) / commodity.high52w * 100).toFixed(1)}%`, color: '#EF4444' },
++                  { label: '52W Avg', value: (commodity.low52w === null || commodity.high52w === null) ? 'Unavailable' : `${((commodity.low52w + commodity.high52w) / 2).toFixed(2)} ${commodity.unit}`, color: '#D4AF37' },
+                 ].map(p => (
+                   <div key={p.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>{p.label.toUpperCase()}</div>
+diff --git a/components/crypto/CryptoDetailClient.tsx b/components/crypto/CryptoDetailClient.tsx
+index 2aaf327..a539a62 100644
+--- a/components/crypto/CryptoDetailClient.tsx
++++ b/components/crypto/CryptoDetailClient.tsx
+@@ -115,7 +115,7 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
+     ? Math.round(validScores.reduce((s, r) => s + (r.result.score as number), 0) / validScores.length)
+     : null;
+ 
+-  const aboveMa200 = liveAsset.price > asset.moving200d;
++  const aboveMa200 = liveAsset.price !== null && asset.moving200d !== null && liveAsset.price > asset.moving200d;
+   const maLabel = asset.macd === 'BULLISH' ? 'UPTREND' : asset.macd === 'BEARISH' ? 'DOWNTREND' : 'NEUTRAL';
+ 
+   // FD-23: the P0-6 category of the heuristic average (null with avg).
+@@ -141,7 +141,7 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
+ 
+   const onchain = CRYPTO_ONCHAIN[asset.symbol] ?? {};
+   const onchainEdge = [
+-    ...(onchain.dominance !== undefined ? [{
++    ...(onchain.dominance !== undefined && onchain.dominance !== null ? [{
+       metric: 'Market Dominance',
+       stockVal: onchain.dominance, sectorAvg: 5, unit: '%', higherIsBetter: true,
+       insight: onchain.dominance > 15
+@@ -204,10 +204,10 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
+ 
+   const technicalEdge = [
+     ...onchainEdge,
+-    { metric: 'RSI (14)', stockVal: asset.rsi, sectorAvg: 50, unit: '', higherIsBetter: true, insight: asset.rsi > 70 ? 'Overbought — consider waiting for pullback to accumulate' : asset.rsi < 30 ? 'Oversold — Satoshi Bodhi sees this as accumulation zone' : `RSI ${asset.rsi} — healthy momentum, trend continuation likely` },
+-    { metric: 'Price vs 200D MA', stockVal: Number(((asset.price - asset.moving200d) / asset.moving200d * 100).toFixed(1)), sectorAvg: 0, unit: '%', higherIsBetter: true, insight: aboveMa200 ? `${asset.symbol} trades ${((asset.price - asset.moving200d) / asset.moving200d * 100).toFixed(1)}% above 200D MA — long-term bull structure intact` : 'Below 200D MA — bearish long-term structure, high risk' },
+-    { metric: 'Distance from ATH', stockVal: asset.fromAth, sectorAvg: -30, unit: '%', higherIsBetter: true, insight: asset.fromAth > -20 ? 'Near all-time high — strong momentum and institutional conviction' : asset.fromAth > -50 ? 'Mid-correction phase — accumulation opportunity for HODLers' : 'Deep correction — high risk but also highest reward entry zone' },
+-    { metric: '7D Change', stockVal: asset.change7d, sectorAvg: 0, unit: '%', higherIsBetter: true, insight: asset.change7d > 10 ? 'Strong weekly momentum — trend following active' : asset.change7d > 0 ? 'Mild weekly gains — consolidation with upward bias' : 'Weekly weakness — watch for support levels' },
++    { metric: 'RSI (14)', stockVal: asset.rsi, sectorAvg: 50, unit: '', higherIsBetter: true, insight: asset.rsi === null ? 'RSI unavailable — no live observation.' : asset.rsi > 70 ? 'Overbought — consider waiting for pullback to accumulate' : asset.rsi < 30 ? 'Oversold — Satoshi Bodhi sees this as accumulation zone' : `RSI ${asset.rsi} — healthy momentum, trend continuation likely` },
++    { metric: 'Price vs 200D MA', stockVal: (asset.price === null || asset.moving200d === null) ? null : Number(((asset.price - asset.moving200d) / asset.moving200d * 100).toFixed(1)), sectorAvg: 0, unit: '%', higherIsBetter: true, insight: (asset.price === null || asset.moving200d === null) ? 'Price vs 200D MA unavailable — no live observation.' : aboveMa200 ? `${asset.symbol} trades ${((asset.price - asset.moving200d) / asset.moving200d * 100).toFixed(1)}% above 200D MA — long-term bull structure intact` : 'Below 200D MA — bearish long-term structure, high risk' },
++    { metric: 'Distance from ATH', stockVal: asset.fromAth, sectorAvg: -30, unit: '%', higherIsBetter: true, insight: asset.fromAth === null ? 'Distance from ATH unavailable — no live observation.' : asset.fromAth > -20 ? 'Near all-time high — strong momentum and institutional conviction' : asset.fromAth > -50 ? 'Mid-correction phase — accumulation opportunity for HODLers' : 'Deep correction — high risk but also highest reward entry zone' },
++    { metric: '7D Change', stockVal: asset.change7d, sectorAvg: 0, unit: '%', higherIsBetter: true, insight: asset.change7d === null ? '7D change unavailable — no live observation.' : asset.change7d > 10 ? 'Strong weekly momentum — trend following active' : asset.change7d > 0 ? 'Mild weekly gains — consolidation with upward bias' : 'Weekly weakness — watch for support levels' },
+   ];
+ 
+   return (
+@@ -250,12 +250,12 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
+             </div>
+             <div style={{ fontSize: 11, fontWeight: 700, color: '#D4AF37', marginBottom: 12 }}>TECHNICAL EDGE</div>
+             {technicalEdge.map((te, i) => {
+-              const good = te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg;
++              const good = te.stockVal !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
+               return (
+                 <div key={i} style={{ marginBottom: 10, padding: 12, background: 'rgba(17,24,39,0.8)', border: `1px solid ${good ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}`, borderRadius: 8 }}>
+                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                     <span style={{ fontSize: 11, fontWeight: 700, color: '#F8FAFC' }}>{te.metric}</span>
+-                    <span style={{ fontSize: 11, color: good ? '#22C55E' : '#EF4444', fontWeight: 700 }}>{te.stockVal.toFixed(1)}{te.unit}</span>
++                    <span style={{ fontSize: 11, color: good ? '#22C55E' : '#EF4444', fontWeight: 700 }}>{te.stockVal === null ? 'Unavailable' : te.stockVal.toFixed(1)}{te.unit}</span>
+                   </div>
+                   <div style={{ fontSize: 10, color: '#D4AF37' }}>{te.insight}</div>
+                 </div>
+@@ -309,14 +309,14 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
+             </div>
+             <div style={{ textAlign: 'right' }}>
+               <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1, display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: 8 }}>
+-                ${displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}
++                {displayPrice === null ? 'Unavailable' : `$${displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}`}
+                 <ProvenanceChip state={livePriceData?.price && livePriceData.price > 0 ? 'live' : 'reference'} title={livePriceData?.price && livePriceData.price > 0 ? 'Live price observation' : 'Static reference price — live price unavailable'} />
+               </div>
+               <div style={{ fontSize: 14, fontWeight: 700, fontFamily: 'monospace', marginTop: 6, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
+                 {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}% (24h)`}
+               </div>
+               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: 6 }}>
+-                <span>7D: {asset.change7d >= 0 ? '+' : ''}{asset.change7d.toFixed(2)}%</span>
++                <span>7D: {asset.change7d === null ? 'Unavailable' : `${asset.change7d >= 0 ? '+' : ''}${asset.change7d.toFixed(2)}%`}</span>
+                 <ProvenanceChip state="reference" title="Static reference 7-day change — not from live data" />
+               </div>
+             </div>
+@@ -380,9 +380,9 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
+                 {[
+                   { label: 'Market Cap', value: formatUsdCompact(asset.marketCap), color: 'var(--text-primary)' },
+                   { label: '24h Volume', value: formatUsdCompact(asset.volume24h), color: '#60a5fa' },
+-                  { label: '200D MA', value: `$${asset.moving200d.toLocaleString('en-US', { maximumFractionDigits: 0 })}`, color: aboveMa200 ? '#22C55E' : '#EF4444' },
+-                  { label: 'From ATH', value: `${asset.fromAth.toFixed(1)}%`, color: asset.fromAth > -20 ? '#22C55E' : '#EF4444' },
+-                  { label: 'RSI (14)', value: asset.rsi.toString(), color: asset.rsi > 70 ? '#EF4444' : asset.rsi < 30 ? '#22C55E' : '#D4AF37' },
++                  { label: '200D MA', value: asset.moving200d === null ? 'Unavailable' : `$${asset.moving200d.toLocaleString('en-US', { maximumFractionDigits: 0 })}`, color: aboveMa200 ? '#22C55E' : '#EF4444' },
++                  { label: 'From ATH', value: asset.fromAth === null ? 'Unavailable' : `${asset.fromAth.toFixed(1)}%`, color: asset.fromAth !== null && asset.fromAth > -20 ? '#22C55E' : '#EF4444' },
++                  { label: 'RSI (14)', value: asset.rsi === null ? 'Unavailable' : asset.rsi.toString(), color: asset.rsi !== null && asset.rsi > 70 ? '#EF4444' : asset.rsi !== null && asset.rsi < 30 ? '#22C55E' : '#D4AF37' },
+                   { label: 'MACD', value: asset.macd, color: asset.macd === 'BULLISH' ? '#22C55E' : asset.macd === 'BEARISH' ? '#EF4444' : '#D4AF37' },
+                 ].map(m => (
+                   <div key={m.label} style={{ padding: 16, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+@@ -440,12 +440,12 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
+               </div>
+               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+                 {[
+-                  { label: 'RSI (14)', value: asset.rsi.toString(), signal: asset.rsi > 70 ? 'OVERBOUGHT' : asset.rsi < 30 ? 'OVERSOLD' : 'NEUTRAL' },
++                  { label: 'RSI (14)', value: asset.rsi === null ? 'Unavailable' : asset.rsi.toString(), signal: asset.rsi === null ? 'UNAVAILABLE' : asset.rsi > 70 ? 'OVERBOUGHT' : asset.rsi < 30 ? 'OVERSOLD' : 'NEUTRAL' },
+                   { label: 'MACD', value: asset.macd, signal: maLabel },
+                   { label: '200D MA', value: aboveMa200 ? 'ABOVE' : 'BELOW', signal: aboveMa200 ? 'UPTREND' : 'DOWNTREND' },
+-                  { label: '24h Momentum', value: `${asset.change24h >= 0 ? '+' : ''}${asset.change24h.toFixed(2)}%`, signal: asset.change24h > 2 ? 'POSITIVE' : asset.change24h < -2 ? 'NEGATIVE' : 'NEUTRAL' },
+-                  { label: '7D Momentum', value: `${asset.change7d >= 0 ? '+' : ''}${asset.change7d.toFixed(2)}%`, signal: asset.change7d > 5 ? 'POSITIVE' : asset.change7d < -5 ? 'NEGATIVE' : 'NEUTRAL' },
+-                  { label: 'ATH Distance', value: `${asset.fromAth.toFixed(1)}%`, signal: asset.fromAth > -20 ? 'STRONG' : asset.fromAth > -50 ? 'NEUTRAL' : 'WEAK' },
++                  { label: '24h Momentum', value: asset.change24h === null ? 'Unavailable' : `${asset.change24h >= 0 ? '+' : ''}${asset.change24h.toFixed(2)}%`, signal: asset.change24h === null ? 'UNAVAILABLE' : asset.change24h > 2 ? 'POSITIVE' : asset.change24h < -2 ? 'NEGATIVE' : 'NEUTRAL' },
++                  { label: '7D Momentum', value: asset.change7d === null ? 'Unavailable' : `${asset.change7d >= 0 ? '+' : ''}${asset.change7d.toFixed(2)}%`, signal: asset.change7d === null ? 'UNAVAILABLE' : asset.change7d > 5 ? 'POSITIVE' : asset.change7d < -5 ? 'NEGATIVE' : 'NEUTRAL' },
++                  { label: 'ATH Distance', value: asset.fromAth === null ? 'Unavailable' : `${asset.fromAth.toFixed(1)}%`, signal: asset.fromAth === null ? 'UNAVAILABLE' : asset.fromAth > -20 ? 'STRONG' : asset.fromAth > -50 ? 'NEUTRAL' : 'WEAK' },
+                 ].map(ind => (
+                   <div key={ind.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+@@ -462,15 +462,15 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
+             <div className="card-sacred" style={{ padding: 24 }}>
+               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>TECHNICAL EDGE ANALYSIS</div>
+               {technicalEdge.map((te, i) => {
+-                const good = te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg;
++                const good = te.stockVal !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
+                 return (
+                   <div key={i} style={{ marginBottom: 16, padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: `1px solid ${good ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}` }}>
+                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+                       <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>{te.metric}</span>
+-                      <span style={{ fontSize: 12, fontWeight: 700, color: good ? '#22C55E' : '#EF4444' }}>{te.stockVal.toFixed(1)}{te.unit}</span>
++                      <span style={{ fontSize: 12, fontWeight: 700, color: good ? '#22C55E' : '#EF4444' }}>{te.stockVal === null ? 'Unavailable' : te.stockVal.toFixed(1)}{te.unit}</span>
+                     </div>
+                     <div style={{ height: 6, background: 'rgba(51,65,85,0.5)', borderRadius: 3, marginBottom: 8, overflow: 'hidden' }}>
+-                      <div style={{ height: '100%', width: Math.min(100, Math.max(0, Math.abs(te.stockVal))) + '%', background: good ? '#22C55E' : '#EF4444', borderRadius: 3 }} />
++                      <div style={{ height: '100%', width: (te.stockVal === null ? 0 : Math.min(100, Math.max(0, Math.abs(te.stockVal)))) + '%', background: good ? '#22C55E' : '#EF4444', borderRadius: 3 }} />
+                     </div>
+                     <div style={{ fontSize: 10, color: '#D4AF37' }}>{te.insight}</div>
+                   </div>
+@@ -590,7 +590,7 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
+             <div className="card-sacred" style={{ padding: 24 }}>
+               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>TECHNICAL EDGE</div>
+               {technicalEdge.map((te, i) => {
+-                const good = te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg;
++                const good = te.stockVal !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
+                 return (
+                   <div key={i} style={{ marginBottom: 14, padding: 16, background: 'rgba(17,24,39,0.8)', border: `1px solid ${good ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)'}`, borderRadius: 12 }}>
+                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
+diff --git a/components/forex/ForexDetailClient.tsx b/components/forex/ForexDetailClient.tsx
+index 1f629c8..9917900 100644
+--- a/components/forex/ForexDetailClient.tsx
++++ b/components/forex/ForexDetailClient.tsx
+@@ -41,14 +41,19 @@ const MACRO_RISHIS = [
+   },
+ ];
+ 
+-function trendColor(val: number) { return val >= 0 ? '#22C55E' : '#EF4444'; }
+-function volColor(vol: number) { return vol < 5 ? '#22C55E' : vol < 7 ? '#D4AF37' : '#EF4444'; }
+-function scoreColor(s: number) { return s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444'; }
++function trendColor(val: number | null) { return val === null ? 'var(--text-muted)' : val >= 0 ? '#22C55E' : '#EF4444'; }
++function volColor(vol: number | null) { return vol === null ? 'var(--text-muted)' : vol < 5 ? '#22C55E' : vol < 7 ? '#D4AF37' : '#EF4444'; }
++function scoreColor(s: number | null) { return s === null ? 'var(--text-muted)' : s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444'; }
+ 
+ // G6: the live overlay makes change24h nullable (unobserved = null). An
+ // unobserved trend is scored as not-bullish and labelled 'unobserved' —
+ // it is never read as a 0% move.
+-function scoreMacroRishi(pair: Omit<ForexPair, 'change24h'> & { change24h: number | null }, rishiName: string): { score: number; signal: string; reasoning: string; comps: Array<{ label: string; v: number; detail: string }> } {
++function scoreMacroRishi(pair: Omit<ForexPair, 'change24h'> & { change24h: number | null }, rishiName: string): { score: number | null; signal: string; reasoning: string; comps: Array<{ label: string; v: number; detail: string }> } {
++  // S0G-2: unobserved spot/PPP/carry/volatility -> score null, never a
++  // verdict computed from null-as-zero inputs.
++  if (pair.spotRate === null || pair.pppValue === null || pair.pppValue === 0 || pair.interestDiff.diff === null || pair.volatility === null) {
++    return { score: null, signal: 'UNAVAILABLE', reasoning: 'Insufficient Data — no live price observation.', comps: [] };
++  }
+   const pppDev = Math.abs((pair.spotRate - pair.pppValue) / pair.pppValue * 100);
+   const carryScore = Math.min(100, Math.max(0, 50 + pair.interestDiff.diff * 10));
+   const volScore = pair.volatility < 5 ? 80 : pair.volatility < 7 ? 60 : 40;
+@@ -104,8 +109,8 @@ const { price: livePriceData } = usePrice(forexSymbol);
+   };
+ 
+   const change1D: number | null = livePair.change24h;
+-  const pppDeviation = ((livePair.spotRate - livePair.pppValue) / livePair.pppValue * 100);
+-  const isOvervalued = livePair.spotRate > livePair.pppValue;
++  const pppDeviation: number | null = (livePair.spotRate === null || livePair.pppValue === null || livePair.pppValue === 0) ? null : ((livePair.spotRate - livePair.pppValue) / livePair.pppValue * 100);
++  const isOvervalued = livePair.spotRate !== null && livePair.pppValue !== null && livePair.spotRate > livePair.pppValue;
+ 
+   // P0-5 (round 47, founder order: every surface calls the ONE verdict
+   // gate): the macro-rishi cards score this pair from carry, volatility
+@@ -123,17 +128,18 @@ const { price: livePriceData } = usePrice(forexSymbol);
+   const verdictsAllowedHere = verdictsAllowed(macroQuality);
+ 
+   const rishiScores = MACRO_RISHIS.map(r => ({ ...r, result: scoreMacroRishi(livePair, r.name) }));
+-  const avgScore = Math.round(rishiScores.reduce((s, r) => s + r.result.score, 0) / rishiScores.length);
++  const scoredRishis = rishiScores.filter(r => r.result.score !== null);
++  const avgScore: number | null = scoredRishis.length > 0 ? Math.round(scoredRishis.reduce((s, r) => s + (r.result.score as number), 0) / scoredRishis.length) : null;
+ 
+-  const bulls = rishiScores.filter(r => r.result.score >= 65);
+-  const bears = rishiScores.filter(r => r.result.score < 45);
+-  const neutrals = rishiScores.filter(r => r.result.score >= 45 && r.result.score < 65);
++  const bulls = rishiScores.filter(r => r.result.score !== null && r.result.score >= 65);
++  const bears = rishiScores.filter(r => r.result.score !== null && r.result.score < 45);
++  const neutrals = rishiScores.filter(r => r.result.score !== null && r.result.score >= 45 && r.result.score < 65);
+ 
+   const technicalEdge = [
+-    { metric: 'Carry Trade Yield', stockVal: Math.abs(livePair.interestDiff.diff), sectorAvg: 1.5, unit: '%', higherIsBetter: true, insight: livePair.interestDiff.diff > 1.5 ? `Strong positive carry of ${livePair.interestDiff.diff.toFixed(2)}% favors ${livePair.baseCurrency} longs` : 'Low carry yield — FX gains required for profitability' },
+-    { metric: 'PPP Deviation', stockVal: Math.abs(pppDeviation), sectorAvg: 5, unit: '%', higherIsBetter: false, insight: `${livePair.baseCurrency} is ${isOvervalued ? 'overvalued' : 'undervalued'} by ${Math.abs(pppDeviation).toFixed(1)}% vs PPP fair value` },
+-    { metric: 'Volatility', stockVal: livePair.volatility, sectorAvg: 5, unit: '%', higherIsBetter: false, insight: livePair.volatility < 5 ? 'Low volatility — stable trend regime' : livePair.volatility < 7 ? 'Moderate volatility — size positions carefully' : 'High volatility — use tighter stops' },
+-    { metric: 'Rate Differential', stockVal: livePair.interestDiff.base, sectorAvg: livePair.interestDiff.quote, unit: '%', higherIsBetter: true, insight: `${livePair.baseCurrency} at ${livePair.interestDiff.base.toFixed(2)}% vs ${livePair.quoteCurrency} at ${livePair.interestDiff.quote.toFixed(2)}%` },
++    { metric: 'Carry Trade Yield', stockVal: livePair.interestDiff.diff === null ? null : Math.abs(livePair.interestDiff.diff), sectorAvg: 1.5, unit: '%', higherIsBetter: true, insight: livePair.interestDiff.diff === null ? 'Carry unavailable — no rate observation.' : livePair.interestDiff.diff > 1.5 ? `Strong positive carry of ${livePair.interestDiff.diff.toFixed(2)}% favors ${livePair.baseCurrency} longs` : 'Low carry yield — FX gains required for profitability' },
++    { metric: 'PPP Deviation', stockVal: pppDeviation === null ? null : Math.abs(pppDeviation), sectorAvg: 5, unit: '%', higherIsBetter: false, insight: pppDeviation === null ? 'PPP deviation unavailable — no spot observation.' : `${livePair.baseCurrency} is ${isOvervalued ? 'overvalued' : 'undervalued'} by ${Math.abs(pppDeviation).toFixed(1)}% vs PPP fair value` },
++    { metric: 'Volatility', stockVal: livePair.volatility, sectorAvg: 5, unit: '%', higherIsBetter: false, insight: livePair.volatility === null ? 'Volatility unavailable — no observation.' : livePair.volatility < 5 ? 'Low volatility — stable trend regime' : livePair.volatility < 7 ? 'Moderate volatility — size positions carefully' : 'High volatility — use tighter stops' },
++    { metric: 'Rate Differential', stockVal: livePair.interestDiff.base, sectorAvg: livePair.interestDiff.quote, unit: '%', higherIsBetter: true, insight: (livePair.interestDiff.base === null || livePair.interestDiff.quote === null) ? 'Rate differential unavailable — no policy-rate observation.' : `${livePair.baseCurrency} at ${livePair.interestDiff.base.toFixed(2)}% vs ${livePair.quoteCurrency} at ${livePair.interestDiff.quote.toFixed(2)}%` },
+   ];
+ 
+   return (
+@@ -153,7 +159,7 @@ const { price: livePriceData } = usePrice(forexSymbol);
+                   <div key={i} style={{ marginBottom: 12 }}>
+                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+                       <span style={{ fontSize: 12, fontWeight: 700, color: '#F8FAFC' }}>{r.name}</span>
+-                      <span style={{ color: '#22C55E', fontWeight: 700 }}>{r.result.score}</span>
++                      <span style={{ color: '#22C55E', fontWeight: 700 }}>{r.result.score ?? '—'}</span>
+                     </div>
+                     <div style={{ fontSize: 10, color: '#94A3B8' }}>{r.result.reasoning}</div>
+                   </div>
+@@ -166,7 +172,7 @@ const { price: livePriceData } = usePrice(forexSymbol);
+                   <div key={i} style={{ marginBottom: 12 }}>
+                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+                       <span style={{ fontSize: 12, fontWeight: 700, color: '#F8FAFC' }}>{r.name}</span>
+-                      <span style={{ color: '#EF4444', fontWeight: 700 }}>{r.result.score}</span>
++                      <span style={{ color: '#EF4444', fontWeight: 700 }}>{r.result.score ?? '—'}</span>
+                     </div>
+                     <div style={{ fontSize: 10, color: '#94A3B8' }}>{r.result.reasoning}</div>
+                   </div>
+@@ -175,12 +181,12 @@ const { price: livePriceData } = usePrice(forexSymbol);
+             </div>
+             <div style={{ fontSize: 11, fontWeight: 700, color: '#D4AF37', marginBottom: 12 }}>MACRO EDGE</div>
+             {technicalEdge.map((te, i) => {
+-              const good = te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg;
++              const good = te.stockVal !== null && te.sectorAvg !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
+               return (
+                 <div key={i} style={{ marginBottom: 10, padding: 12, background: 'rgba(17,24,39,0.8)', border: `1px solid ${good ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}`, borderRadius: 8 }}>
+                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                     <span style={{ fontSize: 11, fontWeight: 700, color: '#F8FAFC' }}>{te.metric}</span>
+-                    <span style={{ fontSize: 11, color: good ? '#22C55E' : '#EF4444', fontWeight: 700 }}>{te.stockVal.toFixed(2)}{te.unit}</span>
++                    <span style={{ fontSize: 11, color: good ? '#22C55E' : '#EF4444', fontWeight: 700 }}>{te.stockVal === null ? 'Unavailable' : te.stockVal.toFixed(2)}{te.unit}</span>
+                   </div>
+                   <div style={{ fontSize: 10, color: '#D4AF37' }}>{te.insight}</div>
+                 </div>
+@@ -220,17 +226,17 @@ const { price: livePriceData } = usePrice(forexSymbol);
+               <div style={{ display: 'flex', gap: 16, fontSize: 12, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
+                 <span>{livePair.name}</span>
+                 <span>|</span>
+-                <span>Vol: {livePair.volatility.toFixed(1)}%</span>
++                <span>Vol: {livePair.volatility === null ? 'Unavailable' : `${livePair.volatility.toFixed(1)}%`}</span>
+                 <span>|</span>
+-                <span style={{ color: scoreColor(avgScore), fontWeight: 600 }}>Macro Consensus: {avgScore}/100</span>
++                <span style={{ color: scoreColor(avgScore), fontWeight: 600 }}>Macro Consensus: {avgScore === null ? 'Unavailable' : `${avgScore}/100`}</span>
+               </div>
+             </div>
+             <div style={{ textAlign: 'right' }}>
+-              <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1 }}>{livePair.spotRate.toFixed(4)}</div>
++              <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1 }}>{livePair.spotRate === null ? 'Unavailable' : livePair.spotRate.toFixed(4)}</div>
+               <div style={{ fontSize: 14, fontWeight: 700, fontFamily: 'monospace', marginTop: 6, color: change1D === null ? 'var(--text-muted)' : trendColor(change1D) }}>
+                 {change1D === null ? '— 24h change not observed' : `${change1D >= 0 ? '+' : ''}${change1D.toFixed(2)}%`}
+               </div>
+-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Spread: {livePair.spread.toFixed(4)}</div>
++              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Spread: {livePair.spread === null ? 'Unavailable' : livePair.spread.toFixed(4)}</div>
+             </div>
+           </div>
+         </div>
+@@ -265,7 +271,7 @@ const { price: livePriceData } = usePrice(forexSymbol);
+               <div style={{ fontSize: 80, fontWeight: 900, fontFamily: 'monospace', color: verdictsAllowedHere ? scoreColor(avgScore) : 'var(--text-muted)', lineHeight: 1 }}>{verdictsAllowedHere ? avgScore : '—'}</div>
+               <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8 }}>
+                 {verdictsAllowedHere
+-                  ? (avgScore >= 70 ? 'Bullish — Macro conditions favor ' + livePair.baseCurrency : avgScore >= 50 ? 'Neutral — Mixed signals, range-bound likely' : 'Bearish — Macro headwinds for ' + livePair.baseCurrency)
++                  ? (avgScore !== null && avgScore >= 70 ? 'Bullish — Macro conditions favor ' + livePair.baseCurrency : avgScore !== null && avgScore >= 50 ? 'Neutral — Mixed signals, range-bound likely' : 'Bearish — Macro headwinds for ' + livePair.baseCurrency)
+                   : 'No Verdict — the carry, volatility and PPP inputs are static reference data'}
+               </div>
+               <div style={{ display: 'flex', justifyContent: 'center', gap: 24, marginTop: 24 }}>
+@@ -284,10 +290,10 @@ const { price: livePriceData } = usePrice(forexSymbol);
+               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>BID / ASK / SPREAD</div>
+               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 14 }}>
+                 {[
+-                  { label: 'Bid', value: livePair.bid.toFixed(4), color: '#22C55E' },
+-                  { label: 'Ask', value: livePair.ask.toFixed(4), color: '#EF4444' },
+-                  { label: 'Spread', value: livePair.spread.toFixed(4), color: '#D4AF37' },
+-                  { label: 'Mid', value: ((livePair.bid + livePair.ask) / 2).toFixed(4), color: 'var(--text-primary)' },
++                  { label: 'Bid', value: livePair.bid === null ? 'Unavailable' : livePair.bid.toFixed(4), color: '#22C55E' },
++                  { label: 'Ask', value: livePair.ask === null ? 'Unavailable' : livePair.ask.toFixed(4), color: '#EF4444' },
++                  { label: 'Spread', value: livePair.spread === null ? 'Unavailable' : livePair.spread.toFixed(4), color: '#D4AF37' },
++                  { label: 'Mid', value: (livePair.bid === null || livePair.ask === null) ? 'Unavailable' : ((livePair.bid + livePair.ask) / 2).toFixed(4), color: 'var(--text-primary)' },
+                 ].map(m => (
+                   <div key={m.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>{m.label.toUpperCase()}</div>
+@@ -302,10 +308,10 @@ const { price: livePriceData } = usePrice(forexSymbol);
+               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>FORWARD RATES</div>
+               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
+                 {[
+-                  { label: '1 Month', value: livePair.forward1M.toFixed(4) },
+-                  { label: '3 Months', value: livePair.forward3M.toFixed(4) },
+-                  { label: '6 Months', value: livePair.forward6M.toFixed(4) },
+-                  { label: '12 Months', value: livePair.forward12M.toFixed(4) },
++                  { label: '1 Month', value: livePair.forward1M === null ? 'Unavailable' : livePair.forward1M.toFixed(4) },
++                  { label: '3 Months', value: livePair.forward3M === null ? 'Unavailable' : livePair.forward3M.toFixed(4) },
++                  { label: '6 Months', value: livePair.forward6M === null ? 'Unavailable' : livePair.forward6M.toFixed(4) },
++                  { label: '12 Months', value: livePair.forward12M === null ? 'Unavailable' : livePair.forward12M.toFixed(4) },
+                 ].map(f => (
+                   <div key={f.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6 }}>{f.label}</div>
+@@ -320,9 +326,9 @@ const { price: livePriceData } = usePrice(forexSymbol);
+               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>INTEREST RATE DIFFERENTIAL</div>
+               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+                 {[
+-                  { label: `${livePair.baseCurrency} Rate`, value: `${livePair.interestDiff.base.toFixed(2)}%`, color: '#60a5fa' },
+-                  { label: `${livePair.quoteCurrency} Rate`, value: `${livePair.interestDiff.quote.toFixed(2)}%`, color: '#c084fc' },
+-                  { label: 'Differential', value: `${livePair.interestDiff.diff >= 0 ? '+' : ''}${livePair.interestDiff.diff.toFixed(2)}%`, color: livePair.interestDiff.diff >= 0 ? '#22C55E' : '#EF4444' },
++                  { label: `${livePair.baseCurrency} Rate`, value: livePair.interestDiff.base === null ? 'Unavailable' : `${livePair.interestDiff.base.toFixed(2)}%`, color: '#60a5fa' },
++                  { label: `${livePair.quoteCurrency} Rate`, value: livePair.interestDiff.quote === null ? 'Unavailable' : `${livePair.interestDiff.quote.toFixed(2)}%`, color: '#c084fc' },
++                  { label: 'Differential', value: livePair.interestDiff.diff === null ? 'Unavailable' : `${livePair.interestDiff.diff >= 0 ? '+' : ''}${livePair.interestDiff.diff.toFixed(2)}%`, color: livePair.interestDiff.diff !== null && livePair.interestDiff.diff >= 0 ? '#22C55E' : '#EF4444' },
+                 ].map(r => (
+                   <div key={r.label} style={{ padding: 16, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>{r.label.toUpperCase()}</div>
+@@ -374,8 +380,8 @@ const { price: livePriceData } = usePrice(forexSymbol);
+                 {[
+                   { label: '1 Day', value: change1D },
+                   { label: 'Volatility', value: livePair.volatility, isVol: true },
+-                  { label: 'From 52W High', value: -Math.abs(((livePair.high52w - livePair.spotRate) / livePair.high52w) * 100) },
+-                  { label: 'From 52W Low', value: Math.abs(((livePair.spotRate - livePair.low52w) / livePair.low52w) * 100) },
++                  { label: 'From 52W High', value: (livePair.high52w === null || livePair.spotRate === null || livePair.high52w === 0) ? null : -Math.abs(((livePair.high52w - livePair.spotRate) / livePair.high52w) * 100) },
++                  { label: 'From 52W Low', value: (livePair.low52w === null || livePair.spotRate === null || livePair.low52w === 0) ? null : Math.abs(((livePair.spotRate - livePair.low52w) / livePair.low52w) * 100) },
+                 ].map(p => (
+                   <div key={p.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6 }}>{p.label}</div>
+@@ -399,9 +405,9 @@ const { price: livePriceData } = usePrice(forexSymbol);
+               </div>
+               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, marginBottom: 16 }}>
+                 {[
+-                  { label: 'Spot Rate', value: livePair.spotRate.toFixed(4), color: 'var(--text-primary)' },
+-                  { label: 'PPP Fair Value', value: livePair.pppValue.toFixed(4), color: '#D4AF37' },
+-                  { label: 'Over/Under Valued', value: `${pppDeviation >= 0 ? '+' : ''}${pppDeviation.toFixed(1)}%`, color: isOvervalued ? '#EF4444' : '#22C55E' },
++                  { label: 'Spot Rate', value: livePair.spotRate === null ? 'Unavailable' : livePair.spotRate.toFixed(4), color: 'var(--text-primary)' },
++                  { label: 'PPP Fair Value', value: livePair.pppValue === null ? 'Unavailable' : livePair.pppValue.toFixed(4), color: '#D4AF37' },
++                  { label: 'Over/Under Valued', value: pppDeviation === null ? 'Unavailable' : `${pppDeviation >= 0 ? '+' : ''}${pppDeviation.toFixed(1)}%`, color: isOvervalued ? '#EF4444' : '#22C55E' },
+                 ].map(p => (
+                   <div key={p.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>{p.label.toUpperCase()}</div>
+@@ -411,7 +417,9 @@ const { price: livePriceData } = usePrice(forexSymbol);
+               </div>
+               <div style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, borderLeft: '3px solid #D4AF37' }}>
+                 <p style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0 }}>
+-                  {isOvervalued
++                  {pppDeviation === null
++                    ? 'PPP deviation unavailable — no spot observation.'
++                    : isOvervalued
+                     ? `${livePair.baseCurrency} is overvalued by ${Math.abs(pppDeviation).toFixed(1)}% vs ${livePair.quoteCurrency} based on PPP. Ray Dalio's debt cycle model suggests mean reversion risk.`
+                     : `${livePair.baseCurrency} is undervalued by ${Math.abs(pppDeviation).toFixed(1)}% vs ${livePair.quoteCurrency} based on PPP. Druckenmiller sees potential upside catalyst if macro turns.`}
+                 </p>
+@@ -422,15 +430,15 @@ const { price: livePriceData } = usePrice(forexSymbol);
+             <div className="card-sacred" style={{ padding: 24 }}>
+               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>MACRO EDGE ANALYSIS</div>
+               {technicalEdge.map((te, i) => {
+-                const good = te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg;
++                const good = te.stockVal !== null && te.sectorAvg !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
+                 return (
+                   <div key={i} style={{ marginBottom: 14, padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: `1px solid ${good ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}` }}>
+                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+                       <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>{te.metric}</span>
+-                      <span style={{ fontSize: 12, fontWeight: 700, color: good ? '#22C55E' : '#EF4444' }}>{te.stockVal.toFixed(2)}{te.unit}</span>
++                      <span style={{ fontSize: 12, fontWeight: 700, color: good ? '#22C55E' : '#EF4444' }}>{te.stockVal === null ? 'Unavailable' : te.stockVal.toFixed(2)}{te.unit}</span>
+                     </div>
+                     <div style={{ height: 6, background: 'rgba(51,65,85,0.5)', borderRadius: 3, marginBottom: 8, overflow: 'hidden' }}>
+-                      <div style={{ height: '100%', width: Math.min(100, Math.abs(te.stockVal) * 10) + '%', background: good ? '#22C55E' : '#EF4444', borderRadius: 3 }} />
++                      <div style={{ height: '100%', width: (te.stockVal === null ? 0 : Math.min(100, Math.abs(te.stockVal) * 10)) + '%', background: good ? '#22C55E' : '#EF4444', borderRadius: 3 }} />
+                     </div>
+                     <div style={{ fontSize: 10, color: '#D4AF37' }}>{te.insight}</div>
+                   </div>
+@@ -443,9 +451,9 @@ const { price: livePriceData } = usePrice(forexSymbol);
+               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>24H TRADING STATISTICS</div>
+               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
+                 {[
+-                  { label: '24h Volume', value: `$${(livePair.volume24h / 1e9).toFixed(2)}B`, color: '#60a5fa' },
++                  { label: '24h Volume', value: livePair.volume24h === null ? 'Unavailable' : `$${(livePair.volume24h / 1e9).toFixed(2)}B`, color: '#60a5fa' },
+                   { label: 'Liquidity', value: livePair.liquidity, color: livePair.liquidity === 'HIGH' ? '#22C55E' : '#D4AF37' },
+-                  { label: 'Volatility Class', value: livePair.volatility < 5 ? 'LOW' : livePair.volatility < 7 ? 'MEDIUM' : 'HIGH', color: volColor(livePair.volatility) },
++                  { label: 'Volatility Class', value: livePair.volatility === null ? 'UNAVAILABLE' : livePair.volatility < 5 ? 'LOW' : livePair.volatility < 7 ? 'MEDIUM' : 'HIGH', color: volColor(livePair.volatility) },
+                 ].map(s => (
+                   <div key={s.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6 }}>{s.label}</div>
+@@ -473,14 +481,14 @@ const { price: livePriceData } = usePrice(forexSymbol);
+                   { country: livePair.baseCurrency, rate: livePair.interestDiff.base },
+                   { country: livePair.quoteCurrency, rate: livePair.interestDiff.quote },
+                 ].map(cb => {
+-                  const stance = cb.rate > 6 ? 'HAWKISH' : cb.rate > 4 ? 'NEUTRAL' : 'DOVISH';
++                  const stance = cb.rate === null ? 'UNAVAILABLE' : cb.rate > 6 ? 'HAWKISH' : cb.rate > 4 ? 'NEUTRAL' : 'DOVISH';
+                   const stanceColor = stance === 'HAWKISH' ? '#EF4444' : stance === 'NEUTRAL' ? '#D4AF37' : '#22C55E';
+                   return (
+                     <div key={cb.country} style={{ padding: 20, background: 'var(--bg-secondary)', borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
+                       <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 12 }}>{cb.country} Central Bank</div>
+                       <div style={{ marginBottom: 10 }}>
+                         <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 4 }}>POLICY RATE</div>
+-                        <div style={{ fontSize: 24, fontWeight: 700, fontFamily: 'monospace', color: '#D4AF37' }}>{cb.rate.toFixed(2)}%</div>
++                        <div style={{ fontSize: 24, fontWeight: 700, fontFamily: 'monospace', color: '#D4AF37' }}>{cb.rate === null ? 'Unavailable' : `${cb.rate.toFixed(2)}%`}</div>
+                       </div>
+                       <span style={{ fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 6, background: stanceColor + '20', color: stanceColor }}>{stance}</span>
+                     </div>
+@@ -539,12 +547,14 @@ const { price: livePriceData } = usePrice(forexSymbol);
+             {/* Carry Trade */}
+             <div className="card-sacred" style={{ padding: 24 }}>
+               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>CARRY TRADE ANALYSIS</div>
+-              <div style={{ padding: 20, background: 'var(--bg-secondary)', borderRadius: 10, borderLeft: `3px solid ${livePair.interestDiff.diff >= 0 ? '#22C55E' : '#EF4444'}`, marginBottom: 12 }}>
+-                <div style={{ fontSize: 11, fontWeight: 700, color: livePair.interestDiff.diff >= 0 ? '#22C55E' : '#EF4444', marginBottom: 8 }}>
+-                  {livePair.interestDiff.diff >= 0 ? 'POSITIVE CARRY OPPORTUNITY' : 'NEGATIVE CARRY — REVERSE TRADE'}
++              <div style={{ padding: 20, background: 'var(--bg-secondary)', borderRadius: 10, borderLeft: `3px solid ${livePair.interestDiff.diff !== null && livePair.interestDiff.diff >= 0 ? '#22C55E' : '#EF4444'}`, marginBottom: 12 }}>
++                <div style={{ fontSize: 11, fontWeight: 700, color: livePair.interestDiff.diff !== null && livePair.interestDiff.diff >= 0 ? '#22C55E' : '#EF4444', marginBottom: 8 }}>
++                  {livePair.interestDiff.diff === null ? 'CARRY UNAVAILABLE — NO RATE OBSERVATION' : livePair.interestDiff.diff >= 0 ? 'POSITIVE CARRY OPPORTUNITY' : 'NEGATIVE CARRY — REVERSE TRADE'}
+                 </div>
+                 <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7, margin: 0 }}>
+-                  {livePair.interestDiff.diff >= 0
++                  {livePair.interestDiff.diff === null
++                    ? 'Carry unavailable — policy-rate differential not observed.'
++                    : livePair.interestDiff.diff >= 0 && livePair.interestDiff.quote !== null && livePair.interestDiff.base !== null
+                     ? `Borrowing ${livePair.quoteCurrency} at ${livePair.interestDiff.quote.toFixed(2)}% to invest in ${livePair.baseCurrency} at ${livePair.interestDiff.base.toFixed(2)}% yields +${livePair.interestDiff.diff.toFixed(2)}% annually (excluding FX risk). Soros would size this based on trend confirmation.`
+                     : `Negative carry of ${livePair.interestDiff.diff.toFixed(2)}%. ${livePair.baseCurrency} yields less than ${livePair.quoteCurrency}. Dalio suggests this pair needs strong trend momentum to overcome carry drag.`}
+                 </p>
+@@ -604,7 +614,7 @@ const { price: livePriceData } = usePrice(forexSymbol);
+             <div className="card-sacred" style={{ padding: 24 }}>
+               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>MACRO EDGE</div>
+               {technicalEdge.map((te, i) => {
+-                const good = te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg;
++                const good = te.stockVal !== null && te.sectorAvg !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
+                 return (
+                   <div key={i} style={{ marginBottom: 14, padding: 16, background: 'rgba(17,24,39,0.8)', border: `1px solid ${good ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)'}`, borderRadius: 12 }}>
+                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
+diff --git a/data/bonds.ts b/data/bonds.ts
+index 62c5ef6..bb8ebf6 100644
+--- a/data/bonds.ts
++++ b/data/bonds.ts
+@@ -4,16 +4,20 @@ export interface Bond {
+   issuer:      string;
+   type:        'G-Sec' | 'SDL' | 'Corporate' | 'T-Bill' | 'US-Treasury';
+   country:     string;
++  // S0G-2: static seed rows carry NO feed. Market numerics are null
++  // (unavailable), never invented yields/prices. maturityYears is
++  // structural tenor metadata (definitional from maturityDate), not a
++  // market observation, so it stays a number.
+   maturityYears: number;
+   maturityDate:  string;
+-  coupon:      number;
+-  couponRate:  number;
+-  ytm:         number;
+-  price:       number;
+-  duration:    number;
++  coupon:      number | null;
++  couponRate:  number | null;
++  ytm:         number | null;
++  price:       number | null;
++  duration:    number | null;
+   riskRating:  string;
+   rating:      string;
+-  spread:      number;
++  spread:      number | null;
+ }
+ 
+ export const BONDS: Bond[] = [
+@@ -21,22 +25,22 @@ export const BONDS: Bond[] = [
+   // sovereigns are not CRA-rated, and invented AAA/AA ratings read as
+   // verified data. Corporate rows keep illustrative ratings under the
+   // page's REFERENCE labelling.
+-  { symbol: 'IN6YS',           name: 'India 6Y G-Sec',                  issuer: 'Govt of India',     type: 'G-Sec',        country: 'India', maturityYears: 6,    maturityDate: '2032-01-15', coupon: 6.80, couponRate: 6.80, ytm: 6.95, price: 99.50,  duration: 5.2,  riskRating: 'SOV', rating: 'SOV', spread: 0   },
+-  { symbol: 'IN10YS',          name: 'India 10Y G-Sec',                 issuer: 'Govt of India',     type: 'G-Sec',        country: 'India', maturityYears: 10,   maturityDate: '2036-04-15', coupon: 7.10, couponRate: 7.10, ytm: 7.08, price: 101.20, duration: 8.5,  riskRating: 'SOV', rating: 'SOV', spread: 0   },
+-  { symbol: 'IN15YS',          name: 'India 15Y G-Sec',                 issuer: 'Govt of India',     type: 'G-Sec',        country: 'India', maturityYears: 15,   maturityDate: '2041-06-15', coupon: 7.25, couponRate: 7.25, ytm: 7.18, price: 102.10, duration: 12.8, riskRating: 'SOV', rating: 'SOV', spread: 0   },
+-  { symbol: 'IN2YS',           name: 'India 2Y G-Sec',                  issuer: 'Govt of India',     type: 'G-Sec',        country: 'India', maturityYears: 2,    maturityDate: '2028-01-15', coupon: 6.50, couponRate: 6.50, ytm: 6.94, price: 98.80,  duration: 1.9,  riskRating: 'SOV', rating: 'SOV', spread: 0   },
+-  { symbol: 'MAHARASHTRA_SDL', name: 'Maharashtra SDL 10Y',             issuer: 'Govt of Maharashtra', type: 'SDL',        country: 'India', maturityYears: 10,   maturityDate: '2036-03-20', coupon: 7.45, couponRate: 7.45, ytm: 7.52, price: 98.50,  duration: 8.2,  riskRating: 'SOV', rating: 'SOV', spread: 44  },
+-  { symbol: 'KARNATAKA_SDL',   name: 'Karnataka SDL 10Y',               issuer: 'Govt of Karnataka', type: 'SDL',        country: 'India', maturityYears: 10,   maturityDate: '2036-04-15', coupon: 7.40, couponRate: 7.40, ytm: 7.48, price: 98.70,  duration: 8.3,  riskRating: 'SOV',  rating: 'SOV',  spread: 40  },
+-  { symbol: 'TAMIL_NADU_SDL',  name: 'Tamil Nadu SDL 10Y',              issuer: 'Govt of Tamil Nadu', type: 'SDL',        country: 'India', maturityYears: 10,   maturityDate: '2036-05-10', coupon: 7.35, couponRate: 7.35, ytm: 7.45, price: 99.00,  duration: 8.1,  riskRating: 'SOV', rating: 'SOV', spread: 37  },
+-  { symbol: 'RELIANCE_CORP',   name: 'Reliance Corporate Bond 10Y',     issuer: 'Reliance Industries', type: 'Corporate', country: 'India', maturityYears: 10,   maturityDate: '2036-02-28', coupon: 8.25, couponRate: 8.25, ytm: 8.35, price: 97.80,  duration: 7.9,  riskRating: 'AA',  rating: 'AA',  spread: 127 },
+-  { symbol: 'HDFC_CORP',       name: 'HDFC Bank Corporate Bond 10Y',    issuer: 'HDFC Bank',         type: 'Corporate',  country: 'India', maturityYears: 10,   maturityDate: '2036-03-15', coupon: 7.95, couponRate: 7.95, ytm: 8.05, price: 98.50,  duration: 8.0,  riskRating: 'AA+', rating: 'AA+', spread: 97  },
+-  { symbol: 'TATACAP_CORP',   name: 'Tata Capital NCD 7Y',             issuer: 'Tata Capital Financial Services',       type: 'Corporate',  country: 'India', maturityYears: 7,    maturityDate: '2033-01-20', coupon: 7.50, couponRate: 7.50, ytm: 7.60, price: 99.20,  duration: 6.2,  riskRating: 'AA+', rating: 'AA+', spread: 52  },
+-  { symbol: 'US2Y',            name: 'US Treasury 2Y',                  issuer: 'US Treasury',       type: 'US-Treasury', country: 'USA', maturityYears: 2,    maturityDate: '2028-01-15', coupon: 4.35, couponRate: 4.35, ytm: 4.42, price: 100.50, duration: 1.95, riskRating: 'SOV', rating: 'SOV', spread: 0   },
+-  { symbol: 'US5Y',            name: 'US Treasury 5Y',                  issuer: 'US Treasury',       type: 'US-Treasury', country: 'USA', maturityYears: 5,    maturityDate: '2031-01-15', coupon: 4.10, couponRate: 4.10, ytm: 4.28, price: 101.20, duration: 4.65, riskRating: 'SOV', rating: 'SOV', spread: 0   },
+-  { symbol: 'US10Y',           name: 'US Treasury 10Y',                 issuer: 'US Treasury',       type: 'US-Treasury', country: 'USA', maturityYears: 10,   maturityDate: '2036-01-15', coupon: 4.15, couponRate: 4.15, ytm: 4.42, price: 101.80, duration: 9.20, riskRating: 'SOV', rating: 'SOV', spread: 0   },
+-  { symbol: 'US30Y',           name: 'US Treasury 30Y',                 issuer: 'US Treasury',       type: 'US-Treasury', country: 'USA', maturityYears: 30,   maturityDate: '2056-01-15', coupon: 4.45, couponRate: 4.45, ytm: 4.68, price: 102.50, duration: 20.50, riskRating: 'SOV', rating: 'SOV', spread: 0  },
++  { symbol: 'IN6YS',           name: 'India 6Y G-Sec',                  issuer: 'Govt of India',     type: 'G-Sec',        country: 'India', maturityYears: 6,    maturityDate: '2032-01-15', coupon: null, couponRate: null, ytm: null, price: null,  duration: null,  riskRating: 'SOV', rating: 'SOV', spread: null   },
++  { symbol: 'IN10YS',          name: 'India 10Y G-Sec',                 issuer: 'Govt of India',     type: 'G-Sec',        country: 'India', maturityYears: 10,   maturityDate: '2036-04-15', coupon: null, couponRate: null, ytm: null, price: null, duration: null,  riskRating: 'SOV', rating: 'SOV', spread: null   },
++  { symbol: 'IN15YS',          name: 'India 15Y G-Sec',                 issuer: 'Govt of India',     type: 'G-Sec',        country: 'India', maturityYears: 15,   maturityDate: '2041-06-15', coupon: null, couponRate: null, ytm: null, price: null, duration: null, riskRating: 'SOV', rating: 'SOV', spread: null   },
++  { symbol: 'IN2YS',           name: 'India 2Y G-Sec',                  issuer: 'Govt of India',     type: 'G-Sec',        country: 'India', maturityYears: 2,    maturityDate: '2028-01-15', coupon: null, couponRate: null, ytm: null, price: null,  duration: null,  riskRating: 'SOV', rating: 'SOV', spread: null   },
++  { symbol: 'MAHARASHTRA_SDL', name: 'Maharashtra SDL 10Y',             issuer: 'Govt of Maharashtra', type: 'SDL',        country: 'India', maturityYears: 10,   maturityDate: '2036-03-20', coupon: null, couponRate: null, ytm: null, price: null,  duration: null,  riskRating: 'SOV', rating: 'SOV', spread: null  },
++  { symbol: 'KARNATAKA_SDL',   name: 'Karnataka SDL 10Y',               issuer: 'Govt of Karnataka', type: 'SDL',        country: 'India', maturityYears: 10,   maturityDate: '2036-04-15', coupon: null, couponRate: null, ytm: null, price: null,  duration: null,  riskRating: 'SOV',  rating: 'SOV',  spread: null  },
++  { symbol: 'TAMIL_NADU_SDL',  name: 'Tamil Nadu SDL 10Y',              issuer: 'Govt of Tamil Nadu', type: 'SDL',        country: 'India', maturityYears: 10,   maturityDate: '2036-05-10', coupon: null, couponRate: null, ytm: null, price: null,  duration: null,  riskRating: 'SOV', rating: 'SOV', spread: null  },
++  { symbol: 'RELIANCE_CORP',   name: 'Reliance Corporate Bond 10Y',     issuer: 'Reliance Industries', type: 'Corporate', country: 'India', maturityYears: 10,   maturityDate: '2036-02-28', coupon: null, couponRate: null, ytm: null, price: null,  duration: null,  riskRating: 'AA',  rating: 'AA',  spread: null },
++  { symbol: 'HDFC_CORP',       name: 'HDFC Bank Corporate Bond 10Y',    issuer: 'HDFC Bank',         type: 'Corporate',  country: 'India', maturityYears: 10,   maturityDate: '2036-03-15', coupon: null, couponRate: null, ytm: null, price: null,  duration: null,  riskRating: 'AA+', rating: 'AA+', spread: null  },
++  { symbol: 'TATACAP_CORP',   name: 'Tata Capital NCD 7Y',             issuer: 'Tata Capital Financial Services',       type: 'Corporate',  country: 'India', maturityYears: 7,    maturityDate: '2033-01-20', coupon: null, couponRate: null, ytm: null, price: null,  duration: null,  riskRating: 'AA+', rating: 'AA+', spread: null  },
++  { symbol: 'US2Y',            name: 'US Treasury 2Y',                  issuer: 'US Treasury',       type: 'US-Treasury', country: 'USA', maturityYears: 2,    maturityDate: '2028-01-15', coupon: null, couponRate: null, ytm: null, price: null, duration: null, riskRating: 'SOV', rating: 'SOV', spread: null   },
++  { symbol: 'US5Y',            name: 'US Treasury 5Y',                  issuer: 'US Treasury',       type: 'US-Treasury', country: 'USA', maturityYears: 5,    maturityDate: '2031-01-15', coupon: null, couponRate: null, ytm: null, price: null, duration: null, riskRating: 'SOV', rating: 'SOV', spread: null   },
++  { symbol: 'US10Y',           name: 'US Treasury 10Y',                 issuer: 'US Treasury',       type: 'US-Treasury', country: 'USA', maturityYears: 10,   maturityDate: '2036-01-15', coupon: null, couponRate: null, ytm: null, price: null, duration: null, riskRating: 'SOV', rating: 'SOV', spread: null   },
++  { symbol: 'US30Y',           name: 'US Treasury 30Y',                 issuer: 'US Treasury',       type: 'US-Treasury', country: 'USA', maturityYears: 30,   maturityDate: '2056-01-15', coupon: null, couponRate: null, ytm: null, price: null, duration: null, riskRating: 'SOV', rating: 'SOV', spread: null  },
+   // round5: IN91DTB removed — matured 2026-08-15
+-  { symbol: 'IN182DTB',        name: 'India T-Bill 182D',               issuer: 'Govt of India',     type: 'T-Bill',     country: 'India', maturityYears: 0.5,  maturityDate: '2026-11-15', coupon: 0,    couponRate: 0,    ytm: 6.85, price: 96.82,  duration: 0.5,  riskRating: 'SOV', rating: 'SOV', spread: 0   },
++  { symbol: 'IN182DTB',        name: 'India T-Bill 182D',               issuer: 'Govt of India',     type: 'T-Bill',     country: 'India', maturityYears: 0.5,  maturityDate: '2026-11-15', coupon: null,    couponRate: null,    ytm: null, price: null,  duration: null,  riskRating: 'SOV', rating: 'SOV', spread: null   },
+   // round5: US3MTB removed — matured 2026-08-15
+ ];
+ 
+diff --git a/data/crypto.ts b/data/crypto.ts
+index 0c92ab9..8a2c516 100644
+--- a/data/crypto.ts
++++ b/data/crypto.ts
+@@ -1,35 +1,37 @@
++// S0G-2: static seed rows carry NO feed. Numeric fields are null
++// (unavailable), never invented prices.
+ export interface CryptoAsset {
+   symbol: string;
+   name: string;
+   emoji: string;
+-  price: number;
+-  marketCap: number;
+-  volume24h: number;
+-  change24h: number;
+-  change7d: number;
+-  rsi: number;
++  price: number | null;
++  marketCap: number | null;
++  volume24h: number | null;
++  change24h: number | null;
++  change7d: number | null;
++  rsi: number | null;
+   macd: string;
+-  moving200d: number;
+-  fromAth: number;
++  moving200d: number | null;
++  fromAth: number | null;
+   sector: string;
+ }
+ 
+ export const CRYPTO_ASSETS: CryptoAsset[] = [
+-  { symbol: 'BTC', name: 'Bitcoin', emoji: '₿', price: 98500, marketCap: 1950000000000, volume24h: 45000000000, change24h: 2.45, change7d: 8.2, rsi: 62, macd: 'BULLISH', moving200d: 85000, fromAth: -15.2, sector: 'Store of Value' },
+-  { symbol: 'ETH', name: 'Ethereum', emoji: '⟠', price: 3850, marketCap: 465000000000, volume24h: 22000000000, change24h: 3.1, change7d: 10.5, rsi: 65, macd: 'BULLISH', moving200d: 3200, fromAth: -18.5, sector: 'Smart Contract Platform' },
+-  { symbol: 'BNB', name: 'Binance Coin', emoji: '🔶', price: 685, marketCap: 98000000000, volume24h: 2800000000, change24h: 1.8, change7d: 5.2, rsi: 58, macd: 'NEUTRAL', moving200d: 580, fromAth: -25.3, sector: 'Exchange Token' },
+-  { symbol: 'SOL', name: 'Solana', emoji: '◎', price: 245, marketCap: 118000000000, volume24h: 8500000000, change24h: 5.2, change7d: 15.8, rsi: 72, macd: 'BULLISH', moving200d: 180, fromAth: -35.2, sector: 'Smart Contract Platform' },
+-  { symbol: 'ADA', name: 'Cardano', emoji: '₳', price: 1.15, marketCap: 41000000000, volume24h: 1200000000, change24h: -0.5, change7d: 3.2, rsi: 52, macd: 'NEUTRAL', moving200d: 0.95, fromAth: -62.5, sector: 'Smart Contract Platform' },
+-  { symbol: 'AVAX', name: 'Avalanche', emoji: '🔺', price: 42, marketCap: 17000000000, volume24h: 850000000, change24h: 2.8, change7d: 12.5, rsi: 68, macd: 'BULLISH', moving200d: 32, fromAth: -48.2, sector: 'Smart Contract Platform' },
+-  { symbol: 'DOT', name: 'Polkadot', emoji: '⬤', price: 9.8, marketCap: 14500000000, volume24h: 420000000, change24h: 1.2, change7d: 6.5, rsi: 55, macd: 'NEUTRAL', moving200d: 8.5, fromAth: -78.5, sector: 'Interoperability' },
++  { symbol: 'BTC', name: 'Bitcoin', emoji: '₿', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'Store of Value' },
++  { symbol: 'ETH', name: 'Ethereum', emoji: '⟠', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'Smart Contract Platform' },
++  { symbol: 'BNB', name: 'Binance Coin', emoji: '🔶', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'Exchange Token' },
++  { symbol: 'SOL', name: 'Solana', emoji: '◎', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'Smart Contract Platform' },
++  { symbol: 'ADA', name: 'Cardano', emoji: '₳', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'Smart Contract Platform' },
++  { symbol: 'AVAX', name: 'Avalanche', emoji: '🔺', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'Smart Contract Platform' },
++  { symbol: 'DOT', name: 'Polkadot', emoji: '⬤', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'Interoperability' },
+   // Round-5 audit (finding 15): MATIC rebranded to POL (Sep 2024);
+   // MKR rebranded to SKY (Sky, formerly MakerDAO). Live layer uses the
+   // current CoinGecko ids (polygon-ecosystem-token, sky) — verified.
+-  { symbol: 'POL', name: 'Polygon', emoji: '⬡', price: 0.107, marketCap: 8800000000, volume24h: 580000000, change24h: 3.5, change7d: 18.2, rsi: 70, macd: 'BULLISH', moving200d: 0.72, fromAth: -65.8, sector: 'Layer 2' },
+-  { symbol: 'LINK', name: 'Chainlink', emoji: '🔗', price: 28.5, marketCap: 18000000000, volume24h: 950000000, change24h: 2.1, change7d: 9.8, rsi: 61, macd: 'BULLISH', moving200d: 22, fromAth: -42.5, sector: 'Oracle' },
+-  { symbol: 'UNI', name: 'Uniswap', emoji: '🦄', price: 15.2, marketCap: 11500000000, volume24h: 380000000, change24h: 1.5, change7d: 7.2, rsi: 59, macd: 'NEUTRAL', moving200d: 12.8, fromAth: -55.2, sector: 'DeFi' },
+-  { symbol: 'AAVE', name: 'Aave', emoji: '👻', price: 285, marketCap: 4200000000, volume24h: 320000000, change24h: 4.2, change7d: 14.5, rsi: 66, macd: 'BULLISH', moving200d: 220, fromAth: -38.5, sector: 'DeFi' },
+-  { symbol: 'SKY', name: 'Sky (formerly Maker)', emoji: '🏦', price: 0.084, marketCap: 2650000000, volume24h: 180000000, change24h: 2.8, change7d: 10.2, rsi: 63, macd: 'BULLISH', moving200d: 2400, fromAth: -45.2, sector: 'DeFi' },
++  { symbol: 'POL', name: 'Polygon', emoji: '⬡', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'Layer 2' },
++  { symbol: 'LINK', name: 'Chainlink', emoji: '🔗', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'Oracle' },
++  { symbol: 'UNI', name: 'Uniswap', emoji: '🦄', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'DeFi' },
++  { symbol: 'AAVE', name: 'Aave', emoji: '👻', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'DeFi' },
++  { symbol: 'SKY', name: 'Sky (formerly Maker)', emoji: '🏦', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'DeFi' },
+ ];
+ 
+ export const FEAR_GREED_INDEX = {
+@@ -47,13 +49,16 @@ export const FEAR_GREED_INDEX = {
+ // One source of truth (C4): the caps. The derivation is pinned by
+ // test/crypto.dominance.test.ts, whose source scan fails on any
+ // numeric dominance literal in this file.
+-const TOTAL_MARKET_CAP = CRYPTO_ASSETS.reduce((sum, c) => sum + c.marketCap, 0);
++const TOTAL_MARKET_CAP = CRYPTO_ASSETS.reduce((sum, c) => sum + (c.marketCap ?? 0), 0);
+ 
+ const capOf = (symbol: string) =>
+   CRYPTO_ASSETS.find((c) => c.symbol === symbol)?.marketCap ?? 0;
+ 
+-/** An asset's share of the dataset's total market cap, in % at 1 dp. */
+-export function assetDominance(symbol: string): number {
++/** An asset's share of the dataset's total market cap, in % at 1 dp.
++ *  S0G-2: null when no caps are observed — a 0/0 share is unavailable,
++ *  never a fabricated 0.0%. */
++export function assetDominance(symbol: string): number | null {
++  if (TOTAL_MARKET_CAP === 0) return null;
+   return Math.round((capOf(symbol) / TOTAL_MARKET_CAP) * 1000) / 10;
+ }
+ 
+@@ -61,7 +66,7 @@ export const MARKET_DOMINANCE = {
+   btc: assetDominance('BTC'),
+   eth: assetDominance('ETH'),
+   bnb: assetDominance('BNB'),
+-  others: Math.round(
++  others: TOTAL_MARKET_CAP === 0 ? null : Math.round(
+     ((TOTAL_MARKET_CAP - capOf('BTC') - capOf('ETH') - capOf('BNB')) /
+       TOTAL_MARKET_CAP) *
+       1000,
+@@ -69,20 +74,28 @@ export const MARKET_DOMINANCE = {
+ };
+ 
+ export function getCryptoMetrics() {
+-  const totalMarketCap = TOTAL_MARKET_CAP;
+-  const totalVolume = CRYPTO_ASSETS.reduce((sum, c) => sum + c.volume24h, 0);
+-  const avgChange24h = CRYPTO_ASSETS.reduce((sum, c) => sum + c.change24h, 0) / CRYPTO_ASSETS.length;
+-  const avgRSI = Math.round(CRYPTO_ASSETS.reduce((sum, c) => sum + c.rsi, 0) / CRYPTO_ASSETS.length);
+-  const gainers = CRYPTO_ASSETS.filter(c => c.change24h > 0).length;
+-  const losers = CRYPTO_ASSETS.filter(c => c.change24h < 0).length;
+-  const sentiment = avgRSI >= 60 ? 'BULLISH' : avgRSI >= 40 ? 'NEUTRAL' : 'BEARISH';
+-  
++  // S0G-2: aggregate only observed values; unobserved fields report
++  // null / 'UNAVAILABLE' instead of a fabricated zero-based average.
++  const observed = (v: number | null): v is number => v !== null;
++  const caps = CRYPTO_ASSETS.map(c => c.marketCap).filter(observed);
++  const vols = CRYPTO_ASSETS.map(c => c.volume24h).filter(observed);
++  const changes = CRYPTO_ASSETS.map(c => c.change24h).filter(observed);
++  const rsis = CRYPTO_ASSETS.map(c => c.rsi).filter(observed);
++  const totalMarketCap = caps.length > 0 ? caps.reduce((sum, v) => sum + v, 0) : null;
++  const totalVolume = vols.length > 0 ? vols.reduce((sum, v) => sum + v, 0) : null;
++  const avgChange24h = changes.length > 0 ? changes.reduce((sum, v) => sum + v, 0) / changes.length : null;
++  const avgRSI = rsis.length > 0 ? Math.round(rsis.reduce((sum, v) => sum + v, 0) / rsis.length) : null;
++  const gainers = changes.filter(v => v > 0).length;
++  const losers = changes.filter(v => v < 0).length;
++  const sentiment: 'BULLISH' | 'NEUTRAL' | 'BEARISH' | 'UNAVAILABLE' =
++    avgRSI === null ? 'UNAVAILABLE' : avgRSI >= 60 ? 'BULLISH' : avgRSI >= 40 ? 'NEUTRAL' : 'BEARISH';
++
+   return { totalMarketCap, totalVolume, avgChange24h, avgRSI, gainers, losers, sentiment };
+ }
+ 
+ // ── Crypto-Native On-Chain Metrics ──────────────────────────────────────────
+ export interface CryptoOnChain {
+-  dominance?: number;        // % of total crypto market cap
++  dominance?: number | null; // % of total crypto market cap (null = caps unobserved)
+   fundingRate?: number;      // 8h perpetual funding rate (%)
+   openInterest?: number;     // futures open interest ($B)
+   exchangeNetflow?: number;  // 7d net exchange flow (K coins; negative = outflow = bullish)
+diff --git a/data/forex.ts b/data/forex.ts
+index 7f28fe0..2cb57f0 100644
+--- a/data/forex.ts
++++ b/data/forex.ts
+@@ -6,42 +6,44 @@ export interface ForexPair {
+   quote:          string;
+   baseCurrency:   string;
+   quoteCurrency:  string;
+-  rate:           number;
+-  spotRate:       number;
+-  bid:            number;
+-  ask:            number;
+-  spread:         number;
+-  change:         number;
+-  changePct:      number;
+-  change24h:      number;
+-  high52w:        number;
+-  low52w:         number;
+-  volatility:     number;
+-  volume24h:      number;
+-  forward1M:      number;
+-  forward3M:      number;
+-  forward6M:      number;
+-  forward1Y:      number;
+-  forward12M:     number;
+-  pppRate:        number;
+-  pppValue:       number;
++  rate:           number | null;
++  spotRate:       number | null;
++  bid:            number | null;
++  ask:            number | null;
++  spread:         number | null;
++  change:         number | null;
++  changePct:      number | null;
++  change24h:      number | null;
++  high52w:        number | null;
++  low52w:         number | null;
++  volatility:     number | null;
++  volume24h:      number | null;
++  forward1M:      number | null;
++  forward3M:      number | null;
++  forward6M:      number | null;
++  forward1Y:      number | null;
++  forward12M:     number | null;
++  pppRate:        number | null;
++  pppValue:       number | null;
+   liquidity:      string;
+   interestDiff: {
+-    base:  number;
+-    quote: number;
+-    diff:  number;
++    base:  number | null;
++    quote: number | null;
++    diff:  number | null;
+   };
+ }
+ 
++// S0G-2: static seed rows carry NO feed. Every numeric input is null
++// (unavailable); derivations only run on non-null inputs.
+ function makePair(
+   symbol: string, name: string, pair: string,
+   base: string, quote: string,
+-  rate: number, change: number, changePct: number,
+-  high52w: number, low52w: number, volatility: number,
+-  volume24h: number, spread: number,
+-  forward1M: number, forward3M: number, forward6M: number, forward1Y: number,
+-  pppRate: number,
+-  baseRate: number, quoteRate: number
++  rate: number | null, change: number | null, changePct: number | null,
++  high52w: number | null, low52w: number | null, volatility: number | null,
++  volume24h: number | null, spread: number | null,
++  forward1M: number | null, forward3M: number | null, forward6M: number | null, forward1Y: number | null,
++  pppRate: number | null,
++  baseRate: number | null, quoteRate: number | null
+ ): ForexPair {
+   return {
+     symbol, name, pair, base, quote,
+@@ -49,8 +51,8 @@ function makePair(
+     quoteCurrency: quote,
+     rate,
+     spotRate: rate,
+-    bid: rate - spread / 2,
+-    ask: rate + spread / 2,
++    bid: rate !== null && spread !== null ? rate - spread / 2 : null,
++    ask: rate !== null && spread !== null ? rate + spread / 2 : null,
+     spread,
+     change, changePct,
+     change24h: changePct,
+@@ -59,31 +61,31 @@ function makePair(
+     forward1M, forward3M, forward6M, forward1Y,
+     forward12M: forward1Y,
+     pppRate, pppValue: pppRate,
+-    liquidity: volume24h > 5e9 ? 'HIGH' : volume24h > 2e9 ? 'MEDIUM' : 'LOW',
++    liquidity: volume24h === null ? 'UNAVAILABLE' : volume24h > 5e9 ? 'HIGH' : volume24h > 2e9 ? 'MEDIUM' : 'LOW',
+     interestDiff: {
+       base:  baseRate,
+       quote: quoteRate,
+-      diff:  baseRate - quoteRate,
++      diff:  baseRate !== null && quoteRate !== null ? baseRate - quoteRate : null,
+     },
+   };
+ }
+ 
+ export const FOREX_PAIRS: ForexPair[] = [
+-  makePair('EURUSD',  'Euro / US Dollar',                'EUR/USD', 'EUR', 'USD', 1.0850,  0.0015, 0.14,  1.1250, 0.9850, 4.2, 7200000000,  0.0002, 1.0860, 1.0880, 1.0910, 1.0950, 1.05,   4.50, 5.50),
+-  makePair('GBPUSD',  'British Pound / US Dollar',       'GBP/USD', 'GBP', 'USD', 1.2680,  0.0028, 0.22,  1.3500, 1.2000, 5.1, 4800000000,  0.0003, 1.2695, 1.2725, 1.2770, 1.2840, 1.22,   5.25, 5.50),
++  makePair('EURUSD',  'Euro / US Dollar',                'EUR/USD', 'EUR', 'USD', null,  null, null,  null, null, null, null,  null, null, null, null, null, null,   null, null,),
++  makePair('GBPUSD',  'British Pound / US Dollar',       'GBP/USD', 'GBP', 'USD', null,  null, null,  null, null, null, null,  null, null, null, null, null, null,   null, null,),
+   // Round-5 audit (finding 14): quoted per market convention (USD/JPY,
+   // not JPY/USD); the old 0.0067 rate rendered as "0.01" after 2-dp
+   // rounding. Forwards follow covered interest parity: JPY (0.10%)
+   // appreciates forward against USD (5.50%).
+-  makePair('USDJPY',  'US Dollar / Japanese Yen',        'USD/JPY', 'USD', 'JPY', 149.25,  1.12,   0.75,  161.29, 138.89, 6.8, 5600000000,  0.02,   149.03, 148.59, 147.71, 146.63, 140.85, 5.50, 0.10),
+-  makePair('USDINR',  'US Dollar / Indian Rupee',        'USD/INR', 'USD', 'INR', 83.45,  -0.18,  -0.21,  88.50,  80.20,  3.5, 3200000000,  0.05,   83.60,  83.90,  84.30,  85.10,  65.00,  5.50, 6.50),
+-  makePair('EURINR',  'Euro / Indian Rupee',             'EUR/INR', 'EUR', 'INR', 90.55,   0.02,   0.02,  98.00,  85.00,  4.1, 1800000000,  0.08,   90.80,  91.20,  91.80,  92.60,  72.00,  4.50, 6.50),
+-  makePair('GBPINR',  'British Pound / Indian Rupee',    'GBP/INR', 'GBP', 'INR', 105.80,  0.08,   0.08,  115.00, 100.50, 4.8, 1200000000,  0.10,  106.10, 106.70, 107.40, 108.60, 82.00,  5.25, 6.50),
+-  makePair('JPYINR',  'Japanese Yen / Indian Rupee',     'JPY/INR', 'JPY', 'INR', 0.5585,  0.0012, 0.22,  0.6200, 0.5000, 5.2,  800000000,  0.001,  0.5595, 0.5615, 0.5640, 0.5690, 0.55,   0.10, 6.50),
+-  makePair('AUDUSD',  'Australian Dollar / US Dollar',   'AUD/USD', 'AUD', 'USD', 0.6650,  0.0018, 0.27,  0.7100, 0.6200, 4.5, 2600000000,  0.0002, 0.6658, 0.6672, 0.6694, 0.6730, 0.64,   4.35, 5.50),
+-  makePair('NZDUSD',  'New Zealand Dollar / US Dollar',  'NZD/USD', 'NZD', 'USD', 0.6050,  0.0025, 0.42,  0.6500, 0.5700, 5.0, 1400000000,  0.0003, 0.6058, 0.6072, 0.6090, 0.6120, 0.58,   5.50, 5.50),
++  makePair('USDJPY',  'US Dollar / Japanese Yen',        'USD/JPY', 'USD', 'JPY', null,  null,   null,  null, null, null, null,  null,   null, null, null, null, null, null, null,),
++  makePair('USDINR',  'US Dollar / Indian Rupee',        'USD/INR', 'USD', 'INR', null,  null,  null,  null,  null,  null, null,  null,   null,  null,  null,  null,  null,  null, null,),
++  makePair('EURINR',  'Euro / Indian Rupee',             'EUR/INR', 'EUR', 'INR', null,   null,   null,  null,  null,  null, null,  null,   null,  null,  null,  null,  null,  null, null,),
++  makePair('GBPINR',  'British Pound / Indian Rupee',    'GBP/INR', 'GBP', 'INR', null,  null,   null,  null, null, null, null,  null,  null, null, null, null, null,  null, null,),
++  makePair('JPYINR',  'Japanese Yen / Indian Rupee',     'JPY/INR', 'JPY', 'INR', null,  null, null,  null, null, null,  null,  null,  null, null, null, null, null,   null, null,),
++  makePair('AUDUSD',  'Australian Dollar / US Dollar',   'AUD/USD', 'AUD', 'USD', null,  null, null,  null, null, null, null,  null, null, null, null, null, null,   null, null,),
++  makePair('NZDUSD',  'New Zealand Dollar / US Dollar',  'NZD/USD', 'NZD', 'USD', null,  null, null,  null, null, null, null,  null, null, null, null, null, null,   null, null,),
+   // Round-5 audit (finding 14): USD/CHF per market convention.
+-  makePair('USDCHF',  'US Dollar / Swiss Franc',         'USD/CHF', 'USD', 'CHF', 0.8889,  0.0016, 0.18,  0.9524, 0.8475, 3.8, 2000000000,  0.0002, 0.8879, 0.8860, 0.8832, 0.8787, 0.9259, 5.50, 1.75),
++  makePair('USDCHF',  'US Dollar / Swiss Franc',         'USD/CHF', 'USD', 'CHF', null,  null, null,  null, null, null, null,  null, null, null, null, null, null, null, null,),
+ ];
+ 
+ export const FOREX_MAJORS   = FOREX_PAIRS.filter(f => ['EURUSD','GBPUSD','USDJPY'].includes(f.symbol));
+diff --git a/data/markets.ts b/data/markets.ts
+index 4c2783e..72b7ec8 100644
+--- a/data/markets.ts
++++ b/data/markets.ts
+@@ -1,7 +1,8 @@
+ // S0G-1: static seed rows carry NO feed. Price-like fields are null
+-// (unavailable), never invented levels. COMMODITIES below is different:
+-// its rows feed FD-23 heuristic-reference cards (founder order B-28),
+-// so their metrics stay typed and labelled reference data.
++// (unavailable), never invented levels. COMMODITIES below follows the
++// same rule (S0G-2): FD-23 was superseded by Stage 0.1 (2026-12-24), so
++// commodity seed rows carry null numerics and scorers return score: null
++// until a feed observes them.
+ export interface IndexData {
+   symbol: string;
+   name: string;
+@@ -20,23 +21,23 @@ export interface CommodityData {
+   name: string;
+   emoji: string;
+   category: string;
+-  price: number;
++  price: number | null;
+   unit: string;
+-  change: number;
+-  changePct: number;
+-  high52w: number;
+-  low52w: number;
++  change: number | null;
++  changePct: number | null;
++  high52w: number | null;
++  low52w: number | null;
+   
+   // ── Commodity-Specific Metrics ──
+-  contango?: number;           // % (positive = contango, negative = backwardation)
++  contango?: number | null;           // % (positive = contango, negative = backwardation)
+   supercyclePhase?: 'early' | 'mid' | 'late' | 'decline';
+-  supercycleScore?: number;    // 0-100 (Jim Rogers lens)
+-  inventoryDays?: number;      // Days of supply
+-  inventoryVs5YAvg?: number;   // % vs 5-year average (-20 = 20% below avg)
+-  productionCost?: number;     // Breakeven price in same unit
+-  costMargin?: number;         // % above production cost
+-  seasonalityIndex?: number;   // 0-100 (100 = peak season strength)
+-  usdCorrelation?: number;     // -1 to 1 (negative = inverse to DXY)
++  supercycleScore?: number | null;    // 0-100 (Jim Rogers lens)
++  inventoryDays?: number | null;      // Days of supply
++  inventoryVs5YAvg?: number | null;   // % vs 5-year average (-20 = 20% below avg)
++  productionCost?: number | null;     // Breakeven price in same unit
++  costMargin?: number | null;         // % above production cost
++  seasonalityIndex?: number | null;   // 0-100 (100 = peak season strength)
++  usdCorrelation?: number | null;     // -1 to 1 (negative = inverse to DXY)
+ }
+ 
+ export const INDIAN_INDEXES: IndexData[] = [
+@@ -75,78 +76,78 @@ export const COMMODITIES: CommodityData[] = [
+     name: 'Gold',
+     emoji: '🥇',
+     category: 'Precious Metals',
+-    price: 2650,
++    price: null,
+     unit: '$/oz',
+-    change: 12.5,
+-    changePct: 0.47,
+-    high52w: 2750,
+-    low52w: 2200,
+-    contango: -0.8,              // Slight backwardation (safe-haven demand)
++    change: null,
++    changePct: null,
++    high52w: null,
++    low52w: null,
++    contango: null,              // Slight backwardation (safe-haven demand)
+     supercyclePhase: 'mid',
+-    supercycleScore: 72,         // Jim Rogers: Mid-cycle strength
+-    inventoryDays: 45,           // COMEX warehouse stocks
+-    inventoryVs5YAvg: -12,       // 12% below 5Y average
+-    productionCost: 1850,        // Global all-in sustaining cost
+-    costMargin: 43.2,            // 43% above production cost
+-    seasonalityIndex: 65,        // Moderate seasonal strength
+-    usdCorrelation: -0.82        // Strong inverse correlation to USD
++    supercycleScore: null,         // Jim Rogers: Mid-cycle strength
++    inventoryDays: null,           // COMEX warehouse stocks
++    inventoryVs5YAvg: null,       // 12% below 5Y average
++    productionCost: null,        // Global all-in sustaining cost
++    costMargin: null,            // 43% above production cost
++    seasonalityIndex: null,        // Moderate seasonal strength
++    usdCorrelation: null        // Strong inverse correlation to USD
+   },
+-  { symbol: 'SILVER', name: 'Silver', emoji: '🥈', category: 'Precious Metals', price: 32.5, unit: '$/oz', change: 0.85, changePct: 2.68, high52w: 35, low52w: 22, contango: -0.5, supercyclePhase: 'mid', supercycleScore: 68, inventoryDays: 120, inventoryVs5YAvg: -8, productionCost: 18, costMargin: 80.6, seasonalityIndex: 60, usdCorrelation: -0.75 },
+-  { symbol: 'PLATINUM', name: 'Platinum', emoji: '⚪', category: 'Precious Metals', price: 1050, unit: '$/oz', change: -5.2, changePct: -0.49, high52w: 1200, low52w: 950, contango: 0.3, supercyclePhase: 'decline', supercycleScore: 35, inventoryDays: 60, inventoryVs5YAvg: 15, productionCost: 950, costMargin: 10.5, seasonalityIndex: 42, usdCorrelation: -0.60 },
+-  { symbol: 'PALLADIUM', name: 'Palladium', emoji: '⚫', category: 'Precious Metals', price: 980, unit: '$/oz', change: -8.5, changePct: -0.86, high52w: 1500, low52w: 900, contango: 1.8, supercyclePhase: 'decline', supercycleScore: 28, inventoryDays: 35, inventoryVs5YAvg: 22, productionCost: 800, costMargin: 22.5, seasonalityIndex: 38, usdCorrelation: -0.45 },
++  { symbol: 'SILVER', name: 'Silver', emoji: '🥈', category: 'Precious Metals', price: null, unit: '$/oz', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'mid', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
++  { symbol: 'PLATINUM', name: 'Platinum', emoji: '⚪', category: 'Precious Metals', price: null, unit: '$/oz', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'decline', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
++  { symbol: 'PALLADIUM', name: 'Palladium', emoji: '⚫', category: 'Precious Metals', price: null, unit: '$/oz', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'decline', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
+   {
+     symbol: 'WTI',
+     name: 'Crude Oil WTI',
+     emoji: '🛢️',
+     category: 'Energy',
+-    price: 72.5,
++    price: null,
+     unit: '$/bbl',
+-    change: 1.85,
+-    changePct: 2.62,
+-    high52w: 95,
+-    low52w: 65,
+-    contango: 2.5,               // Contango (oversupply signal)
++    change: null,
++    changePct: null,
++    high52w: null,
++    low52w: null,
++    contango: null,               // Contango (oversupply signal)
+     supercyclePhase: 'decline',
+-    supercycleScore: 38,         // Jim Rogers: Late cycle weakness
+-    inventoryDays: 28,           // US commercial crude stocks
+-    inventoryVs5YAvg: 8,         // 8% above 5Y average
+-    productionCost: 55,          // US shale breakeven
+-    costMargin: 31.8,            // 32% above breakeven
+-    seasonalityIndex: 55,        // Moderate demand season
+-    usdCorrelation: -0.65        // Inverse correlation to USD
++    supercycleScore: null,         // Jim Rogers: Late cycle weakness
++    inventoryDays: null,           // US commercial crude stocks
++    inventoryVs5YAvg: null,         // 8% above 5Y average
++    productionCost: null,          // US shale breakeven
++    costMargin: null,            // 32% above breakeven
++    seasonalityIndex: null,        // Moderate demand season
++    usdCorrelation: null        // Inverse correlation to USD
+   },
+-  { symbol: 'BRENT', name: 'Brent Crude', emoji: '🛢️', category: 'Energy', price: 76.8, unit: '$/bbl', change: 2.15, changePct: 2.88, high52w: 98, low52w: 70, contango: 2.2, supercyclePhase: 'decline', supercycleScore: 40, inventoryDays: 30, inventoryVs5YAvg: 6, productionCost: 45, costMargin: 70.7, seasonalityIndex: 55, usdCorrelation: -0.68 },
+-  { symbol: 'NATGAS', name: 'Natural Gas', emoji: '🔥', category: 'Energy', price: 3.45, unit: '$/MMBtu', change: -0.12, changePct: -3.36, high52w: 5.5, low52w: 2.8, contango: 3.5, supercyclePhase: 'early', supercycleScore: 55, inventoryDays: 42, inventoryVs5YAvg: -3, productionCost: 2.8, costMargin: 23.2, seasonalityIndex: 48, usdCorrelation: -0.25 },
+-  { symbol: 'COPPER', name: 'Copper', emoji: '🔶', category: 'Base Metals', price: 9850, unit: '$/ton', change: 125.5, changePct: 1.29, high52w: 11000, low52w: 8500, contango: -1.2, supercyclePhase: 'mid', supercycleScore: 75, inventoryDays: 18, inventoryVs5YAvg: -18, productionCost: 6500, costMargin: 51.5, seasonalityIndex: 65, usdCorrelation: -0.72 },
+-  { symbol: 'ALUMINUM', name: 'Aluminum', emoji: '🟡', category: 'Base Metals', price: 2580, unit: '$/ton', change: 45.2, changePct: 1.78, high52w: 2900, low52w: 2200, contango: 0.8, supercyclePhase: 'mid', supercycleScore: 58, inventoryDays: 22, inventoryVs5YAvg: -5, productionCost: 1900, costMargin: 35.8, seasonalityIndex: 52, usdCorrelation: -0.58 },
+-  { symbol: 'ZINC', name: 'Zinc', emoji: '⬛', category: 'Base Metals', price: 3150, unit: '$/ton', change: -28.5, changePct: -0.90, high52w: 3600, low52w: 2800, contango: 0.5, supercyclePhase: 'mid', supercycleScore: 62, inventoryDays: 14, inventoryVs5YAvg: -22, productionCost: 2200, costMargin: 43.2, seasonalityIndex: 55, usdCorrelation: -0.55 },
++  { symbol: 'BRENT', name: 'Brent Crude', emoji: '🛢️', category: 'Energy', price: null, unit: '$/bbl', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'decline', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
++  { symbol: 'NATGAS', name: 'Natural Gas', emoji: '🔥', category: 'Energy', price: null, unit: '$/MMBtu', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'early', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
++  { symbol: 'COPPER', name: 'Copper', emoji: '🔶', category: 'Base Metals', price: null, unit: '$/ton', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'mid', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
++  { symbol: 'ALUMINUM', name: 'Aluminum', emoji: '🟡', category: 'Base Metals', price: null, unit: '$/ton', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'mid', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
++  { symbol: 'ZINC', name: 'Zinc', emoji: '⬛', category: 'Base Metals', price: null, unit: '$/ton', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'mid', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
+   {
+     symbol: 'WHEAT',
+     name: 'Wheat',
+     emoji: '🌾',
+     category: 'Agriculture',
+-    price: 650,
++    price: null,
+     unit: '$/bu',
+-    change: 8.5,
+-    changePct: 1.32,
+-    high52w: 850,
+-    low52w: 580,
+-    contango: 1.2,               // Contango (harvest pressure)
++    change: null,
++    changePct: null,
++    high52w: null,
++    low52w: null,
++    contango: null,               // Contango (harvest pressure)
+     supercyclePhase: 'early',
+-    supercycleScore: 58,         // Jim Rogers: Early cycle potential
+-    inventoryDays: 85,           // Global ending stocks
+-    inventoryVs5YAvg: -5,        // 5% below 5Y average
+-    productionCost: 520,         // US Great Plains production cost
+-    costMargin: 25.0,            // 25% above production cost
+-    seasonalityIndex: 72,        // Strong seasonal demand (planting season)
+-    usdCorrelation: -0.45        // Moderate inverse USD correlation
++    supercycleScore: null,         // Jim Rogers: Early cycle potential
++    inventoryDays: null,           // Global ending stocks
++    inventoryVs5YAvg: null,        // 5% below 5Y average
++    productionCost: null,         // US Great Plains production cost
++    costMargin: null,            // 25% above production cost
++    seasonalityIndex: null,        // Strong seasonal demand (planting season)
++    usdCorrelation: null        // Moderate inverse USD correlation
+   },
+-  { symbol: 'CORN', name: 'Corn', emoji: '🌽', category: 'Agriculture', price: 485, unit: '$/bu', change: -5.2, changePct: -1.06, high52w: 650, low52w: 420, contango: 0.8, supercyclePhase: 'early', supercycleScore: 52, inventoryDays: 95, inventoryVs5YAvg: 8, productionCost: 380, costMargin: 27.6, seasonalityIndex: 65, usdCorrelation: -0.42 },
+-  { symbol: 'SOYBEAN', name: 'Soybeans', emoji: '🫘', category: 'Agriculture', price: 1280, unit: '$/bu', change: 12.5, changePct: 0.98, high52w: 1550, low52w: 1150, contango: 0.4, supercyclePhase: 'early', supercycleScore: 60, inventoryDays: 78, inventoryVs5YAvg: -4, productionCost: 950, costMargin: 34.7, seasonalityIndex: 70, usdCorrelation: -0.48 },
+-  { symbol: 'COTTON', name: 'Cotton', emoji: '☁️', category: 'Agriculture', price: 82.5, unit: '$/lb', change: 1.85, changePct: 2.29, high52w: 95, low52w: 72, contango: -0.3, supercyclePhase: 'early', supercycleScore: 55, inventoryDays: 88, inventoryVs5YAvg: -6, productionCost: 65, costMargin: 26.9, seasonalityIndex: 58, usdCorrelation: -0.38 },
+-  { symbol: 'GOLDMCX', name: 'Gold MCX', emoji: '🥇', category: 'MCX India', price: 72500, unit: '/10g', change: 350, changePct: 0.48, high52w: 75000, low52w: 60000, contango: -0.8, supercyclePhase: 'mid', supercycleScore: 72, inventoryDays: 45, inventoryVs5YAvg: -12, productionCost: 50000, costMargin: 45.0, seasonalityIndex: 65, usdCorrelation: -0.82 },
+-  { symbol: 'SILVERMCX', name: 'Silver MCX', emoji: '🥈', category: 'MCX India', price: 88500, unit: '/kg', change: 1200, changePct: 1.37, high52w: 95000, low52w: 65000, contango: -0.5, supercyclePhase: 'mid', supercycleScore: 68, inventoryDays: 120, inventoryVs5YAvg: -8, productionCost: 55000, costMargin: 60.9, seasonalityIndex: 60, usdCorrelation: -0.75 },
+-  { symbol: 'CRUDEOILMCX', name: 'Crude Oil MCX', emoji: '🛢️', category: 'MCX India', price: 6150, unit: '/bbl', change: 85, changePct: 1.40, high52w: 7500, low52w: 5200, contango: 2.5, supercyclePhase: 'decline', supercycleScore: 38, inventoryDays: 28, inventoryVs5YAvg: 8, productionCost: 4500, costMargin: 36.7, seasonalityIndex: 55, usdCorrelation: -0.65 },
++  { symbol: 'CORN', name: 'Corn', emoji: '🌽', category: 'Agriculture', price: null, unit: '$/bu', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'early', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
++  { symbol: 'SOYBEAN', name: 'Soybeans', emoji: '🫘', category: 'Agriculture', price: null, unit: '$/bu', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'early', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
++  { symbol: 'COTTON', name: 'Cotton', emoji: '☁️', category: 'Agriculture', price: null, unit: '$/lb', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'early', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
++  { symbol: 'GOLDMCX', name: 'Gold MCX', emoji: '🥇', category: 'MCX India', price: null, unit: '/10g', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'mid', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
++  { symbol: 'SILVERMCX', name: 'Silver MCX', emoji: '🥈', category: 'MCX India', price: null, unit: '/kg', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'mid', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
++  { symbol: 'CRUDEOILMCX', name: 'Crude Oil MCX', emoji: '🛢️', category: 'MCX India', price: null, unit: '/bbl', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'decline', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
+ ];
+ 
+ export function getMarketSummary() {
+diff --git a/docs/FOUNDER_DECISIONS.md b/docs/FOUNDER_DECISIONS.md
+index 899b82c..928a22b 100644
+--- a/docs/FOUNDER_DECISIONS.md
++++ b/docs/FOUNDER_DECISIONS.md
+@@ -24,3 +24,9 @@ The confirmations above do not invent storage, quotation, attribution, term, or
+ | Security and ownership | D0 / #450 / #451 / Constitution v3 / D1 #466 are cleared; never echo credentials; use isolated worktrees and disjoint scopes. |
+ 
+ These are recorded directives, not claims that owner actions or remote merges have occurred. Recheck live `main` and PRs before reporting current status (C24).
++
++## Supersessions
++
++| Superseded | Superseded by | Effect |
++|---|---|---|
++| FD-23 (B-28, 11 Oct 2026): heuristic-reference guru scores served on typed static reference values | Stage 0.1, 2026-12-24 (Auditor ruling) | Seed rows carry null (unobserved) numerics in `data/markets.ts` (COMMODITIES), `data/bonds.ts`, `data/crypto.ts` and `data/forex.ts`. Bond, crypto, commodity and forex scorers return `score: null` on unobserved inputs. The heuristic-reference output type, founder label, P0-6 vocabulary and closed `dataQuality` set are retained, but on unobserved rows the card serves no number. `test/guruHeuristic.reference.test.ts` asserts this behaviour. |
+diff --git a/lib/adapters/assetContext.ts b/lib/adapters/assetContext.ts
+index 3c71055..25c9cbc 100644
+--- a/lib/adapters/assetContext.ts
++++ b/lib/adapters/assetContext.ts
+@@ -9,7 +9,7 @@ export function buildAssetContext(asset: UniversalAsset): string {
+     case "crypto":
+       return `
+ Crypto Asset: ${asset.name} (${asset.symbol})
+-Price: ${asset.price.toLocaleString('en-US')}
++Price: ${asset.price === null ? 'Unavailable' : asset.price.toLocaleString('en-US')}
+ Market Cap: ${(asset.marketCap ?? meta.marketCap ?? 'unavailable')}
+ 24h Volume: ${(asset.volume24h ?? meta.volume24h ?? 'unavailable')}
+ 24h Change: ${asset.change24h === null || asset.change24h === undefined ? 'unavailable (no 24h observation)' : `${asset.change24h}%`}
+diff --git a/lib/adapters/bondAdapter.ts b/lib/adapters/bondAdapter.ts
+index ff54adc..59c4dc9 100644
+--- a/lib/adapters/bondAdapter.ts
++++ b/lib/adapters/bondAdapter.ts
+@@ -1,22 +1,8 @@
+ import type { UniversalAsset } from "@/lib/types/asset";
++import type { Bond } from "@/data/bonds";
+ 
+-export interface Bond {
+-  symbol:       string;
+-  name:         string;
+-  issuer:       string;
+-  type:         "G-Sec" | "SDL" | "Corporate" | "T-Bill" | "US-Treasury";
+-  country:      string;
+-  maturityYears: number;
+-  maturityDate: string;
+-  coupon:       number;
+-  couponRate:   number;
+-  ytm:          number;
+-  price:        number;
+-  duration:     number;
+-  riskRating:   string;
+-  rating:       string;
+-  spread:       number;
+-}
++// S0G-2: the canonical Bond (data/bonds) is the single source of truth;
++// its numeric fields are number | null (unobserved seed rows).
+ 
+ export function adaptBond(bond: Bond): UniversalAsset {
+   return {
+diff --git a/lib/consensus/universalKnowledgeGraph.ts b/lib/consensus/universalKnowledgeGraph.ts
+index 68b2a6e..16d8d58 100644
+--- a/lib/consensus/universalKnowledgeGraph.ts
++++ b/lib/consensus/universalKnowledgeGraph.ts
+@@ -24,7 +24,7 @@ export function buildUniversalKnowledgeGraph(
+     name: asset.name,
+     sector: asset.metadata?.sector || 'Unknown',
+     exchange: asset.exchange || 'N/A',
+-    price: asset.price,
++    price: asset.price ?? 0, // structural mock only; null = unobserved
+     pe: 0,
+     roe: 0,
+     mktcap: asset.metadata?.marketCap || 0,
+diff --git a/lib/registry/validateInput.ts b/lib/registry/validateInput.ts
+index cef6871..a376404 100644
+--- a/lib/registry/validateInput.ts
++++ b/lib/registry/validateInput.ts
+@@ -59,7 +59,8 @@ const ALLOWED = new Set<string>([
+ const BOND_TENOR_ALIASES: ReadonlyMap<string, string> = (() => {
+   const indianGSecByTenor = new Map<number, string[]>();
+   for (const b of BONDS) {
+-    if (b.country !== "India" || b.type !== "G-Sec") continue;
++    // S0G-2: seed rows carry null maturity — unobserved tenor, no alias.
++    if (b.country !== "India" || b.type !== "G-Sec" || b.maturityYears === null) continue;
+     const list = indianGSecByTenor.get(b.maturityYears) ?? [];
+     list.push(b.symbol);
+     indianGSecByTenor.set(b.maturityYears, list);
+diff --git a/lib/scoring/scorers/bond/availability.ts b/lib/scoring/scorers/bond/availability.ts
+new file mode 100644
+index 0000000..d9aca00
+--- /dev/null
++++ b/lib/scoring/scorers/bond/availability.ts
+@@ -0,0 +1,17 @@
++import type { Bond } from '../../../../data/bonds';
++
++/** S0G-2: a bond scorer may only run on observed yield/price data.
++ *  Seed rows carry null numeric fields (data/bonds.ts); scoring them
++ *  would fabricate a verdict from unobserved numbers. */
++export function bondPriceData(
++  b: Bond,
++): b is Bond & { maturityYears: number; coupon: number; ytm: number; price: number; duration: number; spread: number } {
++  return (
++    typeof b.maturityYears === 'number' &&
++    typeof b.coupon === 'number' &&
++    typeof b.ytm === 'number' &&
++    typeof b.price === 'number' &&
++    typeof b.duration === 'number' &&
++    typeof b.spread === 'number'
++  );
++}
+diff --git a/lib/scoring/scorers/bond/buffett.ts b/lib/scoring/scorers/bond/buffett.ts
+index 527d9b4..ef86530 100644
+--- a/lib/scoring/scorers/bond/buffett.ts
++++ b/lib/scoring/scorers/bond/buffett.ts
+@@ -2,12 +2,15 @@ import 'server-only';
+ 
+ import type { Bond } from '../../../../data/bonds';
+ import type { RishiScore } from '../../../types';
++import { bondPriceData } from './availability';
++import { insufficientDataScore } from '../commodity/availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+ export function scoreBuffettBond(bond: Bond): RishiScore {
++  if (!bondPriceData(bond)) return insufficientDataScore('Buffett', 'Warren Buffett', 'Bond Value', 'Global');
+   // 1. Yield vs Risk-Free Rate (US Treasuries baseline ~4.5%)
+   const baselineYield = 4.5;
+   const yieldPremium = bond.ytm - baselineYield;
+diff --git a/lib/scoring/scorers/bond/dalio.ts b/lib/scoring/scorers/bond/dalio.ts
+index 9db63f5..b8b263e 100644
+--- a/lib/scoring/scorers/bond/dalio.ts
++++ b/lib/scoring/scorers/bond/dalio.ts
+@@ -2,12 +2,15 @@ import 'server-only';
+ 
+ import type { Bond } from '../../../../data/bonds';
+ import type { RishiScore } from '../../../types';
++import { bondPriceData } from './availability';
++import { insufficientDataScore } from '../commodity/availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+ export function scoreDalioBond(bond: Bond): RishiScore {
++  if (!bondPriceData(bond)) return insufficientDataScore('Dalio', 'Ray Dalio', 'All-Weather Balance', 'Global');
+   // Dalio: All-Weather portfolio balance, macro positioning
+   
+   // 1. Macro Cycle Fit (Duration matches economic phase)
+diff --git a/lib/scoring/scorers/bond/graham.ts b/lib/scoring/scorers/bond/graham.ts
+index abb58e0..fdd9554 100644
+--- a/lib/scoring/scorers/bond/graham.ts
++++ b/lib/scoring/scorers/bond/graham.ts
+@@ -2,12 +2,15 @@ import 'server-only';
+ 
+ import type { Bond } from '../../../../data/bonds';
+ import type { RishiScore } from '../../../types';
++import { bondPriceData } from './availability';
++import { insufficientDataScore } from '../commodity/availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+ export function scoreGrahamBond(bond: Bond): RishiScore {
++  if (!bondPriceData(bond)) return insufficientDataScore('Graham', 'Benjamin Graham', 'Safety Margin', 'Global');
+   // Graham: Safety margin, conservative
+   
+   // 1. Safety Margin (Yield above risk-free)
+diff --git a/lib/scoring/scorers/bond/lynch.ts b/lib/scoring/scorers/bond/lynch.ts
+index bf8df84..fcbead2 100644
+--- a/lib/scoring/scorers/bond/lynch.ts
++++ b/lib/scoring/scorers/bond/lynch.ts
+@@ -2,12 +2,15 @@ import 'server-only';
+ 
+ import type { Bond } from '../../../../data/bonds';
+ import type { RishiScore } from '../../../types';
++import { bondPriceData } from './availability';
++import { insufficientDataScore } from '../commodity/availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+ export function scoreLynchBond(bond: Bond): RishiScore {
++  if (!bondPriceData(bond)) return insufficientDataScore('Lynch', 'Peter Lynch', 'Opportunity Hunter', 'Global');
+   // Lynch: Look for underappreciated opportunities, growth potential
+   
+   // 1. Yield Attractiveness (Simple: higher yield = better opportunity)
+diff --git a/lib/scoring/scorers/bond/marks.ts b/lib/scoring/scorers/bond/marks.ts
+index fbce9f3..17717be 100644
+--- a/lib/scoring/scorers/bond/marks.ts
++++ b/lib/scoring/scorers/bond/marks.ts
+@@ -2,12 +2,15 @@ import 'server-only';
+ 
+ import type { Bond } from '../../../../data/bonds';
+ import type { RishiScore } from '../../../types';
++import { bondPriceData } from './availability';
++import { insufficientDataScore } from '../commodity/availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+ export function scoreMarksBond(bond: Bond): RishiScore {
++  if (!bondPriceData(bond)) return insufficientDataScore('Marks', 'Howard Marks', 'Risk Intelligence', 'Global');
+   // Marks: Risk assessment, second-level thinking, opportunity cost
+   
+   // 1. Risk vs Reward (Spread = compensation for risk)
+diff --git a/lib/scoring/scorers/commodity/availability.ts b/lib/scoring/scorers/commodity/availability.ts
+index 46ee1c6..828d550 100644
+--- a/lib/scoring/scorers/commodity/availability.ts
++++ b/lib/scoring/scorers/commodity/availability.ts
+@@ -15,7 +15,7 @@ export function commodityPriceData(
+   );
+ }
+ 
+-export function insufficientDataScore(name: string, full: string, label: string, origin: 'Commodity' | 'Forex/Macro' = 'Commodity'): RishiScore {
++export function insufficientDataScore(name: string, full: string, label: string, origin: RishiScore['origin'] = 'Commodity'): RishiScore {
+   return {
+     name,
+     full,
+diff --git a/lib/scoring/scorers/crypto/availability.ts b/lib/scoring/scorers/crypto/availability.ts
+new file mode 100644
+index 0000000..fc6480e
+--- /dev/null
++++ b/lib/scoring/scorers/crypto/availability.ts
+@@ -0,0 +1,20 @@
++import type { CryptoAsset } from '../../../../data/crypto';
++
++/** S0G-2: a crypto scorer may only run on observed price/market data.
++ *  Seed rows carry null numeric fields and macd 'UNAVAILABLE'
++ *  (data/crypto.ts); scoring them would fabricate a verdict. */
++export function cryptoPriceData(
++  c: CryptoAsset,
++): c is CryptoAsset & { price: number; marketCap: number; volume24h: number; change24h: number; change7d: number; rsi: number; moving200d: number; fromAth: number } {
++  return (
++    typeof c.price === 'number' &&
++    typeof c.marketCap === 'number' &&
++    typeof c.volume24h === 'number' &&
++    typeof c.change24h === 'number' &&
++    typeof c.change7d === 'number' &&
++    typeof c.rsi === 'number' &&
++    typeof c.moving200d === 'number' &&
++    typeof c.fromAth === 'number' &&
++    c.macd !== 'UNAVAILABLE'
++  );
++}
+diff --git a/lib/scoring/scorers/crypto/bitcoin.ts b/lib/scoring/scorers/crypto/bitcoin.ts
+index e7bc56a..72a5d8e 100644
+--- a/lib/scoring/scorers/crypto/bitcoin.ts
++++ b/lib/scoring/scorers/crypto/bitcoin.ts
+@@ -2,12 +2,15 @@ import 'server-only';
+ 
+ import { CryptoAsset } from '../../../../data/crypto';
+ import { RishiScore } from '../../../types';
++import { cryptoPriceData } from './availability';
++import { insufficientDataScore } from '../commodity/availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+ export function scoreBitcoinMaximalist(c: CryptoAsset): RishiScore {
++  if (!cryptoPriceData(c)) return insufficientDataScore('Bitcoin Maximalist', 'Digital Gold Guru', 'Store of Value', 'Crypto');
+   const aboveMA = c.price > c.moving200d;
+   const maS = aboveMA ? 100 : clamp((c.price / c.moving200d) * 100);
+   const athDistS = clamp(100 + c.fromAth);
+diff --git a/lib/scoring/scorers/crypto/defi.ts b/lib/scoring/scorers/crypto/defi.ts
+index 6a489d5..afae9f3 100644
+--- a/lib/scoring/scorers/crypto/defi.ts
++++ b/lib/scoring/scorers/crypto/defi.ts
+@@ -2,12 +2,15 @@ import 'server-only';
+ 
+ import { CryptoAsset } from '../../../../data/crypto';
+ import { RishiScore } from '../../../types';
++import { cryptoPriceData } from './availability';
++import { insufficientDataScore } from '../commodity/availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+ export function scoreDeFiYieldFarmer(c: CryptoAsset): RishiScore {
++  if (!cryptoPriceData(c)) return insufficientDataScore('DeFi Yield Farmer', 'Protocol Yield Guru', 'TVL & APY Hunter', 'Crypto');
+   // DeFi Yield Farmer Framework
+   // 1. Momentum (DeFi tokens are momentum-driven)
+   const momentumS = clamp(50 + c.change7d * 4); // Higher weight on 7d
+diff --git a/lib/scoring/scorers/crypto/ethereum.ts b/lib/scoring/scorers/crypto/ethereum.ts
+index 211acd7..0d355b2 100644
+--- a/lib/scoring/scorers/crypto/ethereum.ts
++++ b/lib/scoring/scorers/crypto/ethereum.ts
+@@ -2,12 +2,15 @@ import 'server-only';
+ 
+ import { CryptoAsset } from '../../../../data/crypto';
+ import { RishiScore } from '../../../types';
++import { cryptoPriceData } from './availability';
++import { insufficientDataScore } from '../commodity/availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+ export function scoreEthereumProtocol(c: CryptoAsset): RishiScore {
++  if (!cryptoPriceData(c)) return insufficientDataScore('Ethereum Protocol', 'Smart Contract Leader', 'Platform & Protocol', 'Crypto');
+   const isETH = c.symbol === 'ETH';
+   const protocolStrengthS = isETH ? 100 : c.symbol === 'SOL' ? 75 : c.symbol === 'AVAX' ? 65 : 40;
+   const maS = c.price > c.moving200d ? 100 : clamp((c.price / c.moving200d) * 100);
+diff --git a/lib/scoring/scorers/crypto/michaelsaylor.ts b/lib/scoring/scorers/crypto/michaelsaylor.ts
+index 4c13070..90fc203 100644
+--- a/lib/scoring/scorers/crypto/michaelsaylor.ts
++++ b/lib/scoring/scorers/crypto/michaelsaylor.ts
+@@ -2,12 +2,15 @@ import 'server-only';
+ 
+ import { CryptoAsset } from '../../../../data/crypto';
+ import { RishiScore } from '../../../types';
++import { cryptoPriceData } from './availability';
++import { insufficientDataScore } from '../commodity/availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+ export function scoreMichaelSaylor(c: CryptoAsset): RishiScore {
++  if (!cryptoPriceData(c)) return insufficientDataScore('Michael Saylor', 'Michael Saylor', 'Digital Property Maximalist', 'Crypto');
+   const isBTC = c.symbol === 'BTC';
+   const btcBias = isBTC ? 100 : c.symbol === 'ETH' ? 40 : 20;
+   const maS = c.price > c.moving200d ? 100 : clamp((c.price / c.moving200d) * 100);
+diff --git a/lib/scoring/scorers/crypto/satoshibodhi.ts b/lib/scoring/scorers/crypto/satoshibodhi.ts
+index 636e646..071f355 100644
+--- a/lib/scoring/scorers/crypto/satoshibodhi.ts
++++ b/lib/scoring/scorers/crypto/satoshibodhi.ts
+@@ -2,12 +2,15 @@ import 'server-only';
+ 
+ import { CryptoAsset } from '../../../../data/crypto';
+ import { RishiScore } from '../../../types';
++import { cryptoPriceData } from './availability';
++import { insufficientDataScore } from '../commodity/availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+ export function scoreSatoshiBodhi(c: CryptoAsset): RishiScore {
++  if (!cryptoPriceData(c)) return insufficientDataScore('Satoshi Bodhi', 'Sound Money Sage', 'Digital Scarcity', 'Crypto');
+   const isBTC = c.symbol === 'BTC';
+   const soundMoneyS = isBTC ? 100 : 30;
+   const aboveMA = c.price > c.moving200d;
+diff --git a/lib/scoring/scorers/crypto/vitalikVeda.ts b/lib/scoring/scorers/crypto/vitalikVeda.ts
+index c53f479..723fc12 100644
+--- a/lib/scoring/scorers/crypto/vitalikVeda.ts
++++ b/lib/scoring/scorers/crypto/vitalikVeda.ts
+@@ -2,12 +2,15 @@ import 'server-only';
+ 
+ import { CryptoAsset } from '../../../../data/crypto';
+ import { RishiScore } from '../../../types';
++import { cryptoPriceData } from './availability';
++import { insufficientDataScore } from '../commodity/availability';
+ 
+ function clamp(v: number, lo = 0, hi = 100) {
+   return Math.max(lo, Math.min(hi, v));
+ }
+ 
+ export function scoreVitalikVeda(c: CryptoAsset): RishiScore {
++  if (!cryptoPriceData(c)) return insufficientDataScore('Vitalik Veda', 'Protocol Philosopher', 'Ecosystem Builder', 'Crypto');
+   const isETH = c.symbol === 'ETH';
+   const platformS = isETH ? 100 : c.symbol === 'SOL' || c.symbol === 'AVAX' ? 70 : 35;
+   const maS = c.price > c.moving200d ? 100 : clamp((c.price / c.moving200d) * 100);
+diff --git a/lib/types/asset.ts b/lib/types/asset.ts
+index 2978ba5..3e5f42e 100644
+--- a/lib/types/asset.ts
++++ b/lib/types/asset.ts
+@@ -5,7 +5,8 @@ export interface UniversalAsset {
+   category:  'stock' | 'crypto' | 'forex' | 'commodity' | 'bond';
+ 
+   // Core pricing
+-  price:     number;
++  /** S0G-2: null = unobserved — never a fabricated price. */
++  price:     number | null;
+   /** Commit L3 (§9): null is a real state — an unobserved 24h change is
+    *  unavailability, NEVER a 0.00% fill (rule 16). Consumers must handle
+    *  null explicitly. */
+diff --git a/test/crypto.dominance.test.ts b/test/crypto.dominance.test.ts
+index 090cede..5aab3c9 100644
+--- a/test/crypto.dominance.test.ts
++++ b/test/crypto.dominance.test.ts
+@@ -31,8 +31,8 @@ import {
+ 
+ const SOURCE = readFileSync("data/crypto.ts", "utf8");
+ 
+-const TOTAL = CRYPTO_ASSETS.reduce((sum, c) => sum + c.marketCap, 0);
+-const derived = (cap: number) => Math.round((cap / TOTAL) * 1000) / 10;
++const TOTAL = CRYPTO_ASSETS.reduce((sum, c) => sum + (c.marketCap ?? 0), 0);
++const derived = (cap: number): number | null => (TOTAL === 0 ? null : Math.round((cap / TOTAL) * 1000) / 10);
+ const capOf = (symbol: string) =>
+   CRYPTO_ASSETS.find((c) => c.symbol === symbol)?.marketCap ?? 0;
+ 
+@@ -62,12 +62,19 @@ describe("CRYPTO-DOM — dominance is derived from the caps, never typed", () =>
+     expect(MARKET_DOMINANCE.others).toBe(derived(othersCap));
+   });
+ 
+-  it("the caps' math pins the known values — btc 70.9, eth 16.9 (1 dp)", () => {
+-    // The founder's audit: typed 58.2 vs computed 70.9 ($1.95T BTC /
+-    // $2.74865T total = 70.9439% -> 70.9 at 1 dp; the rounded $2.75T
+-    // total gives the same 70.9). Machine-computed, not mental math.
+-    expect(MARKET_DOMINANCE.btc).toBe(70.9);
+-    expect(MARKET_DOMINANCE.eth).toBe(16.9);
++  it("S0G-2: with no caps observed, dominance is null — never a fabricated share", () => {
++    // Seed rows carry null caps (no feed); 0/0 must not render as 0.0%.
++    // When a live feed populates caps again, restore the known-value pin
++    // (btc 70.9 / eth 16.9 on the historical caps) alongside it.
++    if (TOTAL === 0) {
++      expect(MARKET_DOMINANCE.btc).toBeNull();
++      expect(MARKET_DOMINANCE.eth).toBeNull();
++      expect(MARKET_DOMINANCE.bnb).toBeNull();
++      expect(MARKET_DOMINANCE.others).toBeNull();
++    } else {
++      expect(MARKET_DOMINANCE.btc).toBe(70.9);
++      expect(MARKET_DOMINANCE.eth).toBe(16.9);
++    }
+   });
+ 
+   it("every CRYPTO_ONCHAIN dominance equals its asset's caps math", () => {
+@@ -84,11 +91,18 @@ describe("CRYPTO-DOM — dominance is derived from the caps, never typed", () =>
+       "a numeric literal is assigned to an on-chain dominance field — derive it from the caps").toBe(false);
+   });
+ 
+-  it("positive control: the dataset the derivation reads actually carries caps (B-18)", () => {
++  it("positive control: the dataset the derivation reads carries caps, or explicitly none (B-18)", () => {
+     expect(CRYPTO_ASSETS.length).toBeGreaterThanOrEqual(12);
+-    expect(TOTAL).toBeGreaterThan(2_000_000_000_000);
+-    for (const c of CRYPTO_ASSETS) {
+-      expect(c.marketCap, `${c.symbol} must carry a positive cap`).toBeGreaterThan(0);
++    if (TOTAL === 0) {
++      // S0G-2: seed rows carry null caps — unobserved, never invented.
++      for (const c of CRYPTO_ASSETS) {
++        expect(c.marketCap, `${c.symbol} must be null (unobserved) on seed data`).toBeNull();
++      }
++    } else {
++      expect(TOTAL).toBeGreaterThan(2_000_000_000_000);
++      for (const c of CRYPTO_ASSETS) {
++        expect(c.marketCap, `${c.symbol} must carry a positive cap`).toBeGreaterThan(0);
++      }
+     }
+   });
+ });
+diff --git a/test/guruHeuristic.reference.test.ts b/test/guruHeuristic.reference.test.ts
+index c1cc0ba..bf5a4a7 100644
+--- a/test/guruHeuristic.reference.test.ts
++++ b/test/guruHeuristic.reference.test.ts
+@@ -1,18 +1,19 @@
+ /**
+- * FD-23 — the P0-5 reversal for asset-side guru cards on reference data
+- * (founder order, 11 Oct 2026, recorded in ROADMAP + incident log B-28).
++ * Stage 0.1 (2026-12-24) — SUPERSEDES FD-23 (11 Oct 2026, B-28).
+  *
+- *   Founder's words, verbatim: "Crypto cards score and category back on
+- *   reference data."
++ * FD-23 served heuristic-reference scores computed from typed static
++ * reference values. Stage 0.1 rules that out: seed rows now carry null
++ * (unobserved) numerics, and every scorer returns score: null on them.
++ * The heuristic-reference output type, founder label, P0-6 vocabulary,
++ * closed dataQuality set, provenance block and stock gate all survive —
++ * but on unobserved reference data the card serves score: null /
++ * category: null, never a number computed from invented inputs.
+  *
+- * The acceptance, as the founder specified it:
+- *   1. Score and category render on every crypto and commodity guru card
+- *      over the static reference inputs — as a SEPARATE heuristic-reference
+- *      output type, labelled "Heuristic reference — static reference
+- *      inputs, not a verdict" with the source, its attribution and an
+- *      as-of time.
+- *   2. The category uses the current P0-6 vocabulary ONLY — no BUY, SELL,
+- *      HOLD or AVOID appears in any served card string.
++ * Acceptance under Stage 0.1:
++ *   1. Crypto and commodity guru cards over the null seed rows serve
++ *      score: null and category: null as heuristic-reference, with the
++ *      founder's label — verdict content withheld (insight '', comps []).
++ *   2. No BUY, SELL, HOLD or AVOID appears in any served card string.
+  *   3. The closed dataQuality vocabulary is UNCHANGED — "reference" is not
+  *      added to it; the heuristic is an output type, not a data-quality
+  *      class.
+@@ -20,9 +21,7 @@
+  *
+  * Tested through the REAL code paths /api/gurus calls (the scorers over
+  * the real datasets, the real derivation, the real gate) — not a
+- * reimplementation. Rule 21: watched RED before the fix (the round-47
+- * gate nulls every asset-side score; raw output in
+- * docs/evidence/round49/).
++ * reimplementation.
+  */
+ import { describe, it, expect } from 'vitest';
+ import { readFileSync } from 'node:fs';
+@@ -41,7 +40,7 @@ import {
+   guruHeuristicProvenanceLine,
+   SIMULATED_PERSONA_LABEL,
+ } from '@/lib/gurus/heuristic';
+-import { actionLabel, getAction } from '@/lib/scoring/scorers/types';
++import { actionLabel } from '@/lib/scoring/scorers/types';
+ import { scoreSatoshiBodhi } from '@/lib/scoring/scorers/crypto/satoshibodhi';
+ import { scoreVitalikVeda } from '@/lib/scoring/scorers/crypto/vitalikVeda';
+ import { scoreMichaelSaylor } from '@/lib/scoring/scorers/crypto/michaelsaylor';
+@@ -96,21 +95,23 @@ const COMMODITY_GURUS = [
+   { name: 'Daniel Yergin', scorer: scoreDanielYergin },
+ ];
+ 
+-describe('FD-23 A — every crypto guru card serves the heuristic-reference output on reference data', () => {
+-  it('score and category are served (not withheld) with the exact founder label', () => {
++describe('Stage 0.1 A — crypto guru cards serve score: null on unobserved reference data (FD-23 superseded)', () => {
++  it('score and category are null (unobserved) — no number from invented inputs', () => {
+     expect(CRYPTO_ASSETS.length).toBeGreaterThan(0); // positive control: the dataset exists
+     for (const g of CRYPTO_GURUS) {
+       const asset = CRYPTO_ASSETS.find((a) => a.symbol === g.target)!;
++      // Seed rows are null — the inputs themselves are unobserved.
++      expect(asset.price).toBeNull();
++      expect(asset.change24h).toBeNull();
+       const dq = cryptoReferenceQuality(g.target);
+-      expect(dq).toBe('seed'); // reference inputs stay seed quality — the vocabulary is unchanged
++      // All inputs unobserved -> 'missing' (not 'seed'); the closed
++      // vocabulary is unchanged, null-valued inputs are not 'seed'.
++      expect(dq).toBe('missing');
+       const card = gateAssetVerdict(g.scorer(asset), dq);
+-      expect(card.outputType).toBe('heuristic-reference');
+-      expect(card.score).not.toBeNull();
+-      expect(typeof card.score).toBe('number');
+-      expect(card.category).not.toBeNull();
+-      expect(P06_CATEGORY_SET.has(card.category as string)).toBe(true);
+-      expect(card.category).toBe(actionLabel(getAction(card.score as number, 'UPSIDE')));
+-      expect(card.label).toBe(GURU_HEURISTIC_LABEL);
++      expect(card.outputType).toBe('no-verdict');
++      expect(card.score).toBeNull();
++      expect(card.category).toBeNull();
++      expect(card.comps).toEqual([]);
+     }
+   });
+ 
+@@ -118,26 +119,25 @@ describe('FD-23 A — every crypto guru card serves the heuristic-reference outp
+     for (const g of CRYPTO_GURUS) {
+       const asset = CRYPTO_ASSETS.find((a) => a.symbol === g.target)!;
+       const card = gateAssetVerdict(g.scorer(asset), cryptoReferenceQuality(g.target));
+-      expect(card.insight).toBe('');
+       expect(card.comps).toEqual([]);
++      expect(card.insight).toContain('No verdict');
+     }
+   });
+ });
+ 
+-describe('FD-23 B — every commodity guru card serves the heuristic-reference output on reference data', () => {
+-  it('score and category are served (not withheld) with the exact founder label, for every commodity', () => {
++describe('Stage 0.1 B — every commodity guru card serves score: null on unobserved reference data', () => {
++  it('score and category are null, for every commodity', () => {
+     expect(COMMODITIES.length).toBeGreaterThan(0); // positive control
+     for (const c of COMMODITIES) {
++      expect(c.price).toBeNull();
++      expect(c.changePct).toBeNull();
+       const dq = commodityReferenceQuality(c.symbol);
+-      expect(dq).toBe('seed');
++      expect(dq).toBe('missing');
+       for (const g of COMMODITY_GURUS) {
+         const card = gateAssetVerdict(g.scorer(c), dq);
+-        expect(card.outputType).toBe('heuristic-reference');
+-        expect(card.score).not.toBeNull();
+-        expect(card.category).not.toBeNull();
+-        expect(P06_CATEGORY_SET.has(card.category as string)).toBe(true);
+-        expect(card.label).toBe(GURU_HEURISTIC_LABEL);
+-        expect(card.insight).toBe('');
++        expect(card.outputType).toBe('no-verdict');
++        expect(card.score).toBeNull();
++        expect(card.category).toBeNull();
+         expect(card.comps).toEqual([]);
+       }
+     }
+@@ -186,7 +186,12 @@ describe('FD-23 D — the closed dataQuality vocabulary is unchanged (no "refere
+     const asset = CRYPTO_ASSETS.find((a) => a.symbol === 'BTC')!;
+     const card = gateAssetVerdict(CRYPTO_GURUS[0].scorer(asset), cryptoReferenceQuality('BTC'));
+     expect(DATA_QUALITY_VALUES).not.toContain('reference' as unknown as DataQuality);
+-    expect(card.outputType).toBe('heuristic-reference');
++    // Stage 0.1: all-null seed inputs derive 'missing' -> 'no-verdict',
++    // never a heuristic number computed from invented inputs.
++    expect(card.outputType).toBe('no-verdict');
++    // Stage 0.1: on unobserved seed rows the card carries no number.
++    expect(card.score).toBeNull();
++    expect(card.category).toBeNull();
+     // and the output-type vocabulary itself is the closed three-value set
+     expect(card.outputType === 'verdict' || card.outputType === 'heuristic-reference' || card.outputType === 'no-verdict').toBe(true);
+   });
+diff --git a/test/gurusNullSemantics.test.ts b/test/gurusNullSemantics.test.ts
+index 3466da2..27aa694 100644
+--- a/test/gurusNullSemantics.test.ts
++++ b/test/gurusNullSemantics.test.ts
+@@ -78,20 +78,16 @@ describe("§14 /api/gurus — unavailable change is NEVER a fabricated 0%", () =
+     const allText = body.gurus.map((g) => [g.insight, ...g.comps.map((c) => c.detail)].join(" | ")).join(" || ");
+     expect(allText).not.toContain("0.00%");
+ 
+-    // Round-47 P0-5 re-pin, SUPERSEDED by FD-23 (founder order 11 Oct
+-    // 2026, words verbatim: "Crypto cards score and category back on
+-    // reference data."): with reference-only indicators the crypto
+-    // record is seed quality — the wire now serves the heuristic-reference
+-    // OUTPUT (score + P0-6 category, the founder's label) while the
+-    // VERDICT CONTENT (insight/comps) stays withheld, so the seed-change
+-    // wording ("2.45%") still never renders. The §14 fallback still feeds
+-    // the SCORER INPUT (route line: change24h: live?.changePct ??
+-    // asset.change24h) — and the insight will render again verbatim the
+-    // day live indicators make a record live-quality.
++    // Stage 0.1 (2026-12-24) SUPERSEDES FD-23: a live price/change does
++    // not observe RSI / 200D MA / ATH distance (seed rows are null), so
++    // the scorer guard returns score: null and the gate serves the
++    // heuristic-reference OUTPUT with no number and no verdict content.
++    // The §14 fallback still feeds the SCORER INPUT — and a score will
++    // render again the day live indicators make a record live-quality.
+     const satoshi = body.gurus.find((g) => g.id === "satoshi");
+     expect(satoshi?.outputType).toBe("heuristic-reference");
+-    expect(typeof satoshi?.score).toBe("number");
+-    expect(satoshi?.category).not.toBeNull();
++    expect(satoshi?.score).toBeNull();
++    expect(satoshi?.category).toBeNull();
+     expect(satoshi?.label).toBe("Heuristic reference — static reference inputs, not a verdict");
+     expect(satoshi?.insight).toBe("");
+     expect(satoshi?.comps).toEqual([]);
+@@ -104,16 +100,16 @@ describe("§14 /api/gurus — unavailable change is NEVER a fabricated 0%", () =
+     const res = await gurusGET(makeGetReq("http://x/api/gurus?kind=crypto"));
+     const body = (await res.json()) as { gurus: Array<{ id: string; outputType: string; score: number | null; category: string | null; label: string; insight: string }> };
+     const satoshi = body.gurus.find((g) => g.id === "satoshi");
+-    // Round-47 P0-5 re-pin, SUPERSEDED by FD-23 (11 Oct 2026): a live
+-    // price + live change does NOT make the record live quality — the
+-    // RSI / 200D MA / ATH indicators are still reference values, so the
+-    // wire serves the heuristic-reference output, not the verdict (the
+-    // insight still never renders "-1.25%"; the scorer input regression
+-    // is covered by the gate structure — the §14 input path is unchanged
++    // Stage 0.1 (2026-12-24) SUPERSEDES FD-23: a live price + live
++    // change does NOT make the record live quality — the RSI / 200D MA /
++    // ATH indicators are unobserved (null seed rows), so the scorer
++    // guard yields score: null / category: null, and the gate serves
++    // the heuristic-reference output, not the verdict (the insight
++    // still never renders "-1.25%"; the §14 input path is unchanged
+     // in the route).
+     expect(satoshi?.outputType).toBe("heuristic-reference");
+-    expect(typeof satoshi?.score).toBe("number");
+-    expect(satoshi?.category).not.toBeNull();
++    expect(satoshi?.score).toBeNull();
++    expect(satoshi?.category).toBeNull();
+     expect(satoshi?.insight).toBe("");
+   });
+ 
+diff --git a/test/s0g1.seedNulls.test.ts b/test/s0g1.seedNulls.test.ts
+index a4fe0ca..10bfb26 100644
+--- a/test/s0g1.seedNulls.test.ts
++++ b/test/s0g1.seedNulls.test.ts
+@@ -17,14 +17,19 @@ describe("S0G-1 — seed price fields are null (unavailable), never invented lev
+     }
+   });
+ 
+-  it("data/markets index rows carry null price-like fields (COMMODITIES stays typed: FD-23)", () => {
++  it("data/markets index rows carry null price-like fields (COMMODITIES nulled too: S0G-2)", () => {
+     for (const idx of [...INDIAN_INDEXES, ...FOREIGN_INDEXES]) {
+       expect(idx.value).toBeNull();
+       expect(idx.changePct).toBeNull();
+     }
+-    // COMMODITIES metrics stay typed: FD-23 (B-28) serves heuristic-
+-    // reference scores on reference data, labelled as such.
+-    expect(COMMODITIES.length).toBeGreaterThan(0);
++    // S0G-2 (Stage 0.1, 2026-12-24 supersedes FD-23/B-28): commodity
++    // seed rows carry null numerics; no invented prices.
++    for (const c of COMMODITIES) {
++      expect(c.price).toBeNull();
++      expect(c.changePct).toBeNull();
++      expect(c.high52w).toBeNull();
++      expect(c.low52w).toBeNull();
++    }
+   });
+ 
+   it("formatIndexValue renders Unavailable for null", () => {
+@@ -38,16 +43,16 @@ describe("S0G-1 — seed price fields are null (unavailable), never invented lev
+     expect(summary.indianDown).toBe(0);
+     expect(summary.foreignUp).toBe(0);
+     expect(summary.foreignDown).toBe(0);
+-    // COMMODITIES stay typed (FD-23 heuristic-reference inputs), so
+-    // their counts still reflect the reference rows.
+-    expect(summary.commUp).toBe(COMMODITIES.filter((c) => c.changePct > 0).length);
++    // S0G-2: COMMODITIES are null too — no up/down counts on unobserved data.
++    expect(summary.commUp).toBe(0);
++    expect(summary.commDown).toBe(0);
+   });
+ 
+-  it("commodity and forex scorers score on reference data (FD-23 heuristic path)", () => {
++  it("S0G-2: commodity and forex scorers return score null on unobserved seed rows", () => {
+     const gold = COMMODITIES.find((c) => c.symbol === "GOLD")!;
+-    expect(scoreGoldRishi(gold).score).not.toBeNull();
+-    expect(scoreCrudeRishi(gold).score).not.toBeNull();
+-    expect(scoreRayDalio(gold).score).not.toBeNull();
++    expect(scoreGoldRishi(gold).score).toBeNull();
++    expect(scoreCrudeRishi(gold).score).toBeNull();
++    expect(scoreRayDalio(gold).score).toBeNull();
+   });
+ });
+ 
+-- 
+2.39.5
+

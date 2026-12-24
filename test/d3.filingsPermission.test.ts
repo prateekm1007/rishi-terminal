@@ -3,7 +3,8 @@
  * permit use of company filings and shareholding data, and that the letter
  * will be shared later. The record must say exactly that — a founder's
  * statement, not a letter this repository has seen — and must not widen to
- * NSE Indices data (the Nifty 500 TRI stays null until its own consent).
+ * NSE Indices data (the canonical record in lib/licensing.ts, da09dc2,
+ * covers indices under its own separate permission with letterRef null).
  */
 import { describe, it, expect } from "vitest";
 import {
@@ -14,7 +15,7 @@ import {
 describe("filings and shareholding permission record", () => {
   it("is recorded in the founder's exact words, with no letter claimed", () => {
     expect(FILINGS_DATA_PERMISSION.record).toBe(
-      "Founder-confirmed; letter pending archive",
+      "founder-confirmed; letter pending archive",
     );
     expect(FILINGS_DATA_PERMISSION.letterRef).toBeNull();
     expect(FILINGS_DATA_PERMISSION.asOf).toBe("2026-12-23");

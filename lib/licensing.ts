@@ -139,39 +139,6 @@ export const FILINGS_DATA_PERMISSION: FilingsDataPermission = {
   // (NSE_INDICES_PERMISSION) — it was never part of the NSE/BSE
   // filings permission.
   notCovered: [],
-  letterRef: null,
-};
-
-/**
- * NSE Indices data — Nifty 500 TRI (Founder statement, 23 Dec 2026).
- *
- * The founder states that NSE Indices consent has been given. Nobody
- * working in this repository has read the letter, so its terms
- * (storage, display, attribution, term) are unknown and are not
- * summarised here. When the letter is archived, set `letterRef` and
- * record its actual scope in the same PR.
- *
- * NOT WIRED (C21): nothing reads this record yet, and no TRI data
- * source exists in the codebase — the TRI slot still renders `null` /
- * "—" until a feed is wired through this record.
- */
-export interface IndexDataPermission {
-  record: "Founder-confirmed; letter pending archive";
-  asOf: string;
-  authority: string;
-  covers: readonly string[];
-  /** The letter's reference number, or null until it is archived. */
-  letterRef: string | null;
-}
-
-export const NSE_INDICES_PERMISSION: IndexDataPermission = {
-  record: "Founder-confirmed; letter pending archive",
-  asOf: "2026-12-23",
-  authority: "Founder's statement, 23 December 2026",
-  // Distinct from the NSE/BSE filings letter: these are index-data
-  // permissions (constituent lists and the total-return index).
-  covers: ["Nifty 50 constituents", "Nifty 500 TRI"],
-  letterRef: null,
 };
 
 export interface NseIndicesPermission extends FounderConfirmedPermission {

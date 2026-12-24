@@ -67,7 +67,7 @@ export function buildSyntheticEvalCases(count = 50): EvalCase[] {
       .replace("{hi}", String(hi));
     const pageText = `Management discussion. ${sentence} Closing remarks.`;
     const pages: FilingPage[] = [{ page: 1, text: `Intro for ${symbol}.` }, { page: 2, text: pageText }];
-    const raw = pages.map((p) => p.text).join("\n");
+    const raw = pages.map((p) => p.text).join("\f"); // \f = page break (verifier decoder)
     const kind = i % 2 === 0 ? ("concall_transcript" as const) : ("shareholding" as const);
     const variant = i % 4;
     let claim: QuoteClaim = { quote: sentence, page: 2 };

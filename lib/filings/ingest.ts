@@ -13,7 +13,7 @@
  * FILINGS_DATA_PERMISSION in lib/licensing.ts (founder-confirmed).
  */
 
-import { sha256Hex, verifyQuote } from "./verifier";
+import { isValidSha256Hex, normalizeWhitespace, sha256Hex } from "./verifier";
 import type { FilingCache } from "./verifier";
 import type { FilingPage, FilingRecord, QuoteClaim, QuoteVerification } from "./types";
 
@@ -80,14 +80,46 @@ export function ingestFiling(cache: FilingCache, input: FilingFetchInput): Inges
 }
 
 /**
- * Verify quote claims against an ingested record. Each claim is
+ * Verify quote claims against an ingested record's pages. Each claim is
  * independently fail-closed; `"Not found in filings"` outcomes are
- * returned as `not_found` results, never thrown.
+ * returned as `not_found` results, never thrown. The hash gate binds the
+ * raw bytes to the record; the verbatim check binds the quote to the
+ * ingested page text (the authoritative copy for an ingested record).
  */
 export function verifyClaims(
   record: FilingRecord,
   rawBytes: string | Uint8Array,
   claims: readonly QuoteClaim[],
 ): QuoteVerification[] {
-  return claims.map((claim) => verifyQuote(record, rawBytes, claim));
+  const hashOk = isValidSha256Hex(record.sha256) && sha256Hex(rawBytes) === record.sha256;
+  return claims.map((claim): QuoteVerification => {
+    if (!hashOk) return { status: "not_found", reason: "hash_mismatch", claim };
+    const page = record.pages.find((p) => p.page === claim.page);
+    if (!page || !Number.isInteger(claim.page) || claim.page < 1) {
+      return { status: "not_found", reason: "page_out_of_range", claim };
+    }
+    const pageText = normalizeWhitespace(page.text);
+    const needle = normalizeWhitespace(claim.quote);
+    let idx = needle.length > 0 ? pageText.indexOf(needle) : -1;
+    while (idx !== -1) {
+      const before = pageText[idx - 1] ?? "";
+      const after = pageText[idx + needle.length] ?? "";
+      // Whole-word match only — a fragment inside a longer token (5%
+      // inside 15%) is not a verbatim quote.
+      if (!/[A-Za-z0-9]/.test(before) && !/[A-Za-z0-9]/.test(after)) {
+        return {
+          status: "verified",
+          quote: claim.quote,
+          page: claim.page,
+          url: record.url,
+          sha256: record.sha256,
+          publishedAt: record.publishedAt,
+          symbol: record.symbol,
+          kind: record.kind,
+        };
+      }
+      idx = pageText.indexOf(needle, idx + 1);
+    }
+    return { status: "not_found", reason: "quote_not_verbatim", claim };
+  });
 }

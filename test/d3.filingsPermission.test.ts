@@ -33,7 +33,7 @@ describe("filings and shareholding permission record", () => {
   it("keeps NSE Indices data out of the filings record (separate record)", () => {
     expect(FILINGS_DATA_PERMISSION.notCovered).toEqual([]);
     expect(NSE_INDICES_PERMISSION.record).toBe(
-      "Founder-confirmed; letter pending archive",
+      "founder-confirmed; letter pending archive",
     );
     expect(NSE_INDICES_PERMISSION.covers).toEqual([
       "Nifty 50 constituents",

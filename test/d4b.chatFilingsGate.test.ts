@@ -140,6 +140,17 @@ describe("D4B E2E — chat wiring: the fail-closed filings claim gate", () => {
     for (const c of wire.provenance.claims ?? []) {
       expect(c.filingsQuote).toBeUndefined();
     }
+    // C20 whole-payload suppression (ported from #473, issuecomment-8018739099):
+    // the refusal line carries NO residue of the would-be citation — no quote
+    // fragment, no page, no document URL, no integrity hash. The evidence id
+    // the model itself cited may be echoed (that is the honest "unknown
+    // evidence id" disclosure, not citation residue): its 16-hex prefix is
+    // allowed; a full 64-hex sha256 or the word "sha256" is not.
+    expect(disclosures).not.toContain("12 to 14 percent");
+    expect(disclosures).not.toMatch(/page \d/i);
+    expect(disclosures).not.toMatch(/tcs-q4\.pdf/i);
+    expect(disclosures).not.toMatch(/\bsha256\b/i);
+    expect(disclosures).not.toMatch(/[0-9a-f]{64}/i);
   });
 
   it("LEG 1b: a NON-filing claim is untouched by the gate (pass-through preserved)", async () => {

@@ -173,7 +173,7 @@ export async function GET(req: NextRequest) {
       console.error(`[/api/history] ${source} series failed for ${upper}:`, e);
       return NextResponse.json(
         { symbol: upper, tf, source, points: [], warning: "upstream unavailable — no data returned" },
-        { status: 200, headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } }
+        { status: 503, headers: { "Cache-Control": "no-store" } }
       );
     }
 

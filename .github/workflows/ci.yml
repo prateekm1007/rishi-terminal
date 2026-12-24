@@ -41,8 +41,29 @@ jobs:
           cache: npm
 
       - name: "Branch hygiene (Constitution v2 C7 — task token in the branch name and every commit subject; B-27 replaces the commit-scope registry)"
+        # C7B (2026-12-24, first stacked PR #472 on #471, CI run 51485592237):
+        # audit THIS PR's own range, not the merge-base with origin/main —
+        # a stacked branch's merge-base sits BELOW the base PR's commits,
+        # so the default range falsely carried two tokens (D4B-BSE + D4A,
+        # the base PR's). --base origin/<base_ref> is byte-identical to the
+        # default for every base=main PR (the merge-base IS the fork point)
+        # and audits exactly the commits this PR carries for a stacked one;
+        # the base PR's commits stay audited by its own run. Pinned RED→GREEN
+        # in test/c7b.stackedBranchCheck.test.ts (incl. the drive-by
+        # still-bites proof — the gate is not weakened, rule 23).
         if: github.event_name == 'pull_request'
-        run: node scripts/ci/branchCheck.mjs "${{ github.head_ref }}"
+        run: node scripts/ci/branchCheck.mjs --base "origin/${{ github.base_ref }}" "${{ github.head_ref }}"
+
+      - name: "Duplicate open-PR gate (C17 — C11/C14; one token, one open PR)"
+        # C17 (auditor order 2026-12-23): no two OPEN PRs may share the
+        # same task token — the repo-side half of C11/C14 (first-PR-wins);
+        # branchCheck is the branch-side half. Fail-closed on any
+        # API/token error (C2): the same GITHUB_TOKEN sibling steps get
+        # (pull_request events carry secrets.GITHUB_TOKEN with read scope).
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/ci/duplicatePRGate.mjs
 
       - name: "Deploy cadence report (C8 — push-time is report-only; the merge gate is the PR check; founder Round-16 C2)"
         if: github.event_name == 'push'
@@ -174,6 +195,9 @@ jobs:
 
       - name: "Assert insight-cache invariants (INT-A7 — atomic upsert, hit accounting, JSON-null/format/counter rejection, RLS deny, function lockdown)"
         run: psql -v ON_ERROR_STOP=1 -f scripts/ci/insight_cache_invariants.sql
+
+      - name: "Assert verdict-ledger invariants (C22 — append-only verdicts and outcomes: UPDATE/DELETE rejected for service_role, conflicts ignored, missing results kept, meta stays mutable)"
+        run: psql -v ON_ERROR_STOP=1 -f scripts/ci/verdict_ledger_invariants.sql
 
       - name: Populate security master (D1-02, generated from the official NSE listing)
         run: psql -v ON_ERROR_STOP=1 -f data/security-master/populate.sql

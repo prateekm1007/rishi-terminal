@@ -2,12 +2,15 @@ import 'server-only';
 
 import type { Bond } from '../../../../data/bonds';
 import type { RishiScore } from '../../../types';
+import { bondPriceData } from './availability';
+import { insufficientDataScore } from '../commodity/availability';
 
 function clamp(v: number, lo = 0, hi = 100) {
   return Math.max(lo, Math.min(hi, v));
 }
 
 export function scoreMarksBond(bond: Bond): RishiScore {
+  if (!bondPriceData(bond)) return insufficientDataScore('Marks', 'Howard Marks', 'Risk Intelligence', 'Global');
   // Marks: Risk assessment, second-level thinking, opportunity cost
   
   // 1. Risk vs Reward (Spread = compensation for risk)

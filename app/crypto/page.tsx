@@ -80,11 +80,12 @@ export default function CryptoPage() {
     CRYPTO_ASSETS.forEach(asset => {
       const livePrice = prices[asset.symbol];
       // G6: an unobserved price is skipped in the derivation — never read as 0.
-      if (livePrice && typeof livePrice.price === 'number') {
+      // S0G-2: seed caps/prices are null until a feed observes them.
+      if (livePrice && typeof livePrice.price === 'number' && asset.marketCap !== null && asset.price !== null) {
         sum += livePrice.price * (asset.marketCap / asset.price);
       }
     });
-    return sum > 0 ? sum : CRYPTO_ASSETS.reduce((s, a) => s + a.marketCap, 0);
+    return sum > 0 ? sum : CRYPTO_ASSETS.reduce((s, a) => s + (a.marketCap ?? 0), 0);
   }, [prices]);
 
   return (
@@ -152,7 +153,7 @@ export default function CryptoPage() {
               title: 'Static reference label — not derived from live data',
             },
             {
-              label: t('crypto.btcDominance'), value: MARKET_DOMINANCE.btc + '%', color: 'var(--accent-gold)',
+              label: t('crypto.btcDominance'), value: MARKET_DOMINANCE.btc === null ? 'Unavailable' : MARKET_DOMINANCE.btc + '%', color: 'var(--accent-gold)',
               state: 'reference' as const,
               title: 'Static reference dataset — illustrative',
             },

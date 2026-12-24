@@ -1,18 +1,19 @@
 /**
- * FD-23 — the P0-5 reversal for asset-side guru cards on reference data
- * (founder order, 11 Oct 2026, recorded in ROADMAP + incident log B-28).
+ * Stage 0.1 (2026-12-24) — SUPERSEDES FD-23 (11 Oct 2026, B-28).
  *
- *   Founder's words, verbatim: "Crypto cards score and category back on
- *   reference data."
+ * FD-23 served heuristic-reference scores computed from typed static
+ * reference values. Stage 0.1 rules that out: seed rows now carry null
+ * (unobserved) numerics, and every scorer returns score: null on them.
+ * The heuristic-reference output type, founder label, P0-6 vocabulary,
+ * closed dataQuality set, provenance block and stock gate all survive —
+ * but on unobserved reference data the card serves score: null /
+ * category: null, never a number computed from invented inputs.
  *
- * The acceptance, as the founder specified it:
- *   1. Score and category render on every crypto and commodity guru card
- *      over the static reference inputs — as a SEPARATE heuristic-reference
- *      output type, labelled "Heuristic reference — static reference
- *      inputs, not a verdict" with the source, its attribution and an
- *      as-of time.
- *   2. The category uses the current P0-6 vocabulary ONLY — no BUY, SELL,
- *      HOLD or AVOID appears in any served card string.
+ * Acceptance under Stage 0.1:
+ *   1. Crypto and commodity guru cards over the null seed rows serve
+ *      score: null and category: null as heuristic-reference, with the
+ *      founder's label — verdict content withheld (insight '', comps []).
+ *   2. No BUY, SELL, HOLD or AVOID appears in any served card string.
  *   3. The closed dataQuality vocabulary is UNCHANGED — "reference" is not
  *      added to it; the heuristic is an output type, not a data-quality
  *      class.
@@ -20,9 +21,7 @@
  *
  * Tested through the REAL code paths /api/gurus calls (the scorers over
  * the real datasets, the real derivation, the real gate) — not a
- * reimplementation. Rule 21: watched RED before the fix (the round-47
- * gate nulls every asset-side score; raw output in
- * docs/evidence/round49/).
+ * reimplementation.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -41,7 +40,7 @@ import {
   guruHeuristicProvenanceLine,
   SIMULATED_PERSONA_LABEL,
 } from '@/lib/gurus/heuristic';
-import { actionLabel, getAction } from '@/lib/scoring/scorers/types';
+import { actionLabel } from '@/lib/scoring/scorers/types';
 import { scoreSatoshiBodhi } from '@/lib/scoring/scorers/crypto/satoshibodhi';
 import { scoreVitalikVeda } from '@/lib/scoring/scorers/crypto/vitalikVeda';
 import { scoreMichaelSaylor } from '@/lib/scoring/scorers/crypto/michaelsaylor';
@@ -96,21 +95,23 @@ const COMMODITY_GURUS = [
   { name: 'Daniel Yergin', scorer: scoreDanielYergin },
 ];
 
-describe('FD-23 A — every crypto guru card serves the heuristic-reference output on reference data', () => {
-  it('score and category are served (not withheld) with the exact founder label', () => {
+describe('Stage 0.1 A — crypto guru cards serve score: null on unobserved reference data (FD-23 superseded)', () => {
+  it('score and category are null (unobserved) — no number from invented inputs', () => {
     expect(CRYPTO_ASSETS.length).toBeGreaterThan(0); // positive control: the dataset exists
     for (const g of CRYPTO_GURUS) {
       const asset = CRYPTO_ASSETS.find((a) => a.symbol === g.target)!;
+      // Seed rows are null — the inputs themselves are unobserved.
+      expect(asset.price).toBeNull();
+      expect(asset.change24h).toBeNull();
       const dq = cryptoReferenceQuality(g.target);
-      expect(dq).toBe('seed'); // reference inputs stay seed quality — the vocabulary is unchanged
+      // All inputs unobserved -> 'missing' (not 'seed'); the closed
+      // vocabulary is unchanged, null-valued inputs are not 'seed'.
+      expect(dq).toBe('missing');
       const card = gateAssetVerdict(g.scorer(asset), dq);
-      expect(card.outputType).toBe('heuristic-reference');
-      expect(card.score).not.toBeNull();
-      expect(typeof card.score).toBe('number');
-      expect(card.category).not.toBeNull();
-      expect(P06_CATEGORY_SET.has(card.category as string)).toBe(true);
-      expect(card.category).toBe(actionLabel(getAction(card.score as number, 'UPSIDE')));
-      expect(card.label).toBe(GURU_HEURISTIC_LABEL);
+      expect(card.outputType).toBe('no-verdict');
+      expect(card.score).toBeNull();
+      expect(card.category).toBeNull();
+      expect(card.comps).toEqual([]);
     }
   });
 
@@ -118,26 +119,25 @@ describe('FD-23 A — every crypto guru card serves the heuristic-reference outp
     for (const g of CRYPTO_GURUS) {
       const asset = CRYPTO_ASSETS.find((a) => a.symbol === g.target)!;
       const card = gateAssetVerdict(g.scorer(asset), cryptoReferenceQuality(g.target));
-      expect(card.insight).toBe('');
       expect(card.comps).toEqual([]);
+      expect(card.insight).toContain('No verdict');
     }
   });
 });
 
-describe('FD-23 B — every commodity guru card serves the heuristic-reference output on reference data', () => {
-  it('score and category are served (not withheld) with the exact founder label, for every commodity', () => {
+describe('Stage 0.1 B — every commodity guru card serves score: null on unobserved reference data', () => {
+  it('score and category are null, for every commodity', () => {
     expect(COMMODITIES.length).toBeGreaterThan(0); // positive control
     for (const c of COMMODITIES) {
+      expect(c.price).toBeNull();
+      expect(c.changePct).toBeNull();
       const dq = commodityReferenceQuality(c.symbol);
-      expect(dq).toBe('seed');
+      expect(dq).toBe('missing');
       for (const g of COMMODITY_GURUS) {
         const card = gateAssetVerdict(g.scorer(c), dq);
-        expect(card.outputType).toBe('heuristic-reference');
-        expect(card.score).not.toBeNull();
-        expect(card.category).not.toBeNull();
-        expect(P06_CATEGORY_SET.has(card.category as string)).toBe(true);
-        expect(card.label).toBe(GURU_HEURISTIC_LABEL);
-        expect(card.insight).toBe('');
+        expect(card.outputType).toBe('no-verdict');
+        expect(card.score).toBeNull();
+        expect(card.category).toBeNull();
         expect(card.comps).toEqual([]);
       }
     }
@@ -186,7 +186,12 @@ describe('FD-23 D — the closed dataQuality vocabulary is unchanged (no "refere
     const asset = CRYPTO_ASSETS.find((a) => a.symbol === 'BTC')!;
     const card = gateAssetVerdict(CRYPTO_GURUS[0].scorer(asset), cryptoReferenceQuality('BTC'));
     expect(DATA_QUALITY_VALUES).not.toContain('reference' as unknown as DataQuality);
-    expect(card.outputType).toBe('heuristic-reference');
+    // Stage 0.1: all-null seed inputs derive 'missing' -> 'no-verdict',
+    // never a heuristic number computed from invented inputs.
+    expect(card.outputType).toBe('no-verdict');
+    // Stage 0.1: on unobserved seed rows the card carries no number.
+    expect(card.score).toBeNull();
+    expect(card.category).toBeNull();
     // and the output-type vocabulary itself is the closed three-value set
     expect(card.outputType === 'verdict' || card.outputType === 'heuristic-reference' || card.outputType === 'no-verdict').toBe(true);
   });

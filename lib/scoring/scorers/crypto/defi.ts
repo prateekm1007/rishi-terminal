@@ -2,12 +2,15 @@ import 'server-only';
 
 import { CryptoAsset } from '../../../../data/crypto';
 import { RishiScore } from '../../../types';
+import { cryptoPriceData } from './availability';
+import { insufficientDataScore } from '../commodity/availability';
 
 function clamp(v: number, lo = 0, hi = 100) {
   return Math.max(lo, Math.min(hi, v));
 }
 
 export function scoreDeFiYieldFarmer(c: CryptoAsset): RishiScore {
+  if (!cryptoPriceData(c)) return insufficientDataScore('DeFi Yield Farmer', 'Protocol Yield Guru', 'TVL & APY Hunter', 'Crypto');
   // DeFi Yield Farmer Framework
   // 1. Momentum (DeFi tokens are momentum-driven)
   const momentumS = clamp(50 + c.change7d * 4); // Higher weight on 7d

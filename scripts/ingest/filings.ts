@@ -1,6 +1,7 @@
 /**
  * scripts/ingest/filings.ts — the filings worker (D4B). Its schedule is
- * filings-ingest.workflow.yml in this directory, which the owner installs.
+ * .github/workflows/filings-ingest.yml (installed; off until the owner
+ * sets FILINGS_INGEST_ENABLED).
  *
  *   npx tsx scripts/ingest/filings.ts --probe TCS     downloads and reports; stores nothing
  *   npx tsx scripts/ingest/filings.ts                 all companies; needs

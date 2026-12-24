@@ -250,10 +250,57 @@ import {
 // INT-A10: the ONE package-first evidence merge lives in its own module
 // (moved verbatim out of chatContext — the ONE-consumer pin holds).
 import { mergeInsightEvidence } from '@/lib/intelligence/evidenceMerge';
+// D4B (filings E2E): the fail-closed filings claim gate. Pure/offline —
+// no network, no spend, no quota interaction. A filing-derived claim
+// passes ONLY with the D4A verifier's verified result attached; with no
+// filings source wired it is refused with "Not found in filings" (a
+// VALID outcome, never an error).
+import {
+  gateFilingsClaims,
+  filingRefusalDisclosure,
+  filingIdsInRejections,
+  unknownFilingIdDisclosure,
+  type VerifiedFilingQuote,
+} from '@/lib/filings/claimGate';
+// D4B: the ONE seam to the filings domain — what verified filing quotes
+// this request holds ([] until the D4 ingestion layer exists; see the
+// module header for the NOT WIRED note).
+import { collectFilingsInScope, verifiedQuotesFor } from '@/lib/filings/scope';
 
 interface HistoryTurn {
   role: 'user' | 'assistant';
   content: string;
+}
+
+/**
+ * D4B (filings E2E): the filing verifications in scope for THIS request,
+ * keyed by the filing evidence id a claim cites
+ * (filing:<SYMBOL>:<sha256-prefix-16> -> the D4A verifier's VERIFIED
+ * result — quote verified verbatim on the exact page under the exact
+ * sha256).
+ *
+ * The evidence items and this map are built from the SAME in-scope
+ * filings through the SAME builders (buildFilingEvidenceItem emits an
+ * item only for a verified result; the same result enters the map) — a
+ * claim can never cite a filing id whose verification is absent.
+ *
+ * NOT WIRED (C21, honest steady state): collectFilingsInScope returns
+ * [] until the D4 ingestion layer exists (D4A is the pure verifier; no
+ * fetcher, no store — see lib/filings/scope.ts), so this map is EMPTY
+ * and gateFilingsClaims refuses every filing-derived claim fail-closed
+ * with "Not found in filings". No filing record, raw bytes or quote
+ * claim is ever fabricated to make this path look alive. Pure/offline:
+ * zero network, zero spend.
+ */
+function filingsVerificationsInScope(): Map<string, VerifiedFilingQuote> {
+  const byId = new Map<string, VerifiedFilingQuote>();
+  for (const verification of verifiedQuotesFor(collectFilingsInScope())) {
+    byId.set(
+      `filing:${verification.symbol}:${verification.sha256.slice(0, 16)}`,
+      verification,
+    );
+  }
+  return byId;
 }
 
 export async function POST(req: NextRequest) {
@@ -610,6 +657,47 @@ export async function POST(req: NextRequest) {
     await refundQuota(quotaIdentity); // R6.2: unanswerable request must not burn quota
     await releaseGlobalTokens(); // W3-A: nothing was spent upstream
     return NextResponse.json({ error: 'Chat unavailable' }, { status: 503 });
+  }
+
+  // ── D4B (filings E2E): the FAIL-CLOSED filings claim gate ──
+  // A claim citing a filing evidence id (filing:<SYMBOL>:<sha256-prefix>)
+  // must carry the D4A verifier's VERIFIED result (hash + page + verbatim
+  // quote) from the filings in scope for THIS request. With no filings
+  // source wired (D4A is the pure verifier; no fetcher/store exists yet),
+  // the map is empty and every filing-derived claim is refused — "Not
+  // found in filings", a VALID outcome, disclosed to the user, never an
+  // error, never displayed as verified. The gate is pure/offline (zero
+  // network, zero spend): the spend/quota/rate-limit paths above and
+  // below are untouched.
+  const filingsVerifications = filingsVerificationsInScope();
+  const filingsGate = gateFilingsClaims(answer.claims, filingsVerifications);
+  // Filing ids the model cited that grounding refused as UNKNOWN (no
+  // verified filing quote was in scope to build that evidence id) get the
+  // same honest disclosure — the user sees "Not found in filings", not a
+  // bare unknown-id rejection.
+  const unknownFilingIds = filingIdsInRejections(answer.groundingRejections ?? [])
+    .filter((id) => !filingsVerifications.has(id));
+  if (filingsGate.anyRefused || unknownFilingIds.length > 0) {
+    // Atomic honesty: one refused filing claim downgrades the answer the
+    // same way a grounding failure does — refused claims are dropped from
+    // the validated set, the refusal is disclosed, and the answer is
+    // never presented as verified. Pass-through claims (verified
+    // filingsQuote attached, and non-filing claims) survive.
+    answer = {
+      ...answer,
+      claims: filingsGate.claims,
+      claimsVerified: false,
+      groundingMode: filingsGate.claims.length > 0 ? answer.groundingMode : 'context-only',
+      uncertainties: [
+        ...answer.uncertainties,
+        ...filingsGate.refused.map(filingRefusalDisclosure),
+      ],
+      groundingRejections: [
+        ...(answer.groundingRejections ?? []),
+        ...filingsGate.refused.map(filingRefusalDisclosure),
+        ...unknownFilingIds.map(unknownFilingIdDisclosure),
+      ],
+    };
   }
 
   // 8. T52: auditable wire response — {text} preserved for the UI,

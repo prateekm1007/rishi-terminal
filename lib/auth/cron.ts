@@ -16,7 +16,8 @@ import { NextRequest, NextResponse } from 'next/server';
  *
  * Callers:
  *   requireCronAuth      — CRON_SECRET, the Vercel-Cron ingest routes
- *                          (/api/ingest/snapshot, /api/ingest/observations).
+ *                          (/api/ingest/snapshot, /api/ingest/observations)
+ *                          and the alert evaluator (/api/alerts/evaluate).
  *   requireQuotesWarmAuth — QUOTES_WARM_SECRET, the GitHub-Actions-driven
  *                          warmer (Z2, Round 13): a DEDICATED secret so the
  *                          two callers never share a blast radius — rotating

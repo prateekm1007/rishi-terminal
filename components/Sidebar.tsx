@@ -16,6 +16,7 @@ export default function Sidebar() {
         { href: "/",            label: t("nav.dashboard"),      icon: "◆" },
         { href: "/stocks",    label: t("nav.screener"),       icon: "◇" },
         { href: "/lab",         label: t("nav.portfolioLab"),   icon: "□" },
+        { href: "/alerts",      label: t("nav.alerts"),         icon: "△" },
       ],
     },
     {

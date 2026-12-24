@@ -86,6 +86,24 @@ export const AiClaimSchema = z.object({
       }),
     )
     .optional(),
+  /** D4B (filings E2E): the verified filing quote backing a filing-derived
+   *  claim. Populated ONLY by the filings claim gate
+   *  (lib/filings/claimGate.gateFilingsClaims) from the verifier's own
+   *  verified result — never by the model (a model-supplied quote is
+   *  fabrication and is stripped by the gate). Absent on every other
+   *  claim. The North-Star provenance: quote, page, url, sha256,
+   *  publishedAt, symbol, kind. */
+  filingsQuote: z
+    .object({
+      quote: z.string(),
+      page: z.number().int().positive(),
+      url: z.string(),
+      sha256: z.string(),
+      publishedAt: z.string(),
+      symbol: z.string(),
+      kind: z.string(),
+    })
+    .optional(),
 });
 
 /** Coder Directions 2026-10-02 §11 (latency attribution): per-request AI

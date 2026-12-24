@@ -7,10 +7,12 @@ import { runAlertEvaluation, type RunSource } from '@/lib/alerts/run';
 import { alertRunLog } from '@/lib/alerts/runLog';
 import { STOCKS } from '@/data/stocks';
 import { getStockScore } from '@/lib/scoring';
+import { recordDueOutcomes } from '@/lib/verdicts/outcomes';
 
 /**
  * D3: the scheduled alert evaluator. Checks every user's active alerts
- * once, records events idempotently, and logs the run in alert_runs.
+ * once, records events idempotently, logs the run in alert_runs, and
+ * scores matured verdict windows into verdict_outcomes (B-36).
  *
  * Schedule: vercel.json, weekdays 11:00 UTC. Vercel Hobby allows one run a
  * day and may start it anywhere inside the hour (16:30-17:29 IST), so the
@@ -57,7 +59,20 @@ async function run(req: NextRequest) {
           log: (line) => console.error(line),
         }),
     });
-    return NextResponse.json({ ok: true, ...result });
+    // B-36 (ported from the closed duplicate #481): the same scheduled run
+    // also scores matured verdict windows into verdict_outcomes. The writer
+    // never throws (failures return an error disclosure in its result), so
+    // an outcomes failure never fails the alerts run — the alert events
+    // already committed stand, and the disclosure rides in the response.
+    let outcomes: Awaited<ReturnType<typeof recordDueOutcomes>>;
+    try {
+      outcomes = await recordDueOutcomes({ nowMs: now.getTime() });
+    } catch (err) {
+      console.error('[alerts:evaluate:outcomes]', err);
+      outcomes = { considered: 0, due: 0, inserted: 0, nullForward: 0, noBaseline: 0, error: 'Outcome scoring failed; alerts result unaffected.' };
+    }
+    if (outcomes.error) console.error('[alerts:evaluate:outcomes]', outcomes.error);
+    return NextResponse.json({ ok: true, ...result, outcomes });
   } catch (err) {
     console.error('[alerts:evaluate]', err);
     return NextResponse.json({ ok: false, error: 'Evaluation failed.' }, { status: 500 });

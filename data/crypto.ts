@@ -1,35 +1,37 @@
+// S0G-2: static seed rows carry NO feed. Numeric fields are null
+// (unavailable), never invented prices.
 export interface CryptoAsset {
   symbol: string;
   name: string;
   emoji: string;
-  price: number;
-  marketCap: number;
-  volume24h: number;
-  change24h: number;
-  change7d: number;
-  rsi: number;
+  price: number | null;
+  marketCap: number | null;
+  volume24h: number | null;
+  change24h: number | null;
+  change7d: number | null;
+  rsi: number | null;
   macd: string;
-  moving200d: number;
-  fromAth: number;
+  moving200d: number | null;
+  fromAth: number | null;
   sector: string;
 }
 
 export const CRYPTO_ASSETS: CryptoAsset[] = [
-  { symbol: 'BTC', name: 'Bitcoin', emoji: '₿', price: 98500, marketCap: 1950000000000, volume24h: 45000000000, change24h: 2.45, change7d: 8.2, rsi: 62, macd: 'BULLISH', moving200d: 85000, fromAth: -15.2, sector: 'Store of Value' },
-  { symbol: 'ETH', name: 'Ethereum', emoji: '⟠', price: 3850, marketCap: 465000000000, volume24h: 22000000000, change24h: 3.1, change7d: 10.5, rsi: 65, macd: 'BULLISH', moving200d: 3200, fromAth: -18.5, sector: 'Smart Contract Platform' },
-  { symbol: 'BNB', name: 'Binance Coin', emoji: '🔶', price: 685, marketCap: 98000000000, volume24h: 2800000000, change24h: 1.8, change7d: 5.2, rsi: 58, macd: 'NEUTRAL', moving200d: 580, fromAth: -25.3, sector: 'Exchange Token' },
-  { symbol: 'SOL', name: 'Solana', emoji: '◎', price: 245, marketCap: 118000000000, volume24h: 8500000000, change24h: 5.2, change7d: 15.8, rsi: 72, macd: 'BULLISH', moving200d: 180, fromAth: -35.2, sector: 'Smart Contract Platform' },
-  { symbol: 'ADA', name: 'Cardano', emoji: '₳', price: 1.15, marketCap: 41000000000, volume24h: 1200000000, change24h: -0.5, change7d: 3.2, rsi: 52, macd: 'NEUTRAL', moving200d: 0.95, fromAth: -62.5, sector: 'Smart Contract Platform' },
-  { symbol: 'AVAX', name: 'Avalanche', emoji: '🔺', price: 42, marketCap: 17000000000, volume24h: 850000000, change24h: 2.8, change7d: 12.5, rsi: 68, macd: 'BULLISH', moving200d: 32, fromAth: -48.2, sector: 'Smart Contract Platform' },
-  { symbol: 'DOT', name: 'Polkadot', emoji: '⬤', price: 9.8, marketCap: 14500000000, volume24h: 420000000, change24h: 1.2, change7d: 6.5, rsi: 55, macd: 'NEUTRAL', moving200d: 8.5, fromAth: -78.5, sector: 'Interoperability' },
+  { symbol: 'BTC', name: 'Bitcoin', emoji: '₿', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'Store of Value' },
+  { symbol: 'ETH', name: 'Ethereum', emoji: '⟠', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'Smart Contract Platform' },
+  { symbol: 'BNB', name: 'Binance Coin', emoji: '🔶', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'Exchange Token' },
+  { symbol: 'SOL', name: 'Solana', emoji: '◎', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'Smart Contract Platform' },
+  { symbol: 'ADA', name: 'Cardano', emoji: '₳', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'Smart Contract Platform' },
+  { symbol: 'AVAX', name: 'Avalanche', emoji: '🔺', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'Smart Contract Platform' },
+  { symbol: 'DOT', name: 'Polkadot', emoji: '⬤', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'Interoperability' },
   // Round-5 audit (finding 15): MATIC rebranded to POL (Sep 2024);
   // MKR rebranded to SKY (Sky, formerly MakerDAO). Live layer uses the
   // current CoinGecko ids (polygon-ecosystem-token, sky) — verified.
-  { symbol: 'POL', name: 'Polygon', emoji: '⬡', price: 0.107, marketCap: 8800000000, volume24h: 580000000, change24h: 3.5, change7d: 18.2, rsi: 70, macd: 'BULLISH', moving200d: 0.72, fromAth: -65.8, sector: 'Layer 2' },
-  { symbol: 'LINK', name: 'Chainlink', emoji: '🔗', price: 28.5, marketCap: 18000000000, volume24h: 950000000, change24h: 2.1, change7d: 9.8, rsi: 61, macd: 'BULLISH', moving200d: 22, fromAth: -42.5, sector: 'Oracle' },
-  { symbol: 'UNI', name: 'Uniswap', emoji: '🦄', price: 15.2, marketCap: 11500000000, volume24h: 380000000, change24h: 1.5, change7d: 7.2, rsi: 59, macd: 'NEUTRAL', moving200d: 12.8, fromAth: -55.2, sector: 'DeFi' },
-  { symbol: 'AAVE', name: 'Aave', emoji: '👻', price: 285, marketCap: 4200000000, volume24h: 320000000, change24h: 4.2, change7d: 14.5, rsi: 66, macd: 'BULLISH', moving200d: 220, fromAth: -38.5, sector: 'DeFi' },
-  { symbol: 'SKY', name: 'Sky (formerly Maker)', emoji: '🏦', price: 0.084, marketCap: 2650000000, volume24h: 180000000, change24h: 2.8, change7d: 10.2, rsi: 63, macd: 'BULLISH', moving200d: 2400, fromAth: -45.2, sector: 'DeFi' },
+  { symbol: 'POL', name: 'Polygon', emoji: '⬡', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'Layer 2' },
+  { symbol: 'LINK', name: 'Chainlink', emoji: '🔗', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'Oracle' },
+  { symbol: 'UNI', name: 'Uniswap', emoji: '🦄', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'DeFi' },
+  { symbol: 'AAVE', name: 'Aave', emoji: '👻', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'DeFi' },
+  { symbol: 'SKY', name: 'Sky (formerly Maker)', emoji: '🏦', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'DeFi' },
 ];
 
 export const FEAR_GREED_INDEX = {
@@ -47,13 +49,16 @@ export const FEAR_GREED_INDEX = {
 // One source of truth (C4): the caps. The derivation is pinned by
 // test/crypto.dominance.test.ts, whose source scan fails on any
 // numeric dominance literal in this file.
-const TOTAL_MARKET_CAP = CRYPTO_ASSETS.reduce((sum, c) => sum + c.marketCap, 0);
+const TOTAL_MARKET_CAP = CRYPTO_ASSETS.reduce((sum, c) => sum + (c.marketCap ?? 0), 0);
 
 const capOf = (symbol: string) =>
   CRYPTO_ASSETS.find((c) => c.symbol === symbol)?.marketCap ?? 0;
 
-/** An asset's share of the dataset's total market cap, in % at 1 dp. */
-export function assetDominance(symbol: string): number {
+/** An asset's share of the dataset's total market cap, in % at 1 dp.
+ *  S0G-2: null when no caps are observed — a 0/0 share is unavailable,
+ *  never a fabricated 0.0%. */
+export function assetDominance(symbol: string): number | null {
+  if (TOTAL_MARKET_CAP === 0) return null;
   return Math.round((capOf(symbol) / TOTAL_MARKET_CAP) * 1000) / 10;
 }
 
@@ -61,7 +66,7 @@ export const MARKET_DOMINANCE = {
   btc: assetDominance('BTC'),
   eth: assetDominance('ETH'),
   bnb: assetDominance('BNB'),
-  others: Math.round(
+  others: TOTAL_MARKET_CAP === 0 ? null : Math.round(
     ((TOTAL_MARKET_CAP - capOf('BTC') - capOf('ETH') - capOf('BNB')) /
       TOTAL_MARKET_CAP) *
       1000,
@@ -69,20 +74,28 @@ export const MARKET_DOMINANCE = {
 };
 
 export function getCryptoMetrics() {
-  const totalMarketCap = TOTAL_MARKET_CAP;
-  const totalVolume = CRYPTO_ASSETS.reduce((sum, c) => sum + c.volume24h, 0);
-  const avgChange24h = CRYPTO_ASSETS.reduce((sum, c) => sum + c.change24h, 0) / CRYPTO_ASSETS.length;
-  const avgRSI = Math.round(CRYPTO_ASSETS.reduce((sum, c) => sum + c.rsi, 0) / CRYPTO_ASSETS.length);
-  const gainers = CRYPTO_ASSETS.filter(c => c.change24h > 0).length;
-  const losers = CRYPTO_ASSETS.filter(c => c.change24h < 0).length;
-  const sentiment = avgRSI >= 60 ? 'BULLISH' : avgRSI >= 40 ? 'NEUTRAL' : 'BEARISH';
-  
+  // S0G-2: aggregate only observed values; unobserved fields report
+  // null / 'UNAVAILABLE' instead of a fabricated zero-based average.
+  const observed = (v: number | null): v is number => v !== null;
+  const caps = CRYPTO_ASSETS.map(c => c.marketCap).filter(observed);
+  const vols = CRYPTO_ASSETS.map(c => c.volume24h).filter(observed);
+  const changes = CRYPTO_ASSETS.map(c => c.change24h).filter(observed);
+  const rsis = CRYPTO_ASSETS.map(c => c.rsi).filter(observed);
+  const totalMarketCap = caps.length > 0 ? caps.reduce((sum, v) => sum + v, 0) : null;
+  const totalVolume = vols.length > 0 ? vols.reduce((sum, v) => sum + v, 0) : null;
+  const avgChange24h = changes.length > 0 ? changes.reduce((sum, v) => sum + v, 0) / changes.length : null;
+  const avgRSI = rsis.length > 0 ? Math.round(rsis.reduce((sum, v) => sum + v, 0) / rsis.length) : null;
+  const gainers = changes.filter(v => v > 0).length;
+  const losers = changes.filter(v => v < 0).length;
+  const sentiment: 'BULLISH' | 'NEUTRAL' | 'BEARISH' | 'UNAVAILABLE' =
+    avgRSI === null ? 'UNAVAILABLE' : avgRSI >= 60 ? 'BULLISH' : avgRSI >= 40 ? 'NEUTRAL' : 'BEARISH';
+
   return { totalMarketCap, totalVolume, avgChange24h, avgRSI, gainers, losers, sentiment };
 }
 
 // ── Crypto-Native On-Chain Metrics ──────────────────────────────────────────
 export interface CryptoOnChain {
-  dominance?: number;        // % of total crypto market cap
+  dominance?: number | null; // % of total crypto market cap (null = caps unobserved)
   fundingRate?: number;      // 8h perpetual funding rate (%)
   openInterest?: number;     // futures open interest ($B)
   exchangeNetflow?: number;  // 7d net exchange flow (K coins; negative = outflow = bullish)

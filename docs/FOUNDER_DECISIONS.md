@@ -24,3 +24,9 @@ The confirmations above do not invent storage, quotation, attribution, term, or 
 | Security and ownership | D0 / #450 / #451 / Constitution v3 / D1 #466 are cleared; never echo credentials; use isolated worktrees and disjoint scopes. |
 
 These are recorded directives, not claims that owner actions or remote merges have occurred. Recheck live `main` and PRs before reporting current status (C24).
+
+## Supersessions
+
+| Superseded | Superseded by | Effect |
+|---|---|---|
+| FD-23 (B-28, 11 Oct 2026): heuristic-reference guru scores served on typed static reference values | Stage 0.1, 2026-12-24 (Auditor ruling) | Seed rows carry null (unobserved) numerics in `data/markets.ts` (COMMODITIES), `data/bonds.ts`, `data/crypto.ts` and `data/forex.ts`. Bond, crypto, commodity and forex scorers return `score: null` on unobserved inputs. The heuristic-reference output type, founder label, P0-6 vocabulary and closed `dataQuality` set are retained, but on unobserved rows the card serves no number. `test/guruHeuristic.reference.test.ts` asserts this behaviour. |

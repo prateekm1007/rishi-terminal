@@ -1,22 +1,8 @@
 import type { UniversalAsset } from "@/lib/types/asset";
+import type { Bond } from "@/data/bonds";
 
-export interface Bond {
-  symbol:       string;
-  name:         string;
-  issuer:       string;
-  type:         "G-Sec" | "SDL" | "Corporate" | "T-Bill" | "US-Treasury";
-  country:      string;
-  maturityYears: number;
-  maturityDate: string;
-  coupon:       number;
-  couponRate:   number;
-  ytm:          number;
-  price:        number;
-  duration:     number;
-  riskRating:   string;
-  rating:       string;
-  spread:       number;
-}
+// S0G-2: the canonical Bond (data/bonds) is the single source of truth;
+// its numeric fields are number | null (unobserved seed rows).
 
 export function adaptBond(bond: Bond): UniversalAsset {
   return {

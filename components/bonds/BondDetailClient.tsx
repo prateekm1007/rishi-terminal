@@ -24,7 +24,13 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
   const priceState: 'live' | 'reference' = hasLivePrice ? 'live' : 'reference';
   const displayChange: number | null = livePriceData?.changePercent24h ?? null;
 
+  // S0G-2: seed rows carry null numerics. Derived scores below use 0
+  // placeholders only when unobserved — all verdict renders are gated
+  // by verdictsAllowedHere, so placeholders never surface as verdicts.
+  const hasObs = bond.duration !== null && bond.spread !== null && bond.ytm !== null
+    && bond.couponRate !== null && bond.maturityYears !== null && bond.price !== null;
   const durationScore =
+    bond.duration === null ? 0 :
     bond.duration < 3 ? 85 :
     bond.duration < 7 ? 70 :
     bond.duration < 12 ? 55 : 40;
@@ -38,37 +44,43 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
     bond.rating === 'AA' ? 70 : 50;
 
   const spreadScore =
+    bond.spread === null ? 0 :
     bond.spread < 25 ? 90 :
     bond.spread < 75 ? 70 :
     bond.spread < 150 ? 55 : 40;
 
-  const convexity = Number((bond.duration * bond.duration * 0.12).toFixed(2));
-  const dv01 = Number((bond.duration * bond.price * 0.0001).toFixed(4));
+  const convexity = bond.duration === null ? null : Number((bond.duration * bond.duration * 0.12).toFixed(2));
+  const dv01 = (bond.duration === null || bond.price === null) ? null : Number((bond.duration * bond.price * 0.0001).toFixed(4));
 
   
   const durationBucket =
+    bond.duration === null ? "UNAVAILABLE" :
     bond.duration < 3 ? "SHORT DURATION" :
     bond.duration < 10 ? "INTERMEDIATE DURATION" :
     "LONG DURATION";
 
   const curvePosition =
+    bond.maturityYears === null ? "UNAVAILABLE" :
     bond.maturityYears < 2 ? "FRONT END" :
     bond.maturityYears < 10 ? "BELLY" :
     "LONG END";
 
   const termPremium =
-    Number(Math.max(0, bond.ytm - bond.couponRate).toFixed(2));
+    (bond.ytm === null || bond.couponRate === null) ? null
+    : Number(Math.max(0, bond.ytm - bond.couponRate).toFixed(2));
 
   const realYield =
-    Number((bond.ytm - 3.5).toFixed(2));
+    bond.ytm === null ? null : Number((bond.ytm - 3.5).toFixed(2));
 
   const rateSensitivity =
+    bond.duration === null ? "UNAVAILABLE" :
     bond.duration < 3 ? "LOW" :
     bond.duration < 8 ? "MEDIUM" :
     "HIGH";
 
   const curveRegime =
-    bond.maturityYears >= 10 && bond.ytm > 7
+    bond.maturityYears === null || bond.ytm === null ? "UNAVAILABLE"
+    : bond.maturityYears >= 10 && bond.ytm > 7
       ? "STEEPENING"
       : bond.maturityYears >= 10
       ? "NEUTRAL"
@@ -96,15 +108,15 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
       name: 'Bill Gross',
       tag: 'Bond King',
       score: Math.round((durationScore * 0.40) + (spreadScore * 0.35) + (creditScore * 0.25)),
-      signal: bond.duration <= 5 ? 'DURATION CONTROLLED' : 'WATCH RATE RISK',
-      thesis: bond.duration <= 5 ? 'Shorter duration keeps rate shocks contained.' : 'Extended duration needs tighter rate-risk discipline.' ,
+      signal: bond.duration !== null && bond.duration <= 5 ? 'DURATION CONTROLLED' : 'WATCH RATE RISK',
+      thesis: bond.duration !== null && bond.duration <= 5 ? 'Shorter duration keeps rate shocks contained.' : 'Extended duration needs tighter rate-risk discipline.' ,
     },
     {
       name: 'Jeffrey Gundlach',
       tag: 'DoubleLine',
-      score: Math.round((spreadScore * 0.40) + (Math.max(0, 100 - Math.abs(termPremium) * 10) * 0.30) + (durationScore * 0.30)),
+      score: Math.round((spreadScore * 0.40) + (Math.max(0, 100 - Math.abs(termPremium ?? 0) * 10) * 0.30) + (durationScore * 0.30)),
       signal: curveRegime === 'STEEPENING' ? 'CURVE COMPENSATION' : 'CURVE IS FLAT',
-      thesis: termPremium > 0 ? 'Positive term premium supports selective carry.' : 'Curve compensation is thin; prefer quality and carry.',
+      thesis: (termPremium ?? 0) > 0 ? 'Positive term premium supports selective carry.' : 'Curve compensation is thin; prefer quality and carry.',
     },
     {
       name: 'Mohamed El-Erian',
@@ -169,10 +181,10 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
       }}>
         <div>
           <div style={{ fontSize: 12, color: '#888', marginBottom: 4 }}>
-            {priceState === 'live' ? 'LIVE PRICE' : 'REFERENCE PRICE (static registry)'}
+            {displayPrice === null ? 'UNAVAILABLE' : priceState === 'live' ? 'LIVE PRICE' : 'REFERENCE PRICE (static registry)'}
           </div>
           <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace' }}>
-            {displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}
+            {displayPrice === null ? 'Unavailable' : displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}
           </div>
           <div style={{ fontSize: 13, fontFamily: 'monospace', marginTop: 4,
             color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
@@ -183,8 +195,8 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
           <div style={{ fontSize: 12, color: '#888' }}>
             YTM <span style={{ color: '#94A3B8' }}>· REFERENCE</span>
           </div>
-          <div style={{ fontSize: 22, fontWeight: 700 }}>{bond.ytm}%</div>
-          <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>Duration: {bond.duration}y</div>
+          <div style={{ fontSize: 22, fontWeight: 700 }}>{bond.ytm === null ? 'Unavailable' : `${bond.ytm}%`}</div>
+          <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>Duration: {bond.duration === null ? 'Unavailable' : `${bond.duration}y`}</div>
         </div>
       </div>
 
@@ -195,10 +207,10 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
         marginBottom: 24
       }}>
         {[
-          ['YTM', `${bond.ytm}%`],
-          ['Duration', `${bond.duration}y`],
-          ['Spread', `${bond.spread} bps`],
-          ['Coupon', `${bond.couponRate}%`],
+          ['YTM', bond.ytm === null ? 'Unavailable' : `${bond.ytm}%`],
+          ['Duration', bond.duration === null ? 'Unavailable' : `${bond.duration}y`],
+          ['Spread', bond.spread === null ? 'Unavailable' : `${bond.spread} bps`],
+          ['Coupon', bond.couponRate === null ? 'Unavailable' : `${bond.couponRate}%`],
           ['Rating', bond.rating],
           ['Maturity', bond.maturityDate]
         ].map(([label,value]) => (
@@ -223,7 +235,7 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
           <div style={{ fontSize:28, fontWeight:700, color:scoreColor(durationScore) }}>
             {durationScore}
           </div>
-          <div>{bond.duration} year duration</div>
+          <div>{bond.duration === null ? 'Unavailable' : `${bond.duration} year duration`}</div>
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
@@ -239,20 +251,20 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
           <div style={{ fontSize:28, fontWeight:700, color:scoreColor(spreadScore) }}>
             {spreadScore}
           </div>
-          <div>{bond.spread} bps</div>
+          <div>{bond.spread === null ? 'Unavailable' : `${bond.spread} bps`}</div>
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
           <h3>Convexity</h3>
           <div style={{ fontSize:28, fontWeight:700 }}>
-            {convexity}
+            {convexity === null ? 'Unavailable' : convexity}
           </div>
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
           <h3>DV01</h3>
           <div style={{ fontSize:28, fontWeight:700 }}>
-            {dv01}
+            {dv01 === null ? 'Unavailable' : dv01}
           </div>
         </div>
 
@@ -296,14 +308,14 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
           <h3>Real Yield</h3>
           <div style={{ fontSize:24, fontWeight:700 }}>
-            {realYield}%
+            {realYield === null ? 'Unavailable' : `${realYield}%`}
           </div>
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
           <h3>Term Premium</h3>
           <div style={{ fontSize:24, fontWeight:700 }}>
-            {termPremium}%
+            {termPremium === null ? 'Unavailable' : `${termPremium}%`}
           </div>
         </div>
 

@@ -121,8 +121,9 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
     change24h: displayChange,
   };
 
-  const range52w = commodity.high52w - commodity.low52w;
-  const pos52w = range52w > 0 ? ((displayPrice - commodity.low52w) / range52w) * 100 : 50;
+  // S0G-2: seed rows carry null 52W bounds; position is null until observed.
+  const range52w = (commodity.high52w === null || commodity.low52w === null) ? null : commodity.high52w - commodity.low52w;
+  const pos52w: number | null = (range52w === null || range52w <= 0 || displayPrice === null || commodity.low52w === null) ? null : ((displayPrice - commodity.low52w) / range52w) * 100;
 
   // Knowledge graph data
   const bulls = rishiScores.filter(r => r.result.score !== null && r.result.score >= 65);
@@ -131,13 +132,13 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
   // Technical edge vs commodity benchmarks
   // NOTE: For commodities, stock-style RSI/SMA/MACD are low-utility without a true OHLC history pipeline.
   // We instead show commodity-specific fundamentals that matter most: curve structure, inventories, supercycle, cost, seasonality, USD sensitivity.
-  const costMargin = commodity.costMargin ??
-    (commodity.productionCost
+  const costMargin: number | null | undefined = commodity.costMargin ??
+    (commodity.productionCost !== null && commodity.productionCost !== undefined && displayPrice !== null
       ? Number((((displayPrice - commodity.productionCost) / commodity.productionCost) * 100).toFixed(1))
       : undefined);
 
   const technicalEdge = [
-    ...(commodity.contango !== undefined ? [{
+    ...(commodity.contango !== undefined && commodity.contango !== null ? [{
       metric: 'Contango/Backwardation',
       stockVal: commodity.contango,           // signed (%); negative = backwardation (bullish structure)
       sectorAvg: 0,
@@ -150,7 +151,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
           : 'Flat curve — balanced supply/demand',
     }] : []),
 
-    ...(commodity.inventoryVs5YAvg !== undefined ? [{
+    ...(commodity.inventoryVs5YAvg !== undefined && commodity.inventoryVs5YAvg !== null ? [{
       metric: 'Inventory vs 5Y Avg',
       stockVal: commodity.inventoryVs5YAvg,   // signed (%); negative = tight (bullish)
       sectorAvg: 0,
@@ -163,7 +164,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
           : `Near normal inventories (${commodity.inventoryDays ?? 'n/a'} days)`,
     }] : []),
 
-    ...(commodity.supercycleScore !== undefined ? [{
+    ...(commodity.supercycleScore !== undefined && commodity.supercycleScore !== null ? [{
       metric: 'Supercycle Position (Rogers)',
       stockVal: commodity.supercycleScore,    // 0-100
       sectorAvg: 50,
@@ -180,7 +181,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
               : 'Cycle unknown',
     }] : []),
 
-    ...(costMargin !== undefined ? [{
+    ...(costMargin !== undefined && costMargin !== null ? [{
       metric: 'Price vs Production Cost',
       stockVal: costMargin,                  // %
       sectorAvg: 20,
@@ -191,7 +192,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
         : `Cost margin ${costMargin.toFixed(0)}%`,
     }] : []),
 
-    ...(commodity.seasonalityIndex !== undefined ? [{
+    ...(commodity.seasonalityIndex !== undefined && commodity.seasonalityIndex !== null ? [{
       metric: 'Seasonality Strength',
       stockVal: commodity.seasonalityIndex,  // 0-100
       sectorAvg: 50,
@@ -204,7 +205,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
           : 'Normal seasonal conditions',
     }] : []),
 
-    ...(commodity.usdCorrelation !== undefined ? [{
+    ...(commodity.usdCorrelation !== undefined && commodity.usdCorrelation !== null ? [{
       metric: 'USD Sensitivity (|corr|)',
       stockVal: Math.abs(commodity.usdCorrelation) * 100, // 0..100
       sectorAvg: 50,
@@ -219,7 +220,9 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
       sectorAvg: 50,
       unit: '%',
       higherIsBetter: true,
-      insight: pos52w > 70
+      insight: pos52w === null
+        ? '52W range position unavailable — no live observation.'
+        : pos52w > 70
         ? 'Near 52W high — strong momentum'
         : pos52w < 30
           ? 'Near 52W low — potential accumulation'
@@ -356,7 +359,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
             </div>
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1 }}>
-                {displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}<span style={{ fontSize: 16, color: 'var(--text-muted)', marginLeft: 6 }}>{commodity.unit}</span>
+                {displayPrice === null ? 'Unavailable' : displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}<span style={{ fontSize: 16, color: 'var(--text-muted)', marginLeft: 6 }}>{commodity.unit}</span>
               </div>
               <div style={{ fontSize: 14, fontWeight: 700, fontFamily: 'monospace', marginTop: 6, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
                 {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}%`}
@@ -423,7 +426,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 20 }}>COMMODITY FUNDAMENTALS</div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
-                {commodity.contango !== undefined && (
+                {commodity.contango !== undefined && commodity.contango !== null && (
                   <div style={{
                     padding: 18,
                     borderRadius: 10,
@@ -443,7 +446,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
                   </div>
                 )}
 
-                {commodity.inventoryVs5YAvg !== undefined && (
+                {commodity.inventoryVs5YAvg !== undefined && commodity.inventoryVs5YAvg !== null && (
                   <div style={{
                     padding: 18,
                     borderRadius: 10,
@@ -463,7 +466,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
                   </div>
                 )}
 
-                {commodity.productionCost !== undefined && (
+                {commodity.productionCost !== undefined && commodity.productionCost !== null && (
                   <div style={{
                     padding: 18,
                     borderRadius: 10,
@@ -483,7 +486,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
                   </div>
                 )}
 
-                {commodity.seasonalityIndex !== undefined && (
+                {commodity.seasonalityIndex !== undefined && commodity.seasonalityIndex !== null && (
                   <div style={{
                     padding: 18,
                     borderRadius: 10,
@@ -508,7 +511,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
                   </div>
                 )}
 
-                {commodity.supercycleScore !== undefined && (
+                {commodity.supercycleScore !== undefined && commodity.supercycleScore !== null && (
                   <div style={{
                     padding: 18,
                     borderRadius: 10,
@@ -528,7 +531,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
                   </div>
                 )}
 
-                {commodity.usdCorrelation !== undefined && (
+                {commodity.usdCorrelation !== undefined && commodity.usdCorrelation !== null && (
                   <div style={{
                     padding: 18,
                     borderRadius: 10,
@@ -553,13 +556,13 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>52-WEEK PRICE RANGE</div>
               <div style={{ position: 'relative', height: 48, background: 'var(--bg-secondary)', borderRadius: 8, overflow: 'hidden', marginBottom: 12 }}>
-                <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pos52w}%`, background: scoreColor(pos52w), opacity: 0.15, borderRadius: '8px 0 0 8px' }} />
-                <div style={{ position: 'absolute', left: `calc(${pos52w}% - 2px)`, top: 0, bottom: 0, width: 4, background: scoreColor(pos52w) }} />
-                <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>Low: {commodity.low52w.toLocaleString()}</div>
-                <div style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>High: {commodity.high52w.toLocaleString()}</div>
+                <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pos52w ?? 0}%`, background: scoreColor(pos52w ?? 0), opacity: 0.15, borderRadius: '8px 0 0 8px' }} />
+                <div style={{ position: 'absolute', left: `calc(${pos52w ?? 0}% - 2px)`, top: 0, bottom: 0, width: 4, background: scoreColor(pos52w ?? 0) }} />
+                <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>Low: {commodity.low52w === null ? 'Unavailable' : commodity.low52w.toLocaleString()}</div>
+                <div style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>High: {commodity.high52w === null ? 'Unavailable' : commodity.high52w.toLocaleString()}</div>
               </div>
               <div style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-secondary)' }}>
-                At <strong style={{ color: scoreColor(pos52w) }}>{pos52w.toFixed(0)}%</strong> of 52-week range
+                At <strong style={{ color: scoreColor(pos52w ?? 0) }}>{pos52w === null ? 'Unavailable' : `${pos52w.toFixed(0)}%`}</strong> of 52-week range
               </div>
             </div>
 
@@ -604,13 +607,13 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>COMMODITY FUNDAMENTALS</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
                 {[
-                  ...(commodity.contango !== undefined ? [{
+                  ...(commodity.contango !== undefined && commodity.contango !== null ? [{
                     label: 'Curve',
                     value: `${commodity.contango >= 0 ? '+' : ''}${commodity.contango.toFixed(2)}%`,
                     signal: commodity.contango < -1 ? 'FAVORABLE' : commodity.contango > 1 ? 'UNFAVORABLE' : 'NEUTRAL'
                   }] : []),
 
-                  ...(commodity.inventoryVs5YAvg !== undefined ? [{
+                  ...(commodity.inventoryVs5YAvg !== undefined && commodity.inventoryVs5YAvg !== null ? [{
                     label: 'Inventory vs 5Y',
                     value: `${commodity.inventoryVs5YAvg >= 0 ? '+' : ''}${commodity.inventoryVs5YAvg.toFixed(0)}%`,
                     signal: commodity.inventoryVs5YAvg < -10 ? 'FAVORABLE' : commodity.inventoryVs5YAvg > 10 ? 'UNFAVORABLE' : 'NEUTRAL'
@@ -622,13 +625,13 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
                     signal: costMargin < 10 ? 'FAVORABLE' : costMargin > 40 ? 'UNFAVORABLE' : 'NEUTRAL'
                   }] : []),
 
-                  ...(commodity.seasonalityIndex !== undefined ? [{
+                  ...(commodity.seasonalityIndex !== undefined && commodity.seasonalityIndex !== null ? [{
                     label: 'Seasonality',
                     value: `${commodity.seasonalityIndex.toFixed(0)}/100`,
                     signal: commodity.seasonalityIndex > 70 ? 'FAVORABLE' : commodity.seasonalityIndex < 40 ? 'UNFAVORABLE' : 'NEUTRAL'
                   }] : []),
 
-                  ...(commodity.supercycleScore !== undefined ? [{
+                  ...(commodity.supercycleScore !== undefined && commodity.supercycleScore !== null ? [{
                     label: 'Supercycle',
                     value: `${commodity.supercycleScore.toFixed(0)}/100`,
                     signal: commodity.supercycleScore > 70 ? 'FAVORABLE' : commodity.supercycleScore < 40 ? 'UNFAVORABLE' : 'NEUTRAL'
@@ -636,8 +639,8 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
 
                   {
                     label: '52W Position',
-                    value: `${pos52w.toFixed(0)}%`,
-                    signal: pos52w > 70 ? 'FAVORABLE' : pos52w < 30 ? 'UNFAVORABLE' : 'NEUTRAL'
+                    value: pos52w === null ? 'Unavailable' : `${pos52w.toFixed(0)}%`,
+                    signal: pos52w === null ? 'UNAVAILABLE' : pos52w > 70 ? 'FAVORABLE' : pos52w < 30 ? 'UNFAVORABLE' : 'NEUTRAL'
                   },
                 ].map(ind => (
                   <div key={ind.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
@@ -656,9 +659,9 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
                 {[
                   { label: '1D Change', value: displayChange === null ? '—' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}%`, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' },
-                  { label: 'From 52W Low', value: `+${((displayPrice - commodity.low52w) / commodity.low52w * 100).toFixed(1)}%`, color: '#22C55E' },
-                  { label: 'From 52W High', value: `${((displayPrice - commodity.high52w) / commodity.high52w * 100).toFixed(1)}%`, color: '#EF4444' },
-                  { label: '52W Avg', value: `${((commodity.low52w + commodity.high52w) / 2).toFixed(2)} ${commodity.unit}`, color: '#D4AF37' },
+                  { label: 'From 52W Low', value: (displayPrice === null || commodity.low52w === null || commodity.low52w === 0) ? 'Unavailable' : `+${((displayPrice - commodity.low52w) / commodity.low52w * 100).toFixed(1)}%`, color: '#22C55E' },
+                  { label: 'From 52W High', value: (displayPrice === null || commodity.high52w === null || commodity.high52w === 0) ? 'Unavailable' : `${((displayPrice - commodity.high52w) / commodity.high52w * 100).toFixed(1)}%`, color: '#EF4444' },
+                  { label: '52W Avg', value: (commodity.low52w === null || commodity.high52w === null) ? 'Unavailable' : `${((commodity.low52w + commodity.high52w) / 2).toFixed(2)} ${commodity.unit}`, color: '#D4AF37' },
                 ].map(p => (
                   <div key={p.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>{p.label.toUpperCase()}</div>

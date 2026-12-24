@@ -17,14 +17,19 @@ describe("S0G-1 — seed price fields are null (unavailable), never invented lev
     }
   });
 
-  it("data/markets index rows carry null price-like fields (COMMODITIES stays typed: FD-23)", () => {
+  it("data/markets index rows carry null price-like fields (COMMODITIES nulled too: S0G-2)", () => {
     for (const idx of [...INDIAN_INDEXES, ...FOREIGN_INDEXES]) {
       expect(idx.value).toBeNull();
       expect(idx.changePct).toBeNull();
     }
-    // COMMODITIES metrics stay typed: FD-23 (B-28) serves heuristic-
-    // reference scores on reference data, labelled as such.
-    expect(COMMODITIES.length).toBeGreaterThan(0);
+    // S0G-2 (Stage 0.1, 2026-12-24 supersedes FD-23/B-28): commodity
+    // seed rows carry null numerics; no invented prices.
+    for (const c of COMMODITIES) {
+      expect(c.price).toBeNull();
+      expect(c.changePct).toBeNull();
+      expect(c.high52w).toBeNull();
+      expect(c.low52w).toBeNull();
+    }
   });
 
   it("formatIndexValue renders Unavailable for null", () => {
@@ -38,16 +43,16 @@ describe("S0G-1 — seed price fields are null (unavailable), never invented lev
     expect(summary.indianDown).toBe(0);
     expect(summary.foreignUp).toBe(0);
     expect(summary.foreignDown).toBe(0);
-    // COMMODITIES stay typed (FD-23 heuristic-reference inputs), so
-    // their counts still reflect the reference rows.
-    expect(summary.commUp).toBe(COMMODITIES.filter((c) => c.changePct > 0).length);
+    // S0G-2: COMMODITIES are null too — no up/down counts on unobserved data.
+    expect(summary.commUp).toBe(0);
+    expect(summary.commDown).toBe(0);
   });
 
-  it("commodity and forex scorers score on reference data (FD-23 heuristic path)", () => {
+  it("S0G-2: commodity and forex scorers return score null on unobserved seed rows", () => {
     const gold = COMMODITIES.find((c) => c.symbol === "GOLD")!;
-    expect(scoreGoldRishi(gold).score).not.toBeNull();
-    expect(scoreCrudeRishi(gold).score).not.toBeNull();
-    expect(scoreRayDalio(gold).score).not.toBeNull();
+    expect(scoreGoldRishi(gold).score).toBeNull();
+    expect(scoreCrudeRishi(gold).score).toBeNull();
+    expect(scoreRayDalio(gold).score).toBeNull();
   });
 });
 

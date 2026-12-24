@@ -15,7 +15,7 @@ export function commodityPriceData(
   );
 }
 
-export function insufficientDataScore(name: string, full: string, label: string, origin: 'Commodity' | 'Forex/Macro' = 'Commodity'): RishiScore {
+export function insufficientDataScore(name: string, full: string, label: string, origin: RishiScore['origin'] = 'Commodity'): RishiScore {
   return {
     name,
     full,

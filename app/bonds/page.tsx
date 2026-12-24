@@ -18,7 +18,8 @@ function typeColor(type: string) {
   return '#c084fc';
 }
 
-function ytmColor(ytm: number) {
+function ytmColor(ytm: number | null) {
+  if (ytm === null) return 'var(--text-secondary)';
   if (ytm >= 8) return 'var(--accent-green)';
   if (ytm >= 7) return 'var(--accent-gold)';
   return '#60a5fa';
@@ -63,8 +64,9 @@ export default function BondsPage() {
     : enrichedBonds.filter(b => b.type === typeFilter);
 
   const sorted = [...filtered].sort((a, b) => {
-    if (sortBy === 'ytm')      return b.ytm - a.ytm;
-    if (sortBy === 'duration') return b.duration - a.duration;
+    // S0G-2: unobserved (null) values sort last, never as 0.
+    if (sortBy === 'ytm')      return (b.ytm ?? -Infinity) - (a.ytm ?? -Infinity);
+    if (sortBy === 'duration') return (b.duration ?? -Infinity) - (a.duration ?? -Infinity);
     return new Date(a.maturityDate).getTime() - new Date(b.maturityDate).getTime();
   });
 
@@ -87,7 +89,9 @@ export default function BondsPage() {
   const avgYTM = liveYtms.length > 0
     ? (liveYtms.reduce((s, y) => s + y, 0) / liveYtms.length).toFixed(2)
     : null;
-  const avgDuration = (enrichedBonds.reduce((sum, b) => sum + b.duration, 0) / enrichedBonds.length).toFixed(1);
+  // S0G-2: average over observed durations only; none observed -> '—'.
+  const observedDurations = enrichedBonds.map(b => b.duration).filter((d): d is number => d !== null);
+  const avgDuration = observedDurations.length > 0 ? (observedDurations.reduce((sum, d) => sum + d, 0) / observedDurations.length).toFixed(1) : '—';
 
   const types: BondType[] = ['All', 'G-Sec', 'SDL', 'Corporate', 'T-Bill', 'US-Treasury'];
 
@@ -294,7 +298,7 @@ export default function BondsPage() {
                       </span>
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', fontWeight: 700, fontSize: 16, color: ytmColor(bond.ytm), fontFamily: 'monospace' }}>
-                      {bond.ytm.toFixed(2)}%{bond.maturity === 'matured' ? ' (at maturity)' : ''}
+                      {bond.ytm === null ? 'Unavailable' : `${bond.ytm.toFixed(2)}%`}{bond.maturity === 'matured' ? ' (at maturity)' : ''}
                       <ProvenanceChip state={bond.ytmIsLive ? 'live' : 'reference'} title={bond.ytmIsLive ? 'Live yield observation' : 'Static reference yield — live yield unavailable'} />
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
@@ -304,7 +308,7 @@ export default function BondsPage() {
                       )}
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
-                      {bond.duration.toFixed(1)}y
+                      {bond.duration === null ? 'Unavailable' : `${bond.duration.toFixed(1)}y`}
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', fontWeight: 600, color: 'var(--accent-gold)' }}>
                       {bond.riskRating || 'AAA'}

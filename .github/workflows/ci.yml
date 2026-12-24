@@ -186,6 +186,9 @@ jobs:
       - name: "Assert insight-cache invariants (INT-A7 — atomic upsert, hit accounting, JSON-null/format/counter rejection, RLS deny, function lockdown)"
         run: psql -v ON_ERROR_STOP=1 -f scripts/ci/insight_cache_invariants.sql
 
+      - name: "Assert verdict-ledger invariants (C22 — append-only verdicts and outcomes: UPDATE/DELETE rejected for service_role, conflicts ignored, missing results kept, meta stays mutable)"
+        run: psql -v ON_ERROR_STOP=1 -f scripts/ci/verdict_ledger_invariants.sql
+
       - name: Populate security master (D1-02, generated from the official NSE listing)
         run: psql -v ON_ERROR_STOP=1 -f data/security-master/populate.sql
 

@@ -42,6 +42,7 @@ import {
   readCandidateSetCache,
   type RefusedTodayRow,
 } from "./store";
+import { recordDueOutcomes, type OutcomesWarmOutcome } from "./outcomes";
 import { fetchNiftyConstituents } from "@/lib/movers/nse";
 import { istParts } from "@/lib/marketHours";
 import type { ProducedVerdict, VerdictRefusal } from "./types";
@@ -93,6 +94,10 @@ export interface VerdictsWarmOutcome {
   /** TODAY-NIFTY: NSE's own constituent count before the registry
    * filter, or null on the floor. */
   candidateUniverseSize: number | null;
+  /** D2-OUTCOMES (B-36): the forward-return measurement step's
+   *  disclosure — which matured windows were measured this tick.
+   *  Null on a step failure (the error string carries the reason). */
+  outcomesMeasured: { considered: number; due: number; inserted: number; nullForward: number } | null;
   /** null on success; the failure disclosure otherwise. */
   error: string | null;
 }
@@ -216,6 +221,7 @@ export async function refreshVerdicts(
     candidates,
     candidateSource: candidateSet.source,
     candidateUniverseSize: candidateSet.universeSize,
+    outcomesMeasured: null,
     error: null,
   };
 
@@ -293,6 +299,12 @@ export async function refreshVerdicts(
       attemptsBase,
     );
 
+    // D2-OUTCOMES (B-36): measure every window that matured — the same
+    // tick that produces verdicts also scores the matured ones. The
+    // step is fail-closed: its failure discloses and never blocks the
+    // produce path (the next tick retries it).
+    const outcomes: OutcomesWarmOutcome = await recordDueOutcomes({ nowMs });
+
     return {
       produced: produced.length,
       refused: refused.map((r) => ({ symbol: r.symbol, reason: r.reason })),
@@ -302,6 +314,14 @@ export async function refreshVerdicts(
       candidates,
       candidateSource: candidateSet.source,
       candidateUniverseSize: candidateSet.universeSize,
+      outcomesMeasured: outcomes.error
+        ? null
+        : {
+            considered: outcomes.considered,
+            due: outcomes.due,
+            inserted: outcomes.inserted,
+            nullForward: outcomes.nullForward,
+          },
       error: null,
     };
   } catch (e) {

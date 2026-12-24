@@ -1,0 +1,9 @@
+     × a second run with the condition still true does not throw and does not re-fire 46ms
+     × a trigger that already fired today never blocks the triggers after it 7ms
+     × reads past PostgREST's 1000-row cap: trigger 1001 is evaluated too 437ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+Error: alerts store: duplicate key value violates unique constraint
+Error: alerts store: duplicate key value violates unique constraint
+AssertionError: expected 1000 to be 1001 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  3 failed (3)

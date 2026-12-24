@@ -1,0 +1,8 @@
+     × one trigger that throws does not stop the ones after it 8ms
+     × an event keeps the price's own time and source, not the time of the check 3ms
+     × after the close, a cached morning price is refetched, not used 2ms
+     × a cached close is used without an upstream call 1ms
+     × logs a completed run with its counts 2ms
+     × the page names the price's source in the wording the NSE letter prescribes (section 4) 13ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  6 failed | 36 passed (42)

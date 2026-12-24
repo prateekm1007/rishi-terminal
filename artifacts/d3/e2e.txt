@@ -1,0 +1,50 @@
+PASS signed out goes to sign-in http://127.0.0.1:3111/auth/signin?next=%2Falerts
+PASS no run yet is stated 
+PASS another user's alert is not visible 
+PASS old browser alert moved to the account 
+PASS browser copy cleared 
+PASS unknown symbol refused on the page 
+PASS TCS alert created 
+PASS wrong secret is 401 
+{"status":200,"body":{"ok":true,"runId":"7d72f362-5088-422b-bb24-80c8e96e1024","status":"partial","summary":{"triggersConsidered":3,"eventsCreated":1,"deliveriesAttempted":1,"delivered":0,"skippedUnsubscribed":0,"skippedRateLimited":0,"skippedNoProvider":1,"failed":0,"skippedSeedScore":0,"skippedNoFilingSource":0,"noObservation":2,"errors":0}}}
+PASS scheduled GET records one event 
+PASS symbols without a price today make the run partial 
+PASS second run does not fire again 
+[{"source":"manual","status":"partial","summary":{"errors":0,"failed":0,"delivered":0,"eventsCreated":1,"noObservation":2,"skippedSeedScore":0,"skippedNoProvider":1,"skippedRateLimited":0,"triggersConsidered":3,"deliveriesAttempted":1,"skippedUnsubscribed":0,"skippedNoFilingSource":0}},{"source":"manual","status":"partial","summary":{"errors":0,"failed":0,"delivered":0,"eventsCreated":0,"noObservation":2,"skippedSeedScore":0,"skippedNoProvider":0,"skippedRateLimited":0,"triggersConsidered":3,"deliveriesAttempted":0,"skippedUnsubscribed":0,"skippedNoFilingSource":0}}]
+PASS both runs logged 
+/
+Price alerts
+
+Our server checks your alerts once each trading day, after the NSE closes. You do not need to keep this page open. Alerts appear here; we do not send email yet.
+
+Last check: Wed 23 Dec, 19:59 IST. Some alerts could not be checked.
+
+SYMBOL
+ALERT TYPE
+Price at or above
+Price at or below
+TARGET VALUE (₹)
+Create alert
+Reached
+TCS was ₹3,105.50 on Wed 23 Dec, 15:30 IST.
+Your alert: price at or above ₹3,000
+Source: NSE
+Your alerts
+TCS
+Price at or above ₹3,000
+Pause
+Delete
+INFY
+Price at or below ₹1,200
+Pause
+Delete
+⚠️ NOT INVESTMENT ADVICE · Educational research tool only. Equity data: unofficial, delayed quotes from NSE India / Yahoo Finance endpoints where labelled LIVE; fundamentals seeded illustratively where marked. · Past performance ≠ future results. · Consult a SEBI-registered advisor before investing. · Full Disclaimer
+PASS event states the price time (15:30 IST) and source, not the check time "TCS was ₹3,105.50 on Wed 23 Dec, 15:30 IST.\nYour alert: price at or above ₹3,000\nSource: NSE"
+PASS one main landmark 
+PASS pause is saved 
+PASS cannot pause or delete another user's alert 
+PASS delete works 
+PASS sidebar links to alerts 
+PASS no page errors 
+PASS no sideways scroll on mobile 
+ALL PASSED

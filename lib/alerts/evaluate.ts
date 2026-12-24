@@ -20,8 +20,8 @@
 
 import { alertEventKey, rateLimitBucket } from './eventKeys';
 import { getAlertProvider, buildAlertEmailBody, buildUnsubscribeUrl } from './delivery';
-
-export type TriggerKind = 'price_above' | 'price_below' | 'score_above' | 'score_below' | 'filing_new';
+import { isPriceKind, type TriggerKind } from './kinds';
+import { verdictsAllowed, type DataQuality } from '@/lib/dataQuality';
 
 export interface AlertTriggerRow {
   id: string;
@@ -36,6 +36,16 @@ export interface NewAlertEvent {
   user_id: string;
   event_key: string;
   observed_value: number;
+  /** When the source says the value was true, and which source. Null for scores. */
+  observed_at: string | null;
+  observed_source: string | null;
+}
+
+/** A price with its own time and source, so an alert can state both. */
+export interface AlertObservation {
+  value: number;
+  observedAt: string;
+  source: string;
 }
 
 /** The storage contract the evaluator depends on. */
@@ -57,9 +67,13 @@ export interface AlertsStore {
 export interface EvaluatorDeps {
   store: AlertsStore;
   /** Price observations (INR) per symbol; null = no observation. */
-  price(symbol: string): Promise<number | null>;
-  /** Rishi consensus score per symbol; null = not scored. */
-  score(symbol: string): Promise<number | null>;
+  price(symbol: string): Promise<AlertObservation | null>;
+  /** Called once per run with every symbol price() will be asked for, so
+   *  the caller can load them in bulk instead of one request per trigger. */
+  loadPrices?(symbols: string[]): Promise<void>;
+  /** Consensus score and the quality of the data behind it. The evaluator,
+   *  not the caller, decides whether that quality may fire an alert. */
+  score(symbol: string): Promise<{ value: number | null; dataQuality: DataQuality }>;
   now: Date;
   /** Deliveries per user per hour (the persistent counter's cap). */
   rateCapPerHour: number;
@@ -79,6 +93,14 @@ export interface EvaluationSummary {
   skippedRateLimited: number;
   skippedNoProvider: number;
   failed: number;
+  /** Score triggers not checked because the score rests on seed data. */
+  skippedSeedScore: number;
+  /** filing_new triggers: no filing source exists until D4. */
+  skippedNoFilingSource: number;
+  /** Triggers with no usable observation this run (null is never 0). */
+  noObservation: number;
+  /** Triggers whose evaluation threw; the rest of the run continued. */
+  errors: number;
 }
 
 export async function evaluateAlerts(deps: EvaluatorDeps): Promise<EvaluationSummary> {
@@ -94,32 +116,57 @@ export async function evaluateAlerts(deps: EvaluatorDeps): Promise<EvaluationSum
     skippedRateLimited: 0,
     skippedNoProvider: 0,
     failed: 0,
+    skippedSeedScore: 0,
+    skippedNoFilingSource: 0,
+    noObservation: 0,
+    errors: 0,
   };
 
   const triggers = await store.listActiveTriggers();
   summary.triggersConsidered = triggers.length;
+  await deps.loadPrices?.([...new Set(triggers.filter((t) => isPriceKind(t.kind)).map((t) => t.symbol))]);
 
   for (const trigger of triggers) {
+    try {
+      await evaluateTrigger(trigger);
+    } catch (err) {
+      summary.errors++;
+      log(`[alerts] trigger ${trigger.id} failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  return summary;
+
+  async function evaluateTrigger(trigger: AlertTriggerRow): Promise<void> {
     // Observe the trigger's series (fail-closed on missing data: no
     // observation -> no event; a missing price is never 0).
     let observed: number | null = null;
-    if (trigger.kind === 'price_above' || trigger.kind === 'price_below') {
-      observed = await deps.price(trigger.symbol);
+    let price: AlertObservation | null = null;
+    if (isPriceKind(trigger.kind)) {
+      price = await deps.price(trigger.symbol);
+      observed = price?.value ?? null;
     } else if (trigger.kind === 'score_above' || trigger.kind === 'score_below') {
-      observed = await deps.score(trigger.symbol);
+      const score = await deps.score(trigger.symbol);
+      if (!verdictsAllowed(score.dataQuality)) {
+        summary.skippedSeedScore++;
+        return;
+      }
+      observed = score.value;
     } else {
-      // filing_new: no filing source exists until D1-04 (FD-1). Honest
-      // skip — never a fabricated event.
-      log(`[alerts] trigger ${trigger.id}: filing source not configured (D1-04 pending) — skipped`);
-      continue;
+      // filing_new: no filing source exists until D4. Honest skip, never a
+      // fabricated event.
+      summary.skippedNoFilingSource++;
+      return;
     }
-    if (observed === null || !Number.isFinite(observed)) continue;
+    if (observed === null || !Number.isFinite(observed)) {
+      summary.noObservation++;
+      return;
+    }
 
     const fires =
       trigger.kind === 'price_above' || trigger.kind === 'score_above'
         ? observed >= trigger.threshold
         : observed <= trigger.threshold;
-    if (!fires) continue;
+    if (!fires) return;
 
     const event_key = alertEventKey({
       kind: trigger.kind,
@@ -133,15 +180,17 @@ export async function evaluateAlerts(deps: EvaluatorDeps): Promise<EvaluationSum
       user_id: trigger.user_id,
       event_key,
       observed_value: observed,
+      observed_at: price?.observedAt ?? null,
+      observed_source: price?.source ?? null,
     });
-    if (!created) continue; // second evaluator run: the database says no.
+    if (!created) return; // second evaluator run: the database says no.
     summary.eventsCreated++;
 
     // Delivery pipeline (unsubscribe -> rate limit -> provider).
     if (await store.isOptedOut(trigger.user_id)) {
       await store.markDeliveryStatus(event_key, trigger.id, 'skipped_unsubscribed');
       summary.skippedUnsubscribed++;
-      continue;
+      return;
     }
     const allowed = await store.consumeRateLimit(
       trigger.user_id,
@@ -151,7 +200,7 @@ export async function evaluateAlerts(deps: EvaluatorDeps): Promise<EvaluationSum
     if (!allowed) {
       await store.markDeliveryStatus(event_key, trigger.id, 'skipped_rate_limited');
       summary.skippedRateLimited++;
-      continue;
+      return;
     }
     summary.deliveriesAttempted++;
 
@@ -159,14 +208,14 @@ export async function evaluateAlerts(deps: EvaluatorDeps): Promise<EvaluationSum
       // FD-5 undecided: record honestly, never fake a send.
       await store.markDeliveryStatus(event_key, trigger.id, 'skipped_no_provider');
       summary.skippedNoProvider++;
-      continue;
+      return;
     }
 
     const user = await store.getUserEmailAndToken(trigger.user_id);
     if (!user) {
       await store.markDeliveryStatus(event_key, trigger.id, 'failed');
       summary.failed++;
-      continue;
+      return;
     }
     const unsubscribeUrl = buildUnsubscribeUrl(deps.appOrigin, user.token);
     try {
@@ -178,6 +227,7 @@ export async function evaluateAlerts(deps: EvaluatorDeps): Promise<EvaluationSum
           kind: trigger.kind,
           observed,
           threshold: trigger.threshold,
+          source: price?.source ?? null,
           unsubscribeUrl,
         }),
         unsubscribeUrl,
@@ -196,6 +246,4 @@ export async function evaluateAlerts(deps: EvaluatorDeps): Promise<EvaluationSum
       log(`[alerts] delivery threw for ${event_key}: ${String(err)}`);
     }
   }
-
-  return summary;
 }

@@ -20,6 +20,13 @@ Rules that hold across all environments:
    happens on the candidate project.
 3. **Secrets live only in the environment**, never in the repo, chat, or logs.
    `scripts/checkEnv.ts` checks names only, by design.
+   **`ALERTS_UNSUB_SECRET` is required in production** (audit 2026-12-24):
+   it is the only key material for alert-email unsubscribe links
+   (`lib/alerts/unsubToken.ts`). Without it the route refuses with 503
+   instead of deriving a key from `CRON_SECRET`, so a cron-secret rotation
+   can no longer silently invalidate unsubscribe links already delivered —
+   and rotating `ALERTS_UNSUB_SECRET` itself does invalidate them (re-send
+   mints working links).
 4. **No role can TRUNCATE a public table** (audit round 4, Q1 — migration
    013). Row-level triggers do not fire on TRUNCATE and RLS never applies to
    it, so append-only tables (`rishi_snapshots`, …) are guarded by

@@ -30,6 +30,9 @@
 //   - a persistence layer: no table, no writer, no reader.
 
 import type { StateLogRow, StateSourceState } from "./stateLog";
+import type { FilingRecord, QuoteVerification } from "@/lib/filings/types";
+import { isValidSha256Hex } from "@/lib/filings/verifier";
+import { filingEventField, filingEventId } from "@/lib/filings/evidence";
 
 // ── the closed event vocabulary (founder direction 19 — exact) ──────────────
 
@@ -166,6 +169,85 @@ export function projectEvents(rows: readonly StateLogRow[]): IntelligenceEvent[]
   const out: IntelligenceEvent[] = [];
   for (const row of rows) {
     const evt = projectEvent(row);
+    if (evt) out.push(evt);
+  }
+  return out;
+}
+
+// ── D4B: the FILING event producer (B-32 — FILING existed in the closed
+//    vocabulary with no code emitting it; this is that producer) ────────────
+//
+// Scope discipline (one item, one PR): this projection covers exactly ONE
+// transition — a filing's ARRIVAL as evidenced by a VERIFIED quote
+// (lib/filings/verifier). It is PURE and deterministic like the rest of
+// this module: no I/O, no clocks, no randomness; the caller supplies the
+// filing record and the verifier's result, both already computed.
+//
+// Mapping decisions (each derived, none invented):
+//   - entity: `stock:<symbol>` — the same entity vocabulary the quote
+//     writer uses (stateLog.buildQuoteTransitions), so filing events and
+//     price events aggregate under one entity key.
+//   - field: `filing:<sha256-prefix-16>` (lib/filings/evidence
+//     filingEventField) — closed, collision-free over distinct filings.
+//   - observedAt: null — a filing record carries a PUBLICATION date, not
+//     an upstream observation clock; the honest null, never fabricated
+//     (G4B). The publication date rides recordedAt, verbatim.
+//   - source: the filing's url (its provenance, carried verbatim);
+//     sourceState "live" — the quote was verified against the raw bytes
+//     by code (the strongest observation state this platform has).
+//   - oldValue null -> newValue sha256: the transition is the filing's
+//     arrival in the temporal memory vocabulary (first sighting; a
+//     second verified sighting of the same sha256 is the SAME event id,
+//     idempotent by construction — rule 11).
+//   - evidenceRefs: [sha256] — the filing's own identity is the evidence
+//     reference (the verifier's verified result names it verbatim).
+//
+// GUIDANCE stays UNWIRED (the module's own rule: a mapping without a
+// producer is a lie about coverage). Whether a verified quote is
+// guidance vocabulary is a CLASSIFICATION judgment no D4B producer is
+// entitled to make — emit FILING only; a GUIDANCE producer requires a
+// pre-registered vocabulary mapping in its own PR.
+
+/**
+ * Project ONE verified filing quote into a FILING event, or null
+ * fail-closed: a not_found verification (hash_mismatch / empty_filing /
+ * page_out_of_range / quote_not_verbatim — "Not found in filings", a
+ * VALID outcome) NEVER projects, and an invalid record sha256 never
+ * projects. Pure: no I/O, no clocks, no randomness.
+ */
+export function projectFilingEvent(
+  record: FilingRecord,
+  verification: QuoteVerification,
+): IntelligenceEvent | null {
+  if (verification.status !== "verified") return null;
+  if (!isValidSha256Hex(record.sha256)) return null;
+  if (verification.sha256 !== record.sha256) return null;
+  if (verification.symbol !== record.symbol) return null;
+  return {
+    id: filingEventId(record),
+    category: "FILING",
+    entity: `stock:${record.symbol}`,
+    field: filingEventField(record),
+    unit: "quote",
+    observedAt: null,
+    recordedAt: record.publishedAt,
+    source: record.url,
+    sourceState: "live",
+    oldValue: null,
+    newValue: record.sha256,
+    confidence: "high",
+    evidenceRefs: [record.sha256],
+  };
+}
+
+/** Project many (record, verification) pairs (order preserved, not_found
+ *  and invalid pairs dropped). Pure. */
+export function projectFilingEvents(
+  pairs: ReadonlyArray<{ record: FilingRecord; verification: QuoteVerification }>,
+): IntelligenceEvent[] {
+  const out: IntelligenceEvent[] = [];
+  for (const { record, verification } of pairs) {
+    const evt = projectFilingEvent(record, verification);
     if (evt) out.push(evt);
   }
   return out;

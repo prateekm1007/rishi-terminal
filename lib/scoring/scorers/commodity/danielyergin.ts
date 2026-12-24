@@ -2,17 +2,19 @@ import 'server-only';
 
 import type { CommodityData } from '../../../../data/markets';
 import type { RishiScore } from '../../../types';
+import { commodityPriceData, insufficientDataScore } from './availability';
 
 function clamp(v: number, lo = 0, hi = 100) {
   return Math.max(lo, Math.min(hi, v));
 }
 
-function rangePosition(c: CommodityData): number {
+function rangePosition(c: CommodityData & { price: number; high52w: number; low52w: number }): number {
   const range = c.high52w - c.low52w;
   return range > 0 ? clamp(((c.price - c.low52w) / range) * 100) : 50;
 }
 
 export function scoreDanielYergin(c: CommodityData): RishiScore {
+  if (!commodityPriceData(c)) return insufficientDataScore('Daniel Yergin', 'Daniel Yergin', 'Energy History & Geopolitics');
   const rangePos = rangePosition(c);
   const symbol = c.symbol.toUpperCase();
   const name = c.name.toLowerCase();

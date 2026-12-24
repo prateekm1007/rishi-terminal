@@ -636,6 +636,57 @@ $$;
 
 \echo '── X3-08 invariants: all passed'
 
+\echo '── D3: alert_runs — clients see nothing; a run finishes once and is never edited or deleted'
+DO $$
+DECLARE
+  run uuid;
+  n int;
+  attempt text;
+BEGIN
+  SET LOCAL ROLE service_role;
+  INSERT INTO alert_runs (source) VALUES ('vercel_cron') RETURNING id INTO run;
+
+  -- Positive control: the one legal transition works.
+  UPDATE alert_runs SET status = 'ok', finished_at = now(), summary = '{"eventsCreated": 1}' WHERE id = run;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'D3 FAILED: service_role could not finish a run'; END IF;
+
+  -- Rewriting, reopening, deleting and truncating are refused for service_role.
+  FOREACH attempt IN ARRAY ARRAY[
+    format('UPDATE alert_runs SET summary = ''{"eventsCreated": 0}'' WHERE id = %L', run),
+    format('UPDATE alert_runs SET status = ''running'', finished_at = NULL WHERE id = %L', run),
+    format('DELETE FROM alert_runs WHERE id = %L', run),
+    'TRUNCATE alert_runs'
+  ] LOOP
+    BEGIN
+      EXECUTE attempt;
+      RAISE EXCEPTION 'D3 FAILED: accepted: %', attempt USING ERRCODE = 'P0001';
+    EXCEPTION WHEN insufficient_privilege THEN NULL; -- expected
+    END;
+  END LOOP;
+  RESET ROLE;
+
+  -- The trigger, not only the grant, refuses a delete (table owner here).
+  BEGIN
+    DELETE FROM alert_runs WHERE id = run;
+    RAISE EXCEPTION 'D3 FAILED: the owner deleted a run' USING ERRCODE = 'P0001';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  FOREACH attempt IN ARRAY ARRAY['anon', 'authenticated'] LOOP
+    EXECUTE format('SET LOCAL ROLE %I', attempt);
+    BEGIN
+      PERFORM 1 FROM alert_runs;
+      RAISE EXCEPTION 'D3 FAILED: % could read alert_runs', attempt USING ERRCODE = 'P0001';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    RESET ROLE;
+  END LOOP;
+END
+$$;
+
+\echo '── D3 invariants: all passed'
+
 \echo '── L5-02: every public table with a user_id column is covered by the account registry'
 -- The LIVE information_schema half of the enumeration (the vitest half
 -- parses the migration files — test/account.delete.test.ts asserts the

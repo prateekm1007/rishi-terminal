@@ -48,7 +48,10 @@ export type QuoteNotFoundReason =
   | "hash_mismatch"
   | "empty_filing"
   | "page_out_of_range"
-  | "quote_not_verbatim";
+  | "quote_not_verbatim"
+  /** C31: the hashed bytes are a PDF and this tree has no PDF text
+   *  extractor — page text is never invented (C1 honest unavailable). */
+  | "pdf_text_extraction_unavailable";
 
 export type QuoteVerification =
   | {

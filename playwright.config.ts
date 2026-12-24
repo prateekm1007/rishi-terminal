@@ -34,6 +34,6 @@ export default defineConfig({
         // and the ranked-surface assertions have nothing to find. The flag
         // is the founder's product decision; the smoke server explicitly
         // exercises the ENABLED path.
-        env: { RANKINGS_ENABLED: "true" },
+        env: { RANKINGS_ENABLED: "true", EVIDENCE_FIXTURES_ENABLED: "1" },
       },
 });

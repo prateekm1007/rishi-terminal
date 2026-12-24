@@ -4,6 +4,7 @@ import { alertsStore } from '@/lib/alerts/store';
 import { evaluateAlerts, type AlertObservation } from '@/lib/alerts/evaluate';
 import { loadAlertPrices } from '@/lib/alerts/prices';
 import { runAlertEvaluation, type RunSource } from '@/lib/alerts/run';
+import { runOutcomeScoring, HORIZON_B_DAYS } from '@/lib/verdicts/outcomes';
 import { alertRunLog } from '@/lib/alerts/runLog';
 import { STOCKS } from '@/data/stocks';
 import { getStockScore } from '@/lib/scoring';
@@ -57,7 +58,18 @@ async function run(req: NextRequest) {
           log: (line) => console.error(line),
         }),
     });
-    return NextResponse.json({ ok: true, ...result });
+    // B-36/C33: score the day-H verdicts against today's prices in the
+    // SAME run (the verdict_outcomes writer the ledger was missing). An
+    // outcomes failure never fails the alerts run: disclosed, the alert
+    // events already committed stand.
+    let outcomes = null;
+    try {
+      outcomes = await runOutcomeScoring();
+    } catch (err) {
+      console.error('[alerts:evaluate:outcomes]', err);
+      outcomes = { error: 'Outcome scoring failed; alerts result unaffected.' };
+    }
+    return NextResponse.json({ ok: true, ...result, horizonBDays: HORIZON_B_DAYS, outcomes });
   } catch (err) {
     console.error('[alerts:evaluate]', err);
     return NextResponse.json({ ok: false, error: 'Evaluation failed.' }, { status: 500 });

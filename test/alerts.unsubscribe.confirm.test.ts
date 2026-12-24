@@ -25,7 +25,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NextRequest } from 'next/server';
 
-const { setOptedOut } = vi.hoisted(() => ({ setOptedOut: vi.fn(async (_userId: string) => {}) }));
+const { setOptedOut } = vi.hoisted(() => ({
+  // The mock mirrors the real setOptedOut(user_id) signature; the argument is
+  // asserted through mock.calls, so the body only needs to acknowledge it
+  // (no eslint-disable — rule 23).
+  setOptedOut: vi.fn(async (userId: string) => {
+    void userId;
+  }),
+}));
 vi.mock('@/lib/alerts/store', () => ({ setOptedOut }));
 
 import { GET, POST } from '@/app/api/alerts/unsubscribe/route';

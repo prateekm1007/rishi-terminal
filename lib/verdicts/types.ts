@@ -50,6 +50,12 @@ export interface ProducedVerdict {
    *  a produced row (that is what the gate demands), recorded for the
    *  audit trail, not re-derived on read. */
   fieldSources: Record<string, string>;
+  /** C22: the input VALUES behind those sources — the track record is
+   *  auditable against the exact inputs that produced the verdict. */
+  fieldValues: Record<string, number | null>;
+  /** C22: the scoring engine version at production time (rishi-merit-v1
+   *  today) — historical rows stay comparable across engine changes. */
+  engineVersion: string;
   /** Which fundamentals transport served the inputs. */
   fundamentalsSource: string | null;
   baseline: VerdictBaseline | null;

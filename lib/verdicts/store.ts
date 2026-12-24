@@ -4,11 +4,13 @@
 // cheap query each, the same class as readMoversSnapshot — never a
 // vendor fetch in the render path, the Y1 contract).
 //
-// Write semantics: UPSERT per (symbol, ist_date) — one verdict per
-// symbol per IST day, idempotent on retry (a rerun of the same tick
-// writes the same row again; a later tick the same day refreshes it
-// with the newer production). Meta is a single upsert row carrying the
-// disclosed candidate set and the last run's outcome.
+// Write semantics (C22, migration 037): INSERT ONLY per
+// (symbol, ist_date) — the first verdict of the day is the permanent
+// one; a rerun of the same tick (or a later tick the same day) is a
+// conflict and is IGNORED (INSERT .. ON CONFLICT DO NOTHING), so no
+// later write can reshape the historical track record (B-32: "the
+// verdict ledger used upserts"). Meta is a single upsert row carrying
+// the disclosed candidate set and the last run's outcome.
 //
 // Read semantics: today's IST slice + meta in one call; null-safe on
 // every leg (an infrastructure failure renders the honest empty row,
@@ -42,6 +44,10 @@ const verdictRowSchema = z.object({
   category: z.string().min(1),
   data_quality: z.enum(["live", "delayed"]),
   field_sources: z.record(z.string(), z.string()),
+  // C22 (037): nullable — pre-037 rows carry NULL, never a fabricated
+  // input value.
+  field_values: z.record(z.string(), z.number().nullable()).nullable(),
+  engine_version: z.string().nullable(),
   fundamentals_source: z.string().nullable(),
   baseline_price: z.number().positive().nullable(),
   baseline_source: z.string().nullable(),
@@ -57,6 +63,8 @@ interface VerdictDbRow {
   category: string;
   data_quality: string;
   field_sources: unknown;
+  field_values: unknown;
+  engine_version: string | null;
   fundamentals_source: string | null;
   baseline_price: string | number | null;
   baseline_source: string | null;
@@ -73,6 +81,8 @@ function parseVerdictRow(r: VerdictDbRow): z.infer<typeof verdictRowSchema> | nu
     category: r.category,
     data_quality: r.data_quality,
     field_sources: r.field_sources,
+    field_values: r.field_values,
+    engine_version: r.engine_version,
     fundamentals_source: r.fundamentals_source,
     baseline_price: r.baseline_price == null ? null : Number(r.baseline_price),
     baseline_source: r.baseline_source,
@@ -82,9 +92,10 @@ function parseVerdictRow(r: VerdictDbRow): z.infer<typeof verdictRowSchema> | nu
 }
 
 /**
- * Write one run: upsert every produced verdict (symbol, ist_date) and
- * the meta row. Throws on failure — the warmer catches and discloses;
- * a failed write leaves the previous ledger whole.
+ * Write one run: INSERT every produced verdict (symbol, ist_date —
+ * conflicts ignored, C22) and upsert the meta row. Throws on failure —
+ * the warmer catches and discloses; a failed write leaves the previous
+ * ledger whole.
  */
 export async function writeVerdictsRun(
   produced: ProducedVerdict[],
@@ -103,16 +114,25 @@ export async function writeVerdictsRun(
       category: v.category,
       data_quality: v.dataQuality,
       field_sources: v.fieldSources,
+      field_values: v.fieldValues,
+      engine_version: v.engineVersion,
       fundamentals_source: v.fundamentalsSource,
       baseline_price: v.baseline ? v.baseline.price : null,
       baseline_source: v.baseline ? v.baseline.source : null,
       baseline_observed_at: v.baseline ? v.baseline.observedAt : null,
       produced_at: v.producedAt,
     }));
-    const up = await db
+    // C22: INSERT ONLY — never an upsert. The first verdict of the day
+    // is the permanent one; a later tick on the same IST day is a
+    // conflict and is IGNORED (ignoreDuplicates — the same
+    // INSERT .. ON CONFLICT DO NOTHING rishiMemory uses), so no later
+    // write can reshape the historical track record (B-32's finding:
+    // the ledger used upserts). Migration 037's trigger enforces the
+    // same rule at the database for every role.
+    const ins = await db
       .from("verdicts_produced")
-      .upsert(rows, { onConflict: "symbol,ist_date" });
-    if (up.error) throw new Error(up.error.message);
+      .upsert(rows, { onConflict: "symbol,ist_date", ignoreDuplicates: true });
+    if (ins.error) throw new Error(ins.error.message);
   }
 
   const metaUpsert = await db
@@ -142,7 +162,7 @@ export async function readVerdictsToday(nowMs: number): Promise<VerdictsTodayFac
 
     const rowsRes = await db
       .from("verdicts_produced")
-      .select("symbol, ist_date, name, consensus, category, data_quality, field_sources, fundamentals_source, baseline_price, baseline_source, baseline_observed_at, produced_at")
+      .select("symbol, ist_date, name, consensus, category, data_quality, field_sources, field_values, engine_version, fundamentals_source, baseline_price, baseline_source, baseline_observed_at, produced_at")
       .eq("ist_date", istDate)
       .order("produced_at", { ascending: true });
     if (rowsRes.error) throw new Error(rowsRes.error.message);

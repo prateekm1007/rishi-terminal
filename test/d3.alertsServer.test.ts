@@ -326,6 +326,16 @@ describe("D3 — reachable and scheduled (C21)", () => {
     expect(Number(hour)).toBeGreaterThan(10);
   });
 
+  it("the scheduled evaluator also scores matured verdict outcomes (B-36, ported from #481)", () => {
+    const route = readFileSync("app/api/alerts/evaluate/route.ts", "utf8");
+    expect(route).toContain("recordDueOutcomes");
+    // The outcomes step runs only after a committed evaluation, and its
+    // disclosure rides in the success response without failing the run.
+    expect(route.indexOf("recordDueOutcomes({ nowMs: now.getTime() })")).toBeGreaterThan(route.indexOf("runAlertEvaluation"));
+    expect(route).toContain("...result, outcomes");
+    expect(route).toContain("alerts result unaffected");
+  });
+
   it("the page calls the server API and the browser-only engine is gone", () => {
     const page = readFileSync("app/alerts/page.tsx", "utf8");
     expect(page).toContain("/api/alerts");

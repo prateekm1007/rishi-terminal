@@ -81,6 +81,17 @@ export interface EvidenceDeps {
     pubDate: string;
     impact?: "POSITIVE" | "NEGATIVE" | "NEUTRAL";
   }>;
+  /** D4B-E2E — the filings-claims pass (lib/ai/filingsClaim.ts): given
+   *  the package symbol, returns the gated evidence item(s) for the
+   *  request's filings claims — a verified citation, or the honest
+   *  "Not found in filings" item. FAIL-CLOSED: the claim is verified
+   *  through lib/filings/verifier (verifyQuote) BEFORE it may be shown;
+   *  no verified filing → no quote rendered (C20: every citation field
+   *  suppressed together). Production passes the no-argument source
+   *  (no ingestion exists — the honest no_filing_record state, C18/C1);
+   *  nothing here invents a filing. Synchronous by contract; typed
+   *  async-compatible so the slot rides the same assembly path. */
+  filingsClaims?: (symbol: string) => AiEvidenceItem[];
 }
 
 /** Budget for the live fundamentals fetch — the chat path must stay bounded. */
@@ -607,6 +618,10 @@ export async function buildAiEvidencePackage(
     ...buildFundamentalItems(resolved, vendorName),
     buildScoreItem(resolved),
     ...buildNewsItems(sym, deps.news),
+    // D4B-E2E: the filings-claims pass rides the package — every claim
+    // already gated through lib/filings/verifier by the deps source
+    // (verified citation | "Not found in filings"; fail-closed, C20).
+    ...(deps.filingsClaims ? deps.filingsClaims(sym) : []),
   ];
 
   return {

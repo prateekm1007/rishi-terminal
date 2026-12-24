@@ -237,6 +237,21 @@ import { buildAiEvidencePackage, createCanonicalStockState } from '@/lib/ai/evid
 // docs/intelligence/newsEvidence.md).
 import { buildNewsEvidenceDeps } from '@/lib/intelligence/newsEvidence';
 
+// D4B-E2E (filings claims gate): the ONE filings-claims pass feeds the
+// assembler's EvidenceDeps.filingsClaims slot. Every filings claim a chat
+// answer references is verified through lib/filings/verifier (verifyQuote)
+// BEFORE it may be shown: verified → the answer carries the citation;
+// not verified (hash_mismatch / page_out_of_range / quote_not_verbatim /
+// no record) → the claim renders "Not found in filings", never as a quote
+// (C20: every citation field suppressed together — no fallback to
+// unverified text). C18/C1, the honest boundary state: NO live filings
+// source exists yet (D4 ingestion is blocked on a verified source — see
+// D4A's NOT WIRED note and FILINGS_DATA_PERMISSION in lib/licensing.ts),
+// so production passes the no-argument source: every claim verifies to
+// not_found/no_filing_record. A future ingestion layer replaces the
+// argument; the gate itself is already live and fail-closed.
+import { buildFilingsClaimsEvidenceDeps } from '@/lib/ai/filingsClaim';
+
 // INT-A9 (Ask Rishi): server-resolved insight context — the client
 // supplies ONLY the deterministic A7 change key; the insight is resolved
 // through the ONE persistent cache, validated through the ONE A1 parser,
@@ -563,8 +578,13 @@ export async function POST(req: NextRequest) {
     const evidenceStart = Date.now();
     // INT-B1: the news deps pass runs INSIDE the refund-protected region
     // (a throw here must not consume a quota unit without the provider).
+    // D4B-E2E: the filings-claims pass rides the SAME deps — it is a pure
+    // factory (no fetch, no clock), so it adds no new failure mode here.
     const newsDeps = symbol ? await buildNewsEvidenceDeps(symbol, req.url) : [];
-    const evidencePackage = symbol ? await buildAiEvidencePackage(symbol, { news: newsDeps }, stockState) : null;
+    const filingsClaimsDeps = symbol ? buildFilingsClaimsEvidenceDeps() : undefined;
+    const evidencePackage = symbol
+      ? await buildAiEvidencePackage(symbol, { news: newsDeps, filingsClaims: filingsClaimsDeps }, stockState)
+      : null;
     evidenceMs = Date.now() - evidenceStart;
     evidence = evidencePackage?.items ?? [];
     // INT-A9: the artifact's evidence joins the canonical array

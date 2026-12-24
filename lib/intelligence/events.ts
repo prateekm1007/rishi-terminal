@@ -97,6 +97,48 @@ export function eventConfidenceOf(sourceState: StateSourceState): EventConfidenc
 
 // ── the event ──────────────────────────────────────────────────────────────
 
+import type { QuoteVerification } from "@/lib/filings/types";
+
+/**
+ * D4B-E2E — the verified filing citation an event may carry. Typed from
+ * the D4 verifier's own verified branch (lib/filings/types): url, sha256,
+ * publishedAt, page, quote, status. Optional on IntelligenceEvent because
+ * the projection itself produces NONE (PA2's state log has no filings
+ * writer yet — C1: a producer-less mapping would lie about coverage);
+ * GUIDANCE/FILING consumers attach it only from a verifyQuote=verified
+ * result, and `filingCitationOf` is the ONE pure derivation (fail-closed:
+ * not_found → undefined, so an unverified claim can never ride an event).
+ */
+export interface EventFilingCitation {
+  url: string;
+  sha256: string;
+  publishedAt: string;
+  page: number;
+  quote: string;
+  status: "verified";
+}
+
+/** Pure: a verified filings claim → its citation object; anything else →
+ *  undefined (no citation field can exist on an unverified claim).
+ *  Accepts both the D4A verifier's result and the D4B chat gate's
+ *  extended union (the `no_filing_record` boundary state) — both
+ *  fail-closed to undefined. */
+export function filingCitationOf(
+  verification:
+    | QuoteVerification
+    | { status: "not_found"; reason: "no_filing_record"; claim: { quote: string; page: number } },
+): EventFilingCitation | undefined {
+  if (verification.status !== "verified") return undefined;
+  return {
+    url: verification.url,
+    sha256: verification.sha256,
+    publishedAt: verification.publishedAt,
+    page: verification.page,
+    quote: verification.quote,
+    status: "verified",
+  };
+}
+
 export interface IntelligenceEvent {
   /** Deterministic identity: `evt:<CATEGORY>:<changeId>` — collision-free
    *  by construction (changeId is UNIQUE in observation_state_log). */
@@ -119,6 +161,12 @@ export interface IntelligenceEvent {
   /** Evidence references: the state-log changeIds backing this event
    *  (one per projected row in A3's 1:1 projection). */
   evidenceRefs: string[];
+  /** D4B-E2E: the verified filing citation, present ONLY when a
+   *  GUIDANCE/FILING consumer attached it from verifyQuote=verified
+   *  (filingCitationOf). Absent on every projected event today — the
+   *  minimal extension (rule 14: no second event system, no new
+   *  category, no new field→category mapping). */
+  filing?: EventFilingCitation;
 }
 
 /**

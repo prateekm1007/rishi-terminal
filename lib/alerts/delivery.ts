@@ -11,6 +11,8 @@
 // Every email body MUST carry the unsubscribe link (founder acceptance),
 // regardless of provider.
 
+import { sourceDisplayName } from '@/lib/pricePresentation';
+
 export interface AlertDeliveryPayload {
   to: string;
   subject: string;
@@ -54,6 +56,7 @@ export function buildAlertEmailBody(args: {
   kind: string;
   observed: number;
   threshold: number;
+  source: string | null;
   unsubscribeUrl: string;
 }): string {
   const describe: Record<string, string> = {
@@ -81,6 +84,7 @@ export function buildAlertEmailBody(args: {
     `Rishi Terminal alert`,
     ``,
     `${args.symbol} ${verb} ${value}`.trim(),
+    ...(args.source ? [sourceDisplayName(args.source)] : []),
     ``,
     `Manage or stop these alerts:`,
     `${args.unsubscribeUrl}`,

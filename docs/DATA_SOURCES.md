@@ -111,8 +111,8 @@ Vercel Hobby crons cannot run more than once a day) calls the authenticated
 `POST /api/ingest/quotes-warm?slice=k&of=n` endpoint (Bearer
 `QUOTES_WARM_SECRET` — the warmer's DEDICATED secret, Z2 Round 13: the
 GitHub-Actions caller and the Vercel-cron ingest routes never share a
-credential; `CRON_SECRET` stays exclusive to `/api/ingest/snapshot` and
-`/api/ingest/observations`)
+credential; `CRON_SECRET` stays exclusive to `/api/ingest/snapshot`,
+`/api/ingest/observations` and `/api/alerts/evaluate`)
 which sweeps the 916-symbol universe in six slices through the SAME claim
 mechanism above — never a naked fetch — and, on slice 0, the non-equity tile
 set (world indexes, `TOP_CRYPTO`, gold — `quotePath.nonEquityTileSymbols`,
@@ -160,6 +160,12 @@ locally with the same console error). Two mitigations, both bounded:
   `nightly_snapshot` ever (raw SQL evidence, Management API, 2026-10-07).
   Honest coverage semantics: null-consensus skips (T11 fail-closed) are
   counted separately and map to status `partial`, never `success`.
+- **`/api/alerts/evaluate`** (D3) — checks every user's active price alerts
+  and logs the run in `alert_runs`. Scheduled in `vercel.json`:
+  `0 11 * * 1-5`; Vercel Hobby may start it anywhere in that hour
+  (16:30–17:29 IST, after the close). It fires only on a price the source
+  dated today, and stores that time and source on the event. Score alerts are
+  skipped while scores rest on seed data; filing alerts are skipped until D4.
 - **`/api/ingest/financials`** — quarterly fundamentals ingest (from the
   Screener scrape / manual JSON) into `financial_quarters` / `financial_annual`.
   **Not cron-scheduled**; triggered manually.

@@ -18,6 +18,7 @@
 
 import { produceVerdictFor, VERDICT_CANDIDATES, type VerdictProducerDeps } from "./produce";
 import { writeVerdictsRun, readVerdictsToday } from "./store";
+import { recordDueOutcomes, type OutcomesWarmOutcome } from "./outcomes";
 import type { ProducedVerdict, VerdictRefusal } from "./types";
 
 /** The step's wall-time budget (ms). The warm route's maxDuration is
@@ -39,6 +40,10 @@ export interface VerdictsWarmOutcome {
    * a later tick — the honest incremental continuation). */
   notReached: string[];
   candidates: string[];
+  /** D2-OUTCOMES (B-36): the forward-return measurement step's
+   *  disclosure — which matured windows were measured this tick.
+   *  Null on a step failure (the error string carries the reason). */
+  outcomesMeasured: { considered: number; due: number; inserted: number; nullForward: number } | null;
   /** null on success; the failure disclosure otherwise. */
   error: string | null;
 }
@@ -89,6 +94,7 @@ export async function refreshVerdicts(
     skippedAlreadyProduced: [],
     notReached: [],
     candidates: [...VERDICT_CANDIDATES],
+    outcomesMeasured: null,
     error: null,
   };
 
@@ -139,12 +145,26 @@ export async function refreshVerdicts(
       new Date(nowMs).toISOString(),
     );
 
+    // D2-OUTCOMES (B-36): measure every window that matured — the same
+    // tick that produces verdicts also scores the matured ones. The
+    // step is fail-closed: its failure discloses and never blocks the
+    // produce path (the next tick retries it).
+    const outcomes: OutcomesWarmOutcome = await recordDueOutcomes({ nowMs });
+
     return {
       produced: produced.length,
       refused: refused.map((r) => ({ symbol: r.symbol, reason: r.reason })),
       skippedAlreadyProduced: [...skip],
       notReached,
       candidates: [...VERDICT_CANDIDATES],
+      outcomesMeasured: outcomes.error
+        ? null
+        : {
+            considered: outcomes.considered,
+            due: outcomes.due,
+            inserted: outcomes.inserted,
+            nullForward: outcomes.nullForward,
+          },
       error: null,
     };
   } catch (e) {

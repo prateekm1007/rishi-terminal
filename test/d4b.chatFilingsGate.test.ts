@@ -193,7 +193,7 @@ describe("D4B E2E — the gate's verified and not-verified legs (pure unit, the 
       url: "https://example.invalid/tcs-q4.pdf", sha256: sha256Hex(raw),
       publishedAt: "2026-12-01", pages: [{ page: 1, text: raw }],
     };
-    const verification = verifyQuote(record, raw, { quote: "revenue growth of 12 to 14 percent", page: 1 });
+    const verification = verifyQuote(record, raw, { quote: "Management guidance for FY27: revenue growth of 12 to 14 percent.", page: 1 });
     expect(verification.status).toBe("verified");
     const byId = new Map([[`filing:TCS:${record.sha256.slice(0, 16)}`, verification as import("@/lib/filings/claimGate").VerifiedFilingQuote]]);
     const claims = [
@@ -206,7 +206,7 @@ describe("D4B E2E — the gate's verified and not-verified legs (pure unit, the 
     expect(result.anyRefused).toBe(false);
     expect(result.claims).toHaveLength(1);
     expect(result.claims[0].filingsQuote).toMatchObject({
-      quote: "revenue growth of 12 to 14 percent",
+      quote: "Management guidance for FY27: revenue growth of 12 to 14 percent.",
       page: 1,
       url: record.url,
       sha256: record.sha256,
@@ -219,7 +219,7 @@ describe("D4B E2E — the gate's verified and not-verified legs (pure unit, the 
   it("LEG 3: hash_mismatch / page_out_of_range / quote_not_verbatim each refuse the claim", async () => {
     const { gateFilingsClaims } = await import("@/lib/filings/claimGate");
     const { verifyQuote, sha256Hex } = await import("@/lib/filings/verifier");
-    const raw = "Management guidance for FY27: revenue growth of 12 to 14 percent.\nPromoter holding increased to 58.2 percent.";
+    const raw = "Management guidance for FY27: revenue growth of 12 to 14 percent.\fPromoter holding increased to 58.2 percent.";
     const record = {
       symbol: "TCS", kind: "concall_transcript" as const,
       url: "https://example.invalid/tcs-q4.pdf", sha256: sha256Hex(raw),
@@ -265,7 +265,7 @@ describe("D4B E2E — the gate's verified and not-verified legs (pure unit, the 
       url: "https://example.invalid/tcs-q4.pdf", sha256: sha256Hex(raw),
       publishedAt: "2026-12-01", pages: [{ page: 1, text: raw }],
     };
-    const verification = verifyQuote(record, raw, { quote: "revenue growth of 12 to 14 percent", page: 1 });
+    const verification = verifyQuote(record, raw, { quote: "Management guidance for FY27: revenue growth of 12 to 14 percent.", page: 1 });
     const goodId = `filing:TCS:${record.sha256.slice(0, 16)}`;
     const missingId = `filing:TCS:${"b".repeat(16)}`;
     const result = gateFilingsClaims(

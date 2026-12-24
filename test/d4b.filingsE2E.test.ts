@@ -29,7 +29,7 @@ const PAGE_TEXT = [
   "Promoter holding increased to 58.2 percent in the quarter.",
 ];
 
-const RAW = PAGE_TEXT.join("\n");
+const RAW = PAGE_TEXT.join("\f");
 
 function makeRecord(overrides: Partial<FilingRecord> = {}): FilingRecord {
   return {
@@ -47,7 +47,7 @@ function makeRecord(overrides: Partial<FilingRecord> = {}): FilingRecord {
 }
 
 const VERIFIED_QUOTE = {
-  quote: "revenue growth of 12 to 14 percent",
+  quote: "Management guidance for FY27: revenue growth of 12 to 14 percent.",
   page: 1,
 };
 

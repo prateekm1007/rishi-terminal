@@ -41,8 +41,18 @@ jobs:
           cache: npm
 
       - name: "Branch hygiene (Constitution v2 C7 — task token in the branch name and every commit subject; B-27 replaces the commit-scope registry)"
+        # C7B (2026-12-24, first stacked PR #472 on #471, CI run 51485592237):
+        # audit THIS PR's own range, not the merge-base with origin/main —
+        # a stacked branch's merge-base sits BELOW the base PR's commits,
+        # so the default range falsely carried two tokens (D4B-BSE + D4A,
+        # the base PR's). --base origin/<base_ref> is byte-identical to the
+        # default for every base=main PR (the merge-base IS the fork point)
+        # and audits exactly the commits this PR carries for a stacked one;
+        # the base PR's commits stay audited by its own run. Pinned RED→GREEN
+        # in test/c7b.stackedBranchCheck.test.ts (incl. the drive-by
+        # still-bites proof — the gate is not weakened, rule 23).
         if: github.event_name == 'pull_request'
-        run: node scripts/ci/branchCheck.mjs "${{ github.head_ref }}"
+        run: node scripts/ci/branchCheck.mjs --base "origin/${{ github.base_ref }}" "${{ github.head_ref }}"
 
       - name: "Duplicate open-PR gate (C17 — C11/C14; one token, one open PR)"
         # C17 (auditor order 2026-12-23): no two OPEN PRs may share the

@@ -78,6 +78,11 @@ export interface OutcomesWarmOutcome {
   inserted: number;
   /** Due rows with no cache observation — recorded as forward_price NULL. */
   nullForward: number;
+  /** Verdict rows with NO day-0 baseline: not measurable (037's
+   *  baseline_price is NOT NULL), disclosed — never fabricated (the
+   *  honest disclosure #481's parallel implementation names noBaseline;
+   *  adopted here so the two runs' disclosures speak the same shape). */
+  noBaseline: number;
   error: string | null;
 }
 
@@ -154,7 +159,7 @@ export async function recordDueOutcomes(
 ): Promise<OutcomesWarmOutcome> {
   const deps = opts.deps ?? defaultOutcomeDeps;
   const nowMs = opts.nowMs ?? (deps.nowMs ? deps.nowMs() : Date.now());
-  const base: OutcomesWarmOutcome = { considered: 0, due: 0, inserted: 0, nullForward: 0, error: null };
+  const base: OutcomesWarmOutcome = { considered: 0, due: 0, inserted: 0, nullForward: 0, noBaseline: 0, error: null };
   try {
     const db = getAdminSupabase();
     // 1. Verdicts with a baseline, oldest first (small, bounded: the
@@ -184,9 +189,12 @@ export async function recordDueOutcomes(
         .map((r) => `${r.symbol}|${r.ist_date}|${r.horizon_b_days}`),
     );
 
-    // 3. The due set.
+    // 3. The due set. Verdicts without a day-0 baseline are not
+    //    measurable (037: baseline_price NOT NULL) — counted and
+    //    disclosed, never fabricated (#481's noBaseline, adopted).
     const due = dueOutcomeRows(produced, existing, nowMs);
     base.due = due.length;
+    base.noBaseline = produced.filter((r) => r.baseline_price === null || !(r.baseline_price > 0)).length;
     if (due.length === 0) return base;
 
     // 4. Forward prices: ONE cache read for all due symbols (the same

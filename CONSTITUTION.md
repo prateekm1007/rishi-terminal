@@ -240,6 +240,26 @@ any credential handling.
 
 ---
 
+## Proof rules (C31–C33) — read with the Core
+
+*C25–C30 are reserved for the amendment proposed in #470.*
+
+**C31 — Verify against the evidence itself.** Text used to check a quote is extracted
+by code from the hashed bytes, never supplied by a caller or a model. A quote starts
+and ends on sentence boundaries, so a negation, qualifier or digit cannot be cut
+away. *Logic: a matching hash says nothing about text that did not come from those
+bytes. Evidence: B-35.*
+
+**C32 — Attack every gate before trusting it.** A verifier, guard or permission check
+ships with tests that try to make it say yes wrongly. For quotes: invented page text,
+a dropped negation, a truncated number, a word fragment. For file guards: a renamed
+file. *Evidence: B-33, B-35.*
+
+**C33 — A pillar item closes on one real run, not on its parts.** A core, schema or
+helper PR is labelled `PARTIAL` and the item stays open. It closes when the production
+path has run end to end on a running host and the output is in the PR. A schedule on a
+blocked host is not running. *Evidence: B-36.*
+
 ## Appendix A — Full rulebook (v1 rules 1–37, numbering unchanged)
 
 Normative text preserved from v1; each rule's Evidence line moved to Appendix B and
@@ -453,6 +473,8 @@ rewritten; supersede with a new entry.
 | B-32 | 2026-12-23 | At `eaf0e54`: the server alert evaluator had tests but no UI caller and no scheduler in the repo, `/alerts` used browser storage, no code emitted `GUIDANCE`/`FILING` events, the invalidator set was empty, and the verdict ledger used upserts | C21, C22 | auditor code read |
 | B-33 | 2026-11-24 to 2026-12-23 | A workflow that sends all secrets to an outside host was pushed straight to `main`; GitHub held its runs and none was seen to execute. Removed from `main` (SEC1), still on `fix/audit-remediation-2026-12`; the added guard matches the filename only | C23 | commit `665fb6c`, public Actions pages, branch sweep |
 | B-34 | 2026-12-23 | Plans handed to the coder asked to finish #449 and later to merge #450 after each had already merged | C24 | auditor check against `origin/main` |
+| B-35 | 2026-12-24 | At `1cedbbe` the filing verifier (not yet wired) returned `verified` for invented page text under a real file hash, a quote with its negation cut off, `5%` cut from `15%`, and `profitable` cut from `unprofitable`; its tests passed | C31, C32 | auditor probe calling `verifyQuote` |
+| B-36 | 2026-12-24 | At `1cedbbe` the verdict ledger had merged with no code writing `verdict_outcomes`, and the filing verifier had no production caller; the Vercel status on #465 read "Account is blocked" while open #476 schedules the alert evaluator in `vercel.json` | C33 | auditor code search and commit status |
 
 ## Appendix C — PR template and evidence economy
 

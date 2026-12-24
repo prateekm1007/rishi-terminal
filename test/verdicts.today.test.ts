@@ -69,12 +69,16 @@ vi.mock("@/lib/services/supabaseAdmin", () => ({
       const rows = adminState.tables[name];
       if (!rows) throw new Error(`unexpected table ${name}`);
       return {
-        upsert: async (rowOrRows: Row | Row[]) => {
+        upsert: async (rowOrRows: Row | Row[], opts?: { onConflict?: string; ignoreDuplicates?: boolean }) => {
           if (adminState.upsertError) return { error: { message: adminState.upsertError } };
           const incoming = Array.isArray(rowOrRows) ? rowOrRows : [rowOrRows];
           for (const row of incoming) {
             const key = `${row.symbol}|${row.ist_date ?? row.id}`;
             const idx = rows.findIndex((r) => `${r.symbol}|${r.ist_date ?? r.id}` === key);
+            // C22 (037): ignoreDuplicates = INSERT .. ON CONFLICT DO
+            // NOTHING — an existing row is LEFT AS WRITTEN (the first
+            // verdict of the day is the permanent one).
+            if (idx >= 0 && opts?.ignoreDuplicates) continue;
             if (idx >= 0) rows[idx] = { ...rows[idx], ...row };
             else rows.push({ ...row });
           }
@@ -316,6 +320,62 @@ describe("TODAY-VERDICTS — the ledger round-trip", () => {
     expect(today!.today).toEqual([]);
     const tracking = await readTrackingState();
     expect(tracking).toEqual({ baselines: 0, startedOn: null });
+  });
+
+  it("C22: a same-day second write is IGNORED — the first verdict of the day is the permanent one", async () => {
+    // RED pre-fix (B-32): the store UPSERTED, so the later run's
+    // consensus rewrote the day's production record — an editable
+    // track record. Post-fix (037): the write is INSERT ON CONFLICT DO
+    // NOTHING, so the morning's verdict stands and the later tick is
+    // a no-op.
+    const morningMs = Date.parse("2026-10-14T04:15:00.000Z");
+    const { verdict: morning } = await produceVerdictFor(
+      "RELIANCE",
+      morningMs,
+      depsWith({ RELIANCE: RELIANCE_LIVE }, { RELIANCE: RELIANCE_QUOTE }),
+    );
+    expect(morning).not.toBeNull();
+    await writeVerdictsRun([morning!], [], VERDICT_CANDIDATES, new Date(morningMs).toISOString());
+
+    // A LATER tick the same IST day, with different data → a different
+    // consensus. The old upsert would rewrite the row.
+    const laterMs = Date.parse("2026-10-14T09:30:00.000Z");
+    const laterLive = { ...RELIANCE_LIVE, pe: 40 } as typeof RELIANCE_LIVE;
+    const { verdict: later } = await produceVerdictFor(
+      "RELIANCE",
+      laterMs,
+      depsWith({ RELIANCE: laterLive }, { RELIANCE: RELIANCE_QUOTE }),
+    );
+    expect(later).not.toBeNull();
+    expect(later!.consensus).not.toBe(morning!.consensus);
+
+    await writeVerdictsRun([later!], [], VERDICT_CANDIDATES, new Date(laterMs).toISOString());
+
+    // The morning verdict still stands (C22: writes ignore conflicts).
+    const today = await readVerdictsToday(laterMs);
+    expect(today!.count).toBe(1);
+    expect(today!.today[0].consensus).toBe(morning!.consensus);
+  });
+
+  it("C22: every produced verdict carries the input values and the engine version", async () => {
+    const nowMs = Date.parse("2026-10-14T04:15:00.000Z");
+    const { verdict } = await produceVerdictFor(
+      "RELIANCE",
+      nowMs,
+      depsWith({ RELIANCE: RELIANCE_LIVE }, { RELIANCE: RELIANCE_QUOTE }),
+    );
+    expect(verdict).not.toBeNull();
+    // Store the input VALUES (audit trail against the exact inputs)
+    // and the engine version (comparability across engine changes).
+    expect(verdict!.fieldValues).toBeTruthy();
+    expect(Object.keys(verdict!.fieldValues!).length).toBeGreaterThan(0);
+    expect(verdict!.engineVersion).toBe("rishi-merit-v1");
+    // And the row written to the ledger carries both columns.
+    await writeVerdictsRun([verdict!], [], VERDICT_CANDIDATES, new Date(nowMs).toISOString());
+    const row = adminState.tables.verdicts_produced.find((r) => r.symbol === "RELIANCE");
+    expect(row).toBeTruthy();
+    expect(row!.field_values).toEqual(verdict!.fieldValues);
+    expect(row!.engine_version).toBe("rishi-merit-v1");
   });
 });
 

@@ -65,7 +65,12 @@
 import "server-only";
 
 import type { FilingKind, FilingPage, FilingRecord } from "./types";
-import { normalizeWhitespace, sha256Hex } from "./verifier";
+import { extractHtmlPages, looksLikePdf, sha256Hex } from "./verifier";
+
+// Rule 14 (one implementation): extractHtmlPages lives in the verifier
+// (C31); the fetcher re-exports it so the D4A/D4B test imports keep the
+// one public entry point they were written against.
+export { extractHtmlPages } from "./verifier";
 
 /** The founder decision gate. OFF until the filings-permission letter is
  *  archived and the founder flips it in its own PR. Source constant —
@@ -191,28 +196,6 @@ function isIsoCalendarDate(value: string): boolean {
  * single-page documents (the page-break concept belongs to paginated
  * PDFs, which this module honestly refuses instead of pretending).
  */
-export function extractHtmlPages(html: string): FilingPage[] {
-  const withoutNonText = html
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, " ")
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, " ")
-    .replace(/<head\b[^>]*>[\s\S]*?<\/head\s*>/gi, " ")
-    .replace(/<\/(p|div|br|li|tr|h[1-6])\s*>/gi, " ") // block ends → a space between sentences
-    .replace(/<[^>]+>/g, " ");
-  const text = normalizeWhitespace(withoutNonText
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'"));
-  return text.length > 0 ? [{ page: 1, text }] : [];
-}
-
-/** The PDF magic bytes at the head of the payload. */
-function looksLikePdf(bytes: Uint8Array): boolean {
-  const head = new TextDecoder().decode(bytes.slice(0, 5));
-  return head === "%PDF-";
-}
 
 /**
  * Compose a FilingRecord from fetched bytes. Pure — no fetch, no clock:

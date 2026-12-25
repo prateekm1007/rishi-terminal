@@ -58,7 +58,7 @@ describe("P0 render — a stale snapshot loses every 'today' claim", () => {
     const html = renderToStaticMarkup(
       React.createElement(TodayPanel, {
         movers: gateSnapshotToSession(STALE_SNAPSHOT, NOW),
-        latestNews: null, verdicts: null, tracking: null,
+        latestNews: null, verdicts: null, tracking: null, indices: null,
       }),
     );
     expect(html).not.toContain("traded today");

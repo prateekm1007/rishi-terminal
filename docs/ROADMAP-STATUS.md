@@ -77,7 +77,7 @@ R4-01 🟡, R4-02 🟡 (both started early, see below); R4-03..R4-07 ⬜. R4-06 
 | L5-02 Privacy + account controls | ⬜ | COUNSEL + CODER; the enumeration test pattern is specified in the roadmap. |
 | L5-03 Payment operations | ➖ superseded (free product) | **Commit M (2026-10-02): payments RETIRED** — /api/payment + webhook answer 410, the Razorpay surface and dead code are deleted, CSP/env references removed. Historical transaction rows + migrations preserved. GST invoices/refunds/reconciliation for the 2026 era remain a founder/finance matter outside the codebase (the processor dashboard handles them); nothing further is owed by code. |
 | L5-04 Terms + data-licensing map | 🚫 D1-01 | |
-| L5-05 Pre-launch security | ⬜ | CSP is report-only (R8); pen test, PITR restore drill pending. |
+| L5-05 Pre-launch security | 🟨 | CSP ENFORCED 2026-12-24 (was report-only since R8; report-uri/report-to still collected by /api/csp-report); external pen test and the PITR restore drill remain pending. |
 | L5-06 Incident runbook + status page | 🟡 | One post-mortem runbook exists (`docs/runbooks/2026-09-30-observations-starving-snapshot.md`, D-4). General incident.md + status page pending. |
 
 ## Phase 6 — Engineering excellence (parallel)

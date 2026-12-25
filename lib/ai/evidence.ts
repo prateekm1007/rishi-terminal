@@ -296,13 +296,26 @@ export function buildPriceItem(symbol: string, pricePoint: PricePoint | null): A
     if (hasChange) {
       priceFacts.push({ field: "change", value: pricePoint.change as number, unit: FACT_UNIT_BY_FIELD.change, source: priceSource, observedAt });
     }
+    // P1 (auditor 2026-12-25): for BOND symbols the observed `change` is a
+    // delta in yield PERCENTAGE POINTS (FRED series diff / ETF-proxy pp),
+    // NOT a percent-of-price. Rendering it as "(change 0.12%)" teaches the
+    // model a wrong unit. Bonds state percentage points explicitly; every
+    // other class keeps the percent phrasing. The percent CHANNEL
+    // (changePercent24h), when disclosed, is the honest % for all classes.
+    const isBond = isBondSymbol(symbol);
+    const pct = pricePoint.changePercent24h;
+    const hasPct = pct != null && Number.isFinite(pct);
     return {
       id: `price:${symbol}:${when}`,
       text:
         `Latest observed price: ${fmt(pricePoint.price)} ` +
-        (hasChange
-          ? `(change ${fmt(pricePoint.change as number)}%). `
-          : "(24h change: not disclosed by the source). ") +
+        (hasPct
+          ? `(24h change ${fmt(pct as number)}%). `
+          : isBond && hasChange
+            ? `(yield change ${fmt(pricePoint.change as number)} percentage points). `
+            : hasChange
+              ? `(change ${fmt(pricePoint.change as number)}%). `
+              : "(24h change: not disclosed by the source). ") +
         `Source: ${pricePoint.source}; status: ${status}; ` +
         `observation time: ${pricePoint.observedAt ?? "not disclosed by the upstream"}.` +
         factAnnotation(priceFacts),

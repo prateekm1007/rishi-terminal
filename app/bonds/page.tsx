@@ -50,7 +50,12 @@ export default function BondsPage() {
         return {
           ...bond,
           ytm: liveData.price,
-          change24h: liveData.change,
+          // P1 (auditor 2026-12-25): a bond's live `change` is a YIELD delta
+          // in percentage points, not a percent-of-price — keep it off the
+          // change24h (percent) field; the pp delta rides its own name and
+          // the percent channel stays null unless actually disclosed.
+          change24h: typeof liveData.changePercent24h === 'number' ? liveData.changePercent24h : null,
+          yieldChangePp: typeof liveData.change === 'number' ? liveData.change : null,
           ytmIsLive: true,
           maturity: bondMaturityState(bond.maturityDate),
         };

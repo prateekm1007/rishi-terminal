@@ -118,14 +118,24 @@ export async function GET(req: NextRequest) {
   // change (a real observation, honestly stale), exactly like price does.
   // The old `: 0` fabricated a no-move market that the upstream never
   // reported.
-  const overlay: Record<string, { price: number; changePct: number | null }> = {};
+  const overlay: Record<string, { price: number; changePct: number | null; priceStatus: string | null }> = {};
   const targets = [...new Set(GURU_SCORERS.map((g) => g.target))];
   await Promise.all(
     targets.map(async (t) => {
       try {
         const live = await fetchLivePrice(t);
         if (live && Number.isFinite(live.price) && live.price > 0) {
-          overlay[t] = { price: live.price, changePct: Number.isFinite(live.change) ? live.change : null };
+          // P1 (auditor 2026-12-25): the percent channel only — the raw
+          // `change` is an ABSOLUTE for BSE/FRED-class sources and must
+          // never be presented as a percent. Status rides along so
+          // consumers can distinguish LIVE from CACHED/STATIC replays.
+          overlay[t] = {
+            price: live.price,
+            changePct: live.changePercent24h != null && Number.isFinite(live.changePercent24h)
+              ? live.changePercent24h
+              : null,
+            priceStatus: live.status ?? null,
+          };
         }
       } catch {
         // keep the seed value for this target
@@ -141,13 +151,20 @@ export async function GET(req: NextRequest) {
 
     // Live overlay for the symbols the gurus score.
     const targets = detail ? [detail.symbol] : COMMODITIES.map((c) => c.symbol);
-    const overlayC: Record<string, { price: number; changePct: number | null }> = {};
+    const overlayC: Record<string, { price: number; changePct: number | null; priceStatus: string | null }> = {};
     await Promise.all(
       targets.map(async (t) => {
         try {
           const live = await fetchLivePrice(t);
           if (live && Number.isFinite(live.price) && live.price > 0) {
-            overlayC[t] = { price: live.price, changePct: Number.isFinite(live.change) ? live.change : null };
+            // P1: same fix on the consensus overlay leg.
+            overlayC[t] = {
+              price: live.price,
+              changePct: live.changePercent24h != null && Number.isFinite(live.changePercent24h)
+                ? live.changePercent24h
+                : null,
+              priceStatus: live.status ?? null,
+            };
           }
         } catch {
           // keep the seed value for this target

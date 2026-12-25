@@ -18,6 +18,12 @@ export interface Bond {
   riskRating:  string;
   rating:      string;
   spread:      number | null;
+  /** P1 (2026-12-25): live-observed 24h PERCENT change (null when the
+   *  upstream disclosed none — the old adapters fabricated 0). */
+  change24h?: number | null;
+  /** P1: live-observed yield delta in PERCENTAGE POINTS (FRED/ETF-proxy
+   *  absolute) — a different unit from change24h; never aliased. */
+  yieldChangePp?: number | null;
 }
 
 export const BONDS: Bond[] = [

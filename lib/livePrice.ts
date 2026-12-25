@@ -1145,10 +1145,13 @@ async function persistIfEntitled(key: string, symbol: string, point: PricePoint)
   if (now - (lastPersistAt[key] ?? 0) < PERSIST_WRITE_THROTTLE_MS) return;
   lastPersistAt[key] = now;
   const ttl = isBondSymbol(symbol) ? PERSIST_TTL_BOND_MS : PERSIST_TTL_MS;
+  // P1 (auditor 2026-12-25): persist the percent channel too — a replay
+  // used to drop it, so a CACHED quote lost its % change (and percent-only
+  // consumers rendered '—' for data the system actually observed).
   await persistentCacheSet(
     key,
     point.source,
-    { price: point.price, change: point.change },
+    { price: point.price, change: point.change, changePercent24h: point.changePercent24h ?? null },
     ttl,
     point.observedAt,
   );
@@ -1160,7 +1163,7 @@ async function persistIfEntitled(key: string, symbol: string, point: PricePoint)
  * original observedAt; else null so callers report honest UNAVAILABLE.
  */
 async function lastKnownObservation(symbol: string): Promise<(PricePoint & { lastUpdated: string | null }) | null> {
-  const persisted = await persistentCacheGet<{ price: number; change: number }>(`quote:${symbol}`);
+  const persisted = await persistentCacheGet<{ price: number; change: number; changePercent24h?: number | null }>(`quote:${symbol}`);
   if (!persisted) return null;
   const maxAge = isBondSymbol(symbol) ? PERSIST_MAX_AGE_BOND_MS : PERSIST_MAX_AGE_QUOTE_MS;
   const observedMs = Date.parse(persisted.observedAt);
@@ -1172,9 +1175,12 @@ async function lastKnownObservation(symbol: string): Promise<(PricePoint & { las
     // Commit O (Rule 16): a persisted entry without a usable change replays
     // the price honestly; the change is null, never a fabricated 0.
     change: Number.isFinite(payload.change) ? payload.change : null,
-    // C36: the persisted store predates the percent channel — a replay
-    // carries no percent claim (never guesses from the absolute channel).
-    changePercent24h: null,
+    // P1: the percent channel now persists; entries written before this
+    // change have none — null (never guessed from the absolute channel).
+    changePercent24h:
+      payload.changePercent24h !== undefined && Number.isFinite(payload.changePercent24h)
+        ? payload.changePercent24h
+        : null,
     source: persisted.providerId,
     status: "CACHED",
     observedAt: persisted.observedAt,

@@ -162,8 +162,12 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
     };
   }, [prices]);
 
-  const inflows = WORLD_MARKETS.filter(m => (prices[m.sym]?.changePercent24h ?? 0) > 0.5).length;
-  const outflows = WORLD_MARKETS.filter(m => (prices[m.sym]?.changePercent24h ?? 0) < -0.5).length;
+  // P1 (auditor 2026-12-25): unobserved markets are EXCLUDED from the
+  // flow counts — the old ?? 0 folded unquoted markets into "neutral"
+  // while still counting them in the denominator.
+  const observed = WORLD_MARKETS.map(m => prices[m.sym]?.changePercent24h ?? null).filter((v): v is number => v !== null);
+  const inflows = observed.filter(v => v > 0.5).length;
+  const outflows = observed.filter(v => v < -0.5).length;
   const neutral = WORLD_MARKETS.length - inflows - outflows;
 
   return (
@@ -220,8 +224,11 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
       }}>
         {filtered.map(market => {
           const data = prices[market.sym];
-          const change = data?.changePercent24h ?? 0;
-          const isUp = change >= 0;
+          // P1 (auditor 2026-12-25): an unobserved percent is null — the old
+          // ?? 0 rendered unquoted markets as flat/neutral-green. Null
+          // renders neutral-grey with an em-dash instead.
+          const change = data?.changePercent24h ?? null;
+          const isUp = change === null ? null : change >= 0;
           const regime = regimes[market.sym];
 
           return (
@@ -301,9 +308,9 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
                     <div style={{
                       fontSize: 13,
                       fontWeight: 600,
-                      color: isUp ? 'var(--success)' : 'var(--danger)'
+                      color: isUp === null ? 'var(--text-muted)' : isUp ? 'var(--success)' : 'var(--danger)'
                     }}>
-                      {isUp ? '▲' : '▼'} {Math.abs(change).toFixed(2)}%
+                      {isUp === null || change === null ? '—' : `${isUp ? '▲' : '▼'} ${Math.abs(change).toFixed(2)}%`}
                     </div>
                     <div style={{
                       fontSize: 10,

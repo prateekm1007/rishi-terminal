@@ -687,6 +687,70 @@ $$;
 
 \echo '── D3 invariants: all passed'
 
+\echo '── D4B: filings and pledge readings — clients see nothing; rows are insert-only'
+DO $$
+DECLARE
+  n int;
+  t text;
+  attempt text;
+  h text := repeat('a', 64);
+BEGIN
+  SET LOCAL ROLE service_role;
+  FOR n IN 1..2 LOOP -- the second pass is a repeat run and must change nothing
+    INSERT INTO filings (kind, symbol, isin, exchange_ref, source_url, sha256, byte_length, published_at, quarter_end, content_state, pages, extractor)
+      VALUES ('concall_transcript', 'M&M', 'INE101A01026', '1', 'https://nsearchives.nseindia.in/ci.pdf', CASE n WHEN 1 THEN h ELSE repeat('b', 64) END,
+              10, '2026-11-11T13:29:05Z', '2026-09-30', 'text', '[{"page": 1, "text": "x"}]', 'ci')
+      ON CONFLICT (source_url) DO NOTHING;
+    INSERT INTO promoter_pledge_readings (symbol, isin, observed_on, as_of, pledged_pct_of_promoter, pledged_shares, promoter_shares, source_url, sha256)
+      VALUES ('M&M', 'INE101A01026', '2026-12-23', '2026-09-30', n, n, 100, 'https://www.nseindia.com/ci', h)
+      ON CONFLICT (symbol, observed_on) DO NOTHING;
+  END LOOP;
+  SELECT count(*) INTO n FROM filings f JOIN promoter_pledge_readings p USING (symbol) WHERE f.sha256 = h AND p.pledged_shares = 1;
+  IF n <> 1 THEN RAISE EXCEPTION 'D4B FAILED: the first write must stand, got %', n; END IF;
+
+  FOREACH t IN ARRAY ARRAY['filings', 'promoter_pledge_readings'] LOOP
+    FOREACH attempt IN ARRAY ARRAY['UPDATE %I SET sha256 = repeat(''c'', 64)', 'DELETE FROM %I', 'TRUNCATE %I'] LOOP
+      BEGIN
+        EXECUTE format(attempt, t);
+        RAISE EXCEPTION 'D4B FAILED: service_role: %', format(attempt, t) USING ERRCODE = 'P0001';
+      EXCEPTION WHEN insufficient_privilege THEN NULL; -- expected
+      END;
+    END LOOP;
+  END LOOP;
+
+  -- A shareholding row cannot omit its figures, nor a transcript its extractor.
+  BEGIN
+    INSERT INTO filings (kind, symbol, isin, exchange_ref, source_url, sha256, byte_length, published_at, quarter_end, content_state, pages)
+      VALUES ('shareholding', 'TCS', 'INE467B01029', '2', 'https://nsearchives.nseindia.in/ci.xml', h, 10, now(), '2026-09-30', 'xbrl', '[]');
+    RAISE EXCEPTION 'D4B FAILED: shareholding without figures accepted' USING ERRCODE = 'P0001';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  RESET ROLE;
+
+  -- The trigger, not only the grant: the table owner is refused as well.
+  FOREACH t IN ARRAY ARRAY['filings', 'promoter_pledge_readings'] LOOP
+    FOREACH attempt IN ARRAY ARRAY['UPDATE %I SET sha256 = repeat(''c'', 64)', 'DELETE FROM %I', 'TRUNCATE %I'] LOOP
+      BEGIN
+        EXECUTE format(attempt, t);
+        RAISE EXCEPTION 'D4B FAILED: owner: %', format(attempt, t) USING ERRCODE = 'P0001';
+      EXCEPTION WHEN insufficient_privilege THEN NULL;
+      END;
+    END LOOP;
+    FOREACH attempt IN ARRAY ARRAY['anon', 'authenticated'] LOOP
+      EXECUTE format('SET LOCAL ROLE %I', attempt);
+      BEGIN
+        EXECUTE format('SELECT 1 FROM %I', t);
+        RAISE EXCEPTION 'D4B FAILED: % could read %', attempt, t USING ERRCODE = 'P0001';
+      EXCEPTION WHEN insufficient_privilege THEN NULL;
+      END;
+      RESET ROLE;
+    END LOOP;
+  END LOOP;
+END
+$$;
+
+\echo '── D4B invariants: all passed'
+
 \echo '── L5-02: every public table with a user_id column is covered by the account registry'
 -- The LIVE information_schema half of the enumeration (the vitest half
 -- parses the migration files — test/account.delete.test.ts asserts the

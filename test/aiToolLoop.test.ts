@@ -108,6 +108,7 @@ describe("R9-12 — price tools serve the canonical price registry", () => {
         ? {
             price: 88.15,
             change: -1.56,
+            changePercent24h: -1.56,
             source: "yahoo",
             status: "LIVE" as const,
             observedAt: "2026-10-02T20:42:01.000Z",

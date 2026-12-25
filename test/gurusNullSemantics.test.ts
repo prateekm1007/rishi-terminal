@@ -47,6 +47,7 @@ function point(overrides: Partial<PricePoint & { lastUpdated: string | null }>):
   return {
     price: 99000,
     change: NaN, // the honest "no change disclosed" transport shape (§13 will thread null)
+    changePercent24h: NaN, // C36: same honesty on the percent channel
     source: "coingecko",
     status: "LIVE",
     observedAt: "2026-10-02T07:00:00.000Z",

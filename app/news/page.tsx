@@ -171,7 +171,8 @@ export default function NewsPage() {
         : sym === 'GOLD' || sym === 'SILVER' || sym === 'WTI'
         ? '$' + p.toFixed(2)
         : '' + p.toFixed(2);
-      return { symbol: sym, price: priceFormatted, change: typeof livePrice.change === 'number' ? livePrice.change : null };
+      // C36: the ticker % reads ONLY the percent channel (never `change`).
+      return { symbol: sym, price: priceFormatted, change: typeof livePrice.changePercent24h === 'number' ? livePrice.changePercent24h : null };
     });
   }, [prices, tickerSymbols]);
 

@@ -64,6 +64,7 @@ vi.mock("@/lib/livePrice", async (importOriginal) => {
     fetchLivePrice: async () => ({
       price: 1420.5,
       change: -0.42,
+      changePercent24h: -0.42,
       source: "yahoo",
       status: "LIVE" as const,
       observedAt: "2025-10-31T08:40:00.000Z",

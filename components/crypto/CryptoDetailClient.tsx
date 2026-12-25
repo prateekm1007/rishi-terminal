@@ -55,17 +55,14 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
   const [showGraph, setShowGraph] = useState(false);
 
   const { price: livePriceData } = usePrice(asset.symbol);
-  const displayPrice = livePriceData?.price && livePriceData.price > 0 ? livePriceData.price : asset.price;
+  // AUDIT P0: the typed registry price is never rendered as a price.
+  const hasLivePrice = typeof livePriceData?.price === 'number' && livePriceData.price > 0;
+  const displayPrice = hasLivePrice ? (livePriceData!.price as number) : asset.price;
   // U5 (founder round 6, Rule 3): a STATIC reference value never wears a
   // "24h" figure — the seed change24h is a reference number, not an
   // observed day. Live change only; when absent the UI says so.
   const displayChange = livePriceData?.changePercent24h != null ? livePriceData.changePercent24h : null;
 
-  const liveAsset = {
-    ...asset,
-    price: displayPrice,
-    change24h: displayChange,
-  };
   // R3 (round 2) + Commit M3 (free access): guru verdicts come from
   // /api/gurus (server-computed, the full verdict set for every caller).
   // This component renders only what it is served. FD-23 (11 Oct 2026):
@@ -114,11 +111,6 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
   const avgScore: number | null = validScores.length > 0
     ? Math.round(validScores.reduce((s, r) => s + (r.result.score as number), 0) / validScores.length)
     : null;
-
-  // PR-K: a null 200D MA (no post-redenomination average) claims no
-  // trend direction — never a fabricated above/below verdict.
-  const aboveMa200 = asset.moving200d !== null ? liveAsset.price > asset.moving200d : null;
-  const maLabel = asset.macd === 'BULLISH' ? 'UPTREND' : asset.macd === 'BEARISH' ? 'DOWNTREND' : 'NEUTRAL';
 
   // FD-23: the P0-6 category of the heuristic average (null with avg).
   const avgCategory = avgScore === null ? null : guruCategory(avgScore);
@@ -204,14 +196,10 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
     }] : []),
   ];
 
+  // AUDIT P0: the typed RSI / 200D-MA / ATH / 7D entries are removed —
+  // indicators are unavailable until computed from live observations.
   const technicalEdge = [
     ...onchainEdge,
-    { metric: 'RSI (14)', stockVal: asset.rsi, sectorAvg: 50, unit: '', higherIsBetter: true, insight: asset.rsi > 70 ? 'Overbought — consider waiting for pullback to accumulate' : asset.rsi < 30 ? 'Oversold — Satoshi Bodhi sees this as accumulation zone' : `RSI ${asset.rsi} — healthy momentum, trend continuation likely` },
-    // PR-K: null 200D MA renders '—' with an honest note (the metric
-    // table's stockVal consumers already render null as '—').
-    { metric: 'Price vs 200D MA', stockVal: asset.moving200d === null ? null : Number(((asset.price - asset.moving200d) / asset.moving200d * 100).toFixed(1)), sectorAvg: 0, unit: '%', higherIsBetter: true, insight: asset.moving200d === null ? 'No post-redenomination 200-day average for this asset — unavailable, never estimated' : aboveMa200 ? `${asset.symbol} trades ${((asset.price - asset.moving200d) / asset.moving200d * 100).toFixed(1)}% above 200D MA — long-term bull structure intact` : 'Below 200D MA — bearish long-term structure, high risk' },
-    { metric: 'Distance from ATH', stockVal: asset.fromAth, sectorAvg: -30, unit: '%', higherIsBetter: true, insight: asset.fromAth > -20 ? 'Near all-time high — strong momentum and institutional conviction' : asset.fromAth > -50 ? 'Mid-correction phase — accumulation opportunity for HODLers' : 'Deep correction — high risk but also highest reward entry zone' },
-    { metric: '7D Change', stockVal: asset.change7d, sectorAvg: 0, unit: '%', higherIsBetter: true, insight: asset.change7d > 10 ? 'Strong weekly momentum — trend following active' : asset.change7d > 0 ? 'Mild weekly gains — consolidation with upward bias' : 'Weekly weakness — watch for support levels' },
   ];
 
   return (
@@ -301,7 +289,7 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
               <div style={{ display: 'flex', gap: 16, fontSize: 12, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
                 <span>{asset.sector}</span>
                 <span>|</span>
-                <span>RSI: {asset.rsi}</span>
+                <span>RSI: —</span>
                 <span>|</span>
                 <span style={{ color: avgScore === null ? '#94A3B8' : scoreColor(avgScore), fontWeight: 600 }}>
                   Crypto Consensus:{' '}
@@ -315,15 +303,14 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
             </div>
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1, display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: 8 }}>
-                ${displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}
-                <ProvenanceChip state={livePriceData?.price && livePriceData.price > 0 ? 'live' : 'reference'} title={livePriceData?.price && livePriceData.price > 0 ? 'Live price observation' : 'Static reference price — live price unavailable'} />
+                {hasLivePrice ? `$${displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : '—'}
+                <ProvenanceChip state={hasLivePrice ? 'live' : 'reference'} title={hasLivePrice ? 'Live price observation' : 'Live price unavailable — static reference price withheld (AUDIT P0)'} />
               </div>
               <div style={{ fontSize: 14, fontWeight: 700, fontFamily: 'monospace', marginTop: 6, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
                 {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}% (24h)`}
               </div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: 6 }}>
-                <span>7D: {asset.change7d >= 0 ? '+' : ''}{asset.change7d.toFixed(2)}%</span>
-                <ProvenanceChip state="reference" title="Static reference 7-day change — not from live data" />
+                <span>7D: —</span>
               </div>
             </div>
           </div>
@@ -387,12 +374,12 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>KEY METRICS</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
                 {[
-                  { label: 'Market Cap', value: formatUsdCompact(asset.marketCap), color: 'var(--text-primary)' },
-                  { label: '24h Volume', value: formatUsdCompact(asset.volume24h), color: '#60a5fa' },
-                  { label: '200D MA', value: asset.moving200d === null ? '—' : `$${asset.moving200d.toLocaleString('en-US', { maximumFractionDigits: 0 })}`, color: aboveMa200 === null ? 'var(--text-muted)' : aboveMa200 ? '#22C55E' : '#EF4444' },
-                  { label: 'From ATH', value: `${asset.fromAth.toFixed(1)}%`, color: asset.fromAth > -20 ? '#22C55E' : '#EF4444' },
-                  { label: 'RSI (14)', value: asset.rsi.toString(), color: asset.rsi > 70 ? '#EF4444' : asset.rsi < 30 ? '#22C55E' : '#D4AF37' },
-                  { label: 'MACD', value: asset.macd, color: asset.macd === 'BULLISH' ? '#22C55E' : asset.macd === 'BEARISH' ? '#EF4444' : '#D4AF37' },
+                  { label: 'Market Cap', value: '—', color: 'var(--text-primary)' },
+                  { label: '24h Volume', value: typeof livePriceData?.volume24h === 'number' && livePriceData.volume24h > 0 ? formatUsdCompact(livePriceData.volume24h) : '—', color: '#60a5fa' },
+                  { label: '200D MA', value: '—', color: 'var(--text-muted)' },
+                  { label: 'From ATH', value: '—', color: 'var(--text-muted)' },
+                  { label: 'RSI (14)', value: '—', color: 'var(--text-muted)' },
+                  { label: 'MACD', value: '—', color: 'var(--text-muted)' },
                 ].map(m => (
                   <div key={m.label} style={{ padding: 16, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>{m.label.toUpperCase()}</div>
@@ -445,16 +432,16 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16, display: 'flex', alignItems: 'center' }}>
                 <span>TECHNICAL SIGNALS</span>
-                <ProvenanceChip state="reference" title="RSI / moving averages / ATH distance are static reference analytics — not computed from live data" />
+                <ProvenanceChip state="unavailable" title="RSI / MACD / moving averages are not computed from live data — unavailable (AUDIT P0)" />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
                 {[
-                  { label: 'RSI (14)', value: asset.rsi.toString(), signal: asset.rsi > 70 ? 'OVERBOUGHT' : asset.rsi < 30 ? 'OVERSOLD' : 'NEUTRAL' },
-                  { label: 'MACD', value: asset.macd, signal: maLabel },
-                  { label: '200D MA', value: aboveMa200 ? 'ABOVE' : 'BELOW', signal: aboveMa200 ? 'UPTREND' : 'DOWNTREND' },
-                  { label: '24h Momentum', value: `${asset.change24h >= 0 ? '+' : ''}${asset.change24h.toFixed(2)}%`, signal: asset.change24h > 2 ? 'POSITIVE' : asset.change24h < -2 ? 'NEGATIVE' : 'NEUTRAL' },
-                  { label: '7D Momentum', value: `${asset.change7d >= 0 ? '+' : ''}${asset.change7d.toFixed(2)}%`, signal: asset.change7d > 5 ? 'POSITIVE' : asset.change7d < -5 ? 'NEGATIVE' : 'NEUTRAL' },
-                  { label: 'ATH Distance', value: `${asset.fromAth.toFixed(1)}%`, signal: asset.fromAth > -20 ? 'STRONG' : asset.fromAth > -50 ? 'NEUTRAL' : 'WEAK' },
+                  { label: 'RSI (14)', value: '—', signal: 'UNAVAILABLE' },
+                  { label: 'MACD', value: '—', signal: 'UNAVAILABLE' },
+                  { label: '200D MA', value: '—', signal: 'UNAVAILABLE' },
+                  { label: '24h Momentum', value: displayChange === null ? '—' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}%`, signal: displayChange === null ? 'UNAVAILABLE' : displayChange > 2 ? 'POSITIVE' : displayChange < -2 ? 'NEGATIVE' : 'NEUTRAL' },
+                  { label: '7D Momentum', value: '—', signal: 'UNAVAILABLE' },
+                  { label: 'ATH Distance', value: '—', signal: 'UNAVAILABLE' },
                 ].map(ind => (
                   <div key={ind.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>

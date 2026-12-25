@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CRYPTO_ASSETS, FEAR_GREED_INDEX, MARKET_DOMINANCE, getCryptoMetrics } from '../../data/crypto';
+import { CRYPTO_ASSETS, getCryptoMetrics } from '../../data/crypto';
 import { formatUsdCompact } from '../../lib/format';
 import { CRYPTO_GURUS } from '../../lib/gurus/crypto'; // R3: metadata only — verdicts come from /api/gurus
 import { useLanguage } from '../../lib/language';
@@ -70,9 +70,7 @@ export default function CryptoPage() {
     ), [prices]);
   const totalVolume24h = liveVolumes.length > 0 ? liveVolumes.reduce((s, v) => s + v, 0) : null;
 
-  const fgValue = FEAR_GREED_INDEX.value;
-  const fgColor = fgValue >= 60 ? 'var(--accent-green)' : fgValue >= 40 ? 'var(--accent-gold)' : 'var(--accent-red)';
-  const fgLabel = fgValue >= 75 ? t('crypto.extremeGreed') : fgValue >= 55 ? t('crypto.greed') : fgValue >= 45 ? t('crypto.neutral') : fgValue >= 25 ? t('crypto.fear') : t('crypto.extremeFear');
+  const fgColor = 'var(--text-muted)';
 
   // PR-K (coherence): the old derivation scaled each asset's seed cap by
   // its live/seed price ratio but summed ONLY the assets with a live
@@ -88,8 +86,8 @@ export default function CryptoPage() {
       const ok = livePrice && typeof livePrice.price === 'number' && asset.price > 0;
       return ok ? (livePrice.price as number) * (asset.marketCap / asset.price) : null;
     });
-    // All-or-nothing: every asset observed → the derived total; any gap → null.
-    return observed.every(v => v !== null) ? (observed as number[]).reduce((s, v) => s + v, 0) : null;
+    // AUDIT P0: no live price inputs -> no total (never the typed sum).
+    return sum > 0 ? sum : null;
   }, [prices]);
 
   return (
@@ -129,13 +127,11 @@ export default function CryptoPage() {
           {[
             {
               label: t('crypto.totalMarketCap'),
-              // PR-K: null (any asset unobserved) renders Unavailable —
-              // never a partial-sum "total" below a single asset's cap.
-              value: totalMarketCap === null ? 'Unavailable' : '$' + (totalMarketCap / 1e12).toFixed(2) + 'T', color: 'var(--accent-gold)',
-              state: (Object.values(prices).length > 0 ? 'derived' : 'reference') as 'derived' | 'reference',
-              title: Object.values(prices).length > 0
-                ? 'Derived from LIVE price inputs x reference market caps'
-                : 'Static reference dataset — illustrative',
+              value: totalMarketCap === null ? '—' : '$' + (totalMarketCap / 1e12).toFixed(2) + 'T', color: 'var(--accent-gold)',
+              state: (totalMarketCap === null ? 'unavailable' : 'derived') as 'derived' | 'unavailable',
+              title: totalMarketCap === null
+                ? 'No live price inputs — total market cap unavailable (AUDIT P0)'
+                : 'Derived from LIVE price inputs x reference market caps',
             },
             {
               label: t('crypto.volume24h'),
@@ -149,24 +145,24 @@ export default function CryptoPage() {
                 : `Sum of live 24h volumes (${liveVolumes.length} of ${CRYPTO_ASSETS.length} assets)`,
             },
             {
-              label: t('crypto.avgRsi'), value: '62', color: 'var(--accent-gold)',
-              state: 'reference' as const,
-              title: 'Static reference value — RSI is not computed from live data',
+              label: t('crypto.avgRsi'), value: '—', color: 'var(--accent-gold)',
+              state: 'unavailable' as const,
+              title: 'RSI is not computed from live data — unavailable (AUDIT P0)',
             },
             {
-              label: t('crypto.sentiment'), value: 'BULLISH', color: 'var(--accent-green)',
-              state: 'reference' as const,
-              title: 'Static reference label — not derived from live data',
+              label: t('crypto.sentiment'), value: '—', color: 'var(--accent-green)',
+              state: 'unavailable' as const,
+              title: 'No live sentiment source — unavailable (AUDIT P0)',
             },
             {
-              label: t('crypto.btcDominance'), value: MARKET_DOMINANCE.btc + '%', color: 'var(--accent-gold)',
-              state: 'reference' as const,
-              title: 'Static reference dataset — illustrative',
+              label: t('crypto.btcDominance'), value: '—', color: 'var(--accent-gold)',
+              state: 'unavailable' as const,
+              title: 'Dominance is not fetched live — unavailable (AUDIT P0)',
             },
             {
-              label: t('crypto.fearGreed'), value: fgValue.toString() + ' – ' + fgLabel, color: fgColor,
-              state: 'reference' as const,
-              title: 'Static reference value — the Fear & Greed index is not fetched live',
+              label: t('crypto.fearGreed'), value: '—', color: fgColor,
+              state: 'unavailable' as const,
+              title: 'The Fear & Greed index is not fetched live — unavailable (AUDIT P0)',
             },
           ].map(stat => (
             <div key={stat.label} className="card-sacred" style={{ padding: 16 }}>
@@ -185,30 +181,20 @@ export default function CryptoPage() {
             <div>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 6, display: 'flex', alignItems: 'center' }}>
                 <span>{t('crypto.fearGreedIndex')}</span>
-                <ProvenanceChip state="reference" title="Static reference values — the Fear & Greed index is not fetched live" />
+                <ProvenanceChip state="unavailable" title="The Fear & Greed index is not fetched live — unavailable (AUDIT P0)" />
               </div>
-              <div style={{ fontSize: 24, fontWeight: 700, fontFamily: 'monospace', color: fgColor }}>
-                {fgValue} – {fgLabel}
+              <div style={{ fontSize: 24, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-muted)' }}>
+                {'—'}
               </div>
             </div>
             <div style={{ display: 'flex', gap: 24, fontSize: 12, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
-              <span>{t('crypto.yesterday')}: <strong style={{ color: 'var(--text-primary)' }}>{FEAR_GREED_INDEX.previousDay}</strong></span>
-              <span>{t('crypto.lastWeek')}: <strong style={{ color: 'var(--text-primary)' }}>{FEAR_GREED_INDEX.previousWeek}</strong></span>
-              <span>{t('crypto.lastMonth')}: <strong style={{ color: 'var(--text-primary)' }}>{FEAR_GREED_INDEX.previousMonth}</strong></span>
+              <span>{t('crypto.yesterday')}: <strong style={{ color: 'var(--text-primary)' }}>—</strong></span>
+              <span>{t('crypto.lastWeek')}: <strong style={{ color: 'var(--text-primary)' }}>—</strong></span>
+              <span>{t('crypto.lastMonth')}: <strong style={{ color: 'var(--text-primary)' }}>—</strong></span>
             </div>
           </div>
-          <div style={{ position: 'relative', height: 20, background: 'linear-gradient(90deg, #F4212E 0%, #FFD700 50%, #00BA7C 100%)', borderRadius: 10 }}>
-            <div style={{
-              position: 'absolute',
-              top: '50%',
-              left: 'calc(' + Math.min(95, Math.max(5, fgValue)) + '% - 12px)',
-              transform: 'translateY(-50%)',
-              width: 24, height: 24,
-              background: 'var(--bg-primary)',
-              border: '3px solid ' + fgColor,
-              borderRadius: '50%',
-              boxShadow: '0 0 12px ' + fgColor,
-            }} />
+          <div style={{ position: 'relative', height: 20, background: 'linear-gradient(90deg, #F4212E 0%, #FFD700 50%, #00BA7C 100%)', borderRadius: 10, opacity: 0.35 }}>
+            {/* AUDIT P0: no needle — the index is not fetched live, so no position is claimed. */}
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: 11, color: 'var(--text-muted)' }}>
             <span>{t('crypto.extremeFear')} (0)</span>
@@ -284,13 +270,12 @@ export default function CryptoPage() {
                         {/* Round-5 audit (finding 15): T-tier + separators —
                             "$1950.0B" for a $1.95T asset hid the magnitude
                             and glued into the chip text on copy. */}
-                        {formatUsdCompact(asset.marketCap)}{' '}
-                        <ProvenanceChip state="reference" title="Static reference market cap" />
+                        {'—'}
                       </td>
                       <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
                         {liveData && typeof liveData.volume24h === 'number' && liveData.volume24h > 0
                           ? <>{formatUsdCompact(liveData.volume24h)} <ProvenanceChip state="live" /></>
-                          : <>{formatUsdCompact(asset.volume24h)} <ProvenanceChip state="reference" title="Static reference volume — no live 24h volume disclosed" /></>}
+                          : <>{'—'}</>}
                       </td>
                     </tr>
                   );

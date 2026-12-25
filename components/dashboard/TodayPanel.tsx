@@ -5,7 +5,7 @@ import { trackingStatusFor, trackingLineFor } from '@/lib/demoState';
 import { MoversPanel } from '@/components/dashboard/MoversPanel'; // LIVE-TODAY: the live Top Winners / Losers / Movers view
 import { livePickFace } from '@/lib/movers/presentation'; // TODAY-FULL: the live Stock of the Day's rendered face
 import { verdictsRowText } from '@/lib/verdicts/presentation'; // TODAY-VERDICTS: the verdicts row's ONE face owner
-import type { MoversSnapshot } from '@/lib/movers/types';
+import type { GatedMovers } from '@/lib/movers/sessionGate'; // P0: the read-time session gate's face
 import type { TrackingState, VerdictsTodayFace } from '@/lib/verdicts/types';
 
 /** TODAY-MOVERS: the news state the page hands the panel — the
@@ -70,13 +70,13 @@ export function TodayPanel({
   verdicts,
   tracking,
 }: {
-  movers: MoversSnapshot | null;
+  movers: GatedMovers;
   latestNews: TodayLatestNews | null;
   verdicts: VerdictsTodayFace | null;
   tracking: TrackingState | null;
 }) {
   const istDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
-  const pick = movers?.pick ? livePickFace(movers.pick) : null;
+  const pick = movers.snapshot?.pick ? livePickFace(movers.snapshot.pick) : null;
 
   return (
     <section
@@ -97,6 +97,8 @@ export function TodayPanel({
       {/* LIVE-TODAY: the live market view — Top 5 Winners / Top 5 Losers /
           Top 5 Movers, every row source + as-of stamped (FD-15 wording),
           the derivation line disclosing how the list was produced. */}
+      {/* P0: the gate decides the wording — a stale snapshot keeps its
+          rows (real history) but loses every "Today" claim. */}
       <MoversPanel movers={movers} />
 
       <div style={{ display: "grid", gap: 8, marginTop: 14, fontSize: 13, lineHeight: 1.6 }}>
@@ -104,7 +106,7 @@ export function TodayPanel({
             most-traded stock by value. Real market data, disclosed pool
             and provenance, explicitly NOT a verdict (the ranked trio's
             seed-gated SOD semantics live in DashboardTail, untouched). */}
-        {pick && movers?.pick ? (
+        {pick && movers.snapshot?.pick ? (
           <div data-today-sod-row>
             <span style={{ color: "var(--text-secondary)" }}>Stock of the Day: </span>
             {pick.href ? (
@@ -122,15 +124,16 @@ export function TodayPanel({
             )}
             <span style={{ color: "var(--text-muted)" }}>
               {" — "}
-              {pick.name ?? "untracked symbol"} · {pick.priceText} {pick.changeText} · {pick.turnoverText} traded
-              today — the session&apos;s most-traded stock by value (live market data, not a verdict)
+              {pick.name ?? "untracked symbol"} · {pick.priceText} {pick.changeText} ·{" "}
+              {movers.pickIsToday
+                ? `${pick.turnoverText} traded today — the session's most-traded stock by value (live market data, not a verdict)`
+                : `${pick.turnoverText} traded in the labelled session — the most-traded stock by value in that session's data (labelled history, not a verdict)`}
             </span>
             <span
               data-today-sod-attribution
               style={{ display: "block", fontSize: 10.5, color: "var(--text-muted)" }}
             >
-              {pick.attribution} · top of {movers.pick.universeObserved} tracked symbols with today&apos;s
-              session data
+              {pick.attribution} · top of {movers.snapshot?.pick?.universeObserved ?? 0} tracked symbols with {movers.pickIsToday ? "today's" : "that session's"} session data
             </span>
           </div>
         ) : (

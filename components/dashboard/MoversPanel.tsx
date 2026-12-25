@@ -1,7 +1,8 @@
 import 'server-only';
 
 import Link from 'next/link';
-import type { MoversSnapshot, MoverRow } from '@/lib/movers/types';
+import type { MoverRow } from '@/lib/movers/types';
+import type { GatedMovers } from '@/lib/movers/sessionGate'; // P0: read-time session gate
 import { moverRowFace, moversDerivationLine, moversListDerivationLine } from '@/lib/movers/presentation';
 
 /**
@@ -34,10 +35,16 @@ const GOLD = 'var(--accent-gold, #D4AF37)';
 const GREEN = '#22C55E';
 const RED = '#EF4444';
 
-function MoversList({ rows, kind }: { rows: MoverRow[]; kind: 'gainer' | 'loser' | 'mover' }) {
+// P0 (auditor 2026-12-25): the title obeys the session gate — the label
+// ("Today" | "Last session: <date>") comes from the gate, never hardcoded.
+const TITLE_BY_KIND = {
+  gainer: "Top 5 Winners",
+  mover: "Top 5 Movers",
+  loser: "Top 5 Losers",
+} as const;
+
+function MoversList({ rows, kind, label }: { rows: MoverRow[]; kind: 'gainer' | 'loser' | 'mover'; label: string }) {
   const accent = kind === 'gainer' ? GREEN : kind === 'mover' ? GOLD : RED;
-  const title =
-    kind === 'gainer' ? "Today's Top 5 Winners" : kind === 'mover' ? "Today's Top 5 Movers" : "Today's Top 5 Losers";
   return (
     <div
       data-movers-kind={kind}
@@ -50,8 +57,8 @@ function MoversList({ rows, kind }: { rows: MoverRow[]; kind: 'gainer' | 'loser'
         background: 'rgba(15,23,42,0.45)',
       }}
     >
-      <h3 style={{ fontSize: 14, fontWeight: 700, color: accent, margin: '0 0 10px', letterSpacing: '0.02em' }}>
-        {title}
+      <h3 data-movers-title style={{ fontSize: 14, fontWeight: 700, color: accent, margin: '0 0 10px', letterSpacing: '0.02em' }}>
+        {label} {TITLE_BY_KIND[kind]}
       </h3>
       {rows.length === 0 ? (
         <div data-movers-empty style={{ fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.7 }}>
@@ -127,10 +134,11 @@ function MoversList({ rows, kind }: { rows: MoverRow[]; kind: 'gainer' | 'loser'
   );
 }
 
-export function MoversPanel({ movers }: { movers: MoversSnapshot | null }) {
+export function MoversPanel({ movers }: { movers: GatedMovers }) {
+  const snap = movers.snapshot;
   return (
     <section data-movers-panel aria-label="Top movers" style={{ marginTop: 14 }}>
-      {movers === null ? (
+      {snap === null ? (
         <div
           data-movers-notgenerated
           style={{
@@ -147,14 +155,20 @@ export function MoversPanel({ movers }: { movers: MoversSnapshot | null }) {
         </div>
       ) : (
         <>
+          {movers.stale && (
+            <div data-movers-stale style={{ marginBottom: 8, fontSize: 11, color: 'var(--text-muted)' }}>
+              Showing the last completed session&apos;s lists — the current session has not produced a fresh
+              snapshot (the data warmer has not succeeded recently; nothing is estimated in the meantime).
+            </div>
+          )}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-            <MoversList rows={movers.gainers} kind="gainer" />
-            <MoversList rows={movers.losers} kind="loser" />
-            <MoversList rows={movers.movers} kind="mover" />
+            <MoversList rows={snap.gainers} kind="gainer" label={movers.labelText ?? 'Last session'} />
+            <MoversList rows={snap.losers} kind="loser" label={movers.labelText ?? 'Last session'} />
+            <MoversList rows={snap.movers} kind="mover" label={movers.labelText ?? 'Last session'} />
           </div>
           <div style={{ marginTop: 8, fontSize: 10.5, color: 'var(--text-muted)', lineHeight: 1.6 }}>
-            <span data-movers-derivation>{moversDerivationLine(movers.derivation, movers.universeObserved, movers.nseUniverse)}</span>{' '}
-            {moversListDerivationLine(movers.moversUniverseObserved)}{' '}
+            <span data-movers-derivation>{moversDerivationLine(snap.derivation, snap.universeObserved, snap.nseUniverse)}</span>{' '}
+            {moversListDerivationLine(snap.moversUniverseObserved)}{' '}
             Market data — may be delayed, incomplete, or wrong; each row carries its own source and observation
             time. Not investment advice.
           </div>

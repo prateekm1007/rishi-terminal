@@ -72,7 +72,8 @@ describe("R13 — the Today view and the tracking line", () => {
     // verdicts-ledger pair — the panel's verdicts row and tracking row
     // render from the ledger (one read each, the movers read's class).
     expect(page).toContain(
-      "<TodayPanel movers={movers} latestNews={latestNews} verdicts={verdicts} tracking={tracking} />",
+      // P0 (2026-12-25): the movers prop is now the GATED face.
+      "<TodayPanel movers={moversGate} latestNews={latestNews} verdicts={verdicts} tracking={tracking} />",
     );
     expect(page).toContain("readMoversSnapshot");
     expect(page).toContain("readVerdictsToday");

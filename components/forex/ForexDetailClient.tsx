@@ -9,6 +9,8 @@ import { AssetPriceChart } from '../terminal/AssetPriceChart';
 import { AssetTerminal } from '../terminal/AssetTerminal';
 import { adaptForex } from '../../lib/adapters/forexAdapter';
 import { dataQualityFromAssetInputs, verdictsAllowed } from '../../lib/dataQuality';
+import { presentationState, priceChartHeading } from '../../lib/pricePresentation';
+import { ProvenanceChip, chipStateForPresentation } from '../shared/ProvenanceChip';
 
 const TABS = [
   { id: 'overview',   label: 'Overview',       desc: 'Rates & Fundamentals'        },
@@ -94,7 +96,7 @@ export function ForexDetailClient({ pair }: { pair: ForexPair }) {
   const [activeTab, setActiveTab] = useState('overview');
   const [showGraph, setShowGraph] = useState(false);
   const forexSymbol = `${pair.baseCurrency}/${pair.quoteCurrency}`;
-const { price: livePriceData } = usePrice(forexSymbol);
+const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
   // G7/G6 pattern (mirrors BondDetailClient): value + source state travel
   // together; an unobserved 24h change is null and renders '—', never 0.00%.
   const displayRate = livePriceData?.price && livePriceData.price > 0 ? livePriceData.price : pair.spotRate;
@@ -118,6 +120,11 @@ const { price: livePriceData } = usePrice(forexSymbol);
   // may be a live observation, but a verdict built on reference
   // indicators is a seed verdict: mixed provenance gates to no verdict.
   const hasLiveSpot = !!(livePriceData?.price && livePriceData.price > 0);
+  // Audit follow-up (2026-12-25): the spot's presentation state derives
+  // from the observation's own status — a CACHED replay or STATIC
+  // reference must never render bare (chip) or under a LIVE chart
+  // heading. pricePresentation is the ONE owner of these states.
+  const spotPresentationState = presentationState(livePriceData);
   const macroQuality = dataQualityFromAssetInputs({
     spotRate: { source: hasLiveSpot ? 'live' : 'reference', value: livePair.spotRate },
     change24h: { source: hasLiveSpot ? 'live' : 'reference', value: livePair.change24h },
@@ -237,6 +244,7 @@ const { price: livePriceData } = usePrice(forexSymbol);
                 {change1D === null ? '— 24h change not observed' : `${change1D >= 0 ? '+' : ''}${change1D.toFixed(2)}%`}
               </div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Spread: {hasLiveSpot && livePair.spread !== null ? livePair.spread.toFixed(4) : '—'}</div>
+              <div style={{ marginTop: 6 }}><ProvenanceChip state={chipStateForPresentation(spotPresentationState)} /></div>
             </div>
           </div>
         </div>
@@ -345,10 +353,12 @@ const { price: livePriceData } = usePrice(forexSymbol);
         {activeTab === 'technical' && (
           <div style={{ display: 'grid', gap: 20 }}>
 
-            {/* LIVE PRICE CHART */}
+            {/* Chart heading derives from the observation state (audit
+                follow-up 2026-12-25): LIVE only over a live observation,
+                LAST OBSERVED over a cached replay — never hard-coded. */}
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>
-                LIVE PRICE CHART
+                {priceChartHeading(spotPresentationState, liveLoading)}
               </div>
 
               {/* Commit 4 (audit 2026-12): the UniversalAsset is built by the

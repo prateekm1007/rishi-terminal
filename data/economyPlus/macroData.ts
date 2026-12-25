@@ -146,7 +146,7 @@ export const MACRO_INDICATORS: MacroIndicator[] = [
     value: '85.2',
     unit: '%',
     trend: 'up',
-    trendValue: '+1.2% from FY25',
+    trendValue: '+1.2% from FY23',
     signal: 'bearish',
     description: 'Combined centre + state debt rising. Interest burden consuming 25%+ of govt revenue. Fiscal consolidation progress slowing.',
     asOf: 'FY24',

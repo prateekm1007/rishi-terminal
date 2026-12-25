@@ -944,18 +944,25 @@ dashboard."
   `lastFundamentalsIngestAt` = landed, unchanged = still failing closed.
   No code change made here: open lane #350 owns the universe-ingest files
   (no overlap with this ledger entry).
-- **Governance (unchanged)**: FD-23 IN EFFECT. FD-24 remains an ACTIVE
-  PROPOSAL — gate FAIL until a founder ACCEPT/DECLINE is recorded in
+- **Governance (unchanged)**: FD-23 IN EFFECT. The null-seed contract remains
+  an ACTIVE PROPOSAL under its final number **FD-33** (recorded as FD-33 in
+  `docs/FOUNDER_DECISIONS.md`; the FD-24 draft number collided with the
+  founder's 11 Oct "Top Buy Signals" decision) — gate FAIL until a founder
+  ACCEPT/DECLINE is recorded in
   `docs/FOUNDER_DECISIONS.md` (merges by the founder account do not create
   that record). Licensing unchanged: filings and NSE Indices
   `founder-confirmed; letter pending archive`, `letterRef: null`; NSE ref
   `NSE/MD/DATA/PERM/2026/0847` cited, archive artifact unverified.
-- **Lanes (closeout update, 2026-12-25 ~12:3xZ)**: #506 CLOSED (superseded
-  by #510 — merged c4305c05); #513 CLOSED (superseded by #514 — cotton
-  landed `1719e95` 11:02:09Z, COTTON 0.68 at livePrice.ts:424, rendered-
-  cotton verification rides the next deploy); #512 MERGED `5bb18ce`
-  10:16:07Z (release ledger); #516 MERGED `65a7f08` 12:07:32Z (INDEXSTRIP
-  — Today NIFTY 50/SENSEX strip). #444 CLOSED superseded 12:07:34Z (migration 041 landed via #516; main max 041). #505 merged 13:15:10Z (`17f89f5`). Stale tip
+- **Lanes (corrected at `ea534470`, 2026-12-25T15:3xZ)**: #506 CLOSED
+  superseded by #510 (`c4305c05`, merged 09:56:21Z); #497 closed superseded
+  11:02:10Z, cotton landed via #514 `1719e95` (11:02:09Z, COTTON `0.68` in
+  `lib/livePrice.ts`); #512 MERGED `5bb18ce` 10:16:06Z (docs, deploy-exempt);
+  #516 MERGED `65a7f08` 12:07:32Z (INDEXSTRIP — Today NIFTY 50/SENSEX strip,
+  migration 041); #444 CLOSED superseded 12:07:34Z (main max migration 041);
+  #505 MERGED `17f89f5` 13:15:10Z (commodity detail observation gate);
+  #517 MERGED `a358991` 14:21:23Z (P0 movers session gate); #520 MERGED
+  `ab96ee2` 14:32:50Z (PRR single authority); #499 MERGED `9bca9cc5`
+  15:24:17Z (docs, deploy-exempt); #521 MERGED `ea534470` 15:32:36Z. Stale tip
   `arena/253d79a0-rishi-terminal` (`b5b8e4c…`) provenance-checked: backed
   closed PR #486, unmerged and superseded — prune candidate for the
   steward (not deleted from a session lane). `arena/7f63b567` retained
@@ -990,9 +997,11 @@ dashboard."
   2026-12-25T11:20:37Z). #510 and #514 are NOT deployed: Vercel
   `402 DEPLOYMENT_DISABLED` blocks deploys and ingest (founder dashboard
   OWNER_ACTION). Do not claim deployed until the observed sha matches.
-- **FD numbering**: main still drafts the null-seed contract as "FD-24";
-  renumber to FD-33 is pending in #511 (FD-32 collides with #444's
-  claim). Founder ACCEPT/DECLINE remains unrecorded; FD-23 in effect.
+- **FD numbering**: resolved — `docs/FOUNDER_DECISIONS.md` now records the
+  null-seed contract as **FD-33** (RENUMBERED TWICE per the ATC ruling: the
+  "FD-24" draft collided with the founder's 11 Oct decision and "FD-32" with
+  the index-strip number). Founder ACCEPT/DECLINE remains unrecorded; FD-23
+  in effect.
 - **Rollback addendum**: #514 `git revert -m 1 1719e95`;
   #512 `git revert -m 1 5bb18ce`.
 

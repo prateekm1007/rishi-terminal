@@ -1,0 +1,25 @@
+$ npx vitest run test/p0.moversSessionGate.test.ts test/p0.moversStaleRender.test.ts test/movers.panel.test.ts test/verdicts.today.test.ts test/demoState.r13.test.ts   # POST-FIX
+exit code: 0
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/user/rishi-terminal
+
+ ✓ test/movers.panel.test.ts (18 tests) 89ms
+stderr | test/verdicts.today.test.ts > TODAY-VERDICTS — the warm step (gate, budget, disclosure) > force bypasses the same-day gate (the operator's acceptance run)
+[verdicts/outcomes] recordDueOutcomes failed: unexpected table verdict_outcomes
+
+ ✓ test/verdicts.today.test.ts (19 tests) 48ms
+ ✓ test/demoState.r13.test.ts (4 tests) 5ms
+ ✓ test/p0.moversStaleRender.test.ts (3 tests) 37ms
+ ✓ test/p0.moversSessionGate.test.ts (12 tests) 8ms
+
+ Test Files  5 passed (5)
+      Tests  56 passed (56)
+   Start at  13:39:01
+   Duration  2.24s (transform 50%, import 36%, tests 11%, setup 1%, worker 1%)
+
+    Isolate  5 workers spawned · ~106ms startup each (spawn + environment, per file)
+             at least ~426ms faster with isolate: false — reuses workers across files instead of one per file
+

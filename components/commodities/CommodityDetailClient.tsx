@@ -126,7 +126,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
   // null state (rule 16) instead of hand-rolling the shape inline.
   const chartAsset: UniversalAsset = {
     ...adaptCommodity(commodity),
-    price: displayPrice,
+    price: displayPrice ?? commodity.price ?? 0,
     change24h: displayChange,
   };
 
@@ -134,7 +134,9 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
   // (never clamp) when the displayed price sits outside the static bounds.
   const show52w = range52wVisible(displayPrice, commodity.low52w, commodity.high52w);
   const range52w = commodity.high52w - commodity.low52w;
-  const pos52w = show52w && range52w > 0 ? ((displayPrice - commodity.low52w) / range52w) * 100 : null;
+  const pos52w = show52w && range52w > 0 && displayPrice !== null
+    ? ((displayPrice - commodity.low52w) / range52w) * 100
+    : null;
 
   // Knowledge graph data
   const bulls = rishiScores.filter(r => r.result.score !== null && r.result.score >= 65);
@@ -144,7 +146,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
   // NOTE: For commodities, stock-style RSI/SMA/MACD are low-utility without a true OHLC history pipeline.
   // We instead show commodity-specific fundamentals that matter most: curve structure, inventories, supercycle, cost, seasonality, USD sensitivity.
   const costMargin = commodity.costMargin ??
-    (commodity.productionCost
+    (commodity.productionCost && displayPrice !== null
       ? Number((((displayPrice - commodity.productionCost) / commodity.productionCost) * 100).toFixed(1))
       : undefined);
 
@@ -570,20 +572,19 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
                 cannot bound the displayed price (a live observation
                 outside the static bounds means the bounds are stale for
                 this row; a clamped bar would fabricate a position). */}
-            {show52w ? (
+            {show52w && pos52w !== null ? (() => { const pos = pos52w; return (
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>52-WEEK PRICE RANGE</div>
               <div style={{ position: 'relative', height: 48, background: 'var(--bg-secondary)', borderRadius: 8, overflow: 'hidden', marginBottom: 12 }}>
-                <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pos52w}%`, background: scoreColor(pos52w), opacity: 0.15, borderRadius: '8px 0 0 8px' }} />
-                <div style={{ position: 'absolute', left: `calc(${pos52w}% - 2px)`, top: 0, bottom: 0, width: 4, background: scoreColor(pos52w) }} />
+                <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pos}%`, background: scoreColor(pos), opacity: 0.15, borderRadius: '8px 0 0 8px' }} />
+                <div style={{ position: 'absolute', left: `calc(${pos}% - 2px)`, top: 0, bottom: 0, width: 4, background: scoreColor(pos) }} />
                 <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>Low: {commodity.low52w.toLocaleString()}</div>
                 <div style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>High: {commodity.high52w.toLocaleString()}</div>
               </div>
               <div style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-secondary)' }}>
-                At <strong style={{ color: scoreColor(pos52w) }}>{pos52w.toFixed(0)}%</strong> of 52-week range
+                At <strong style={{ color: scoreColor(pos) }}>{pos.toFixed(0)}%</strong> of 52-week range
               </div>
-            </div>
-            ) : (
+            </div>; })() : (
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>52-WEEK PRICE RANGE</div>
               <div style={{ fontSize: 13, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
@@ -665,8 +666,8 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
 
                   {
                     label: '52W Position',
-                    value: `${pos52w.toFixed(0)}%`,
-                    signal: pos52w > 70 ? 'FAVORABLE' : pos52w < 30 ? 'UNFAVORABLE' : 'NEUTRAL'
+                    value: pos52w === null ? '—' : `${pos52w.toFixed(0)}%`,
+                    signal: pos52w === null ? 'NEUTRAL' : pos52w > 70 ? 'FAVORABLE' : pos52w < 30 ? 'UNFAVORABLE' : 'NEUTRAL'
                   },
                 ].map(ind => (
                   <div key={ind.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>

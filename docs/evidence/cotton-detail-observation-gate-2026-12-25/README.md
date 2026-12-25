@@ -123,6 +123,16 @@ lint:ratchet` → 211 warnings, baseline 236 · `validate:encoding`, `freeAccess
   not a code failure. The preview status must not be read either way, and it does
   not establish a deployment.
 
+## Addendum — #514 landed the cotton reference value (2026-12-25T11:02Z)
+
+`lib/livePrice.ts` cotton STATIC is now `0.68 $/lb` (#514, the #497 successor),
+and this branch is merged up to it. The detail page is unaffected by design: a
+STATIC entry is not an observation, so the header still shows `—` with
+`STATIC · STATIC-COMMODITIES` and the chart stays withheld. What changes is the
+*scale trap* this PR guards: once #497's range lands, an observed `0.68` against a
+`72-95` band is exactly the containment case above. Merged tree: 268 files / 2939
+tests pass, `tsc` 0.
+
 ## Collision record
 
 Fresh scan 2026-12-25T08:20Z: 221 `(pr, path)` rows across 26 open PRs. This PR

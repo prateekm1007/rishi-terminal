@@ -134,7 +134,7 @@ function BollingerRange({ upper, middle, lower, price }: {
 }
 
 export function TechnicalIndicators({ symbol }: Props) {
-  const { indicators, loading, error } = useTechnicalData(symbol);
+  const { indicators, loading, error, source } = useTechnicalData(symbol);
 
   const card: React.CSSProperties = {
     background: "#0f172a",
@@ -206,11 +206,25 @@ export function TechnicalIndicators({ symbol }: Props) {
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <h3 style={{ color: "#f1f5f9", fontWeight: 700, fontSize: 17 }}>Technical Indicators</h3>
-        <span style={{
-          fontSize: 10, fontWeight: 700, color: "#22c55e",
-          background: "rgba(34,197,94,0.1)", border: "1px solid rgba(34,197,94,0.3)",
-          padding: "2px 10px", borderRadius: 999, letterSpacing: "0.1em"
-        }}>LIVE</span>
+        {/* PR-I: the LIVE label is GATED on the route's provenance
+            (source === "yahoo"), never assumed. The old chip was
+            hardcoded — it showed LIVE on any successful render even
+            though the route only answers 200 for a real Yahoo OHLCV
+            series; the gate now says exactly that, and nothing renders
+            a freshness claim the data does not carry. */}
+        {source === "yahoo" ? (
+          <span style={{
+            fontSize: 10, fontWeight: 700, color: "#22c55e",
+            background: "rgba(34,197,94,0.1)", border: "1px solid rgba(34,197,94,0.3)",
+            padding: "2px 10px", borderRadius: 999, letterSpacing: "0.1em"
+          }}>LIVE</span>
+        ) : (
+          <span style={{
+            fontSize: 10, fontWeight: 700, color: "#94a3b8",
+            background: "rgba(148,163,184,0.1)", border: "1px solid rgba(148,163,184,0.3)",
+            padding: "2px 10px", borderRadius: 999, letterSpacing: "0.1em"
+          }}>SOURCE UNKNOWN</span>
+        )}
       </div>
 
       {/* RSI */}

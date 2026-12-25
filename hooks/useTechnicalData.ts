@@ -2,11 +2,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { TechnicalIndicators } from "@/lib/technical";
 
-const cache = new Map<string, { data: TechnicalIndicators; ts: number }>();
+const cache = new Map<string, { data: TechnicalIndicators; ts: number; source?: string }>();
 const CACHE_TTL = 60_000;
 
 export function useTechnicalData(symbol: string) {
   const [indicators, setIndicators] = useState<TechnicalIndicators | null>(null);
+  // PR-I: the route's provenance (source: "yahoo" on every 200) rides
+  // through so the badge can gate on it instead of assuming liveness.
+  const [source, setSource] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -23,6 +26,7 @@ export function useTechnicalData(symbol: string) {
     const cached = cache.get(sym);
     if (cached && Date.now() - cached.ts < CACHE_TTL) {
       setIndicators(cached.data);
+      setSource(cached.source ?? null);
       setLoading(false);
       setError(null);
       return;
@@ -37,8 +41,9 @@ export function useTechnicalData(symbol: string) {
       const data: TechnicalIndicators | undefined = json?.indicators;
       if (!data) throw new Error("No indicators returned");
 
-      cache.set(sym, { data, ts: Date.now() });
+      cache.set(sym, { data, ts: Date.now(), source: typeof json?.source === "string" ? json.source : undefined });
       setIndicators(data);
+      setSource(typeof json?.source === "string" ? json.source : null);
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed");
@@ -57,5 +62,5 @@ export function useTechnicalData(symbol: string) {
     };
   }, [fetchData]);
 
-  return { indicators, loading, error, refetch: fetchData };
+  return { indicators, loading, error, refetch: fetchData, source };
 }

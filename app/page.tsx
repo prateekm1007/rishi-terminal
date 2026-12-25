@@ -168,6 +168,7 @@ export default async function Page() {
         verdictBuy={verdictBuy}
         verdictShorts={verdictShorts}
         initialPrices={initialPrices}
+        moversSnapshot={moversGate.snapshot}
       />
     </NamespaceProvider>
   );

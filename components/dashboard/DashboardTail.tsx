@@ -20,6 +20,8 @@ import { overlaySourced } from '@/lib/types/sourced';
 import SeedDataBanner from '@/components/shared/SeedDataBanner'; // R1: honest placeholder-data label
 import { shortRadarStatusLine } from '@/lib/modelStatus'; // round 20: the model-status contract is the ONLY wording source
 import type { VerdictRanking, RankedVerdictRow } from '@/lib/verdicts/rank'; // TODAY-NIFTY: the ledger-sourced panel rankings
+import type { MoversSnapshot } from '@/lib/movers/types'; // C5: Today snapshot for the SotD face
+import { snapshotPriceFace } from '@/lib/movers/presentation'; // C5: one price per symbol per page
 import {
   verdictTopBuyBasis,
   verdictShortRadarBasis,
@@ -204,10 +206,25 @@ interface TailProps {
   verdictBuy: VerdictRanking;
   verdictShorts: VerdictRanking;
   buyFund: Record<string, FullFundamentals>;
+  /** C5 (auditor 2026-12-25): the Today movers snapshot — the same read
+   *  the Today panels render. The SotD card resolves its symbol's
+   *  price/pct from it when it carries the symbol (one price per symbol
+   *  per page); the poll map is only the fallback. */
+  moversSnapshot: MoversSnapshot | null;
 }
 
-export function DashboardTail({ prices, rankingsEnabled, stockOfDay, sodCommentary, sodFund, rotatingStocks, rotatingShorts, verdictBuy, verdictShorts, buyFund }: TailProps) {
+export function DashboardTail({ prices, rankingsEnabled, stockOfDay, sodCommentary, sodFund, rotatingStocks, rotatingShorts, verdictBuy, verdictShorts, buyFund, moversSnapshot }: TailProps) {
   const { t } = useLanguage();
+
+  // C5 (auditor 2026-12-25): one price per symbol per page. When the
+  // movers snapshot carries the pick's symbol, the card renders THAT
+  // row's price+pct pair — the same read the Today panels show; the
+  // poll map is only the fallback for symbols the snapshot lacks.
+  // Price and pct never mix reads (C36 in miniature).
+  const sodFace = stockOfDay ? snapshotPriceFace(moversSnapshot, stockOfDay.symbol) : null;
+  const sodPrice = sodFace ? sodFace.price : prices[stockOfDay?.symbol ?? ""]?.price;
+  const sodPct = sodFace ? sodFace.changePct : prices[stockOfDay?.symbol ?? ""]?.changePercent24h;
+
   const wisdomBanner = useMemo(() => ({
     background: 'linear-gradient(135deg,rgba(212,175,55,0.08) 0%,rgba(17,24,39,0.9) 50%,rgba(139,92,246,0.06) 100%)',
     border: '1px solid rgba(212,175,55,0.25)',
@@ -289,10 +306,10 @@ export function DashboardTail({ prices, rankingsEnabled, stockOfDay, sodCommenta
 
           <div>
             <div style={{ fontSize:"22px", fontWeight:800, color:C.text, fontFamily:mono, marginBottom:"6px" }}>
-              {fmtINR(prices[stockOfDay.symbol]?.price)}
+              {fmtINR(sodPrice)}
             </div>
-            <div style={{ fontSize:"14px", fontWeight:700, fontFamily:mono, marginBottom:"20px", ...upClr(prices[stockOfDay.symbol]?.changePercent24h) }}>
-              {fmtPct(prices[stockOfDay.symbol]?.changePercent24h)} {t("dashboard2.todaySuffix")}
+            <div style={{ fontSize:"14px", fontWeight:700, fontFamily:mono, marginBottom:"20px", ...upClr(sodPct) }}>
+              {fmtPct(sodPct)} {t("dashboard2.todaySuffix")}
             </div>
 
             <div style={{

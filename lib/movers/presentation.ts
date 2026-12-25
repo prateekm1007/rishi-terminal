@@ -16,7 +16,7 @@ import {
   formatIstStamp,
   sourceDisplayName,
 } from "@/lib/pricePresentation";
-import type { LivePick, MoverRow } from "./types";
+import type { LivePick, MoverRow, MoversSnapshot } from "./types";
 
 export interface MoverRowFace {
   /** The ticker as displayed (already sanitized upstream). */
@@ -186,5 +186,41 @@ export function moversListDerivationLine(
   return n === null
     ? "Movers list: computed from the freshest cached observations (Yahoo Finance (unofficial) transport)."
     : `Movers list: computed from this session's cached observations — ${n} tracked symbols observed (Yahoo Finance (unofficial) transport).`;
+}
+
+/** The numeric face of ONE symbol inside a movers snapshot. */
+export interface SnapshotPriceFace {
+  price: number;
+  changePct: number | null;
+}
+
+/**
+ * C5 (auditor 2026-12-25): resolve a symbol's price/pct face from the
+ * SAME snapshot the Today panels render — "one price per symbol per
+ * page". The Stock-of-the-Day card previously read the client poll map
+ * (a separate request-time cache read), so the same symbol showed two
+ * prices on one homepage (HDFCBANK ₹815.7 on the card vs ₹816.6 in
+ * Losers). The pick wins (it is the panel's headline face for its
+ * symbol), then gainers/losers/movers rows in that order. Price and
+ * pct travel TOGETHER from the one row — an undisclosed pct stays null
+ * (Rule 16), never borrowed from a different read (C36). Null when the
+ * snapshot is absent or does not carry the symbol: the caller's cue to
+ * fall back to its own source.
+ */
+export function snapshotPriceFace(
+  snapshot: MoversSnapshot | null | undefined,
+  symbol: string,
+): SnapshotPriceFace | null {
+  if (!snapshot) return null;
+  const sym = symbol.toUpperCase();
+  if (snapshot.pick && snapshot.pick.symbol === sym) {
+    return { price: snapshot.pick.price, changePct: snapshot.pick.changePct };
+  }
+  for (const row of [...snapshot.gainers, ...snapshot.losers, ...snapshot.movers]) {
+    if (row.symbol === sym) {
+      return { price: row.price, changePct: row.changePct };
+    }
+  }
+  return null;
 }
 

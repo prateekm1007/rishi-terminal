@@ -143,6 +143,7 @@ const EMPTY_RANKING_PROPS = {
   rotatingStocks: [],
   rotatingShorts: [],
   buyFund: {},
+  moversSnapshot: null,
 };
 
 function renderTail(verdictBuy: ReturnType<typeof rankVerdictTopBuy>, verdictShorts: ReturnType<typeof rankVerdictShortRadar>): string {

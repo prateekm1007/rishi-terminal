@@ -181,3 +181,21 @@ production host, so that probe is an owner action, not a claim made here.
   archive`, `letterRef: null`; `NSE/MD/DATA/PERM/2026/0847` stays recorded with no
   verified archive artifact. Nothing upgraded here.
 - C40/C41 (PITR drill, numeric RTO/RPO, approving authority) still unsatisfied.
+
+## Cadence retry log (evidence, not decoration)
+
+The C8 gate evaluates at CI-run time, so a push that lands inside the one-merge-
+per-hour window runs the cadence step and skips every substantive job. Those runs
+are recorded here as retries, never as passes:
+
+| push (UTC) | run | outcome |
+|---|---|---|
+| 08:41 | `51757036284` | full battery PASS (Docker, Lint/typecheck/test, Migrations, Lighthouse, Playwright) |
+| 10:56 | `51773968183` | full battery PASS; merge refused — base had moved (#512 → #514) |
+| 11:03 | — | pushed inside the window opened by #514 → cadence-only red |
+| 12:03 | `51782025246` | full battery PASS; merge refused — base had moved (#516) |
+| 13:00 | this run | inside the window opened by #516 (12:07 + 60 min) |
+
+The pattern is the handoff's trap, not a code problem: main moves every ~30-60
+minutes from other lanes, and this repo requires the head branch to be up to date,
+so a green run is only mergeable until the next main merge.

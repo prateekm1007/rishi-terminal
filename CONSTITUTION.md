@@ -1,4 +1,4 @@
-# CONSTITUTION — Rishi Terminal (v3)
+# CONSTITUTION — Rishi Terminal (v4)
 
 > **Agent pre-flight (required before your first edit):** print (a) your session tag
 > (e.g. `[coder-1]`), (b) your claimed task token, (c) the open-PR / remote-branch
@@ -7,19 +7,20 @@
 **Ratified 2026-10-05** from the founder's amendment proposal (12 amendments plus a
 "keep as is" set, delivered in-session; the PR that carries this file is the record).
 **C25–C30 amendment:** founder directive, 2026-12-23.
+**C34–C42 amendment:** founder directive, 2026-12-25.
 Supersedes v1 (Articles I–VI, rules 1–37). Nothing was weakened by the restructure:
 
 - Every v1 rule keeps its original number in **Appendix A** — cross-references like
   "rule 24" still resolve.
-- Every v1 Evidence line is preserved in the **Appendix B incident log** (B-01…B-27);
+- Every v1 Evidence line is preserved in the **Appendix B incident log** (B-01…B-46);
   rules now point at log entries instead of carrying them inline.
 - The founder's keep-as-is set — fail-first tests, root-cause fixes, default-deny,
   never weakening a check, honesty and provenance — is carried unchanged in C1–C5.
 
 **How to read this document**
 
-- **Core (C1–C16, C18–C30)** — the rulebook. Re-read every session, before writing
-  code and before opening a PR.
+- **Core (C1–C42, with C17 reserved)** — the rulebook. Re-read every session, before
+  writing code and before opening a PR.
 - **Appendix A** — the full rulebook (v1 rules 1–37, normative text preserved).
   Read on demand: before working in an area it governs (credentials → Article VI is
   mandatory reading first), before arguing a Core rule's edge case, before proposing
@@ -270,6 +271,183 @@ helper PR is labelled `PARTIAL` and the item stays open. It closes when the prod
 path has run end to end on a running host and the output is in the PR. A schedule on a
 blocked host is not running. *Evidence: B-36.*
 
+## Financial-data truth and production reliability (C34–C42) — part of the Core
+
+**C34 — Dimensional and Instrument Identity Integrity.**
+Every published financial observation and derived metric must remain bound to its
+canonical instrument identity and measurement definition. That includes asset class,
+instrument, venue, source symbol, value, currency, unit and scale, relevant contract
+or maturity, measurement period, observation time and data status.
+
+Commodity contracts, FX pairs, bonds, equities, indexes and crypto must not be treated
+as interchangeable merely because their symbols or numeric values look similar.
+
+A conversion must use an explicit, deterministic and tested conversion factor. A value
+must never be displayed with another instrument's unit or currency. An issuer's equity
+history must never be substituted for a bond's history. A yield must not be represented
+as a bond price.
+
+Missing or ambiguous identity or measurement metadata means `null` or `UNAVAILABLE`,
+not an educated guess.
+
+*Evidence: B-37–B-40.*
+
+**C35 — Observation Provenance and Temporal Integrity.**
+Every observation must distinguish the upstream observation time from the fetch time
+and serve time.
+
+`LIVE` requires a genuine upstream observation, a valid source identity and freshness
+within a defined, asset-specific freshness budget. HTTP 200, a successful cache read,
+or a recent fetch timestamp alone cannot establish liveness.
+
+Freshness rules must account for the actual market calendar, trading session,
+timezone, weekends, holidays and asset-class operating schedule. Static, reference,
+seed, delayed, stale and unavailable values must retain distinct states.
+
+Missing source timestamps cannot be silently replaced with the current time.
+
+*Evidence: B-38, B-43, B-44.*
+
+**C36 — Snapshot Coherence and Financial Arithmetic.**
+Values used together in a calculation must belong to compatible observation snapshots,
+measurement periods, units, currencies and constituent definitions.
+
+A complete aggregate must not silently include only the available subset of its
+constituents. Either require complete valid observations or explicitly disclose partial
+coverage, including its numerator and denominator. A partial aggregate must never be
+labelled a complete market total.
+
+Enforce relevant mathematical invariants, including:
+
+- An exhaustive positive constituent total cannot be below its largest positive
+  constituent.
+- Bid, ask, mid and spread must be arithmetically coherent.
+- Absolute price change and percentage change are different fields and must never alias
+  one another.
+- Price, volume and market capitalisation used together must have compatible
+  provenance and observation bases.
+
+Missing inputs propagate to the dependent result as `null`; they must never be
+substituted with stale seed data to manufacture a complete answer.
+
+*Evidence: B-39, B-41, B-42.*
+
+**C37 — Whole-Universe Financial Reconciliation.**
+A change to an instrument mapper, market-data source, financial field, formula, scorer
+or dataset must trigger deterministic validation over the entire affected universe, not
+a handful of representative records.
+
+The checks must cover relevant cross-field relationships, source mappings,
+denominations, currency, periods, corporate actions, contract specifications,
+instrument identity, maturity and derived metrics.
+
+Each field must have a documented source and an appropriate, justified reconciliation
+tolerance. Do not invent one generic tolerance for every financial measure.
+
+An anomalous record must be quarantined, labelled or withheld from dependent
+calculations. Never silently clamp it, replace it with zero, or allow it to influence
+a ranking or verdict.
+
+Every new data-integrity gate must have a fail-first test and an explicit positive
+control. Evidence must include the total population checked and the actual
+failing-record count.
+
+*Evidence: B-42; extension of C19 and C20.*
+
+**C38 — Measured Production SLOs and Error Budgets.**
+Every critical production journey and scheduled workflow must have documented
+service-level indicators, service-level objectives, measurement windows, denominators,
+owners and escalation actions.
+
+At minimum, measure:
+
+- Production availability and successful user journeys.
+- User-facing latency, including p50, p95 and p99.
+- Data freshness and coverage by asset class and source.
+- Upstream errors, timeouts, rate limits and schema failures.
+- Scheduled ingestion and alert execution, including missed runs.
+- Cache freshness and the proportion of records actually refreshed.
+
+Targets must be quantitatively defined from measured baselines and explicitly approved.
+Do not invent SLA percentages or claim compliance without instrumentation.
+
+Metrics must be separated by critical service, provider and asset class. A healthy
+average must not conceal a failing financial-data category.
+
+*Logic: a service cannot demonstrate reliability through unmeasured availability or
+freshness.*
+
+**C39 — Autonomous Production Monitoring.**
+Every critical scheduled task must execute without an open browser, user session or
+manual operator trigger.
+
+Monitoring must detect failed or missed executions, data staleness, incomplete
+coverage, abnormal upstream responses and broken production user journeys. Recovery
+must use bounded, idempotent retry and appropriate backoff or circuit-breaking
+behavior.
+
+A legitimate market-closed or holiday no-op must be explicitly distinguishable from a
+failed execution. A no-op must not be reported as a successful data refresh.
+
+A manually triggered successful run cannot substitute for proof that the scheduled
+production workflow works autonomously.
+
+*Evidence: B-21, B-32, B-44.*
+
+**C40 — Recovery and Disaster-Recovery Proof.**
+Critical production systems must have documented recovery procedures and approved
+numeric Recovery Time Objectives (RTO) and Recovery Point Objectives (RPO).
+
+Demonstrate recovery through actual drills, not documentation alone. Test provider
+outage, malformed or partial payloads, rate limiting, stale data, database
+unavailability, missed schedules, failed deployments and backup restoration.
+
+Restore drills must use an isolated environment. Staging must never be connected to
+production merely to make a test pass.
+
+Record the measured recovery time, data loss where applicable, recovery outcome and
+any remaining limitations. A backup that has never been restored is not demonstrated
+recoverability.
+
+*Logic: availability without recoverability is incomplete production reliability.*
+
+**C41 — Sustained Unattended Production Certification.**
+Tests, green CI and a successful deployment do not independently establish production
+readiness.
+
+Before the product can receive final production-readiness certification, require at
+least **30 consecutive calendar days** of observed unattended production operation.
+
+The qualifying period must demonstrate:
+
+- All critical scheduled workflows execute successfully or perform a correctly
+  classified expected no-op.
+- The approved production SLOs are met.
+- Critical positive-control probes and user journeys pass.
+- Market-open, market-closed and relevant asset-class schedules behave correctly.
+- No unresolved P0 or P1 financial-integrity or production-reliability defects remain.
+- Evidence is linked to the exact deployed SHA and immutable run artifacts.
+- Required recovery and restoration drills have been performed.
+
+A material P0/P1 defect or SLO breach must be recorded, remediated and independently
+assessed before the certification period can qualify. Do not restart or reset a
+qualifying window silently.
+
+*Evidence: AUDIT-13 production-readiness snapshot, PR #499, §7–§8.*
+
+**C42 — Required-Gate Status Honesty.**
+Every required CI and release check must be reported separately as `PASS`, `FAIL`,
+`BLOCKED` or `SKIPPED`.
+
+A skipped, blocked, missing or unexecuted required check is never a pass. A cadence
+gate failure must be distinguished from a code-test failure, but it still blocks the
+required release evidence until the remaining checks execute successfully.
+
+All required checks must apply to the exact candidate SHA. Lighthouse and Playwright
+evidence must not be claimed when those jobs did not run.
+
+*Evidence: B-45; extension of C5, C6, C10 and C24.*
+
 ## Appendix A — Full rulebook (v1 rules 1–37, numbering unchanged)
 
 Normative text preserved from v1; each rule's Evidence line moved to Appendix B and
@@ -485,6 +663,16 @@ rewritten; supersede with a new entry.
 | B-34 | 2026-12-23 | Plans handed to the coder asked to finish #449 and later to merge #450 after each had already merged | C24 | auditor check against `origin/main` |
 | B-35 | 2026-12-24 | At `1cedbbe` the filing verifier (not yet wired) returned `verified` for invented page text under a real file hash, a quote with its negation cut off, `5%` cut from `15%`, and `profitable` cut from `unprofitable`; its tests passed | C31, C32 | auditor probe calling `verifyQuote` |
 | B-36 | 2026-12-24 | At `1cedbbe` the verdict ledger had merged with no code writing `verdict_outcomes`, and the filing verifier had no production caller; the Vercel status on #465 read "Account is blocked" while open #476 schedules the alert evaluator in `vercel.json` | C33 | auditor code search and commit status |
+| B-37 | 2026-12-25 (AUDIT-13 at `cb393e1`) | Cotton cents/lb interpreted as dollars/lb, approximately 77× magnitude error (68 cents/lb served as $68/lb). Production observation at `cb393e1`; correction proposed in #497 (not merged or deployed by this entry) | C34 | [#497](https://github.com/prateekm1007/rishi-terminal/pull/497); AUDIT-13 in [#499](https://github.com/prateekm1007/rishi-terminal/pull/499), baseline `cb393e10201733475510b1d5cde8d2cd00a90fb3` |
+| B-38 | 2026-12-25 (AUDIT-13 at `cb393e1`) | Commodity instrument/unit and MCX currency mismatches, plus misleading 52-week range positioning; a live COMEX quote in $/lb was displayed with an LME $/ton label and MCX values received incorrect dollar labels. Correction proposed in #493 (not merged or deployed by this entry) | C34, C35 | [#493](https://github.com/prateekm1007/rishi-terminal/pull/493); AUDIT-13 in [#499](https://github.com/prateekm1007/rishi-terminal/pull/499), baseline `cb393e10201733475510b1d5cde8d2cd00a90fb3` |
+| B-39 | 2026-12-25 (AUDIT-13 at `cb393e1`) | Stale pre-redenomination crypto moving average (SKY 200-day average from its pre-redenomination identity) and a partial market-cap total below BTC's own cap from partial market-cap aggregation. Correction proposed in #494 (not merged or deployed by this entry) | C34, C35, C36 | [#494](https://github.com/prateekm1007/rishi-terminal/pull/494); AUDIT-13 in [#499](https://github.com/prateekm1007/rishi-terminal/pull/499), baseline `cb393e10201733475510b1d5cde8d2cd00a90fb3` |
+| B-40 | 2026-12-25 (AUDIT-13 at `cb393e1`) | Bond issuer-equity history used as the bond chart and static yield represented as a live price (a bond's history was mapped to its issuer's equity ticker). Correction proposed in #495 (not merged or deployed by this entry) | C34 | [#495](https://github.com/prateekm1007/rishi-terminal/pull/495); AUDIT-13 in [#499](https://github.com/prateekm1007/rishi-terminal/pull/499), baseline `cb393e10201733475510b1d5cde8d2cd00a90fb3` |
+| B-41 | 2026-12-25 (AUDIT-13 at `cb393e1`) | Absolute change and percentage change incorrectly aliased (a percentage change was passed through as an absolute price change). Correction proposed in #490 (not merged or deployed by this entry) | C36 | [#490](https://github.com/prateekm1007/rishi-terminal/pull/490); AUDIT-13 in [#499](https://github.com/prateekm1007/rishi-terminal/pull/499), baseline `cb393e10201733475510b1d5cde8d2cd00a90fb3` |
+| B-42 | 2026-12-25 (AUDIT-13 at `cb393e1`) | Whole-universe equity reconciliation: 809/828 tested records had P/E inconsistencies exceeding 50%; market-cap-to-price-times-shares ratios ranged from 0.002 to 5; no corresponding cross-field invariant test existed at that baseline. Historical measurement at `cb393e1`, not a measurement of any later deployed version; no repair is recorded as merged or deployed by this entry | C36, C37 | AUDIT-13 in [#499](https://github.com/prateekm1007/rishi-terminal/pull/499), baseline `cb393e10201733475510b1d5cde8d2cd00a90fb3`; see also B-31 |
+| B-43 | 2026-12-25 (AUDIT-13 at `cb393e1`) | Forex bid/ask precision rendered distinct values identically; stale static forwards were shown beside live spot; four US bond records had directionally inconsistent price/yield relationships | C35, C36 | AUDIT-13 in [#499](https://github.com/prateekm1007/rishi-terminal/pull/499), baseline `cb393e10201733475510b1d5cde8d2cd00a90fb3` |
+| B-44 | 2026-12-25 (AUDIT-13 at `cb393e1`) | Health treated a legitimate market-holiday no-op as stale ingestion because freshness used wall-clock thresholds rather than market-calendar awareness | C35, C39 | AUDIT-13 in [#499](https://github.com/prateekm1007/rishi-terminal/pull/499), baseline `cb393e10201733475510b1d5cde8d2cd00a90fb3` |
+| B-45 | 2026-12-25 (AUDIT-13/PRR at `cb393e1`) | Required browser and Lighthouse jobs were skipped after preceding failures or blocks; those runs did not constitute a complete CI acceptance pass. A skipped job is not evidence of a successful test | C42 | AUDIT-13 in [#499](https://github.com/prateekm1007/rishi-terminal/pull/499) and PRR in [#496](https://github.com/prateekm1007/rishi-terminal/pull/496), baseline `cb393e10201733475510b1d5cde8d2cd00a90fb3` |
+| B-46 | 2026-12-25 (AUDIT-13 at `cb393e1`) | The production-readiness audit did not establish a 30-day unattended production acceptance artifact. Recorded as missing certification evidence, not as proof of an outage | C41 | AUDIT-13 in [#499](https://github.com/prateekm1007/rishi-terminal/pull/499), §7–§8; PRR in [#496](https://github.com/prateekm1007/rishi-terminal/pull/496), baseline `cb393e10201733475510b1d5cde8d2cd00a90fb3` |
 
 ## Appendix C — PR template and evidence economy
 
@@ -530,6 +718,33 @@ machine, whenever the claim is about production (C6).
 - [ ] For features: I can name the user path, production caller and scheduler (C21).
 - [ ] I branched from `origin/main` and the branch name carries the task token
       (`npm run check:branch`).
+
+### Before changing financial data
+
+- [ ] Confirm canonical instrument identity, venue, quote currency, unit and scale.
+- [ ] Confirm provider symbol, observation timestamp, fetch timestamp and status.
+- [ ] Confirm measurement period, contract, expiry or maturity where applicable.
+- [ ] Identify all dependent calculations and consumers.
+- [ ] Define independent references and whole-universe invariants.
+- [ ] Define the expected null/unavailable behavior before implementing the change.
+
+### Before declaring financial-data acceptance
+
+- [ ] Run full-universe field and cross-field reconciliation.
+- [ ] Test unit, denomination, currency and instrument-identity failures.
+- [ ] Test mixed snapshots, partial data and stale inputs.
+- [ ] Prove arithmetic invariants and nullable propagation.
+- [ ] Capture raw fail-first and passing outputs with exact denominators.
+
+### Before production-readiness certification
+
+- [ ] Verify exact deployed SHA.
+- [ ] Verify all required CI jobs actually ran.
+- [ ] Verify production SLOs and error budgets.
+- [ ] Verify unattended schedules and alerting.
+- [ ] Complete the 30-day qualifying run.
+- [ ] Complete backup restoration and recovery drills.
+- [ ] Independently inspect the immutable evidence.
 
 ### Tier 1 — fast gate, before every push
 

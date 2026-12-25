@@ -1,0 +1,156 @@
+$ npx vitest run test/p0.moversSessionGate.test.ts test/p0.moversStaleRender.test.ts test/movers.panel.test.ts test/verdicts.today.test.ts test/demoState.r13.test.ts
+# PRE-FIX: the P0 spec tests against main 17f89f5's TodayPanel/MoversPanel/app-page (the wiring reverted)
+exit code: 1
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/user/rishi-terminal
+
+ ❯ test/movers.panel.test.ts (18 tests | 18 failed) 53ms
+   ❯ LIVE-TODAY — MoversPanel render (B-18 positive control) (7)
+     × a snapshot renders ALL THREE named panels with rows, prices and FD-15 attributions 15ms
+     × the derivation line discloses the licensed NSE path with its universe scope (Rule 3) 2ms
+     × the NIFTY universe scope is disclosed when NIFTY served (not ALL) 1ms
+     × the computed derivation discloses the observed-universe count 1ms
+     × a null snapshot renders the honest not-generated state with ZERO fabricated numbers 2ms
+     × a sourceless row renders 'no source yet' and NO numbers (FD-15 gate) 1ms
+     × registry symbols link to their stock page; untracked symbols render linkless 1ms
+   ❯ TODAY-MOVERS — the third panel (biggest absolute swings, founder order 2026-10-13) (3)
+     × renders the movers list with BOTH-direction rows, ordered by |pct| desc 1ms
+     × the movers list discloses its own computed derivation and observed count 3ms
+     × a snapshot whose cache read returned nothing renders the movers list honestly empty 1ms
+   ❯ TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-14) (5)
+     × a pick renders: symbol link, price, change, traded value, pool size, provenance, NOT-a-verdict label 7ms
+     × a pick without a percent change renders the em-dash change, never 0 2ms
+     × a sourceless pick renders 'no source yet' and NO numbers (the FD-15 gate holds for the pick) 2ms
+     × no pick renders the honest empty — never a fabricated subject 2ms
+     × a pick with a Yahoo source attributes Yahoo (the pick's own provenance rules) 2ms
+   ❯ LIVE-TODAY — TodayPanel render (the honest literals survive) (3)
+     × the Today panel mounts the movers view and keeps every honest literal 2ms
+     × a null movers snapshot keeps the Today panel honest, not broken 1ms
+     × the live news row renders the headline with publisher and age when the feed returned one 2ms
+stderr | test/verdicts.today.test.ts > TODAY-VERDICTS — the warm step (gate, budget, disclosure) > force bypasses the same-day gate (the operator's acceptance run)
+[verdicts/outcomes] recordDueOutcomes failed: unexpected table verdict_outcomes
+
+ ❯ test/verdicts.today.test.ts (19 tests | 2 failed) 46ms
+   ✓ TODAY-VERDICTS — the producer gate (the P0-1 gate upstream of every row) (7)
+     ✓ all-live Screener fundamentals (the derived D/E included) PRODUCE a verdict: delayed class, consensus number, baseline from the same quote cache 7ms
+     ✓ THE GATE PIN — a Screener record MISSING the derived D/E (the pre-fix transport) goes seed-mixed and REFUSES: data-quality:seed. No verdict, ever, on a half-live record 1ms
+     ✓ no transport (both upstreams missed) → no-live-fundamentals, never a seed verdict 0ms
+     ✓ a symbol outside the registry → not-in-registry (rule 9 — the tracked universe) 0ms
+     ✓ a missing cache quote produces the verdict with a NULL baseline (disclosed, never fabricated) 1ms
+     ✓ the candidate set is the founder-confirmed five, deterministic 0ms
+     ✓ produceVerdicts returns every candidate's outcome — produced AND refused-with-reason 1ms
+   ✓ TODAY-VERDICTS — the warm step (gate, budget, disclosure) (4)
+     ✓ the same-day gate skips candidates that already produced today (the (symbol, ist_date) TTL) 2ms
+     ✓ force bypasses the same-day gate (the operator's acceptance run) 2ms
+     ✓ a zero budget reaches no candidate — notReached discloses every one, nothing produced, no error 0ms
+     ✓ a store write failure is DISCLOSED, never thrown (the tick's critical path continues) 1ms
+   ✓ TODAY-VERDICTS — the ledger round-trip (4)
+     ✓ write → today's slice → tracking state: the full round-trip 5ms
+     ✓ an empty ledger reads as the honest empty state (count 0, tracking not started) 0ms
+     ✓ C22: a same-day second write is IGNORED — the first verdict of the day is the permanent one 2ms
+     ✓ C22: every produced verdict carries the input values and the engine version 1ms
+   ✓ TODAY-VERDICTS — the tracking line flips with the ledger state (2)
+     ✓ null state (nothing recorded / read failed) keeps the DEMO-2 literal, fail-closed 0ms
+     ✓ a recorded track states the start date, the baseline count, and when forward returns become measurable 0ms
+   ❯ TODAY-VERDICTS — the Today panel rows (2)
+     × a POPULATED ledger renders the count, the latest verdict, the transport, the candidate set — and the started tracking row 18ms
+     × an EMPTY ledger keeps the P0-1 honesty (the seed wording) and the not-started literal 2ms
+ ❯ test/p0.moversStaleRender.test.ts (3 tests | 3 failed) 53ms
+   ❯ P0 render — a stale snapshot loses every 'today' claim (3)
+     × MoversPanel: titles say 'Last session: 23 Nov 2026', never "Today's" 31ms
+     × TodayPanel SotD: no 'traded today', no "today's session data" 12ms
+     × POSITIVE CONTROL (same session): 'Today' wording is kept 1ms
+ ✓ test/p0.moversSessionGate.test.ts (12 tests) 9ms
+ ❯ test/demoState.r13.test.ts (4 tests | 1 failed) 60ms
+   ❯ R13 — the Today view and the tracking line (4)
+     ✓ the tracking literal comes from the ONE source and reads verbatim 3ms
+     ✓ the methodology page renders the line through the one source 1ms
+     × the homepage mounts the honest Today view 51ms
+     ✓ the TodayPanel is a server component with honest literals (B-18 positive control) 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 24 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/demoState.r13.test.ts > R13 — the Today view and the tracking line > the homepage mounts the honest Today view
+AssertionError: expected '// N1 (round 3): the home page is a S…' to contain '<TodayPanel movers={moversGate} lates…'
+
+
++
++
++
++
++
++
++
++
++
++
++
++
++
+
+ ❯ test/demoState.r13.test.ts:74:18
+     72|     // verdicts-ledger pair — the panel's verdicts row and tracking row
+     73|     // render from the ledger (one read each, the movers read's class).
+     74|     expect(page).toContain(
+       |                  ^
+     75|       // P0 (2026-12-25): the movers prop is the GATED face; INDEXSTRI…
+     76|       "<TodayPanel movers={moversGate} latestNews={latestNews} verdict…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/24]⎯
+
+ FAIL  test/movers.panel.test.ts > LIVE-TODAY — MoversPanel render (B-18 positive control) > a snapshot renders ALL THREE named panels with rows, prices and FD-15 attributions
+ FAIL  test/movers.panel.test.ts > LIVE-TODAY — MoversPanel render (B-18 positive control) > the derivation line discloses the licensed NSE path with its universe scope (Rule 3)
+ FAIL  test/movers.panel.test.ts > LIVE-TODAY — MoversPanel render (B-18 positive control) > the NIFTY universe scope is disclosed when NIFTY served (not ALL)
+ FAIL  test/movers.panel.test.ts > LIVE-TODAY — MoversPanel render (B-18 positive control) > the computed derivation discloses the observed-universe count
+ FAIL  test/movers.panel.test.ts > LIVE-TODAY — MoversPanel render (B-18 positive control) > a null snapshot renders the honest not-generated state with ZERO fabricated numbers
+ FAIL  test/movers.panel.test.ts > LIVE-TODAY — MoversPanel render (B-18 positive control) > a sourceless row renders 'no source yet' and NO numbers (FD-15 gate)
+ FAIL  test/movers.panel.test.ts > LIVE-TODAY — MoversPanel render (B-18 positive control) > registry symbols link to their stock page; untracked symbols render linkless
+ FAIL  test/movers.panel.test.ts > TODAY-MOVERS — the third panel (biggest absolute swings, founder order 2026-10-13) > renders the movers list with BOTH-direction rows, ordered by |pct| desc
+ FAIL  test/movers.panel.test.ts > TODAY-MOVERS — the third panel (biggest absolute swings, founder order 2026-10-13) > the movers list discloses its own computed derivation and observed count
+ FAIL  test/movers.panel.test.ts > TODAY-MOVERS — the third panel (biggest absolute swings, founder order 2026-10-13) > a snapshot whose cache read returned nothing renders the movers list honestly empty
+ FAIL  test/movers.panel.test.ts > TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-14) > a pick renders: symbol link, price, change, traded value, pool size, provenance, NOT-a-verdict label
+ FAIL  test/movers.panel.test.ts > TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-14) > a pick without a percent change renders the em-dash change, never 0
+ FAIL  test/movers.panel.test.ts > TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-14) > a sourceless pick renders 'no source yet' and NO numbers (the FD-15 gate holds for the pick)
+ FAIL  test/movers.panel.test.ts > TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-14) > no pick renders the honest empty — never a fabricated subject
+ FAIL  test/movers.panel.test.ts > TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-14) > a pick with a Yahoo source attributes Yahoo (the pick's own provenance rules)
+ FAIL  test/movers.panel.test.ts > LIVE-TODAY — TodayPanel render (the honest literals survive) > the Today panel mounts the movers view and keeps every honest literal
+ FAIL  test/movers.panel.test.ts > LIVE-TODAY — TodayPanel render (the honest literals survive) > a null movers snapshot keeps the Today panel honest, not broken
+ FAIL  test/movers.panel.test.ts > LIVE-TODAY — TodayPanel render (the honest literals survive) > the live news row renders the headline with publisher and age when the feed returned one
+ FAIL  test/p0.moversStaleRender.test.ts > P0 render — a stale snapshot loses every 'today' claim > MoversPanel: titles say 'Last session: 23 Nov 2026', never "Today's"
+ FAIL  test/p0.moversStaleRender.test.ts > P0 render — a stale snapshot loses every 'today' claim > TodayPanel SotD: no 'traded today', no "today's session data"
+ FAIL  test/p0.moversStaleRender.test.ts > P0 render — a stale snapshot loses every 'today' claim > POSITIVE CONTROL (same session): 'Today' wording is kept
+ FAIL  test/verdicts.today.test.ts > TODAY-VERDICTS — the Today panel rows > a POPULATED ledger renders the count, the latest verdict, the transport, the candidate set — and the started tracking row
+ FAIL  test/verdicts.today.test.ts > TODAY-VERDICTS — the Today panel rows > an EMPTY ledger keeps the P0-1 honesty (the seed wording) and the not-started literal
+TypeError: Cannot read properties of undefined (reading 'length')
+ ❯ MoversList components/dashboard/MoversPanel.tsx:56:13
+     54|         {title}
+     55|       </h3>
+     56|       {rows.length === 0 ? (
+       |             ^
+     57|         <div data-movers-empty style={{ fontSize: 12.5, color: 'var(--…
+     58|           No {kind === 'gainer' ? 'winners' : kind === 'mover' ? 'move…
+ ❯ Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:9808:18
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5062:19
+ ❯ renderElement node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5497:23
+ ❯ retryNode node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6428:21
+ ❯ renderNodeDestructive node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6367:11
+ ❯ renderNode node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6905:18
+ ❯ renderChildrenArray node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6674:11
+ ❯ retryNode node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6441:13
+ ❯ renderNodeDestructive node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6367:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/24]⎯
+
+
+ Test Files  4 failed | 1 passed (5)
+      Tests  24 failed | 32 passed (56)
+   Start at  13:37:55
+   Duration  3.43s (transform 50%, import 36%, tests 10%, setup 2%, worker 1%)
+
+    Isolate  5 workers spawned · ~135ms startup each (spawn + environment, per file)
+             at least ~540ms faster with isolate: false — reuses workers across files instead of one per file
+

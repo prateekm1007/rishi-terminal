@@ -663,9 +663,9 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
                 {[
                   { label: '1D Change', value: displayChange === null ? '—' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}%`, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' },
-                  { label: 'From 52W Low', value: hasLivePrice ? `+${((displayPrice - commodity.low52w) / commodity.low52w * 100).toFixed(1)}%` : '—', color: '#22C55E' },
-                  { label: 'From 52W High', value: hasLivePrice ? `${((displayPrice - commodity.high52w) / commodity.high52w * 100).toFixed(1)}%` : '—', color: '#EF4444' },
-                  { label: '52W Avg', value: hasLivePrice ? `${((commodity.low52w + commodity.high52w) / 2).toFixed(2)} ${commodity.unit}` : '—', color: '#D4AF37' },
+                  { label: 'From 52W Low', value: hasLivePrice && displayPrice !== null && commodity.low52w !== null ? `+${((displayPrice - commodity.low52w) / commodity.low52w * 100).toFixed(1)}%` : '—', color: '#22C55E' },
+                  { label: 'From 52W High', value: hasLivePrice && displayPrice !== null && commodity.high52w !== null ? `${((displayPrice - commodity.high52w) / commodity.high52w * 100).toFixed(1)}%` : '—', color: '#EF4444' },
+                  { label: '52W Avg', value: hasLivePrice && commodity.low52w !== null && commodity.high52w !== null ? `${((commodity.low52w + commodity.high52w) / 2).toFixed(2)} ${commodity.unit}` : '—', color: '#D4AF37' },
                 ].map(p => (
                   <div key={p.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>{p.label.toUpperCase()}</div>

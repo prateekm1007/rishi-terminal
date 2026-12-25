@@ -89,3 +89,81 @@ describe("P0 — movers snapshot session gate (fail-first)", () => {
     expect(gated.currentSession).toBe(false);
   });
 });
+
+// ── C35 hardening (auditor round 3, finding 3): the gate must key on the
+// UPSTREAM observedAt, never on the warmer's writtenAt. The warmer can
+// write a current timestamp while persisting rows whose observations are
+// days old; a writtenAt-only gate would call that "Today". ──────────────
+
+describe("P0 — C35: writtenAt never establishes the session (fail-first)", () => {
+  // A trading-day morning: 23 Dec 2026 10:00 IST (Wed, NSE open).
+  const TRADING_NOW = Date.parse("2026-12-23T04:30:00.000Z");
+
+  const row = (observedAt: string | null) => ({
+    kind: "gainer" as const, rank: 1, symbol: "TCS", name: "Tata Consultancy",
+    price: 3400, changePct: 1.2, volume: 1_000_000,
+    source: "nse-movers", observedAt,
+  });
+
+  const snapWith = (g: Array<ReturnType<typeof row>>, writtenAt: string, pickObserved: string | null) => ({
+    gainers: g, losers: [], movers: [],
+    moversDerivation: "computed" as const, moversUniverseObserved: g.length,
+    derivation: "computed" as const, nseUniverse: null,
+    pick: pickObserved !== undefined
+      ? { symbol: "RELIANCE", name: null, price: 1210.1, changePct: -0.618, volume: 9e6,
+          turnover: 1.1e10, source: "nse", observedAt: pickObserved, universeObserved: 42 }
+      : null,
+    universeObserved: 42, writtenAt,
+  } as never);
+
+  it("fail-first: fresh writtenAt (today) + 20-Nov row observedAt → STALE, never Today", () => {
+    const g = gateSnapshotToSession(
+      snapWith([row("2026-11-20T10:00:00.000Z")], "2026-12-23T04:29:00.000Z", "2026-12-23T04:29:00.000Z") as never,
+      TRADING_NOW,
+    );
+    expect(g.currentSession).toBe(false);
+    expect(g.stale).toBe(true);
+    expect(g.pickIsToday).toBe(false);
+    expect(g.labelText).toMatch(/Last session:/);
+  });
+
+  it("fail-first: fresh writtenAt + row observedAt MISSING (null) → STALE (fail-closed)", () => {
+    const g = gateSnapshotToSession(
+      snapWith([row(null)], "2026-12-23T04:29:00.000Z", "2026-12-23T04:29:00.000Z") as never,
+      TRADING_NOW,
+    );
+    expect(g.currentSession).toBe(false);
+    expect(g.pickIsToday).toBe(false);
+  });
+
+  it("fail-first: fresh writtenAt + pick observedAt stale → pick loses today wording even with current rows", () => {
+    const g = gateSnapshotToSession(
+      snapWith([row("2026-12-23T04:25:00.000Z")], "2026-12-23T04:29:00.000Z", "2026-11-20T10:00:00.000Z") as never,
+      TRADING_NOW,
+    );
+    expect(g.currentSession).toBe(false); // weakest-link: the pick is displayed data too
+    expect(g.pickIsToday).toBe(false);
+  });
+
+  it("every displayed row + pick observed in the expected session → Today (positive control)", () => {
+    const g = gateSnapshotToSession(
+      snapWith(
+        [row("2026-12-23T04:25:00.000Z"), row("2026-12-23T04:27:00.000Z")],
+        "2026-12-23T04:29:00.000Z",
+        "2026-12-23T04:28:00.000Z",
+      ) as never,
+      TRADING_NOW,
+    );
+    expect(g.currentSession).toBe(true);
+    expect(g.pickIsToday).toBe(true);
+    expect(g.labelText).toBe("Today");
+  });
+
+  it("an unparseable observedAt string is stale too (never trusted verbatim)", () => {
+    const g = gateSnapshotToSession(
+      snapWith([row("not-a-date")], "2026-12-23T04:29:00.000Z", "2026-12-23T04:29:00.000Z") as never,
+      TRADING_NOW,
+    );
+    expect(g.currentSession).toBe(false);
+  });
+});

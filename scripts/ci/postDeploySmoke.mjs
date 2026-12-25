@@ -474,9 +474,21 @@ try {
     const expectedParts = expected.split(" "); // ["24", "Dec", "2026"]
     const expectedDayMon = `${Number(expectedParts[0])} ${expectedParts[1]}`; // "24 Dec" (no leading zero)
     const asOfs = [...html.matchAll(/\b[A-Z][a-z]{2} (\d{1,2} [A-Z][a-z]{2}), \d{2}:\d{2} IST/g)].map((m) => m[1]);
+    // C35 hardening (auditor round 3): the panel may claim "Today" only
+    // when EVERY displayed row discloses a usable upstream timestamp. A
+    // row whose observedAt is missing renders "Source · —" (lib/movers/
+    // presentation.ts) — the warmer wrote, but no usable observation
+    // exists. Zero usable stamps + a Today claim = smoke failure.
+    const rows = (html.match(/data-movers-row/g) || []).length;
+    const usableStamps = asOfs.length;
     const norm = (d) => d.replace(/^0/, ""); // "04 Dec" -> "4 Dec"
     const foreign = [...new Set(asOfs.filter((d) => norm(d) !== expectedDayMon))];
-    if (foreign.length > 0) {
+    if (rows > 0 && usableStamps < rows) {
+      report(false, "movers-session",
+        `movers claim Today but ${rows - usableStamps}/${rows} row(s) carry no usable observedAt stamp (C35: a missing timestamp never permits a Today claim)`);
+    } else if (rows === 0) {
+      report(true, "movers-session", `today wording matches the expected session (${expected}; no rows rendered)`);
+    } else if (foreign.length > 0) {
       report(false, "movers-session",
         `movers claim Today but rows are stamped ${[...new Set(foreign)].slice(0, 3).join(", ")} (expected session ${expected})`);
     } else {

@@ -9,6 +9,7 @@ import type { UniversalAsset } from '../../lib/types/asset';
 import { AssetPriceChart } from '../terminal/AssetPriceChart';
 import { AssetTerminal } from '../terminal/AssetTerminal';
 import { adaptCommodity } from '../../lib/adapters/commodityAdapter';
+import { commodityPresentation, range52wVisible } from '../../lib/commodities/presentation';
 import { COMMODITY_GURUS } from '../../lib/gurus/commodity';
 import GuruHeuristicNote from '../shared/GuruHeuristicNote';
 import SimulatedPersonaChip from '../shared/SimulatedPersonaChip';
@@ -52,11 +53,15 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
   const [showGraph, setShowGraph] = useState(false);
 
   const { price: livePriceData } = usePrice(commodity.symbol);
-  // AUDIT P0: the static registry price is never rendered as a price —
-  // without a live observation the header shows '—' (the typed value
-  // stays out of every derived stat below too).
+  // AUDIT P0 + PR-J synthesis: the static registry price is never
+  // rendered as a price (without a live observation the header shows '—'),
+  // AND a live quote renders with its OWN unit — the live source may be
+  // quoted in a different unit than the seed row (copper: COMEX HG=F
+  // $/lb vs the seed's LME $/ton). Never a live number next to a seed unit.
+  const presentation = commodityPresentation(commodity);
   const hasLivePrice = typeof livePriceData?.price === 'number' && livePriceData.price > 0;
   const displayPrice = hasLivePrice ? (livePriceData!.price as number) : commodity.price;
+  const displayUnit = hasLivePrice ? presentation.liveUnit : presentation.seedUnit;
   const displayChange = typeof livePriceData?.changePercent24h === 'number' ? livePriceData.changePercent24h : null;
   const liveCommodity = {
     ...commodity,
@@ -121,12 +126,17 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
   // null state (rule 16) instead of hand-rolling the shape inline.
   const chartAsset: UniversalAsset = {
     ...adaptCommodity(commodity),
-    price: displayPrice,
+    price: displayPrice ?? commodity.price ?? 0,
     change24h: displayChange,
   };
 
+  // PR-J: the static 52W range cannot bound a live observation — hide
+  // (never clamp) when the displayed price sits outside the static bounds.
+  const show52w = range52wVisible(displayPrice, commodity.low52w, commodity.high52w);
   const range52w = commodity.high52w - commodity.low52w;
-  const pos52w = range52w > 0 ? ((displayPrice - commodity.low52w) / range52w) * 100 : 50;
+  const pos52w = show52w && range52w > 0 && displayPrice !== null
+    ? ((displayPrice - commodity.low52w) / range52w) * 100
+    : null;
 
   // Knowledge graph data
   const bulls = rishiScores.filter(r => r.result.score !== null && r.result.score >= 65);
@@ -219,11 +229,16 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
 
     {
       metric: '52W Range Position',
+      // PR-J: null when the static range cannot bound the displayed price —
+      // the metric renders '—' (its unit consumer already null-guards),
+      // never a clamped fabricated position.
       stockVal: pos52w,
       sectorAvg: 50,
       unit: '%',
       higherIsBetter: true,
-      insight: pos52w > 70
+      insight: pos52w === null
+        ? 'Static 52W range not comparable to the live price — hidden rather than clamped'
+        : pos52w > 70
         ? 'Near 52W high — strong momentum'
         : pos52w < 30
           ? 'Near 52W low — potential accumulation'
@@ -360,7 +375,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
             </div>
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1 }}>
-                {hasLivePrice ? <>{displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}<span style={{ fontSize: 16, color: 'var(--text-muted)', marginLeft: 6 }}>{commodity.unit}</span></> : '—'}
+                {hasLivePrice ? <>{displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}<span style={{ fontSize: 16, color: 'var(--text-muted)', marginLeft: 6 }}>{displayUnit}</span></> : '—'}
               </div>
               <div style={{ fontSize: 14, fontWeight: 700, fontFamily: 'monospace', marginTop: 6, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
                 {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}%`}
@@ -553,19 +568,31 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
                 )}
               </div>
             </div>
-            {/* 52W Range */}
+            {/* 52W Range — PR-J: hidden entirely when the static range
+                cannot bound the displayed price (a live observation
+                outside the static bounds means the bounds are stale for
+                this row; a clamped bar would fabricate a position). */}
+            {show52w && pos52w !== null ? (() => { const pos = pos52w; return (
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>52-WEEK PRICE RANGE</div>
               <div style={{ position: 'relative', height: 48, background: 'var(--bg-secondary)', borderRadius: 8, overflow: 'hidden', marginBottom: 12 }}>
-                <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pos52w}%`, background: scoreColor(pos52w), opacity: 0.15, borderRadius: '8px 0 0 8px' }} />
-                <div style={{ position: 'absolute', left: `calc(${pos52w}% - 2px)`, top: 0, bottom: 0, width: 4, background: scoreColor(pos52w) }} />
+                <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pos}%`, background: scoreColor(pos), opacity: 0.15, borderRadius: '8px 0 0 8px' }} />
+                <div style={{ position: 'absolute', left: `calc(${pos}% - 2px)`, top: 0, bottom: 0, width: 4, background: scoreColor(pos) }} />
                 <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>Low: {commodity.low52w.toLocaleString()}</div>
                 <div style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>High: {commodity.high52w.toLocaleString()}</div>
               </div>
               <div style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-secondary)' }}>
-                At <strong style={{ color: scoreColor(pos52w) }}>{pos52w.toFixed(0)}%</strong> of 52-week range
+                At <strong style={{ color: scoreColor(pos) }}>{pos.toFixed(0)}%</strong> of 52-week range
               </div>
             </div>
+            ); })() : (
+            <div className="card-sacred" style={{ padding: 24 }}>
+              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>52-WEEK PRICE RANGE</div>
+              <div style={{ fontSize: 13, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
+                Static 52W range not comparable to the live price — hidden rather than clamped.
+              </div>
+            </div>
+            )}
 
             {/* Rishi Insights */}
             <div className="card-sacred" style={{ padding: 24 }}>
@@ -640,8 +667,8 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
 
                   {
                     label: '52W Position',
-                    value: hasLivePrice ? `${pos52w.toFixed(0)}%` : '—',
-                    signal: hasLivePrice ? (pos52w > 70 ? 'FAVORABLE' : pos52w < 30 ? 'UNFAVORABLE' : 'NEUTRAL') : 'UNAVAILABLE'
+                    value: hasLivePrice && pos52w !== null ? `${pos52w.toFixed(0)}%` : '—',
+                    signal: hasLivePrice && pos52w !== null ? (pos52w > 70 ? 'FAVORABLE' : pos52w < 30 ? 'UNFAVORABLE' : 'NEUTRAL') : 'UNAVAILABLE'
                   },
                 ].map(ind => (
                   <div key={ind.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
@@ -660,8 +687,11 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
                 {[
                   { label: '1D Change', value: displayChange === null ? '—' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}%`, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' },
-                  { label: 'From 52W Low', value: hasLivePrice ? `+${((displayPrice - commodity.low52w) / commodity.low52w * 100).toFixed(1)}%` : '—', color: '#22C55E' },
-                  { label: 'From 52W High', value: hasLivePrice ? `${((displayPrice - commodity.high52w) / commodity.high52w * 100).toFixed(1)}%` : '—', color: '#EF4444' },
+                  // AUDIT P0 + PR-J: the from-52W rows render only for a live
+                  // observation whose price sits INSIDE the static bounds
+                  // (never clamped); otherwise '—'.
+                  { label: 'From 52W Low', value: hasLivePrice && show52w && commodity.low52w ? `+${((displayPrice - commodity.low52w) / commodity.low52w * 100).toFixed(1)}%` : '—', color: hasLivePrice && show52w ? '#22C55E' : 'var(--text-muted)' },
+                  { label: 'From 52W High', value: hasLivePrice && show52w && commodity.high52w ? `${((displayPrice - commodity.high52w) / commodity.high52w * 100).toFixed(1)}%` : '—', color: hasLivePrice && show52w ? '#EF4444' : 'var(--text-muted)' },
                   { label: '52W Avg', value: hasLivePrice ? `${((commodity.low52w + commodity.high52w) / 2).toFixed(2)} ${commodity.unit}` : '—', color: '#D4AF37' },
                 ].map(p => (
                   <div key={p.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>

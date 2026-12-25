@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { COMMODITIES } from '../../data/markets';
+import { commodityPresentation, range52wVisible } from '../../lib/commodities/presentation';
 import { useLanguage } from '../../lib/language';
 import { useLivePrices } from '../../hooks/useLivePrices';
 import { ProvenanceChip } from '../../components/shared/ProvenanceChip';
@@ -246,6 +247,8 @@ export default function CommoditiesPage() {
             // an entry whose price is null keeps the reference chip.
             const liveEntry = prices[commodity.symbol];
             const isLive = typeof liveEntry?.price === 'number' && liveEntry.price > 0;
+            // PR-J: per-row currency + unit presentation (₹ for MCX).
+            const presentation = commodityPresentation(commodity);
 
             return (
               <div
@@ -302,7 +305,11 @@ export default function CommoditiesPage() {
                     {loading && !prices[commodity.symbol]
                       ? '...'
                       : isLive
-                        ? <>{'$' + (liveEntry!.price as number).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state="live" title="Live quote" /></>
+                        // PR-J + AUDIT P0 synthesis: the live quote renders
+                        // with the row's own currency (₹ for MCX contracts,
+                        // $ otherwise — never a hardcoded '$'); without a
+                        // live observation the static reference is WITHHELD.
+                        ? <>{presentation.currencySymbol + (liveEntry!.price as number).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state="live" title="Live quote" /></>
                         : <>{'—'}<ProvenanceChip state="reference" title="Live quote unavailable — static reference price withheld (AUDIT P0)" /></>}
                   </div>
                   <div style={{ fontSize: 13, fontFamily: 'monospace', color: changeColor((liveEntry?.changePercent24h ?? liveEntry?.change ?? 0) as number), fontWeight: 700 }}>
@@ -314,13 +321,15 @@ export default function CommoditiesPage() {
                   </div>
                 </div>
 
-                {/* 52W Range Bar — static reference range withheld without a live quote (AUDIT P0) */}
-                {isLive && commodity.high52w && commodity.low52w && (
+                {/* 52W Range Bar — AUDIT P0: withheld without a live quote;
+                    PR-J: also hidden (never clamped) when the LIVE price sits
+                    outside the static bounds; the currency derives from the row. */}
+                {isLive && range52wVisible(liveEntry?.price ?? null, commodity.low52w, commodity.high52w) && (
                   <div style={{ marginBottom: 12 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9, color: 'var(--text-muted)', fontFamily: 'monospace', marginBottom: 4 }}>
-                      <span>${commodity.low52w.toLocaleString()}</span>
+                      <span>{presentation.currencySymbol}{commodity.low52w.toLocaleString()}</span>
                       <span>52W RANGE</span>
-                      <span>${commodity.high52w.toLocaleString()}</span>
+                      <span>{presentation.currencySymbol}{commodity.high52w.toLocaleString()}</span>
                     </div>
                     <div style={{ height: 3, background: 'var(--bg-secondary)', borderRadius: 2 }}>
                       <div style={{

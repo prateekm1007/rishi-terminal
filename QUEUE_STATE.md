@@ -26,8 +26,8 @@ production-relevant merge per hour.
 - **P1 six defects (PR #509):** evidence bond pp≠%, null-not-0 in
   Watchlist/Compare/WorldMarkets, gurus overlay percent channel + status,
   bonds page pp field, bondAdapter honest null, replay percent persistence.
-- **2027 NSE calendar adopted (PR #510):** 10 weekday closures sourced from
-  the NSE circular (EGR76476) as mirrored identically by Zerodha and Dhan
+- **2027 NSE calendar adopted (PR #511):** 10 weekday closures sourced from
+  the NSE capital-market circular (NSE/CMTR/78111, 22 December 2026) as mirrored identically by Zerodha and Dhan
   (both retrieved 25 Dec 2026); per-year arrays; year-boundary walk-back
   tested. Muhurat (29 Oct 2027) is a special session, not a closure — not
   modelled (same as 2026). The next December ritual diffs 2028.
@@ -36,7 +36,7 @@ production-relevant merge per hour.
 
 1. **#508** (P0 freshness) — merge first.
 2. **#509** (P1 sweep) — after #508, rebase if needed.
-3. **#510** (calendar + this file + FD renumber) — after #509.
+3. **#511** (calendar + this file + FD renumber) — after #509.
 4. **#505** — rebase (CommodityDetailClient conflict vs #502), CI, merge.
 5. **#493 → #494 → #495** — serial owner lanes, rebased onto main, C8 spacing.
 6. **#444** — HELD: renumber its duplicate migration 037 → 041 (next free)

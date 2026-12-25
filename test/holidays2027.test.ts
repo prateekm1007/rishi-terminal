@@ -5,7 +5,7 @@ import { holidaysForYear, marketState } from "@/lib/marketHours";
  * P1 (auditor direction 3, 2026-12-25): the calendar file covered ONLY
  * 2026; after 31 Dec the module silently degraded to weekend-only (extra
  * refreshes on unknown holidays). The file now carries the sourced 2027
- * list (NSE circular EGR76476 as mirrored identically by Zerodha and Dhan;
+ * list (NSE capital-market circular NSE/CMTR/78111, 22 December 2026, as mirrored identically by Zerodha and Dhan;
  * both retrieved 25 Dec 2026 — see the file's provenance block).
  */
 describe("2027 NSE calendar adoption", () => {

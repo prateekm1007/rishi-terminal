@@ -584,7 +584,8 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
               <div style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-secondary)' }}>
                 At <strong style={{ color: scoreColor(pos) }}>{pos.toFixed(0)}%</strong> of 52-week range
               </div>
-            </div>; })() : (
+            </div>
+            ); })() : (
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>52-WEEK PRICE RANGE</div>
               <div style={{ fontSize: 13, color: 'var(--text-muted)', fontFamily: 'monospace' }}>

@@ -1,0 +1,15 @@
+$ npx vitest run test/commodityDetailObservationGate.test.ts   # POST-FIX (this branch)
+exit code: 0
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/user/rishi-terminal
+
+ ✓ test/commodityDetailObservationGate.test.ts (14 tests) 48ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  08:16:07
+   Duration  964ms (transform 58%, import 34%, tests 6%, setup 2%, worker 1%)
+

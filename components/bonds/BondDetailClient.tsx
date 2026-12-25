@@ -171,7 +171,7 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
             {priceState === 'live' ? 'LIVE PRICE' : 'PRICE UNAVAILABLE'}
           </div>
           <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace' }}>
-            {hasLivePrice ? displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—'}
+            {hasLivePrice && displayPrice !== null ? displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—'}
           </div>
           <div style={{ fontSize: 13, fontFamily: 'monospace', marginTop: 4,
             color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>

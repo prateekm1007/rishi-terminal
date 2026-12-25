@@ -2,12 +2,14 @@ import 'server-only';
 
 import { CommodityData } from '../../../../data/markets';
 import { RishiScore } from '../../../types';
+import { commodityPriceData, insufficientDataScore } from '../commodity/availability';
 
 function clamp(v: number, lo = 0, hi = 100) {
   return Math.max(lo, Math.min(hi, v));
 }
 
 export function scoreRayDalio(c: CommodityData): RishiScore {
+  if (!commodityPriceData(c)) return insufficientDataScore('Ray Dalio', 'Ray Dalio', 'All Weather Principles', 'Forex/Macro');
   const range52w = c.high52w - c.low52w;
   const rangePos = range52w > 0 ? ((c.price - c.low52w) / range52w) * 100 : 50;
   const rangePosS = clamp(rangePos);

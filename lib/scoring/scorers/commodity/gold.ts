@@ -2,17 +2,19 @@ import 'server-only';
 
 import type { CommodityData } from '../../../../data/markets';
 import type { RishiScore } from '../../../types';
+import { commodityPriceData, insufficientDataScore } from './availability';
 
 function clamp(v: number, lo = 0, hi = 100) {
   return Math.max(lo, Math.min(hi, v));
 }
 
-function rangePosition(c: CommodityData): number {
+function rangePosition(c: CommodityData & { price: number; high52w: number; low52w: number }): number {
   const range = c.high52w - c.low52w;
   return range > 0 ? clamp(((c.price - c.low52w) / range) * 100) : 50;
 }
 
 export function scoreGoldRishi(c: CommodityData): RishiScore {
+  if (!commodityPriceData(c)) return insufficientDataScore('Gold Rishi', 'Gold Safe-Haven Sage', 'Monetary Metal & Crisis Hedge');
   const rangePos = rangePosition(c);
   const symbol = c.symbol.toUpperCase();
   const name = c.name.toLowerCase();

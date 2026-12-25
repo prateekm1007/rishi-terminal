@@ -39,6 +39,7 @@ function priceDeps(): AiToolDeps & { calls: string[] } {
       return {
         price: symbol === "TCS" ? 3100.5 : 1420.5,
         change: 0.8,
+        changePercent24h: 0.8,
         source: "yahoo",
         status: "LIVE" as const,
         observedAt: "2026-10-07T09:45:01.000Z",

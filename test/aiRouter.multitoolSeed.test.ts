@@ -60,6 +60,7 @@ afterEach(() => {
 const LIVE_PRICE: PricePoint & { lastUpdated: string | null } = {
   price: 1167.7,
   change: null,
+  changePercent24h: null,
   source: "nse",
   status: "LIVE",
   observedAt: "2026-10-01T09:45:00.000Z",

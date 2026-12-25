@@ -2,12 +2,15 @@ import 'server-only';
 
 import type { Bond } from '../../../../data/bonds';
 import type { RishiScore } from '../../../types';
+import { bondPriceData } from './availability';
+import { insufficientDataScore } from '../commodity/availability';
 
 function clamp(v: number, lo = 0, hi = 100) {
   return Math.max(lo, Math.min(hi, v));
 }
 
 export function scoreBuffettBond(bond: Bond): RishiScore {
+  if (!bondPriceData(bond)) return insufficientDataScore('Buffett', 'Warren Buffett', 'Bond Value', 'Global');
   // 1. Yield vs Risk-Free Rate (US Treasuries baseline ~4.5%)
   const baselineYield = 4.5;
   const yieldPremium = bond.ytm - baselineYield;

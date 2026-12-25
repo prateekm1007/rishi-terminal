@@ -14,7 +14,7 @@ describe("yahooChangeFromMeta", () => {
       regularMarketChangePercent: 0.423,
       chartPreviousClose: 1182.0,
     });
-    expect(r).toEqual({ price: 1187.0, change: 0.423 });
+    expect(r).toEqual({ price: 1187.0, change: 0.423, changePercent24h: 0.423 }); // C36 percent channel
   });
 
   it("derives change from chartPreviousClose when percent is absent", () => {
@@ -36,7 +36,7 @@ describe("yahooChangeFromMeta", () => {
 
   it("returns change null when neither percent nor a genuine prev exists (Commit O: never a fabricated 0)", () => {
     const r = yahooChangeFromMeta({ regularMarketPrice: 55.5 });
-    expect(r).toEqual({ price: 55.5, change: null });
+    expect(r).toEqual({ price: 55.5, change: null, changePercent24h: null }); // C36
   });
 
   it("returns null when there is no usable price", () => {

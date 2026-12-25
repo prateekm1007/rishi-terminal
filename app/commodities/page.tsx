@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import { COMMODITIES } from '../../data/markets';
 import { useLanguage } from '../../lib/language';
 import { useLivePrices } from '../../hooks/useLivePrices';
-import { ProvenanceChip } from '../../components/shared/ProvenanceChip';
+import { ProvenanceChip, chipStateForPresentation } from '../../components/shared/ProvenanceChip';
+import { presentationState } from '../../lib/pricePresentation';
 import GuruHeuristicNote from '../../components/shared/GuruHeuristicNote';
 import SimulatedPersonaChip from '../../components/shared/SimulatedPersonaChip';
 
@@ -55,12 +56,25 @@ export default function CommoditiesPage() {
   // claim; the same defect Round 9 fixed on the dashboard). The state
   // word comes from the shared aggregate contract, and the count below
   // counts genuine observations, not price-map keys.
-  const observedCount = useMemo(
-    () => Object.values(prices).filter(p => typeof p.price === 'number' && p.price > 0).length,
-    [prices],
-  );
-  const headerState: 'live' | 'derived' | 'reference' =
-    observedCount === 0 ? 'reference' : observedCount >= COMMODITIES.length ? 'live' : 'derived';
+  // Auditor HOLD (2026-12-25, C35 presentation): counts come from the
+  // entry STATUSES via presentationState. The previous price>0 count
+  // labelled CACHED replays as LIVE observations. LIVE is claimed only
+  // for live entries; cached coverage is exposed as its own count.
+  const stateCounts = useMemo(() => {
+    const counts = { live: 0, cached: 0 };
+    for (const p of Object.values(prices)) {
+      const s = presentationState(p);
+      if (s === 'live') counts.live += 1;
+      else if (s === 'cached') counts.cached += 1;
+    }
+    return counts;
+  }, [prices]);
+  const observedCount = stateCounts.live + stateCounts.cached;
+  const headerState: 'live' | 'cached' | 'derived' | 'reference' =
+    stateCounts.live >= COMMODITIES.length && stateCounts.live > 0 ? 'live'
+    : stateCounts.live > 0 ? 'derived'
+    : stateCounts.cached > 0 ? 'cached'
+    : 'reference';
 
   // Merge the price overlay into commodities. Audit 2026-10-02 (P1): a
   // no-live fallback keeps the STATIC reference price but is explicitly
@@ -136,12 +150,16 @@ export default function CommoditiesPage() {
                 <span>Global Markets</span>
                 <ProvenanceChip
                   state={headerState}
-                  title={observedCount > 0
-                    ? `${observedCount} of ${COMMODITIES.length} quotes are live observations${observedCount < COMMODITIES.length ? ' — the rest show static reference prices' : ''}`
-                    : 'No live quotes — reference data shown'}
-                  label={observedCount > 0
-                    ? `LIVE ${observedCount}/${COMMODITIES.length}`
-                    : 'REFERENCE'}
+                  title={stateCounts.live > 0
+                    ? `${stateCounts.live} of ${COMMODITIES.length} quotes are live observations${stateCounts.cached > 0 ? `; ${stateCounts.cached} are cached replays` : ''}${observedCount < COMMODITIES.length ? ' — the rest show static reference prices' : ''}`
+                    : stateCounts.cached > 0
+                      ? `${stateCounts.cached} of ${COMMODITIES.length} quotes are cached replays of earlier observations — not fresh quotes`
+                      : 'No live quotes — reference data shown'}
+                  label={stateCounts.live > 0
+                    ? `LIVE ${stateCounts.live}/${COMMODITIES.length}`
+                    : stateCounts.cached > 0
+                      ? `CACHED ${stateCounts.cached}/${COMMODITIES.length}`
+                      : 'REFERENCE'}
                 />
               </div>
             </div>
@@ -159,8 +177,11 @@ export default function CommoditiesPage() {
               // live observation shows the static reference price WITH the
               // reference chip, never an unlabeled number that reads as a
               // current price.
-              const statIsLive = typeof stat.data?.price === 'number' && stat.data.price > 0
-                && typeof prices[stat.data.symbol]?.price === 'number' && (prices[stat.data.symbol]?.price ?? 0) > 0;
+              // Auditor HOLD (2026-12-25, C35 presentation): the tile's
+              // state comes from the entry STATUS via presentationState —
+              // a cached replay tiles as CACHED, never LIVE.
+              const statEntry = stat.data ? prices[stat.data.symbol] : undefined;
+              const statState = presentationState(statEntry);
               return (
               <div key={stat.label} style={{
                 background: stat.bg,
@@ -170,14 +191,14 @@ export default function CommoditiesPage() {
               }}>
                 <div style={{ fontSize: 9, fontFamily: 'monospace', color: 'var(--text-muted)', marginBottom: 4, letterSpacing: 1, display: 'flex', alignItems: 'center' }}>
                   <span>{stat.label}</span>
-                  <ProvenanceChip state={statIsLive ? 'live' : 'reference'} title={statIsLive ? 'Live quote' : 'Static reference price — live quote unavailable'} />
+                  <ProvenanceChip state={chipStateForPresentation(statState)} title={statState === 'live' ? 'Live quote' : statState === 'cached' ? 'Cached observation — a replay, not a fresh quote' : 'Static reference price — live quote unavailable'} />
                 </div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                   <div style={{ fontSize: 20, fontFamily: 'monospace', fontWeight: 700, color: stat.color }}>
-                    {loading ? '...' : stat.data ? stat.prefix + stat.data.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}
+                    {loading ? '...' : stat.data?.price === null || stat.data?.price === undefined ? 'Unavailable' : stat.data ? stat.prefix + stat.data.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}
                   </div>
                   {!loading && stat.data && (
-                    <div style={{ fontSize: 11, fontFamily: 'monospace', color: changeColor(stat.data.change24h ?? 0) }}>
+                    <div style={{ fontSize: 11, fontFamily: 'monospace', color: stat.data.change24h === null || stat.data.change24h === undefined ? 'var(--text-muted)' : changeColor(stat.data.change24h) }}>
                       {stat.data.change24h === null || stat.data.change24h === undefined
                         ? '—'
                         : (stat.data.change24h > 0 ? '+' : '') + stat.data.change24h.toFixed(2) + '%'}
@@ -230,12 +251,6 @@ export default function CommoditiesPage() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 16 }}>
           {filtered.map(commodity => {
             const isExpanded  = expandedCard === commodity.symbol;
-            const liveCommodity = {
-              ...commodity,
-              price: commodity.price,
-              changePct: commodity.change24h ?? commodity.changePct ?? 0,
-              change: commodity.change ?? 0,
-            };
             // R3: server-computed average (null = insufficient data, T11;
             // P1 audit 2026-10-02: null renders '—', never a fabricated 0)
             const teaser = guruTeasers[commodity.symbol];
@@ -246,6 +261,15 @@ export default function CommoditiesPage() {
             // an entry whose price is null keeps the reference chip.
             const liveEntry = prices[commodity.symbol];
             const isLive = typeof liveEntry?.price === 'number' && liveEntry.price > 0;
+            // S0G audit sweep: an unobserved change is null (muted '—'),
+            // never coerced to a fabricated 0 for colour or text.
+            // Auditor HOLD (2026-12-25, C1): percent comes ONLY from
+            // changePercent24h — the previous fallback substituted the
+            // absolute `change` into a % rendering. Absent percent is
+            // null ('—'), never the absolute value in disguise.
+            const liveChange: number | null = typeof liveEntry?.changePercent24h === 'number'
+              ? liveEntry.changePercent24h
+              : null;
 
             return (
               <div
@@ -302,15 +326,13 @@ export default function CommoditiesPage() {
                     {loading && !prices[commodity.symbol]
                       ? '...'
                       : isLive
-                        ? <>{'$' + (liveEntry!.price as number).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state="live" title="Live quote" /></>
+                        ? <>{'$' + (liveEntry!.price as number).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state={chipStateForPresentation(presentationState(liveEntry))} title={presentationState(liveEntry) === 'cached' ? 'Cached observation — a replay, not a fresh quote' : 'Live quote'} /></>
                         : <>{'—'}<ProvenanceChip state="reference" title="Live quote unavailable — static reference price withheld (AUDIT P0)" /></>}
                   </div>
-                  <div style={{ fontSize: 13, fontFamily: 'monospace', color: changeColor((liveEntry?.changePercent24h ?? liveEntry?.change ?? 0) as number), fontWeight: 700 }}>
-                    {typeof liveEntry?.changePercent24h === 'number'
-                      ? (liveEntry.changePercent24h > 0 ? '+' : '') + liveEntry.changePercent24h.toFixed(2) + '%'
-                      : typeof liveEntry?.change === 'number'
-                        ? (liveEntry.change > 0 ? '+' : '') + liveEntry.change.toFixed(2) + '%'
-                        : '—'}
+                  <div style={{ fontSize: 13, fontFamily: 'monospace', color: liveChange === null ? 'var(--text-muted)' : changeColor(liveChange), fontWeight: 700 }}>
+                    {liveChange === null
+                      ? '—'
+                      : (liveChange > 0 ? '+' : '') + liveChange.toFixed(2) + '%'}
                   </div>
                 </div>
 

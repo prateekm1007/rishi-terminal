@@ -101,6 +101,30 @@ export function presentationState(
   }
 }
 
+/**
+ * C35 (2026-12-25): the OBSERVED price of the instrument, or `null`.
+ *
+ * This is the only sanctioned way for an analytics surface to obtain a price.
+ * It returns a number for a genuine observation only — `live`, or `cached` (a
+ * valid replay that carries its original observation time). It returns `null`
+ * for `static` (a reference-table value), `derived` (computed from other
+ * inputs, not observed for this instrument) and `unavailable`.
+ *
+ * The caller must render unavailability — it must NOT fall back to a seed row,
+ * an adapter default, or a sibling instrument's value. That fallback is what
+ * produced the 2026-12-25 audit finding: a commodity detail page derived "At
+ * 46% of 52-week range" and a "27% above breakeven" margin from the seed row
+ * while the upstream had no observation for the instrument (C29/C35).
+ */
+export function observedPrice(
+  entry: PresentationEntry | null | undefined,
+): number | null {
+  const state = presentationState(entry);
+  if (state !== "live" && state !== "cached") return null;
+  const price = entry?.price;
+  return typeof price === "number" && Number.isFinite(price) && price > 0 ? price : null;
+}
+
 /** Monospace status label shown under the price. */
 export function statusLabel(state: PresentationState, source: string | null | undefined): string {
   const src = (source ?? "canonical").toUpperCase();

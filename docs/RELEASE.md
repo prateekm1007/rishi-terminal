@@ -950,15 +950,89 @@ dashboard."
   that record). Licensing unchanged: filings and NSE Indices
   `founder-confirmed; letter pending archive`, `letterRef: null`; NSE ref
   `NSE/MD/DATA/PERM/2026/0847` cited, archive artifact unverified.
-- **Lanes**: #506 still OPEN, superseded by #510 (notice posted on #506;
-  steward to close). #497 (cotton static-cents) to be updated onto
-  `c4305c05` via a successor PR from the current session lane (platform
-  rule: push only the session branch) at/after 10:56:22Z, full battery
-  re-run, then merge + `/api/version` + rendered-cotton verification.
-  #444 renumber 037→041 follows #497. Stale tip
+- **Lanes**: #506 CLOSED superseded by #510 at 2026-12-25T10:01:19Z
+  (an earlier draft of this bullet said "still OPEN" — corrected in the
+  addendum below). #497 closed superseded at 2026-12-25T11:02:10Z; the
+  cotton fix landed via #514 (see addendum).
+  #444 renumber 037->041 still pending on its own lane (HELD pending a
+  fresh reservation scan). Stale tip
   `arena/253d79a0-rishi-terminal` (`b5b8e4c…`) provenance-checked: backed
   closed PR #486, unmerged and superseded — prune candidate for the
   steward (not deleted from a session lane). `arena/7f63b567` retained
   for #506 provenance.
 - **Rollback**: #510 `git revert -m 1 c4305c05`; #507 `git revert 5caec00`;
   #502 `git revert -m 1 c73d997`.
+
+## 2026-12-25 — Ledger correction addendum (docs-only, C8-exempt): #512/#513/#514 closeout
+
+- **#506 closed superseded** at 2026-12-25T10:01:19Z (tip `41de4c24`);
+  work landed via #510 `c4305c05`. This corrects the stale "still OPEN"
+  line in the section above (C30 accuracy).
+- **#512 merged** `5bb18ce` at 2026-12-25T10:16:06Z (docs-only,
+  deploy-exempt; does not start the C8 production clock).
+- **#497 closed superseded** at 2026-12-25T11:02:10Z. Successor lane
+  `c136dba8` opened #513 at 10:23:15Z; **#514 merged** `1719e95` at
+  2026-12-25T11:02:09Z from lane `3ab4feca` (opened 10:56:44Z) with the
+  identical fix (`COTTON: 0.68` at `lib/livePrice.ts:424`,
+  `test/cottonStaticCents.test.ts`). #513 closed superseded at
+  2026-12-25T11:02:54Z; its exact-head CI `51774027303` PASS 5/5.
+- **Queue deviation (recorded, no revert)**: #514 duplicated #513's task
+  (third duplicate-build race) and took #508's 10:56:22Z P0 slot. Code is
+  correct and the merge was C8-legal against #510. Claim-lock (post claim
+  + branch token, sweep by file+intent) is prescribed before building
+  queued tasks; claim posted on #511 (comment 8064604954) for this fix.
+- **C8 budget**: next safe production-relevant merge
+  **2026-12-25T12:02:09Z** — #508's slot (#508 head `26022174`; run
+  `51769887874` cadence-failed inside #514's window; retrigger at/after
+  12:02:09Z, auditor-executable, all 5 jobs must execute).
+- **Production (re-probed this session)**: `/api/version` =
+  `c73d997c6d9a4f3b7f587a56ea090fcd3fdf0e3c` (server now
+  2026-12-25T11:20:37Z). #510 and #514 are NOT deployed: Vercel
+  `402 DEPLOYMENT_DISABLED` blocks deploys and ingest (founder dashboard
+  OWNER_ACTION). Do not claim deployed until the observed sha matches.
+- **FD numbering**: main still drafts the null-seed contract as "FD-24";
+  renumber to FD-33 is pending in #511 (FD-32 collides with #444's
+  claim). Founder ACCEPT/DECLINE remains unrecorded; FD-23 in effect.
+- **Rollback addendum**: #514 `git revert -m 1 1719e95`;
+  #512 `git revert -m 1 5bb18ce`.
+
+## 2026-12-25 — Addendum (session 3ab4feca): #516 closeout; prod stall root cause confirmed
+
+- **#516 merged** `65a7f08019282c76eaeb4f7024e11fcf94b4a4e0` at
+  2026-12-25T12:07:33Z from exact HEAD
+  `3d3e8881cae0f4cf007f369b09c1a99bd65262cb` (successor to #444, closed
+  superseded; INDEXSTRIP imported with migration renumbered
+  `037->041_market_index_strip.sql` + `DEPLOY_ORDER: apply 041 before
+  deploy` header, C28). Exact-head CI `51781952716` PASS 5/5 executed
+  (Migrations job validated 041 on Postgres 16; Playwright/Lighthouse
+  executed). Local: targeted 50/50 + migrations.rls 3/3, full vitest
+  268 files / 2932 PASS, tsc 0, encoding PASS, branchCheck PASS.
+- **Production root cause (confirms the addendum above)**: Vercel
+  `402 DEPLOYMENT_DISABLED` blocks deploys and ingest. `/api/version`
+  observed `c73d997c6d9a4f3b7f587a56ea090fcd3fdf0e3c` at 10:06:10Z,
+  11:02:18Z, 11:08:16Z and 13:32:34Z — #510/#512/#514/#516/#505 are NOT
+  deployed. Production behaviour of all five is UNVERIFIED.
+- **Ingest verification (13:30Z cron, this session)**: `/api/health` at
+  13:32:35Z and 13:36:40Z — `lastFundamentalsIngestAt` still
+  2026-11-24T13:53:22Z, `lastPriceIngestAt` still 2026-11-23T09:59:06Z,
+  0/896 fresh, status degraded with both staleness reasons named (honest
+  fail-closed; db reachable). Today's 13:30Z `/api/ingest/snapshot` cron
+  landed no `nightly_snapshot` row. Consistent with deployments-disabled;
+  no code defect evidenced (auth/fail-closed paths code-verified).
+- **C8 accounting (production-relevant merges 2026-12-25)**:
+  #510 09:56:22Z → #514 11:02:09Z → #516 12:07:33Z → #505 13:15:11Z
+  (`17f89f5`). Next safe production-relevant merge **14:15:11Z**. Recorded
+  deviation: #516 took the 12:02:09Z slot the correction addendum had
+  reserved for #508 (parallel-session race, claim-lock prescribed above);
+  #508 (OPEN, head `503bcc69`) needs its retrigger/merge reconciled by
+  the steward at/after 14:15:11Z.
+- **OWNER_ACTIONs (founder dashboard)**: re-enable Vercel deployments;
+  apply migration 041 before/with the deploy carrying #516 (DEPLOY_ORDER);
+  audit `CRON_SECRET` / `QUOTES_WARM_SECRET` presence (Vercel prod env +
+  Actions secret); then re-probe `/api/version` (expect `17f89f5` or
+  newer), `/api/health`, cotton rendering `0.68 $/lb`, and the index
+  strip's honest empty state. Coordinate with ingest lane #350 (disjoint
+  files). FD-24/FD-33 renumber + founder ACCEPT/DECLINE still unrecorded
+  (see correction addendum); FD-23 in effect.
+- **Rollback addendum**: #516 `git revert -m 1 65a7f080` (schema rollback
+  recorded in the 041 header); #505 `git revert -m 1 17f89f5`.

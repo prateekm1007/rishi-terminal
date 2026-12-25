@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { WorldMarketsGrid } from '../../components/markets/WorldMarketsGrid';
 import Link from 'next/link';
 import { useLanguage } from '../../lib/language';
+import { computePulseMood } from '../../lib/pulse/mood';
 import {
   MACRO_REGIME as MACRO_REGIME_EN,
   MACRO_INDICATORS as MACRO_INDICATORS_EN,
@@ -139,6 +140,17 @@ function getPct(x: any): number {
   if (typeof x.pChange === 'number') return x.pChange;
   if (typeof x.change === 'number' && typeof x.price === 'number' && x.price !== 0) return (x.change / x.price) * 100;
   return 0;
+}
+
+/** AUDIT P0: the mood's index leg must distinguish "unobserved" (null)
+ *  from a real 0% move — getPct's 0 default is for the other consumers. */
+function getPctObserved(x: any): number | null {
+  if (!x) return null;
+  if (typeof x.changePercent === 'number') return x.changePercent;
+  if (typeof x.percentChange === 'number') return x.percentChange;
+  if (typeof x.pChange === 'number') return x.pChange;
+  if (typeof x.change === 'number' && typeof x.price === 'number' && x.price !== 0) return (x.change / x.price) * 100;
+  return null;
 }
 
 function clamp(n: number, lo: number, hi: number) {
@@ -376,29 +388,14 @@ export default function MarketPulsePage() {
   }, [prices, breadth, hist30d]);
 
   const mood = useMemo(() => {
-    const ad = safeNum(breadth?.breadth?.advanceDeclineRatio);
-    const niftyChg = getPct(prices?.['NIFTY50']);
-
-    let score = 50;
-    if (ad !== null) score += (ad - 1) * 25;
-    score += niftyChg * 10;
-    score = clamp(Math.round(score), 0, 100);
-
-    let m = 'NEUTRAL';
-    let color = 'var(--amber)';
-    // PULSE-MOOD (founder direction 4, 2026-10-10): descriptive mood
-    // readouts only — what the readings show, never what the user
-    // should do. The positioning vocabulary of the old wording is
-    // pinned absent across the whole page by
-    // test/pulse.moodVocabulary.test.ts.
-    let description = 'Mixed signals across breadth and momentum readings.';
-
-    if (score >= 70) { m = 'BULLISH'; color = 'var(--green)'; description = 'Broad strength and positive momentum.'; }
-    else if (score >= 55) { m = 'CAUTIOUSLY BULLISH'; color = '#34D399'; description = 'Positive bias with uneven individual readings.'; }
-    else if (score <= 30) { m = 'BEARISH'; color = 'var(--red)'; description = 'Risk-off conditions across risk assets.'; }
-    else if (score <= 45) { m = 'CAUTIOUSLY BEARISH'; color = '#FB923C'; description = 'Weak undertone with defensive sectors holding better.'; }
-
-    return { mood: m, score, color, description };
+    // AUDIT P0: with no current breadth ratio and no observed index move
+    // the mood is unavailable (score null) — never a default NEUTRAL 50.
+    // The descriptive readout strings live in lib/pulse/mood.ts.
+    const computed = computePulseMood({
+      adRatio: safeNum(breadth?.breadth?.advanceDeclineRatio),
+      niftyChangePct: getPctObserved(prices?.['NIFTY50']),
+    });
+    return { mood: computed.label, score: computed.score, color: computed.color, description: computed.description };
   }, [breadth, prices]);
 
   const dynamicStances = useMemo(() => PHILOSOPHER_STANCES.map((ph: any) => ({
@@ -407,7 +404,7 @@ export default function MarketPulsePage() {
       ph.philosopher,
       MACRO_REGIME.label,
       ph.indicators || [],
-      mood.score,
+      mood.score ?? undefined,
       liveContext ?? undefined
     ),
   })), [mood.score, liveContext]);
@@ -482,7 +479,7 @@ export default function MarketPulsePage() {
             <div style={{ fontSize: 24, fontWeight: 900, color: mood.color, fontFamily: 'var(--font-serif)', lineHeight: 1 }}>
               {mood.mood}
             </div>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>{t('pulse.scoreLabel')}: {mood.score}/100</div>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>{t('pulse.scoreLabel')}: {mood.score === null ? '—' : `${mood.score}/100`}</div>
           </div>
         </div>
 

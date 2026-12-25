@@ -2,7 +2,7 @@
 // SNAPSHOT_BATCH_V3 - Pure fetch, no Supabase JS client, Node 20 compatible
 
 import { STOCKS } from "../data/stocks";
-import { buildConsensus } from "../lib/consensus";
+import { getStockScore } from "../lib/scoring";  // PR-H: the canonical scoring surface
 import { SCORE_ENGINE_VERSION } from "../lib/consensus/version";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -105,7 +105,12 @@ async function snapshotNewStocks() {
     for (const sym of chunk) {
       try {
         const stock     = STOCKS[sym];
-        const consensus = buildConsensus(stock);
+        // PR-H: score through the canonical gate — getStockScore applies
+        // the P0-2/P0-3/P0-4 honesty layer (null-never-0, sector gates,
+        // threshold honesty) that buildConsensus alone does not. Nothing
+        // writes a snapshot verdict without passing through the same
+        // surface the stock pages render (lib/scoring/index.ts:20).
+        const consensus = getStockScore(stock);
 
         // T11: fail closed — null consensus (insufficient data) is skipped,
         // never persisted as 0, which would corrupt the historical series.

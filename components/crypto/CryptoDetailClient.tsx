@@ -134,8 +134,12 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
   };
 
   const onchain = CRYPTO_ONCHAIN[asset.symbol] ?? {};
+  // S0G audit: the ungrounded static on-chain metrics are null in the data
+  // layer; a nulled field renders NO row (its insight was a claim the data
+  // never supported). The remaining rows (dominance, any future sourced
+  // feed) carry their own provenance at the render site.
   const onchainEdge = [
-    ...(onchain.dominance !== undefined ? [{
+    ...(onchain.dominance !== undefined && onchain.dominance !== null ? [{
       metric: 'Market Dominance',
       stockVal: onchain.dominance, sectorAvg: 5, unit: '%', higherIsBetter: true,
       insight: onchain.dominance > 15
@@ -144,7 +148,7 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
         ? `${onchain.dominance}% dominance — established mid-cap with real market share`
         : `${onchain.dominance}% dominance — small-cap, higher beta and higher risk`,
     }] : []),
-    ...(onchain.fundingRate !== undefined ? [{
+    ...(onchain.fundingRate !== undefined && onchain.fundingRate !== null ? [{
       metric: 'Funding Rate (8h Perps)',
       stockVal: onchain.fundingRate, sectorAvg: 0.01, unit: '%', higherIsBetter: false,
       insight: onchain.fundingRate > 0.02
@@ -153,14 +157,14 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
         ? 'Negative funding — shorts pay longs, contrarian bullish setup'
         : 'Neutral funding — leverage balanced, healthy derivatives market',
     }] : []),
-    ...(onchain.openInterest !== undefined ? [{
+    ...(onchain.openInterest !== undefined && onchain.openInterest !== null ? [{
       metric: 'Futures Open Interest',
       stockVal: onchain.openInterest, sectorAvg: 1, unit: '$B', higherIsBetter: true,
       insight: onchain.openInterest > 10
         ? `$${onchain.openInterest}B OI — deep derivatives market, watch for cascading liquidations`
         : `$${onchain.openInterest}B OI — moderate leverage in the system`,
     }] : []),
-    ...(onchain.exchangeNetflow !== undefined ? [{
+    ...(onchain.exchangeNetflow !== undefined && onchain.exchangeNetflow !== null ? [{
       metric: 'Exchange Netflow (7D)',
       stockVal: onchain.exchangeNetflow, sectorAvg: 0, unit: 'K', higherIsBetter: false,
       insight: onchain.exchangeNetflow < -10
@@ -169,7 +173,7 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
         ? `${onchain.exchangeNetflow}K coins moved TO exchanges — potential sell pressure`
         : 'Balanced exchange flows — no strong accumulation or distribution signal',
     }] : []),
-    ...(onchain.mvrv !== undefined ? [{
+    ...(onchain.mvrv !== undefined && onchain.mvrv !== null ? [{
       metric: 'MVRV Ratio',
       stockVal: onchain.mvrv, sectorAvg: 1.8, unit: 'x', higherIsBetter: false,
       insight: onchain.mvrv > 3.5
@@ -178,14 +182,14 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
         ? `MVRV ${onchain.mvrv} — below realized value, historically a generational accumulation zone`
         : `MVRV ${onchain.mvrv} — fair-value band, neither euphoria nor capitulation`,
     }] : []),
-    ...(onchain.tvl !== undefined ? [{
+    ...(onchain.tvl !== undefined && onchain.tvl !== null ? [{
       metric: 'DeFi TVL',
       stockVal: onchain.tvl, sectorAvg: 2, unit: '$B', higherIsBetter: true,
       insight: onchain.tvl > 10
         ? `$${onchain.tvl}B locked — major DeFi hub, strong protocol revenue base`
         : `$${onchain.tvl}B locked — growing on-chain economic activity`,
     }] : []),
-    ...(onchain.activeAddresses !== undefined ? [{
+    ...(onchain.activeAddresses !== undefined && onchain.activeAddresses !== null ? [{
       metric: 'Active Addresses (Daily)',
       stockVal: onchain.activeAddresses, sectorAvg: 100, unit: 'K', higherIsBetter: true,
       insight: onchain.activeAddresses > 500
@@ -242,12 +246,12 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
             </div>
             <div style={{ fontSize: 11, fontWeight: 700, color: '#D4AF37', marginBottom: 12 }}>TECHNICAL EDGE</div>
             {technicalEdge.map((te, i) => {
-              const good = te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg;
+              const good = te.stockVal !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
               return (
                 <div key={i} style={{ marginBottom: 10, padding: 12, background: 'rgba(17,24,39,0.8)', border: `1px solid ${good ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}`, borderRadius: 8 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
                     <span style={{ fontSize: 11, fontWeight: 700, color: '#F8FAFC' }}>{te.metric}</span>
-                    <span style={{ fontSize: 11, color: good ? '#22C55E' : '#EF4444', fontWeight: 700 }}>{te.stockVal.toFixed(1)}{te.unit}</span>
+                    <span style={{ fontSize: 11, color: good ? '#22C55E' : '#EF4444', fontWeight: 700 }}>{te.stockVal === null ? 'Unavailable' : te.stockVal.toFixed(1)}{te.unit}</span>
                   </div>
                   <div style={{ fontSize: 10, color: '#D4AF37' }}>{te.insight}</div>
                 </div>
@@ -301,7 +305,7 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
             </div>
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1, display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: 8 }}>
-                {hasLivePrice ? `$${displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : '—'}
+                {hasLivePrice && displayPrice !== null ? `$${displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : '—'}
                 <ProvenanceChip state={hasLivePrice ? 'live' : 'reference'} title={hasLivePrice ? 'Live price observation' : 'Live price unavailable — static reference price withheld (AUDIT P0)'} />
               </div>
               <div style={{ fontSize: 14, fontWeight: 700, fontFamily: 'monospace', marginTop: 6, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
@@ -453,15 +457,15 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>TECHNICAL EDGE ANALYSIS</div>
               {technicalEdge.map((te, i) => {
-                const good = te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg;
+                const good = te.stockVal !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
                 return (
                   <div key={i} style={{ marginBottom: 16, padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: `1px solid ${good ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}` }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                       <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>{te.metric}</span>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: good ? '#22C55E' : '#EF4444' }}>{te.stockVal.toFixed(1)}{te.unit}</span>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: good ? '#22C55E' : '#EF4444' }}>{te.stockVal === null ? 'Unavailable' : te.stockVal.toFixed(1)}{te.unit}</span>
                     </div>
                     <div style={{ height: 6, background: 'rgba(51,65,85,0.5)', borderRadius: 3, marginBottom: 8, overflow: 'hidden' }}>
-                      <div style={{ height: '100%', width: Math.min(100, Math.max(0, Math.abs(te.stockVal))) + '%', background: good ? '#22C55E' : '#EF4444', borderRadius: 3 }} />
+                      <div style={{ height: '100%', width: (te.stockVal === null ? 0 : Math.min(100, Math.max(0, Math.abs(te.stockVal)))) + '%', background: good ? '#22C55E' : '#EF4444', borderRadius: 3 }} />
                     </div>
                     <div style={{ fontSize: 10, color: '#D4AF37' }}>{te.insight}</div>
                   </div>
@@ -581,7 +585,7 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>TECHNICAL EDGE</div>
               {technicalEdge.map((te, i) => {
-                const good = te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg;
+                const good = te.stockVal !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
                 return (
                   <div key={i} style={{ marginBottom: 14, padding: 16, background: 'rgba(17,24,39,0.8)', border: `1px solid ${good ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)'}`, borderRadius: 12 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>

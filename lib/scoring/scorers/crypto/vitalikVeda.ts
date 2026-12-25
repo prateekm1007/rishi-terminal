@@ -2,12 +2,15 @@ import 'server-only';
 
 import { CryptoAsset } from '../../../../data/crypto';
 import { RishiScore } from '../../../types';
+import { cryptoPriceData } from './availability';
+import { insufficientDataScore } from '../commodity/availability';
 
 function clamp(v: number, lo = 0, hi = 100) {
   return Math.max(lo, Math.min(hi, v));
 }
 
 export function scoreVitalikVeda(c: CryptoAsset): RishiScore {
+  if (!cryptoPriceData(c)) return insufficientDataScore('Vitalik Veda', 'Protocol Philosopher', 'Ecosystem Builder', 'Crypto');
   const isETH = c.symbol === 'ETH';
   const platformS = isETH ? 100 : c.symbol === 'SOL' || c.symbol === 'AVAX' ? 70 : 35;
   const maS = c.price > c.moving200d ? 100 : clamp((c.price / c.moving200d) * 100);

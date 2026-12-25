@@ -111,7 +111,8 @@ export default function ForexPage() {
       // only a genuine price observation marks the pair spotIsLive.
       if (liveData && typeof liveData.price === 'number' && liveData.price > 0) {
         const liveSpot = liveData.price;
-        const spread = pair.spread || (pair.ask - pair.bid);
+        // S0G-2: seed bid/ask/spread are null — fall back to a 0 spread around the live spot.
+        const spread = pair.spread ?? (pair.ask !== null && pair.bid !== null ? pair.ask - pair.bid : 0);
         const liveVol = typeof liveData.volume24h === 'number' && liveData.volume24h > 0
           ? liveData.volume24h : null;
         return {
@@ -136,8 +137,9 @@ export default function ForexPage() {
   // API discloses none, so this renders the static total WITH a reference
   // chip instead of posing as a live aggregate next to the LIVE badge.
   const liveVolumes = enrichedPairs.filter(p => p.volumeIsLive).map(p => p.volume24h);
-  const totalVolume = (liveVolumes.length > 0 ? liveVolumes : enrichedPairs.map(p => p.volume24h))
-    .reduce((sum, v) => sum + v, 0);
+  const observedVolumes = (liveVolumes.length > 0 ? liveVolumes : enrichedPairs.map(p => p.volume24h))
+    .filter((v): v is number => v !== null);
+  const totalVolume: number | null = observedVolumes.length > 0 ? observedVolumes.reduce((sum, v) => sum + v, 0) : null;
   const volumeIsLive = liveVolumes.length > 0;
 
   const usdInrPair = enrichedPairs.find(p => p.symbol === 'USDINR');
@@ -193,10 +195,10 @@ export default function ForexPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
             {[
               { label: t('forex.avgVolatility'), value: '—', color: 'var(--accent-gold)', bg: 'rgba(255,215,0,0.08)', border: 'rgba(255,215,0,0.2)', chipState: 'reference' as const, chipTitle: 'Volatilities are static reference values — withheld (AUDIT P0)' },
-              { label: t('forex.volume24h'), value: volumeIsLive ? '$' + (totalVolume / 1e9).toFixed(1) + 'B' : '—', color: 'var(--accent-green)', bg: 'rgba(0,186,124,0.08)', border: 'rgba(0,186,124,0.2)', chipState: volumeIsLive ? ('live' as const) : ('reference' as const), chipTitle: volumeIsLive ? 'Sum of live volumes' : 'FX is over-the-counter — no consolidated volume exists; the rate API discloses no live volume (static aggregate withheld, AUDIT P0)' },
+              { label: t('forex.volume24h'), value: volumeIsLive && totalVolume !== null ? '$' + (totalVolume / 1e9).toFixed(1) + 'B' : '—', color: 'var(--accent-green)', bg: 'rgba(0,186,124,0.08)', border: 'rgba(0,186,124,0.2)', chipState: volumeIsLive ? ('live' as const) : ('reference' as const), chipTitle: volumeIsLive ? 'Sum of live volumes' : 'FX is over-the-counter — no consolidated volume exists; the rate API discloses no live volume (static aggregate withheld, AUDIT P0)' },
               { 
                 label: t('forex.usdInrSpot'), 
-                value: usdInrPair?.spotIsLive ? usdInrPair.spotRate.toFixed(2) : '—',
+                value: usdInrPair?.spotIsLive && usdInrPair.spotRate !== null ? usdInrPair.spotRate.toFixed(2) : '—',
                 change: usdInrPair?.change24h ?? undefined,
                 color: '#60a5fa', 
                 bg: 'rgba(96,165,250,0.08)', 
@@ -206,7 +208,7 @@ export default function ForexPage() {
               },
               { 
                 label: t('forex.eurInrSpot'), 
-                value: eurInrPair?.spotIsLive ? eurInrPair.spotRate.toFixed(2) : '—',
+                value: eurInrPair?.spotIsLive && eurInrPair.spotRate !== null ? eurInrPair.spotRate.toFixed(2) : '—',
                 change: eurInrPair?.change24h ?? undefined,
                 color: '#c084fc', 
                 bg: 'rgba(192,132,252,0.08)', 
@@ -322,7 +324,7 @@ export default function ForexPage() {
                       <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{pair.name}</div>
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', fontWeight: 700, fontSize: 18, color: 'var(--accent-gold)', fontFamily: 'monospace' }}>
-                      {pair.spotIsLive ? pair.spotRate.toFixed(fxDp(pair.spotRate)) : '—'}
+                      {pair.spotIsLive && pair.spotRate !== null ? pair.spotRate.toFixed(fxDp(pair.spotRate)) : '—'}
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', fontFamily: 'monospace' }}>
                       <span style={{ 
@@ -336,13 +338,13 @@ export default function ForexPage() {
                       </span>
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--accent-green)', fontFamily: 'monospace' }}>
-                      {pair.spotIsLive ? pair.bid.toFixed(fxDp(pair.bid)) : '—'}
+                      {pair.spotIsLive && pair.bid !== null ? pair.bid.toFixed(fxDp(pair.bid)) : '—'}
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--accent-red)', fontFamily: 'monospace' }}>
-                      {pair.spotIsLive ? pair.ask.toFixed(fxDp(pair.ask)) : '—'}
+                      {pair.spotIsLive && pair.ask !== null ? pair.ask.toFixed(fxDp(pair.ask)) : '—'}
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace', fontSize: 12 }}>
-                      {pair.spotIsLive ? ((pair as any).spread || (pair.ask - pair.bid)).toFixed(fxDp(pair.spread ?? (pair.ask - pair.bid))) : '—'}
+                      {pair.spotIsLive && pair.ask !== null && pair.bid !== null ? ((pair as any).spread || (pair.ask - pair.bid)).toFixed(fxDp(pair.spread ?? (pair.ask - pair.bid))) : '—'}
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
                       {'—'}
@@ -353,8 +355,8 @@ export default function ForexPage() {
                         fontWeight: 700,
                         padding: '4px 10px',
                         borderRadius: 6,
-                        background: volColor(pair.volatility) + '20',
-                        color: volColor(pair.volatility),
+                        background: pair.volatility === null ? 'var(--text-secondary)20' : volColor(pair.volatility) + '20',
+                        color: pair.volatility === null ? 'var(--text-secondary)' : volColor(pair.volatility),
                         fontFamily: 'monospace',
                       }}>
                         {'—'}

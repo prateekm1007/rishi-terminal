@@ -2,12 +2,15 @@ import 'server-only';
 
 import { CryptoAsset } from '../../../../data/crypto';
 import { RishiScore } from '../../../types';
+import { cryptoPriceData } from './availability';
+import { insufficientDataScore } from '../commodity/availability';
 
 function clamp(v: number, lo = 0, hi = 100) {
   return Math.max(lo, Math.min(hi, v));
 }
 
 export function scoreBitcoinMaximalist(c: CryptoAsset): RishiScore {
+  if (!cryptoPriceData(c)) return insufficientDataScore('Bitcoin Maximalist', 'Digital Gold Guru', 'Store of Value', 'Crypto');
   const aboveMA = c.price > c.moving200d;
   const maS = aboveMA ? 100 : clamp((c.price / c.moving200d) * 100);
   const athDistS = clamp(100 + c.fromAth);

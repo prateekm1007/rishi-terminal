@@ -78,7 +78,8 @@ export default function CryptoPage() {
     CRYPTO_ASSETS.forEach(asset => {
       const livePrice = prices[asset.symbol];
       // G6: an unobserved price is skipped in the derivation — never read as 0.
-      if (livePrice && typeof livePrice.price === 'number') {
+      // S0G-2: seed caps/prices are null until a feed observes them.
+      if (livePrice && typeof livePrice.price === 'number' && asset.marketCap !== null && asset.price !== null) {
         sum += livePrice.price * (asset.marketCap / asset.price);
       }
     });

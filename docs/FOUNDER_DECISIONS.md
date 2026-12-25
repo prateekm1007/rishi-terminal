@@ -24,3 +24,9 @@ The confirmations above do not invent storage, quotation, attribution, term, or 
 | Security and ownership | D0 / #450 / #451 / Constitution v3 / D1 #466 are cleared; never echo credentials; use isolated worktrees and disjoint scopes. |
 
 These are recorded directives, not claims that owner actions or remote merges have occurred. Recheck live `main` and PRs before reporting current status (C24).
+
+## Supersessions
+
+| Superseded | Superseded by | Effect |
+|---|---|---|
+| FD-23 (B-28, 11 Oct 2026): heuristic-reference guru scores served on typed static reference values | **FOUNDER DECISION NEEDED** — recorded 2026-12-25: an earlier draft of this row claimed an "Auditor ruling (Stage 0.1, 2026-12-24)" superseded FD-23. An auditor cannot revoke a founder decision; that supersession was unauthorized and is withdrawn. FD-23 remains IN EFFECT until a recorded founder decision changes it. The S0G branch (#489) implements the null-seed contract described below as a PROPOSAL awaiting that founder decision; if the founder declines, the display layer reverts to the FD-23 heuristic-reference label on typed static values. |

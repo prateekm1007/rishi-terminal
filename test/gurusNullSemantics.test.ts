@@ -78,20 +78,16 @@ describe("§14 /api/gurus — unavailable change is NEVER a fabricated 0%", () =
     const allText = body.gurus.map((g) => [g.insight, ...g.comps.map((c) => c.detail)].join(" | ")).join(" || ");
     expect(allText).not.toContain("0.00%");
 
-    // Round-47 P0-5 re-pin, SUPERSEDED by FD-23 (founder order 11 Oct
-    // 2026, words verbatim: "Crypto cards score and category back on
-    // reference data."): with reference-only indicators the crypto
-    // record is seed quality — the wire now serves the heuristic-reference
-    // OUTPUT (score + P0-6 category, the founder's label) while the
-    // VERDICT CONTENT (insight/comps) stays withheld, so the seed-change
-    // wording ("2.45%") still never renders. The §14 fallback still feeds
-    // the SCORER INPUT (route line: change24h: live?.changePct ??
-    // asset.change24h) — and the insight will render again verbatim the
-    // day live indicators make a record live-quality.
+    // Stage 0.1 (2026-12-24) SUPERSEDES FD-23: a live price/change does
+    // not observe RSI / 200D MA / ATH distance (seed rows are null), so
+    // the scorer guard returns score: null and the gate serves the
+    // heuristic-reference OUTPUT with no number and no verdict content.
+    // The §14 fallback still feeds the SCORER INPUT — and a score will
+    // render again the day live indicators make a record live-quality.
     const satoshi = body.gurus.find((g) => g.id === "satoshi");
     expect(satoshi?.outputType).toBe("heuristic-reference");
-    expect(typeof satoshi?.score).toBe("number");
-    expect(satoshi?.category).not.toBeNull();
+    expect(satoshi?.score).toBeNull();
+    expect(satoshi?.category).toBeNull();
     expect(satoshi?.label).toBe("Heuristic reference — static reference inputs, not a verdict");
     expect(satoshi?.insight).toBe("");
     expect(satoshi?.comps).toEqual([]);
@@ -104,16 +100,16 @@ describe("§14 /api/gurus — unavailable change is NEVER a fabricated 0%", () =
     const res = await gurusGET(makeGetReq("http://x/api/gurus?kind=crypto"));
     const body = (await res.json()) as { gurus: Array<{ id: string; outputType: string; score: number | null; category: string | null; label: string; insight: string }> };
     const satoshi = body.gurus.find((g) => g.id === "satoshi");
-    // Round-47 P0-5 re-pin, SUPERSEDED by FD-23 (11 Oct 2026): a live
-    // price + live change does NOT make the record live quality — the
-    // RSI / 200D MA / ATH indicators are still reference values, so the
-    // wire serves the heuristic-reference output, not the verdict (the
-    // insight still never renders "-1.25%"; the scorer input regression
-    // is covered by the gate structure — the §14 input path is unchanged
+    // Stage 0.1 (2026-12-24) SUPERSEDES FD-23: a live price + live
+    // change does NOT make the record live quality — the RSI / 200D MA /
+    // ATH indicators are unobserved (null seed rows), so the scorer
+    // guard yields score: null / category: null, and the gate serves
+    // the heuristic-reference output, not the verdict (the insight
+    // still never renders "-1.25%"; the §14 input path is unchanged
     // in the route).
     expect(satoshi?.outputType).toBe("heuristic-reference");
-    expect(typeof satoshi?.score).toBe("number");
-    expect(satoshi?.category).not.toBeNull();
+    expect(satoshi?.score).toBeNull();
+    expect(satoshi?.category).toBeNull();
     expect(satoshi?.insight).toBe("");
   });
 

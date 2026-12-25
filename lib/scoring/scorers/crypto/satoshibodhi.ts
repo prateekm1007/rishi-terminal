@@ -2,12 +2,15 @@ import 'server-only';
 
 import { CryptoAsset } from '../../../../data/crypto';
 import { RishiScore } from '../../../types';
+import { cryptoPriceData } from './availability';
+import { insufficientDataScore } from '../commodity/availability';
 
 function clamp(v: number, lo = 0, hi = 100) {
   return Math.max(lo, Math.min(hi, v));
 }
 
 export function scoreSatoshiBodhi(c: CryptoAsset): RishiScore {
+  if (!cryptoPriceData(c)) return insufficientDataScore('Satoshi Bodhi', 'Sound Money Sage', 'Digital Scarcity', 'Crypto');
   const isBTC = c.symbol === 'BTC';
   const soundMoneyS = isBTC ? 100 : 30;
   const aboveMA = c.price > c.moving200d;

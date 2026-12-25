@@ -9,7 +9,7 @@ export function buildAssetContext(asset: UniversalAsset): string {
     case "crypto":
       return `
 Crypto Asset: ${asset.name} (${asset.symbol})
-Price: ${asset.price.toLocaleString('en-US')}
+Price: ${asset.price === null ? 'Unavailable' : asset.price.toLocaleString('en-US')}
 Market Cap: ${(asset.marketCap ?? meta.marketCap ?? 'unavailable')}
 24h Volume: ${(asset.volume24h ?? meta.volume24h ?? 'unavailable')}
 24h Change: ${asset.change24h === null || asset.change24h === undefined ? 'unavailable (no 24h observation)' : `${asset.change24h}%`}

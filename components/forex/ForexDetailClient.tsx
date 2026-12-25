@@ -41,14 +41,19 @@ const MACRO_RISHIS = [
   },
 ];
 
-function trendColor(val: number) { return val >= 0 ? '#22C55E' : '#EF4444'; }
-function volColor(vol: number) { return vol < 5 ? '#22C55E' : vol < 7 ? '#D4AF37' : '#EF4444'; }
-function scoreColor(s: number) { return s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444'; }
+function trendColor(val: number | null) { return val === null ? 'var(--text-muted)' : val >= 0 ? '#22C55E' : '#EF4444'; }
+function volColor(vol: number | null) { return vol === null ? 'var(--text-muted)' : vol < 5 ? '#22C55E' : vol < 7 ? '#D4AF37' : '#EF4444'; }
+function scoreColor(s: number | null) { return s === null ? 'var(--text-muted)' : s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444'; }
 
 // G6: the live overlay makes change24h nullable (unobserved = null). An
 // unobserved trend is scored as not-bullish and labelled 'unobserved' —
 // it is never read as a 0% move.
-function scoreMacroRishi(pair: Omit<ForexPair, 'change24h'> & { change24h: number | null }, rishiName: string): { score: number; signal: string; reasoning: string; comps: Array<{ label: string; v: number; detail: string }> } {
+function scoreMacroRishi(pair: Omit<ForexPair, 'change24h'> & { change24h: number | null }, rishiName: string): { score: number | null; signal: string; reasoning: string; comps: Array<{ label: string; v: number; detail: string }> } {
+  // S0G-2: unobserved spot/PPP/carry/volatility -> score null, never a
+  // verdict computed from null-as-zero inputs.
+  if (pair.spotRate === null || pair.pppValue === null || pair.pppValue === 0 || pair.interestDiff.diff === null || pair.volatility === null) {
+    return { score: null, signal: 'UNAVAILABLE', reasoning: 'Insufficient Data — no live price observation.', comps: [] };
+  }
   const pppDev = Math.abs((pair.spotRate - pair.pppValue) / pair.pppValue * 100);
   const carryScore = Math.min(100, Math.max(0, 50 + pair.interestDiff.diff * 10));
   const volScore = pair.volatility < 5 ? 80 : pair.volatility < 7 ? 60 : 40;
@@ -104,8 +109,8 @@ const { price: livePriceData } = usePrice(forexSymbol);
   };
 
   const change1D: number | null = livePair.change24h;
-  const pppDeviation = ((livePair.spotRate - livePair.pppValue) / livePair.pppValue * 100);
-  const isOvervalued = livePair.spotRate > livePair.pppValue;
+  const pppDeviation: number | null = (livePair.spotRate === null || livePair.pppValue === null || livePair.pppValue === 0) ? null : ((livePair.spotRate - livePair.pppValue) / livePair.pppValue * 100);
+  const isOvervalued = livePair.spotRate !== null && livePair.pppValue !== null && livePair.spotRate > livePair.pppValue;
 
   // P0-5 (round 47, founder order: every surface calls the ONE verdict
   // gate): the macro-rishi cards score this pair from carry, volatility
@@ -123,17 +128,18 @@ const { price: livePriceData } = usePrice(forexSymbol);
   const verdictsAllowedHere = verdictsAllowed(macroQuality);
 
   const rishiScores = MACRO_RISHIS.map(r => ({ ...r, result: scoreMacroRishi(livePair, r.name) }));
-  const avgScore = Math.round(rishiScores.reduce((s, r) => s + r.result.score, 0) / rishiScores.length);
+  const scoredRishis = rishiScores.filter(r => r.result.score !== null);
+  const avgScore: number | null = scoredRishis.length > 0 ? Math.round(scoredRishis.reduce((s, r) => s + (r.result.score as number), 0) / scoredRishis.length) : null;
 
-  const bulls = rishiScores.filter(r => r.result.score >= 65);
-  const bears = rishiScores.filter(r => r.result.score < 45);
-  const neutrals = rishiScores.filter(r => r.result.score >= 45 && r.result.score < 65);
+  const bulls = rishiScores.filter(r => r.result.score !== null && r.result.score >= 65);
+  const bears = rishiScores.filter(r => r.result.score !== null && r.result.score < 45);
+  const neutrals = rishiScores.filter(r => r.result.score !== null && r.result.score >= 45 && r.result.score < 65);
 
   const technicalEdge = [
-    { metric: 'Carry Trade Yield', stockVal: Math.abs(livePair.interestDiff.diff), sectorAvg: 1.5, unit: '%', higherIsBetter: true, insight: livePair.interestDiff.diff > 1.5 ? `Strong positive carry of ${livePair.interestDiff.diff.toFixed(2)}% favors ${livePair.baseCurrency} longs` : 'Low carry yield — FX gains required for profitability' },
-    { metric: 'PPP Deviation', stockVal: Math.abs(pppDeviation), sectorAvg: 5, unit: '%', higherIsBetter: false, insight: `${livePair.baseCurrency} is ${isOvervalued ? 'overvalued' : 'undervalued'} by ${Math.abs(pppDeviation).toFixed(1)}% vs PPP fair value` },
-    { metric: 'Volatility', stockVal: livePair.volatility, sectorAvg: 5, unit: '%', higherIsBetter: false, insight: livePair.volatility < 5 ? 'Low volatility — stable trend regime' : livePair.volatility < 7 ? 'Moderate volatility — size positions carefully' : 'High volatility — use tighter stops' },
-    { metric: 'Rate Differential', stockVal: livePair.interestDiff.base, sectorAvg: livePair.interestDiff.quote, unit: '%', higherIsBetter: true, insight: `${livePair.baseCurrency} at ${livePair.interestDiff.base.toFixed(2)}% vs ${livePair.quoteCurrency} at ${livePair.interestDiff.quote.toFixed(2)}%` },
+    { metric: 'Carry Trade Yield', stockVal: livePair.interestDiff.diff === null ? null : Math.abs(livePair.interestDiff.diff), sectorAvg: 1.5, unit: '%', higherIsBetter: true, insight: livePair.interestDiff.diff === null ? 'Carry unavailable — no rate observation.' : livePair.interestDiff.diff > 1.5 ? `Strong positive carry of ${livePair.interestDiff.diff.toFixed(2)}% favors ${livePair.baseCurrency} longs` : 'Low carry yield — FX gains required for profitability' },
+    { metric: 'PPP Deviation', stockVal: pppDeviation === null ? null : Math.abs(pppDeviation), sectorAvg: 5, unit: '%', higherIsBetter: false, insight: pppDeviation === null ? 'PPP deviation unavailable — no spot observation.' : `${livePair.baseCurrency} is ${isOvervalued ? 'overvalued' : 'undervalued'} by ${Math.abs(pppDeviation).toFixed(1)}% vs PPP fair value` },
+    { metric: 'Volatility', stockVal: livePair.volatility, sectorAvg: 5, unit: '%', higherIsBetter: false, insight: livePair.volatility === null ? 'Volatility unavailable — no observation.' : livePair.volatility < 5 ? 'Low volatility — stable trend regime' : livePair.volatility < 7 ? 'Moderate volatility — size positions carefully' : 'High volatility — use tighter stops' },
+    { metric: 'Rate Differential', stockVal: livePair.interestDiff.base, sectorAvg: livePair.interestDiff.quote, unit: '%', higherIsBetter: true, insight: (livePair.interestDiff.base === null || livePair.interestDiff.quote === null) ? 'Rate differential unavailable — no policy-rate observation.' : `${livePair.baseCurrency} at ${livePair.interestDiff.base.toFixed(2)}% vs ${livePair.quoteCurrency} at ${livePair.interestDiff.quote.toFixed(2)}%` },
   ];
 
   return (
@@ -153,7 +159,7 @@ const { price: livePriceData } = usePrice(forexSymbol);
                   <div key={i} style={{ marginBottom: 12 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
                       <span style={{ fontSize: 12, fontWeight: 700, color: '#F8FAFC' }}>{r.name}</span>
-                      <span style={{ color: '#22C55E', fontWeight: 700 }}>{r.result.score}</span>
+                      <span style={{ color: '#22C55E', fontWeight: 700 }}>{r.result.score ?? '—'}</span>
                     </div>
                     <div style={{ fontSize: 10, color: '#94A3B8' }}>{r.result.reasoning}</div>
                   </div>
@@ -166,7 +172,7 @@ const { price: livePriceData } = usePrice(forexSymbol);
                   <div key={i} style={{ marginBottom: 12 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
                       <span style={{ fontSize: 12, fontWeight: 700, color: '#F8FAFC' }}>{r.name}</span>
-                      <span style={{ color: '#EF4444', fontWeight: 700 }}>{r.result.score}</span>
+                      <span style={{ color: '#EF4444', fontWeight: 700 }}>{r.result.score ?? '—'}</span>
                     </div>
                     <div style={{ fontSize: 10, color: '#94A3B8' }}>{r.result.reasoning}</div>
                   </div>
@@ -175,12 +181,12 @@ const { price: livePriceData } = usePrice(forexSymbol);
             </div>
             <div style={{ fontSize: 11, fontWeight: 700, color: '#D4AF37', marginBottom: 12 }}>MACRO EDGE</div>
             {technicalEdge.map((te, i) => {
-              const good = te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg;
+              const good = te.stockVal !== null && te.sectorAvg !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
               return (
                 <div key={i} style={{ marginBottom: 10, padding: 12, background: 'rgba(17,24,39,0.8)', border: `1px solid ${good ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}`, borderRadius: 8 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
                     <span style={{ fontSize: 11, fontWeight: 700, color: '#F8FAFC' }}>{te.metric}</span>
-                    <span style={{ fontSize: 11, color: good ? '#22C55E' : '#EF4444', fontWeight: 700 }}>{te.stockVal.toFixed(2)}{te.unit}</span>
+                    <span style={{ fontSize: 11, color: good ? '#22C55E' : '#EF4444', fontWeight: 700 }}>{te.stockVal === null ? 'Unavailable' : te.stockVal.toFixed(2)}{te.unit}</span>
                   </div>
                   <div style={{ fontSize: 10, color: '#D4AF37' }}>{te.insight}</div>
                 </div>
@@ -226,11 +232,11 @@ const { price: livePriceData } = usePrice(forexSymbol);
               </div>
             </div>
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1 }}>{hasLiveSpot ? livePair.spotRate.toFixed(4) : '—'}</div>
+              <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1 }}>{hasLiveSpot && livePair.spotRate !== null ? livePair.spotRate.toFixed(4) : '—'}</div>
               <div style={{ fontSize: 14, fontWeight: 700, fontFamily: 'monospace', marginTop: 6, color: change1D === null ? 'var(--text-muted)' : trendColor(change1D) }}>
                 {change1D === null ? '— 24h change not observed' : `${change1D >= 0 ? '+' : ''}${change1D.toFixed(2)}%`}
               </div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Spread: {hasLiveSpot ? livePair.spread.toFixed(4) : '—'}</div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Spread: {hasLiveSpot && livePair.spread !== null ? livePair.spread.toFixed(4) : '—'}</div>
             </div>
           </div>
         </div>
@@ -265,7 +271,7 @@ const { price: livePriceData } = usePrice(forexSymbol);
               <div style={{ fontSize: 80, fontWeight: 900, fontFamily: 'monospace', color: verdictsAllowedHere ? scoreColor(avgScore) : 'var(--text-muted)', lineHeight: 1 }}>{verdictsAllowedHere ? avgScore : '—'}</div>
               <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8 }}>
                 {verdictsAllowedHere
-                  ? (avgScore >= 70 ? 'Bullish — Macro conditions favor ' + livePair.baseCurrency : avgScore >= 50 ? 'Neutral — Mixed signals, range-bound likely' : 'Bearish — Macro headwinds for ' + livePair.baseCurrency)
+                  ? (avgScore !== null && avgScore >= 70 ? 'Bullish — Macro conditions favor ' + livePair.baseCurrency : avgScore !== null && avgScore >= 50 ? 'Neutral — Mixed signals, range-bound likely' : 'Bearish — Macro headwinds for ' + livePair.baseCurrency)
                   : 'No Verdict — the carry, volatility and PPP inputs are static reference data'}
               </div>
               <div style={{ display: 'flex', justifyContent: 'center', gap: 24, marginTop: 24 }}>
@@ -284,10 +290,10 @@ const { price: livePriceData } = usePrice(forexSymbol);
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>BID / ASK / SPREAD</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 14 }}>
                 {[
-                  { label: 'Bid', value: hasLiveSpot ? livePair.bid.toFixed(4) : '—', color: '#22C55E' },
-                  { label: 'Ask', value: hasLiveSpot ? livePair.ask.toFixed(4) : '—', color: '#EF4444' },
-                  { label: 'Spread', value: hasLiveSpot ? livePair.spread.toFixed(4) : '—', color: '#D4AF37' },
-                  { label: 'Mid', value: ((livePair.bid + livePair.ask) / 2).toFixed(4), color: 'var(--text-primary)' },
+                  { label: 'Bid', value: hasLiveSpot && livePair.bid !== null ? livePair.bid.toFixed(4) : '—', color: '#22C55E' },
+                  { label: 'Ask', value: hasLiveSpot && livePair.ask !== null ? livePair.ask.toFixed(4) : '—', color: '#EF4444' },
+                  { label: 'Spread', value: hasLiveSpot && livePair.spread !== null ? livePair.spread.toFixed(4) : '—', color: '#D4AF37' },
+                  { label: 'Mid', value: (livePair.bid !== null && livePair.ask !== null) ? ((livePair.bid + livePair.ask) / 2).toFixed(4) : '—', color: 'var(--text-primary)' },
                 ].map(m => (
                   <div key={m.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>{m.label.toUpperCase()}</div>
@@ -302,10 +308,10 @@ const { price: livePriceData } = usePrice(forexSymbol);
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>FORWARD RATES</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
                 {[
-                  { label: '1 Month', value: livePair.forward1M.toFixed(4) },
-                  { label: '3 Months', value: livePair.forward3M.toFixed(4) },
-                  { label: '6 Months', value: livePair.forward6M.toFixed(4) },
-                  { label: '12 Months', value: livePair.forward12M.toFixed(4) },
+                  { label: '1 Month', value: livePair.forward1M === null ? 'Unavailable' : livePair.forward1M.toFixed(4) },
+                  { label: '3 Months', value: livePair.forward3M === null ? 'Unavailable' : livePair.forward3M.toFixed(4) },
+                  { label: '6 Months', value: livePair.forward6M === null ? 'Unavailable' : livePair.forward6M.toFixed(4) },
+                  { label: '12 Months', value: livePair.forward12M === null ? 'Unavailable' : livePair.forward12M.toFixed(4) },
                 ].map(f => (
                   <div key={f.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6 }}>{f.label}</div>
@@ -320,9 +326,9 @@ const { price: livePriceData } = usePrice(forexSymbol);
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>INTEREST RATE DIFFERENTIAL</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
                 {[
-                  { label: `${livePair.baseCurrency} Rate`, value: `${livePair.interestDiff.base.toFixed(2)}%`, color: '#60a5fa' },
-                  { label: `${livePair.quoteCurrency} Rate`, value: `${livePair.interestDiff.quote.toFixed(2)}%`, color: '#c084fc' },
-                  { label: 'Differential', value: `${livePair.interestDiff.diff >= 0 ? '+' : ''}${livePair.interestDiff.diff.toFixed(2)}%`, color: livePair.interestDiff.diff >= 0 ? '#22C55E' : '#EF4444' },
+                  { label: `${livePair.baseCurrency} Rate`, value: livePair.interestDiff.base === null ? 'Unavailable' : `${livePair.interestDiff.base.toFixed(2)}%`, color: '#60a5fa' },
+                  { label: `${livePair.quoteCurrency} Rate`, value: livePair.interestDiff.quote === null ? 'Unavailable' : `${livePair.interestDiff.quote.toFixed(2)}%`, color: '#c084fc' },
+                  { label: 'Differential', value: livePair.interestDiff.diff === null ? 'Unavailable' : `${livePair.interestDiff.diff >= 0 ? '+' : ''}${livePair.interestDiff.diff.toFixed(2)}%`, color: livePair.interestDiff.diff !== null && livePair.interestDiff.diff >= 0 ? '#22C55E' : '#EF4444' },
                 ].map(r => (
                   <div key={r.label} style={{ padding: 16, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>{r.label.toUpperCase()}</div>
@@ -374,8 +380,8 @@ const { price: livePriceData } = usePrice(forexSymbol);
                 {[
                   { label: '1 Day', value: change1D },
                   { label: 'Volatility', value: livePair.volatility, isVol: true },
-                  { label: 'From 52W High', value: -Math.abs(((livePair.high52w - livePair.spotRate) / livePair.high52w) * 100) },
-                  { label: 'From 52W Low', value: Math.abs(((livePair.spotRate - livePair.low52w) / livePair.low52w) * 100) },
+                  { label: 'From 52W High', value: (livePair.high52w === null || livePair.spotRate === null || livePair.high52w === 0) ? null : -Math.abs(((livePair.high52w - livePair.spotRate) / livePair.high52w) * 100) },
+                  { label: 'From 52W Low', value: (livePair.low52w === null || livePair.spotRate === null || livePair.low52w === 0) ? null : Math.abs(((livePair.spotRate - livePair.low52w) / livePair.low52w) * 100) },
                 ].map(p => (
                   <div key={p.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6 }}>{p.label}</div>
@@ -399,9 +405,9 @@ const { price: livePriceData } = usePrice(forexSymbol);
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, marginBottom: 16 }}>
                 {[
-                  { label: 'Spot Rate', value: livePair.spotRate.toFixed(4), color: 'var(--text-primary)' },
-                  { label: 'PPP Fair Value', value: livePair.pppValue.toFixed(4), color: '#D4AF37' },
-                  { label: 'Over/Under Valued', value: `${pppDeviation >= 0 ? '+' : ''}${pppDeviation.toFixed(1)}%`, color: isOvervalued ? '#EF4444' : '#22C55E' },
+                  { label: 'Spot Rate', value: livePair.spotRate === null ? 'Unavailable' : livePair.spotRate.toFixed(4), color: 'var(--text-primary)' },
+                  { label: 'PPP Fair Value', value: livePair.pppValue === null ? 'Unavailable' : livePair.pppValue.toFixed(4), color: '#D4AF37' },
+                  { label: 'Over/Under Valued', value: pppDeviation === null ? 'Unavailable' : `${pppDeviation >= 0 ? '+' : ''}${pppDeviation.toFixed(1)}%`, color: isOvervalued ? '#EF4444' : '#22C55E' },
                 ].map(p => (
                   <div key={p.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>{p.label.toUpperCase()}</div>
@@ -411,7 +417,9 @@ const { price: livePriceData } = usePrice(forexSymbol);
               </div>
               <div style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, borderLeft: '3px solid #D4AF37' }}>
                 <p style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0 }}>
-                  {isOvervalued
+                  {pppDeviation === null
+                    ? 'PPP deviation unavailable — no spot observation.'
+                    : isOvervalued
                     ? `${livePair.baseCurrency} is overvalued by ${Math.abs(pppDeviation).toFixed(1)}% vs ${livePair.quoteCurrency} based on PPP. Ray Dalio's debt cycle model suggests mean reversion risk.`
                     : `${livePair.baseCurrency} is undervalued by ${Math.abs(pppDeviation).toFixed(1)}% vs ${livePair.quoteCurrency} based on PPP. Druckenmiller sees potential upside catalyst if macro turns.`}
                 </p>
@@ -422,15 +430,15 @@ const { price: livePriceData } = usePrice(forexSymbol);
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>MACRO EDGE ANALYSIS</div>
               {technicalEdge.map((te, i) => {
-                const good = te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg;
+                const good = te.stockVal !== null && te.sectorAvg !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
                 return (
                   <div key={i} style={{ marginBottom: 14, padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: `1px solid ${good ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}` }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                       <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>{te.metric}</span>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: good ? '#22C55E' : '#EF4444' }}>{te.stockVal.toFixed(2)}{te.unit}</span>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: good ? '#22C55E' : '#EF4444' }}>{te.stockVal === null ? 'Unavailable' : te.stockVal.toFixed(2)}{te.unit}</span>
                     </div>
                     <div style={{ height: 6, background: 'rgba(51,65,85,0.5)', borderRadius: 3, marginBottom: 8, overflow: 'hidden' }}>
-                      <div style={{ height: '100%', width: Math.min(100, Math.abs(te.stockVal) * 10) + '%', background: good ? '#22C55E' : '#EF4444', borderRadius: 3 }} />
+                      <div style={{ height: '100%', width: (te.stockVal === null ? 0 : Math.min(100, Math.abs(te.stockVal) * 10)) + '%', background: good ? '#22C55E' : '#EF4444', borderRadius: 3 }} />
                     </div>
                     <div style={{ fontSize: 10, color: '#D4AF37' }}>{te.insight}</div>
                   </div>
@@ -443,9 +451,9 @@ const { price: livePriceData } = usePrice(forexSymbol);
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>24H TRADING STATISTICS</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
                 {[
-                  { label: '24h Volume', value: `$${(livePair.volume24h / 1e9).toFixed(2)}B`, color: '#60a5fa' },
+                  { label: '24h Volume', value: livePair.volume24h === null ? 'Unavailable' : `$${(livePair.volume24h / 1e9).toFixed(2)}B`, color: '#60a5fa' },
                   { label: 'Liquidity', value: livePair.liquidity, color: livePair.liquidity === 'HIGH' ? '#22C55E' : '#D4AF37' },
-                  { label: 'Volatility Class', value: livePair.volatility < 5 ? 'LOW' : livePair.volatility < 7 ? 'MEDIUM' : 'HIGH', color: volColor(livePair.volatility) },
+                  { label: 'Volatility Class', value: livePair.volatility === null ? 'UNAVAILABLE' : livePair.volatility < 5 ? 'LOW' : livePair.volatility < 7 ? 'MEDIUM' : 'HIGH', color: volColor(livePair.volatility) },
                 ].map(s => (
                   <div key={s.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6 }}>{s.label}</div>
@@ -473,14 +481,14 @@ const { price: livePriceData } = usePrice(forexSymbol);
                   { country: livePair.baseCurrency, rate: livePair.interestDiff.base },
                   { country: livePair.quoteCurrency, rate: livePair.interestDiff.quote },
                 ].map(cb => {
-                  const stance = cb.rate > 6 ? 'HAWKISH' : cb.rate > 4 ? 'NEUTRAL' : 'DOVISH';
+                  const stance = cb.rate === null ? 'UNAVAILABLE' : cb.rate > 6 ? 'HAWKISH' : cb.rate > 4 ? 'NEUTRAL' : 'DOVISH';
                   const stanceColor = stance === 'HAWKISH' ? '#EF4444' : stance === 'NEUTRAL' ? '#D4AF37' : '#22C55E';
                   return (
                     <div key={cb.country} style={{ padding: 20, background: 'var(--bg-secondary)', borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
                       <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 12 }}>{cb.country} Central Bank</div>
                       <div style={{ marginBottom: 10 }}>
                         <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 4 }}>POLICY RATE</div>
-                        <div style={{ fontSize: 24, fontWeight: 700, fontFamily: 'monospace', color: '#D4AF37' }}>{cb.rate.toFixed(2)}%</div>
+                        <div style={{ fontSize: 24, fontWeight: 700, fontFamily: 'monospace', color: '#D4AF37' }}>{cb.rate === null ? 'Unavailable' : `${cb.rate.toFixed(2)}%`}</div>
                       </div>
                       <span style={{ fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 6, background: stanceColor + '20', color: stanceColor }}>{stance}</span>
                     </div>
@@ -539,12 +547,14 @@ const { price: livePriceData } = usePrice(forexSymbol);
             {/* Carry Trade */}
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>CARRY TRADE ANALYSIS</div>
-              <div style={{ padding: 20, background: 'var(--bg-secondary)', borderRadius: 10, borderLeft: `3px solid ${livePair.interestDiff.diff >= 0 ? '#22C55E' : '#EF4444'}`, marginBottom: 12 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: livePair.interestDiff.diff >= 0 ? '#22C55E' : '#EF4444', marginBottom: 8 }}>
-                  {livePair.interestDiff.diff >= 0 ? 'POSITIVE CARRY OPPORTUNITY' : 'NEGATIVE CARRY — REVERSE TRADE'}
+              <div style={{ padding: 20, background: 'var(--bg-secondary)', borderRadius: 10, borderLeft: `3px solid ${livePair.interestDiff.diff !== null && livePair.interestDiff.diff >= 0 ? '#22C55E' : '#EF4444'}`, marginBottom: 12 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: livePair.interestDiff.diff !== null && livePair.interestDiff.diff >= 0 ? '#22C55E' : '#EF4444', marginBottom: 8 }}>
+                  {livePair.interestDiff.diff === null ? 'CARRY UNAVAILABLE — NO RATE OBSERVATION' : livePair.interestDiff.diff >= 0 ? 'POSITIVE CARRY OPPORTUNITY' : 'NEGATIVE CARRY — REVERSE TRADE'}
                 </div>
                 <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7, margin: 0 }}>
-                  {livePair.interestDiff.diff >= 0
+                  {livePair.interestDiff.diff === null
+                    ? 'Carry unavailable — policy-rate differential not observed.'
+                    : livePair.interestDiff.diff >= 0 && livePair.interestDiff.quote !== null && livePair.interestDiff.base !== null
                     ? `Borrowing ${livePair.quoteCurrency} at ${livePair.interestDiff.quote.toFixed(2)}% to invest in ${livePair.baseCurrency} at ${livePair.interestDiff.base.toFixed(2)}% yields +${livePair.interestDiff.diff.toFixed(2)}% annually (excluding FX risk). Soros would size this based on trend confirmation.`
                     : `Negative carry of ${livePair.interestDiff.diff.toFixed(2)}%. ${livePair.baseCurrency} yields less than ${livePair.quoteCurrency}. Dalio suggests this pair needs strong trend momentum to overcome carry drag.`}
                 </p>
@@ -604,7 +614,7 @@ const { price: livePriceData } = usePrice(forexSymbol);
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>MACRO EDGE</div>
               {technicalEdge.map((te, i) => {
-                const good = te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg;
+                const good = te.stockVal !== null && te.sectorAvg !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
                 return (
                   <div key={i} style={{ marginBottom: 14, padding: 16, background: 'rgba(17,24,39,0.8)', border: `1px solid ${good ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)'}`, borderRadius: 12 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>

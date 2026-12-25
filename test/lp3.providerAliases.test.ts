@@ -40,6 +40,7 @@ function entry(price: number) {
     symbol: "x",
     price,
     change: null,
+    changePercent24h: null,
     currency: "INR",
     source: "yahoo-bulk",
     observedAt: "2026-10-06T09:31:43+00:00",

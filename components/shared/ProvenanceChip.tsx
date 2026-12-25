@@ -8,20 +8,44 @@
  *
  * Variants:
  *   live        — green, from a live upstream observation
+ *   cached      — orange, a replayed earlier observation (status CACHED):
+ *                 the value renders, but it is NOT a fresh quote and must
+ *                 never be labelled LIVE (Auditor HOLD 2026-12-25, C35
+ *                 presentation; lib/pricePresentation owns the states)
  *   reference   — amber, static/reference dataset (illustrative)
  *   unavailable — grey, no data (renders with the value's em dash)
  *   derived     — blue, computed here from the labelled inputs
  */
 'use client';
 
-export type ProvenanceState = 'live' | 'reference' | 'unavailable' | 'derived';
+import type { PresentationState } from '../../lib/pricePresentation';
+
+export type ProvenanceState = 'live' | 'cached' | 'reference' | 'unavailable' | 'derived';
 
 const STYLES: Record<ProvenanceState, { bg: string; border: string; color: string; label: string }> = {
   live: { bg: 'rgba(34,197,94,0.10)', border: 'rgba(34,197,94,0.35)', color: '#22C55E', label: 'LIVE' },
+  cached: { bg: 'rgba(251,146,60,0.10)', border: 'rgba(251,146,60,0.35)', color: '#FB923C', label: 'CACHED' },
   reference: { bg: 'rgba(212,175,55,0.10)', border: 'rgba(212,175,55,0.35)', color: '#D4AF37', label: 'REFERENCE' },
   unavailable: { bg: 'rgba(100,116,139,0.10)', border: 'rgba(100,116,139,0.35)', color: '#94A3B8', label: 'UNAVAILABLE' },
   derived: { bg: 'rgba(96,165,250,0.10)', border: 'rgba(96,165,250,0.35)', color: '#60A5FA', label: 'DERIVED' },
 };
+
+/**
+ * Map the shared presentation state (lib/pricePresentation — the ONE
+ * owner of LIVE/CACHED/DERIVED/STATIC/UNAVAILABLE separation) onto a
+ * chip state. STATIC renders as REFERENCE (the chip's long-standing
+ * word for reference data); CACHED stays CACHED — collapsing it into
+ * LIVE was the defect this mapper exists to prevent.
+ */
+export function chipStateForPresentation(state: PresentationState): ProvenanceState {
+  switch (state) {
+    case 'live': return 'live';
+    case 'cached': return 'cached';
+    case 'derived': return 'derived';
+    case 'static': return 'reference';
+    default: return 'unavailable';
+  }
+}
 
 export function ProvenanceChip({ state, label, title }: {
   state: ProvenanceState;
@@ -35,6 +59,8 @@ export function ProvenanceChip({ state, label, title }: {
     <span
       title={title ?? `${s.label}: ${state === 'live'
         ? 'live upstream observation'
+        : state === 'cached'
+        ? 'cached replay of an earlier observation — not a fresh quote'
         : state === 'reference'
         ? 'static reference dataset — illustrative, not current'
         : state === 'derived'

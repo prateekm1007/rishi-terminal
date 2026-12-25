@@ -108,7 +108,7 @@ describe("yahooChangeFromMeta (regression: 0.00% tickers)", () => {
   it("trusts regularMarketChangePercent without a previousClose", () => {
     expect(
       yahooChangeFromMeta({ regularMarketPrice: 1187, regularMarketChangePercent: 0.423 }),
-    ).toEqual({ price: 1187, change: 0.423 });
+    ).toEqual({ price: 1187, change: 0.423, changePercent24h: 0.423 }); // C36 percent channel
   });
 });
 

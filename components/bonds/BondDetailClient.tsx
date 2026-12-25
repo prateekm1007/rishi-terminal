@@ -24,7 +24,13 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
   const priceState: 'live' | 'reference' = hasLivePrice ? 'live' : 'reference';
   const displayChange: number | null = livePriceData?.changePercent24h ?? null;
 
+  // S0G-2: seed rows carry null numerics. Derived scores below use 0
+  // placeholders only when unobserved — all verdict renders are gated
+  // by verdictsAllowedHere, so placeholders never surface as verdicts.
+  const hasObs = bond.duration !== null && bond.spread !== null && bond.ytm !== null
+    && bond.couponRate !== null && bond.maturityYears !== null && bond.price !== null;
   const durationScore =
+    bond.duration === null ? 0 :
     bond.duration < 3 ? 85 :
     bond.duration < 7 ? 70 :
     bond.duration < 12 ? 55 : 40;
@@ -38,6 +44,7 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
     bond.rating === 'AA' ? 70 : 50;
 
   const spreadScore =
+    bond.spread === null ? 0 :
     bond.spread < 25 ? 90 :
     bond.spread < 75 ? 70 :
     bond.spread < 150 ? 55 : 40;
@@ -47,10 +54,12 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
   // coupon/ytm/duration — removed; those panels render unavailable.
 
   const termPremium =
-    Number(Math.max(0, bond.ytm - bond.couponRate).toFixed(2));
+    (bond.ytm === null || bond.couponRate === null) ? null
+    : Number(Math.max(0, bond.ytm - bond.couponRate).toFixed(2));
 
   const curveRegime =
-    bond.maturityYears >= 10 && bond.ytm > 7
+    bond.maturityYears === null || bond.ytm === null ? "UNAVAILABLE"
+    : bond.maturityYears >= 10 && bond.ytm > 7
       ? "STEEPENING"
       : bond.maturityYears >= 10
       ? "NEUTRAL"
@@ -78,15 +87,18 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
       name: 'Bill Gross',
       tag: 'Bond King',
       score: Math.round((durationScore * 0.40) + (spreadScore * 0.35) + (creditScore * 0.25)),
-      signal: bond.duration <= 5 ? 'DURATION CONTROLLED' : 'WATCH RATE RISK',
-      thesis: bond.duration <= 5 ? 'Shorter duration keeps rate shocks contained.' : 'Extended duration needs tighter rate-risk discipline.' ,
+      signal: bond.duration !== null && bond.duration <= 5 ? 'DURATION CONTROLLED' : 'WATCH RATE RISK',
+      thesis: bond.duration !== null && bond.duration <= 5 ? 'Shorter duration keeps rate shocks contained.' : 'Extended duration needs tighter rate-risk discipline.' ,
     },
     {
       name: 'Jeffrey Gundlach',
       tag: 'DoubleLine',
-      score: Math.round((spreadScore * 0.40) + (Math.max(0, 100 - Math.abs(termPremium) * 10) * 0.30) + (durationScore * 0.30)),
-      signal: curveRegime === 'STEEPENING' ? 'CURVE COMPENSATION' : 'CURVE IS FLAT',
-      thesis: termPremium > 0 ? 'Positive term premium supports selective carry.' : 'Curve compensation is thin; prefer quality and carry.',
+      // S0G audit: a null term premium (unobserved ytm/coupon) is
+      // insufficient data for the score — null, never a 0-premium
+      // fabrication absorbed into the weighted sum (T11).
+      score: termPremium === null ? null : Math.round((spreadScore * 0.40) + (Math.max(0, 100 - Math.abs(termPremium) * 10) * 0.30) + (durationScore * 0.30)),
+      signal: termPremium === null ? 'INSUFFICIENT DATA' : curveRegime === 'STEEPENING' ? 'CURVE COMPENSATION' : 'CURVE IS FLAT',
+      thesis: termPremium === null ? 'No observed term premium — no verdict, never an estimate.' : termPremium > 0 ? 'Positive term premium supports selective carry.' : 'Curve compensation is thin; prefer quality and carry.',
     },
     {
       name: 'Mohamed El-Erian',
@@ -162,7 +174,7 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
             {priceState === 'live' ? 'LIVE PRICE' : 'PRICE UNAVAILABLE'}
           </div>
           <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace' }}>
-            {hasLivePrice ? displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—'}
+            {hasLivePrice && displayPrice !== null ? displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—'}
           </div>
           <div style={{ fontSize: 13, fontFamily: 'monospace', marginTop: 4,
             color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
@@ -323,9 +335,11 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
                   <div style={{ fontSize: 16, fontWeight: 700 }}>{r.name}</div>
                   <div style={{ fontSize: 11, color: '#888', marginTop: 2 }}>{r.tag}</div>
                 </div>
-                <div style={{ fontSize: 26, fontWeight: 700, color: verdictsAllowedHere ? scoreColor(r.score) : '#94A3B8' }}>{verdictsAllowedHere ? r.score : '—'}</div>
+                {/* S0G audit: a null score (insufficient data, T11) renders
+                    the em dash — never a color lookup on null. */}
+                <div style={{ fontSize: 26, fontWeight: 700, color: verdictsAllowedHere && r.score !== null ? scoreColor(r.score) : '#94A3B8' }}>{verdictsAllowedHere && r.score !== null ? r.score : '—'}</div>
               </div>
-              <div style={{ marginTop: 10, fontSize: 11, color: verdictsAllowedHere ? scoreColor(r.score) : '#94A3B8', fontWeight: 700, letterSpacing: 0.6 }}>{verdictsAllowedHere ? r.signal : 'NO VERDICT — SEED DATA'}</div>
+              <div style={{ marginTop: 10, fontSize: 11, color: verdictsAllowedHere && r.score !== null ? scoreColor(r.score) : '#94A3B8', fontWeight: 700, letterSpacing: 0.6 }}>{verdictsAllowedHere && r.score !== null ? r.signal : 'NO VERDICT — SEED DATA'}</div>
               <div style={{ marginTop: 8, fontSize: 12, color: '#cbd5e1', lineHeight: 1.5 }}>
                 {verdictsAllowedHere
                   ? r.thesis

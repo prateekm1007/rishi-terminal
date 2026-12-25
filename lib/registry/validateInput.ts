@@ -59,7 +59,8 @@ const ALLOWED = new Set<string>([
 const BOND_TENOR_ALIASES: ReadonlyMap<string, string> = (() => {
   const indianGSecByTenor = new Map<number, string[]>();
   for (const b of BONDS) {
-    if (b.country !== "India" || b.type !== "G-Sec") continue;
+    // S0G-2: seed rows carry null maturity — unobserved tenor, no alias.
+    if (b.country !== "India" || b.type !== "G-Sec" || b.maturityYears === null) continue;
     const list = indianGSecByTenor.get(b.maturityYears) ?? [];
     list.push(b.symbol);
     indianGSecByTenor.set(b.maturityYears, list);

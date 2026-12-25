@@ -2,12 +2,15 @@ import 'server-only';
 
 import type { Bond } from '../../../../data/bonds';
 import type { RishiScore } from '../../../types';
+import { bondPriceData } from './availability';
+import { insufficientDataScore } from '../commodity/availability';
 
 function clamp(v: number, lo = 0, hi = 100) {
   return Math.max(lo, Math.min(hi, v));
 }
 
 export function scoreLynchBond(bond: Bond): RishiScore {
+  if (!bondPriceData(bond)) return insufficientDataScore('Lynch', 'Peter Lynch', 'Opportunity Hunter', 'Global');
   // Lynch: Look for underappreciated opportunities, growth potential
   
   // 1. Yield Attractiveness (Simple: higher yield = better opportunity)

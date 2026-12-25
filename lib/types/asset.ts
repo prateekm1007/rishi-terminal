@@ -5,7 +5,8 @@ export interface UniversalAsset {
   category:  'stock' | 'crypto' | 'forex' | 'commodity' | 'bond';
 
   // Core pricing
-  price:     number;
+  /** S0G-2: null = unobserved — never a fabricated price. */
+  price:     number | null;
   /** Commit L3 (§9): null is a real state — an unobserved 24h change is
    *  unavailability, NEVER a 0.00% fill (rule 16). Consumers must handle
    *  null explicitly. */

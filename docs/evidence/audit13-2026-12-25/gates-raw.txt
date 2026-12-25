@@ -1,0 +1,47 @@
+# AUDIT-13 gate battery — raw outputs
+# Baseline: main @ cb393e1 (audit execution 04:18Z–05:05Z, 2026-12-25)
+# Commands rerun in a clean checkout with npm ci (hermetic).
+
+$ npx tsc --noEmit
+(exit 0, no output)
+
+$ npm run lint:ratchet
+ESLint ratchet: 0 errors, 211 warnings (total 211)
+Baseline: 236
+Count (211) is below the baseline (236).
+Lock it in explicitly with: npm run lint:ratchet -- --update-baseline
+(exit 0)
+
+$ npm run validate:encoding
+> npx tsx scripts/validateEncoding.ts
+✅ Encoding validation passed — no mojibake detected
+(exit 0)
+
+$ npx tsx --conditions react-server scripts/validateStocksImpl.ts
+  Realty: 26
+Validation complete — all T12 gates passed.
+(exit 0; head shown — full output prints every sector count)
+
+$ npx vitest run
+ Test Files  253 passed (253)
+      Tests  2772 passed (2772)
+(exit 0)
+
+$ npx tsx --conditions react-server scripts/scoreParityImpl.ts
+Checked 896 symbols across 4 entry paths.
+0 mismatches / 0 non-finite of 896
+(exit 0)
+
+$ npm run build
+(exit 0 — route table printed; one mid-session failure was the sandbox's
+symlinked node_modules tripping Turbopack's hermetic root, not a repo
+defect; a real npm ci rebuilt green. Documented for honesty.)
+
+$ npm run bundle:budget
+route                first-load   budget   ratchet   verdict
+/                       152.8 kB    200 kB   159.1 kB   OK  (8 scripts)
+/stocks                 155.0 kB    200 kB   162.9 kB   OK  (9 scripts)
+/stock/[symbol]         164.6 kB    200 kB   171.2 kB   OK  (10 scripts)
+Ratchet: fails on increase beyond +2 kB, and the 200 kB hard budget stays
+fatal alongside it (C3, founder Round 16).
+(exit 0)

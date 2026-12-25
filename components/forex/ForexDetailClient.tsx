@@ -226,17 +226,17 @@ const { price: livePriceData } = usePrice(forexSymbol);
               <div style={{ display: 'flex', gap: 16, fontSize: 12, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
                 <span>{livePair.name}</span>
                 <span>|</span>
-                <span>Vol: {livePair.volatility === null ? 'Unavailable' : `${livePair.volatility.toFixed(1)}%`}</span>
+                <span>Vol: —</span>
                 <span>|</span>
-                <span style={{ color: scoreColor(avgScore), fontWeight: 600 }}>Macro Consensus: {avgScore === null ? 'Unavailable' : `${avgScore}/100`}</span>
+                <span style={{ color: verdictsAllowedHere ? scoreColor(avgScore) : 'var(--text-muted)', fontWeight: 600 }}>{verdictsAllowedHere ? `Macro Consensus: ${avgScore}/100` : 'Macro Consensus: —'}</span>
               </div>
             </div>
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1 }}>{livePair.spotRate === null ? 'Unavailable' : livePair.spotRate.toFixed(4)}</div>
+              <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1 }}>{hasLiveSpot ? livePair.spotRate.toFixed(4) : '—'}</div>
               <div style={{ fontSize: 14, fontWeight: 700, fontFamily: 'monospace', marginTop: 6, color: change1D === null ? 'var(--text-muted)' : trendColor(change1D) }}>
                 {change1D === null ? '— 24h change not observed' : `${change1D >= 0 ? '+' : ''}${change1D.toFixed(2)}%`}
               </div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Spread: {livePair.spread === null ? 'Unavailable' : livePair.spread.toFixed(4)}</div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Spread: {hasLiveSpot ? livePair.spread.toFixed(4) : '—'}</div>
             </div>
           </div>
         </div>
@@ -290,10 +290,10 @@ const { price: livePriceData } = usePrice(forexSymbol);
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>BID / ASK / SPREAD</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 14 }}>
                 {[
-                  { label: 'Bid', value: livePair.bid === null ? 'Unavailable' : livePair.bid.toFixed(4), color: '#22C55E' },
-                  { label: 'Ask', value: livePair.ask === null ? 'Unavailable' : livePair.ask.toFixed(4), color: '#EF4444' },
-                  { label: 'Spread', value: livePair.spread === null ? 'Unavailable' : livePair.spread.toFixed(4), color: '#D4AF37' },
-                  { label: 'Mid', value: (livePair.bid === null || livePair.ask === null) ? 'Unavailable' : ((livePair.bid + livePair.ask) / 2).toFixed(4), color: 'var(--text-primary)' },
+                  { label: 'Bid', value: hasLiveSpot ? livePair.bid.toFixed(4) : '—', color: '#22C55E' },
+                  { label: 'Ask', value: hasLiveSpot ? livePair.ask.toFixed(4) : '—', color: '#EF4444' },
+                  { label: 'Spread', value: hasLiveSpot ? livePair.spread.toFixed(4) : '—', color: '#D4AF37' },
+                  { label: 'Mid', value: ((livePair.bid + livePair.ask) / 2).toFixed(4), color: 'var(--text-primary)' },
                 ].map(m => (
                   <div key={m.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>{m.label.toUpperCase()}</div>

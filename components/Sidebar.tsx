@@ -24,8 +24,10 @@ export default function Sidebar() {
       items: [
         { href: "/crypto",      label: t("nav.crypto"),         icon: "₿" },
         { href: "/forex",       label: t("nav.forex"),          icon: "¤" },
-        { href: "/commodities", label: t("nav.commodities"),    icon: "◆" },
-        { href: "/bonds",       label: t("nav.bonds"),          icon: "▭" },
+        // AUDIT P0 (24 Dec 2026): /commodities and /bonds are HIDDEN from
+        // the product navigation until their prices/yields render from
+        // live sources (IA-level hide, not deletion — direct URLs stay
+        // coherent and render the honest unavailable states).
         { href: "/pulse",       label: t("nav.economyPlus"),    icon: "●" },
       ],
     },

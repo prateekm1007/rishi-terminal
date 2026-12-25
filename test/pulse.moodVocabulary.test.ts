@@ -162,8 +162,11 @@ describe("PULSE-MOOD — every page-own /pulse readout is descriptive, never pos
   });
 
   it("the four descriptive mood readouts are present verbatim in the pulse page", () => {
+    // AUDIT P0: the mood computation moved to lib/pulse/mood.ts (pure,
+    // unit-tested with the unavailable state); the pin now reads both.
+    const moodSurfaces = `${PULSE_PAGE}\n${readFileSync("lib/pulse/mood.ts", "utf8")}`;
     for (const readout of DESCRIPTIVE_MOOD_READOUTS) {
-      expect(PULSE_PAGE.includes(readout), `missing descriptive mood readout: ${readout}`).toBe(true);
+      expect(moodSurfaces.includes(readout), `missing descriptive mood readout: ${readout}`).toBe(true);
     }
   });
 

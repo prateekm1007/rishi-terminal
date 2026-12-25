@@ -133,9 +133,6 @@ export default function ForexPage() {
     });
   }, [prices, pairList]);
 
-  // S0G-2: average over observed volatilities only; none -> '—'.
-  const observedVols = enrichedPairs.map(p => p.volatility).filter((v): v is number => v !== null);
-  const avgVol = observedVols.length > 0 ? (observedVols.reduce((sum, v) => sum + v, 0) / observedVols.length).toFixed(1) : '—';
   // P1: only genuinely live volumes count toward the total — the forex rate
   // API discloses none, so this renders the static total WITH a reference
   // chip instead of posing as a live aggregate next to the LIVE badge.
@@ -197,11 +194,11 @@ export default function ForexPage() {
           {/* Quick Stats */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
             {[
-              { label: t('forex.avgVolatility'), value: avgVol + '%', color: 'var(--accent-gold)', bg: 'rgba(255,215,0,0.08)', border: 'rgba(255,215,0,0.2)', chipState: 'reference' as const, chipTitle: 'Static reference volatilities — illustrative' },
-              { label: t('forex.volume24h'), value: totalVolume === null ? 'Unavailable' : '$' + (totalVolume / 1e9).toFixed(1) + 'B', color: 'var(--accent-green)', bg: 'rgba(0,186,124,0.08)', border: 'rgba(0,186,124,0.2)', chipState: volumeIsLive ? ('live' as const) : ('reference' as const), chipTitle: volumeIsLive ? 'Sum of live volumes' : 'FX is over-the-counter — no consolidated volume exists. Static reference aggregates, illustrative only; the rate API discloses no live volume' },
+              { label: t('forex.avgVolatility'), value: '—', color: 'var(--accent-gold)', bg: 'rgba(255,215,0,0.08)', border: 'rgba(255,215,0,0.2)', chipState: 'reference' as const, chipTitle: 'Volatilities are static reference values — withheld (AUDIT P0)' },
+              { label: t('forex.volume24h'), value: volumeIsLive ? '$' + (totalVolume / 1e9).toFixed(1) + 'B' : '—', color: 'var(--accent-green)', bg: 'rgba(0,186,124,0.08)', border: 'rgba(0,186,124,0.2)', chipState: volumeIsLive ? ('live' as const) : ('reference' as const), chipTitle: volumeIsLive ? 'Sum of live volumes' : 'FX is over-the-counter — no consolidated volume exists; the rate API discloses no live volume (static aggregate withheld, AUDIT P0)' },
               { 
                 label: t('forex.usdInrSpot'), 
-                value: usdInrPair?.spotRate != null ? usdInrPair.spotRate.toFixed(2) : 'Unavailable',
+                value: usdInrPair?.spotIsLive ? usdInrPair.spotRate.toFixed(2) : '—',
                 change: usdInrPair?.change24h ?? undefined,
                 color: '#60a5fa', 
                 bg: 'rgba(96,165,250,0.08)', 
@@ -211,7 +208,7 @@ export default function ForexPage() {
               },
               { 
                 label: t('forex.eurInrSpot'), 
-                value: eurInrPair?.spotRate != null ? eurInrPair.spotRate.toFixed(2) : 'Unavailable',
+                value: eurInrPair?.spotIsLive ? eurInrPair.spotRate.toFixed(2) : '—',
                 change: eurInrPair?.change24h ?? undefined,
                 color: '#c084fc', 
                 bg: 'rgba(192,132,252,0.08)', 
@@ -327,7 +324,7 @@ export default function ForexPage() {
                       <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{pair.name}</div>
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', fontWeight: 700, fontSize: 18, color: 'var(--accent-gold)', fontFamily: 'monospace' }}>
-                      {pair.spotRate === null ? 'Unavailable' : pair.spotRate.toFixed(fxDp(pair.spotRate))}
+                      {pair.spotIsLive ? pair.spotRate.toFixed(fxDp(pair.spotRate)) : '—'}
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', fontFamily: 'monospace' }}>
                       <span style={{ 
@@ -341,16 +338,16 @@ export default function ForexPage() {
                       </span>
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--accent-green)', fontFamily: 'monospace' }}>
-                      {pair.bid === null ? 'Unavailable' : pair.bid.toFixed(fxDp(pair.bid))}
+                      {pair.spotIsLive ? pair.bid.toFixed(fxDp(pair.bid)) : '—'}
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--accent-red)', fontFamily: 'monospace' }}>
-                      {pair.ask === null ? 'Unavailable' : pair.ask.toFixed(fxDp(pair.ask))}
+                      {pair.spotIsLive ? pair.ask.toFixed(fxDp(pair.ask)) : '—'}
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace', fontSize: 12 }}>
-                      {pair.spread === null || pair.bid === null || pair.ask === null ? 'Unavailable' : (pair.spread ?? (pair.ask - pair.bid)).toFixed(fxDp(pair.spread))}
+                      {pair.spotIsLive ? ((pair as any).spread || (pair.ask - pair.bid)).toFixed(fxDp(pair.spread ?? (pair.ask - pair.bid))) : '—'}
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
-                      {(pair.forward1M ?? pair.forward3M) === null || (pair.forward1M ?? pair.forward3M) === undefined ? 'Unavailable' : (pair.forward1M ?? pair.forward3M)!.toFixed(fxDp(pair.forward1M ?? pair.forward3M))}
+                      {'—'}
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px' }}>
                       <span style={{
@@ -362,11 +359,11 @@ export default function ForexPage() {
                         color: pair.volatility === null ? 'var(--text-secondary)' : volColor(pair.volatility),
                         fontFamily: 'monospace',
                       }}>
-                        {pair.volatility === null ? 'Unavailable' : `${pair.volatility.toFixed(1)}%`}
+                        {'—'}
                       </span>
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
-                      {pair.pppRate === null ? 'Unavailable' : pair.pppRate.toFixed(2)}
+                      {'—'}
                     </td>
                   </tr>
                 ))}

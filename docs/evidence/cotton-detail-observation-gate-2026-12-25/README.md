@@ -8,9 +8,11 @@ Bases this evidence is measured against — both, because the file moved:
 | label | commit | what it is |
 |---|---|---|
 | `2d4cd34` | `2d4cd34e830b9f82c8c6d2fc08742db19c0838e6` | #503's merge base — the era the audit measured (seed `82.5`, `27% ABOVE BREAKEVEN`, `At 46% of 52-week range`) |
-| `c73d997` | merge of **#502** | today's base — #502 made the registry numerics nullable and nulled the cotton seed row |
+| `c73d997` | merge of **#502** | today's base — #502 nulled the registry numerics and the cotton seed row |
 
-Recorded 2026-12-25T08:4xZ UTC.
+The branch carries a **merge** of `c73d997`, not a rebase, so nothing is
+force-pushed; `docs/HANDOFF-2026-12-25.md` §3 designates #505 first on
+`components/commodities/CommodityDetailClient.tsx`, before #493.
 
 ## Why this exists (the auditor's finding on merged #503 — confirmed)
 
@@ -27,27 +29,38 @@ detail page was not established. Correct, and verified in the real component by
 | `0% ABOVE BREAKEVEN` | `(costMargin ?? 0)` — a missing margin rendered as 0 (C1) |
 | chart asset price `82.5` | `chartAsset.price = displayPrice`, mounted unconditionally |
 
-Merged #502 removed those particular numbers (nullable registry rows) but not
-the rule: the page still had no state word, still headed a CACHED replay
-`LIVE PRICE CHART`, still mounted the chart with no observation, and still
-printed `At Unavailable of 52-week range`. The gate below is a provenance rule,
-so it holds whichever numbers the registry carries — and the registry is a
-reference layer, not an observation.
+#502 removed those particular numbers (nullable registry rows) but not the rule:
+the page had no state word, headed a CACHED replay `LIVE PRICE CHART`, mounted
+the chart with no observation, and printed `At Unavailable of 52-week range`. The
+gate below is a provenance rule, so it holds whichever numbers the registry
+carries — the registry is a reference layer, not an observation.
 
-## A second defect the same render test found
+## The scale defect, and why there is no magnitude window in this PR
 
-With a **genuine** `0.68 $/lb` observation and the 72–95 reference range (the 77×
-scale defect #497 is about), the page published `At -310% of 52-week range` and a
-`width:-310.09%` bar — two incompatible scales presented as a market position
-(C34/C36). The comparison is now withheld with an explicit reason, and GOLD
-(2650 inside 2200–2750) proves the ordinary case still renders `At 82%` and
-`Near 52W high`.
+A genuine `0.68 $/lb` observation against the 72–95 band (the 77× defect #497
+fixes) rendered `At -310% of 52-week range` and a `width:-310.09%` bar.
 
-## What changed (two files + one test)
+The handoff (§5.4) requires "unit/currency/scale compatibility instead of the
+0.5×–2× heuristic" — and the first cut of this branch did use that heuristic. It
+was wrong, and it is gone. The wire carries **no per-entry unit** (the unit is the
+instrument table's; see `hooks/useLivePrices.ts`), so a client cannot validate
+units per observation. What it can state as fact is **containment**: is the
+observed price inside the reference band at all? Outside it, this PR quantifies
+nothing and prints both numbers —
+
+> Observed 0.68 $/lb is outside the reference 52-week band (72-95 $/lb). The band
+> is reference data, not an observation of this price, so no position is published.
+
+— so the ~100× gap stays visible instead of becoming a market position. A genuine
+breakout above the band is withheld too: conservative on purpose, and recorded
+here as a follow-up rather than hidden (a real position needs a band that is
+itself an observation of the same series).
+
+## What changed
 
 1. `lib/pricePresentation.ts` — new `observedPrice(entry)`: the sanctioned way to
-   obtain a price for any analytics surface. A number for `live`/`cached` (a
-   replay carrying its original timestamp is still an observation); `null` for
+   obtain a price for an analytics surface. A number for `live`/`cached` (a replay
+   carrying its original timestamp is still an observation); `null` for
    `static`/`derived`/`unavailable`.
 2. `components/commodities/CommodityDetailClient.tsx` (re-applied on top of
    #502's version after the merge):
@@ -56,18 +69,21 @@ scale defect #497 is about), the page published `At -310% of 52-week range` and 
    - header price, state word, 52-week panel/position/conclusion, From-52W rows,
      both cost-margin paths and the chart are gated on the observation.
    - `chartAsset: UniversalAsset | null` — no observation, no chart panels
-     (`UniversalAsset.price` is non-nullable, so a reference number must not
-     fill it); the heading is `PRICE CHART — NO OBSERVATION` /
+     (`UniversalAsset.price` is non-nullable, so a reference number must not fill
+     it); the heading is `PRICE CHART — NO OBSERVATION` /
      `LAST OBSERVED PRICE CHART` (CACHED) / `LIVE PRICE CHART`.
-   - `rangeIncompatible` guard + `pos52wReason` copy for the scale defect.
+   - the observation's **own timestamp** is rendered next to the state word
+     (`formatIstStamp` of the entry's `lastUpdated`), so a CACHED replay keeps
+     `Thu 24 Dec, 15:30 IST` and is never stamped with the render time.
    - `productionCost` normalised to a local non-null with a `> 0` divide guard.
-   - `defaultTab` prop, defaulted to `'overview'`, never passed in production —
-     a **test seam** so SSR can mount the Technicals tab. Its consequence for
-     the fail-first reading is spelled out below.
-3. `test/commodityDetailObservationGate.test.ts` — 16 tests that render the real
+   - `defaultTab` prop, defaulted to `'overview'`, never passed in production — a
+     **test seam** so SSR can mount the Technicals tab. Its consequence for the
+     fail-first reading is spelled out below.
+3. `test/commodityDetailObservationGate.test.ts` — 16 tests rendering the real
    component. Entries come from the real `normalizeBatchEntry`. Reference-range
-   fixtures (72–95 cotton, 2200–2750 GOLD, costs 65/1850) supply the post-#497
-   shape, because today's registry bounds are null.
+   fixtures (72–95 cotton, 2200–2750 GOLD, costs 65/1850) reconstruct the
+   post-#497 shape, because today's registry bounds are null — the handoff's
+   "post-#502 seed rows are null" trap.
 
 ## Proof
 
@@ -77,66 +93,81 @@ scale defect #497 is about), the page published `At -310% of 52-week range` and 
 | `fail-first-c73d997.txt` | this test against the detail client + `pricePresentation` at today's base (#502 merged) | `Tests 12 failed \| 4 passed (16)`, exit 1 |
 | `post-fix.txt` | same command on this branch | `Tests 16 passed (16)`, exit 0 |
 
-**The four tests that pass at `c73d997` are exactly the four labelled controls**,
-and each was named for it: `positive control: the page actually rendered`,
-`MUST FAIL ON 2d4cd34: no registry price …` (it fails at `2d4cd34` and passes
-once #502 nulls the seed — kept as a guard on the path, not on today's values),
-`never fabricates a breakeven margin`, and `PASSES AT BASE — positive control:
-the overview derives both stats from the observation`. Every gate assertion fails
-at base. Titles carry the base they fail on rather than a generic "PRE-FIX".
+**The four tests that pass at `c73d997` are exactly the four labelled controls**:
+`positive control: the page actually rendered`, `MUST FAIL ON 2d4cd34: no
+registry price …` (fails at `2d4cd34`, passes once #502 nulls the seed — kept as a
+guard on the path, not on today's values), `never fabricates a breakeven margin`,
+and `PASSES AT BASE — positive control: the overview derives both stats from the
+observation`. Every gate assertion fails at base. Titles name the base they fail
+on instead of a generic "PRE-FIX".
 
-**The seam, stated plainly:** at base the Technicals tab cannot be mounted in
-SSR at all (no `defaultTab`, and this repo has no DOM environment to click the
-tab), so the three Technicals-tab cases fail at `c73d997` for *two* reasons —
-the missing seam and the missing gate. The Overview cases isolate the gate, and
-the technical case is titled to say so. No production caller passes `defaultTab`.
+**The seam, stated plainly:** at base the Technicals tab cannot be mounted in SSR
+at all (no `defaultTab`, and this repo has no DOM environment to click the tab),
+so the Technicals-tab cases fail at `c73d997` for *two* reasons — the missing seam
+and the missing gate. The Overview cases isolate the gate, and the technical case
+is titled to say so. No production caller passes `defaultTab`.
 
-Other gates on the final tree: `npx tsc --noEmit` → 0 · `npx vitest run` → 266
-files / 2926 tests passed · `npx eslint` (touched files) → 0 errors · `npm run
+Other gates on this tree: `npx tsc --noEmit` → 0 · `npx vitest run` → **266 files
+/ 2927 tests passed** · `npx eslint` (touched files) → 0 errors · `npm run
 lint:ratchet` → 211 warnings, baseline 236 · `validate:encoding`, `freeAccessAudit`,
 `aiLoopAudit`, `routeAudit` → pass · `npm run build` → 0 · `branchCheck` → PASS.
+
+## CI and deployment status — read precisely
+
+- Run `51754401155` (SHA `16c8b80`) failed at the **C8 cadence gate with every
+  substantive job skipped**. A skipped run is not a pass and is not counted here.
+- Run `51765472900` (later SHA): Docker, Lint/typecheck/test/validate, Migrations,
+  Lighthouse and Playwright all **passed**.
+- The **Vercel preview check failed with `build-rate-limit`** — the account's
+  free-plan build quota is exhausted fleet-wide (`upgradeToPro=build-rate-limit`),
+  not a code failure. The preview status must not be read either way, and it does
+  not establish a deployment.
 
 ## Collision record
 
 Fresh scan 2026-12-25T08:20Z: 221 `(pr, path)` rows across 26 open PRs. This PR
 touches `lib/pricePresentation.ts` (no other open PR), the detail client (also
-**#493**), a new test and this evidence directory. #502 has since merged into
-this file, so this branch carries a merge commit (`fdd1337`) that resolves the
-overlap — the merge, not a rebase, so nothing is force-pushed. No other agent's
-branch was pushed to (C11). No SQL migration; next free number remains **041**,
-`#444`'s duplicate `037` stays frozen.
+**#493**, after this one per the handoff), a new test and this directory. #502
+merged into this file, so this branch carries merge commit `fdd1337` that resolves
+the overlap. No other agent's branch was pushed to (C11). No SQL migration; next
+free number remains **041**, `#444`'s duplicate `037` stays frozen.
+
+## FD-24 — does not depend on it, does not decide it
+
+FD-24 (null-seed display contract) is an ACTIVE PROPOSAL with a recorded FAIL
+merge gate in the handoff; the founder has to record ACCEPT or DECLINE and this
+session does not infer either. This PR needs no decision from FD-24: it does not
+widen what may be displayed from a null seed — it strictly narrows what may be
+published as a *price or a price-derived statistic*, which C35 requires regardless
+of FD-24, and it adds state words and an observation stamp to the surface.
 
 ## Still broken elsewhere (other owners' files — not touched)
 
-1. `lib/livePrice.ts`: cotton STATIC `68.0` — #497.
-2. `app/commodities/page.tsx` list card: predicates and the observation count —
-   #493/#502.
+1. `lib/livePrice.ts:419` cotton STATIC `68.0` — #497.
+2. `app/commodities/page.tsx:302` `⚡ LIVE` from a positive-price predicate — #493.
 3. `components/crypto/CryptoDetailClient.tsx:59`, `components/bonds/BondDetailClient.tsx:22`
    still derive liveness from `price > 0` — #494/#495.
-4. `app/api/gurus/route.ts:127,149` treats a positive `fetchLivePrice()` as an
+4. `app/api/gurus/route.ts:126,148` treats a positive `fetchLivePrice()` as an
    observation without checking `status` — #494.
 5. `app/crypto/page.tsx` market-cap total — #500/#502.
 6. `lib/adapters/bondAdapter.ts` `change24h: 0` for an unobserved change — #502/#495.
 7. Seed **fundamentals** (contango, inventory, seasonality, supercycle, USD
-   correlation) are still rendered without a seed label on this page — that is
-   the C29 seed-labelling lane (#502/#489), not a price-observation gate.
+   correlation) are still rendered without a seed label on this page — the C29
+   seed-labelling lane, not a price-observation gate.
 
 ## C6 status — NOT done
 
-Local proof only. Nothing is merged, deployed or probed. Done requires: exact-head
-CI green on this branch's final SHA (all required jobs executed, none skipped),
-a production deploy, and a browser probe of
-`https://rishi-terminal.vercel.app/commodities/COTTON` showing `—` with
-`STATIC · STATIC-COMMODITIES`, no `82.5`, no `46%`, no `⌀ LIVE`, plus
-`/api/version` equal to the merge commit. An earlier run of this branch
-(`51754401155`) failed at the **C8 cadence gate** with every substantive job
-skipped — that is a skipped run, not a pass, and is not counted as CI green here.
+Local proof only; nothing merged, deployed or probed. Done requires exact-head CI
+green on the final SHA with no skipped required job, a production deploy, and a
+browser probe of `https://rishi-terminal.vercel.app/commodities/COTTON` showing
+`—` with `STATIC · STATIC-COMMODITIES`, no `82.5`, no `46%`, no `⚡ LIVE`, plus
+`/api/version` equal to the merge commit. This sandbox has no egress to the
+production host, so that probe is an owner action, not a claim made here.
 
 ## Owner-pending (unchanged)
 
-- Founder decision on **FD-23** before #502's lane continues (that branch records
-  `FOUNDER DECISION NEEDED`).
+- Founder records ACCEPT or DECLINE for **FD-24**; **FD-23** remains in effect.
 - NSE/BSE filings and NSE Indices stay `founder-confirmed; letter pending
-  archive`, `letterRef: null`; `NSE/MD/DATA/PERM/2026/0847` stays recorded with
-  no verified archive artifact. Nothing upgraded here.
-- C40 (PITR drill, numeric RTO/RPO, approving authority) still unsatisfied.
+  archive`, `letterRef: null`; `NSE/MD/DATA/PERM/2026/0847` stays recorded with no
+  verified archive artifact. Nothing upgraded here.
+- C40/C41 (PITR drill, numeric RTO/RPO, approving authority) still unsatisfied.

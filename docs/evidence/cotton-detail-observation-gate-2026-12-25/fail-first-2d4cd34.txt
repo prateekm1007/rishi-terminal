@@ -1,5 +1,5 @@
 $ npx vitest run test/commodityDetailObservationGate.test.ts
-# PRE-FIX: the detail client + pricePresentation + data/markets at #503's merge base 2d4cd34 (the era the audit measured: seed 82.5, '27% ABOVE BREAKEVEN', 'At 46% of 52-week range')
+# PRE-FIX: detail client + pricePresentation + data/markets at #503's merge base 2d4cd34 (seed 82.5, '27% ABOVE BREAKEVEN', 'At 46% of 52-week range')
 exit code: 1
 
 (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
@@ -8,28 +8,28 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  RUN  v5.0.2 /home/user/rishi-terminal
 
- ❯ test/commodityDetailObservationGate.test.ts (16 tests | 13 failed) 98ms
+ ❯ test/commodityDetailObservationGate.test.ts (16 tests | 13 failed) 127ms
    ❯ COTTON, upstream down (STATIC reference, no observation) — overview (5)
      ✓ positive control: the page actually rendered (so the absences below mean something) 2ms
      ✓ MUST FAIL ON 2d4cd34: no registry price is rendered as this instrument's price 0ms
-     × MUST FAIL ON c73d997: no 52-week position sentence without an observation 5ms
-     × MUST FAIL ON c73d997: the header states the STATIC state instead of implying a price 2ms
+     × MUST FAIL ON c73d997: no 52-week position sentence without an observation 7ms
+     × MUST FAIL ON c73d997: the header states the STATIC state instead of implying a price 3ms
      × never fabricates a breakeven margin 1ms
    ❯ COTTON, upstream down — technical tab (4)
      × the technical tab mounts — CARRIES THIS PR'S SEAM, so it fails at base for a harness reason as well as the gate 17ms
-     × MUST FAIL ON c73d997: the chart is withheld and never labelled LIVE 24ms
-     × renders no cost-margin row and no 52-week conclusion without an observation 1ms
-     × renders the From-52W rows as em dashes, not reference-derived percentages 1ms
+     × MUST FAIL ON c73d997: the chart is withheld and never labelled LIVE 25ms
+     × renders no cost-margin row and no 52-week conclusion without an observation 2ms
+     × renders the From-52W rows as em dashes, not reference-derived percentages 2ms
    ❯ COTTON with a reference range — the observation and the range are different scales (3)
-     × MUST FAIL ON c73d997: publishes 0.68, withholds the comparison, and says why 8ms
-     × still renders the chart for a real observation (observations are not suppressed) 6ms
-     × MUST FAIL ON c73d997: a reference range without an observation publishes no position either 4ms
+     × MUST FAIL ON c73d997: publishes 0.68, withholds the comparison, and says why 12ms
+     × still renders the chart for a real observation (observations are not suppressed) 9ms
+     × MUST FAIL ON c73d997: a reference range without an observation publishes no position either 7ms
    ❯ GOLD — positive control: a compatible instrument keeps its analytics (2)
-     ✓ PASSES AT BASE — positive control: the overview derives both stats from the observation 4ms
-     × technical tab (seam): the derived rows and the chart survive a real observation 5ms
+     ✓ PASSES AT BASE — positive control: the overview derives both stats from the observation 6ms
+     × technical tab (seam): the derived rows and the chart survive a real observation 9ms
    ❯ GOLD — a CACHED replay is an observation but never labelled LIVE (2)
-     × MUST FAIL ON c73d997: shows the replayed price under the LAST OBSERVED heading 6ms
-     × keeps the observation's own timestamp, not the render time 8ms
+     × MUST FAIL ON c73d997: shows the replayed price under the LAST OBSERVED heading 10ms
+     × keeps the observation's own timestamp, not the render time 14ms
 
 ⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
 
@@ -162,13 +162,13 @@ AssertionError: expected '<div class="page-container"><button s…' to contain '
 AssertionError: expected '<div class="page-container"><button s…' to contain 'data-testid="asset-terminal"'
 
 
- ❯ test/commodityDetailObservationGate.test.ts:204:18
-    202|   it("still renders the chart for a real observation (observations are…
-    203|     const html = render(COTTON_WITH_RANGE, live, "technical");
-    204|     expect(html).toContain('data-testid="asset-terminal"');
+ ❯ test/commodityDetailObservationGate.test.ts:208:18
+    206|   it("still renders the chart for a real observation (observations are…
+    207|     const html = render(COTTON_WITH_RANGE, live, "technical");
+    208|     expect(html).toContain('data-testid="asset-terminal"');
        |                  ^
-    205|     expect(html).toContain("LIVE PRICE CHART");
-    206|   });
+    209|     expect(html).toContain("LIVE PRICE CHART");
+    210|   });
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
 
@@ -179,13 +179,13 @@ AssertionError: expected '<div class="page-container"><button s…' not to match
 
 "<div class=\"page-container\"><button style=\"position:fixed;bottom:32px;right:32px;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg, #D4AF37, #A78BFA);border:none;box-shadow:0 8px 24px rgba(212,175,55,0.4);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;cursor:pointer\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#000\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"3\"></circle><circle cx=\"6\" cy=\"6\" r=\"2\"></circle><circle cx=\"18\" cy=\"6\" r=\"2\"></circle><circle cx=\"6\" cy=\"18\" r=\"2\"></circle><circle cx=\"18\" cy=\"18\" r=\"2\"></circle><line x1=\"9\" y1=\"7\" x2=\"9.5\" y2=\"10\"></line><line x1=\"15\" y1=\"7\" x2=\"14.5\" y2=\"10\"></line><line x1=\"9\" y1=\"17\" x2=\"9.5\" y2=\"14\"></line><line x1=\"15\" y1=\"17\" x2=\"14.5\" y2=\"14\"></line></svg><span style=\"font-size:7px;font-weight:700;color:#000;margin-top:2px\">GRAPH</span></button><div class=\"page-header\"><div class=\"content-wrapper\"><div style=\"font-size:11px;font-family:monospace;color:var(--text-muted);margin-bottom:12px;letter-spacing:2px\"><a style=\"color:var(--accent-gold);text-decoration:none\" href=\"/\">RISHI TERMINAL</a> &gt; <a style=\"color:var(--accent-gold);text-decoration:none\" href=\"/commodities\">COMMODITIES</a> &gt; COTTON</div><div style=\"display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:24px\"><div><div style=\"display:flex;align-items:center;gap:12px;margin-bottom:6px\"><span style=\"font-size:40px\">☁️</span><h1 class=\"philosophy-heading\" style=\"font-size:28px;color:var(--accent-gold);letter-spacing:2px\">Cotton</h1><span style=\"font-family:monospace;font-size:11px;padding:3px 8px;background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.3);border-radius:4px;color:var(--accent-gold)\">COTTON</span></div><div style=\"display:flex;gap:16px;font-size:12px;color:var(--text-muted);font-family:monospace\"><span>Agriculture</span><span>|</span><span>Global</span><span>|</span><span style=\"color:var(--text-muted);font-weight:600\">Rishi Consensus: — No Verdict</span></div></div><div style=\"text-align:right\"><div style=\"font-size:36px;font-weight:700;font-family:monospace;color:var(--text-primary);line-height:1\">—</div><div style=\"font-size:14px;font-weight:700;font-family:monospace;margin-top:6px;color:var(--text-muted)\">— 24h change not observed</div></div></div></div></div><div style=\"border-bottom:1px solid var(--border-primary);background:var(--bg-secondary);position:sticky;top:0;z-index:30\"><div class=\"content-wrapper\"><div style=\"display:flex;gap:0\"><button style=\"padding:16px 28px;font-size:12px;font-family:monospace;font-weight:700;background:transparent;border:none;border-bottom:2px solid var(--accent-gold);color:var(--accent-gold);cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;gap:2px\"><span>Overview</span><span style=\"font-size:9px;opacity:0.6;font-weight:400\">Price &amp; Fundamentals</span></button><button style=\"padding:16px 28px;font-size:12px;font-family:monospace;font-weight:400;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text-muted);cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;gap:2px\"><span>Technicals</span><span style=\"font-size:9px;opacity:0.6;font-weight:400\">Indicators &amp; Signals</span></button><button style=\"padding:16px 28px;font-size:12px;font-family:monospace;font-weight:400;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text-muted);cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;gap:2px\"><span>Rishi Wisdom</span><span style=\"font-size:9px;opacity:0.6;font-weight:400\">Commodity Philosopher Scores</span></button><button style=\"padding:16px 28px;font-size:12px;font-family:monospace;font-weight:400;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text-muted);cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;gap:2px\"><span>Knowledge Graph</span><span style=\"font-size:9px;opacity:0.6;font-weight:400\">Bulls vs Bears &amp; Edge</span></button></div></div></div><div class=\"content-wrapper\" style=\"padding:28px 24px\"><div style=\"display:grid;gap:20px\"><div class=\"card-sacred\" style=\"padding:32px;text-align:center;position:relative;overflow:hidden\"><div style=\"position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg, transparent, var(--accent-gold), transparent)\"></div><div style=\"font-size:9px;color:var(--text-muted);letter-spacing:3px;margin-bottom:12px\">3 COMMODITY RISHI CONSENSUS · HEURISTIC REFERENCE</div><div style=\"font-size:8px;color:var(--text-muted);letter-spacing:1px;margin-bottom:12px;opacity:0.8\">Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring). Rishi names mark simulated lenses on public frameworks — Jim Rogers, Daniel Yergin and Rick Rule are real analysts, and these scores are NOT their views.</div><div style=\"font-size:80px;font-weight:900;font-family:monospace;color:var(--text-muted);line-height:1\">—</div><div style=\"font-size:13px;color:var(--text-muted);margin-top:8px\">No Verdict — no valid scorer results</div><div style=\"display:flex;justify-content:center;gap:24px;margin-top:24px\"></div></div><div class=\"card-sacred\" style=\"padding:24px\"><div style=\"font-size:9px;color:var(--text-muted);letter-spacing:2px;margin-bottom:20px\">COMMODITY FUNDAMENTALS</div><div style=\"display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:16px\"><div style=\"padding:18px;border-radius:10px;background:rgba(212,175,55,0.06);border:1px solid rgba(212,175,55,0.3)\"><div style=\"font-size:9px;color:var(--text-muted);letter-spacing:2px;margin-bottom:8px\">CURVE STRUCTURE</div><div style=\"font-size:22px;font-weight:700;font-family:monospace;color:#D4AF37;margin-bottom:4px\">-0.30%</div><div style=\"font-size:11px;font-weight:700;margin-bottom:6px;color:#D4AF37\">FLAT CURVE</div><div style=\"font-size:10px;color:var(--text-muted);line-height:1.5\">Balanced supply/demand in futures market</div></div><div style=\"padding:18px;border-radius:10px;background:rgba(212,175,55,0.06);border:1px solid rgba(212,175,55,0.3)\"><div style=\"font-size:9px;color:var(--text-muted);letter-spacing:2px;margin-bottom:8px\">INVENTORY TIGHTNESS</div><div style=\"font-size:22px;font-weight:700;font-family:monospace;color:#D4AF37;margin-bottom:4px\">-6% vs 5Y</div><div style=\"font-size:11px;font-weight:700;margin-bottom:6px;color:#D4AF37\">NORMAL</div><div style=\"font-size:10px;color:var(--text-muted)\">88 days supply on hand</div></div><div style=\"padding:18px;border-radius:10px;background:rgba(212,175,55,0.06);border:1px solid rgba(212,175,55,0.3)\"><div style=\"font-size:9px;color:var(--text-muted);letter-spacing:2px;margin-bottom:8px\">PRODUCTION COST</div><div style=\"font-size:22px;font-weight:700;font-family:monospace;color:#D4AF37;margin-bottom:4px\">65 $/lb</div><div style=\"font-size:11px;font-weight:700;margin-bottom:6px;color:#D4AF37\">27% ABOVE BREAKEVEN</div><div style=\"font-size:10px;color:var(--text-muted);line-height:1.5\">Marginal profitability zone</div></div><div style=\"padding:18px;border-radius:10px;background:rgba(212,175,55,0.06);border:1px solid rgba(212,175,55,0.3)\"><div style=\"font-size:9px;color:var(--text-muted);letter-spacing:2px;margin-bottom:8px\">SEASONALITY</div><div style=\"font-size:22px;font-weight:700;font-family:monospace;color:#D4AF37;margin-bottom:4px\">58/100</div><div style=\"height:6px;background:rgba(51,65,85,0.5);border-radius:3px;margin-bottom:6px;overflow:hidden\"><div style=\"height:100%;width:58%;background:#D4AF37;border-radius:3px\"></div></div><div style=\"font-size:10px;color:var(--text-muted)\">Normal seasonal conditions</div></div><div style=\"padding:18px;border-radius:10px;background:rgba(212,175,55,0.06);border:1px solid rgba(212,175,55,0.3)\"><div style=\"font-size:9px;color:var(--text-muted);letter-spacing:2px;margin-bottom:8px\">SUPERCYCLE (JIM ROGERS)</div><div style=\"font-size:22px;font-weight:700;font-family:monospace;color:#D4AF37;margin-bottom:4px\">55/100</div><div style=\"font-size:11px;font-weight:700;margin-bottom:6px;text-transform:uppercase;color:#D4AF37\">early phase</div><div style=\"font-size:10px;color:var(--text-muted)\">Best accumulation zone — lowest risk entry</div></div><div style=\"padding:18px;border-radius:10px;background:rgba(96,165,250,0.06);border:1px solid rgba(96,165,250,0.3)\"><div style=\"font-size:9px;color:var(--text-muted);letter-spacing:2px;margin-bottom:8px\">USD / DXY SENSITIVITY</div><div style=\"font-size:22px;font-weight:700;font-family:monospace;color:#60a5fa;margin-bottom:4px\">-0.38</div><div style=\"font-size:11px;font-weight:700;color:#60a5fa;margin-bottom:6px\">MODERATE SENSITIVITY</div><div style=\"font-size:10px;color:var(--text-muted);line-height:1.5\">Moderate inverse correlation — monitor DXY</div></div></div></div><div class=\"card-sacred\" style=\"padding:24px\"><div style=\"font-size:9px;color:var(--text-muted);letter-spacing:2px;margin-bottom:16px\">52-WEEK PRICE RANGE</div><div style=\"position:relative;height:48px;background:var(--bg-secondary);border-radius:8px;overflow:hidden;margin-bottom:12px\"><div style=\"position:absolute;left:0;top:0;bottom:0;width:45.65217391304348%;background:#f59e0b;opacity:0.15;border-radius:8px 0 0 8px\"></div><div style=\"position:absolute;left:calc(45.65217391304348% - 2px);top:0;bottom:0;width:4px;background:#f59e0b\"></div><div style=\"position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--text-muted)\">Low: 72</div><div style=\"position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--text-muted)\">High: 95</div></div><div style=\"text-align:center;font-size:13px;color:var(--text-secondary)\">At <strong style=\"color:#f59e0b\">46%</strong> of 52-week range</div></div><div class=\"card-sacred\" style=\"padding:24px\"><div style=\"font-size:9px;color:var(--text-muted);letter-spacing:2px;margin-bottom:16px\">RISHI INSIGHTS</div></div></div></div></div>"
 
- ❯ test/commodityDetailObservationGate.test.ts:210:22
-    208|   it("MUST FAIL ON c73d997: a reference range without an observation p…
-    209|     const html = render(COTTON_WITH_RANGE, cottonStatic);
-    210|     expect(html).not.toMatch(RANGE_SENTENCE);
+ ❯ test/commodityDetailObservationGate.test.ts:214:22
+    212|   it("MUST FAIL ON c73d997: a reference range without an observation p…
+    213|     const html = render(COTTON_WITH_RANGE, cottonStatic);
+    214|     expect(html).not.toMatch(RANGE_SENTENCE);
        |                      ^
-    211|     expect(html).toContain("No price observation for COTTON");
-    212|     expect(html).toContain("MARGIN UNAVAILABLE");
+    215|     expect(html).toContain("No price observation for COTTON");
+    216|     expect(html).toContain("MARGIN UNAVAILABLE");
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
 
@@ -193,13 +193,13 @@ AssertionError: expected '<div class="page-container"><button s…' not to match
 AssertionError: expected '<div class="page-container"><button s…' to contain 'Cost Margin'
 
 
- ❯ test/commodityDetailObservationGate.test.ts:228:23
-    226|   it("technical tab (seam): the derived rows and the chart survive a r…
-    227|     const technical = render(GOLD_WITH_RANGE, goldLive, "technical");
-    228|     expect(technical).toContain("Cost Margin");
+ ❯ test/commodityDetailObservationGate.test.ts:232:23
+    230|   it("technical tab (seam): the derived rows and the chart survive a r…
+    231|     const technical = render(GOLD_WITH_RANGE, goldLive, "technical");
+    232|     expect(technical).toContain("Cost Margin");
        |                       ^
-    229|     expect(technical).toMatch(/FROM 52W LOW/);
-    230|     expect(technical).toContain('data-testid="asset-terminal"');
+    233|     expect(technical).toMatch(/FROM 52W LOW/);
+    234|     expect(technical).toContain('data-testid="asset-terminal"');
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
 
@@ -207,33 +207,33 @@ AssertionError: expected '<div class="page-container"><button s…' to contain '
 AssertionError: expected '<div class="page-container"><button s…' to contain 'data-testid="asset-terminal"'
 
 
- ❯ test/commodityDetailObservationGate.test.ts:248:18
-    246|     const html = render(GOLD_WITH_RANGE, cached, "technical");
-    247|     expect(html).toContain("2,648");
-    248|     expect(html).toContain('data-testid="asset-terminal"');
+ ❯ test/commodityDetailObservationGate.test.ts:252:18
+    250|     const html = render(GOLD_WITH_RANGE, cached, "technical");
+    251|     expect(html).toContain("2,648");
+    252|     expect(html).toContain('data-testid="asset-terminal"');
        |                  ^
-    249|     // A Yahoo-transported replay is DELAYED data (docs/DATA_PROVIDER_…
-    250|     expect(html).toContain("Delayed · Yahoo Finance (unofficial)");
+    253|     // A Yahoo-transported replay is DELAYED data (docs/DATA_PROVIDER_…
+    254|     expect(html).toContain("Delayed · Yahoo Finance (unofficial)");
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
 
  FAIL  test/commodityDetailObservationGate.test.ts > GOLD — a CACHED replay is an observation but never labelled LIVE > keeps the observation's own timestamp, not the render time
-AssertionError: expected '<div class="page-container"><button s…' to contain 'Delayed · Yahoo Finance (unofficial)'
+AssertionError: expected '<div class="page-container"><button s…' to contain 'Thu 24 Dec, 15:30 IST'
 
 
- ❯ test/commodityDetailObservationGate.test.ts:258:18
-    256|   it("keeps the observation's own timestamp, not the render time", () …
-    257|     const html = render(GOLD_WITH_RANGE, cached);
-    258|     expect(html).toContain("Delayed · Yahoo Finance (unofficial)");
+ ❯ test/commodityDetailObservationGate.test.ts:264:18
+    262|     // The CACHED snapshot's OWN observation time is carried and rende…
+    263|     // (2026-12-24T10:00Z = Thu 24 Dec, 15:30 IST) — never the render …
+    264|     expect(html).toContain("Thu 24 Dec, 15:30 IST");
        |                  ^
-    259|     expect(html).not.toContain("2026-12-25T");
-    260|   });
+    265|     const live = render(GOLD_WITH_RANGE, goldLive);
+    266|     expect(live).toContain("Fri 25 Dec, 12:00 IST");
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
 
 
  Test Files  1 failed (1)
       Tests  13 failed | 3 passed (16)
-   Start at  08:53:47
-   Duration  864ms (transform 56%, import 25%, tests 17%, setup 2%, worker 1%)
+   Start at  10:01:41
+   Duration  832ms (transform 50%, import 26%, tests 21%, setup 2%, worker 1%)
 

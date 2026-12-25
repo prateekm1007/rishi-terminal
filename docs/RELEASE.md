@@ -953,7 +953,7 @@ dashboard."
   that record). Licensing unchanged: filings and NSE Indices
   `founder-confirmed; letter pending archive`, `letterRef: null`; NSE ref
   `NSE/MD/DATA/PERM/2026/0847` cited, archive artifact unverified.
-- **Lanes (corrected at `ab96ee2`, 2026-12-25T14:33Z)**: #506 CLOSED
+- **Lanes (corrected at `ea534470`, 2026-12-25T15:3xZ)**: #506 CLOSED
   superseded by #510 (`c4305c05`, merged 09:56:21Z); #497 closed superseded
   11:02:10Z, cotton landed via #514 `1719e95` (11:02:09Z, COTTON `0.68` in
   `lib/livePrice.ts`); #512 MERGED `5bb18ce` 10:16:06Z (docs, deploy-exempt);
@@ -961,7 +961,8 @@ dashboard."
   migration 041); #444 CLOSED superseded 12:07:34Z (main max migration 041);
   #505 MERGED `17f89f5` 13:15:10Z (commodity detail observation gate);
   #517 MERGED `a358991` 14:21:23Z (P0 movers session gate); #520 MERGED
-  `ab96ee2` 14:32:50Z (PRR single authority). Stale tip
+  `ab96ee2` 14:32:50Z (PRR single authority); #499 MERGED `9bca9cc5`
+  15:24:17Z (docs, deploy-exempt); #521 MERGED `ea534470` 15:32:36Z. Stale tip
   `arena/253d79a0-rishi-terminal` (`b5b8e4c…`) provenance-checked: backed
   closed PR #486, unmerged and superseded — prune candidate for the
   steward (not deleted from a session lane). `arena/7f63b567` retained

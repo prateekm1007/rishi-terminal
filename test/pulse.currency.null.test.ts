@@ -1,7 +1,8 @@
-import { describe, expect, it, beforeEach, vi, afterEach } from "vitest";
+import { describe, expect, it, beforeEach, vi } from "vitest";
 
 /**
- * Coder Directions §9 (2026-10-02) — /api/pulse/currency Rule-16 contract.
+ * Coder Directions §9 (2026-10-02) — /api/pulse/currency Rule-16 contract,
+ * re-pointed at the canonical source (audit C2, 2026-12-25).
  *
  * Pre-fix defects (both fabricated market observations):
  *   1. `prev = chartPreviousClose ?? previousClose ?? price` — the banned
@@ -11,64 +12,94 @@ import { describe, expect, it, beforeEach, vi, afterEach } from "vitest";
  *      rows (a fake ₹0 rate).
  * Also Rule 10: the 500 body leaked `String(err)` upstream text.
  *
- * The contract now: only pairs with a REAL observation are served; every
- * other pair is OMITTED (the page renders its explicit unavailable state).
+ * Supersession (C2): the route no longer runs a private Yahoo-chart
+ * fetcher with its own previous-close base (the source of the pulse-vs-
+ * forex % disagreements). It rides lib/livePrice.fetchLivePrice — the
+ * SAME fetcher /api/prices/batch serves /forex from. The §9 intent is
+ * unchanged and re-pinned here against that source:
+ *   - only pairs with a REAL price observation are served; null/rejected
+ *     pairs are OMITTED (the page renders its explicit unavailable state);
+ *   - a price-only canonical observation (percent undisclosed) serves its
+ *     rate with change/changePct null — never a fabricated flat 0%;
+ *   - no upstream exception text ever rides outward (Rule 10).
  */
 
-const REAL_FETCH = globalThis.fetch;
+const mocks = vi.hoisted(() => ({ fetchLivePrice: vi.fn() }));
 
-function chartMeta(meta: Record<string, unknown>) {
-  return new Response(
-    JSON.stringify({ chart: { result: [{ meta }] } }),
-    { status: 200, headers: { "Content-Type": "application/json" } },
-  );
-}
+vi.mock("@/lib/livePrice", () => ({
+  fetchLivePrice: mocks.fetchLivePrice,
+}));
+
+import { GET } from "@/app/api/pulse/currency/route";
+
+const OBSERVED_AT = "2026-12-25T10:00:00.000Z";
 
 beforeEach(() => {
-  (globalThis as { fetch: unknown }).fetch = REAL_FETCH;
-});
-afterEach(() => {
-  (globalThis as { fetch: unknown }).fetch = REAL_FETCH;
-  vi.restoreAllMocks();
+  mocks.fetchLivePrice.mockReset();
 });
 
-describe("/api/pulse/currency — null semantics (§9)", () => {
-  it("MUST FAIL PRE-FIX: pairs without a genuine previous close or price are OMITTED — never zero-filled flat rows", async () => {
-    const { GET } = await import("@/app/api/pulse/currency/route");
-    vi.spyOn(globalThis, "fetch").mockImplementation(async (input: unknown) => {
-      const url = String(input);
-      if (url.includes("USDINR")) {
-        return chartMeta({ regularMarketPrice: 83.52, chartPreviousClose: 83.4 });
+describe("/api/pulse/currency — null semantics (§9, canonical source)", () => {
+  it("serves real observations only: full, price-only (null %), omitted null/rejected — never zero-filled", async () => {
+    mocks.fetchLivePrice.mockImplementation(async (symbol: string) => {
+      switch (symbol) {
+        case "USD/INR":
+          return {
+            price: 83.52,
+            change: 0.1736,
+            changePercent24h: 0.1736,
+            source: "yahoo",
+            status: "LIVE",
+            observedAt: OBSERVED_AT,
+            volume24h: null,
+            lastUpdated: OBSERVED_AT,
+          };
+        case "EUR/INR":
+          // Price present, NO percent disclosed anywhere → rate served,
+          // percent null. (Pre-C2 this row was omitted by the private
+          // fetcher while /forex showed the rate — the divergence C2 kills.)
+          return {
+            price: 90.31,
+            change: null,
+            changePercent24h: null,
+            source: "exchangerate-api",
+            status: "LIVE",
+            observedAt: OBSERVED_AT,
+            volume24h: null,
+            lastUpdated: OBSERVED_AT,
+          };
+        case "GBP/INR":
+          return null; // no observation
+        case "JPY/INR":
+          throw new TypeError("fetch failed"); // upstream outage
+        default:
+          return null;
       }
-      if (url.includes("EURINR")) {
-        // price present but NO previous close of any kind → no observation
-        return chartMeta({ regularMarketPrice: 90.31 });
-      }
-      if (url.includes("GBPINR")) {
-        throw new TypeError("fetch failed"); // upstream outage
-      }
-      // JPYINR: no price at all
-      return chartMeta({ chartPreviousClose: 0.52 });
     });
 
     const res = await GET();
     const body = await res.json();
     expect(res.status).toBe(200);
-    // Exactly the ONE pair with a full observation; the fabricated rows are
-    // gone (pre-fix: 4 rows with EURINR change=0, JPYINR rate=0, GBP rate=0).
-    expect(body.currencies).toHaveLength(1);
-    expect(body.currencies[0]).toMatchObject({ pair: "USD/INR", rate: 83.52, change: 0.12 });
+    expect(body.currencies.map((c: { pair: string }) => c.pair)).toEqual([
+      "USD/INR",
+      "EUR/INR",
+    ]);
+    const usd = body.currencies[0];
+    expect(usd.rate).toBe(83.52);
+    expect(usd.changePct).toBe(0.174);
+    expect(usd.change).not.toBe(0);
+    const eur = body.currencies[1];
+    expect(eur.rate).toBe(90.31);
+    expect(eur.changePct).toBeNull();
+    expect(eur.change).toBeNull();
     for (const row of body.currencies) {
       expect(row.rate).toBeGreaterThan(0);
     }
   });
 
   it("an upstream outage on every pair → 200 with an empty list (honest absence), never error rows or upstream detail", async () => {
-    vi.restoreAllMocks();
-    (globalThis as { fetch: unknown }).fetch = vi.fn(async () => {
+    mocks.fetchLivePrice.mockImplementation(async () => {
       throw new Error("secret upstream host api.internal.example refused connection");
-    }) as unknown as typeof fetch;
-    const { GET } = await import("@/app/api/pulse/currency/route");
+    });
     const res = await GET();
     const body = await res.json();
     expect(res.status).toBe(200);

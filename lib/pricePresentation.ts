@@ -526,3 +526,29 @@ export function observationLabelServer(
   }
   return `as of ${stamp} (server render)`;
 }
+
+/**
+ * Chart heading for a presentation state (audit 2026-12-25 follow-up):
+ * the heading derives from the observation's own state — LIVE only over
+ * a live observation, LAST OBSERVED over a cached replay, neutral
+ * otherwise. A hard-coded "LIVE PRICE CHART" heading over whatever the
+ * transport returned was the forex-detail instance of the C1 defect.
+ * While the first observation is in flight (`loading`) the heading
+ * stays neutral — never a live claim on a fetch that has not landed.
+ */
+export function priceChartHeading(
+  state: PresentationState,
+  loading?: boolean,
+): string {
+  if (loading) return "PRICE CHART";
+  switch (state) {
+    case "live":
+      return "LIVE PRICE CHART";
+    case "cached":
+      return "LAST OBSERVED PRICE CHART";
+    case "unavailable":
+      return "PRICE CHART — UNAVAILABLE";
+    default:
+      return "PRICE CHART";
+  }
+}

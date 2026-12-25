@@ -12,6 +12,7 @@ import { fetchFullFundamentals, fetchLiveQuarterly, fetchLiveShareholding } from
 import { STOCKS } from "@/data/stocks/index";
 import { parseSymbolsBody, normalizeSymbolInput } from "@/lib/registry/validateInput";
 import { checkRateLimit } from "@/lib/rateLimit";
+import { clientIp } from "@/lib/http/clientIp";
 
 // F002 (2026-12-22): input + abuse lockdown, same discipline as
 // /api/prices/batch (R5/R6) which this route was missing:
@@ -25,13 +26,12 @@ const RATE_LIMIT_MAX = 60;          // requests per IP per window…
 const RATE_LIMIT_WINDOW = 60;       // …seconds (matches /api/prices/batch)
 const FETCH_POOL = 8;               // max concurrent upstream fetches per request
 
-function clientIp(req: NextRequest): string {
-  return (
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "unknown"
-  );
-}
+// SEC-IP (2026-12-24): the local resolver took the FIRST x-forwarded-for
+// entry — the caller-controlled one — so a rotating fake prefix minted
+// unlimited `data:ip:*` buckets on both verbs. It now comes from the ONE
+// shared helper (lib/http/clientIp: last entry, the trusted-proxy hop),
+// the same semantics app/api/chat documents and pins.
+
 
 /** Bounded pool: runs jobs with at most `size` in flight (F002). */
 async function pooledMap<T>(

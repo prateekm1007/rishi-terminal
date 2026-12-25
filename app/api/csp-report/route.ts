@@ -1,22 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit } from '@/lib/rateLimit';
-
-function clientIp(req: NextRequest): string {
-  return (
-    req.headers.get('x-real-ip') ??
-    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
-    'unknown'
-  );
-}
+import { clientIp } from '@/lib/http/clientIp';
 
 /**
  * R8: CSP violation report collector.
  *
- * The Content-Security-Policy-Report-Only header (next.config.js) points
- * here via report-uri/report-to. Reports are LOGGED SERVER-SIDE only —
- * never echoed back, never proxied to a third party. The summary lines
- * (directive + blocked URI, truncated) are enough to review a week of
- * violations before flipping the policy out of report-only mode.
+ * The ENFORCED Content-Security-Policy header (next.config.ts) points here
+ * via report-uri/report-to — the collector stayed wired when the policy
+ * moved out of report-only mode (CSP-ENFORCE, 2026-12-24), so a directive
+ * that blocks a legitimate resource is reported rather than discovered by a
+ * user. Reports are LOGGED SERVER-SIDE only — never echoed back, never
+ * proxied to a third party. The summary lines (directive + blocked URI,
+ * truncated) are enough to review a day of violations.
  *
  * Acceptance (spec R8): rate-limited, logs to server, generic response.
  */

@@ -29,12 +29,18 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
     ? WORLD_MARKETS
     : WORLD_MARKETS.filter(m => m.region === selectedRegion);
 
+
   // Calculate regime indicators
   const regimes = useMemo(() => {
     const data: Record<string, any> = {};
     WORLD_MARKETS.forEach(m => {
-      const price = prices[m.sym];
-      const change = price?.changePercent24h ?? 0;
+      const raw = prices[m.sym]?.changePercent24h;
+      const change = typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
+
+      if (change === null) {
+        data[m.sym] = { regime: 'Unavailable', flow: '—', volatility: null };
+        return;
+      }
 
       let regime = 'Neutral';
       let flow = 'Sideways';
@@ -51,8 +57,16 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
 
   // Cross-market correlation
   const correlation = useMemo(() => {
-    const us = [(prices['SPX']?.changePercent24h ?? 0), (prices['DJI']?.changePercent24h ?? 0), (prices['IXIC']?.changePercent24h ?? 0)];
-    const india = [(prices['NIFTY50']?.changePercent24h ?? 0), (prices['SENSEX']?.changePercent24h ?? 0)];
+    const obs = (sym: string): number | null => {
+      const v = prices[sym]?.changePercent24h;
+      return typeof v === 'number' && Number.isFinite(v) ? v : null;
+    };
+    const us = (['SPX', 'DJI', 'IXIC'].map(obs).filter((v): v is number => v !== null));
+    const india = (['NIFTY50', 'SENSEX'].map(obs).filter((v): v is number => v !== null));
+
+    if (us.length === 0 || india.length === 0) {
+      return { 'US ↔ India': 'Unavailable', 'US Trend': 'Unavailable', 'India Trend': 'Unavailable' };
+    }
 
     const usAvg = us.reduce((a,b) => a+b, 0) / us.length;
     const indiaAvg = india.reduce((a,b) => a+b, 0) / india.length;
@@ -68,13 +82,33 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
 
   // Philosopher interpretations
   const philosopherInsights = useMemo(() => {
-    const us = [(prices['SPX']?.changePercent24h ?? 0), (prices['DJI']?.changePercent24h ?? 0), (prices['IXIC']?.changePercent24h ?? 0)];
+    const obs = (sym: string): number | null => {
+      const v = prices[sym]?.changePercent24h;
+      return typeof v === 'number' && Number.isFinite(v) ? v : null;
+    };
+    const us = (['SPX', 'DJI', 'IXIC'].map(obs).filter((v): v is number => v !== null));
+    const india = (['NIFTY50', 'SENSEX'].map(obs).filter((v): v is number => v !== null));
+
+    // AUDIT P0: no static neutral commentary from missing readings —
+    // without observed US and India moves, every lens is unavailable.
+    if (us.length === 0 || india.length === 0) {
+      const unavailable = (title: string, color: string) => ({
+        title, color,
+        interpretation: 'Unavailable — live index readings are missing.',
+        actionable: [] as string[],
+      });
+      return {
+        Hayek: unavailable('Austrian Perspective: Market Signals & Distortions', '#818CF8'),
+        Friedman: unavailable('Monetarist Lens: Money Supply, Velocity & Lag Effects', '#34D399'),
+        Keynes: unavailable('Keynesian View: Aggregate Demand, Confidence & Policy Response', '#FB923C'),
+      };
+    }
+
     const usAvg = us.reduce((a,b) => a+b, 0) / us.length;
-    
-    const indiaAvg = ((prices['NIFTY50']?.changePercent24h ?? 0) + (prices['SENSEX']?.changePercent24h ?? 0)) / 2;
-    
-    const spxChange = prices['SPX']?.changePercent24h ?? 0;
-    const nasdaqChange = prices['IXIC']?.changePercent24h ?? 0;
+    const indiaAvg = india.reduce((a,b) => a+b, 0) / india.length;
+
+    const spxChange = obs('SPX') ?? 0;
+    const nasdaqChange = obs('IXIC') ?? 0;
 
     const globalRiskOn = usAvg > 0.5;
     const globalRiskOff = usAvg < -0.5;
@@ -87,7 +121,7 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
           ? `Markets rising ${usAvg.toFixed(2)}% globally — but is this organic price discovery or central bank liquidity distortion? Watch credit spreads and real yields. If risk assets rally while bonds are bid, suspect intervention. True capital allocation requires market clearing, not perpetual stimulus. India's strength (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) may reflect structural reallocation — but government capex cannot replace private entrepreneurial discovery indefinitely.`
           : globalRiskOff
           ? `Global markets down ${usAvg.toFixed(2)}% — malinvestments being revealed. This is necessary creative destruction. Central banks' instinct will be to 'rescue' markets with rate cuts — a mistake. Let prices clear. Over-leveraged structures must unwind. India's ${indiaAvg < 0 ? 'decline' : 'resilience'} (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) ${indiaAvg < 0 ? 'reflects contagion from global credit cycle' : 'shows domestic demand foundation — but fiscal sustainability matters'}.`
-          : `Markets in equilibrium (US ${usAvg > 0 ? '+' : ''}${usAvg.toFixed(2)}%). Volatility suppressed by central bank put options — this is false stability. Entrepreneur cannot plan in regime of perpetual intervention. India ${indiaAvg > 0 ? 'outperforming' : 'tracking global'} (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) — domestic savings pool and capex may provide buffer, but watch for credit quality deterioration in late-cycle.`,
+          : `Markets near flat (US ${usAvg > 0 ? '+' : ''}${usAvg.toFixed(2)}%). No directional signal in the observed closes; India (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) is tracking the same flat tape.`,
         actionable: [
           globalRiskOn ? 'Quality over momentum — rising tide lifts all boats, but tide will turn' : 'Zombie companies keep sinking — liquidation does the work',
           'Prefer unleveraged, cash-generative businesses',
@@ -102,7 +136,7 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
           ? `US markets up ${usAvg.toFixed(2)}% — consistent with 12-18 month lag from 2023 liquidity injection. Nasdaq (+${nasdaqChange.toFixed(2)}%) leading suggests risk appetite rising. But: watch M2 growth. If rally driven by valuation expansion (multiple re-rating) rather than earnings, it's speculative. India's move (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) may reflect domestic M3 growth at 11%+ — monetary conditions still accommodative despite RBI pause. Inflation risk in 6-9 months if money velocity picks up.`
           : globalRiskOff
           ? `Global selloff (${usAvg.toFixed(2)}%) likely driven by monetary tightening lags catching up. Fed's 2022-23 hikes still transmitting through credit channels. Nasdaq weakness (${nasdaqChange.toFixed(2)}%) confirms long-duration asset repricing. India ${indiaAvg < 0 ? 'not immune' : 'holding up'} (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) — but RBI's policy lag also applies. If US enters recession, India will face headwinds via trade and FII flows, regardless of domestic M3.`
-          : `Markets flat (US ${usAvg > 0 ? '+' : ''}${usAvg.toFixed(2)}%) — classic mid-cycle pause. Monetary policy working as intended: inflation cooling without hard landing (yet). India (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) tracking fundamentals. Key question: will central banks cut prematurely? If they do, expect asset inflation to return. If they hold, expect further credit normalization. I favor rules-based approach: let nominal GDP guide policy, not equity volatility.`,
+          : `Markets flat (US ${usAvg > 0 ? '+' : ''}${usAvg.toFixed(2)}%). No directional signal in the observed closes; India (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) is flat alongside. Policy-rate commentary is not derived from price action and is not shown.`,
         actionable: [
           'Track M2/M3 growth rates — leading indicator for 12-month forward returns',
           globalRiskOn ? 'Rally sustainable only if backed by earnings growth, not just multiple expansion' : 'Sell rallies if driven by rate-cut hopes alone',
@@ -117,7 +151,7 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
           ? `Markets rising ${usAvg.toFixed(2)}% — animal spirits awakening. This is exactly what expansionary policy aims for: wealth effect → consumption → capex → self-reinforcing growth. Nasdaq strength (${nasdaqChange.toFixed(2)}%) signals confidence in future innovation and productivity. India's rally (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) reflects domestic demand stimulus working. Now is NOT the time to withdraw support. Central banks should cut rates pre-emptively to sustain momentum. Fiscal austerity would be self-defeating.`
           : globalRiskOff
           ? `Markets falling ${usAvg.toFixed(2)}% — confidence collapsing. This is the paradox of thrift and liquidity preference in action. If everyone hoards cash simultaneously, aggregate demand craters. Central banks MUST act: cut rates 50bps+ immediately, restart QE if needed. Fiscal policy should step in with targeted spending. India's ${indiaAvg < 0 ? 'decline' : 'resilience'} (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) shows ${indiaAvg < 0 ? 'we are all in same boat — global coordination needed' : 'domestic demand can cushion external shocks IF policy supports it'}.`
-          : `Markets neutral (US ${usAvg > 0 ? '+' : ''}${usAvg.toFixed(2)}%) — equilibrium at sub-optimal employment level. This is liquidity trap territory. Central banks should ease now, before recession forces their hand. India (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) has fiscal space and RBI has room to cut. Waiting for inflation to fall further risks demand destruction. Pre-emptive policy > reactive crisis management. Government spending is not 'crowding out' — it's crowding IN private investment by sustaining confidence.`,
+          : `Markets neutral (US ${usAvg > 0 ? '+' : ''}${usAvg.toFixed(2)}%). The observed closes are flat; no policy stance is inferred from them. India (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) shows the same flat reading.`,
         actionable: [
           globalRiskOn ? 'Overweight domestic demand proxies — consumption, housing, financials' : 'Rate cuts coming — position in high-quality growth and duration',
           'Infrastructure, renewable energy, and public capex beneficiaries remain core',
@@ -469,11 +503,16 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
           </div>
           {REGIONS.map(region => {
             const regionMarkets = WORLD_MARKETS.filter(m => m.region === region);
-            const avgChange = regionMarkets.reduce((sum, m) => sum + (prices[m.sym]?.changePercent24h ?? 0), 0) / regionMarkets.length;
+            const observedChanges = regionMarkets
+              .map(m => prices[m.sym]?.changePercent24h)
+              .filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+            const avgChange = observedChanges.length > 0
+              ? observedChanges.reduce((sum, v) => sum + v, 0) / observedChanges.length
+              : null;
 
-            let status = 'Neutral';
-            if (avgChange > 1) status = 'Risk-On';
-            else if (avgChange < -1) status = 'Risk-Off';
+            let status = avgChange === null ? 'Unavailable' : 'Neutral';
+            if (avgChange !== null && avgChange > 1) status = 'Risk-On';
+            else if (avgChange !== null && avgChange < -1) status = 'Risk-Off';
 
             return (
               <div key={region} style={{
@@ -490,7 +529,7 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
                          status === 'Risk-Off' ? 'var(--danger)' :
                          'var(--text-primary)'
                 }}>
-                  {status} {avgChange > 0 ? '▲' : avgChange < 0 ? '▼' : '—'} {Math.abs(avgChange).toFixed(2)}%
+                  {avgChange === null ? status : <>{status} {avgChange > 0 ? '▲' : avgChange < 0 ? '▼' : '—'} {Math.abs(avgChange).toFixed(2)}%</>}
                 </span>
               </div>
             );

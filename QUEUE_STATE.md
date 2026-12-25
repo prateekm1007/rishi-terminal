@@ -1,4 +1,8 @@
-# QUEUE STATE — 2026-12-25 12:35Z (auditor round 4 absorbed; delegated owner loop)
+# QUEUE STATE — 2026-12-25 15:2xZ refresh (auditor round 5 absorbed; delegated owner loop)
+
+> Carried onto `ab96ee2` by the session lane after #511 went dirty. Lane
+> identifiers are corrected to what actually merged; every status line below
+> was re-checked against `git`/`gh` at 15:2xZ (C24/C30).
 Single live queue file (C26 handoff discipline — the auditor flagged the
 out-of-repo handoff as not done). English-only (C10). Re-read CONSTITUTION.md
 v4 (C1–C42) and AGENT.md before acting. One task per branch; C8: at most one
@@ -13,7 +17,9 @@ production-relevant merge per hour.
   violation + non-revert are recorded in docs/FOUNDER_DECISIONS.md. **FD-23
   remains in effect.** The founder's accept/decline on FD-33 is still the
   open owner decision.
-- **P0 freshness (this round, PR #508):** production served a 23-Nov
+- **P0 freshness (this round; carried as #508 → landed as #517, `a358991`,
+  2026-12-25T14:21:23Z; #508 and the duplicate carry #519 closed
+  superseded):** production served a 23-Nov
   snapshot as Today's (movers + Stock of the Day) because quotes-warm runs
   70–98 ALL failed — the edge answers the warmer's POST with **HTTP 402
   DEPLOYMENT_DISABLED** (a Vercel Hobby execution/quota disable; GET routes

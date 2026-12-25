@@ -12,6 +12,7 @@
     "lint": "eslint",
     "lint:ratchet": "node scripts/eslintRatchet.mjs",
     "check:branch": "node scripts/ci/branchCheck.mjs",
+    "check:migrations": "node scripts/ci/migrationPrefixGate.mjs",
     "test": "vitest run",
     "test:smoke": "playwright test",
     "eval:chat": "tsx --conditions react-server scripts/evalChat.ts",

@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { COMMODITIES } from '../../data/markets';
+import { commodityPresentation, range52wVisible } from '../../lib/commodities/presentation';
 import { useLanguage } from '../../lib/language';
 import { useLivePrices } from '../../hooks/useLivePrices';
 import { ProvenanceChip } from '../../components/shared/ProvenanceChip';
@@ -246,6 +247,8 @@ export default function CommoditiesPage() {
             // an entry whose price is null keeps the reference chip.
             const liveEntry = prices[commodity.symbol];
             const isLive = typeof liveEntry?.price === 'number' && liveEntry.price > 0;
+            // PR-J: per-row currency + unit presentation (₹ for MCX).
+            const presentation = commodityPresentation(commodity);
 
             return (
               <div
@@ -301,7 +304,11 @@ export default function CommoditiesPage() {
                   <div style={{ fontSize: 28, fontFamily: 'monospace', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'baseline', gap: 6 }}>
                     {loading && !prices[commodity.symbol]
                       ? '...'
-                      : <>{'$' + commodity.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state={isLive ? 'live' : 'reference'} title={isLive ? 'Live quote' : 'Static reference price — live quote unavailable'} /></>
+                      : commodity.price === null
+                        ? 'Unavailable'
+                        // PR-J: the currency derives from the row (₹ for MCX
+                        // contracts, $ otherwise) — never a hardcoded '$'.
+                        : <>{presentation.currencySymbol + commodity.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state={isLive ? 'live' : 'reference'} title={isLive ? 'Live quote' : 'Static reference price — live quote unavailable'} /></>
                     }
                   </div>
                   <div style={{ fontSize: 13, fontFamily: 'monospace', color: changeColor(commodity.change24h ?? 0), fontWeight: 700 }}>
@@ -311,13 +318,15 @@ export default function CommoditiesPage() {
                   </div>
                 </div>
 
-                {/* 52W Range Bar */}
-                {commodity.high52w && commodity.low52w && (
+                {/* 52W Range Bar — PR-J: hidden (never clamped) when the
+                    displayed price sits outside the static bounds; the
+                    currency symbol derives from the row. */}
+                {range52wVisible(commodity.price, commodity.low52w, commodity.high52w) && (
                   <div style={{ marginBottom: 12 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9, color: 'var(--text-muted)', fontFamily: 'monospace', marginBottom: 4 }}>
-                      <span>${commodity.low52w.toLocaleString()}</span>
+                      <span>{presentation.currencySymbol}{commodity.low52w.toLocaleString()}</span>
                       <span>52W RANGE</span>
-                      <span>${commodity.high52w.toLocaleString()}</span>
+                      <span>{presentation.currencySymbol}{commodity.high52w.toLocaleString()}</span>
                     </div>
                     <div style={{ height: 3, background: 'var(--bg-secondary)', borderRadius: 2 }}>
                       <div style={{

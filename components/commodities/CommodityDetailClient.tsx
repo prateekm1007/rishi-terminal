@@ -9,6 +9,7 @@ import type { UniversalAsset } from '../../lib/types/asset';
 import { AssetPriceChart } from '../terminal/AssetPriceChart';
 import { AssetTerminal } from '../terminal/AssetTerminal';
 import { adaptCommodity } from '../../lib/adapters/commodityAdapter';
+import { commodityPresentation, range52wVisible } from '../../lib/commodities/presentation';
 import { COMMODITY_GURUS } from '../../lib/gurus/commodity';
 import GuruHeuristicNote from '../shared/GuruHeuristicNote';
 import SimulatedPersonaChip from '../shared/SimulatedPersonaChip';
@@ -52,7 +53,15 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
   const [showGraph, setShowGraph] = useState(false);
 
   const { price: livePriceData } = usePrice(commodity.symbol);
-  const displayPrice = livePriceData?.price && livePriceData.price > 0 ? livePriceData.price : commodity.price;
+  // PR-J (unit honesty): a live quote and the seed row may be quoted in
+  // DIFFERENT units — copper's live source is the COMEX HG=F future
+  // ($/lb) while the seed row is LME $/ton. The number and its unit
+  // label must come from the SAME source, never a live number next to a
+  // seed unit.
+  const presentation = commodityPresentation(commodity);
+  const hasLiveObservation = typeof livePriceData?.price === 'number' && livePriceData.price > 0;
+  const displayPrice = hasLiveObservation ? livePriceData.price : commodity.price;
+  const displayUnit = hasLiveObservation ? presentation.liveUnit : presentation.seedUnit;
   const displayChange = livePriceData?.changePercent24h !== undefined ? livePriceData.changePercent24h : commodity.changePct;
   const liveCommodity = {
     ...commodity,
@@ -121,8 +130,11 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
     change24h: displayChange,
   };
 
+  // PR-J: the static 52W range cannot bound a live observation — hide
+  // (never clamp) when the displayed price sits outside the static bounds.
+  const show52w = range52wVisible(displayPrice, commodity.low52w, commodity.high52w);
   const range52w = commodity.high52w - commodity.low52w;
-  const pos52w = range52w > 0 ? ((displayPrice - commodity.low52w) / range52w) * 100 : 50;
+  const pos52w = show52w && range52w > 0 ? ((displayPrice - commodity.low52w) / range52w) * 100 : null;
 
   // Knowledge graph data
   const bulls = rishiScores.filter(r => r.result.score !== null && r.result.score >= 65);
@@ -215,11 +227,16 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
 
     {
       metric: '52W Range Position',
+      // PR-J: null when the static range cannot bound the displayed price —
+      // the metric renders '—' (its unit consumer already null-guards),
+      // never a clamped fabricated position.
       stockVal: pos52w,
       sectorAvg: 50,
       unit: '%',
       higherIsBetter: true,
-      insight: pos52w > 70
+      insight: pos52w === null
+        ? 'Static 52W range not comparable to the live price — hidden rather than clamped'
+        : pos52w > 70
         ? 'Near 52W high — strong momentum'
         : pos52w < 30
           ? 'Near 52W low — potential accumulation'
@@ -356,7 +373,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
             </div>
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1 }}>
-                {displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}<span style={{ fontSize: 16, color: 'var(--text-muted)', marginLeft: 6 }}>{commodity.unit}</span>
+                {displayPrice === null ? 'Unavailable' : displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}<span style={{ fontSize: 16, color: 'var(--text-muted)', marginLeft: 6 }}>{displayUnit}</span>
               </div>
               <div style={{ fontSize: 14, fontWeight: 700, fontFamily: 'monospace', marginTop: 6, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
                 {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}%`}
@@ -549,7 +566,11 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
                 )}
               </div>
             </div>
-            {/* 52W Range */}
+            {/* 52W Range — PR-J: hidden entirely when the static range
+                cannot bound the displayed price (a live observation
+                outside the static bounds means the bounds are stale for
+                this row; a clamped bar would fabricate a position). */}
+            {show52w ? (
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>52-WEEK PRICE RANGE</div>
               <div style={{ position: 'relative', height: 48, background: 'var(--bg-secondary)', borderRadius: 8, overflow: 'hidden', marginBottom: 12 }}>
@@ -562,6 +583,14 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
                 At <strong style={{ color: scoreColor(pos52w) }}>{pos52w.toFixed(0)}%</strong> of 52-week range
               </div>
             </div>
+            ) : (
+            <div className="card-sacred" style={{ padding: 24 }}>
+              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>52-WEEK PRICE RANGE</div>
+              <div style={{ fontSize: 13, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
+                Static 52W range not comparable to the live price — hidden rather than clamped.
+              </div>
+            </div>
+            )}
 
             {/* Rishi Insights */}
             <div className="card-sacred" style={{ padding: 24 }}>

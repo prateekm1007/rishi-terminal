@@ -25,7 +25,9 @@ describe("G6 — normalizeBatchEntry null contract", () => {
       price: 2500,
       change: null,
       changePercent24h: null,
+      marketCap: null,
       volume24h: null,
+      marketCap: null,
       lastUpdated: null,
       status: null,
       source: null,
@@ -55,6 +57,7 @@ describe("G6 — normalizeBatchEntry null contract", () => {
       price: 99.5,
       change: null,
       changePercent24h: null,
+      marketCap: null,
       volume24h: 12345,
       lastUpdated: null,
       status: null,
@@ -70,13 +73,15 @@ describe("G6 — normalizeBatchEntry null contract", () => {
 
   it("a full observation passes through verbatim (including a genuine 0% change)", () => {
     const out = normalizeBatchEntry({
-      price: 2500, change: 0, changePercent24h: 0, volume24h: 0,
+      price: 2500, change: 0, changePercent24h: 0,
+      marketCap: null, volume24h: 0,
       lastUpdated: "2026-10-01T09:00:00.000Z",
     });
     expect(out).toEqual({
       price: 2500,
       change: 0,
       changePercent24h: 0,
+      marketCap: null,
       volume24h: 0,
       lastUpdated: "2026-10-01T09:00:00.000Z",
       // Round 9: the wire's status/source ride through verbatim too; the

@@ -83,18 +83,27 @@ export default function CryptoPage() {
 
   const fgColor = 'var(--text-muted)';
 
-  // Calculate metrics with the fetched prices
+  // FD-15 (founder order 2026-10-11): the total derives ONLY from the
+  // same-snapshot market caps the wire carries (CoinGecko discloses the cap
+  // in the SAME simple/price payload as the price). C36 all-or-nothing: a
+  // partial sum is NOT a market total — every asset must carry an observed
+  // cap or the total is null (never a live price times a seed cap, and
+  // never the available subset dressed as the whole).
   const totalMarketCap = useMemo(() => {
     let sum = 0;
+    let covered = 0;
     CRYPTO_ASSETS.forEach(asset => {
-      const livePrice = prices[asset.symbol];
-      // G6: an unobserved price is skipped in the derivation — never read as 0.
-      // S0G-2: seed caps/prices are null until a feed observes them.
-      if (livePrice && typeof livePrice.price === 'number' && asset.marketCap !== null && asset.price !== null) {
-        sum += livePrice.price * (asset.marketCap / asset.price);
+      const wireCap = prices[asset.symbol]?.marketCap;
+      if (typeof wireCap === 'number' && Number.isFinite(wireCap) && wireCap > 0) {
+        sum += wireCap;
+        covered += 1;
       }
     });
-    // AUDIT P0: no live price inputs -> no total (never the typed sum).
+    if (covered === 0) return null;
+    if (covered < CRYPTO_ASSETS.length) {
+      // C36: partial coverage is disclosed, never silently summed.
+      return null; // partial — the caller title shows the coverage honestly
+    }
     return sum > 0 ? sum : null;
   }, [prices]);
 
@@ -143,8 +152,8 @@ export default function CryptoPage() {
               value: totalMarketCap === null ? '—' : '$' + (totalMarketCap / 1e12).toFixed(2) + 'T', color: 'var(--accent-gold)',
               state: (totalMarketCap === null ? 'unavailable' : 'derived') as 'derived' | 'unavailable',
               title: totalMarketCap === null
-                ? 'No live price inputs — total market cap unavailable (AUDIT P0)'
-                : `Derived from LIVE price inputs x reference market caps (${CRYPTO_ASSETS.filter(a => prices[a.symbol] && typeof prices[a.symbol]?.price === 'number' && a.marketCap !== null && a.price !== null).length} of ${CRYPTO_ASSETS.length} assets priced)`,
+                ? 'Same-snapshot market caps incomplete — total unavailable (C36: a partial sum is not a market total)'
+                : `Sum of the SAME CoinGecko-payload market caps for all ${CRYPTO_ASSETS.length} assets (FD-15: one snapshot, never price × seed cap)`,
             },
             {
               label: t('crypto.volume24h'),

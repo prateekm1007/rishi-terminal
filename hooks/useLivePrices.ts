@@ -27,6 +27,9 @@ export interface PriceData {
   /** Corrective gate 3: the server's ORIGINAL observation time, or null when
    *  the upstream disclosed none. The client never substitutes its own
    *  fetch time here — that would fabricate an observation timestamp. */
+  /** FD-15: same-snapshot market cap (observation channel); null when the
+   *  provider disclosed none. Never mixed with seed caps. */
+  marketCap: number | null;
   lastUpdated: string | null;
   /** Round 9 (directive 14): the server's provenance status for THIS entry
    *  (LIVE / CACHED / STATIC / DERIVED / UNAVAILABLE), verbatim from the
@@ -91,6 +94,10 @@ export interface BatchPriceEntry {
   change?: number | null;
   changePercent24h?: number | null;
   volume24h?: number | null;
+  /** FD-15: the market cap from the SAME CoinGecko payload as the price —
+   *  an observation-channel field, null when the provider disclosed none.
+   *  Dominance/totals derive from this snapshot (never price × seed cap). */
+  marketCap?: number | null;
   lastUpdated?: string | null;
   /** The upstream observation time some transports carry alongside
    *  `lastUpdated` (the STATIC reference path sets both to null). */
@@ -141,6 +148,10 @@ export function normalizeBatchEntry(
     change: num(raw.change),
     changePercent24h: num(raw.changePercent24h),
     volume24h: num(raw.volume24h),
+    // FD-15: the same-snapshot market cap rides the observation channel —
+    // null when the provider did not disclose one; never a seed cap and
+    // never derivable from the reference channel.
+    marketCap: isReference ? null : num(raw.marketCap),
     lastUpdated:
       typeof raw.lastUpdated === 'string' && raw.lastUpdated ? raw.lastUpdated : null,
     status,

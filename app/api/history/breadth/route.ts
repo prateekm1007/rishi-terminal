@@ -101,7 +101,22 @@ export async function GET(req: Request) {
       historyPoints.push({ date: dates[i], breadth: Math.round(dailyBreadth * 10) / 10 });
     }
 
-    const breadth30dAvg = validDays > 0 ? totalBreadth / validDays : 50;
+    // AUDIT P0: insufficient history is unavailable (null), never a
+    // default 50 — a neutral-looking average fabricated from no days.
+    if (validDays === 0) {
+      return NextResponse.json(
+        {
+          breadth30dAvg: null,
+          daysSampled: 0,
+          debug: debugInfo,
+          note: 'unavailable — insufficient history to compute a 30-day average',
+          history: [],
+          generatedAt: new Date().toISOString(),
+        },
+        { status: 503 }
+      );
+    }
+    const breadth30dAvg = totalBreadth / validDays;
 
     return NextResponse.json(
       {
@@ -124,12 +139,12 @@ export async function GET(req: Request) {
     console.error('[/api/history/breadth] fetch failed:', err);
     return NextResponse.json(
       {
-        breadth30dAvg: 50,
+        breadth30dAvg: null,
         daysSampled:   0,
-        note:          'fallback — history fetch failed',
+        note:          'unavailable — history fetch failed',
         generatedAt:   new Date().toISOString(),
       },
-      { status: 200 }
+      { status: 503 }
     );
   }
 }

@@ -237,6 +237,10 @@ jobs:
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+      # AUDIT P0 follow-through: /evidence-fixtures is a test-only route
+      # (notFound() in production). The smoke server IS the test host —
+      # the flag must be present at BUILD time so the route compiles in.
+      EVIDENCE_FIXTURES_ENABLED: "1"
       # U4: the smoke suite pins the ENABLED ranked surfaces (Top Buy
       # section + mandated seed banner). The flag must be present at BUILD
       # time (the homepage prerender bakes the rankings state — ISR serves

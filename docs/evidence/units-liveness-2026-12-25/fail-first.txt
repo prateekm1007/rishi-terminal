@@ -1,0 +1,122 @@
+$ npx vitest run test/worldMarkets.points.test.ts test/fundamentalsLiveness.test.ts
+# PRE-FIX: the four source files at HEAD 5273ea3 (hard-coded usd:true; isLive = source !== static)
+exit code: 1
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/user/rishi-terminal
+
+ ❯ test/worldMarkets.points.test.ts (5 tests | 2 failed) 32ms
+   ❯ homepage World Markets — index points, never dollars (5)
+     × every row declares its unit, and every index row is not USD 7ms
+     × the S&P 500 renders as points — the exact number the audit flagged, without '$' 4ms
+     ✓ PRE-FIX CONTRAST: with the old hard-coded usd:true the same row reads '$7,430.93' 18ms
+     ✓ positive control: a genuine USD-priced instrument still carries '$' 0ms
+     ✓ an unsourced index row still shows no number (the FD-15 gate is untouched) 0ms
+ ❯ test/fundamentalsLiveness.test.ts (5 tests | 5 failed) 8ms
+   ❯ fundamentalsLiveness — LIVE only for an observation (5)
+     × the payload the audit caught: base rule says LIVE, the shipped rule refuses 4ms
+     × explicit seed flags are never live 1ms
+     × the static seed file is 'seed', not 'no-payload' and never live 1ms
+     × a missing payload or a sourceless payload is 'no-payload' (fail closed) 0ms
+     × positive control: a real upstream capture stays LIVE 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/fundamentalsLiveness.test.ts > fundamentalsLiveness — LIVE only for an observation > the payload the audit caught: base rule says LIVE, the shipped rule refuses
+TypeError: fundamentalsLiveness is not a function
+ ❯ test/fundamentalsLiveness.test.ts:29:12
+     27|     const placeholderEnvelope = { source: "screener", seedStatus: "pla…
+     28|     expect(baseRule(placeholderEnvelope)).toBe(true); // the defect
+     29|     expect(fundamentalsLiveness(placeholderEnvelope)).toBe("placeholde…
+       |            ^
+     30|     expect(fundamentalsLiveness(placeholderEnvelope) === "live").toBe(…
+     31|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  test/fundamentalsLiveness.test.ts > fundamentalsLiveness — LIVE only for an observation > explicit seed flags are never live
+TypeError: fundamentalsLiveness is not a function
+ ❯ test/fundamentalsLiveness.test.ts:34:12
+     32|
+     33|   it("explicit seed flags are never live", () => {
+     34|     expect(fundamentalsLiveness({ source: "screener", isSeed: true }))…
+       |            ^
+     35|     expect(fundamentalsLiveness({ source: "yahoo", seedStatus: "placeh…
+     36|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  test/fundamentalsLiveness.test.ts > fundamentalsLiveness — LIVE only for an observation > the static seed file is 'seed', not 'no-payload' and never live
+TypeError: fundamentalsLiveness is not a function
+ ❯ test/fundamentalsLiveness.test.ts:39:12
+     37|
+     38|   it("the static seed file is 'seed', not 'no-payload' and never live"…
+     39|     expect(fundamentalsLiveness({ source: "static" })).toBe("seed");
+       |            ^
+     40|   });
+     41|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  test/fundamentalsLiveness.test.ts > fundamentalsLiveness — LIVE only for an observation > a missing payload or a sourceless payload is 'no-payload' (fail closed)
+TypeError: fundamentalsLiveness is not a function
+ ❯ test/fundamentalsLiveness.test.ts:43:12
+     41|
+     42|   it("a missing payload or a sourceless payload is 'no-payload' (fail …
+     43|     expect(fundamentalsLiveness(null)).toBe("no-payload");
+       |            ^
+     44|     expect(fundamentalsLiveness(undefined)).toBe("no-payload");
+     45|     expect(fundamentalsLiveness({})).toBe("no-payload");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  test/fundamentalsLiveness.test.ts > fundamentalsLiveness — LIVE only for an observation > positive control: a real upstream capture stays LIVE
+TypeError: fundamentalsLiveness is not a function
+ ❯ test/fundamentalsLiveness.test.ts:51:12
+     49|
+     50|   it("positive control: a real upstream capture stays LIVE", () => {
+     51|     expect(fundamentalsLiveness({ source: "screener", seedStatus: null…
+       |            ^
+     52|     expect(fundamentalsLiveness({ source: "screener", isSeed: false })…
+     53|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  test/worldMarkets.points.test.ts > homepage World Markets — index points, never dollars > every row declares its unit, and every index row is not USD
+AssertionError: S&P 500 must declare its unit: expected { label: 'S&P 500', sym: 'SPX' } to have property "usd"
+ ❯ test/worldMarkets.points.test.ts:30:57
+     28|   it("every row declares its unit, and every index row is not USD", ()…
+     29|     for (const row of WORLD_MARKETS) {
+     30|       expect(row, `${row.label} must declare its unit`).toHaveProperty…
+       |                                                         ^
+     31|       expect(row.usd, `${row.label} is an index level, not a currency …
+     32|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  test/worldMarkets.points.test.ts > homepage World Markets — index points, never dollars > the S&P 500 renders as points — the exact number the audit flagged, without '$'
+AssertionError: expected undefined to be false // Object.is equality
+
+false
+
+undefined
+
+ ❯ test/worldMarkets.points.test.ts:39:26
+     37|     // Declared, not defaulted: an absent flag is the pre-fix state an…
+     38|     // buy a silent pass by being falsy.
+     39|     expect(indexRow.usd).toBe(false);
+       |                          ^
+     40|     const face = tickerRowFace(SPX_ENTRY, { usd: indexRow.usd });
+     41|     expect(face.value).toBe("7,430.93");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  7 failed | 3 passed (10)
+   Start at  15:36:04
+   Duration  555ms (transform 65%, tests 16%, import 10%, setup 5%, worker 4%)
+

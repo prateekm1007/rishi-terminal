@@ -1,0 +1,691 @@
+{
+ "generatedAt": "2026-12-25T04:30Z",
+ "mainSHA": "cb393e10201733475510b1d5cde8d2cd00a90fb3",
+ "deployedSHA": "cb393e10201733475510b1d5cde8d2cd00a90fb3 (deploy dpl_ByqogeWE 03:53Z, READY)",
+ "universe": {
+  "equities": {
+   "count": 896,
+   "source": "data/stocks (STOCKS Record)",
+   "fields": [
+    "symbol",
+    "name",
+    "sector",
+    "exchange",
+    "price",
+    "pe",
+    "roe",
+    "mktcap",
+    "ocf",
+    "rev",
+    "revcagr",
+    "epscagr",
+    "opm",
+    "roce",
+    "de",
+    "fcf",
+    "promo",
+    "ca",
+    "tl",
+    "sh",
+    "np",
+    "dep",
+    "capex",
+    "bvps"
+   ]
+  },
+  "crypto": {
+   "count": 12,
+   "symbols": [
+    "BTC",
+    "ETH",
+    "BNB",
+    "SOL",
+    "ADA",
+    "AVAX",
+    "DOT",
+    "POL",
+    "LINK",
+    "UNI",
+    "AAVE",
+    "SKY"
+   ],
+   "fields": [
+    "symbol",
+    "name",
+    "emoji",
+    "price",
+    "marketCap",
+    "volume24h",
+    "change24h",
+    "change7d",
+    "rsi",
+    "macd",
+    "moving200d",
+    "fromAth",
+    "sector"
+   ]
+  },
+  "forex": {
+   "count": 10,
+   "symbols": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "USDINR",
+    "EURINR",
+    "GBPINR",
+    "JPYINR",
+    "AUDUSD",
+    "NZDUSD",
+    "USDCHF"
+   ],
+   "fields": [
+    "symbol",
+    "name",
+    "pair",
+    "base",
+    "quote",
+    "baseCurrency",
+    "quoteCurrency",
+    "rate",
+    "spotRate",
+    "bid",
+    "ask",
+    "spread",
+    "change",
+    "changePct",
+    "change24h",
+    "high52w",
+    "low52w",
+    "volatility",
+    "volume24h",
+    "forward1M",
+    "forward3M",
+    "forward6M",
+    "forward1Y",
+    "forward12M",
+    "pppRate",
+    "pppValue",
+    "liquidity",
+    "interestDiff"
+   ]
+  },
+  "commodities": {
+   "count": 17,
+   "rows": [
+    {
+     "s": "GOLD",
+     "name": "Gold",
+     "u": "$/oz",
+     "p": 2650,
+     "lo": 2200,
+     "hi": 2750
+    },
+    {
+     "s": "SILVER",
+     "name": "Silver",
+     "u": "$/oz",
+     "p": 32.5,
+     "lo": 22,
+     "hi": 35
+    },
+    {
+     "s": "PLATINUM",
+     "name": "Platinum",
+     "u": "$/oz",
+     "p": 1050,
+     "lo": 950,
+     "hi": 1200
+    },
+    {
+     "s": "PALLADIUM",
+     "name": "Palladium",
+     "u": "$/oz",
+     "p": 980,
+     "lo": 900,
+     "hi": 1500
+    },
+    {
+     "s": "WTI",
+     "name": "Crude Oil WTI",
+     "u": "$/bbl",
+     "p": 72.5,
+     "lo": 65,
+     "hi": 95
+    },
+    {
+     "s": "BRENT",
+     "name": "Brent Crude",
+     "u": "$/bbl",
+     "p": 76.8,
+     "lo": 70,
+     "hi": 98
+    },
+    {
+     "s": "NATGAS",
+     "name": "Natural Gas",
+     "u": "$/MMBtu",
+     "p": 3.45,
+     "lo": 2.8,
+     "hi": 5.5
+    },
+    {
+     "s": "COPPER",
+     "name": "Copper",
+     "u": "$/ton",
+     "p": 9850,
+     "lo": 8500,
+     "hi": 11000
+    },
+    {
+     "s": "ALUMINUM",
+     "name": "Aluminum",
+     "u": "$/ton",
+     "p": 2580,
+     "lo": 2200,
+     "hi": 2900
+    },
+    {
+     "s": "ZINC",
+     "name": "Zinc",
+     "u": "$/ton",
+     "p": 3150,
+     "lo": 2800,
+     "hi": 3600
+    },
+    {
+     "s": "WHEAT",
+     "name": "Wheat",
+     "u": "$/bu",
+     "p": 650,
+     "lo": 580,
+     "hi": 850
+    },
+    {
+     "s": "CORN",
+     "name": "Corn",
+     "u": "$/bu",
+     "p": 485,
+     "lo": 420,
+     "hi": 650
+    },
+    {
+     "s": "SOYBEAN",
+     "name": "Soybeans",
+     "u": "$/bu",
+     "p": 1280,
+     "lo": 1150,
+     "hi": 1550
+    },
+    {
+     "s": "COTTON",
+     "name": "Cotton",
+     "u": "$/lb",
+     "p": 82.5,
+     "lo": 72,
+     "hi": 95
+    },
+    {
+     "s": "GOLDMCX",
+     "name": "Gold MCX",
+     "u": "/10g",
+     "p": 72500,
+     "lo": 60000,
+     "hi": 75000
+    },
+    {
+     "s": "SILVERMCX",
+     "name": "Silver MCX",
+     "u": "/kg",
+     "p": 88500,
+     "lo": 65000,
+     "hi": 95000
+    },
+    {
+     "s": "CRUDEOILMCX",
+     "name": "Crude Oil MCX",
+     "u": "/bbl",
+     "p": 6150,
+     "lo": 5200,
+     "hi": 7500
+    }
+   ],
+   "prodObservations": {
+    "GOLD": {
+     "status": "LIVE",
+     "price": 3646.7,
+     "change": 0.777,
+     "observedAt": "2026-12-24T18:44:57.000Z",
+     "source": "yahoo",
+     "lastUpdated": "2026-12-24T18:44:57.000Z"
+    },
+    "SILVER": {
+     "status": "LIVE",
+     "price": 42.753,
+     "change": 2.263,
+     "observedAt": "2026-12-24T18:44:59.000Z",
+     "source": "yahoo",
+     "lastUpdated": "2026-12-24T18:44:59.000Z"
+    },
+    "PLATINUM": {
+     "status": "LIVE",
+     "price": 1378.4,
+     "change": 2.605,
+     "observedAt": "2026-12-24T18:44:50.000Z",
+     "source": "yahoo",
+     "lastUpdated": "2026-12-24T18:44:50.000Z"
+    },
+    "PALLADIUM": {
+     "status": "LIVE",
+     "price": 929.6,
+     "change": 1.308,
+     "observedAt": "2026-12-24T18:44:55.000Z",
+     "source": "yahoo",
+     "lastUpdated": "2026-12-24T18:44:55.000Z"
+    },
+    "WTI": {
+     "status": "LIVE",
+     "price": 80.93,
+     "change": -0.443,
+     "observedAt": "2026-12-24T18:44:59.000Z",
+     "source": "yahoo",
+     "lastUpdated": "2026-12-24T18:44:59.000Z"
+    },
+    "BRENT": {
+     "status": "LIVE",
+     "price": 88.22,
+     "change": -0.26,
+     "observedAt": "2026-12-24T18:43:37.000Z",
+     "source": "yahoo",
+     "lastUpdated": "2026-12-24T18:43:37.000Z"
+    },
+    "NATGAS": {
+     "status": "UNAVAILABLE",
+     "lastUpdated": null,
+     "checkedAt": "2026-12-25T04:22:41.133Z"
+    },
+    "COPPER": {
+     "status": "LIVE",
+     "price": 5.5135,
+     "change": 0.7676,
+     "observedAt": "2026-12-24T18:44:55.000Z",
+     "source": "yahoo",
+     "lastUpdated": "2026-12-24T18:44:55.000Z"
+    },
+    "ALUMINUM": {
+     "status": "UNAVAILABLE",
+     "lastUpdated": null,
+     "checkedAt": "2026-12-25T04:22:41.133Z"
+    },
+    "WHEAT": {
+     "status": "UNAVAILABLE",
+     "lastUpdated": null,
+     "checkedAt": "2026-12-25T04:22:41.133Z"
+    },
+    "CORN": {
+     "status": "UNAVAILABLE",
+     "lastUpdated": null,
+     "checkedAt": "2026-12-25T04:22:41.133Z"
+    },
+    "SOYBEAN": {
+     "status": "UNAVAILABLE",
+     "lastUpdated": null,
+     "checkedAt": "2026-12-25T04:22:41.133Z"
+    },
+    "COTTON": {
+     "price": 68,
+     "change": null,
+     "source": "static-commodities",
+     "status": "STATIC",
+     "observedAt": null,
+     "lastUpdated": null
+    },
+    "ZINC": {
+     "status": "UNAVAILABLE",
+     "lastUpdated": null,
+     "checkedAt": "2026-12-25T04:22:41.133Z"
+    },
+    "GOLDMCX": {
+     "status": "UNAVAILABLE",
+     "lastUpdated": null,
+     "checkedAt": "2026-12-25T04:22:41.133Z"
+    },
+    "SILVERMCX": {
+     "status": "UNAVAILABLE",
+     "lastUpdated": null,
+     "checkedAt": "2026-12-25T04:22:41.133Z"
+    },
+    "CRUDEOILMCX": {
+     "status": "UNAVAILABLE",
+     "lastUpdated": null,
+     "checkedAt": "2026-12-25T04:22:41.133Z"
+    }
+   }
+  },
+  "bonds": {
+   "count": 15,
+   "symbols": [
+    "IN6YS",
+    "IN10YS",
+    "IN15YS",
+    "IN2YS",
+    "MAHARASHTRA_SDL",
+    "KARNATAKA_SDL",
+    "TAMIL_NADU_SDL",
+    "RELIANCE_CORP",
+    "HDFC_CORP",
+    "TATACAP_CORP",
+    "US2Y",
+    "US5Y",
+    "US10Y",
+    "US30Y",
+    "IN182DTB"
+   ],
+   "fields": [
+    "symbol",
+    "name",
+    "issuer",
+    "type",
+    "country",
+    "maturityYears",
+    "maturityDate",
+    "coupon",
+    "couponRate",
+    "ytm",
+    "price",
+    "duration",
+    "riskRating",
+    "rating",
+    "spread"
+   ]
+  },
+  "indexes": {
+   "indian": "INDIAN_INDEXES (data/markets)",
+   "foreign": "FOREIGN_INDEXES"
+  },
+  "scorers": {
+   "stock (flat)": 29,
+   "crypto": 12,
+   "commodity": 9,
+   "bond+forex": "in bond/forex dirs"
+  }
+ },
+ "production": {
+  "health": {
+   "status": "degraded",
+   "reasons": [
+    "prices: staleness exceeds SLO (last ingest 2026-11-23)",
+    "fundamentals: staleness exceeds SLO (last 2026-11-24)"
+   ],
+   "db": true,
+   "quoteCache": "0/896 fresh (holiday no-op expected; telemetry only)"
+  },
+  "notes": [
+   "Vercel fair-use block LIFTED \u2014 3 deploys READY Dec 25 (02:49Z 781c70b, 03:22Z 4473668, 03:53Z cb393e1)",
+   "warm run 99 SUCCESS 03:55Z (no-op: NSE Christmas holiday, honest marketState gating)",
+   "CRON_SECRET/QUOTES_WARM_SECRET rotated again 02:58/03:05Z by parallel lane; deploy has them; warm endpoint auth verified fail-closed (my stale value \u2192 401)"
+  ],
+  "observations": {
+   "crypto": {
+    "BTC": {
+     "status": "LIVE",
+     "price": 49257,
+     "change": 4.459008059005512,
+     "volume24h": 36977799558.69261,
+     "observedAt": "2026-12-25T04:28:01.000Z",
+     "source": "coingecko",
+     "lastUpdated": "2026-12-25T04:28:01.000Z"
+    },
+    "ETH": {
+     "status": "LIVE",
+     "price": 1564.06,
+     "change": 2.2017566688766497,
+     "volume24h": 11777000416.893764,
+     "observedAt": "2026-12-25T04:28:01.000Z",
+     "source": "coingecko",
+     "lastUpdated": "2026-12-25T04:28:01.000Z"
+    },
+    "SKY": {
+     "status": "LIVE",
+     "price": 0.04395241,
+     "change": -0.5964461362078005,
+     "volume24h": 19437155.218753487,
+     "observedAt": "2026-12-25T04:28:01.000Z",
+     "source": "coingecko",
+     "lastUpdated": "2026-12-25T04:28:01.000Z"
+    },
+    "BNB": {
+     "status": "LIVE",
+     "price": 464.72,
+     "change": 2.579150622090403,
+     "volume24h": 531585304.2404718,
+     "observedAt": "2026-12-25T04:28:01.000Z",
+     "source": "coingecko",
+     "lastUpdated": "2026-12-25T04:28:01.000Z"
+    },
+    "SOL": {
+     "status": "LIVE",
+     "price": 61.42,
+     "change": 3.979648294861324,
+     "volume24h": 3009802703.2219667,
+     "observedAt": "2026-12-25T04:28:01.000Z",
+     "source": "coingecko",
+     "lastUpdated": "2026-12-25T04:28:01.000Z"
+    }
+   },
+   "bonds": {
+    "RELIANCE_CORP": {
+     "status": "STATIC",
+     "price": 8.35,
+     "change": null,
+     "source": "static-yields-corp",
+     "observedAt": null,
+     "lastUpdated": null
+    },
+    "IN10YS": {
+     "status": "STATIC",
+     "price": 7.2,
+     "change": null,
+     "source": "static-yields-in",
+     "observedAt": null,
+     "lastUpdated": null
+    },
+    "US10Y": {
+     "status": "STATIC",
+     "price": 4.42,
+     "change": null,
+     "source": "static-yields-us",
+     "observedAt": null,
+     "lastUpdated": null
+    },
+    "IN182DTB": {
+     "status": "STATIC",
+     "price": 6.85,
+     "change": null,
+     "source": "static-yields-in",
+     "observedAt": null,
+     "lastUpdated": null
+    }
+   },
+   "forex": {
+    "USD/INR": {
+     "status": "LIVE",
+     "price": 92.93,
+     "change": 0.111,
+     "observedAt": "2026-12-25T03:30:19.000Z",
+     "source": "yahoo",
+     "lastUpdated": "2026-12-25T03:30:19.000Z"
+    },
+    "EUR/USD": {
+     "status": "LIVE",
+     "price": 1.0709,
+     "change": 0.0857,
+     "observedAt": "2026-12-25T04:19:11.000Z",
+     "source": "yahoo",
+     "lastUpdated": "2026-12-25T04:19:11.000Z"
+    },
+    "GBP/USD": {
+     "status": "LIVE",
+     "price": 1.278,
+     "change": -0.1572,
+     "observedAt": "2026-12-25T04:28:12.000Z",
+     "source": "yahoo",
+     "lastUpdated": "2026-12-25T04:28:12.000Z"
+    },
+    "USD/JPY": {
+     "status": "LIVE",
+     "price": 161.934861,
+     "change": null,
+     "observedAt": "2026-12-25T00:02:31.000Z",
+     "source": "exchangerate-api",
+     "lastUpdated": "2026-12-25T00:02:31.000Z"
+    }
+   },
+   "commodities": {
+    "GOLD": {
+     "status": "LIVE",
+     "price": 3646.7,
+     "change": 0.777,
+     "observedAt": "2026-12-24T18:44:57.000Z",
+     "source": "yahoo",
+     "lastUpdated": "2026-12-24T18:44:57.000Z"
+    },
+    "SILVER": {
+     "status": "LIVE",
+     "price": 42.753,
+     "change": 2.263,
+     "observedAt": "2026-12-24T18:44:59.000Z",
+     "source": "yahoo",
+     "lastUpdated": "2026-12-24T18:44:59.000Z"
+    },
+    "PLATINUM": {
+     "status": "LIVE",
+     "price": 1378.4,
+     "change": 2.605,
+     "observedAt": "2026-12-24T18:44:50.000Z",
+     "source": "yahoo",
+     "lastUpdated": "2026-12-24T18:44:50.000Z"
+    },
+    "PALLADIUM": {
+     "status": "LIVE",
+     "price": 929.6,
+     "change": 1.308,
+     "observedAt": "2026-12-24T18:44:55.000Z",
+     "source": "yahoo",
+     "lastUpdated": "2026-12-24T18:44:55.000Z"
+    },
+    "WTI": {
+     "status": "LIVE",
+     "price": 80.93,
+     "change": -0.443,
+     "observedAt": "2026-12-24T18:44:59.000Z",
+     "source": "yahoo",
+     "lastUpdated": "2026-12-24T18:44:59.000Z"
+    },
+    "BRENT": {
+     "status": "LIVE",
+     "price": 88.22,
+     "change": -0.26,
+     "observedAt": "2026-12-24T18:43:37.000Z",
+     "source": "yahoo",
+     "lastUpdated": "2026-12-24T18:43:37.000Z"
+    },
+    "NATGAS": {
+     "status": "UNAVAILABLE",
+     "lastUpdated": null,
+     "checkedAt": "2026-12-25T04:22:41.133Z"
+    },
+    "COPPER": {
+     "status": "LIVE",
+     "price": 5.5135,
+     "change": 0.7676,
+     "observedAt": "2026-12-24T18:44:55.000Z",
+     "source": "yahoo",
+     "lastUpdated": "2026-12-24T18:44:55.000Z"
+    },
+    "ALUMINUM": {
+     "status": "UNAVAILABLE",
+     "lastUpdated": null,
+     "checkedAt": "2026-12-25T04:22:41.133Z"
+    },
+    "WHEAT": {
+     "status": "UNAVAILABLE",
+     "lastUpdated": null,
+     "checkedAt": "2026-12-25T04:22:41.133Z"
+    },
+    "CORN": {
+     "status": "UNAVAILABLE",
+     "lastUpdated": null,
+     "checkedAt": "2026-12-25T04:22:41.133Z"
+    },
+    "SOYBEAN": {
+     "status": "UNAVAILABLE",
+     "lastUpdated": null,
+     "checkedAt": "2026-12-25T04:22:41.133Z"
+    },
+    "COTTON": {
+     "price": 68,
+     "change": null,
+     "source": "static-commodities",
+     "status": "STATIC",
+     "observedAt": null,
+     "lastUpdated": null
+    },
+    "ZINC": {
+     "status": "UNAVAILABLE",
+     "lastUpdated": null,
+     "checkedAt": "2026-12-25T04:22:41.133Z"
+    },
+    "GOLDMCX": {
+     "status": "UNAVAILABLE",
+     "lastUpdated": null,
+     "checkedAt": "2026-12-25T04:22:41.133Z"
+    },
+    "SILVERMCX": {
+     "status": "UNAVAILABLE",
+     "lastUpdated": null,
+     "checkedAt": "2026-12-25T04:22:41.133Z"
+    },
+    "CRUDEOILMCX": {
+     "status": "UNAVAILABLE",
+     "lastUpdated": null,
+     "checkedAt": "2026-12-25T04:22:41.133Z"
+    }
+   }
+  }
+ },
+ "findings_so_far": {
+  "B-31_still_open": "809/828 seed rows price/pe incoherent with np/sh (>50% deviation) at cb393e1 \u2014 UNOWNED by any open PR",
+  "bond_price_field_is_yield": "/api/prices serves bond YTM as price (RELIANCE_CORP 8.35, US10Y 4.42) while bond pages render face price 97.80 \u2014 mixed semantics; #484 relabels, #495 kills proxy charts",
+  "cotton_static_cents_as_dollars": "COMMODITY_STATIC_USD.COTTON=68 (cents/lb) served as 68 $/lb on prod \u2014 ~77x error, unowned",
+  "forex_forward_static_vs_live_spot": "USD/INR spot 92.93 LIVE (yahoo) rendered next to static forward1M 83.60 \u2014 stale static forwards, mixed provenance",
+  "seed_staleness": "crypto seeds wildly divergent from live (BTC seed 98500 vs live 49257) but live overrides; #489 nulls crypto seeds uniformly"
+ },
+ "step4_matrix": {
+  "equities_seed": {
+   "pe_vs_np_sh": "809/828 incoherent (>50% dev) \u2014 B-31 residue, UNOWNED (D1 already nulls DERIVED eps on the wire; records still carry fields; MetricsPanel overlays seed pe first-paint \u2192 QA \"28.0x\u219216.4x flash\")",
+   "mktcap_vs_price_x_sh": "ratios 0.002\u20135 (median 0.10) \u2014 units incoherent across rows, UNOWNED; same family as pe",
+   "mitigations_live": "overlaySourced band MAX_OVERLAY_RATIO=50; dropSeedPlaceholderZero; SeedDataBanner; seedStatus placeholder on wire"
+  },
+  "bonds": {
+   "coupon_ytm_price_direction": "11/15 OK; US2Y/5Y/10Y/30Y INCONSISTENT (price>100 while ytm>coupon \u2014 face-price placeholders) \u2014 UNOWNED small fix",
+   "price_field_semantics": "/api/prices serves YTM as price (RELIANCE_CORP 8.35, US10Y 4.42); pages render face 97.80 \u2014 mixed semantics; #484 relabels LIVE\u2192REFERENCE, #495 kills equity-proxy charts"
+  },
+  "forex": {
+   "bid_ask_precision": "F-FX1 P1 UNOWNED: spread 0.0002 at 3dp \u2192 identical bid/ask 1.071/1.071; fix = precision \u2265 spread significance",
+   "cross_rates_title": "F-FX2 P1 UNOWNED: \"10 INR Cross Rates\" caption counts all 10 pairs incl EUR/USD GBP/USD; i18n key forex.inrCrossRates in messages/*.json",
+   "forwards_static": "F-FX3 P2 UNOWNED: static forward1M 83.60 vs live spot 92.93 \u2014 stale static forwards rendered as data"
+  },
+  "crypto": {
+   "total_market_cap": "OWNED by #494 (all-or-nothing derivation, Unavailable when any gap) \u2014 correct",
+   "sky_moving200d": "OWNED by #494 (null, ~60,000x fabrication killed)",
+   "scorer_guards": "#494 misses bitcoin/ethereum scorers \u2192 Docker red (evidence posted)"
+  },
+  "commodities": {
+   "copper_unit": "OWNED by #493 (verified correct vs CME spec)",
+   "grains_cotton_units": "UNOWNED extension for #493 (ZW/ZC/ZS \u00a2/bu, CT \u00a2/lb) \u2014 latent, feeds currently UNAVAILABLE",
+   "cotton_static_cents": "P0 UNOWNED: 68 served as $/lb (~77x) via COMMODITY_STATIC_USD cents \u2014 live NOW",
+   "mcx_currency": "OWNED by #493 (\u20b9 from row)"
+  }
+ }
+}

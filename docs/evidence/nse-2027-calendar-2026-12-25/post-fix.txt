@@ -1,0 +1,16 @@
+$ npx vitest run test/holidays2027.behaviour.test.ts test/holidays2027.test.ts   # POST-FIX
+exit code: 0
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/user/rishi-terminal
+
+ ✓ test/holidays2027.test.ts (7 tests) 5ms
+ ✓ test/holidays2027.behaviour.test.ts (6 tests) 5ms
+
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
+   Start at  15:04:10
+   Duration  338ms (transform 61%, import 13%, setup 10%, tests 9%, worker 6%)
+

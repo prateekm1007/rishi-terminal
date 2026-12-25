@@ -9,6 +9,7 @@
 // Cache: localStorage, 24 hours
 
 import { useState, useEffect, useRef } from 'react';
+import { fundamentalsLiveness, type FundamentalsLiveness } from '@/lib/liveFundamentals';
 
 export interface FullFundamentals {
   symbol: string;
@@ -134,7 +135,12 @@ function setInCache(key: string, data: unknown) {
 export function useFundamentals(symbol: string): {
   fundamentals: FullFundamentals | null;
   loading: boolean;
+  /** True only for a real observation. `source !== "static"` was too weak: a
+   *  placeholder seed envelope is neither static nor observed (auditor
+   *  2026-12-25 — the LIVE chip over `seedStatus:"placeholder"`). */
   isLive: boolean;
+  /** Why the payload is (not) live — "no-payload" | "seed" | "placeholder" | "live". */
+  liveness: FundamentalsLiveness;
 } {
   const [fundamentals, setFundamentals] = useState<FullFundamentals | null>(() =>
     fromCache(getFromCache(`fund:${symbol}`)),
@@ -156,7 +162,10 @@ export function useFundamentals(symbol: string): {
       .then(data => {
         if (!mounted.current) return;
         if (data && data.pe !== undefined) {
-          const live: FullFundamentals = { ...data, isLive: data.source !== 'static' };
+          const live: FullFundamentals = {
+            ...data,
+            isLive: fundamentalsLiveness(data) === 'live',
+          };
           setFundamentals(live);
           setInCache(`fund:${symbol}`, live);
         }
@@ -171,6 +180,7 @@ export function useFundamentals(symbol: string): {
     fundamentals,
     loading,
     isLive: fundamentals?.isLive ?? false,
+    liveness: fundamentalsLiveness(fundamentals),
   };
 }
 

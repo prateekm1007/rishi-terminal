@@ -1,0 +1,134 @@
+$ npx vitest run test/holidays2027.behaviour.test.ts test/holidays2027.test.ts
+# PRE-FIX: lib/marketHours.ts at ab96ee2 (2026-only flat calendar); the 2027 facts and specs kept
+exit code: 1
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/user/rishi-terminal
+
+ ❯ test/holidays2027.test.ts (7 tests | 5 failed) 14ms
+   ❯ 2027 NSE calendar adoption (7)
+     × holidaysForYear(2027) carries the 10 sourced weekday closures 4ms
+     × 2026's adopted 15 dates are unchanged (no regression) 1ms
+     × marketState closes on a sourced 2027 holiday (26 Jan 2027, Tuesday, 11:00 IST) 5ms
+     ✓ marketState opens on a 2027 NON-holiday weekday inside the session (Tue 2 Mar 2027, 10:00 IST) 0ms
+     × Muharram 2027 (Wed 16 Jun) closes; the day before is the session 1ms
+     × a year with no adopted facts degrades to weekend-only (honest default) 0ms
+     ✓ year boundary: the 31 Dec 2027 walk-back finds the last 2027 session 0ms
+ ❯ test/holidays2027.behaviour.test.ts (6 tests | 5 failed) 13ms
+   ❯ 2027 NSE closures are honoured by marketState (6)
+     × 2027-01-26 (Republic Day (Tuesday)) is not a trading day 7ms
+     × 2027-03-10 (Id-ul-Fitr (Wednesday)) is not a trading day 1ms
+     × 2027-03-22 (Holi (Monday)) is not a trading day 1ms
+     × 2027-10-29 (Diwali-Balipratipada (Friday)) is not a trading day 1ms
+     ✓ positive control: an ordinary 2027 Wednesday is open at 11:00 IST 0ms
+     × the session label walks PAST a 2027 closure 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/holidays2027.behaviour.test.ts > 2027 NSE closures are honoured by marketState > 2027-01-26 (Republic Day (Tuesday)) is not a trading day
+ FAIL  test/holidays2027.behaviour.test.ts > 2027 NSE closures are honoured by marketState > 2027-03-10 (Id-ul-Fitr (Wednesday)) is not a trading day
+ FAIL  test/holidays2027.behaviour.test.ts > 2027 NSE closures are honoured by marketState > 2027-03-22 (Holi (Monday)) is not a trading day
+ FAIL  test/holidays2027.behaviour.test.ts > 2027 NSE closures are honoured by marketState > 2027-10-29 (Diwali-Balipratipada (Friday)) is not a trading day
+AssertionError: expected true to be false // Object.is equality
+
+
+
+ ❯ test/holidays2027.behaviour.test.ts:26:24
+     24|   ])("%s (%s) is not a trading day", (date) => {
+     25|     const state = marketState(Date.parse(`${date}${AT_1100_IST}`));
+     26|     expect(state.open).toBe(false);
+       |                        ^
+     27|     // Closed at 11:00 IST on a closure ⇒ the session label walks back…
+     28|     // must never name the closure day itself.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  test/holidays2027.behaviour.test.ts > 2027 NSE closures are honoured by marketState > the session label walks PAST a 2027 closure
+AssertionError: expected '2027-01-26' to be '2027-01-25' // Object.is equality
+
+
+ ❯ test/holidays2027.behaviour.test.ts:46:31
+     44|     const after = marketState(Date.parse("2027-01-27T02:30:00.000Z"));
+     45|     expect(after.open).toBe(false);
+     46|     expect(after.sessionDate).toBe("2027-01-25");
+       |                               ^
+     47|   });
+     48| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  test/holidays2027.test.ts > 2027 NSE calendar adoption > holidaysForYear(2027) carries the 10 sourced weekday closures
+TypeError: holidaysForYear is not a function
+ ❯ test/holidays2027.test.ts:13:15
+     11| describe("2027 NSE calendar adoption", () => {
+     12|   it("holidaysForYear(2027) carries the 10 sourced weekday closures", …
+     13|     const h = holidaysForYear(2027);
+       |               ^
+     14|     const expected = [
+     15|       "2027-01-26", "2027-03-10", "2027-03-22", "2027-03-26", "2027-04…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  test/holidays2027.test.ts > 2027 NSE calendar adoption > 2026's adopted 15 dates are unchanged (no regression)
+TypeError: holidaysForYear is not a function
+ ❯ test/holidays2027.test.ts:23:15
+     21|
+     22|   it("2026's adopted 15 dates are unchanged (no regression)", () => {
+     23|     const h = holidaysForYear(2026);
+       |               ^
+     24|     expect(h.has("2026-01-26")).toBe(true); // Republic Day
+     25|     expect(h.has("2026-12-25")).toBe(true); // Christmas (the auditor'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  test/holidays2027.test.ts > 2027 NSE calendar adoption > marketState closes on a sourced 2027 holiday (26 Jan 2027, Tuesday, 11:00 IST)
+AssertionError: expected true to be false // Object.is equality
+
+
+
+ ❯ test/holidays2027.test.ts:32:21
+     30|     const at = Date.parse("2027-01-26T05:30:00.000Z"); // 11:00 IST
+     31|     const st = marketState(at);
+     32|     expect(st.open).toBe(false);
+       |                     ^
+     33|     // the prior trading day is Monday 25 Jan 2027
+     34|     expect(st.sessionDate).toBe("2027-01-25");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  test/holidays2027.test.ts > 2027 NSE calendar adoption > Muharram 2027 (Wed 16 Jun) closes; the day before is the session
+AssertionError: expected true to be false // Object.is equality
+
+
+
+ ❯ test/holidays2027.test.ts:44:34
+     42|   it("Muharram 2027 (Wed 16 Jun) closes; the day before is the session…
+     43|     const at = Date.parse("2027-06-16T05:30:00.000Z");
+     44|     expect(marketState(at).open).toBe(false);
+       |                                  ^
+     45|     expect(marketState(at).sessionDate).toBe("2027-06-15");
+     46|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  test/holidays2027.test.ts > 2027 NSE calendar adoption > a year with no adopted facts degrades to weekend-only (honest default)
+TypeError: holidaysForYear is not a function
+ ❯ test/holidays2027.test.ts:50:15
+     48|   it("a year with no adopted facts degrades to weekend-only (honest de…
+     49|     // 2028 has no adopted list yet; a hypothetical Wednesday must not…
+     50|     const h = holidaysForYear(2028);
+       |               ^
+     51|     expect(h.size).toBe(0);
+     52|     // Wed 5 Jan 2028 11:00 IST is an ordinary open session
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  10 failed | 3 passed (13)
+   Start at  15:04:07
+   Duration  410ms (transform 52%, tests 21%, import 12%, setup 8%, worker 6%)
+

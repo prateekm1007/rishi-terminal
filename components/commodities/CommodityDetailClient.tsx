@@ -8,6 +8,7 @@ import { usePrice } from '../../hooks/useLivePrices';
 import type { UniversalAsset } from '../../lib/types/asset';
 import { AssetPriceChart } from '../terminal/AssetPriceChart';
 import { AssetTerminal } from '../terminal/AssetTerminal';
+import { formatIstStamp, observedPrice, presentationState, statusLabel } from '@/lib/pricePresentation';
 import { adaptCommodity } from '../../lib/adapters/commodityAdapter';
 import { COMMODITY_GURUS } from '../../lib/gurus/commodity';
 import GuruHeuristicNote from '../shared/GuruHeuristicNote';
@@ -46,21 +47,23 @@ function signalColor(signal: string) {
   return '#D4AF37';
 }
 
-export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
+export function CommodityDetailClient({ commodity, defaultTab = 'overview' }: { commodity: Commodity; defaultTab?: string }) {
   const { t } = useLanguage();
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState(defaultTab);
   const [showGraph, setShowGraph] = useState(false);
 
   const { price: livePriceData } = usePrice(commodity.symbol);
-  // AUDIT P0: the static registry price is never rendered as a price —
-  // without a live observation the header shows '—' (the typed value
-  // stays out of every derived stat below too).
-  const hasLivePrice = typeof livePriceData?.price === 'number' && livePriceData.price > 0;
-  const displayPrice = hasLivePrice ? (livePriceData!.price as number) : commodity.price;
+  // C35 (2026-12-25): the only price this page may publish is an OBSERVATION.
+  // observedPrice() answers with a number for live/cached and null for
+  // static/derived/unavailable, so the registry row (commodity.price) stays
+  // out of the header, the 52-week maths, the cost margin and the chart — and
+  // the state word travels with the number instead of being implied.
+  const observed = observedPrice(livePriceData);
+  const state = presentationState(livePriceData);
   const displayChange = typeof livePriceData?.changePercent24h === 'number' ? livePriceData.changePercent24h : null;
   const liveCommodity = {
     ...commodity,
-    price: displayPrice,
+    price: observed,
     changePct: displayChange,
     change: livePriceData?.change ?? null,
   }; // R3 (round 2): guru verdicts come from /api/gurus (server-computed).
@@ -119,15 +122,42 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
   // commodityAdapter (lib/adapters) — live price/change observations
   // override the seed values on the adapter output, keeping the honest
   // null state (rule 16) instead of hand-rolling the shape inline.
-  const chartAsset: UniversalAsset = {
+  // C35: without an observation there is no asset to chart. UniversalAsset.price
+  // is non-nullable, so a missing observation withholds the panels rather than
+  // filling them with a reference number.
+  const chartAsset: UniversalAsset | null = observed === null ? null : {
     ...adaptCommodity(commodity),
-    price: displayPrice,
+    price: observed,
     change24h: displayChange,
   };
 
   // S0G-2: seed rows carry null 52W bounds; position is null until observed.
   const range52w = (commodity.high52w === null || commodity.low52w === null) ? null : commodity.high52w - commodity.low52w;
-  const pos52w: number | null = (range52w === null || range52w <= 0 || displayPrice === null || commodity.low52w === null) ? null : ((displayPrice - commodity.low52w) / range52w) * 100;
+  // C35/C34/C36 (2026-12-25): a 52-week position is a statistic over ONE series.
+  // Here the price is an observation from the price channel and the band is a row
+  // from the registry reference table — different sources — and the wire carries
+  // no per-entry unit (the unit is the instrument table's, see
+  // hooks/useLivePrices.ts). So the only scale comparison available without
+  // inventing a magnitude window is CONTAINMENT: is the observed price inside the
+  // band at all? A genuine 0.68 $/lb cotton observation against a 72-95 $/lb band
+  // is ~100x off and used to render "At -310% of 52-week range" with a
+  // width:-310% bar — two numbers from different sources, not a position.
+  // Outside the band nothing is quantified and both numbers are shown, so the gap
+  // stays visible. (A genuine breakout above the band is withheld too —
+  // conservative on purpose; a real position needs a band that is itself an
+  // observation of the same series. Follow-up, not a silent assumption.)
+  const outsideBand = observed !== null && commodity.low52w !== null && commodity.high52w !== null
+    && (range52w === null || range52w <= 0 || observed < commodity.low52w || observed > commodity.high52w);
+  const pos52w: number | null = (range52w === null || outsideBand || observed === null || commodity.low52w === null)
+    ? null
+    : ((observed - commodity.low52w) / range52w) * 100;
+  const pos52wReason = observed === null
+    ? `No price observation for ${commodity.symbol} — no 52-week position is published.`
+    : range52w === null || commodity.low52w === null || commodity.high52w === null
+      ? `No reference 52-week range for ${commodity.symbol} — no position is published.`
+      : outsideBand && observed !== null
+        ? `Observed ${observed.toLocaleString('en-US', { maximumFractionDigits: 4 })} ${commodity.unit} is outside the reference 52-week band (${commodity.low52w!.toLocaleString()}-${commodity.high52w!.toLocaleString()} ${commodity.unit}). The band is reference data, not an observation of this price, so no position is published.`
+        : '';
 
   // Knowledge graph data
   const bulls = rishiScores.filter(r => r.result.score !== null && r.result.score >= 65);
@@ -136,9 +166,10 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
   // Technical edge vs commodity benchmarks
   // NOTE: For commodities, stock-style RSI/SMA/MACD are low-utility without a true OHLC history pipeline.
   // We instead show commodity-specific fundamentals that matter most: curve structure, inventories, supercycle, cost, seasonality, USD sensitivity.
+  const productionCost = commodity.productionCost ?? null;
   const costMargin = commodity.costMargin ??
-    (hasLivePrice && commodity.productionCost && displayPrice !== null
-      ? Number((((displayPrice - commodity.productionCost) / commodity.productionCost) * 100).toFixed(1))
+    (observed !== null && productionCost !== null && productionCost > 0
+      ? Number((((observed - productionCost) / productionCost) * 100).toFixed(1))
       : undefined);
 
   const technicalEdge = [
@@ -225,7 +256,7 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
       unit: '%',
       higherIsBetter: true,
       insight: pos52w === null
-        ? '52W range position unavailable — no live observation.'
+        ? (pos52wReason || '52W range position unavailable.')
         : pos52w > 70
         ? 'Near 52W high — strong momentum'
         : pos52w < 30
@@ -363,11 +394,21 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
             </div>
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1 }}>
-                {hasLivePrice && displayPrice !== null ? <>{displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}<span style={{ fontSize: 16, color: 'var(--text-muted)', marginLeft: 6 }}>{commodity.unit}</span></> : '—'}
+                {observed !== null ? <>{observed.toLocaleString('en-US', { maximumFractionDigits: 2 })}<span style={{ fontSize: 16, color: 'var(--text-muted)', marginLeft: 6 }}>{commodity.unit}</span></> : '—'}
               </div>
               <div style={{ fontSize: 14, fontWeight: 700, fontFamily: 'monospace', marginTop: 6, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
                 {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}%`}
               </div>
+              <div data-testid="commodity-price-state" style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 6, letterSpacing: 0.5 }}>
+                {statusLabel(state, livePriceData?.source ?? null)}
+              </div>
+              {/* C35: a replayed observation keeps ITS OWN timestamp — the page
+                  never stamps itself with the render time. */}
+              {livePriceData?.lastUpdated ? (
+                <div data-testid="commodity-observed-at" style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 2 }}>
+                  Observed {formatIstStamp(new Date(livePriceData.lastUpdated))}
+                </div>
+              ) : null}
             </div>
           </div>
         </div>
@@ -577,7 +618,9 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
                 <div style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>High: {commodity.high52w === null ? 'Unavailable' : commodity.high52w.toLocaleString()}</div>
               </div>
               <div style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-secondary)' }}>
-                At <strong style={{ color: pos52w === null ? 'var(--text-muted)' : scoreColor(pos52w) }}>{pos52w === null ? 'Unavailable' : `${pos52w.toFixed(0)}%`}</strong> of 52-week range
+                {pos52w === null
+                  ? <span>{pos52wReason}</span>
+                  : <>At <strong style={{ color: scoreColor(pos52w) }}>{pos52w.toFixed(0)}%</strong> of 52-week range</>}
               </div>
             </div>
 
@@ -607,14 +650,27 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
         {activeTab === 'technical' && (
           <div style={{ display: 'grid', gap: 20 }}>
 
-            {/* Live Price Chart */}
+            {/* Price chart — C35: the heading states what the chart draws. */}
             <div className="card-sacred" style={{ padding: 24 }}>
-              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>LIVE PRICE CHART</div>
-              {/* Universal asset header (Commit 4: adapters wired; the
-                  AI-context disclosure shows the exact prompt block the
-                  evidence pipeline assembles for this asset). */}
-              <AssetTerminal asset={chartAsset} />
-              <AssetPriceChart asset={chartAsset} />
+              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>
+                {observed === null
+                  ? 'PRICE CHART — NO OBSERVATION'
+                  : state === 'cached' ? 'LAST OBSERVED PRICE CHART' : 'LIVE PRICE CHART'}
+              </div>
+              {chartAsset === null ? (
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6 }}>
+                  Chart withheld for {commodity.symbol}: no observation is available for this
+                  instrument, and a reference number is not a price series.
+                </div>
+              ) : (
+                <>
+                  {/* Universal asset header (Commit 4: adapters wired; the
+                      AI-context disclosure shows the exact prompt block the
+                      evidence pipeline assembles for this asset). */}
+                  <AssetTerminal asset={chartAsset} />
+                  <AssetPriceChart asset={chartAsset} />
+                </>
+              )}
             </div>
 
                         {/* Commodity Fundamentals Signals */}
@@ -654,8 +710,8 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
 
                   {
                     label: '52W Position',
-                    value: hasLivePrice && pos52w !== null ? `${pos52w.toFixed(0)}%` : '—',
-                    signal: hasLivePrice && pos52w !== null ? (pos52w > 70 ? 'FAVORABLE' : pos52w < 30 ? 'UNFAVORABLE' : 'NEUTRAL') : 'UNAVAILABLE'
+                    value: pos52w !== null ? `${pos52w.toFixed(0)}%` : '—',
+                    signal: pos52w !== null ? (pos52w > 70 ? 'FAVORABLE' : pos52w < 30 ? 'UNFAVORABLE' : 'NEUTRAL') : 'UNAVAILABLE'
                   },
                 ].map(ind => (
                   <div key={ind.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
@@ -674,9 +730,9 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
                 {[
                   { label: '1D Change', value: displayChange === null ? '—' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}%`, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' },
-                  { label: 'From 52W Low', value: hasLivePrice && displayPrice !== null && commodity.low52w !== null ? `+${((displayPrice - commodity.low52w) / commodity.low52w * 100).toFixed(1)}%` : '—', color: '#22C55E' },
-                  { label: 'From 52W High', value: hasLivePrice && displayPrice !== null && commodity.high52w !== null ? `${((displayPrice - commodity.high52w) / commodity.high52w * 100).toFixed(1)}%` : '—', color: '#EF4444' },
-                  { label: '52W Avg', value: hasLivePrice && commodity.low52w !== null && commodity.high52w !== null ? `${((commodity.low52w + commodity.high52w) / 2).toFixed(2)} ${commodity.unit}` : '—', color: '#D4AF37' },
+                  { label: 'From 52W Low', value: pos52w !== null && observed !== null && commodity.low52w !== null ? `+${((observed - commodity.low52w) / commodity.low52w * 100).toFixed(1)}%` : '—', color: '#22C55E' },
+                  { label: 'From 52W High', value: pos52w !== null && observed !== null && commodity.high52w !== null ? `${((observed - commodity.high52w) / commodity.high52w * 100).toFixed(1)}%` : '—', color: '#EF4444' },
+                  { label: '52W Avg', value: pos52w !== null && commodity.low52w !== null && commodity.high52w !== null ? `${((commodity.low52w + commodity.high52w) / 2).toFixed(2)} ${commodity.unit}` : '—', color: '#D4AF37' },
                 ].map(p => (
                   <div key={p.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>{p.label.toUpperCase()}</div>

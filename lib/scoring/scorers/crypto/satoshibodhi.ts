@@ -8,6 +8,21 @@ function clamp(v: number, lo = 0, hi = 100) {
 }
 
 export function scoreSatoshiBodhi(c: CryptoAsset): RishiScore {
+  // PR-K (T11): a null 200D MA (no post-redenomination average —
+  // e.g. SKY after the MKR redenomination) is insufficient data for
+  // this scorer's trend pillar: the score is null, never a NaN-
+  // derived fabrication. The gate renders 'Insufficient Data'.
+  if (c.moving200d === null) {
+    return {
+      name: 'Satoshi Bodhi',
+      full: 'Sound Money Sage',
+      label: 'Digital Scarcity',
+      score: null,
+      origin: 'Crypto',
+      comps: [],
+      insight: 'No 200-day average for this asset (post-redenomination) — insufficient data, never estimated.',
+    };
+  }
   const isBTC = c.symbol === 'BTC';
   const soundMoneyS = isBTC ? 100 : 30;
   const aboveMA = c.price > c.moving200d;

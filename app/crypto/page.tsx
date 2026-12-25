@@ -72,15 +72,19 @@ export default function CryptoPage() {
 
   const fgColor = 'var(--text-muted)';
 
-  // Calculate metrics with the fetched prices
+  // PR-K (coherence): the old derivation scaled each asset's seed cap by
+  // its live/seed price ratio but summed ONLY the assets with a live
+  // observation — a partial sum can sit below a single asset's cap (live
+  // QA: $1.29T TOTAL vs BTC alone $1.95T), an arithmetic impossibility
+  // presented as data. The total is now claimed ONLY when EVERY asset
+  // has a live observation; otherwise it renders Unavailable (Rule 16 —
+  // an unobserved total is not a partial sum, and the seed-cap fallback
+  // mixes stale denominations the same way).
   const totalMarketCap = useMemo(() => {
-    let sum = 0;
-    CRYPTO_ASSETS.forEach(asset => {
+    const observed = CRYPTO_ASSETS.map(asset => {
       const livePrice = prices[asset.symbol];
-      // G6: an unobserved price is skipped in the derivation — never read as 0.
-      if (livePrice && typeof livePrice.price === 'number') {
-        sum += livePrice.price * (asset.marketCap / asset.price);
-      }
+      const ok = livePrice && typeof livePrice.price === 'number' && asset.price > 0;
+      return ok ? (livePrice.price as number) * (asset.marketCap / asset.price) : null;
     });
     // AUDIT P0: no live price inputs -> no total (never the typed sum).
     return sum > 0 ? sum : null;

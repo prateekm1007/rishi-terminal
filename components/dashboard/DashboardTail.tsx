@@ -21,7 +21,7 @@ import SeedDataBanner from '@/components/shared/SeedDataBanner'; // R1: honest p
 import { shortRadarStatusLine } from '@/lib/modelStatus'; // round 20: the model-status contract is the ONLY wording source
 import type { VerdictRanking, RankedVerdictRow } from '@/lib/verdicts/rank'; // TODAY-NIFTY: the ledger-sourced panel rankings
 import type { MoversSnapshot } from '@/lib/movers/types'; // C5: Today snapshot for the SotD face
-import { snapshotPriceFace } from '@/lib/movers/presentation'; // C5: one price per symbol per page
+import { snapshotPriceFace } from '@/lib/movers/snapshotFace'; // C5: one price per symbol per page (client-safe home — N1)
 import {
   verdictTopBuyBasis,
   verdictShortRadarBasis,

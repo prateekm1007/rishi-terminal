@@ -21,7 +21,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
-import { snapshotPriceFace } from "@/lib/movers/presentation";
+import { snapshotPriceFace } from "@/lib/movers/snapshotFace";
 import type { MoversSnapshot, MoverRow } from "@/lib/movers/types";
 
 const row = (

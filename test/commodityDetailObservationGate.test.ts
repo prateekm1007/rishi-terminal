@@ -113,15 +113,16 @@ describe("COTTON, upstream down (STATIC reference, no observation) — overview"
     expect(html).toContain("COMMODITY FUNDAMENTALS");
   });
 
-  it("MUST FAIL PRE-FIX: no registry price is rendered as this instrument's price", () => {
-    // 82.5 was the pre-#502 seed; the fallback path it came from is what this
-    // asserts away, and neither the seed nor the STATIC wire price may appear.
+  it("MUST FAIL ON 2d4cd34: no registry price is rendered as this instrument's price", () => {
+    // 82.5 was the seed at #503's merge base, where this test fails; merged #502
+    // has since nulled the registry numerics, so on today's base it passes. It
+    // stays as a regression guard on the path, not on today's values.
     expect(html).not.toContain("82.5");
     expect(html).not.toContain("68.00");
     expect(html).not.toContain(">68<");
   });
 
-  it("MUST FAIL PRE-FIX: no 52-week position sentence without an observation", () => {
+  it("MUST FAIL ON c73d997: no 52-week position sentence without an observation", () => {
     // Base rendered "At <strong>Unavailable</strong> of 52-week range" — a
     // sentence about a position that does not exist.
     expect(html).not.toMatch(RANGE_SENTENCE);
@@ -130,7 +131,7 @@ describe("COTTON, upstream down (STATIC reference, no observation) — overview"
     expect(html).toContain("No price observation for COTTON");
   });
 
-  it("MUST FAIL PRE-FIX: the header states the STATIC state instead of implying a price", () => {
+  it("MUST FAIL ON c73d997: the header states the STATIC state instead of implying a price", () => {
     const state = html.match(STATE_ROW)?.[1] ?? "";
     expect(state).toBe("STATIC · STATIC-COMMODITIES");
   });
@@ -143,11 +144,16 @@ describe("COTTON, upstream down (STATIC reference, no observation) — overview"
 describe("COTTON, upstream down — technical tab", () => {
   const html = render(COTTON, cottonStatic, "technical");
 
-  it("positive control: the technical tab rendered", () => {
-    expect(html).toContain("COMMODITY FUNDAMENTALS");
+  it("the technical tab mounts — CARRIES THIS PR'S SEAM, so it fails at base for a harness reason as well as the gate", () => {
+    // `defaultTab` is a defaulted prop added by this PR and never passed in
+    // production (the overview tab still mounts first). Without it SSR can only
+    // ever render the overview tab, so at base this case fails before it reaches
+    // a single gate assertion — recorded in the evidence README, not hidden.
+    expect(html).toContain("FROM 52W LOW");
+    expect(html).toContain("PERFORMANCE");
   });
 
-  it("MUST FAIL PRE-FIX: the chart is withheld and never labelled LIVE", () => {
+  it("MUST FAIL ON c73d997: the chart is withheld and never labelled LIVE", () => {
     expect(html).not.toContain('data-testid="asset-terminal"');
     expect(html).not.toContain("LIVE PRICE CHART");
     expect(html).toContain("PRICE CHART — NO OBSERVATION");
@@ -182,7 +188,7 @@ describe("COTTON with a reference range — the observation and the range are di
     lastUpdated: "2026-12-25T06:30:00.000Z",
   });
 
-  it("publishes the observed price, withholds the comparison, and says why", () => {
+  it("MUST FAIL ON c73d997: publishes 0.68, withholds the comparison, and says why", () => {
     const html = render(COTTON_WITH_RANGE, live);
     expect(html).toContain("0.68");
     // Yahoo-transported observations are delayed data — the state word says
@@ -199,7 +205,7 @@ describe("COTTON with a reference range — the observation and the range are di
     expect(html).toContain("LIVE PRICE CHART");
   });
 
-  it("a reference range without an observation publishes no position either", () => {
+  it("MUST FAIL ON c73d997: a reference range without an observation publishes no position either", () => {
     const html = render(COTTON_WITH_RANGE, cottonStatic);
     expect(html).not.toMatch(RANGE_SENTENCE);
     expect(html).toContain("No price observation for COTTON");
@@ -208,21 +214,22 @@ describe("COTTON with a reference range — the observation and the range are di
 });
 
 describe("GOLD — positive control: a compatible instrument keeps its analytics", () => {
-  it("derives the 52-week position and the cost margin FROM THE OBSERVATION", () => {
+  it("PASSES AT BASE — positive control: the overview derives both stats from the observation", () => {
     const html = render(GOLD_WITH_RANGE, goldLive);
     // (2650 - 2200) / (2750 - 2200) = 81.8% → near the 52W high.
     expect(html).toMatch(RANGE_SENTENCE);
     expect(html).toMatch(/At <strong[^>]*>82%<\/strong>/);
+    // (2650 - 1850) / 1850 = 43.2% — computed, and the same at base.
+    expect(html).toContain("43% ABOVE BREAKEVEN");
+  });
 
+  it("technical tab (seam): the derived rows and the chart survive a real observation", () => {
     const technical = render(GOLD_WITH_RANGE, goldLive, "technical");
     expect(technical).toContain("Cost Margin");
     expect(technical).toMatch(/FROM 52W LOW/);
     expect(technical).toContain('data-testid="asset-terminal"');
     expect(technical).toContain("LIVE PRICE CHART");
     expect(technical).toMatch(/Near 52W high/);
-    // (2650 - 1850) / 1850 = 43.2% — computed from the observation, not a seed.
-    // The PRODUCTION COST card lives on the overview tab.
-    expect(html).toContain("43% ABOVE BREAKEVEN");
   });
 });
 
@@ -235,7 +242,7 @@ describe("GOLD — a CACHED replay is an observation but never labelled LIVE", (
     lastUpdated: "2026-12-24T10:00:00.000Z",
   });
 
-  it("MUST FAIL PRE-FIX: shows the replayed price under the LAST OBSERVED heading", () => {
+  it("MUST FAIL ON c73d997: shows the replayed price under the LAST OBSERVED heading", () => {
     const html = render(GOLD_WITH_RANGE, cached, "technical");
     expect(html).toContain("2,648");
     expect(html).toContain('data-testid="asset-terminal"');

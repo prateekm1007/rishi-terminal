@@ -6,10 +6,10 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  RUN  v5.0.2 /home/user/rishi-terminal
 
- ✓ test/commodityDetailObservationGate.test.ts (14 tests) 48ms
+ ✓ test/commodityDetailObservationGate.test.ts (16 tests) 79ms
 
  Test Files  1 passed (1)
-      Tests  14 passed (14)
-   Start at  08:16:07
-   Duration  964ms (transform 58%, import 34%, tests 6%, setup 2%, worker 1%)
+      Tests  16 passed (16)
+   Start at  08:53:53
+   Duration  904ms (transform 60%, import 28%, tests 10%, setup 2%, worker 1%)
 

@@ -27,7 +27,7 @@ production-relevant merge per hour.
   Watchlist/Compare/WorldMarkets, gurus overlay percent channel + status,
   bonds page pp field, bondAdapter honest null, replay percent persistence.
 - **2027 NSE calendar adopted (PR #511):** 10 weekday closures sourced from
-  the NSE capital-market circular (NSE/CMTR/78111, 22 December 2026) as mirrored identically by Zerodha and Dhan
+  the NSE capital-market circular (NSE/CMTR/78111, 21 December 2026) as mirrored identically by Zerodha and Dhan
   (both retrieved 25 Dec 2026); per-year arrays; year-boundary walk-back
   tested. Muhurat (29 Oct 2027) is a special session, not a closure — not
   modelled (same as 2026). The next December ritual diffs 2028.

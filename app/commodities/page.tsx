@@ -301,18 +301,21 @@ export default function CommoditiesPage() {
                   <div style={{ fontSize: 28, fontFamily: 'monospace', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'baseline', gap: 6 }}>
                     {loading && !prices[commodity.symbol]
                       ? '...'
-                      : <>{'$' + commodity.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state={isLive ? 'live' : 'reference'} title={isLive ? 'Live quote' : 'Static reference price — live quote unavailable'} /></>
-                    }
+                      : isLive
+                        ? <>{'$' + (liveEntry!.price as number).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state="live" title="Live quote" /></>
+                        : <>{'—'}<ProvenanceChip state="reference" title="Live quote unavailable — static reference price withheld (AUDIT P0)" /></>}
                   </div>
-                  <div style={{ fontSize: 13, fontFamily: 'monospace', color: changeColor(commodity.change24h ?? 0), fontWeight: 700 }}>
-                    {commodity.change24h === null || commodity.change24h === undefined
-                      ? '—'
-                      : (commodity.change24h > 0 ? '+' : '') + commodity.change24h.toFixed(2) + '%'}
+                  <div style={{ fontSize: 13, fontFamily: 'monospace', color: changeColor((liveEntry?.changePercent24h ?? liveEntry?.change ?? 0) as number), fontWeight: 700 }}>
+                    {typeof liveEntry?.changePercent24h === 'number'
+                      ? (liveEntry.changePercent24h > 0 ? '+' : '') + liveEntry.changePercent24h.toFixed(2) + '%'
+                      : typeof liveEntry?.change === 'number'
+                        ? (liveEntry.change > 0 ? '+' : '') + liveEntry.change.toFixed(2) + '%'
+                        : '—'}
                   </div>
                 </div>
 
-                {/* 52W Range Bar */}
-                {commodity.high52w && commodity.low52w && (
+                {/* 52W Range Bar — static reference range withheld without a live quote (AUDIT P0) */}
+                {isLive && commodity.high52w && commodity.low52w && (
                   <div style={{ marginBottom: 12 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9, color: 'var(--text-muted)', fontFamily: 'monospace', marginBottom: 4 }}>
                       <span>${commodity.low52w.toLocaleString()}</span>
@@ -323,7 +326,7 @@ export default function CommoditiesPage() {
                       <div style={{
                         height: '100%', borderRadius: 2,
                         width: Math.min(100, Math.max(0,
-                          ((commodity.price - commodity.low52w) / (commodity.high52w - commodity.low52w)) * 100
+                          (((liveEntry!.price as number) - commodity.low52w) / (commodity.high52w - commodity.low52w)) * 100
                         )) + '%',
                         background: 'linear-gradient(90deg, var(--accent-gold), var(--accent-green))',
                       }} />

@@ -687,8 +687,11 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
                 {[
                   { label: '1D Change', value: displayChange === null ? '—' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}%`, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' },
-                  { label: 'From 52W Low', value: `+${((displayPrice - commodity.low52w) / commodity.low52w * 100).toFixed(1)}%`, color: '#22C55E' },
-                  { label: 'From 52W High', value: `${((displayPrice - commodity.high52w) / commodity.high52w * 100).toFixed(1)}%`, color: '#EF4444' },
+                  // PR-J: the from-52W rows hide (like the range bar) when
+                  // the displayed price is not comparable to the static
+                  // bounds — '—', never a fabricated distance.
+                  { label: 'From 52W Low', value: show52w && displayPrice !== null && commodity.low52w ? `+${((displayPrice - commodity.low52w) / commodity.low52w * 100).toFixed(1)}%` : '—', color: show52w ? '#22C55E' : 'var(--text-muted)' },
+                  { label: 'From 52W High', value: show52w && displayPrice !== null && commodity.high52w ? `${((displayPrice - commodity.high52w) / commodity.high52w * 100).toFixed(1)}%` : '—', color: show52w ? '#EF4444' : 'var(--text-muted)' },
                   { label: '52W Avg', value: `${((commodity.low52w + commodity.high52w) / 2).toFixed(2)} ${commodity.unit}`, color: '#D4AF37' },
                 ].map(p => (
                   <div key={p.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>

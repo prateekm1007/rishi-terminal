@@ -86,3 +86,26 @@ After the governed merge + Vercel production deploy of the merge SHA:
    outside the static range.
 
 Until all three hold: COTTON-STATIC = **UNVERIFIED IN PRODUCTION**, not PASS.
+## Addendum — 2026-12-25, 07:40Z (round-2 audit findings 2/4/6; appended, history above preserved)
+
+- **Same-file collision (#500)**: open PR #500 (FD15-MKTCAP salvage) also modifies
+  `lib/livePrice.ts` (the CoinGecko cache/parsing section — disjoint hunks from the
+  COMMODITY_STATIC_USD block). Per the auditor: serialized. #497 merges first; #500
+  rebases after and reruns its full battery. The §6 record above was true when written
+  (2026-12-25 ~05:30Z, pre-#498/#500); this addendum supersedes it with the dated fact.
+- **Provenance defect (round-2 finding 2)**: the `price > 0` → LIVE predicate in the
+  commodity surfaces was a real defect at the audit baseline. It is fixed by the
+  C35 contract lane (#503, `arena/5f8a89ab-rishi-terminal`): a STATIC reference value
+  travels on `referencePrice`, never on the observation channel `price`, so every
+  `price > 0` predicate fails closed; `presentationState()` renders STATIC/cached/
+  derived/unavailable as distinct states. #497 (magnitude 0.68) + #503 (transport
+  contract) together close the finding; the post-merge live proof below checks the
+  rendered badge as well as the value.
+- **Exact current state**: base `170b609` (post-#501 Constitution v4); HEAD updated by
+  update-branch after the #503 merge; at append time HEAD `730f599a8` (base `2d4cd34`); changed files remain exactly
+  `lib/livePrice.ts`, `test/cottonStaticCents.test.ts`,
+  `docs/evidence/cotton-static-2026-12-25.md`. No migration; DEPLOY_ORDER: none.
+- **CI**: the runs reported at cab9047 failed the cadence gate with required jobs
+  skipped (C42: those were not "cadence-only clean" — mislabelled in my earlier
+  report; correction accepted). A full 5/5 run on the final pushed HEAD is required
+  before merge and is posted below when it lands.

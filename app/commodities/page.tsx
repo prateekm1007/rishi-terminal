@@ -177,7 +177,7 @@ export default function CommoditiesPage() {
                     {loading ? '...' : stat.data?.price === null || stat.data?.price === undefined ? 'Unavailable' : stat.data ? stat.prefix + stat.data.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}
                   </div>
                   {!loading && stat.data && (
-                    <div style={{ fontSize: 11, fontFamily: 'monospace', color: changeColor(stat.data.change24h ?? 0) }}>
+                    <div style={{ fontSize: 11, fontFamily: 'monospace', color: stat.data.change24h === null || stat.data.change24h === undefined ? 'var(--text-muted)' : changeColor(stat.data.change24h) }}>
                       {stat.data.change24h === null || stat.data.change24h === undefined
                         ? '—'
                         : (stat.data.change24h > 0 ? '+' : '') + stat.data.change24h.toFixed(2) + '%'}
@@ -230,12 +230,6 @@ export default function CommoditiesPage() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 16 }}>
           {filtered.map(commodity => {
             const isExpanded  = expandedCard === commodity.symbol;
-            const liveCommodity = {
-              ...commodity,
-              price: commodity.price,
-              changePct: commodity.change24h ?? commodity.changePct ?? 0,
-              change: commodity.change ?? 0,
-            };
             // R3: server-computed average (null = insufficient data, T11;
             // P1 audit 2026-10-02: null renders '—', never a fabricated 0)
             const teaser = guruTeasers[commodity.symbol];
@@ -246,6 +240,11 @@ export default function CommoditiesPage() {
             // an entry whose price is null keeps the reference chip.
             const liveEntry = prices[commodity.symbol];
             const isLive = typeof liveEntry?.price === 'number' && liveEntry.price > 0;
+            // S0G audit sweep: an unobserved change is null (muted '—'),
+            // never coerced to a fabricated 0 for colour or text.
+            const liveChange: number | null = typeof liveEntry?.changePercent24h === 'number'
+              ? liveEntry.changePercent24h
+              : typeof liveEntry?.change === 'number' ? liveEntry.change : null;
 
             return (
               <div
@@ -305,12 +304,10 @@ export default function CommoditiesPage() {
                         ? <>{'$' + (liveEntry!.price as number).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state="live" title="Live quote" /></>
                         : <>{'—'}<ProvenanceChip state="reference" title="Live quote unavailable — static reference price withheld (AUDIT P0)" /></>}
                   </div>
-                  <div style={{ fontSize: 13, fontFamily: 'monospace', color: changeColor((liveEntry?.changePercent24h ?? liveEntry?.change ?? 0) as number), fontWeight: 700 }}>
-                    {typeof liveEntry?.changePercent24h === 'number'
-                      ? (liveEntry.changePercent24h > 0 ? '+' : '') + liveEntry.changePercent24h.toFixed(2) + '%'
-                      : typeof liveEntry?.change === 'number'
-                        ? (liveEntry.change > 0 ? '+' : '') + liveEntry.change.toFixed(2) + '%'
-                        : '—'}
+                  <div style={{ fontSize: 13, fontFamily: 'monospace', color: liveChange === null ? 'var(--text-muted)' : changeColor(liveChange), fontWeight: 700 }}>
+                    {liveChange === null
+                      ? '—'
+                      : (liveChange > 0 ? '+' : '') + liveChange.toFixed(2) + '%'}
                   </div>
                 </div>
 

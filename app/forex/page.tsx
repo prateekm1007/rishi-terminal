@@ -328,7 +328,7 @@ export default function ForexPage() {
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', fontFamily: 'monospace' }}>
                       <span style={{ 
-                        color: changeColor(pair.change24h ?? 0), 
+                        color: pair.change24h === null || pair.change24h === undefined ? 'var(--text-muted)' : changeColor(pair.change24h),
                         fontSize: 13, 
                         fontWeight: 600 
                       }}>

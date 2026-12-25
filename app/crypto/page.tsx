@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CRYPTO_ASSETS, getCryptoMetrics } from '../../data/crypto';
+import { CRYPTO_ASSETS } from '../../data/crypto';
 import { formatUsdCompact } from '../../lib/format';
 import { CRYPTO_GURUS } from '../../lib/gurus/crypto'; // R3: metadata only — verdicts come from /api/gurus
 import { useLanguage } from '../../lib/language';

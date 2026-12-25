@@ -34,14 +34,6 @@ export const CRYPTO_ASSETS: CryptoAsset[] = [
   { symbol: 'SKY', name: 'Sky (formerly Maker)', emoji: '🏦', price: null, marketCap: null, volume24h: null, change24h: null, change7d: null, rsi: null, macd: 'UNAVAILABLE', moving200d: null, fromAth: null, sector: 'DeFi' },
 ];
 
-export const FEAR_GREED_INDEX = {
-  value: 68,
-  label: 'Greed',
-  previousDay: 65,
-  previousWeek: 58,
-  previousMonth: 52,
-};
-
 // ── Market dominance — DERIVED from the caps, never typed ─────────────────
 // CRYPTO-DOM (founder direction 5a, 2026-10-10): the typed 58.2
 // contradicted the dataset's own caps ($1.95T BTC / $2.74865T total =
@@ -85,8 +77,10 @@ export function getCryptoMetrics() {
   const totalVolume = vols.length > 0 ? vols.reduce((sum, v) => sum + v, 0) : null;
   const avgChange24h = changes.length > 0 ? changes.reduce((sum, v) => sum + v, 0) / changes.length : null;
   const avgRSI = rsis.length > 0 ? Math.round(rsis.reduce((sum, v) => sum + v, 0) / rsis.length) : null;
-  const gainers = changes.filter(v => v > 0).length;
-  const losers = changes.filter(v => v < 0).length;
+  // S0G audit sweep (C1/C20): with no observed changes the mover counts
+  // are null (unavailable), never a measured 0 gainers / 0 losers.
+  const gainers = changes.length > 0 ? changes.filter(v => v > 0).length : null;
+  const losers = changes.length > 0 ? changes.filter(v => v < 0).length : null;
   const sentiment: 'BULLISH' | 'NEUTRAL' | 'BEARISH' | 'UNAVAILABLE' =
     avgRSI === null ? 'UNAVAILABLE' : avgRSI >= 60 ? 'BULLISH' : avgRSI >= 40 ? 'NEUTRAL' : 'BEARISH';
 
@@ -111,9 +105,9 @@ export interface CryptoOnChain {
 }
 
 // On-chain dominance is DERIVED from the caps (CRYPTO-DOM) — the same
-// single source of truth as MARKET_DOMINANCE; every other field here is
-// the static reference dataset it always was (honestly labeled at the
-// rendering sites).
+// single source of truth as MARKET_DOMINANCE (null while caps are
+// unobserved). Every other field above is null until a sourced feed
+// lands; no row renders a metric without a sourced observation.
 export const CRYPTO_ONCHAIN: Record<string, CryptoOnChain> = {
   BTC:   { dominance: assetDominance('BTC'), fundingRate: null, openInterest: null, exchangeNetflow: null, mvrv: null, activeAddresses: null },
   ETH:   { dominance: assetDominance('ETH'), fundingRate: null, openInterest: null, exchangeNetflow: null, mvrv: null, tvl: null, activeAddresses: null },

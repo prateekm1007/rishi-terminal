@@ -1,0 +1,15 @@
+$ npx vitest run test/c35.staticReferenceNotObservation.test.ts   # POST-FIX (this branch)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/user/rishi-terminal
+
+ ✓ test/c35.staticReferenceNotObservation.test.ts (11 tests) 8ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  07:28:36
+   Duration  345ms (transform 75%, import 13%, setup 7%, tests 3%, worker 2%)
+
+exit code: 0

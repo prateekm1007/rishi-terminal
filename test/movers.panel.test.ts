@@ -43,6 +43,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TodayPanel } from "../components/dashboard/TodayPanel";
 import { MoversPanel } from "../components/dashboard/MoversPanel";
+import { gateSnapshotToSession } from "../lib/movers/sessionGate";
 import type { MoverRow, MoversSnapshot } from "../lib/movers/types";
 
 function mover(partial: Partial<MoverRow> & { symbol: string; kind: "gainer" | "loser" | "mover"; rank: number }): MoverRow {
@@ -55,6 +56,17 @@ function mover(partial: Partial<MoverRow> & { symbol: string; kind: "gainer" | "
     observedAt: "2026-10-13T10:15:31.000Z",
     ...partial,
   };
+}
+
+// P0: the panels take the GATED face now. Legacy fixtures wrap
+// through the gate with a fixed clock inside the fixture's own
+// session (writtenAt 2026-10-13T10:16Z = 15:46 IST Tue 13 Oct; a
+// 16:00 IST same-day clock reads that as the current session), so
+// every 'today' assertion below keeps testing exactly what it did
+// before the gate existed.
+const FRESH_NOW_MS = Date.parse("2026-10-13T10:30:00.000Z");
+function asToday(snap: MoversSnapshot | null) {
+  return gateSnapshotToSession(snap, FRESH_NOW_MS);
 }
 
 const SNAPSHOT: MoversSnapshot = {
@@ -94,10 +106,10 @@ const SNAPSHOT: MoversSnapshot = {
 
 describe("LIVE-TODAY — MoversPanel render (B-18 positive control)", () => {
   it("a snapshot renders ALL THREE named panels with rows, prices and FD-15 attributions", () => {
-    const html = renderToStaticMarkup(React.createElement(MoversPanel, { movers: SNAPSHOT }));
-    expect(html).toContain("Today&#x27;s Top 5 Winners");
-    expect(html).toContain("Today&#x27;s Top 5 Losers");
-    expect(html).toContain("Today&#x27;s Top 5 Movers");
+    const html = renderToStaticMarkup(React.createElement(MoversPanel, { movers: asToday(SNAPSHOT) }));
+    expect(html).toContain("Today Top 5 Winners");
+    expect(html).toContain("Today Top 5 Losers");
+    expect(html).toContain("Today Top 5 Movers");
     expect(html).toContain("data-movers-panel");
     expect(html).toContain("data-movers-row");
     // symbols render
@@ -116,7 +128,7 @@ describe("LIVE-TODAY — MoversPanel render (B-18 positive control)", () => {
   });
 
   it("the derivation line discloses the licensed NSE path with its universe scope (Rule 3)", () => {
-    const html = renderToStaticMarkup(React.createElement(MoversPanel, { movers: SNAPSHOT }));
+    const html = renderToStaticMarkup(React.createElement(MoversPanel, { movers: asToday(SNAPSHOT) }));
     expect(html).toContain("NSE&#x27;s own movers ranking — all securities");
     expect(html).toContain("licensed use, NSE/MD/DATA/PERM/2026/0847");
     expect(html).toContain("Market data — may be delayed, incomplete, or wrong");
@@ -125,7 +137,7 @@ describe("LIVE-TODAY — MoversPanel render (B-18 positive control)", () => {
 
   it("the NIFTY universe scope is disclosed when NIFTY served (not ALL)", () => {
     const html = renderToStaticMarkup(
-      React.createElement(MoversPanel, { movers: { ...SNAPSHOT, nseUniverse: "NIFTY" } }),
+      React.createElement(MoversPanel, { movers: asToday({ ...SNAPSHOT, nseUniverse: "NIFTY" }) }),
     );
     expect(html).toContain("NSE&#x27;s own movers ranking — Nifty 50");
   });
@@ -133,7 +145,7 @@ describe("LIVE-TODAY — MoversPanel render (B-18 positive control)", () => {
   it("the computed derivation discloses the observed-universe count", () => {
     const html = renderToStaticMarkup(
       React.createElement(MoversPanel, {
-        movers: { ...SNAPSHOT, derivation: "computed", universeObserved: 412, nseUniverse: null },
+        movers: asToday({ ...SNAPSHOT, derivation: "computed", universeObserved: 412, nseUniverse: null }),
       }),
     );
     expect(html).toContain("412 tracked symbols observed");
@@ -141,7 +153,7 @@ describe("LIVE-TODAY — MoversPanel render (B-18 positive control)", () => {
   });
 
   it("a null snapshot renders the honest not-generated state with ZERO fabricated numbers", () => {
-    const html = renderToStaticMarkup(React.createElement(MoversPanel, { movers: null }));
+    const html = renderToStaticMarkup(React.createElement(MoversPanel, { movers: asToday(null) }));
     expect(html).toContain("data-movers-notgenerated");
     expect(html).toContain("no data yet");
     expect(html).toContain("Nothing is estimated");
@@ -152,14 +164,14 @@ describe("LIVE-TODAY — MoversPanel render (B-18 positive control)", () => {
   });
 
   it("a sourceless row renders 'no source yet' and NO numbers (FD-15 gate)", () => {
-    const html = renderToStaticMarkup(React.createElement(MoversPanel, { movers: SNAPSHOT }));
+    const html = renderToStaticMarkup(React.createElement(MoversPanel, { movers: asToday(SNAPSHOT) }));
     expect(html).toContain("no source yet");
     // the NOSOURCE row's price must NOT render (value gated on source)
     expect(html).not.toContain("₹90");
   });
 
   it("registry symbols link to their stock page; untracked symbols render linkless", () => {
-    const html = renderToStaticMarkup(React.createElement(MoversPanel, { movers: SNAPSHOT }));
+    const html = renderToStaticMarkup(React.createElement(MoversPanel, { movers: asToday(SNAPSHOT) }));
     expect(html).toContain('href="/stock/RELIANCE"');
     expect(html).toContain('href="/stock/BANKBARODA"');
     expect(html).not.toContain('href="/stock/UNTRACKED-X"');
@@ -171,8 +183,8 @@ describe("LIVE-TODAY — MoversPanel render (B-18 positive control)", () => {
 
 describe("TODAY-MOVERS — the third panel (biggest absolute swings, founder order 2026-10-13)", () => {
   it("renders the movers list with BOTH-direction rows, ordered by |pct| desc", () => {
-    const html = renderToStaticMarkup(React.createElement(MoversPanel, { movers: SNAPSHOT }));
-    expect(html).toContain("Today&#x27;s Top 5 Movers");
+    const html = renderToStaticMarkup(React.createElement(MoversPanel, { movers: asToday(SNAPSHOT) }));
+    expect(html).toContain("Today Top 5 Movers");
     expect(html).toContain('data-movers-kind="mover"');
     // both directions render (a movers list is direction-agnostic)
     expect(html).toContain("TCS");
@@ -185,7 +197,7 @@ describe("TODAY-MOVERS — the third panel (biggest absolute swings, founder ord
   });
 
   it("the movers list discloses its own computed derivation and observed count", () => {
-    const html = renderToStaticMarkup(React.createElement(MoversPanel, { movers: SNAPSHOT }));
+    const html = renderToStaticMarkup(React.createElement(MoversPanel, { movers: asToday(SNAPSHOT) }));
     // the movers list is ALWAYS computed (NSE's endpoint only ranks its
     // own gainers/losers) — the panel says so, with the count
     expect(html).toContain("836 tracked symbols observed");
@@ -194,10 +206,10 @@ describe("TODAY-MOVERS — the third panel (biggest absolute swings, founder ord
   it("a snapshot whose cache read returned nothing renders the movers list honestly empty", () => {
     const html = renderToStaticMarkup(
       React.createElement(MoversPanel, {
-        movers: { ...SNAPSHOT, movers: [], moversDerivation: null, moversUniverseObserved: null },
+        movers: asToday({ ...SNAPSHOT, movers: [], moversDerivation: null, moversUniverseObserved: null }),
       }),
     );
-    expect(html).toContain("Today&#x27;s Top 5 Movers");
+    expect(html).toContain("Today Top 5 Movers");
     expect(html).toContain("No movers to list yet");
   });
 });
@@ -205,7 +217,7 @@ describe("TODAY-MOVERS — the third panel (biggest absolute swings, founder ord
 describe("TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-14)", () => {
   it("a pick renders: symbol link, price, change, traded value, pool size, provenance, NOT-a-verdict label", () => {
     const html = renderToStaticMarkup(
-      React.createElement(TodayPanel, { movers: SNAPSHOT, latestNews: null, verdicts: null, tracking: null, indices: null }),
+      React.createElement(TodayPanel, { movers: asToday(SNAPSHOT), latestNews: null, verdicts: null, tracking: null, indices: null }),
     );
     expect(html).toContain("data-today-sod-row");
     expect(html).toContain('data-today-sod');
@@ -228,10 +240,10 @@ describe("TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-1
   it("a pick without a percent change renders the em-dash change, never 0", () => {
     const html = renderToStaticMarkup(
       React.createElement(TodayPanel, {
-        movers: {
+        movers: asToday({
           ...SNAPSHOT,
           pick: { ...SNAPSHOT.pick!, price: 777.7, changePct: null },
-        },
+        }),
         latestNews: null,
         verdicts: null,
         tracking: null,
@@ -252,7 +264,7 @@ describe("TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-1
     // from the movers rows' own (which keep their sources).
     const html = renderToStaticMarkup(
       React.createElement(TodayPanel, {
-        movers: { ...SNAPSHOT, pick: { ...SNAPSHOT.pick!, price: 777.7, source: null } },
+        movers: asToday({ ...SNAPSHOT, pick: { ...SNAPSHOT.pick!, price: 777.7, source: null } }),
         latestNews: null,
         verdicts: null,
         tracking: null,
@@ -267,7 +279,7 @@ describe("TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-1
 
   it("no pick renders the honest empty — never a fabricated subject", () => {
     const html = renderToStaticMarkup(
-      React.createElement(TodayPanel, { movers: { ...SNAPSHOT, pick: null }, latestNews: null, verdicts: null, tracking: null, indices: null }),
+      React.createElement(TodayPanel, { movers: asToday({ ...SNAPSHOT, pick: null }), latestNews: null, verdicts: null, tracking: null, indices: null }),
     );
     expect(html).toContain("data-today-sod-empty");
     expect(html).toContain("no live pick yet");
@@ -277,7 +289,7 @@ describe("TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-1
   it("a pick with a Yahoo source attributes Yahoo (the pick's own provenance rules)", () => {
     const html = renderToStaticMarkup(
       React.createElement(TodayPanel, {
-        movers: { ...SNAPSHOT, pick: { ...SNAPSHOT.pick!, source: "yahoo-bulk" } },
+        movers: asToday({ ...SNAPSHOT, pick: { ...SNAPSHOT.pick!, source: "yahoo-bulk" } }),
         latestNews: null,
         verdicts: null,
         tracking: null,
@@ -291,7 +303,7 @@ describe("TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-1
 describe("LIVE-TODAY — TodayPanel render (the honest literals survive)", () => {
   it("the Today panel mounts the movers view and keeps every honest literal", () => {
     const html = renderToStaticMarkup(
-      React.createElement(TodayPanel, { movers: SNAPSHOT, latestNews: null, verdicts: null, tracking: null, indices: null }),
+      React.createElement(TodayPanel, { movers: asToday(SNAPSHOT), latestNews: null, verdicts: null, tracking: null, indices: null }),
     );
     expect(html).toContain("data-today-panel");
     expect(html).toContain("data-movers-panel");
@@ -304,7 +316,7 @@ describe("LIVE-TODAY — TodayPanel render (the honest literals survive)", () =>
 
   it("a null movers snapshot keeps the Today panel honest, not broken", () => {
     const html = renderToStaticMarkup(
-      React.createElement(TodayPanel, { movers: null, latestNews: null, verdicts: null, tracking: null, indices: null }),
+      React.createElement(TodayPanel, { movers: asToday(null), latestNews: null, verdicts: null, tracking: null, indices: null }),
     );
     expect(html).toContain("data-today-panel");
     expect(html).toContain("data-movers-notgenerated");
@@ -315,7 +327,7 @@ describe("LIVE-TODAY — TodayPanel render (the honest literals survive)", () =>
   it("the live news row renders the headline with publisher and age when the feed returned one", () => {
     const html = renderToStaticMarkup(
       React.createElement(TodayPanel, {
-        movers: SNAPSHOT,
+        movers: asToday(SNAPSHOT),
         latestNews: { headline: "Markets close higher", source: "Economic Times", minutesAgo: 12 },
         verdicts: null,
         tracking: null,

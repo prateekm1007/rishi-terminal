@@ -34,6 +34,7 @@ import {
 import { refreshVerdicts } from "@/lib/verdicts/warm";
 import { writeVerdictsRun, readVerdictsToday, readTrackingState } from "@/lib/verdicts/store";
 import { trackingLineFor, trackingStatusFor, trackingLine, TRACKING_STATUS } from "@/lib/demoState";
+import { gateSnapshotToSession } from "../lib/movers/sessionGate";
 import { TodayPanel } from "../components/dashboard/TodayPanel";
 import type { FullFundamentals } from "@/lib/liveFundamentals";
 import type { MoversSnapshot } from "@/lib/movers/types";
@@ -424,11 +425,17 @@ const EMPTY_MOVERS: MoversSnapshot = {
   universeObserved: null, writtenAt: "2026-10-14T04:00:00.000Z",
 };
 
+// P0: TodayPanel takes the GATED face; wrap fixtures through the gate with
+// a fixed clock so the empty-state assertions stay deterministic.
+function asEmptyToday(snap: MoversSnapshot | null) {
+  return gateSnapshotToSession(snap, Date.parse("2026-10-13T10:30:00.000Z"));
+}
+
 describe("TODAY-VERDICTS — the Today panel rows", () => {
   it("a POPULATED ledger renders the count, the latest verdict, the transport, the candidate set — and the started tracking row", () => {
     const html = renderToStaticMarkup(
       React.createElement(TodayPanel, {
-        movers: EMPTY_MOVERS,
+        movers: asEmptyToday(EMPTY_MOVERS),
         latestNews: null,
         verdicts: {
           count: 1,
@@ -471,7 +478,7 @@ describe("TODAY-VERDICTS — the Today panel rows", () => {
   it("an EMPTY ledger keeps the P0-1 honesty (the seed wording) and the not-started literal", () => {
     const html = renderToStaticMarkup(
       React.createElement(TodayPanel, {
-        movers: EMPTY_MOVERS,
+        movers: asEmptyToday(EMPTY_MOVERS),
         latestNews: null,
         verdicts: null,
         tracking: null,

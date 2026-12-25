@@ -29,13 +29,29 @@
 // (docs/DATA_SOURCES.md row 16).
 
 import holidaysData from "@/data/nse-holidays.json";
+// 2027 calendar (P1, auditor 2026-12-25 direction 3): the file now carries
+// per-year arrays; the set below is built per queried year (see
+// holidaysForYear — the old single flat set only covered 2026).
 
 /** NSE equity session bounds in IST, as minutes-from-midnight. */
 export const NSE_OPEN_MIN = 9 * 60 + 15; // 09:15 IST
 export const NSE_CLOSE_MIN = 15 * 60 + 30; // 15:30 IST
 
-/** The sourced NSE closed days (2026 scope) — built from
- *  data/nse-holidays.json, the same file the post-deploy probe reads. */
+/** The sourced NSE closed days for ONE calendar year — built from the
+ *  per-year arrays in data/nse-holidays.json (2026 + 2027 adopted; the
+ *  same file the post-deploy probe reads). A year with no adopted facts
+ *  degrades to weekend-only behavior (the honest default — extra refreshes
+ *  on unknown holidays, never a wrong label). */
+export function holidaysForYear(year: number): ReadonlySet<string> {
+  const years = (holidaysData as { years?: Record<string, readonly string[]> }).years;
+  if (years && Array.isArray(years[String(year)])) return new Set(years[String(year)]);
+  // legacy single-year files: covered only when the year matches
+  return year === holidaysData.year ? new Set(holidaysData.holidays as readonly string[]) : new Set<string>();
+}
+
+/** The sourced NSE closed days (LEGACY flat view of the CURRENT year's
+ *  file — kept for existing imports; new code should call
+ *  holidaysForYear(istParts(now).year)). */
 export const NSE_HOLIDAYS_IST: ReadonlySet<string> = new Set(
   holidaysData.holidays as readonly string[],
 );
@@ -77,7 +93,8 @@ export interface MarketState {
 export function marketState(nowMs: number = Date.now()): MarketState {
   const ist = istParts(nowMs);
   const isWeekday = ist.weekday >= 1 && ist.weekday <= 5;
-  const isHoliday = NSE_HOLIDAYS_IST.has(ist.isoDate);
+  const holidaysThisYear = holidaysForYear(ist.year);
+  const isHoliday = holidaysThisYear.has(ist.isoDate);
   const tradingDay = isWeekday && !isHoliday;
   const withinSession =
     ist.minutesFromMidnight >= NSE_OPEN_MIN && ist.minutesFromMidnight < NSE_CLOSE_MIN;
@@ -91,7 +108,7 @@ export function marketState(nowMs: number = Date.now()): MarketState {
   for (let i = 0; i < 7; i += 1) {
     const p = istParts(back.getTime());
     const wd = p.weekday >= 1 && p.weekday <= 5;
-    if (wd && !NSE_HOLIDAYS_IST.has(p.isoDate)) {
+    if (wd && !holidaysForYear(p.year).has(p.isoDate)) {
       // On a trading day BEFORE the open, the last session was the PRIOR
       // trading day; after the close, it is today.
       const beforeOpen = tradingDay && ist.minutesFromMidnight < NSE_OPEN_MIN;

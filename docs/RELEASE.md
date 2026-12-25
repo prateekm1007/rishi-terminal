@@ -950,12 +950,12 @@ dashboard."
   that record). Licensing unchanged: filings and NSE Indices
   `founder-confirmed; letter pending archive`, `letterRef: null`; NSE ref
   `NSE/MD/DATA/PERM/2026/0847` cited, archive artifact unverified.
-- **Lanes**: #506 CLOSED superseded by #510 at 2026-12-25T10:01:19Z
-  (an earlier draft of this bullet said "still OPEN" — corrected in the
-  addendum below). #497 closed superseded at 2026-12-25T11:02:10Z; the
-  cotton fix landed via #514 (see addendum).
-  #444 renumber 037->041 still pending on its own lane (HELD pending a
-  fresh reservation scan). Stale tip
+- **Lanes (closeout update, 2026-12-25 ~12:3xZ)**: #506 CLOSED (superseded
+  by #510 — merged c4305c05); #513 CLOSED (superseded by #514 — cotton
+  landed `1719e95` 11:02:09Z, COTTON 0.68 at livePrice.ts:424, rendered-
+  cotton verification rides the next deploy); #512 MERGED `5bb18ce`
+  10:16:07Z (release ledger); #516 MERGED `65a7f08` 12:07:32Z (INDEXSTRIP
+  — Today NIFTY 50/SENSEX strip). #444 CLOSED superseded 12:07:34Z (migration 041 landed via #516; main max 041). #505 merged 13:15:10Z (`17f89f5`). Stale tip
   `arena/253d79a0-rishi-terminal` (`b5b8e4c…`) provenance-checked: backed
   closed PR #486, unmerged and superseded — prune candidate for the
   steward (not deleted from a session lane). `arena/7f63b567` retained

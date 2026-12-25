@@ -449,6 +449,7 @@ describe("TODAY-VERDICTS — the Today panel rows", () => {
           candidateUniverseSize: null,
         },
         tracking: { baselines: 1, startedOn: "2026-10-14" },
+        indices: null,
       }),
     );
     expect(html).toContain("data-today-verdicts-row");
@@ -474,6 +475,7 @@ describe("TODAY-VERDICTS — the Today panel rows", () => {
         latestNews: null,
         verdicts: null,
         tracking: null,
+        indices: null,
       }),
     );
     expect(html).toContain("data-today-verdicts-empty");

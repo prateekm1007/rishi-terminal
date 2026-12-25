@@ -301,7 +301,7 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
             </div>
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1, display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: 8 }}>
-                {hasLivePrice ? `$${displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : '—'}
+                {hasLivePrice && displayPrice !== null ? `$${displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : '—'}
                 <ProvenanceChip state={hasLivePrice ? 'live' : 'reference'} title={hasLivePrice ? 'Live price observation' : 'Live price unavailable — static reference price withheld (AUDIT P0)'} />
               </div>
               <div style={{ fontSize: 14, fontWeight: 700, fontFamily: 'monospace', marginTop: 6, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>

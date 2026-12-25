@@ -232,11 +232,11 @@ const { price: livePriceData } = usePrice(forexSymbol);
               </div>
             </div>
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1 }}>{hasLiveSpot ? livePair.spotRate.toFixed(4) : '—'}</div>
+              <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1 }}>{hasLiveSpot && livePair.spotRate !== null ? livePair.spotRate.toFixed(4) : '—'}</div>
               <div style={{ fontSize: 14, fontWeight: 700, fontFamily: 'monospace', marginTop: 6, color: change1D === null ? 'var(--text-muted)' : trendColor(change1D) }}>
                 {change1D === null ? '— 24h change not observed' : `${change1D >= 0 ? '+' : ''}${change1D.toFixed(2)}%`}
               </div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Spread: {hasLiveSpot ? livePair.spread.toFixed(4) : '—'}</div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Spread: {hasLiveSpot && livePair.spread !== null ? livePair.spread.toFixed(4) : '—'}</div>
             </div>
           </div>
         </div>
@@ -290,10 +290,10 @@ const { price: livePriceData } = usePrice(forexSymbol);
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>BID / ASK / SPREAD</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 14 }}>
                 {[
-                  { label: 'Bid', value: hasLiveSpot ? livePair.bid.toFixed(4) : '—', color: '#22C55E' },
-                  { label: 'Ask', value: hasLiveSpot ? livePair.ask.toFixed(4) : '—', color: '#EF4444' },
-                  { label: 'Spread', value: hasLiveSpot ? livePair.spread.toFixed(4) : '—', color: '#D4AF37' },
-                  { label: 'Mid', value: ((livePair.bid + livePair.ask) / 2).toFixed(4), color: 'var(--text-primary)' },
+                  { label: 'Bid', value: hasLiveSpot && livePair.bid !== null ? livePair.bid.toFixed(4) : '—', color: '#22C55E' },
+                  { label: 'Ask', value: hasLiveSpot && livePair.ask !== null ? livePair.ask.toFixed(4) : '—', color: '#EF4444' },
+                  { label: 'Spread', value: hasLiveSpot && livePair.spread !== null ? livePair.spread.toFixed(4) : '—', color: '#D4AF37' },
+                  { label: 'Mid', value: (livePair.bid !== null && livePair.ask !== null) ? ((livePair.bid + livePair.ask) / 2).toFixed(4) : '—', color: 'var(--text-primary)' },
                 ].map(m => (
                   <div key={m.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>{m.label.toUpperCase()}</div>

@@ -1,0 +1,75 @@
+# D4B: fetches earnings-call transcripts, shareholding patterns and promoter
+# pledges from NSE for the companies in data/filings-universe.json.
+#
+# Installed by the owner (D4B) at .github/workflows/filings-ingest.yml.
+#
+# Off until the owner turns it on. In order:
+#   1. Run it by hand with "probe" (the default). That stores nothing and
+#      shows whether NSE answers a GitHub-hosted runner.
+#   2. Apply migration 040.
+#   3. Create the environment "filings-ingest", limited to main, with secrets
+#      SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.
+#   4. Set the repository variable FILINGS_INGEST_ENABLED to "true".
+#
+# If NSE refuses, the run stops and fails. Access is then arranged with NSE;
+# do not add retries, proxies or a browser identity here.
+
+name: filings-ingest
+
+on:
+  schedule:
+    - cron: "43 19 * * 1-5" # 01:13 IST, after the day's filings; off the busy :00 minutes
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe: download and report only. store: write to the database."
+        type: choice
+        options: [probe, store]
+        default: probe
+      symbols:
+        description: "Companies to probe, comma-separated"
+        default: "TCS"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: filings-ingest
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'probe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Probe
+        env:
+          SYMBOLS: ${{ inputs.symbols }}
+        run: npx tsx scripts/ingest/filings.ts --probe "$SYMBOLS"
+
+  store:
+    if: vars.FILINGS_INGEST_ENABLED == 'true' && (github.event_name == 'schedule' || inputs.mode == 'store')
+    runs-on: ubuntu-latest
+    environment: filings-ingest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Ingest
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: npx tsx scripts/ingest/filings.ts

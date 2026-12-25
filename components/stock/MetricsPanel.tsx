@@ -29,6 +29,23 @@ function getColor(
 }
 
 /**
+ * Panel-level provenance chip (auditor 2026-12-25, C35): derived from the
+ * PROVENANCE OF THE DISPLAYED VALUES, never from whether the fundamentals
+ * fetch succeeded (the old `isLive = source !== 'static'` flag claimed
+ * LIVE for a panel still showing seed-baseline values). Every displayed
+ * value vendor-sourced → LIVE; every one seed → SEED; anything else
+ * (mixed, or a derived ratio whose operands are not all live) → MIXED.
+ * Values that render nothing (null) do not vote.
+ */
+export function panelChipState(fields: readonly Sourced<number>[]): "LIVE" | "SEED" | "MIXED" | null {
+  const present = fields.filter((f) => f.value !== null);
+  if (present.length === 0) return null;
+  if (present.every((f) => f.source.startsWith("vendor:"))) return "LIVE";
+  if (present.every((f) => f.source === "seed")) return "SEED";
+  return "MIXED";
+}
+
+/**
  * Key metrics (P0-06): the ONLY merge path is resolveStockMetrics — the
  * panel never mixes its own sources, and every number renders through
  * <DataValue> with source + as-of provenance. Derived ratios are marked
@@ -36,7 +53,7 @@ function getColor(
  */
 export function MetricsPanel({ resolved }: Props) {
   const { t } = useLanguage();
-  const { fundamentals, isLive } = useFundamentals(resolved.symbol);
+  const { fundamentals } = useFundamentals(resolved.symbol);
 
   if (!resolved) return null;
 
@@ -125,26 +142,31 @@ export function MetricsPanel({ resolved }: Props) {
     { label: 'Mkt Cap',      sourced: metricsSourced.mktcap,  unit: 'K Cr', threshold: 100, inverse: false, scale: 1000 },
   ].filter(m => !(isBank && m.bankHidden));
 
+  // C35 (auditor 2026-12-25): the panel chip reads the provenance of the
+  // DISPLAYED set — a successful fundamentals fetch no longer claims
+  // LIVE for values the seed baseline still supplied.
+  const chip = panelChipState(metrics.map((m) => m.sourced));
+
   return (
     <div className="card-sacred p-6">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div className="philosophy-heading text-lg">{t("common.keyMetrics")}</div>
-        {isLive && (
+        {chip && (
           <div style={{
             padding: '4px 10px',
-            background: 'rgba(34,197,94,0.15)',
-            border: '1px solid rgba(34,197,94,0.4)',
+            background: chip === 'LIVE' ? 'rgba(34,197,94,0.15)' : chip === 'SEED' ? 'rgba(148,163,184,0.15)' : 'rgba(245,158,11,0.15)',
+            border: `1px solid ${chip === 'LIVE' ? 'rgba(34,197,94,0.4)' : chip === 'SEED' ? 'rgba(148,163,184,0.4)' : 'rgba(245,158,11,0.4)'}`,
             borderRadius: 6,
             fontSize: 10,
-            color: '#22C55E',
+            color: chip === 'LIVE' ? '#22C55E' : chip === 'SEED' ? '#94A3B8' : '#F59E0B',
             fontWeight: 700,
             letterSpacing: 1,
             display: 'flex',
             alignItems: 'center',
             gap: 6,
           }}>
-            <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#22C55E' }} />
-            LIVE
+            <div style={{ width: 6, height: 6, borderRadius: '50%', background: chip === 'LIVE' ? '#22C55E' : chip === 'SEED' ? '#94A3B8' : '#F59E0B' }} />
+            {chip}
           </div>
         )}
       </div>

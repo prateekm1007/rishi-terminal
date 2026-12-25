@@ -34,6 +34,7 @@ import { getStockScore, resolveStockMetrics, SCORE_ENGINE_VERSION } from "@/lib/
 import { verdictsAllowed, QUALITY_FIELDS } from "@/lib/dataQuality";
 import { fetchFullFundamentals, type FullFundamentals } from "@/lib/liveFundamentals";
 import { peekCachedQuote } from "@/lib/quoteCache";
+import { isQuoteFresh } from "@/lib/quotePath";
 import { istParts } from "@/lib/marketHours";
 import type {
   ProducedVerdict,
@@ -112,10 +113,16 @@ export async function produceVerdictFor(
   // The resolver's live param is the hooks-facing FullFundamentals shape
   // (isLive: boolean) — the lib transport's shape plus the same adapter
   // field hooks/useFundamentals adds (isLive: source !== 'static').
+  // C36 snapshot coherence (auditor 2026-12-25): the quote-cache price
+  // enters the P/B derivation only when its OWN observation is fresh —
+  // a month-old CACHED price divided into live book value would present
+  // two snapshots as one number (the stock page applies the identical
+  // gate).
   const resolved = resolveStockMetrics(
     sym,
     live ? { ...live, isLive: live.source !== "static" } : null,
     quote ? quote.price : null,
+    quote ? isQuoteFresh(quote.observedAt, Date.now()) : false,
   );
   if (!resolved) {
     // Defensive: the registry gate above already refused unknowns; a

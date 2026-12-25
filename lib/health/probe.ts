@@ -33,15 +33,18 @@ import {
 import { computeHealth, type HealthBody, type QuoteCacheCoverage } from "./compute";
 import { SCORE_ENGINE_VERSION } from "@/lib/consensus/version";
 import { STOCKS } from "@/data/stocks";
-import { nonEquityTileSymbols } from "@/lib/quotePath";
+import { nonEquityTileSymbols, QUOTE_FRESH_WINDOW_S } from "@/lib/quotePath";
 
 /** Spec: 10–15 s. Short enough to bound staleness, long enough to absorb
  * bursts and monitoring polls. */
 export const HEALTH_MEMO_TTL_MS = 12_000;
 
 /** Y2: the coverage window the founder's acceptance reads — a row counts
- * as covered when its UPSTREAM observation is no older than 30 minutes. */
-export const QUOTE_COVERAGE_WINDOW_S = 1800;
+ * as covered when its UPSTREAM observation is no older than 30 minutes.
+ * ONE definition (Rule 14): the value lives in lib/quotePath
+ * (QUOTE_FRESH_WINDOW_S) alongside the other snapshot-coherence checks;
+ * this alias keeps the health probe's vocabulary. */
+export const QUOTE_COVERAGE_WINDOW_S = QUOTE_FRESH_WINDOW_S;
 
 interface ProbeResult {
   users_visible?: boolean;

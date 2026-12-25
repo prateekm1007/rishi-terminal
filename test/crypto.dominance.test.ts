@@ -31,8 +31,8 @@ import {
 
 const SOURCE = readFileSync("data/crypto.ts", "utf8");
 
-const TOTAL = CRYPTO_ASSETS.reduce((sum, c) => sum + c.marketCap, 0);
-const derived = (cap: number) => Math.round((cap / TOTAL) * 1000) / 10;
+const TOTAL = CRYPTO_ASSETS.reduce((sum, c) => sum + (c.marketCap ?? 0), 0);
+const derived = (cap: number): number | null => (TOTAL === 0 ? null : Math.round((cap / TOTAL) * 1000) / 10);
 const capOf = (symbol: string) =>
   CRYPTO_ASSETS.find((c) => c.symbol === symbol)?.marketCap ?? 0;
 
@@ -62,12 +62,19 @@ describe("CRYPTO-DOM — dominance is derived from the caps, never typed", () =>
     expect(MARKET_DOMINANCE.others).toBe(derived(othersCap));
   });
 
-  it("the caps' math pins the known values — btc 70.9, eth 16.9 (1 dp)", () => {
-    // The founder's audit: typed 58.2 vs computed 70.9 ($1.95T BTC /
-    // $2.74865T total = 70.9439% -> 70.9 at 1 dp; the rounded $2.75T
-    // total gives the same 70.9). Machine-computed, not mental math.
-    expect(MARKET_DOMINANCE.btc).toBe(70.9);
-    expect(MARKET_DOMINANCE.eth).toBe(16.9);
+  it("S0G-2: with no caps observed, dominance is null — never a fabricated share", () => {
+    // Seed rows carry null caps (no feed); 0/0 must not render as 0.0%.
+    // When a live feed populates caps again, restore the known-value pin
+    // (btc 70.9 / eth 16.9 on the historical caps) alongside it.
+    if (TOTAL === 0) {
+      expect(MARKET_DOMINANCE.btc).toBeNull();
+      expect(MARKET_DOMINANCE.eth).toBeNull();
+      expect(MARKET_DOMINANCE.bnb).toBeNull();
+      expect(MARKET_DOMINANCE.others).toBeNull();
+    } else {
+      expect(MARKET_DOMINANCE.btc).toBe(70.9);
+      expect(MARKET_DOMINANCE.eth).toBe(16.9);
+    }
   });
 
   it("every CRYPTO_ONCHAIN dominance equals its asset's caps math", () => {
@@ -84,11 +91,18 @@ describe("CRYPTO-DOM — dominance is derived from the caps, never typed", () =>
       "a numeric literal is assigned to an on-chain dominance field — derive it from the caps").toBe(false);
   });
 
-  it("positive control: the dataset the derivation reads actually carries caps (B-18)", () => {
+  it("positive control: the dataset the derivation reads carries caps, or explicitly none (B-18)", () => {
     expect(CRYPTO_ASSETS.length).toBeGreaterThanOrEqual(12);
-    expect(TOTAL).toBeGreaterThan(2_000_000_000_000);
-    for (const c of CRYPTO_ASSETS) {
-      expect(c.marketCap, `${c.symbol} must carry a positive cap`).toBeGreaterThan(0);
+    if (TOTAL === 0) {
+      // S0G-2: seed rows carry null caps — unobserved, never invented.
+      for (const c of CRYPTO_ASSETS) {
+        expect(c.marketCap, `${c.symbol} must be null (unobserved) on seed data`).toBeNull();
+      }
+    } else {
+      expect(TOTAL).toBeGreaterThan(2_000_000_000_000);
+      for (const c of CRYPTO_ASSETS) {
+        expect(c.marketCap, `${c.symbol} must carry a positive cap`).toBeGreaterThan(0);
+      }
     }
   });
 });

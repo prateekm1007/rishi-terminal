@@ -2,12 +2,15 @@ import 'server-only';
 
 import type { Bond } from '../../../../data/bonds';
 import type { RishiScore } from '../../../types';
+import { bondPriceData } from './availability';
+import { insufficientDataScore } from '../commodity/availability';
 
 function clamp(v: number, lo = 0, hi = 100) {
   return Math.max(lo, Math.min(hi, v));
 }
 
 export function scoreDalioBond(bond: Bond): RishiScore {
+  if (!bondPriceData(bond)) return insufficientDataScore('Dalio', 'Ray Dalio', 'All-Weather Balance', 'Global');
   // Dalio: All-Weather portfolio balance, macro positioning
   
   // 1. Macro Cycle Fit (Duration matches economic phase)

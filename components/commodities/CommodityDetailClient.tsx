@@ -8,13 +8,13 @@ import { usePrice } from '../../hooks/useLivePrices';
 import type { UniversalAsset } from '../../lib/types/asset';
 import { AssetPriceChart } from '../terminal/AssetPriceChart';
 import { AssetTerminal } from '../terminal/AssetTerminal';
+import { observedPrice, presentationState, statusLabel } from '@/lib/pricePresentation';
 import { adaptCommodity } from '../../lib/adapters/commodityAdapter';
 import { COMMODITY_GURUS } from '../../lib/gurus/commodity';
 import GuruHeuristicNote from '../shared/GuruHeuristicNote';
 import SimulatedPersonaChip from '../shared/SimulatedPersonaChip';
 import type { GuruOutputType } from '../../lib/gurus/gate';
 import { guruCategory } from '../../lib/gurus/gate'; // R3: verdicts served by /api/gurus
-import { observedPrice, presentationState, statusLabel } from '../../lib/pricePresentation';
 
 const TABS = [
   { id: 'overview',   label: 'Overview',       desc: 'Price & Fundamentals'         },
@@ -47,35 +47,26 @@ function signalColor(signal: string) {
   return '#D4AF37';
 }
 
-export function CommodityDetailClient({
-  commodity,
-  /** Test seam only: production callers render the overview tab first. */
-  defaultTab = 'overview',
-}: {
-  commodity: Commodity;
-  defaultTab?: string;
-}) {
+export function CommodityDetailClient({ commodity, defaultTab = 'overview' }: { commodity: Commodity; defaultTab?: string }) {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [showGraph, setShowGraph] = useState(false);
 
   const { price: livePriceData } = usePrice(commodity.symbol);
-  // C35 (2026-12-25, auditor finding on #503): the detail surface is gated on
-  // an OBSERVATION, not on a positive number and not on a seed fallback.
-  //   - `observedPrice` returns a price only for a genuine observation: LIVE,
-  //     or a valid CACHED replay (which carries its original observation
-  //     time). STATIC reference values, DERIVED figures and UNAVAILABLE
-  //     entries return null.
-  //   - There is NO `?? commodity.price` fallback any more. The seed row in
-  //     data/markets.ts is not an observation of this instrument, so it may
-  //     not be charted, positioned in a 52-week range, or turned into a
-  //     production-cost margin (C29/C35 — the pre-fix page derived "At 46% of
-  //     52-week range" and "27% above breakeven" from the seed row while the
-  //     upstream had no observation at all).
-  const observed = observedPrice(livePriceData); // number | null
-  const priceState = presentationState(livePriceData);
+  // C35 (2026-12-25): the only price this page may publish is an OBSERVATION.
+  // observedPrice() answers with a number for live/cached and null for
+  // static/derived/unavailable, so the registry row (commodity.price) stays
+  // out of the header, the 52-week maths, the cost margin and the chart — and
+  // the state word travels with the number instead of being implied.
+  const observed = observedPrice(livePriceData);
+  const state = presentationState(livePriceData);
   const displayChange = typeof livePriceData?.changePercent24h === 'number' ? livePriceData.changePercent24h : null;
-  // R3 (round 2): guru verdicts come from /api/gurus (server-computed).
+  const liveCommodity = {
+    ...commodity,
+    price: observed,
+    changePct: displayChange,
+    change: livePriceData?.change ?? null,
+  }; // R3 (round 2): guru verdicts come from /api/gurus (server-computed).
   // P0-5 (round 47): the wire carries the record's dataQuality. FD-23
   // (11 Oct 2026): on reference data the wire serves the heuristic-
   // reference output — score + P0-6 category + the founder's label; the
@@ -131,36 +122,33 @@ export function CommodityDetailClient({
   // commodityAdapter (lib/adapters) — live price/change observations
   // override the seed values on the adapter output, keeping the honest
   // null state (rule 16) instead of hand-rolling the shape inline.
-  //
-  // C35: the asset exists ONLY when an observation does. `UniversalAsset.price`
-  // is non-nullable, so building it from a seed value would put a seed number
-  // back in front of the user (the pre-fix chart drew the 82.5 seed row); the
-  // chart panels are therefore not mounted at all without an observation.
-  const chartAsset: UniversalAsset | null =
-    observed !== null
-      ? { ...adaptCommodity(commodity), price: observed, change24h: displayChange }
-      : null;
+  // C35: without an observation there is no asset to chart. UniversalAsset.price
+  // is non-nullable, so a missing observation withholds the panels rather than
+  // filling them with a reference number.
+  const chartAsset: UniversalAsset | null = observed === null ? null : {
+    ...adaptCommodity(commodity),
+    price: observed,
+    change24h: displayChange,
+  };
 
-  const rangeLow = commodity.low52w;
-  const rangeHigh = commodity.high52w;
-  const range52w = rangeHigh - rangeLow;
-  // C35: a 52-week position is a claim about the observed price. With no
-  // observation there is no position (null), never a seed-derived 46%.
-  //
-  // C34/C36 (found by this session's render test): the position also requires
-  // the reference range and the observed price to be on the same scale.
-  // COTTON proves it — the reference range is 72–95 while the observation is
-  // 0.68 $/lb (the 77× scale defect PR #497 fixes), and comparing them
-  // produced "At -310% of 52-week range". Two different scales are not a
-  // market position, so the comparison is withheld whenever the observation
-  // falls outside half the low / double the high; genuine breakouts inside
-  // that guard still render.
-  const rangeIncompatible =
-    observed !== null && (range52w <= 0 || observed < rangeLow / 2 || observed > rangeHigh * 2);
-  const pos52w =
-    observed !== null && !rangeIncompatible && range52w > 0
-      ? ((observed - rangeLow) / range52w) * 100
-      : null;
+  // S0G-2: seed rows carry null 52W bounds; position is null until observed.
+  const range52w = (commodity.high52w === null || commodity.low52w === null) ? null : commodity.high52w - commodity.low52w;
+  // C34/C36 (2026-12-25): an observed price on a different scale than the
+  // reference range is NOT a position. A genuine 0.68 $/lb cotton observation
+  // against a 72-95 reference range rendered "At -310% of 52-week range" and a
+  // width:-310% bar — two incompatible scales presented as a market position.
+  const rangeIncompatible = observed !== null && range52w !== null && commodity.low52w !== null && commodity.high52w !== null
+    && (range52w <= 0 || observed < commodity.low52w / 2 || observed > commodity.high52w * 2);
+  const pos52w: number | null = (range52w === null || rangeIncompatible || observed === null || commodity.low52w === null)
+    ? null
+    : ((observed - commodity.low52w) / range52w) * 100;
+  const pos52wReason = observed === null
+    ? `No price observation for ${commodity.symbol} — no 52-week position is published.`
+    : range52w === null || commodity.low52w === null || commodity.high52w === null
+      ? `No reference 52-week range for ${commodity.symbol} — no position is published.`
+      : rangeIncompatible
+        ? `Reference 52-week range (${commodity.low52w.toLocaleString()}-${commodity.high52w.toLocaleString()} ${commodity.unit}) is not on the same scale as the observed price, so no position is published.`
+        : '';
 
   // Knowledge graph data
   const bulls = rishiScores.filter(r => r.result.score !== null && r.result.score >= 65);
@@ -169,18 +157,14 @@ export function CommodityDetailClient({
   // Technical edge vs commodity benchmarks
   // NOTE: For commodities, stock-style RSI/SMA/MACD are low-utility without a true OHLC history pipeline.
   // We instead show commodity-specific fundamentals that matter most: curve structure, inventories, supercycle, cost, seasonality, USD sensitivity.
-  // C35: a margin above breakeven is a statement about an observed price.
-  // The seed `commodity.costMargin` (COTTON: 26.9) is NOT used as a stand-in —
-  // it describes the same seed row the missing observation left behind, so it
-  // renders only when a genuine observation lets us compute the margin from
-  // the production cost.
-  const costMargin =
-    observed !== null && commodity.productionCost
-      ? Number((((observed - commodity.productionCost) / commodity.productionCost) * 100).toFixed(1))
-      : undefined;
+  const productionCost = commodity.productionCost ?? null;
+  const costMargin = commodity.costMargin ??
+    (observed !== null && productionCost !== null && productionCost > 0
+      ? Number((((observed - productionCost) / productionCost) * 100).toFixed(1))
+      : undefined);
 
   const technicalEdge = [
-    ...(commodity.contango !== undefined ? [{
+    ...(commodity.contango !== undefined && commodity.contango !== null ? [{
       metric: 'Contango/Backwardation',
       stockVal: commodity.contango,           // signed (%); negative = backwardation (bullish structure)
       sectorAvg: 0,
@@ -193,7 +177,7 @@ export function CommodityDetailClient({
           : 'Flat curve — balanced supply/demand',
     }] : []),
 
-    ...(commodity.inventoryVs5YAvg !== undefined ? [{
+    ...(commodity.inventoryVs5YAvg !== undefined && commodity.inventoryVs5YAvg !== null ? [{
       metric: 'Inventory vs 5Y Avg',
       stockVal: commodity.inventoryVs5YAvg,   // signed (%); negative = tight (bullish)
       sectorAvg: 0,
@@ -206,7 +190,7 @@ export function CommodityDetailClient({
           : `Near normal inventories (${commodity.inventoryDays ?? 'n/a'} days)`,
     }] : []),
 
-    ...(commodity.supercycleScore !== undefined ? [{
+    ...(commodity.supercycleScore !== undefined && commodity.supercycleScore !== null ? [{
       metric: 'Supercycle Position (Rogers)',
       stockVal: commodity.supercycleScore,    // 0-100
       sectorAvg: 50,
@@ -223,7 +207,7 @@ export function CommodityDetailClient({
               : 'Cycle unknown',
     }] : []),
 
-    ...(costMargin !== undefined ? [{
+    ...(costMargin !== undefined && costMargin !== null ? [{
       metric: 'Price vs Production Cost',
       stockVal: costMargin,                  // %
       sectorAvg: 20,
@@ -234,7 +218,7 @@ export function CommodityDetailClient({
         : `Cost margin ${costMargin.toFixed(0)}%`,
     }] : []),
 
-    ...(commodity.seasonalityIndex !== undefined ? [{
+    ...(commodity.seasonalityIndex !== undefined && commodity.seasonalityIndex !== null ? [{
       metric: 'Seasonality Strength',
       stockVal: commodity.seasonalityIndex,  // 0-100
       sectorAvg: 50,
@@ -247,7 +231,7 @@ export function CommodityDetailClient({
           : 'Normal seasonal conditions',
     }] : []),
 
-    ...(commodity.usdCorrelation !== undefined ? [{
+    ...(commodity.usdCorrelation !== undefined && commodity.usdCorrelation !== null ? [{
       metric: 'USD Sensitivity (|corr|)',
       stockVal: Math.abs(commodity.usdCorrelation) * 100, // 0..100
       sectorAvg: 50,
@@ -256,21 +240,20 @@ export function CommodityDetailClient({
       insight: `${commodity.usdCorrelation.toFixed(2)} correlation vs USD (DXY). Higher sensitivity = bigger USD-driven swings.`,
     }] : []),
 
-    // C35: a 52-week position with a verdict attached ("Mid-range — wait for
-    // breakout") is a conclusion about an observation. Without one the row is
-    // not shown at all rather than computed from the seed row.
-    ...(pos52w !== null ? [{
+    {
       metric: '52W Range Position',
       stockVal: pos52w,
       sectorAvg: 50,
       unit: '%',
       higherIsBetter: true,
-      insight: pos52w > 70
+      insight: pos52w === null
+        ? (pos52wReason || '52W range position unavailable.')
+        : pos52w > 70
         ? 'Near 52W high — strong momentum'
         : pos52w < 30
           ? 'Near 52W low — potential accumulation'
           : 'Mid-range — wait for breakout',
-    }] : []),
+    },
 
     {
       metric: 'Momentum (1D)',
@@ -404,14 +387,11 @@ export function CommodityDetailClient({
               <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1 }}>
                 {observed !== null ? <>{observed.toLocaleString('en-US', { maximumFractionDigits: 2 })}<span style={{ fontSize: 16, color: 'var(--text-muted)', marginLeft: 6 }}>{commodity.unit}</span></> : '—'}
               </div>
-              {/* C35/Round 9: the state word comes from the wire status through
-                  the single presentation owner — LIVE, CACHED (replay), STATIC
-                  (reference) and UNAVAILABLE stay distinguishable. */}
-              <div style={{ fontSize: 10, fontFamily: 'monospace', letterSpacing: 1, marginTop: 4, color: 'var(--text-muted)' }}>
-                {statusLabel(priceState, livePriceData?.source ?? commodity.symbol)}
-              </div>
               <div style={{ fontSize: 14, fontWeight: 700, fontFamily: 'monospace', marginTop: 6, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
                 {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}%`}
+              </div>
+              <div data-testid="commodity-price-state" style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 6, letterSpacing: 0.5 }}>
+                {statusLabel(state, livePriceData?.source ?? null)}
               </div>
             </div>
           </div>
@@ -475,7 +455,7 @@ export function CommodityDetailClient({
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 20 }}>COMMODITY FUNDAMENTALS</div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
-                {commodity.contango !== undefined && (
+                {commodity.contango !== undefined && commodity.contango !== null && (
                   <div style={{
                     padding: 18,
                     borderRadius: 10,
@@ -495,7 +475,7 @@ export function CommodityDetailClient({
                   </div>
                 )}
 
-                {commodity.inventoryVs5YAvg !== undefined && (
+                {commodity.inventoryVs5YAvg !== undefined && commodity.inventoryVs5YAvg !== null && (
                   <div style={{
                     padding: 18,
                     borderRadius: 10,
@@ -515,7 +495,7 @@ export function CommodityDetailClient({
                   </div>
                 )}
 
-                {commodity.productionCost !== undefined && (
+                {commodity.productionCost !== undefined && commodity.productionCost !== null && (
                   <div style={{
                     padding: 18,
                     borderRadius: 10,
@@ -526,21 +506,20 @@ export function CommodityDetailClient({
                     <div style={{ fontSize: 22, fontWeight: 700, fontFamily: 'monospace', color: '#D4AF37', marginBottom: 4 }}>
                       {commodity.productionCost.toLocaleString()} {commodity.unit}
                     </div>
-                    {/* C35: an uncomputable margin renders as unavailability —
-                        the pre-fix `(costMargin ?? 0)` fabricated a "0% ABOVE
-                        BREAKEVEN" claim (C1: missing is never 0). */}
-                    <div style={{ fontSize: 11, fontWeight: 700, marginBottom: 6, color: costMargin === undefined ? 'var(--text-muted)' : costMargin > 30 ? '#22C55E' : costMargin < 5 ? '#EF4444' : '#D4AF37' }}>
-                      {costMargin === undefined ? '— margin not computable' : `${costMargin.toFixed(0)}% ABOVE BREAKEVEN`}
+                    {/* S0G audit: an unavailable margin says so — never a
+                        fabricated "0% above breakeven". */}
+                    <div style={{ fontSize: 11, fontWeight: 700, marginBottom: 6, color: costMargin === undefined || costMargin === null ? 'var(--text-muted)' : costMargin > 30 ? '#22C55E' : costMargin < 5 ? '#EF4444' : '#D4AF37' }}>
+                      {costMargin === undefined || costMargin === null ? 'MARGIN UNAVAILABLE' : `${costMargin.toFixed(0)}% ABOVE BREAKEVEN`}
                     </div>
                     <div style={{ fontSize: 10, color: 'var(--text-muted)', lineHeight: 1.5 }}>
-                      {costMargin === undefined
-                        ? 'Needs a price observation for this instrument — the seed price is not used.'
+                      {costMargin === undefined || costMargin === null
+                        ? 'No live price or reference margin for this row — unavailable, never estimated.'
                         : costMargin > 30 ? 'Producers highly profitable — watch for supply response' : costMargin < 5 ? 'Near breakeven — supply cuts likely' : 'Marginal profitability zone'}
                     </div>
                   </div>
                 )}
 
-                {commodity.seasonalityIndex !== undefined && (
+                {commodity.seasonalityIndex !== undefined && commodity.seasonalityIndex !== null && (
                   <div style={{
                     padding: 18,
                     borderRadius: 10,
@@ -565,7 +544,7 @@ export function CommodityDetailClient({
                   </div>
                 )}
 
-                {commodity.supercycleScore !== undefined && (
+                {commodity.supercycleScore !== undefined && commodity.supercycleScore !== null && (
                   <div style={{
                     padding: 18,
                     borderRadius: 10,
@@ -585,7 +564,7 @@ export function CommodityDetailClient({
                   </div>
                 )}
 
-                {commodity.usdCorrelation !== undefined && (
+                {commodity.usdCorrelation !== undefined && commodity.usdCorrelation !== null && (
                   <div style={{
                     padding: 18,
                     borderRadius: 10,
@@ -606,30 +585,27 @@ export function CommodityDetailClient({
                 )}
               </div>
             </div>
-            {/* 52W Range — C35: a position in the range requires an observed
-                price. Without one the panel states unavailability instead of
-                placing the seed row's price inside the range. */}
+            {/* 52W Range — S0G audit: with no observed position there is NO
+                marker at all (the old `pos52w ?? 0` drew a zero-position
+                bar while the text said Unavailable — a visual zero the data
+                never supported). The bar renders only when pos52w is real. */}
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>52-WEEK PRICE RANGE</div>
-              {pos52w === null ? (
-                <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                  {observed === null
-                    ? `— No price observation for ${commodity.symbol}. The 52-week range position and its conclusions stay unavailable until the upstream reports one.`
-                    : `— Reference 52-week range (${rangeLow.toLocaleString()}–${rangeHigh.toLocaleString()} ${commodity.unit}) is not on the same scale as the observed price, so no position is published.`}
-                </div>
-              ) : (
-                <>
-                  <div style={{ position: 'relative', height: 48, background: 'var(--bg-secondary)', borderRadius: 8, overflow: 'hidden', marginBottom: 12 }}>
+              <div style={{ position: 'relative', height: 48, background: 'var(--bg-secondary)', borderRadius: 8, overflow: 'hidden', marginBottom: 12 }}>
+                {pos52w !== null ? (
+                  <>
                     <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pos52w}%`, background: scoreColor(pos52w), opacity: 0.15, borderRadius: '8px 0 0 8px' }} />
                     <div style={{ position: 'absolute', left: `calc(${pos52w}% - 2px)`, top: 0, bottom: 0, width: 4, background: scoreColor(pos52w) }} />
-                    <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>Low: {commodity.low52w.toLocaleString()}</div>
-                    <div style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>High: {commodity.high52w.toLocaleString()}</div>
-                  </div>
-                  <div style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-secondary)' }}>
-                    At <strong style={{ color: scoreColor(pos52w) }}>{pos52w.toFixed(0)}%</strong> of 52-week range
-                  </div>
-                </>
-              )}
+                  </>
+                ) : null}
+                <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>Low: {commodity.low52w === null ? 'Unavailable' : commodity.low52w.toLocaleString()}</div>
+                <div style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>High: {commodity.high52w === null ? 'Unavailable' : commodity.high52w.toLocaleString()}</div>
+              </div>
+              <div style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-secondary)' }}>
+                {pos52w === null
+                  ? <span>{pos52wReason}</span>
+                  : <>At <strong style={{ color: scoreColor(pos52w) }}>{pos52w.toFixed(0)}%</strong> of 52-week range</>}
+              </div>
             </div>
 
             {/* Rishi Insights */}
@@ -658,17 +634,17 @@ export function CommodityDetailClient({
         {activeTab === 'technical' && (
           <div style={{ display: 'grid', gap: 20 }}>
 
-            {/* Price Chart — C35: only an observation is charted. The heading
-                never claims LIVE for a replayed CACHED value, and with no
-                observation the panels are withheld outright (a seed price is
-                not this instrument's history). */}
+            {/* Price chart — C35: the heading states what the chart draws. */}
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>
-                {chartAsset === null ? 'PRICE CHART — NO OBSERVATION' : priceState === 'cached' ? 'LAST OBSERVED PRICE CHART' : 'LIVE PRICE CHART'}
+                {observed === null
+                  ? 'PRICE CHART — NO OBSERVATION'
+                  : state === 'cached' ? 'LAST OBSERVED PRICE CHART' : 'LIVE PRICE CHART'}
               </div>
               {chartAsset === null ? (
-                <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                  No price observation for {commodity.symbol} — chart withheld. A static reference or seed value is never plotted as this instrument&apos;s price.
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6 }}>
+                  Chart withheld for {commodity.symbol}: no observation is available for this
+                  instrument, and a reference number is not a price series.
                 </div>
               ) : (
                 <>
@@ -686,13 +662,13 @@ export function CommodityDetailClient({
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>COMMODITY FUNDAMENTALS</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
                 {[
-                  ...(commodity.contango !== undefined ? [{
+                  ...(commodity.contango !== undefined && commodity.contango !== null ? [{
                     label: 'Curve',
                     value: `${commodity.contango >= 0 ? '+' : ''}${commodity.contango.toFixed(2)}%`,
                     signal: commodity.contango < -1 ? 'FAVORABLE' : commodity.contango > 1 ? 'UNFAVORABLE' : 'NEUTRAL'
                   }] : []),
 
-                  ...(commodity.inventoryVs5YAvg !== undefined ? [{
+                  ...(commodity.inventoryVs5YAvg !== undefined && commodity.inventoryVs5YAvg !== null ? [{
                     label: 'Inventory vs 5Y',
                     value: `${commodity.inventoryVs5YAvg >= 0 ? '+' : ''}${commodity.inventoryVs5YAvg.toFixed(0)}%`,
                     signal: commodity.inventoryVs5YAvg < -10 ? 'FAVORABLE' : commodity.inventoryVs5YAvg > 10 ? 'UNFAVORABLE' : 'NEUTRAL'
@@ -704,13 +680,13 @@ export function CommodityDetailClient({
                     signal: costMargin < 10 ? 'FAVORABLE' : costMargin > 40 ? 'UNFAVORABLE' : 'NEUTRAL'
                   }] : []),
 
-                  ...(commodity.seasonalityIndex !== undefined ? [{
+                  ...(commodity.seasonalityIndex !== undefined && commodity.seasonalityIndex !== null ? [{
                     label: 'Seasonality',
                     value: `${commodity.seasonalityIndex.toFixed(0)}/100`,
                     signal: commodity.seasonalityIndex > 70 ? 'FAVORABLE' : commodity.seasonalityIndex < 40 ? 'UNFAVORABLE' : 'NEUTRAL'
                   }] : []),
 
-                  ...(commodity.supercycleScore !== undefined ? [{
+                  ...(commodity.supercycleScore !== undefined && commodity.supercycleScore !== null ? [{
                     label: 'Supercycle',
                     value: `${commodity.supercycleScore.toFixed(0)}/100`,
                     signal: commodity.supercycleScore > 70 ? 'FAVORABLE' : commodity.supercycleScore < 40 ? 'UNFAVORABLE' : 'NEUTRAL'
@@ -718,8 +694,8 @@ export function CommodityDetailClient({
 
                   {
                     label: '52W Position',
-                    value: pos52w === null ? '—' : `${pos52w.toFixed(0)}%`,
-                    signal: pos52w === null ? 'UNAVAILABLE' : (pos52w > 70 ? 'FAVORABLE' : pos52w < 30 ? 'UNFAVORABLE' : 'NEUTRAL')
+                    value: pos52w !== null ? `${pos52w.toFixed(0)}%` : '—',
+                    signal: pos52w !== null ? (pos52w > 70 ? 'FAVORABLE' : pos52w < 30 ? 'UNFAVORABLE' : 'NEUTRAL') : 'UNAVAILABLE'
                   },
                 ].map(ind => (
                   <div key={ind.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
@@ -738,9 +714,9 @@ export function CommodityDetailClient({
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
                 {[
                   { label: '1D Change', value: displayChange === null ? '—' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}%`, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' },
-                  { label: 'From 52W Low', value: pos52w === null ? '—' : `${((observed! - rangeLow) / rangeLow * 100).toFixed(1)}%`, color: '#22C55E' },
-                  { label: 'From 52W High', value: pos52w === null ? '—' : `${((observed! - rangeHigh) / rangeHigh * 100).toFixed(1)}%`, color: '#EF4444' },
-                  { label: '52W Avg', value: pos52w === null ? '—' : `${((rangeLow + rangeHigh) / 2).toFixed(2)} ${commodity.unit}`, color: '#D4AF37' },
+                  { label: 'From 52W Low', value: pos52w !== null && observed !== null && commodity.low52w !== null ? `+${((observed - commodity.low52w) / commodity.low52w * 100).toFixed(1)}%` : '—', color: '#22C55E' },
+                  { label: 'From 52W High', value: pos52w !== null && observed !== null && commodity.high52w !== null ? `${((observed - commodity.high52w) / commodity.high52w * 100).toFixed(1)}%` : '—', color: '#EF4444' },
+                  { label: '52W Avg', value: pos52w !== null && commodity.low52w !== null && commodity.high52w !== null ? `${((commodity.low52w + commodity.high52w) / 2).toFixed(2)} ${commodity.unit}` : '—', color: '#D4AF37' },
                 ].map(p => (
                   <div key={p.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>{p.label.toUpperCase()}</div>

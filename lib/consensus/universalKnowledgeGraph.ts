@@ -24,7 +24,7 @@ export function buildUniversalKnowledgeGraph(
     name: asset.name,
     sector: asset.metadata?.sector || 'Unknown',
     exchange: asset.exchange || 'N/A',
-    price: asset.price,
+    price: asset.price ?? 0, // structural mock only; null = unobserved
     pe: 0,
     roe: 0,
     mktcap: asset.metadata?.marketCap || 0,

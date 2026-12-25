@@ -25,7 +25,7 @@ function liveFundamentals(symbol: string, lastUpdated: string): FullFundamentals
 }
 
 const FAKE_PRICE = {
-  price: 1420.5, change: 0.8, source: "yahoo", status: "LIVE" as const,
+  price: 1420.5, change: 0.8, changePercent24h: 0.8, source: "yahoo", status: "LIVE" as const,
   observedAt: "2025-10-31T08:40:00.000Z", lastUpdated: "2025-10-31T08:40:00.000Z",
 };
 

@@ -3,12 +3,13 @@
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CRYPTO_ASSETS, getCryptoMetrics } from '../../data/crypto';
+import { CRYPTO_ASSETS } from '../../data/crypto';
 import { formatUsdCompact } from '../../lib/format';
 import { CRYPTO_GURUS } from '../../lib/gurus/crypto'; // R3: metadata only — verdicts come from /api/gurus
 import { useLanguage } from '../../lib/language';
 import { useLivePrices } from '../../hooks/useLivePrices';
-import { ProvenanceChip } from '../../components/shared/ProvenanceChip';
+import { ProvenanceChip, chipStateForPresentation } from '../../components/shared/ProvenanceChip';
+import { presentationState } from '../../lib/pricePresentation';
 import GuruHeuristicNote from '../../components/shared/GuruHeuristicNote';
 import SimulatedPersonaChip from '../../components/shared/SimulatedPersonaChip';
 import type { GuruOutputType } from '../../lib/gurus/gate';
@@ -53,10 +54,20 @@ export default function CryptoPage() {
   // never off a fetch/arrival time, and the LIVE word is earned by
   // actual observations (a fetch is not a freshness claim).
   const { prices, loading, observedAt } = useLivePrices(cryptoSymbols, 60000);
-  const observedCount = useMemo(
-    () => Object.values(prices).filter(p => typeof p.price === 'number' && p.price > 0).length,
-    [prices],
-  );
+  // Auditor HOLD (2026-12-25, C35 presentation): the header word comes
+  // from the entry STATUSES via presentationState — a CACHED replay
+  // (positive price, stale observation) must never light the LIVE
+  // header. Counts are exposed per state; LIVE is claimed only for
+  // genuinely live entries.
+  const stateCounts = useMemo(() => {
+    const counts = { live: 0, cached: 0 };
+    for (const p of Object.values(prices)) {
+      const s = presentationState(p);
+      if (s === 'live') counts.live += 1;
+      else if (s === 'cached') counts.cached += 1;
+    }
+    return counts;
+  }, [prices]);
 
   const sectors = ['All', ...Array.from(new Set(CRYPTO_ASSETS.map(c => c.sector)))];
   const filtered = sector === 'All' ? CRYPTO_ASSETS : CRYPTO_ASSETS.filter(c => c.sector === sector);
@@ -78,7 +89,8 @@ export default function CryptoPage() {
     CRYPTO_ASSETS.forEach(asset => {
       const livePrice = prices[asset.symbol];
       // G6: an unobserved price is skipped in the derivation — never read as 0.
-      if (livePrice && typeof livePrice.price === 'number') {
+      // S0G-2: seed caps/prices are null until a feed observes them.
+      if (livePrice && typeof livePrice.price === 'number' && asset.marketCap !== null && asset.price !== null) {
         sum += livePrice.price * (asset.marketCap / asset.price);
       }
     });
@@ -106,9 +118,14 @@ export default function CryptoPage() {
                 {t('crypto.subtitle')}
               </p>
             </div>
-            {observedCount > 0 && (
+            {(stateCounts.live + stateCounts.cached) > 0 && (
               <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'monospace', textAlign: 'right' }}>
-                <div style={{ color: '#00BA7C', fontWeight: 700 }}>● {observedCount === CRYPTO_ASSETS.length ? 'LIVE' : `LIVE ${observedCount}/${CRYPTO_ASSETS.length}`}</div>
+                {stateCounts.live > 0 && (
+                  <div style={{ color: '#00BA7C', fontWeight: 700 }}>● {stateCounts.live === CRYPTO_ASSETS.length ? 'LIVE' : `LIVE ${stateCounts.live}/${CRYPTO_ASSETS.length}`}</div>
+                )}
+                {stateCounts.cached > 0 && (
+                  <div style={{ color: '#FB923C', fontWeight: 700 }}>● CACHED {stateCounts.cached}/{CRYPTO_ASSETS.length}</div>
+                )}
                 {observedAt ? <div>Observed {observedAt.toLocaleTimeString('en-IN')}</div> : <div>Observation time not disclosed</div>}
               </div>
             )}
@@ -127,7 +144,7 @@ export default function CryptoPage() {
               state: (totalMarketCap === null ? 'unavailable' : 'derived') as 'derived' | 'unavailable',
               title: totalMarketCap === null
                 ? 'No live price inputs — total market cap unavailable (AUDIT P0)'
-                : 'Derived from LIVE price inputs x reference market caps',
+                : `Derived from LIVE price inputs x reference market caps (${CRYPTO_ASSETS.filter(a => prices[a.symbol] && typeof prices[a.symbol]?.price === 'number' && a.marketCap !== null && a.price !== null).length} of ${CRYPTO_ASSETS.length} assets priced)`,
             },
             {
               label: t('crypto.volume24h'),
@@ -232,9 +249,14 @@ export default function CryptoPage() {
                       ? `$${liveData.price.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
                       : '—')
                     : '$...';
+                  // Auditor HOLD (2026-12-25, C1): the % column reads ONLY
+                  // the percent field. The previous code rendered the
+                  // ABSOLUTE `change` with a % suffix — a unit-confused
+                  // figure whenever the two diverge. Absent percent
+                  // renders '—', never the absolute value in disguise.
                   const displayChange = liveData
-                    ? (typeof liveData.change === 'number'
-                      ? `${liveData.change > 0 ? '+' : ''}${liveData.change.toFixed(2)}%`
+                    ? (typeof liveData.changePercent24h === 'number'
+                      ? `${liveData.changePercent24h > 0 ? '+' : ''}${liveData.changePercent24h.toFixed(2)}%`
                       : '—')
                     : '...';
                   
@@ -259,7 +281,7 @@ export default function CryptoPage() {
                       <td style={{ textAlign: 'right', padding: '16px 24px', fontWeight: 700, fontSize: 16, color: 'var(--accent-gold)', fontFamily: 'monospace' }}>
                         {displayPrice}
                       </td>
-                      <td style={{ textAlign: 'right', padding: '16px 24px', fontSize: 14, fontFamily: 'monospace', fontWeight: 700, color: !liveData || typeof liveData.change !== 'number' ? 'var(--text-muted)' : liveData.change > 0 ? 'var(--accent-green)' : 'var(--accent-red)' }}>
+                      <td style={{ textAlign: 'right', padding: '16px 24px', fontSize: 14, fontFamily: 'monospace', fontWeight: 700, color: !liveData || typeof liveData.changePercent24h !== 'number' ? 'var(--text-muted)' : liveData.changePercent24h > 0 ? 'var(--accent-green)' : 'var(--accent-red)' }}>
                         {displayChange}
                       </td>
                       <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
@@ -270,7 +292,7 @@ export default function CryptoPage() {
                       </td>
                       <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
                         {liveData && typeof liveData.volume24h === 'number' && liveData.volume24h > 0
-                          ? <>{formatUsdCompact(liveData.volume24h)} <ProvenanceChip state="live" /></>
+                          ? <>{formatUsdCompact(liveData.volume24h)} <ProvenanceChip state={chipStateForPresentation(presentationState(liveData))} /></>
                           : <>{'—'}</>}
                       </td>
                     </tr>

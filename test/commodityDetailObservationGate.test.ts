@@ -1,26 +1,35 @@
 /**
- * C35/C18 — the commodity DETAIL page must be gated on an observation, not on a
- * seed value. This test renders the REAL component (react-dom/server) instead
- * of re-deriving its predicates, because the auditor's 2026-12-25 finding on
- * merged #503 was exactly that gap: the shipped test constructed
- * `displayPrice = null` itself, while the component fell back to
- * `commodity.price` (COTTON seed 82.5) for the chart, the 52-week bar/position
- * and — through `commodity.costMargin` — the cost-margin card.
+ * C35/C18 — the commodity DETAIL page must publish an OBSERVATION, not a
+ * registry number.
  *
- * Measured at base (before this fix), COTTON with the upstream down:
- *   - 52-week range panel: "At 46% of 52-week range"   → (82.5-72)/(95-72)
- *   - production-cost card: "27% ABOVE BREAKEVEN"      → seed 26.9
- *   - chart:               asset price 82.5 charted
+ * This file renders the REAL component (react-dom/server). That matters here:
+ * the auditor's 2026-12-25 finding on merged #503 was that the shipped test
+ * constructed `displayPrice = null` itself and asserted against that value,
+ * while the component took `commodity.price` as soon as the upstream reported
+ * anything but a live price. Rendered at the merge base of #503 (`2d4cd34`),
+ * COTTON with the upstream down gave:
  *
- * The render test also caught a second defect the same call: with a GENUINE
- * observation of 0.68 $/lb the reference range (72–95) produced
- * "At -310% of 52-week range" — two incompatible scales compared (C34/C36).
- * That comparison is now withheld, and a compatible instrument (GOLD) proves
- * the ordinary case still renders.
+ *   - header / chart asset price            82.5         (registry seed row)
+ *   - 52-week panel                         "At 46% of 52-week range"
+ *   - production-cost card                  "27% ABOVE BREAKEVEN"  (seed 26.9)
+ *   - the same card where the margin is absent  "0% ABOVE BREAKEVEN"  (C1)
  *
- * Hooks are mocked at the module boundary so the real derivation runs, and the
- * entries are produced by the REAL `normalizeBatchEntry`, so the
- * wire→normalizer→render chain is the production one.
+ * Merged #502 has since made the registry numerics nullable, so those specific
+ * numbers no longer exist to leak — but the code path that published a
+ * non-observation is still the path, and the page still had no state word, still
+ * headed a CACHED replay "LIVE PRICE CHART", and still folded an observation
+ * into a range on another scale (see below). The rule this test enforces is the
+ * provenance rule, not "the seed happens to be null today": it holds whichever
+ * numbers the registry carries.
+ *
+ * Scales: a genuine 0.68 $/lb cotton observation against a 72–95 reference
+ * range rendered "At -310% of 52-week range" and a width:-310% bar. That is two
+ * incompatible scales compared (C34/C36), so no position is published and the
+ * page says why. GOLD (2650 inside 2200–2750) proves the ordinary case survives.
+ *
+ * Hooks are mocked at the module boundary; every entry comes from the REAL
+ * `normalizeBatchEntry`, so the wire→normalizer→render chain is the production
+ * one.
  */
 import { describe, expect, it, vi } from "vitest";
 import React from "react";
@@ -53,6 +62,13 @@ import { COMMODITIES } from "@/data/markets";
 const COTTON = COMMODITIES.find((c) => c.symbol === "COTTON")!;
 const GOLD = COMMODITIES.find((c) => c.symbol === "GOLD")!;
 
+// Post-#497 reference shape: a range and a production cost supplied by the
+// reference layer. Built as a fixture because the registry rows for these two
+// symbols carry null bounds today — the gate must hold for whichever numbers the
+// reference layer supplies, so the test supplies the ones #497 is about.
+const COTTON_WITH_RANGE = { ...COTTON, low52w: 72, high52w: 95, productionCost: 65 };
+const GOLD_WITH_RANGE = { ...GOLD, low52w: 2200, high52w: 2750, productionCost: 1850 };
+
 const COTTON_STATIC_WIRE = {
   price: 68.0,
   change: null,
@@ -73,11 +89,19 @@ function render(
   );
 }
 
+const cottonStatic = normalizeBatchEntry(COTTON_STATIC_WIRE);
+const goldLive = normalizeBatchEntry({
+  price: 2650,
+  change: null,
+  changePercent24h: 0.4,
+  status: "LIVE",
+  source: "nse",
+  observedAt: "2026-12-25T06:30:00.000Z",
+  lastUpdated: "2026-12-25T06:30:00.000Z",
+});
 const RANGE_SENTENCE = /of 52-week range/i;
 const POSITION_CONCLUSION = /Near 52W (high|low)|Mid-range — wait for breakout/;
-
-const cottonStatic = normalizeBatchEntry(COTTON_STATIC_WIRE);
-const SEED_PRICE = String(COTTON.price); // 82.5
+const STATE_ROW = /data-testid="commodity-price-state"[^>]*>([^<]*)</;
 
 describe("COTTON, upstream down (STATIC reference, no observation) — overview", () => {
   const html = render(COTTON, cottonStatic);
@@ -86,30 +110,33 @@ describe("COTTON, upstream down (STATIC reference, no observation) — overview"
     expect(html).toContain("Cotton");
     expect(html).toContain("COTTON");
     expect(html).toContain("RISHI INSIGHTS");
+    expect(html).toContain("COMMODITY FUNDAMENTALS");
   });
 
-  it("MUST FAIL PRE-FIX: no seed price is rendered as this instrument's price", () => {
-    expect(html).not.toContain(SEED_PRICE);
+  it("MUST FAIL PRE-FIX: no registry price is rendered as this instrument's price", () => {
+    // 82.5 was the pre-#502 seed; the fallback path it came from is what this
+    // asserts away, and neither the seed nor the STATIC wire price may appear.
+    expect(html).not.toContain("82.5");
     expect(html).not.toContain("68.00");
+    expect(html).not.toContain(">68<");
   });
 
-  it("MUST FAIL PRE-FIX: no 52-week position is derived from the seed range", () => {
+  it("MUST FAIL PRE-FIX: no 52-week position sentence without an observation", () => {
+    // Base rendered "At <strong>Unavailable</strong> of 52-week range" — a
+    // sentence about a position that does not exist.
     expect(html).not.toMatch(RANGE_SENTENCE);
     expect(html).not.toMatch(/At <strong[^>]*>-?\d+%<\/strong>/);
     expect(html).not.toMatch(POSITION_CONCLUSION);
-    expect(html).toContain("No price observation");
+    expect(html).toContain("No price observation for COTTON");
   });
 
-  it("MUST FAIL PRE-FIX: the production-cost card never fabricates a breakeven margin", () => {
-    // Base rendered "27% ABOVE BREAKEVEN" from the seed costMargin, and then
-    // "0% ABOVE BREAKEVEN" for rows where the margin was undefined (C1: the
-    // missing value was rendered as 0).
+  it("MUST FAIL PRE-FIX: the header states the STATIC state instead of implying a price", () => {
+    const state = html.match(STATE_ROW)?.[1] ?? "";
+    expect(state).toBe("STATIC · STATIC-COMMODITIES");
+  });
+
+  it("never fabricates a breakeven margin", () => {
     expect(html).not.toMatch(/ABOVE BREAKEVEN/);
-    expect(html).toContain("— margin not computable");
-  });
-
-  it("states the STATIC state instead of hiding it", () => {
-    expect(html).toContain("STATIC");
   });
 });
 
@@ -124,20 +151,17 @@ describe("COTTON, upstream down — technical tab", () => {
     expect(html).not.toContain('data-testid="asset-terminal"');
     expect(html).not.toContain("LIVE PRICE CHART");
     expect(html).toContain("PRICE CHART — NO OBSERVATION");
-    expect(html).toContain("chart withheld");
+    expect(html).toContain("Chart withheld for COTTON");
   });
 
-  it("MUST FAIL PRE-FIX: no cost-margin row without an observation", () => {
+  it("renders no cost-margin row and no 52-week conclusion without an observation", () => {
     expect(html).not.toContain("Cost Margin");
     expect(html).not.toMatch(/Breakeven ~/);
-  });
-
-  it("MUST FAIL PRE-FIX: the 52-week position row and its conclusion are absent", () => {
     expect(html).not.toMatch(POSITION_CONCLUSION);
     expect(html).not.toMatch(RANGE_SENTENCE);
   });
 
-  it("renders the From-52W rows as em dashes, not seed-derived percentages", () => {
+  it("renders the From-52W rows as em dashes, not reference-derived percentages", () => {
     expect(html).toMatch(/FROM 52W LOW/);
     const fromLow = html.split(/FROM 52W LOW/)[1]?.slice(0, 240) ?? "";
     expect(fromLow).toContain("—");
@@ -145,10 +169,9 @@ describe("COTTON, upstream down — technical tab", () => {
   });
 });
 
-describe("COTTON — a GENUINE observation on an incompatible reference range", () => {
-  // 0.68 $/lb observed against the 72–95 reference range: the 77× scale defect
-  // PR #497 fixes. Before this guard the page published "-310% of 52-week
-  // range" — a comparison of two different scales, not a market fact.
+describe("COTTON with a reference range — the observation and the range are different scales", () => {
+  // 0.68 $/lb observed against 72–95: the 77× scale defect #497 fixes. Before
+  // the guard the page published "At -310% of 52-week range".
   const live = normalizeBatchEntry({
     price: 0.68,
     change: null,
@@ -159,46 +182,47 @@ describe("COTTON — a GENUINE observation on an incompatible reference range", 
     lastUpdated: "2026-12-25T06:30:00.000Z",
   });
 
-  it("publishes the observed price and LIVE state, and withholds the range comparison", () => {
-    const html = render(COTTON, live);
+  it("publishes the observed price, withholds the comparison, and says why", () => {
+    const html = render(COTTON_WITH_RANGE, live);
     expect(html).toContain("0.68");
-    expect(html).not.toContain(SEED_PRICE);
+    // Yahoo-transported observations are delayed data — the state word says
+    // "Delayed", never a realtime LIVE claim (docs/DATA_PROVIDER_MATRIX).
+    expect(html).toContain("Delayed · Yahoo Finance (unofficial)");
     expect(html).not.toMatch(RANGE_SENTENCE);
     expect(html).not.toContain("-310%");
     expect(html).toContain("not on the same scale as the observed price");
   });
 
-  it("renders the chart and the LIVE heading (a real observation is not suppressed)", () => {
-    const html = render(COTTON, live, "technical");
+  it("still renders the chart for a real observation (observations are not suppressed)", () => {
+    const html = render(COTTON_WITH_RANGE, live, "technical");
     expect(html).toContain('data-testid="asset-terminal"');
     expect(html).toContain("LIVE PRICE CHART");
+  });
+
+  it("a reference range without an observation publishes no position either", () => {
+    const html = render(COTTON_WITH_RANGE, cottonStatic);
+    expect(html).not.toMatch(RANGE_SENTENCE);
+    expect(html).toContain("No price observation for COTTON");
+    expect(html).toContain("MARGIN UNAVAILABLE");
   });
 });
 
 describe("GOLD — positive control: a compatible instrument keeps its analytics", () => {
-  const live = normalizeBatchEntry({
-    price: 2650,
-    change: null,
-    changePercent24h: 0.4,
-    status: "LIVE",
-    source: "nse",
-    observedAt: "2026-12-25T06:30:00.000Z",
-    lastUpdated: "2026-12-25T06:30:00.000Z",
-  });
-
-  it("derives the 52-week position and cost margin FROM THE OBSERVATION", () => {
-    const html = render(GOLD, live);
+  it("derives the 52-week position and the cost margin FROM THE OBSERVATION", () => {
+    const html = render(GOLD_WITH_RANGE, goldLive);
     // (2650 - 2200) / (2750 - 2200) = 81.8% → near the 52W high.
     expect(html).toMatch(RANGE_SENTENCE);
     expect(html).toMatch(/At <strong[^>]*>82%<\/strong>/);
 
-    const technical = render(GOLD, live, "technical");
+    const technical = render(GOLD_WITH_RANGE, goldLive, "technical");
     expect(technical).toContain("Cost Margin");
     expect(technical).toMatch(/FROM 52W LOW/);
     expect(technical).toContain('data-testid="asset-terminal"');
     expect(technical).toContain("LIVE PRICE CHART");
-    // The 52-week conclusion is rendered from the observation (82% → near high).
     expect(technical).toMatch(/Near 52W high/);
+    // (2650 - 1850) / 1850 = 43.2% — computed from the observation, not a seed.
+    // The PRODUCTION COST card lives on the overview tab.
+    expect(html).toContain("43% ABOVE BREAKEVEN");
   });
 });
 
@@ -211,15 +235,20 @@ describe("GOLD — a CACHED replay is an observation but never labelled LIVE", (
     lastUpdated: "2026-12-24T10:00:00.000Z",
   });
 
-  it("shows the replayed price and chart under the LAST OBSERVED heading", () => {
-    const html = render(GOLD, cached, "technical");
+  it("MUST FAIL PRE-FIX: shows the replayed price under the LAST OBSERVED heading", () => {
+    const html = render(GOLD_WITH_RANGE, cached, "technical");
     expect(html).toContain("2,648");
     expect(html).toContain('data-testid="asset-terminal"');
-    // A Yahoo-transported replay is DELAYED data (docs/DATA_PROVIDER_MATRIX):
-    // the chip says so in words, and never claims a realtime LIVE tick.
+    // A Yahoo-transported replay is DELAYED data (docs/DATA_PROVIDER_MATRIX).
     expect(html).toContain("Delayed · Yahoo Finance (unofficial)");
     expect(html).not.toContain("LIVE PRICE CHART");
     expect(html).not.toContain("LIVE · ");
     expect(html).toContain("LAST OBSERVED PRICE CHART");
+  });
+
+  it("keeps the observation's own timestamp, not the render time", () => {
+    const html = render(GOLD_WITH_RANGE, cached);
+    expect(html).toContain("Delayed · Yahoo Finance (unofficial)");
+    expect(html).not.toContain("2026-12-25T");
   });
 });

@@ -44,6 +44,7 @@ afterEach(() => {
 const NEG_PRICE: PricePoint & { lastUpdated: string | null } = {
   price: 1020.5,
   change: -1.401,
+  changePercent24h: -1.401,
   source: "yahoo-bulk",
   status: "CACHED",
   observedAt: "2026-10-05T09:45:00.000Z",

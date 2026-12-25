@@ -115,7 +115,9 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
     ? Math.round(validScores.reduce((s, r) => s + (r.result.score as number), 0) / validScores.length)
     : null;
 
-  const aboveMa200 = liveAsset.price > asset.moving200d;
+  // PR-K: a null 200D MA (no post-redenomination average) claims no
+  // trend direction — never a fabricated above/below verdict.
+  const aboveMa200 = asset.moving200d !== null ? liveAsset.price > asset.moving200d : null;
   const maLabel = asset.macd === 'BULLISH' ? 'UPTREND' : asset.macd === 'BEARISH' ? 'DOWNTREND' : 'NEUTRAL';
 
   // FD-23: the P0-6 category of the heuristic average (null with avg).
@@ -205,7 +207,9 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
   const technicalEdge = [
     ...onchainEdge,
     { metric: 'RSI (14)', stockVal: asset.rsi, sectorAvg: 50, unit: '', higherIsBetter: true, insight: asset.rsi > 70 ? 'Overbought — consider waiting for pullback to accumulate' : asset.rsi < 30 ? 'Oversold — Satoshi Bodhi sees this as accumulation zone' : `RSI ${asset.rsi} — healthy momentum, trend continuation likely` },
-    { metric: 'Price vs 200D MA', stockVal: Number(((asset.price - asset.moving200d) / asset.moving200d * 100).toFixed(1)), sectorAvg: 0, unit: '%', higherIsBetter: true, insight: aboveMa200 ? `${asset.symbol} trades ${((asset.price - asset.moving200d) / asset.moving200d * 100).toFixed(1)}% above 200D MA — long-term bull structure intact` : 'Below 200D MA — bearish long-term structure, high risk' },
+    // PR-K: null 200D MA renders '—' with an honest note (the metric
+    // table's stockVal consumers already render null as '—').
+    { metric: 'Price vs 200D MA', stockVal: asset.moving200d === null ? null : Number(((asset.price - asset.moving200d) / asset.moving200d * 100).toFixed(1)), sectorAvg: 0, unit: '%', higherIsBetter: true, insight: asset.moving200d === null ? 'No post-redenomination 200-day average for this asset — unavailable, never estimated' : aboveMa200 ? `${asset.symbol} trades ${((asset.price - asset.moving200d) / asset.moving200d * 100).toFixed(1)}% above 200D MA — long-term bull structure intact` : 'Below 200D MA — bearish long-term structure, high risk' },
     { metric: 'Distance from ATH', stockVal: asset.fromAth, sectorAvg: -30, unit: '%', higherIsBetter: true, insight: asset.fromAth > -20 ? 'Near all-time high — strong momentum and institutional conviction' : asset.fromAth > -50 ? 'Mid-correction phase — accumulation opportunity for HODLers' : 'Deep correction — high risk but also highest reward entry zone' },
     { metric: '7D Change', stockVal: asset.change7d, sectorAvg: 0, unit: '%', higherIsBetter: true, insight: asset.change7d > 10 ? 'Strong weekly momentum — trend following active' : asset.change7d > 0 ? 'Mild weekly gains — consolidation with upward bias' : 'Weekly weakness — watch for support levels' },
   ];
@@ -348,7 +352,10 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
             {/* Consensus Hero */}
             <div className="card-sacred" style={{ padding: 32, textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: 'linear-gradient(90deg, transparent, var(--accent-gold), transparent)' }} />
-              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginBottom: 12 }}>3 CRYPTO RISHI CONSENSUS · HEURISTIC REFERENCE</div>
+              {/* PR-K: the count is DERIVED from the served verdicts — a
+                  dropped card (transient fetch, insufficient data) shows
+                  the honest served count, never a hardcoded "3". */}
+              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginBottom: 12 }}>{rishiScores.length} CRYPTO RISHI CONSENSUS · HEURISTIC REFERENCE</div>
               <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring). Rishi names mark simulated lenses on public frameworks — Michael Saylor is a real analyst and these scores are NOT his views; Satoshi Bodhi and Vitalik Veda are fictional archetypes.</div>
               {/* FD-23: the founder's label + provenance on the consensus
                   card whenever it shows heuristic-reference scores. */}
@@ -380,7 +387,7 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
                 {[
                   { label: 'Market Cap', value: formatUsdCompact(asset.marketCap), color: 'var(--text-primary)' },
                   { label: '24h Volume', value: formatUsdCompact(asset.volume24h), color: '#60a5fa' },
-                  { label: '200D MA', value: `$${asset.moving200d.toLocaleString('en-US', { maximumFractionDigits: 0 })}`, color: aboveMa200 ? '#22C55E' : '#EF4444' },
+                  { label: '200D MA', value: asset.moving200d === null ? '—' : `$${asset.moving200d.toLocaleString('en-US', { maximumFractionDigits: 0 })}`, color: aboveMa200 === null ? 'var(--text-muted)' : aboveMa200 ? '#22C55E' : '#EF4444' },
                   { label: 'From ATH', value: `${asset.fromAth.toFixed(1)}%`, color: asset.fromAth > -20 ? '#22C55E' : '#EF4444' },
                   { label: 'RSI (14)', value: asset.rsi.toString(), color: asset.rsi > 70 ? '#EF4444' : asset.rsi < 30 ? '#22C55E' : '#D4AF37' },
                   { label: 'MACD', value: asset.macd, color: asset.macd === 'BULLISH' ? '#22C55E' : asset.macd === 'BEARISH' ? '#EF4444' : '#D4AF37' },

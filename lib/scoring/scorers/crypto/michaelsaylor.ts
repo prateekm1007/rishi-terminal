@@ -8,6 +8,21 @@ function clamp(v: number, lo = 0, hi = 100) {
 }
 
 export function scoreMichaelSaylor(c: CryptoAsset): RishiScore {
+  // PR-K (T11): a null 200D MA (no post-redenomination average —
+  // e.g. SKY after the MKR redenomination) is insufficient data for
+  // this scorer's trend pillar: the score is null, never a NaN-
+  // derived fabrication. The gate renders 'Insufficient Data'.
+  if (c.moving200d === null) {
+    return {
+      name: 'Michael Saylor',
+      full: 'Corporate Bitcoin Bull',
+      label: 'Institutional Conviction',
+      score: null,
+      origin: 'Crypto',
+      comps: [],
+      insight: 'No 200-day average for this asset (post-redenomination) — insufficient data, never estimated.',
+    };
+  }
   const isBTC = c.symbol === 'BTC';
   const btcBias = isBTC ? 100 : c.symbol === 'ETH' ? 40 : 20;
   const maS = c.price > c.moving200d ? 100 : clamp((c.price / c.moving200d) * 100);

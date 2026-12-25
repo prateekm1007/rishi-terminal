@@ -74,17 +74,22 @@ export default function CryptoPage() {
   const fgColor = fgValue >= 60 ? 'var(--accent-green)' : fgValue >= 40 ? 'var(--accent-gold)' : 'var(--accent-red)';
   const fgLabel = fgValue >= 75 ? t('crypto.extremeGreed') : fgValue >= 55 ? t('crypto.greed') : fgValue >= 45 ? t('crypto.neutral') : fgValue >= 25 ? t('crypto.fear') : t('crypto.extremeFear');
 
-  // Calculate metrics with the fetched prices
+  // PR-K (coherence): the old derivation scaled each asset's seed cap by
+  // its live/seed price ratio but summed ONLY the assets with a live
+  // observation — a partial sum can sit below a single asset's cap (live
+  // QA: $1.29T TOTAL vs BTC alone $1.95T), an arithmetic impossibility
+  // presented as data. The total is now claimed ONLY when EVERY asset
+  // has a live observation; otherwise it renders Unavailable (Rule 16 —
+  // an unobserved total is not a partial sum, and the seed-cap fallback
+  // mixes stale denominations the same way).
   const totalMarketCap = useMemo(() => {
-    let sum = 0;
-    CRYPTO_ASSETS.forEach(asset => {
+    const observed = CRYPTO_ASSETS.map(asset => {
       const livePrice = prices[asset.symbol];
-      // G6: an unobserved price is skipped in the derivation — never read as 0.
-      if (livePrice && typeof livePrice.price === 'number') {
-        sum += livePrice.price * (asset.marketCap / asset.price);
-      }
+      const ok = livePrice && typeof livePrice.price === 'number' && asset.price > 0;
+      return ok ? (livePrice.price as number) * (asset.marketCap / asset.price) : null;
     });
-    return sum > 0 ? sum : CRYPTO_ASSETS.reduce((s, a) => s + a.marketCap, 0);
+    // All-or-nothing: every asset observed → the derived total; any gap → null.
+    return observed.every(v => v !== null) ? (observed as number[]).reduce((s, v) => s + v, 0) : null;
   }, [prices]);
 
   return (
@@ -124,7 +129,9 @@ export default function CryptoPage() {
           {[
             {
               label: t('crypto.totalMarketCap'),
-              value: '$' + (totalMarketCap / 1e12).toFixed(2) + 'T', color: 'var(--accent-gold)',
+              // PR-K: null (any asset unobserved) renders Unavailable —
+              // never a partial-sum "total" below a single asset's cap.
+              value: totalMarketCap === null ? 'Unavailable' : '$' + (totalMarketCap / 1e12).toFixed(2) + 'T', color: 'var(--accent-gold)',
               state: (Object.values(prices).length > 0 ? 'derived' : 'reference') as 'derived' | 'reference',
               title: Object.values(prices).length > 0
                 ? 'Derived from LIVE price inputs x reference market caps'

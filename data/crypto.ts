@@ -9,7 +9,10 @@ export interface CryptoAsset {
   change7d: number;
   rsi: number;
   macd: string;
-  moving200d: number;
+  /** 200-day moving average of the SAME denomination as price. Null when
+   *  no post-redenomination average exists (PR-K: SKY carried its MKR-era
+   *  $2,400 average against a $0.04 token — a ~60,000x fabrication). */
+  moving200d: number | null;
   fromAth: number;
   sector: string;
 }
@@ -29,7 +32,11 @@ export const CRYPTO_ASSETS: CryptoAsset[] = [
   { symbol: 'LINK', name: 'Chainlink', emoji: '🔗', price: 28.5, marketCap: 18000000000, volume24h: 950000000, change24h: 2.1, change7d: 9.8, rsi: 61, macd: 'BULLISH', moving200d: 22, fromAth: -42.5, sector: 'Oracle' },
   { symbol: 'UNI', name: 'Uniswap', emoji: '🦄', price: 15.2, marketCap: 11500000000, volume24h: 380000000, change24h: 1.5, change7d: 7.2, rsi: 59, macd: 'NEUTRAL', moving200d: 12.8, fromAth: -55.2, sector: 'DeFi' },
   { symbol: 'AAVE', name: 'Aave', emoji: '👻', price: 285, marketCap: 4200000000, volume24h: 320000000, change24h: 4.2, change7d: 14.5, rsi: 66, macd: 'BULLISH', moving200d: 220, fromAth: -38.5, sector: 'DeFi' },
-  { symbol: 'SKY', name: 'Sky (formerly Maker)', emoji: '🏦', price: 0.084, marketCap: 2650000000, volume24h: 180000000, change24h: 2.8, change7d: 10.2, rsi: 63, macd: 'BULLISH', moving200d: 2400, fromAth: -45.2, sector: 'DeFi' },
+  // PR-K: SKY's moving200d carried the pre-redenomination MKR value
+  // ($2,400) — a different instrument scale. No post-redenomination
+  // 200-day average exists in the reference data, so the field is null
+  // (unavailable), never a stale cross-denomination number (Rule 16).
+  { symbol: 'SKY', name: 'Sky (formerly Maker)', emoji: '🏦', price: 0.084, marketCap: 2650000000, volume24h: 180000000, change24h: 2.8, change7d: 10.2, rsi: 63, macd: 'BULLISH', moving200d: null, fromAth: -45.2, sector: 'DeFi' },
 ];
 
 export const FEAR_GREED_INDEX = {

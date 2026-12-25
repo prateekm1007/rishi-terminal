@@ -32,5 +32,10 @@ export function formatUsdCompact(value: number | null): string {
   if (value >= 1e12) {
     return `$${(value / 1e12).toLocaleString("en-IN", { maximumFractionDigits: 2 })}T`;
   }
-  return `$${(value / 1e9).toLocaleString("en-IN", { maximumFractionDigits: 1 })}B`;
+  // PR-K: sub-$1B values rendered "$0.0B" (live QA: small-cap crypto rows)
+  // — the millions tier says what the number actually is.
+  if (value >= 1e9) {
+    return `$${(value / 1e9).toLocaleString("en-IN", { maximumFractionDigits: 1 })}B`;
+  }
+  return `$${(value / 1e6).toLocaleString("en-IN", { maximumFractionDigits: 1 })}M`;
 }

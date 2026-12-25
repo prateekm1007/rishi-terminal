@@ -60,6 +60,8 @@ function cryptoAssetQuality(
     price: { source: live ? 'live' : 'reference', value: live?.price ?? asset.price },
     change24h: { source: live ? 'live' : 'reference', value: live?.changePct ?? asset.change24h },
     rsi: { source: 'reference', value: asset.rsi },
+    // PR-K: null (no post-redenomination average) passes through as null
+    // — the field's own consumers treat null as unobserved, never 0.
     moving200d: { source: 'reference', value: asset.moving200d },
     fromAth: { source: 'reference', value: asset.fromAth },
   });

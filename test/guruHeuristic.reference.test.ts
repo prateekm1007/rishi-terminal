@@ -1,8 +1,14 @@
 /**
- * Stage 0.1 (2026-12-24) — SUPERSEDES FD-23 (11 Oct 2026, B-28).
+ * Stage 0.1 (2026-12-24) — null-seed behaviour.
+ *
+ * FD-23 (11 Oct 2026, B-28) remains IN EFFECT — an earlier version of
+ * this header claimed Stage 0.1 superseded it; that claim is WITHDRAWN
+ * (Auditor HOLD on PR #502, 2026-12-25) and the conflict is recorded as
+ * FOUNDER DECISION NEEDED in docs/FOUNDER_DECISIONS.md. This test pins
+ * the null-seed behaviour only; it cites no supersession authority.
  *
  * FD-23 served heuristic-reference scores computed from typed static
- * reference values. Stage 0.1 rules that out: seed rows now carry null
+ * reference values. The null-seed proposal rules that out: seed rows now carry null
  * (unobserved) numerics, and every scorer returns score: null on them.
  * The heuristic-reference output type, founder label, P0-6 vocabulary,
  * closed dataQuality set, provenance block and stock gate all survive —

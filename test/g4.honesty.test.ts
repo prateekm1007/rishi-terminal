@@ -129,9 +129,14 @@ describe("G4 — market pages never present a fetch time as an observation", () 
     const src = read("app/commodities/page.tsx");
     // The four key-stat tiles (GOLD/SILVER/WTI/BRENT) must label each
     // value live vs reference exactly like the cards below them do.
+    // Auditor HOLD (2026-12-25, C35 presentation): the state now derives
+    // from the entry STATUS via presentationState (a CACHED replay tiles
+    // CACHED, never LIVE) — the invariant is unchanged, the derivation
+    // moved from the price>0 predicate to the shared state contract.
     const statTiles = src.split("Live Key Stats")[1]?.split("Category Filter")[0] ?? "";
     expect(statTiles).toMatch(/ProvenanceChip/);
-    expect(statTiles).toMatch(/statIsLive/);
+    expect(statTiles).toMatch(/presentationState\(statEntry\)/);
+    expect(statTiles).toMatch(/chipStateForPresentation\(statState\)/);
   });
 
   it("the crypto header derives from the observation clock, not the arrival effect", () => {

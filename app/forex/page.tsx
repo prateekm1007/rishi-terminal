@@ -4,7 +4,8 @@ import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FOREX_PAIRS } from '../../data/forex';
-import { ProvenanceChip } from '../../components/shared/ProvenanceChip';
+import { ProvenanceChip, chipStateForPresentation } from '../../components/shared/ProvenanceChip';
+import { presentationState, type PresentationState } from '../../lib/pricePresentation';
 import { useLanguage } from '../../lib/language';
 import { useLivePrices } from '../../hooks/useLivePrices';
 
@@ -111,25 +112,39 @@ export default function ForexPage() {
       // only a genuine price observation marks the pair spotIsLive.
       if (liveData && typeof liveData.price === 'number' && liveData.price > 0) {
         const liveSpot = liveData.price;
-        // S0G-2: seed bid/ask/spread are null — fall back to a 0 spread around the live spot.
-        const spread = pair.spread ?? (pair.ask !== null && pair.bid !== null ? pair.ask - pair.bid : 0);
+        // Auditor HOLD (2026-12-25, C36): bid/ask/spread are NEVER derived
+        // from the live spot. The previous code fell back to a fabricated
+        // ZERO spread around the spot (bid = ask = spot) whenever the
+        // seed carried nulls — invented microstructure presented as a
+        // quote. Bid/ask/spread now pass through verbatim from the pair:
+        // supplied upstream → shown; null → '—' until a feed supplies them.
         const liveVol = typeof liveData.volume24h === 'number' && liveData.volume24h > 0
           ? liveData.volume24h : null;
         return {
           ...pair,
           spotRate: liveSpot,
-          bid: liveSpot - spread / 2,
-          ask: liveSpot + spread / 2,
-                    change24h:
+          bid: pair.bid,
+          ask: pair.ask,
+          spread: pair.spread,
+          // Auditor HOLD (2026-12-25, C1): the % figure reads ONLY the
+          // percent field; the absolute `change` is never substituted
+          // into a percent rendering. Absent percent → null ('—').
+          change24h:
             typeof liveData.changePercent24h === 'number'
               ? liveData.changePercent24h
-              : (typeof liveData.change === 'number' ? liveData.change : null),
+              : null,
           volume24h: liveVol ?? pair.volume24h,
           volumeIsLive: liveVol !== null,
           spotIsLive: true,
+          // Auditor HOLD (2026-12-25, C35 presentation): the observation's
+          // own state (LIVE/CACHED/DERIVED via presentationState) rides
+          // along for labelling — spotIsLive only gates VALUE rendering;
+          // a CACHED replay renders its value under a CACHED chip, never
+          // a LIVE one.
+          spotState: presentationState(liveData),
         };
       }
-      return { ...pair, change24h: null, spotIsLive: false, volumeIsLive: false };
+      return { ...pair, change24h: null, spotIsLive: false, volumeIsLive: false, spotState: 'static' as PresentationState };
     });
   }, [prices, pairList]);
 
@@ -195,26 +210,28 @@ export default function ForexPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
             {[
               { label: t('forex.avgVolatility'), value: '—', color: 'var(--accent-gold)', bg: 'rgba(255,215,0,0.08)', border: 'rgba(255,215,0,0.2)', chipState: 'reference' as const, chipTitle: 'Volatilities are static reference values — withheld (AUDIT P0)' },
-              { label: t('forex.volume24h'), value: volumeIsLive && totalVolume !== null ? '$' + (totalVolume / 1e9).toFixed(1) + 'B' : '—', color: 'var(--accent-green)', bg: 'rgba(0,186,124,0.08)', border: 'rgba(0,186,124,0.2)', chipState: volumeIsLive ? ('live' as const) : ('reference' as const), chipTitle: volumeIsLive ? 'Sum of live volumes' : 'FX is over-the-counter — no consolidated volume exists; the rate API discloses no live volume (static aggregate withheld, AUDIT P0)' },
-              { 
-                label: t('forex.usdInrSpot'), 
+              { label: t('forex.volume24h'), value: volumeIsLive && totalVolume !== null ? '$' + (totalVolume / 1e9).toFixed(1) + 'B' : '—', color: 'var(--accent-green)', bg: 'rgba(0,186,124,0.08)', border: 'rgba(0,186,124,0.2)', chipState: volumeIsLive ? ('live' as const) : ('reference' as const), chipTitle: volumeIsLive ? `Sum of live-transport 24h volumes (${liveVolumes.length} of ${enrichedPairs.length} pairs) — partial coverage when fewer than all pairs report` : 'FX is over-the-counter — no consolidated volume exists; the rate API discloses no live volume (static aggregate withheld, AUDIT P0)' },
+              { // changePct24h, not `change`: the value is a PERCENT sourced
+                // solely from changePercent24h upstream (Auditor HOLD C1) —
+                // naming it `change` re-invites the absolute/percent alias.
+                label: t('forex.usdInrSpot'),
                 value: usdInrPair?.spotIsLive && usdInrPair.spotRate !== null ? usdInrPair.spotRate.toFixed(2) : '—',
-                change: usdInrPair?.change24h ?? undefined,
+                changePct24h: usdInrPair?.change24h ?? undefined,
                 color: '#60a5fa', 
                 bg: 'rgba(96,165,250,0.08)', 
                 border: 'rgba(96,165,250,0.2)',
-                chipState: usdInrPair?.spotIsLive ? ('live' as const) : ('reference' as const),
-                chipTitle: usdInrPair?.spotIsLive ? 'Live spot observation' : 'Static reference rate — live quote unavailable',
+                chipState: usdInrPair ? chipStateForPresentation(usdInrPair.spotState) : ('reference' as const),
+                chipTitle: usdInrPair?.spotState === 'live' ? 'Live spot observation' : usdInrPair?.spotState === 'cached' ? 'Cached spot observation — a replay, not a fresh quote' : 'Static reference rate — live quote unavailable',
               },
               { 
                 label: t('forex.eurInrSpot'), 
                 value: eurInrPair?.spotIsLive && eurInrPair.spotRate !== null ? eurInrPair.spotRate.toFixed(2) : '—',
-                change: eurInrPair?.change24h ?? undefined,
+                changePct24h: eurInrPair?.change24h ?? undefined,
                 color: '#c084fc', 
                 bg: 'rgba(192,132,252,0.08)', 
                 border: 'rgba(192,132,252,0.2)',
-                chipState: eurInrPair?.spotIsLive ? ('live' as const) : ('reference' as const),
-                chipTitle: eurInrPair?.spotIsLive ? 'Live spot observation' : 'Static reference rate — live quote unavailable',
+                chipState: eurInrPair ? chipStateForPresentation(eurInrPair.spotState) : ('reference' as const),
+                chipTitle: eurInrPair?.spotState === 'live' ? 'Live spot observation' : eurInrPair?.spotState === 'cached' ? 'Cached spot observation — a replay, not a fresh quote' : 'Static reference rate — live quote unavailable',
               },
             ].map(stat => (
               <div
@@ -234,9 +251,9 @@ export default function ForexPage() {
                   <div style={{ fontSize: 22, fontFamily: 'monospace', fontWeight: 700, color: stat.color }}>
                     {stat.value}
                   </div>
-                  {stat.change !== undefined && (
-                    <div style={{ fontSize: 11, fontFamily: 'monospace', color: changeColor(stat.change) }}>
-                      {stat.change > 0 ? '+' : ''}{stat.change.toFixed(2)}%
+                  {stat.changePct24h !== undefined && (
+                    <div style={{ fontSize: 11, fontFamily: 'monospace', color: changeColor(stat.changePct24h) }}>
+                      {stat.changePct24h > 0 ? '+' : ''}{stat.changePct24h.toFixed(2)}%
                     </div>
                   )}
                 </div>
@@ -319,7 +336,7 @@ export default function ForexPage() {
                     <td style={{ padding: '16px 24px' }}>
                       <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: 16, marginBottom: 4, display: 'flex', alignItems: 'center' }}>
                         <span>{pair.baseCurrency}/{pair.quoteCurrency}</span>
-                        <ProvenanceChip state={pair.spotIsLive ? 'live' : 'reference'} title={pair.spotIsLive ? 'Live spot observation (bid/ask derived with the reference spread)' : 'Static reference rate — live quote unavailable'} />
+                        <ProvenanceChip state={chipStateForPresentation(pair.spotState)} title={pair.spotState === 'live' ? 'Live spot observation (bid/ask/spread shown only when the upstream supplies them)' : pair.spotState === 'cached' ? 'Cached spot observation — a replay, not a fresh quote (bid/ask/spread shown only when the upstream supplies them)' : 'Static reference rate — live quote unavailable'} />
                       </div>
                       <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{pair.name}</div>
                     </td>
@@ -344,7 +361,7 @@ export default function ForexPage() {
                       {pair.spotIsLive && pair.ask !== null ? pair.ask.toFixed(fxDp(pair.ask)) : '—'}
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace', fontSize: 12 }}>
-                      {pair.spotIsLive && pair.ask !== null && pair.bid !== null ? ((pair as any).spread || (pair.ask - pair.bid)).toFixed(fxDp(pair.spread ?? (pair.ask - pair.bid))) : '—'}
+                      {pair.spotIsLive && pair.ask !== null && pair.bid !== null ? (pair.spread ?? (pair.ask - pair.bid)).toFixed(fxDp(pair.spread ?? (pair.ask - pair.bid))) : '—'}
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
                       {'—'}

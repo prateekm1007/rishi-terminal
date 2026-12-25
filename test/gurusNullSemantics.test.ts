@@ -78,10 +78,13 @@ describe("§14 /api/gurus — unavailable change is NEVER a fabricated 0%", () =
     const allText = body.gurus.map((g) => [g.insight, ...g.comps.map((c) => c.detail)].join(" | ")).join(" || ");
     expect(allText).not.toContain("0.00%");
 
-    // Stage 0.1 (2026-12-24) SUPERSEDES FD-23: a live price/change does
+    // Null-seed behaviour (Stage 0.1): a live price/change does
     // not observe RSI / 200D MA / ATH distance (seed rows are null), so
     // the scorer guard returns score: null and the gate serves the
     // heuristic-reference OUTPUT with no number and no verdict content.
+    // FD-23 remains in effect — its claimed supersession is withdrawn
+    // (FOUNDER DECISION NEEDED, docs/FOUNDER_DECISIONS.md); this pin
+    // asserts the implemented null behaviour, not a supersession.
     // The §14 fallback still feeds the SCORER INPUT — and a score will
     // render again the day live indicators make a record live-quality.
     const satoshi = body.gurus.find((g) => g.id === "satoshi");
@@ -100,7 +103,8 @@ describe("§14 /api/gurus — unavailable change is NEVER a fabricated 0%", () =
     const res = await gurusGET(makeGetReq("http://x/api/gurus?kind=crypto"));
     const body = (await res.json()) as { gurus: Array<{ id: string; outputType: string; score: number | null; category: string | null; label: string; insight: string }> };
     const satoshi = body.gurus.find((g) => g.id === "satoshi");
-    // Stage 0.1 (2026-12-24) SUPERSEDES FD-23: a live price + live
+    // Null-seed behaviour (Stage 0.1; FD-23 in effect — see the
+    // withdrawal note above): a live price + live
     // change does NOT make the record live quality — the RSI / 200D MA /
     // ATH indicators are unobserved (null seed rows), so the scorer
     // guard yields score: null / category: null, and the gate serves

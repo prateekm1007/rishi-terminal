@@ -150,27 +150,49 @@ export const COMMODITIES: CommodityData[] = [
   { symbol: 'CRUDEOILMCX', name: 'Crude Oil MCX', emoji: '🛢️', category: 'MCX India', price: null, unit: '/bbl', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'decline', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
 ];
 
-export function getMarketSummary() {
+/** Minimal row shape the summary aggregates over (structural — both
+ *  IndexData definitions and CommodityData satisfy it). */
+export interface SummaryRow { symbol: string; changePct: number | null }
+
+export function getMarketSummary(
+  indianRows: readonly SummaryRow[] = INDIAN_INDEXES,
+  foreignRows: readonly SummaryRow[] = FOREIGN_INDEXES,
+  commodityRows: readonly SummaryRow[] = COMMODITIES,
+) {
   // S0G audit (2026-12-25, C1): an unobserved universe must not present a
-  // MEASURED ZERO. When no row in a group carries an observation, that
-  // group's up/down counts are null (unavailable) — 0 is reserved for "all
-  // observed rows moved down", a real measurement.
-  const counted = <T extends { changePct: number | null }>(rows: T[], up: boolean) => {
-    const observed = rows.filter(r => r.changePct !== null);
-    if (observed.length === 0) return null;
-    return observed.filter(r => (up ? r.changePct! > 0 : r.changePct! < 0)).length;
+  // MEASURED ZERO. Auditor HOLD (2026-12-25, C1/C37) completes the rule:
+  // up/down counts require COMPLETE coverage of their group — counting
+  // the observed subset and presenting it as the group's movers is the
+  // same fabrication class. Incomplete groups report null counts AND
+  // expose numerator/denominator in `coverage`; 0 is reserved for a
+  // fully-observed group where nothing moved that way. The parameters
+  // are the pure path the mixed-null tests exercise.
+  const counted = (rows: readonly SummaryRow[], up: boolean) => {
+    if (rows.length === 0 || rows.some(r => r.changePct === null)) return null;
+    return rows.filter(r => (up ? (r.changePct as number) > 0 : (r.changePct as number) < 0)).length;
   };
-  const indianUp = counted(INDIAN_INDEXES, true);
-  const indianDown = counted(INDIAN_INDEXES, false);
-  const foreignUp = counted(FOREIGN_INDEXES, true);
-  const foreignDown = counted(FOREIGN_INDEXES, false);
-  const commUp = counted(COMMODITIES, true);
-  const commDown = counted(COMMODITIES, false);
-  
-  const nifty = INDIAN_INDEXES.find(i => i.symbol === 'NIFTY50');
-  const sp500 = FOREIGN_INDEXES.find(i => i.symbol === 'SPX');
-  const gold = COMMODITIES.find(c => c.symbol === 'GOLD');
-  const crude = COMMODITIES.find(c => c.symbol === 'WTI');
-  
-  return { indianUp, indianDown, foreignUp, foreignDown, commUp, commDown, nifty, sp500, gold, crude };
+  const coverageFor = (rows: readonly SummaryRow[]) => ({
+    observed: rows.filter(r => r.changePct !== null).length,
+    total: rows.length,
+  });
+  const indianUp = counted(indianRows, true);
+  const indianDown = counted(indianRows, false);
+  const foreignUp = counted(foreignRows, true);
+  const foreignDown = counted(foreignRows, false);
+  const commUp = counted(commodityRows, true);
+  const commDown = counted(commodityRows, false);
+
+  const nifty = indianRows.find(i => i.symbol === 'NIFTY50');
+  const sp500 = foreignRows.find(i => i.symbol === 'SPX');
+  const gold = commodityRows.find(c => c.symbol === 'GOLD');
+  const crude = commodityRows.find(c => c.symbol === 'WTI');
+
+  return {
+    indianUp, indianDown, foreignUp, foreignDown, commUp, commDown, nifty, sp500, gold, crude,
+    coverage: {
+      indian: coverageFor(indianRows),
+      foreign: coverageFor(foreignRows),
+      commodities: coverageFor(commodityRows),
+    },
+  };
 }

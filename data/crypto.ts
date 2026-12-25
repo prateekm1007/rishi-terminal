@@ -46,45 +46,82 @@ const TOTAL_MARKET_CAP = CRYPTO_ASSETS.reduce((sum, c) => sum + (c.marketCap ?? 
 const capOf = (symbol: string) =>
   CRYPTO_ASSETS.find((c) => c.symbol === symbol)?.marketCap ?? 0;
 
-/** An asset's share of the dataset's total market cap, in % at 1 dp.
- *  S0G-2: null when no caps are observed — a 0/0 share is unavailable,
- *  never a fabricated 0.0%. */
-export function assetDominance(symbol: string): number | null {
-  if (TOTAL_MARKET_CAP === 0) return null;
-  return Math.round((capOf(symbol) / TOTAL_MARKET_CAP) * 1000) / 10;
+/** Coverage of one numeric field over a universe: how many rows actually
+ *  observed it, out of how many rows exist. Auditor HOLD (2026-12-25,
+ *  C1/C37): a whole-universe aggregate may only be computed over a
+ *  COMPLETE universe — a missing constituent is unavailability, never a
+ *  zero (the old `?? 0` summed an observed subset and presented it as
+ *  the total). Partial coverage is exposed via this shape, never silent. */
+export interface FieldCoverage { observed: number; total: number }
+
+function fieldCoverage<T>(rows: readonly T[], pick: (r: T) => number | null): FieldCoverage {
+  return { observed: rows.filter((r) => pick(r) !== null).length, total: rows.length };
 }
+
+function coverageComplete(cov: FieldCoverage): boolean {
+  return cov.total > 0 && cov.observed === cov.total;
+}
+
+/** An asset's share of the dataset's total market cap, in % at 1 dp.
+ *  S0G-2 + Auditor HOLD (2026-12-25): null unless EVERY cap in the
+ *  universe is observed AND the asset's own cap is observed — a share
+ *  of a partial total, or a missing cap read as zero, fabricates a
+ *  dominance figure. The optional `assets` parameter is the pure path
+ *  the mixed-null tests exercise; production callers use the seed. */
+export function assetDominance(symbol: string, assets: readonly CryptoAsset[] = CRYPTO_ASSETS): number | null {
+  if (!assets.every((c) => c.marketCap !== null)) return null;
+  const cap = assets.find((c) => c.symbol === symbol)?.marketCap;
+  if (cap === undefined || cap === null) return null;
+  const total = assets.reduce((sum, c) => sum + (c.marketCap as number), 0);
+  if (total === 0) return null;
+  return Math.round((cap / total) * 1000) / 10;
+}
+
+const SEED_CAPS_COMPLETE = CRYPTO_ASSETS.every((c) => c.marketCap !== null);
 
 export const MARKET_DOMINANCE = {
   btc: assetDominance('BTC'),
   eth: assetDominance('ETH'),
   bnb: assetDominance('BNB'),
-  others: TOTAL_MARKET_CAP === 0 ? null : Math.round(
+  // Complete-universe complement only: with any constituent cap
+  // unobserved, `others` would silently fold the missing cap into the
+  // residual — unavailable, never a number.
+  others: SEED_CAPS_COMPLETE && TOTAL_MARKET_CAP > 0 ? Math.round(
     ((TOTAL_MARKET_CAP - capOf('BTC') - capOf('ETH') - capOf('BNB')) /
       TOTAL_MARKET_CAP) *
       1000,
-  ) / 10,
+  ) / 10 : null,
 };
 
-export function getCryptoMetrics() {
-  // S0G-2: aggregate only observed values; unobserved fields report
-  // null / 'UNAVAILABLE' instead of a fabricated zero-based average.
-  const observed = (v: number | null): v is number => v !== null;
-  const caps = CRYPTO_ASSETS.map(c => c.marketCap).filter(observed);
-  const vols = CRYPTO_ASSETS.map(c => c.volume24h).filter(observed);
-  const changes = CRYPTO_ASSETS.map(c => c.change24h).filter(observed);
-  const rsis = CRYPTO_ASSETS.map(c => c.rsi).filter(observed);
-  const totalMarketCap = caps.length > 0 ? caps.reduce((sum, v) => sum + v, 0) : null;
-  const totalVolume = vols.length > 0 ? vols.reduce((sum, v) => sum + v, 0) : null;
-  const avgChange24h = changes.length > 0 ? changes.reduce((sum, v) => sum + v, 0) / changes.length : null;
-  const avgRSI = rsis.length > 0 ? Math.round(rsis.reduce((sum, v) => sum + v, 0) / rsis.length) : null;
-  // S0G audit sweep (C1/C20): with no observed changes the mover counts
-  // are null (unavailable), never a measured 0 gainers / 0 losers.
-  const gainers = changes.length > 0 ? changes.filter(v => v > 0).length : null;
-  const losers = changes.length > 0 ? changes.filter(v => v < 0).length : null;
+export function getCryptoMetrics(assets: readonly CryptoAsset[] = CRYPTO_ASSETS) {
+  // Auditor HOLD (2026-12-25, C1/C37): whole-universe figures require
+  // COMPLETE coverage of their field. The previous implementation
+  // summed/averaged whatever subset was observed and presented it as
+  // the universe total. Incomplete coverage now yields null for the
+  // figure AND exposes the numerator/denominator in `coverage`, so a
+  // consumer can state partial coverage honestly. The optional
+  // parameter is the pure path the mixed-null tests exercise.
+  const capsCov = fieldCoverage(assets, (c) => c.marketCap);
+  const volsCov = fieldCoverage(assets, (c) => c.volume24h);
+  const changesCov = fieldCoverage(assets, (c) => c.change24h);
+  const rsisCov = fieldCoverage(assets, (c) => c.rsi);
+  const sumField = (pick: (c: CryptoAsset) => number | null) =>
+    assets.reduce((sum, c) => sum + (pick(c) as number), 0);
+  const totalMarketCap = coverageComplete(capsCov) ? sumField((c) => c.marketCap) : null;
+  const totalVolume = coverageComplete(volsCov) ? sumField((c) => c.volume24h) : null;
+  const avgChange24h = coverageComplete(changesCov) ? sumField((c) => c.change24h) / assets.length : null;
+  const avgRSI = coverageComplete(rsisCov) ? Math.round(sumField((c) => c.rsi) / assets.length) : null;
+  // Mover counts likewise: complete coverage or unavailable — never a
+  // subset count posed as the universe's gainers/losers (C1/C20).
+  const gainers = coverageComplete(changesCov) ? assets.filter((c) => (c.change24h as number) > 0).length : null;
+  const losers = coverageComplete(changesCov) ? assets.filter((c) => (c.change24h as number) < 0).length : null;
   const sentiment: 'BULLISH' | 'NEUTRAL' | 'BEARISH' | 'UNAVAILABLE' =
     avgRSI === null ? 'UNAVAILABLE' : avgRSI >= 60 ? 'BULLISH' : avgRSI >= 40 ? 'NEUTRAL' : 'BEARISH';
 
-  return { totalMarketCap, totalVolume, avgChange24h, avgRSI, gainers, losers, sentiment };
+  return {
+    totalMarketCap, totalVolume, avgChange24h, avgRSI, gainers, losers, sentiment,
+    coverage: { marketCaps: capsCov, volumes: volsCov, changes: changesCov, rsis: rsisCov },
+  };
 }
 
 // ── Crypto-Native On-Chain Metrics ──────────────────────────────────────────

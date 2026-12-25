@@ -335,9 +335,11 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
                   <div style={{ fontSize: 16, fontWeight: 700 }}>{r.name}</div>
                   <div style={{ fontSize: 11, color: '#888', marginTop: 2 }}>{r.tag}</div>
                 </div>
+                {/* S0G audit: a null score (insufficient data, T11) renders
+                    the em dash — never a color lookup on null. */}
                 <div style={{ fontSize: 26, fontWeight: 700, color: verdictsAllowedHere && r.score !== null ? scoreColor(r.score) : '#94A3B8' }}>{verdictsAllowedHere && r.score !== null ? r.score : '—'}</div>
               </div>
-              <div style={{ marginTop: 10, fontSize: 11, color: verdictsAllowedHere && r.score !== null ? scoreColor(r.score) : '#94A3B8', fontWeight: 700, letterSpacing: 0.6 }}>{verdictsAllowedHere ? r.signal : 'NO VERDICT — SEED DATA'}</div>
+              <div style={{ marginTop: 10, fontSize: 11, color: verdictsAllowedHere && r.score !== null ? scoreColor(r.score) : '#94A3B8', fontWeight: 700, letterSpacing: 0.6 }}>{verdictsAllowedHere && r.score !== null ? r.signal : 'NO VERDICT — SEED DATA'}</div>
               <div style={{ marginTop: 8, fontSize: 12, color: '#cbd5e1', lineHeight: 1.5 }}>
                 {verdictsAllowedHere
                   ? r.thesis

@@ -335,6 +335,34 @@ function runLivenessSelfTest() {
   console.log(green ? "self-test GREEN: liveness checks discriminate old vs current" : "self-test RED");
   process.exit(green ? 0 : 1);
 }
+
+/** P0: the expected NSE session date as "DD Mon YYYY" (IST), mirroring
+ * lib/marketHours: today when the IST clock is past the open on a trading
+ * day, else the most recent prior trading day. Weekend/holiday arithmetic
+ * reuses the adopted holiday facts loaded above (independent of the site's
+ * own module — a watchdog must not import what it watches). */
+function expectedSessionDate(nowMs) {
+  const IST = 330 * 60_000;
+  const d = new Date(nowMs + IST);
+  const fmt = (x) =>
+    `${String(x.getUTCDate()).padStart(2, "0")} ${MONTHS_SHORT[x.getUTCMonth()]} ${x.getUTCFullYear()}`;
+  const isTradingDay = (x) => {
+    const wd = x.getUTCDay();
+    const iso = `${x.getUTCFullYear()}-${String(x.getUTCMonth() + 1).padStart(2, "0")}-${String(x.getUTCDate()).padStart(2, "0")}`;
+    return wd >= 1 && wd <= 5 && !NSE_HOLIDAYS.has(iso);
+  };
+  const minutes = d.getUTCHours() * 60 + d.getUTCMinutes();
+  if (isTradingDay(d) && minutes >= 9 * 60 + 15) return fmt(d);
+  for (let i = 1; i <= 7; i += 1) {
+    const back = new Date(d.getTime() - i * 24 * 60 * 60_000);
+    if (isTradingDay(back)) return fmt(back);
+  }
+  return fmt(d);
+}
+
+const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+
 let base = DEFAULT_BASE;
 let expectSha = null;
 const extraSections = [];
@@ -407,6 +435,70 @@ try {
   }
 } catch (err) {
   report(false, "version", `transport error: ${err.message}`);
+}
+
+// ── 1b. P0 (auditor 2026-12-25): the homepage movers session gate. ────────
+// The production defect: a 23-Nov snapshot rendered as "Today's" winners/
+// losers/movers on 25 Dec because the warmer had failed for a month and
+// the read path had no session check. The site now gates at read time; the
+// smoke FAILS if the live homepage carries a movers panel whose rows are
+// stamped for any session OTHER than the expected one while still using
+// today wording — and fails if a stale panel still claims "Today".
+try {
+  const r = await fetchText(`${base}/?smoke=${Date.now()}`);
+  const html = r.text;
+  if (r.status !== 200) {
+    report(false, "movers-session", `homepage HTTP ${r.status}`);
+  } else if (html.includes("data-movers-notgenerated")) {
+    report(true, "movers-session", "no snapshot yet (honest empty state)");
+  } else if (html.includes("data-movers-stale")) {
+    // Stale render is HONEST only with the relabel: "Last session:" must
+    // replace every "Today" claim on the movers titles.
+    const relabeled = /Last session: [0-9]{1,2} [A-Z][a-z]{2} [0-9]{4} Top 5 (Winners|Movers|Losers)/.test(html);
+    const claimsToday = /Today Top 5|Today&#x27;s Top 5/.test(html);
+    if (relabeled && !claimsToday) {
+      report(true, "movers-session", "stale snapshot honestly relabelled as last session");
+    } else {
+      report(false, "movers-session",
+        `stale movers panel without the full relabel (relabeled=${relabeled}, claimsToday=${claimsToday})`);
+    }
+  } else if (/Today(?:&#x27;|')s Top 5 (Winners|Movers|Losers)/.test(html)) {
+    // "Today" wording is only acceptable when the snapshot really is from
+    // the expected session — verify the row as-of stamps agree with the
+    // expected NSE session date (the panel's attribution lines carry IST
+    // dates). On a mismatch the gate failed; fail the smoke.
+    const expected = expectedSessionDate(Date.now()); // "DD Mon YYYY"
+    // The movers rows' as-of stamps (lib/pricePresentation.formatIstStamp):
+    // "Mon 23 Nov, 15:27 IST" — weekday, day, month, NO year. Compare on
+    // the "DD Mon" pair against the expected session's own "DD Mon".
+    const expectedParts = expected.split(" "); // ["24", "Dec", "2026"]
+    const expectedDayMon = `${Number(expectedParts[0])} ${expectedParts[1]}`; // "24 Dec" (no leading zero)
+    const asOfs = [...html.matchAll(/\b[A-Z][a-z]{2} (\d{1,2} [A-Z][a-z]{2}), \d{2}:\d{2} IST/g)].map((m) => m[1]);
+    // C35 hardening (auditor round 3): the panel may claim "Today" only
+    // when EVERY displayed row discloses a usable upstream timestamp. A
+    // row whose observedAt is missing renders "Source · —" (lib/movers/
+    // presentation.ts) — the warmer wrote, but no usable observation
+    // exists. Zero usable stamps + a Today claim = smoke failure.
+    const rows = (html.match(/data-movers-row/g) || []).length;
+    const usableStamps = asOfs.length;
+    const norm = (d) => d.replace(/^0/, ""); // "04 Dec" -> "4 Dec"
+    const foreign = [...new Set(asOfs.filter((d) => norm(d) !== expectedDayMon))];
+    if (rows > 0 && usableStamps < rows) {
+      report(false, "movers-session",
+        `movers claim Today but ${rows - usableStamps}/${rows} row(s) carry no usable observedAt stamp (C35: a missing timestamp never permits a Today claim)`);
+    } else if (rows === 0) {
+      report(true, "movers-session", `today wording matches the expected session (${expected}; no rows rendered)`);
+    } else if (foreign.length > 0) {
+      report(false, "movers-session",
+        `movers claim Today but rows are stamped ${[...new Set(foreign)].slice(0, 3).join(", ")} (expected session ${expected})`);
+    } else {
+      report(true, "movers-session", `today wording matches the expected session (${expected})`);
+    }
+  } else {
+    report(true, "movers-session", "movers panel absent from first-byte HTML (no today claim to audit)");
+  }
+} catch (err) {
+  report(false, "movers-session", `transport error: ${err.message}`);
 }
 
 // ── 2/3. First-byte anchors + the P0-1 verdict trichotomy, on BOTH cache keys

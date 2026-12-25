@@ -40,6 +40,7 @@ import { resolveStockMetrics, getQvps } from '@/lib/scoring'; // T10: single sco
 import { rankingsEnabled } from '@/lib/featureFlags'; // U4: the ONE flag source
 import { initialPriceSnapshot, isBuildPhase } from '@/lib/dashboardSnapshot';
 import { readMoversSnapshot } from '@/lib/movers/store'; // LIVE-TODAY: the Top Winners / Top Losers snapshot
+import { gateSnapshotToSession, type GatedMovers } from '@/lib/movers/sessionGate'; // P0: read-time session gate
 import { readVerdictsToday, readTrackingState } from '@/lib/verdicts/store'; // TODAY-VERDICTS: the verdicts ledger + the tracking state (one read each, the same cache-read class)
 import { rankVerdictTopBuy, rankVerdictShortRadar } from '@/lib/verdicts/rank'; // TODAY-NIFTY: the ledger-sourced panel rankings
 import { readIndexStripSnapshot } from '@/lib/markets/indexStripStore'; // INDEXSTRIP: the index strip's snapshot (the same cache-read class, Y1-safe)
@@ -112,6 +113,11 @@ export default async function Page() {
   // renders its honest not-generated state until the first ISR
   // regeneration after a warmer tick).
   const movers = isBuildPhase() ? null : await readMoversSnapshot();
+  // P0 (auditor 2026-12-25): gate the snapshot to the expected NSE session
+  // at READ time. The warmer failed for a month (HTTP 402) and the frozen
+  // 23-Nov snapshot rendered as "Today's" — a month-old session must never
+  // carry today wording again, whatever the warmer does or fails to do.
+  const moversGate: GatedMovers = gateSnapshotToSession(movers, isrRenderClock());
 
   // TODAY-VERDICTS: the verdicts ledger's today slice + the calibration
   // track's state — ONE cheap read each (migration 036), the same
@@ -152,7 +158,7 @@ export default async function Page() {
 
   return (
     <NamespaceProvider ns={{ dashboard, dashboard2 }}>
-      <TodayPanel movers={movers} latestNews={latestNews} verdicts={verdicts} tracking={tracking} indices={indices} />
+      <TodayPanel movers={moversGate} latestNews={latestNews} verdicts={verdicts} tracking={tracking} indices={indices} />
       <DashboardClient
         rankingsEnabled={rankings}
         rotatingStocks={rotatingStocks}

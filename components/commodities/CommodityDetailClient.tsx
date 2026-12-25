@@ -8,7 +8,7 @@ import { usePrice } from '../../hooks/useLivePrices';
 import type { UniversalAsset } from '../../lib/types/asset';
 import { AssetPriceChart } from '../terminal/AssetPriceChart';
 import { AssetTerminal } from '../terminal/AssetTerminal';
-import { observedPrice, presentationState, statusLabel } from '@/lib/pricePresentation';
+import { formatIstStamp, observedPrice, presentationState, statusLabel } from '@/lib/pricePresentation';
 import { adaptCommodity } from '../../lib/adapters/commodityAdapter';
 import { COMMODITY_GURUS } from '../../lib/gurus/commodity';
 import GuruHeuristicNote from '../shared/GuruHeuristicNote';
@@ -133,21 +133,30 @@ export function CommodityDetailClient({ commodity, defaultTab = 'overview' }: { 
 
   // S0G-2: seed rows carry null 52W bounds; position is null until observed.
   const range52w = (commodity.high52w === null || commodity.low52w === null) ? null : commodity.high52w - commodity.low52w;
-  // C34/C36 (2026-12-25): an observed price on a different scale than the
-  // reference range is NOT a position. A genuine 0.68 $/lb cotton observation
-  // against a 72-95 reference range rendered "At -310% of 52-week range" and a
-  // width:-310% bar — two incompatible scales presented as a market position.
-  const rangeIncompatible = observed !== null && range52w !== null && commodity.low52w !== null && commodity.high52w !== null
-    && (range52w <= 0 || observed < commodity.low52w / 2 || observed > commodity.high52w * 2);
-  const pos52w: number | null = (range52w === null || rangeIncompatible || observed === null || commodity.low52w === null)
+  // C35/C34/C36 (2026-12-25): a 52-week position is a statistic over ONE series.
+  // Here the price is an observation from the price channel and the band is a row
+  // from the registry reference table — different sources — and the wire carries
+  // no per-entry unit (the unit is the instrument table's, see
+  // hooks/useLivePrices.ts). So the only scale comparison available without
+  // inventing a magnitude window is CONTAINMENT: is the observed price inside the
+  // band at all? A genuine 0.68 $/lb cotton observation against a 72-95 $/lb band
+  // is ~100x off and used to render "At -310% of 52-week range" with a
+  // width:-310% bar — two numbers from different sources, not a position.
+  // Outside the band nothing is quantified and both numbers are shown, so the gap
+  // stays visible. (A genuine breakout above the band is withheld too —
+  // conservative on purpose; a real position needs a band that is itself an
+  // observation of the same series. Follow-up, not a silent assumption.)
+  const outsideBand = observed !== null && commodity.low52w !== null && commodity.high52w !== null
+    && (range52w === null || range52w <= 0 || observed < commodity.low52w || observed > commodity.high52w);
+  const pos52w: number | null = (range52w === null || outsideBand || observed === null || commodity.low52w === null)
     ? null
     : ((observed - commodity.low52w) / range52w) * 100;
   const pos52wReason = observed === null
     ? `No price observation for ${commodity.symbol} — no 52-week position is published.`
     : range52w === null || commodity.low52w === null || commodity.high52w === null
       ? `No reference 52-week range for ${commodity.symbol} — no position is published.`
-      : rangeIncompatible
-        ? `Reference 52-week range (${commodity.low52w.toLocaleString()}-${commodity.high52w.toLocaleString()} ${commodity.unit}) is not on the same scale as the observed price, so no position is published.`
+      : outsideBand && observed !== null
+        ? `Observed ${observed.toLocaleString('en-US', { maximumFractionDigits: 4 })} ${commodity.unit} is outside the reference 52-week band (${commodity.low52w!.toLocaleString()}-${commodity.high52w!.toLocaleString()} ${commodity.unit}). The band is reference data, not an observation of this price, so no position is published.`
         : '';
 
   // Knowledge graph data
@@ -393,6 +402,13 @@ export function CommodityDetailClient({ commodity, defaultTab = 'overview' }: { 
               <div data-testid="commodity-price-state" style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 6, letterSpacing: 0.5 }}>
                 {statusLabel(state, livePriceData?.source ?? null)}
               </div>
+              {/* C35: a replayed observation keeps ITS OWN timestamp — the page
+                  never stamps itself with the render time. */}
+              {livePriceData?.lastUpdated ? (
+                <div data-testid="commodity-observed-at" style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 2 }}>
+                  Observed {formatIstStamp(new Date(livePriceData.lastUpdated))}
+                </div>
+              ) : null}
             </div>
           </div>
         </div>

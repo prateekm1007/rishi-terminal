@@ -196,7 +196,11 @@ describe("COTTON with a reference range — the observation and the range are di
     expect(html).toContain("Delayed · Yahoo Finance (unofficial)");
     expect(html).not.toMatch(RANGE_SENTENCE);
     expect(html).not.toContain("-310%");
-    expect(html).toContain("not on the same scale as the observed price");
+    // Containment, not a magnitude window: both numbers are shown and the
+    // reason is stated, so the ~100x gap stays visible instead of being
+    // rendered as a "-310%" market position.
+    expect(html).toContain("outside the reference 52-week band (72-95 $/lb)");
+    expect(html).toContain("no position is published");
   });
 
   it("still renders the chart for a real observation (observations are not suppressed)", () => {
@@ -255,7 +259,10 @@ describe("GOLD — a CACHED replay is an observation but never labelled LIVE", (
 
   it("keeps the observation's own timestamp, not the render time", () => {
     const html = render(GOLD_WITH_RANGE, cached);
-    expect(html).toContain("Delayed · Yahoo Finance (unofficial)");
-    expect(html).not.toContain("2026-12-25T");
+    // The CACHED snapshot's OWN observation time is carried and rendered
+    // (2026-12-24T10:00Z = Thu 24 Dec, 15:30 IST) — never the render time.
+    expect(html).toContain("Thu 24 Dec, 15:30 IST");
+    const live = render(GOLD_WITH_RANGE, goldLive);
+    expect(live).toContain("Fri 25 Dec, 12:00 IST");
   });
 });

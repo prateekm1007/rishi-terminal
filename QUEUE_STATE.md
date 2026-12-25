@@ -1,5 +1,4 @@
-# QUEUE STATE — 2026-12-25 (auditor round 3 absorbed; delegated owner loop)
-
+# QUEUE STATE — 2026-12-25 12:35Z (auditor round 4 absorbed; delegated owner loop)
 Single live queue file (C26 handoff discipline — the auditor flagged the
 out-of-repo handoff as not done). English-only (C10). Re-read CONSTITUTION.md
 v4 (C1–C42) and AGENT.md before acting. One task per branch; C8: at most one
@@ -8,10 +7,11 @@ production-relevant merge per hour.
 ## Disposition of the 2026-12-25 auditor round 3
 
 - **#502 merged against the FD gate** (c73d997, 08:46Z, parallel lane). NOT
-  reverted (auditor direction 8). FD-24 draft RENUMBERED to **FD-32**
+  reverted (auditor direction 8). FD-24 draft RENUMBERED to **FD-33** (the
+  auditor's ATC ruling: the intermediate FD-32 collided with #444's FD-32)
   (FD-24 is the founder's 11 Oct "Top Buy Signals" name decision); the
   violation + non-revert are recorded in docs/FOUNDER_DECISIONS.md. **FD-23
-  remains in effect.** The founder's accept/decline on FD-32 is still the
+  remains in effect.** The founder's accept/decline on FD-33 is still the
   open owner decision.
 - **P0 freshness (this round, PR #508):** production served a 23-Nov
   snapshot as Today's (movers + Stock of the Day) because quotes-warm runs
@@ -34,8 +34,10 @@ production-relevant merge per hour.
 
 ## Queue (C8 serial; 5/5 exact-HEAD green required)
 
-1. **#508** (P0 freshness) — merge first.
-2. **#509** (P1 sweep) — after #508, rebase if needed.
+1. **#508** (P0 freshness) — head `6f39a28` (INDEXSTRIP #516 merged in; gate ×
+   indices coexist; 2947/2947). Merge in the first C8 window ≥13:07:32Z.
+2. **#509** (P1 sweep) — FOUNDER-GATED (null-seed extension per the auditor):
+   update-branch + CI only; NO merge until FD-33 ACCEPT/DECLINE is recorded.
 3. **#511** (calendar + this file + FD renumber) — after #509.
 4. **#505** — rebase (CommodityDetailClient conflict vs #502), CI, merge.
 5. **#493 → #494 → #495** — serial owner lanes, rebased onto main, C8 spacing.
@@ -50,7 +52,7 @@ arena/7370195a (merged #502), arena/f059a98b, arena/b7e2c410, arena/c3d8e21f
 
 ## Open owner decisions (unactionable by the agent)
 
-1. **FD-32 accept/decline** (the null-seed display contract; one line).
+1. **FD-33 accept/decline** (the null-seed display contract; one line).
 2. **Vercel execution/quota disable** — the warmer's 402 DEPLOYMENT_DISABLED
    since 25 Nov; owner must clear it in the Vercel dashboard.
 3. Licensing archive: NSE/BSE filings + NSE Indices letters; verify the

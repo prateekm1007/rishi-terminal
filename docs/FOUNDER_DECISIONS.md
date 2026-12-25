@@ -25,7 +25,7 @@ The confirmations above do not invent storage, quotation, attribution, term, or 
 
 These are recorded directives, not claims that owner actions or remote merges have occurred. Recheck live `main` and PRs before reporting current status (C24).
 
-## FD-32 — null-seed display contract (recorded 2026-12-25; RENUMBERED from the mis-numbered "FD-24" draft — FD-24 is the founder's 11 Oct "Top Buy Signals" name decision in docs/ROADMAP.md)
+## FD-33 — null-seed display contract (recorded 2026-12-25; RENUMBERED TWICE per the auditor's ATC ruling — the mis-numbered "FD-24" draft collided with the founder's 11 Oct "Top Buy Signals" FD-24, and "FD-32" collided with #444's FD-32; FD-33 is the final number)
 
 **Status: ACTIVE PROPOSAL — recorded by the delegated agent under the founder's standing instruction ("I delegate all owners actions to you"), EXPLICITLY VETOABLE. The founder may reject it in one line; on rejection the display layer reverts to the FD-23 heuristic-reference presentation and this row is closed as declined.**
 
@@ -34,7 +34,7 @@ These are recorded directives, not claims that owner actions or remote merges ha
 - **What it proposes:** on unobserved seed rows, asset-side cards serve no number (unavailable / `score: null`) rather than a heuristic-reference score over typed static values. Every unavailable observation stays visually and semantically distinct from a measured zero (C36). The heuristic-reference output type, founder label, P0-6 vocabulary and closed `dataQuality` set are retained.
 - **Why it is recorded rather than merely implemented:** FD-23 (B-28, 11 Oct 2026) is the founder's standing order that heuristic-reference scores and categories RETURN on asset-side cards over reference data. Nulling those inputs conflicts with FD-23's letter. An auditor cannot resolve that conflict (the unauthorized "Stage 0.1 supersession" was withdrawn); only the founder can. The founder's standing delegation covers routine owner actions; where a delegation would REVERSE a recorded founder order, this project records it transparently and vetoable instead of acting silently (C1, C26).
 - **Evidence base:** the live QA verdict (2026-12-25) rejected ungrounded on-chain metrics; the four S0G audit-hold defects; Constitution v4 C34–C37.
-- **Merge gate:** PRs implementing the null-seed contract (#502's successors) may pass CI but MUST NOT MERGE until the founder records accept/decline on FD-32, or the auditor confirms the founder's explicit decision. (#502 itself merged against this gate — see the violation note above; recorded, not reverted.)
+- **Merge gate:** PRs implementing the null-seed contract (#502's successors) may pass CI but MUST NOT MERGE until the founder records accept/decline on FD-33, on FD-33, or the auditor confirms the founder's explicit decision. (#502 itself merged against this gate — see the violation note above; recorded, not reverted.)
 
 ## Supersessions
 

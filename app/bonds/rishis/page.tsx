@@ -3,164 +3,54 @@ import { routeMetadata } from "@/lib/seo/routeMetadata";
 
 export const metadata = routeMetadata({
   path: "/bonds/rishis",
-  title: "Forex Rishis — Rishi Terminal",
-  description: "Currency trading wisdom from legendary macro investors",
+  title: "Bond Rishis — unavailable — Rishi Terminal",
+  description: "Bond analysis is unavailable until live-sourced bond inputs land.",
 });
 
-const FOREX_RISHIS = [
-  {
-    name: 'George Soros',
-    title: 'The Man Who Broke the Bank of England',
-    philosophy: 'Reflexivity Theory',
-    origin: 'Global',
-    icon: '🦅',
-    color: 'var(--accent-gold)',
-    expertise: 'Central bank psychology, currency crises, macro trends',
-  },
-  {
-    name: 'Stanley Druckenmiller',
-    title: 'Macro Master',
-    philosophy: 'Top-Down Analysis',
-    origin: 'Global',
-    icon: '🎯',
-    color: '#60a5fa',
-    expertise: 'Regime change detection, position sizing, trend following',
-  },
-  {
-    name: 'Paul Tudor Jones',
-    title: 'Defensive Trader',
-    philosophy: 'Risk-First Approach',
-    origin: 'Global',
-    icon: '🛡️',
-    color: 'var(--accent-green)',
-    expertise: 'Technical analysis, macro overlays, volatility trading',
-  },
-  {
-    name: 'Raghuram Rajan',
-    title: 'The Institutional Thinker',
-    philosophy: 'Policy-Aware Macro',
-    origin: 'India',
-    icon: '🏛️',
-    color: '#c084fc',
-    expertise: 'Emerging markets, central bank actions, capital flows',
-  },
-];
-
-export default function ForexRishisPage() {
+/**
+ * AUDIT P0 (24 Dec 2026): this route previously rendered a copy of the
+ * forex personas page under a bonds URL. Bond verdicts read duration,
+ * credit and spread from the static registry, so they stay withheld —
+ * this page says so instead of showing another asset class's page.
+ */
+export default function BondRishisPage() {
   return (
     <main style={{ minHeight: '100vh', background: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
-
-      {/* Header */}
       <div style={{ background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-primary)', padding: '40px 24px' }}>
         <div style={{ maxWidth: 1400, margin: '0 auto' }}>
-          
           <p style={{ fontSize: 11, fontFamily: 'JetBrains Mono', color: 'var(--text-muted)', marginBottom: 16, letterSpacing: 2 }}>
             <Link href="/" style={{ color: 'var(--accent-gold)', textDecoration: 'none' }}>RISHI TERMINAL</Link>
             <span style={{ margin: '0 8px' }}>›</span>
-            <Link href="/forex" style={{ color: 'var(--accent-gold)', textDecoration: 'none' }}>FOREX</Link>
+            <Link href="/bonds" style={{ color: 'var(--accent-gold)', textDecoration: 'none' }}>BONDS</Link>
             <span style={{ margin: '0 8px' }}>›</span>
             <span>RISHIS</span>
           </p>
-
           <h1 style={{ fontFamily: 'Cinzel, serif', fontSize: 42, color: 'var(--text-primary)', letterSpacing: 2, marginBottom: 8 }}>
-            🗿 Forex Rishis
+            Bond Rishis
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text-secondary)', maxWidth: 480 }}>
-            Currency wisdom from legendary macro investors
+            Unavailable — bond verdicts need live-sourced yield, duration and spread inputs, which are not wired yet.
           </p>
         </div>
       </div>
-
-      {/* Rishis Grid */}
       <div style={{ maxWidth: 1400, margin: '0 auto', padding: '32px 24px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 24 }}>
-          {FOREX_RISHIS.map(rishi => (
-            <div
-              key={rishi.name}
-              style={{
-                background: 'var(--bg-card)',
-                border: '1px solid var(--border-primary)',
-                borderRadius: 12,
-                padding: 24,
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20 }}>
-                <div style={{ 
-                  fontSize: 48, 
-                  width: 72, 
-                  height: 72, 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  justifyContent: 'center',
-                  background: `${rishi.color}20`,
-                  borderRadius: 12,
-                }}>
-                  {rishi.icon}
-                </div>
-                <div>
-                  <h3 style={{ fontSize: 20, fontFamily: 'Cinzel, serif', color: 'var(--text-primary)', marginBottom: 4 }}>
-                    {rishi.name}
-                  </h3>
-                  <div style={{ fontSize: 11, color: rishi.color, fontFamily: 'JetBrains Mono', letterSpacing: 1 }}>
-                    {rishi.title}
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ marginBottom: 16 }}>
-                <div style={{ fontSize: 10, fontFamily: 'JetBrains Mono', color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>
-                  PHILOSOPHY
-                </div>
-                <div style={{ fontSize: 14, color: 'var(--text-primary)', fontWeight: 600 }}>
-                  {rishi.philosophy}
-                </div>
-              </div>
-
-              <div style={{ marginBottom: 16 }}>
-                <div style={{ fontSize: 10, fontFamily: 'JetBrains Mono', color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>
-                  EXPERTISE
-                </div>
-                <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                  {rishi.expertise}
-                </div>
-              </div>
-
-              <div style={{ marginTop: 16, display: 'flex', gap: 8 }}>
-                <span style={{ 
-                  fontSize: 10, 
-                  padding: '4px 10px', 
-                  background: `${rishi.color}20`, 
-                  color: rishi.color, 
-                  borderRadius: 6,
-                  fontFamily: 'JetBrains Mono',
-                  fontWeight: 600,
-                }}>
-                  {rishi.origin}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Coming Soon Notice */}
-        <div style={{ 
-          marginTop: 48, 
-          padding: 32, 
-          background: 'var(--bg-card)', 
-          border: '1px solid var(--border-primary)', 
+        <div style={{
+          padding: 32,
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border-primary)',
           borderRadius: 12,
           textAlign: 'center',
         }}>
-          <div style={{ fontSize: 48, marginBottom: 16 }}>🚧</div>
           <h3 style={{ fontSize: 18, fontFamily: 'Cinzel, serif', color: 'var(--text-primary)', marginBottom: 8 }}>
-            Forex Rishi Scoring Engine
+            No verdict — inputs unavailable
           </h3>
           <p style={{ fontSize: 13, color: 'var(--text-muted)', maxWidth: 480, margin: '0 auto' }}>
-            Full currency analysis through these Rishi perspectives coming soon. Each will analyze pairs based on their unique macro philosophy.
+            The static bond registry cannot support a verdict (AUDIT P0). Live bond
+            yields, prices and durations return with a licensed feed; until then
+            this surface stays unavailable rather than scoring stale reference data.
           </p>
         </div>
       </div>
-
     </main>
   );
 }

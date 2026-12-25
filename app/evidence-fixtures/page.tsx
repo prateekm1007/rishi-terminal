@@ -13,6 +13,7 @@
  */
 
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { parseRishiInsight } from "@/lib/intelligence/types";
 import { buildEvidenceView } from "@/lib/intelligence/evidence";
 import { EVIDENCE_FIXTURES } from "@/lib/intelligence/evidenceFixtures";
@@ -26,6 +27,10 @@ export const metadata: Metadata = {
 };
 
 export default function EvidenceFixturesPage() {
+  // AUDIT P0 (P2 item): a test page must not be publicly reachable in
+  // production. It renders only when EVIDENCE_FIXTURES_ENABLED=1 (the
+  // Playwright smoke server sets it; production does not).
+  if (process.env.EVIDENCE_FIXTURES_ENABLED !== "1") notFound();
   // INT-D3 mount verification (founder direction, 2026-10-10): the Ask
   // Rishi affordance's ready-state mount needs a changeKey-bearing
   // artifact, and the live stock page honestly renders the dossier ABSENT

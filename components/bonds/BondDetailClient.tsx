@@ -93,9 +93,12 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
     {
       name: 'Jeffrey Gundlach',
       tag: 'DoubleLine',
-      score: Math.round((spreadScore * 0.40) + (Math.max(0, 100 - Math.abs(termPremium ?? 0) * 10) * 0.30) + (durationScore * 0.30)),
-      signal: curveRegime === 'STEEPENING' ? 'CURVE COMPENSATION' : 'CURVE IS FLAT',
-      thesis: (termPremium ?? 0) > 0 ? 'Positive term premium supports selective carry.' : 'Curve compensation is thin; prefer quality and carry.',
+      // S0G audit: a null term premium (unobserved ytm/coupon) is
+      // insufficient data for the score — null, never a 0-premium
+      // fabrication absorbed into the weighted sum (T11).
+      score: termPremium === null ? null : Math.round((spreadScore * 0.40) + (Math.max(0, 100 - Math.abs(termPremium) * 10) * 0.30) + (durationScore * 0.30)),
+      signal: termPremium === null ? 'INSUFFICIENT DATA' : curveRegime === 'STEEPENING' ? 'CURVE COMPENSATION' : 'CURVE IS FLAT',
+      thesis: termPremium === null ? 'No observed term premium — no verdict, never an estimate.' : termPremium > 0 ? 'Positive term premium supports selective carry.' : 'Curve compensation is thin; prefer quality and carry.',
     },
     {
       name: 'Mohamed El-Erian',

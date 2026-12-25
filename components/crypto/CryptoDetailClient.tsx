@@ -134,6 +134,10 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
   };
 
   const onchain = CRYPTO_ONCHAIN[asset.symbol] ?? {};
+  // S0G audit: the ungrounded static on-chain metrics are null in the data
+  // layer; a nulled field renders NO row (its insight was a claim the data
+  // never supported). The remaining rows (dominance, any future sourced
+  // feed) carry their own provenance at the render site.
   const onchainEdge = [
     ...(onchain.dominance !== undefined && onchain.dominance !== null ? [{
       metric: 'Market Dominance',
@@ -144,7 +148,7 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
         ? `${onchain.dominance}% dominance — established mid-cap with real market share`
         : `${onchain.dominance}% dominance — small-cap, higher beta and higher risk`,
     }] : []),
-    ...(onchain.fundingRate !== undefined ? [{
+    ...(onchain.fundingRate !== undefined && onchain.fundingRate !== null ? [{
       metric: 'Funding Rate (8h Perps)',
       stockVal: onchain.fundingRate, sectorAvg: 0.01, unit: '%', higherIsBetter: false,
       insight: onchain.fundingRate > 0.02
@@ -153,14 +157,14 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
         ? 'Negative funding — shorts pay longs, contrarian bullish setup'
         : 'Neutral funding — leverage balanced, healthy derivatives market',
     }] : []),
-    ...(onchain.openInterest !== undefined ? [{
+    ...(onchain.openInterest !== undefined && onchain.openInterest !== null ? [{
       metric: 'Futures Open Interest',
       stockVal: onchain.openInterest, sectorAvg: 1, unit: '$B', higherIsBetter: true,
       insight: onchain.openInterest > 10
         ? `$${onchain.openInterest}B OI — deep derivatives market, watch for cascading liquidations`
         : `$${onchain.openInterest}B OI — moderate leverage in the system`,
     }] : []),
-    ...(onchain.exchangeNetflow !== undefined ? [{
+    ...(onchain.exchangeNetflow !== undefined && onchain.exchangeNetflow !== null ? [{
       metric: 'Exchange Netflow (7D)',
       stockVal: onchain.exchangeNetflow, sectorAvg: 0, unit: 'K', higherIsBetter: false,
       insight: onchain.exchangeNetflow < -10
@@ -169,7 +173,7 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
         ? `${onchain.exchangeNetflow}K coins moved TO exchanges — potential sell pressure`
         : 'Balanced exchange flows — no strong accumulation or distribution signal',
     }] : []),
-    ...(onchain.mvrv !== undefined ? [{
+    ...(onchain.mvrv !== undefined && onchain.mvrv !== null ? [{
       metric: 'MVRV Ratio',
       stockVal: onchain.mvrv, sectorAvg: 1.8, unit: 'x', higherIsBetter: false,
       insight: onchain.mvrv > 3.5
@@ -178,14 +182,14 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
         ? `MVRV ${onchain.mvrv} — below realized value, historically a generational accumulation zone`
         : `MVRV ${onchain.mvrv} — fair-value band, neither euphoria nor capitulation`,
     }] : []),
-    ...(onchain.tvl !== undefined ? [{
+    ...(onchain.tvl !== undefined && onchain.tvl !== null ? [{
       metric: 'DeFi TVL',
       stockVal: onchain.tvl, sectorAvg: 2, unit: '$B', higherIsBetter: true,
       insight: onchain.tvl > 10
         ? `$${onchain.tvl}B locked — major DeFi hub, strong protocol revenue base`
         : `$${onchain.tvl}B locked — growing on-chain economic activity`,
     }] : []),
-    ...(onchain.activeAddresses !== undefined ? [{
+    ...(onchain.activeAddresses !== undefined && onchain.activeAddresses !== null ? [{
       metric: 'Active Addresses (Daily)',
       stockVal: onchain.activeAddresses, sectorAvg: 100, unit: 'K', higherIsBetter: true,
       insight: onchain.activeAddresses > 500

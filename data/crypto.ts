@@ -96,12 +96,18 @@ export function getCryptoMetrics() {
 // ── Crypto-Native On-Chain Metrics ──────────────────────────────────────────
 export interface CryptoOnChain {
   dominance?: number | null; // % of total crypto market cap (null = caps unobserved)
-  fundingRate?: number;      // 8h perpetual funding rate (%)
-  openInterest?: number;     // futures open interest ($B)
-  exchangeNetflow?: number;  // 7d net exchange flow (K coins; negative = outflow = bullish)
-  mvrv?: number;             // Market Value / Realized Value ratio
-  tvl?: number;              // DeFi Total Value Locked ($B)
-  activeAddresses?: number;  // daily active addresses (thousands)
+  // S0G audit (2026-12-25): the remaining on-chain fields carried hand-typed
+  // static numerics with NO source identity, observation timestamp or
+  // reference status — exactly the class of ungrounded metric the live QA
+  // rejected. They are now null (unavailable) until a sourced feed lands;
+  // the renderer states unavailability instead of the old "static reference"
+  // hand-wave.
+  fundingRate?: number | null;      // 8h perpetual funding rate (%)
+  openInterest?: number | null;     // futures open interest ($B)
+  exchangeNetflow?: number | null;  // 7d net exchange flow (K coins; negative = outflow = bullish)
+  mvrv?: number | null;             // Market Value / Realized Value ratio
+  tvl?: number | null;              // DeFi Total Value Locked ($B)
+  activeAddresses?: number | null;  // daily active addresses (thousands)
 }
 
 // On-chain dominance is DERIVED from the caps (CRYPTO-DOM) — the same
@@ -109,16 +115,16 @@ export interface CryptoOnChain {
 // the static reference dataset it always was (honestly labeled at the
 // rendering sites).
 export const CRYPTO_ONCHAIN: Record<string, CryptoOnChain> = {
-  BTC:   { dominance: assetDominance('BTC'), fundingRate: 0.012, openInterest: 32.5, exchangeNetflow: -42.0, mvrv: 2.1, activeAddresses: 950 },
-  ETH:   { dominance: assetDominance('ETH'), fundingRate: 0.009, openInterest: 14.2, exchangeNetflow: -180.0, mvrv: 1.6, tvl: 58.0, activeAddresses: 480 },
-  BNB:   { dominance: assetDominance('BNB'), fundingRate: 0.005, openInterest: 0.9,  exchangeNetflow: 12.0,  mvrv: 1.4, tvl: 5.2,  activeAddresses: 210 },
-  SOL:   { dominance: assetDominance('SOL'), fundingRate: 0.021, openInterest: 3.8,  exchangeNetflow: -310.0, mvrv: 2.8, tvl: 9.5,  activeAddresses: 1250 },
-  ADA:   { dominance: assetDominance('ADA'), fundingRate: 0.004, openInterest: 0.5,  exchangeNetflow: 45.0,  mvrv: 1.1, tvl: 0.4,  activeAddresses: 65 },
-  AVAX:  { dominance: assetDominance('AVAX'), fundingRate: 0.015, openInterest: 0.6,  exchangeNetflow: -22.0, mvrv: 1.3, tvl: 1.3,  activeAddresses: 48 },
-  DOT:   { dominance: assetDominance('DOT'), fundingRate: 0.002, openInterest: 0.3,  exchangeNetflow: 18.0,  mvrv: 0.9, tvl: 0.2,  activeAddresses: 32 },
-  POL:   { dominance: assetDominance('POL'), fundingRate: 0.011, openInterest: 0.4,  exchangeNetflow: -65.0, mvrv: 1.2, tvl: 0.9,  activeAddresses: 410 },
-  LINK:  { dominance: assetDominance('LINK'), fundingRate: 0.008, openInterest: 0.7,  exchangeNetflow: -15.0, mvrv: 1.5, tvl: 0.6,  activeAddresses: 38 },
-  UNI:   { dominance: assetDominance('UNI'), fundingRate: 0.006, openInterest: 0.3,  exchangeNetflow: 8.0,   mvrv: 1.2, tvl: 4.8,  activeAddresses: 22 },
-  AAVE:  { dominance: assetDominance('AAVE'), fundingRate: 0.014, openInterest: 0.25, exchangeNetflow: -4.5,  mvrv: 1.7, tvl: 11.2, activeAddresses: 9 },
-  SKY:   { dominance: assetDominance('SKY'), fundingRate: 0.007, openInterest: 0.1,  exchangeNetflow: -1.2,  mvrv: 1.4, tvl: 5.4,  activeAddresses: 4 },
+  BTC:   { dominance: assetDominance('BTC'), fundingRate: null, openInterest: null, exchangeNetflow: null, mvrv: null, activeAddresses: null },
+  ETH:   { dominance: assetDominance('ETH'), fundingRate: null, openInterest: null, exchangeNetflow: null, mvrv: null, tvl: null, activeAddresses: null },
+  BNB:   { dominance: assetDominance('BNB'), fundingRate: null, openInterest: null,  exchangeNetflow: null,  mvrv: null, tvl: null,  activeAddresses: null },
+  SOL:   { dominance: assetDominance('SOL'), fundingRate: null, openInterest: null,  exchangeNetflow: null, mvrv: null, tvl: null,  activeAddresses: null },
+  ADA:   { dominance: assetDominance('ADA'), fundingRate: null, openInterest: null,  exchangeNetflow: null,  mvrv: null, tvl: null,  activeAddresses: null },
+  AVAX:  { dominance: assetDominance('AVAX'), fundingRate: null, openInterest: null,  exchangeNetflow: null, mvrv: null, tvl: null,  activeAddresses: null },
+  DOT:   { dominance: assetDominance('DOT'), fundingRate: null, openInterest: null,  exchangeNetflow: null,  mvrv: null, tvl: null,  activeAddresses: null },
+  POL:   { dominance: assetDominance('POL'), fundingRate: null, openInterest: null,  exchangeNetflow: null, mvrv: null, tvl: null,  activeAddresses: null },
+  LINK:  { dominance: assetDominance('LINK'), fundingRate: null, openInterest: null,  exchangeNetflow: null, mvrv: null, tvl: null,  activeAddresses: null },
+  UNI:   { dominance: assetDominance('UNI'), fundingRate: null, openInterest: null,  exchangeNetflow: null,   mvrv: null, tvl: null,  activeAddresses: null },
+  AAVE:  { dominance: assetDominance('AAVE'), fundingRate: null, openInterest: null, exchangeNetflow: null,  mvrv: null, tvl: null, activeAddresses: null },
+  SKY:   { dominance: assetDominance('SKY'), fundingRate: null, openInterest: null,  exchangeNetflow: null,  mvrv: null, tvl: null,  activeAddresses: null },
 };

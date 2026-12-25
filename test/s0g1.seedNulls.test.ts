@@ -37,15 +37,17 @@ describe("S0G-1 — seed price fields are null (unavailable), never invented lev
     expect(formatIndexValue(24850)).toBe("24,850");
   });
 
-  it("getMarketSummary counts no up/down moves on null index data", () => {
+  it("getMarketSummary reports UNAVAILABLE (null) up/down counts on null data — never a measured zero", () => {
     const summary = getMarketSummary();
-    expect(summary.indianUp).toBe(0);
-    expect(summary.indianDown).toBe(0);
-    expect(summary.foreignUp).toBe(0);
-    expect(summary.foreignDown).toBe(0);
-    // S0G-2: COMMODITIES are null too — no up/down counts on unobserved data.
-    expect(summary.commUp).toBe(0);
-    expect(summary.commDown).toBe(0);
+    // S0G audit (C1): with no observations the counts are null
+    // (unavailable) — 0 would be a fabricated "everything fell".
+    expect(summary.indianUp).toBeNull();
+    expect(summary.indianDown).toBeNull();
+    expect(summary.foreignUp).toBeNull();
+    expect(summary.foreignDown).toBeNull();
+    // S0G-2: COMMODITIES are null too — unavailable, not zero.
+    expect(summary.commUp).toBeNull();
+    expect(summary.commDown).toBeNull();
   });
 
   it("S0G-2: commodity and forex scorers return score null on unobserved seed rows", () => {

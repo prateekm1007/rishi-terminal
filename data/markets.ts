@@ -151,12 +151,21 @@ export const COMMODITIES: CommodityData[] = [
 ];
 
 export function getMarketSummary() {
-  const indianUp = INDIAN_INDEXES.filter(i => i.changePct !== null && i.changePct > 0).length;
-  const indianDown = INDIAN_INDEXES.filter(i => i.changePct !== null && i.changePct < 0).length;
-  const foreignUp = FOREIGN_INDEXES.filter(i => i.changePct !== null && i.changePct > 0).length;
-  const foreignDown = FOREIGN_INDEXES.filter(i => i.changePct !== null && i.changePct < 0).length;
-  const commUp = COMMODITIES.filter(c => c.changePct !== null && c.changePct > 0).length;
-  const commDown = COMMODITIES.filter(c => c.changePct !== null && c.changePct < 0).length;
+  // S0G audit (2026-12-25, C1): an unobserved universe must not present a
+  // MEASURED ZERO. When no row in a group carries an observation, that
+  // group's up/down counts are null (unavailable) — 0 is reserved for "all
+  // observed rows moved down", a real measurement.
+  const counted = <T extends { changePct: number | null }>(rows: T[], up: boolean) => {
+    const observed = rows.filter(r => r.changePct !== null);
+    if (observed.length === 0) return null;
+    return observed.filter(r => (up ? r.changePct! > 0 : r.changePct! < 0)).length;
+  };
+  const indianUp = counted(INDIAN_INDEXES, true);
+  const indianDown = counted(INDIAN_INDEXES, false);
+  const foreignUp = counted(FOREIGN_INDEXES, true);
+  const foreignDown = counted(FOREIGN_INDEXES, false);
+  const commUp = counted(COMMODITIES, true);
+  const commDown = counted(COMMODITIES, false);
   
   const nifty = INDIAN_INDEXES.find(i => i.symbol === 'NIFTY50');
   const sp500 = FOREIGN_INDEXES.find(i => i.symbol === 'SPX');

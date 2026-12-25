@@ -481,11 +481,15 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
                     <div style={{ fontSize: 22, fontWeight: 700, fontFamily: 'monospace', color: '#D4AF37', marginBottom: 4 }}>
                       {commodity.productionCost.toLocaleString()} {commodity.unit}
                     </div>
-                    <div style={{ fontSize: 11, fontWeight: 700, marginBottom: 6, color: (costMargin ?? 0) > 30 ? '#22C55E' : (costMargin ?? 0) < 5 ? '#EF4444' : '#D4AF37' }}>
-                      {(costMargin ?? 0).toFixed(0)}% ABOVE BREAKEVEN
+                    {/* S0G audit: an unavailable margin says so — never a
+                        fabricated "0% above breakeven". */}
+                    <div style={{ fontSize: 11, fontWeight: 700, marginBottom: 6, color: costMargin === undefined || costMargin === null ? 'var(--text-muted)' : costMargin > 30 ? '#22C55E' : costMargin < 5 ? '#EF4444' : '#D4AF37' }}>
+                      {costMargin === undefined || costMargin === null ? 'MARGIN UNAVAILABLE' : `${costMargin.toFixed(0)}% ABOVE BREAKEVEN`}
                     </div>
                     <div style={{ fontSize: 10, color: 'var(--text-muted)', lineHeight: 1.5 }}>
-                      {(costMargin ?? 0) > 30 ? 'Producers highly profitable — watch for supply response' : (costMargin ?? 0) < 5 ? 'Near breakeven — supply cuts likely' : 'Marginal profitability zone'}
+                      {costMargin === undefined || costMargin === null
+                        ? 'No live price or reference margin for this row — unavailable, never estimated.'
+                        : costMargin > 30 ? 'Producers highly profitable — watch for supply response' : costMargin < 5 ? 'Near breakeven — supply cuts likely' : 'Marginal profitability zone'}
                     </div>
                   </div>
                 )}
@@ -556,17 +560,24 @@ export function CommodityDetailClient({ commodity }: { commodity: Commodity }) {
                 )}
               </div>
             </div>
-            {/* 52W Range */}
+            {/* 52W Range — S0G audit: with no observed position there is NO
+                marker at all (the old `pos52w ?? 0` drew a zero-position
+                bar while the text said Unavailable — a visual zero the data
+                never supported). The bar renders only when pos52w is real. */}
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>52-WEEK PRICE RANGE</div>
               <div style={{ position: 'relative', height: 48, background: 'var(--bg-secondary)', borderRadius: 8, overflow: 'hidden', marginBottom: 12 }}>
-                <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pos52w ?? 0}%`, background: scoreColor(pos52w ?? 0), opacity: 0.15, borderRadius: '8px 0 0 8px' }} />
-                <div style={{ position: 'absolute', left: `calc(${pos52w ?? 0}% - 2px)`, top: 0, bottom: 0, width: 4, background: scoreColor(pos52w ?? 0) }} />
+                {pos52w !== null ? (
+                  <>
+                    <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pos52w}%`, background: scoreColor(pos52w), opacity: 0.15, borderRadius: '8px 0 0 8px' }} />
+                    <div style={{ position: 'absolute', left: `calc(${pos52w}% - 2px)`, top: 0, bottom: 0, width: 4, background: scoreColor(pos52w) }} />
+                  </>
+                ) : null}
                 <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>Low: {commodity.low52w === null ? 'Unavailable' : commodity.low52w.toLocaleString()}</div>
                 <div style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>High: {commodity.high52w === null ? 'Unavailable' : commodity.high52w.toLocaleString()}</div>
               </div>
               <div style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-secondary)' }}>
-                At <strong style={{ color: scoreColor(pos52w ?? 0) }}>{pos52w === null ? 'Unavailable' : `${pos52w.toFixed(0)}%`}</strong> of 52-week range
+                At <strong style={{ color: pos52w === null ? 'var(--text-muted)' : scoreColor(pos52w) }}>{pos52w === null ? 'Unavailable' : `${pos52w.toFixed(0)}%`}</strong> of 52-week range
               </div>
             </div>
 

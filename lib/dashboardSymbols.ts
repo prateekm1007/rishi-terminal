@@ -15,13 +15,16 @@ export const TOP_CRYPTO = [
   { symbol:"BNB", name:"BNB",      icon:"B", color:"#F0B90B" },
 ];
 
+// Index levels are quoted in points, not US dollars. Keep the denomination
+// beside each symbol so the dashboard cannot accidentally apply the crypto /
+// commodity USD prefix to an index tile (C7 / C34).
 export const WORLD_MARKETS = [
-  { label:"S&P 500",    sym:"SPX"  },
-  { label:"Dow Jones",  sym:"DJI"  },
-  { label:"Nasdaq",     sym:"IXIC" },
-  { label:"DAX",        sym:"DAX"  },
-  { label:"FTSE 100",   sym:"FTSE" },
-  { label:"Hang Seng",  sym:"HSI"  },
+  { label:"S&P 500",    sym:"SPX",  usd:false },
+  { label:"Dow Jones",  sym:"DJI",  usd:false },
+  { label:"Nasdaq",     sym:"IXIC", usd:false },
+  { label:"DAX",        sym:"DAX",  usd:false },
+  { label:"FTSE 100",   sym:"FTSE", usd:false },
+  { label:"Hang Seng",  sym:"HSI",  usd:false },
 ];
 
 export const STATS = [

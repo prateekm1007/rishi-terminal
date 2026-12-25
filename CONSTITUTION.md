@@ -428,6 +428,19 @@ outstanding limitation must be recorded in the appropriate operational documenta
 this Constitution requires that such approved values exist and be evidenced, and it
 does not invent them.
 
+*As-of baseline, 2026-12-25 (inspected operational record; this amendment does not
+imply these requirements are satisfied):*
+
+- *PITR restore drill: `PENDING`, as recorded in `docs/ROADMAP-STATUS.md` (L5-05).*
+- *Approved numeric RTO: `NOT ESTABLISHED` in the inspected operational record
+  (`docs/RELEASE.md` records no approved numeric RTO value).*
+- *Approved numeric RPO: `NOT ESTABLISHED` in the inspected operational record
+  (`docs/RELEASE.md` records no approved numeric RPO value).*
+- *Approving authority: `NOT RECORDED` in the inspected operational record.*
+- *C40 recovery proof and C41 certification are `NOT SATISFIED` until the RTO/RPO
+  values are approved, recorded with their approving authority, and the required
+  drills pass. No target or approval is invented here.*
+
 Demonstrate recovery through actual drills, not documentation alone. Test provider
 outage, malformed or partial payloads, rate limiting, stale data, database
 unavailability, missed schedules, failed deployments and backup restoration.

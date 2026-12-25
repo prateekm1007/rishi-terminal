@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { STOCKS, SEED_STATUS, SEED_CAPTURED_AT } from '@/data/stocks';
 import { normalizeSymbolInput } from '@/lib/registry/validateInput'; // R5: unified input gate
+import { resolveStockMetrics } from '@/lib/scoring';
 
 /**
  * N1 (round 3): single-symbol free display record.
@@ -29,11 +30,32 @@ export async function GET(
     return NextResponse.json({ error: 'Unknown symbol' }, { status: 404 });
   }
 
+  // COHERENCE (auditor 2026-12-25, C36): the same seed-basis resolution
+  // the stock page's resolver produces, carried additively so the page
+  // and this API cannot present two different truths for the same
+  // symbol. No quote operand is attested here, so P/B is on the declared
+  // seed basis — a cached price of unknown freshness must never divide
+  // into seed book value. The raw `stock` record stays for the chat
+  // consumer.
+  const resolved = resolveStockMetrics(key);
+  const resolvedBlock = resolved
+    ? {
+        pbPriceBasis: resolved.pbPriceBasis,
+        pe: resolved.sourced.pe,
+        pb: resolved.sourced.pb,
+        roe: resolved.sourced.roe,
+        roce: resolved.sourced.roce,
+        mktcap: resolved.sourced.mktcap,
+        bvps: resolved.sourced.bvps,
+      }
+    : null;
+
   return NextResponse.json(
     {
       stock,
       seedStatus: SEED_STATUS,
       seedCapturedAt: SEED_CAPTURED_AT,
+      resolved: resolvedBlock,
     },
     {
       headers: {

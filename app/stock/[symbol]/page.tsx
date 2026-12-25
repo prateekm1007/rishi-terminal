@@ -13,7 +13,7 @@ import { RishiCouncil } from '@/components/stock/RishiCouncil';
 import { buildEliteKnowledgeGraph } from '@/lib/consensus/eliteGraph';
 import { resolveTickerSymbol } from '@/lib/registry/registryAudit'; // T12: ticker aliases (seed-validated server path)
 import { generateStockDetail } from '../../../data/stockDetails';
-import { serveCachedQuotes } from '@/lib/quotePath'; // X3+Y1+Y2: SSR peek — the last cached quotes, read-only
+import { isQuoteFresh, serveCachedQuotes } from '@/lib/quotePath'; // X3+Y1+Y2: SSR peek — the last cached quotes, read-only
 // P0 (Round 52): the observation label derives market state from IST
 // trading hours at display time (lib/pricePresentation) — the page no
 // longer freezes a regen-time market state into the HTML.
@@ -204,7 +204,17 @@ export default async function StockPage({ params }: StockPageProps) {
   // = 1.06x, not the seed-price 2.27x). Build phase / cache miss: no
   // operand, the derivation falls back to the seed price and declares
   // that basis.
-  const resolved = resolveStockMetrics(key, null, initialQuote?.price ?? null);
+  // C36 (auditor 2026-12-25): the operand is attested fresh only when the
+  // peeked observation is inside the quote-freshness window — a cached
+  // price from weeks ago must not divide into seed book value as if it
+  // were the displayed price (the header labels it stale; the P/B must
+  // not silently claim it).
+  const resolved = resolveStockMetrics(
+    key,
+    null,
+    initialQuote?.price ?? null,
+    initialQuote ? isQuoteFresh(initialQuote.observedAt, Date.now()) : false,
+  );
   // Round-47 P0-8: the QVPS pillars read P/E, P/B and market cap —
   // price-derived inputs. While the exchange-data license is pending the
   // dual-gauge is not produced (the client renders the honest absent

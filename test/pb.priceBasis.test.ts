@@ -49,7 +49,7 @@ describe("P1 — P/B uses ONE price basis (the header's displayed price)", () =>
   });
 
   it("RELIANCE with the displayed quote derives P/B on the DISPLAYED price", () => {
-    const r = resolveStockMetrics("RELIANCE", null, RELIANCE_DISPLAYED);
+    const r = resolveStockMetrics("RELIANCE", null, RELIANCE_DISPLAYED, true);
     expect(r).not.toBeNull();
     expect(r!.sourced.pb.value).toBeCloseTo(RELIANCE_DISPLAYED / RELIANCE_BVPS, 3);
     expect(r!.sourced.pb.value).toBeCloseTo(1.06, 2);
@@ -76,7 +76,7 @@ describe("P1 — P/B uses ONE price basis (the header's displayed price)", () =>
   });
 
   it("the scoring basis is untouched — the record keeps the registry price (parity preserved)", () => {
-    const r = resolveStockMetrics("RELIANCE", null, RELIANCE_DISPLAYED);
+    const r = resolveStockMetrics("RELIANCE", null, RELIANCE_DISPLAYED, true);
     expect(r!.stock.price).toBe(RELIANCE_SEED_PRICE);
     expect(r!.metrics.pb).toBeCloseTo(RELIANCE_DISPLAYED / RELIANCE_BVPS, 3);
   });

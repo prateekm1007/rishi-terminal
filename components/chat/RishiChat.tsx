@@ -44,6 +44,16 @@ export default function RishiChat({ stock }: Props) {
   const [challengeProgress, setChallengeProgress] = useState<{ hashes: number; required: number } | null>(null);
   const { t } = useLanguage();
 
+  // C6 (auditor 2026-12-25): the footer label derives from the latest
+  // reply's server provenance — a model is named only when a reply
+  // supplied it (M7 §4, the same rule as app/rishis/page.tsx). The old
+  // i18n badge hardcoded a vendor name in the empty state, before any
+  // provider could have answered.
+  const lastProvenance = [...messages].reverse().find(m => m.role === 'rishi')?.provenance;
+  const modelLabel = lastProvenance
+    ? `Powered by ${lastProvenance.provider} ${lastProvenance.model}`
+    : 'Model: not yet reported';
+
   const quickPrompts = [
     t('chat.quickPrompts.view'),
     t('chat.quickPrompts.buyHoldSell'),
@@ -407,7 +417,7 @@ export default function RishiChat({ stock }: Props) {
             <div style={{ fontSize: "28px", marginBottom: "10px" }}>💬</div>
             <div style={{ color: "var(--text-muted)" }}>{t("chat.askAbout")} {debateMode ? t("chat.askTheRishis") : rishi?.name} {stock.symbol}</div>
             <div style={{ fontSize: 11, color: "#334155", marginTop: 6 }}>
-              {t("chat.poweredBy")} · {t("chat.personalityDriven")}
+              {modelLabel} · {t("chat.personalityDriven")}
             </div>
           </div>
         )}

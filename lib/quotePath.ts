@@ -130,6 +130,33 @@ export interface ServedQuote {
   sessionDate: string;
 }
 
+/**
+ * The quote-cache freshness window (seconds): an observation younger
+ * than this belongs to the current snapshot family — the same bound
+ * /api/health's coverage probe counts quotes as fresh by
+ * (QUOTE_COVERAGE_WINDOW_S in lib/health/probe re-exports this value).
+ * ONE definition (Rule 14): snapshot-coherence checks elsewhere (the
+ * stock page's P/B operand, the verdicts producer) must not invent a
+ * second window.
+ */
+export const QUOTE_FRESH_WINDOW_S = 1800;
+
+/**
+ * True iff an upstream observation time is present, parseable, and
+ * within the freshness window ending at `nowMs`. A missing/unparseable
+ * observation time is NEVER fresh (fail-closed, Rules 2/16 — serve
+ * time must not impersonate observation time, C35), and a future
+ * timestamp is not fresh either (clock-skewed provenance proves
+ * nothing about the current snapshot).
+ */
+export function isQuoteFresh(observedAt: string | null | undefined, nowMs: number): boolean {
+  if (typeof observedAt !== "string" || !observedAt) return false;
+  const t = Date.parse(observedAt);
+  if (!Number.isFinite(t)) return false;
+  const ageMs = nowMs - t;
+  return ageMs >= 0 && ageMs <= QUOTE_FRESH_WINDOW_S * 1000;
+}
+
 export interface ServeQuoteDeps {
   /** Overrides the canonical live-price refresher (tests inject stubs). */
   fetchUpstream?: (symbol: string) => Promise<CachedQuote | null>;

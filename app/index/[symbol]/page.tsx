@@ -2,14 +2,23 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { useMemo } from 'react';
 import { INDIAN_INDEXES, GLOBAL_INDEXES, getIndexBySymbol, formatIndexValue } from '../../../data/indexes';
+import { useLivePrices } from '../../../hooks/useLivePrices';
+import { INDEX_FEED_SYMBOLS, feedSymbolsForIndexes, overlayIndexLive } from '../../../lib/markets/indexDetail';
 
 export default function IndexPage() {
   const params = useParams();
   const symbol = params.symbol as string;
-  const indexData = getIndexBySymbol(symbol);
+  const allIndexes = useMemo(() => [...INDIAN_INDEXES, ...GLOBAL_INDEXES], []);
+  // C3 (auditor 2026-12-25): the SAME live feed the homepage tiles use —
+  // the seed rows carry no feed by design, so without this the page
+  // showed "Unavailable" for indices the tiles showed live.
+  const feedSymbols = useMemo(() => feedSymbolsForIndexes(allIndexes), [allIndexes]);
+  const { prices } = useLivePrices(feedSymbols);
+  const seedRow = getIndexBySymbol(symbol);
 
-  if (!indexData) {
+  if (!seedRow) {
     return (
       <main className="page-bg">
         <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
@@ -25,8 +34,8 @@ export default function IndexPage() {
     );
   }
 
+  const indexData = overlayIndexLive(seedRow, prices[INDEX_FEED_SYMBOLS[seedRow.symbol] ?? '']);
   const posChange = indexData.change !== null && indexData.change >= 0;
-  const allIndexes = [...INDIAN_INDEXES, ...GLOBAL_INDEXES];
 
   return (
     <main className="page-bg">
@@ -61,6 +70,11 @@ export default function IndexPage() {
               <div style={{ fontSize: 20, color: indexData.change === null ? 'var(--text-muted)' : posChange ? 'var(--accent-green)' : 'var(--accent-red)', fontWeight: 700, marginTop: 8 }}>
                 {indexData.change === null || indexData.changePct === null ? 'Unavailable' : `${posChange ? '+' : ''}${indexData.change} (${posChange ? '+' : ''}${indexData.changePct}%)`}
               </div>
+              {indexData.liveAttribution && (
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>
+                  {indexData.liveAttribution}
+                </div>
+              )}
             </div>
           </div>
 
@@ -130,8 +144,8 @@ export default function IndexPage() {
             </div>
             <div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8 }}>Today</div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: posChange ? 'var(--accent-green)' : 'var(--accent-red)' }}>
-                {posChange ? '+' : ''}{indexData.changePct}%
+              <div style={{ fontSize: 18, fontWeight: 700, color: indexData.changePct === null ? 'var(--text-muted)' : posChange ? 'var(--accent-green)' : 'var(--accent-red)' }}>
+                {indexData.changePct === null ? 'Unavailable' : `${posChange ? '+' : ''}${indexData.changePct}%`}
               </div>
             </div>
           </div>
@@ -142,7 +156,8 @@ export default function IndexPage() {
             ALL INDEXES — CLICK TO COMPARE
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 16 }}>
-            {allIndexes.map(idx => {
+            {allIndexes.map(rawIdx => {
+              const idx = overlayIndexLive(rawIdx, prices[INDEX_FEED_SYMBOLS[rawIdx.symbol] ?? '']);
               const isActive = idx.symbol === indexData.symbol;
               const idxPos = idx.change !== null && idx.change >= 0;
               return (

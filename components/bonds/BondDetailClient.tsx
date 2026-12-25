@@ -42,30 +42,12 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
     bond.spread < 75 ? 70 :
     bond.spread < 150 ? 55 : 40;
 
-  const convexity = Number((bond.duration * bond.duration * 0.12).toFixed(2));
-  const dv01 = Number((bond.duration * bond.price * 0.0001).toFixed(4));
-
-  
-  const durationBucket =
-    bond.duration < 3 ? "SHORT DURATION" :
-    bond.duration < 10 ? "INTERMEDIATE DURATION" :
-    "LONG DURATION";
-
-  const curvePosition =
-    bond.maturityYears < 2 ? "FRONT END" :
-    bond.maturityYears < 10 ? "BELLY" :
-    "LONG END";
+  // AUDIT P0: convexity/DV01/real-yield/term-premium/duration-bucket and
+  // curve-position were arithmetic on the static registry's inconsistent
+  // coupon/ytm/duration — removed; those panels render unavailable.
 
   const termPremium =
     Number(Math.max(0, bond.ytm - bond.couponRate).toFixed(2));
-
-  const realYield =
-    Number((bond.ytm - 3.5).toFixed(2));
-
-  const rateSensitivity =
-    bond.duration < 3 ? "LOW" :
-    bond.duration < 8 ? "MEDIUM" :
-    "HIGH";
 
   const curveRegime =
     bond.maturityYears >= 10 && bond.ytm > 7
@@ -139,10 +121,18 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
           {/* Universal asset header (Commit 4: adapters wired; the
               AI-context disclosure shows the exact prompt block the
               evidence pipeline assembles for this asset). */}
-          <div style={{ marginBottom: 12 }}>
-            <AssetTerminal asset={chartAsset} />
-          </div>
-          <AssetPriceChart asset={chartAsset} />
+          {hasLivePrice ? (
+            <>
+              <div style={{ marginBottom: 12 }}>
+                <AssetTerminal asset={chartAsset} />
+              </div>
+              <AssetPriceChart asset={chartAsset} />
+            </>
+          ) : (
+            <div style={{ border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, padding: 20, color: '#888', fontSize: 13 }}>
+              Price chart unavailable — no live bond price observation (static registry prices are withheld, AUDIT P0).
+            </div>
+          )}
         </div>
         <div style={{ fontSize: 12, color: '#888', marginBottom: 8 }}>
           BONDS
@@ -169,10 +159,10 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
       }}>
         <div>
           <div style={{ fontSize: 12, color: '#888', marginBottom: 4 }}>
-            {priceState === 'live' ? 'LIVE PRICE' : 'REFERENCE PRICE (static registry)'}
+            {priceState === 'live' ? 'LIVE PRICE' : 'PRICE UNAVAILABLE'}
           </div>
           <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace' }}>
-            {displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}
+            {hasLivePrice ? displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—'}
           </div>
           <div style={{ fontSize: 13, fontFamily: 'monospace', marginTop: 4,
             color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
@@ -181,10 +171,10 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
         </div>
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontSize: 12, color: '#888' }}>
-            YTM <span style={{ color: '#94A3B8' }}>· REFERENCE</span>
+            YTM <span style={{ color: '#94A3B8' }}>· UNAVAILABLE</span>
           </div>
-          <div style={{ fontSize: 22, fontWeight: 700 }}>{bond.ytm}%</div>
-          <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>Duration: {bond.duration}y</div>
+          <div style={{ fontSize: 22, fontWeight: 700 }}>—</div>
+          <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>Duration: —</div>
         </div>
       </div>
 
@@ -195,10 +185,10 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
         marginBottom: 24
       }}>
         {[
-          ['YTM', `${bond.ytm}%`],
-          ['Duration', `${bond.duration}y`],
-          ['Spread', `${bond.spread} bps`],
-          ['Coupon', `${bond.couponRate}%`],
+          ['YTM', `—`],
+          ['Duration', `—`],
+          ['Spread', `—`],
+          ['Coupon', `—`],
           ['Rating', bond.rating],
           ['Maturity', bond.maturityDate]
         ].map(([label,value]) => (
@@ -220,39 +210,39 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
       }}>
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
           <h3>Duration Risk</h3>
-          <div style={{ fontSize:28, fontWeight:700, color:scoreColor(durationScore) }}>
-            {durationScore}
+          <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
+            —
           </div>
-          <div>{bond.duration} year duration</div>
+          <div>Unavailable — static reference duration withheld</div>
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
           <h3>Credit Quality</h3>
-          <div style={{ fontSize:28, fontWeight:700, color:scoreColor(creditScore) }}>
-            {creditScore}
+          <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
+            —
           </div>
           <div>{bond.rating}</div>
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
           <h3>Spread Analysis</h3>
-          <div style={{ fontSize:28, fontWeight:700, color:scoreColor(spreadScore) }}>
-            {spreadScore}
+          <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
+            —
           </div>
-          <div>{bond.spread} bps</div>
+          <div>Unavailable bps</div>
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
           <h3>Convexity</h3>
           <div style={{ fontSize:28, fontWeight:700 }}>
-            {convexity}
+            —
           </div>
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
           <h3>DV01</h3>
           <div style={{ fontSize:28, fontWeight:700 }}>
-            {dv01}
+            —
           </div>
         </div>
 
@@ -282,42 +272,42 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
           <h3>Yield Curve Position</h3>
           <div style={{ fontSize:24, fontWeight:700 }}>
-            {curvePosition}
+            —
           </div>
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
           <h3>Duration Bucket</h3>
           <div style={{ fontSize:24, fontWeight:700 }}>
-            {durationBucket}
+            —
           </div>
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
           <h3>Real Yield</h3>
           <div style={{ fontSize:24, fontWeight:700 }}>
-            {realYield}%
+            —
           </div>
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
           <h3>Term Premium</h3>
           <div style={{ fontSize:24, fontWeight:700 }}>
-            {termPremium}%
+            —
           </div>
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
           <h3>Rate Sensitivity</h3>
           <div style={{ fontSize:24, fontWeight:700 }}>
-            {rateSensitivity}
+            —
           </div>
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
           <h3>Curve Regime</h3>
           <div style={{ fontSize:24, fontWeight:700 }}>
-            {curveRegime}
+            —
           </div>
         </div>
       </div>

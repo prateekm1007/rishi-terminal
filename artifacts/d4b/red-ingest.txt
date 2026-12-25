@@ -1,0 +1,12 @@
+ ❯ test/d4b.filingsIngest.test.ts:8:1
+      6| import { createHash } from "node:crypto";
+      7| import { describe, it, expect, vi } from "vitest";
+      8| import {
+       | ^
+      9|   announcementsUrl,
+     10|   isTranscriptAnnouncement,
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  15:29:39
+   Duration  296ms (transform 57%, setup 26%, worker 17%, environment 1%)

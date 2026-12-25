@@ -28,9 +28,22 @@ type SearchResult = {
   sector?: string;
 };
 
+/**
+ * Unlisted subsidiaries that must never surface as tradable stocks in
+ * search (audit 2026-12-25): RRVL (Reliance Retail Ventures Ltd) is an
+ * unlisted Reliance Industries subsidiary — no NSE/BSE listing exists
+ * and no live quote can ever arrive for it, yet it was returned as a
+ * stock beside listed names. The seed registry row itself is owned by
+ * the universe lanes (#358/#430) and untouched; this exclusion is
+ * search-surface only.
+ */
+const UNLISTED_SEARCH_EXCLUSIONS = new Set(["RRVL"]);
+
 /** The searchable candidates, derived once from the registries. */
 const CANDIDATES: Array<{ symbol: string; name: string; category: Category; url: string; sector?: string }> = [
-  ...Object.values(STOCKS).map((s) => ({
+  ...Object.values(STOCKS)
+    .filter((s) => !UNLISTED_SEARCH_EXCLUSIONS.has(s.symbol))
+    .map((s) => ({
     symbol: s.symbol,
     name: s.name,
     category: "stock" as const,

@@ -14,9 +14,16 @@ import { readFileSync } from "node:fs";
 // below runs during module evaluation and needs them. The file carries its
 // own provenance block (source, as-of, scope); the site's
 // lib/marketHours.ts reads the same file (rule 14: one source of truth).
-const NSE_HOLIDAYS = new Set(
-  JSON.parse(readFileSync(new URL("../../data/nse-holidays.json", import.meta.url), "utf8")).holidays,
-);
+const HOLIDAY_FILE = JSON.parse(readFileSync(new URL("../../data/nse-holidays.json", import.meta.url), "utf8"));
+/** Per-year adopted holiday facts (2026 + 2027); a year without an adopted
+ *  array degrades to weekend-only (matches lib/marketHours). */
+function holidaysForYear(year) {
+  if (HOLIDAY_FILE.years && Array.isArray(HOLIDAY_FILE.years[String(year)])) {
+    return new Set(HOLIDAY_FILE.years[String(year)]);
+  }
+  return year === HOLIDAY_FILE.year ? new Set(HOLIDAY_FILE.holidays) : new Set();
+}
+const NSE_HOLIDAYS = new Set(HOLIDAY_FILE.holidays); // legacy 2026 fixtures; live checks use holidaysForYear()
 //
 // Calibration note (measured 2026-10-04, this is the point of the rewrite):
 // the Round-14 acceptance `grep -c "Key Metrics\|..."` counts matching

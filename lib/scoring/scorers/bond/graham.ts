@@ -2,12 +2,15 @@ import 'server-only';
 
 import type { Bond } from '../../../../data/bonds';
 import type { RishiScore } from '../../../types';
+import { bondPriceData } from './availability';
+import { insufficientDataScore } from '../commodity/availability';
 
 function clamp(v: number, lo = 0, hi = 100) {
   return Math.max(lo, Math.min(hi, v));
 }
 
 export function scoreGrahamBond(bond: Bond): RishiScore {
+  if (!bondPriceData(bond)) return insufficientDataScore('Graham', 'Benjamin Graham', 'Safety Margin', 'Global');
   // Graham: Safety margin, conservative
   
   // 1. Safety Margin (Yield above risk-free)

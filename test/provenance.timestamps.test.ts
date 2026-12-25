@@ -83,7 +83,7 @@ describe("P0 evidence ids — live+no-time is distinct from seed", () => {
     const pkg = await buildAiEvidencePackage("RELIANCE", {
       getFundamentals: async () => liveFundamentals(null),
       getPrice: async () => ({
-        price: 1420.5, change: 0.8, source: "yahoo", status: "LIVE" as const, observedAt: null,
+        price: 1420.5, change: 0.8, changePercent24h: 0.8, source: "yahoo", status: "LIVE" as const, observedAt: null,
         lastUpdated: null,
       }),
     });
@@ -99,7 +99,7 @@ describe("P0 evidence ids — live+no-time is distinct from seed", () => {
     const pkg = await buildAiEvidencePackage("RELIANCE", {
       getFundamentals: async () => liveFundamentals("2026-09-28T10:00:00.000Z"),
       getPrice: async () => ({
-        price: 1420.5, change: 0.8, source: "yahoo", status: "LIVE" as const,
+        price: 1420.5, change: 0.8, changePercent24h: 0.8, source: "yahoo", status: "LIVE" as const,
         observedAt: "2026-09-28T09:00:00.000Z", lastUpdated: "2026-09-28T09:00:00.000Z",
       }),
     });

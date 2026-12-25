@@ -41,6 +41,13 @@ export interface PresentationEntry {
   change?: number | null;
   source?: string | null;
   status?: string | null;
+  /** C35 (2026-12-25): the STATIC reference value, when the transport
+   *  separated it from the observation channel (`price`). A STATIC entry with
+   *  only a reference value is still STATIC — it must not collapse into
+   *  UNAVAILABLE, because the two are different claims (C35: distinct states).
+   *  The reference value never supports a LIVE claim, an observation time, or
+   *  a derived market figure. */
+  referencePrice?: number | null;
 }
 
 /** Provider transports whose quotes are delayed, not realtime ticks.
@@ -61,7 +68,11 @@ export function isDelayedSource(source: string | null | undefined): boolean {
  * Rules (fail-closed):
  * - status LIVE with a usable price  → "live"
  * - status CACHED / DERIVED / STATIC → the literal state (never relabelled live)
- * - status UNAVAILABLE, missing entry, or unusable price → "unavailable"
+ * - status STATIC may carry its value on `referencePrice` instead of `price`
+ *   (C35: the observation channel is closed to reference data) — it is still
+ *   "static", never "unavailable" and never "live"
+ * - status UNAVAILABLE, missing entry, or no usable value of either kind
+ *                                    → "unavailable"
  * - anything unrecognised            → "unavailable" (never "live" by default)
  */
 export function presentationState(
@@ -69,6 +80,10 @@ export function presentationState(
 ): PresentationState {
   if (!entry) return "unavailable";
   const usablePrice = typeof entry.price === "number" && Number.isFinite(entry.price) && entry.price > 0;
+  const usableReference =
+    typeof entry.referencePrice === "number" &&
+    Number.isFinite(entry.referencePrice) &&
+    entry.referencePrice > 0;
 
   switch (entry.status) {
     case "LIVE":
@@ -78,7 +93,7 @@ export function presentationState(
     case "DERIVED":
       return usablePrice ? "derived" : "unavailable";
     case "STATIC":
-      return usablePrice ? "static" : "unavailable";
+      return usablePrice || usableReference ? "static" : "unavailable";
     default:
       // Missing status or UNAVAILABLE or anything unknown — no honest claim
       // of freshness can be made, so the tile shows unavailable.
@@ -260,9 +275,12 @@ const AGGREGATE_RANK: Record<"static" | "cached" | "derived" | "live", number> =
  * Aggregate the presentation state for a page-level badge (dashboard/alerts).
  *
  * Rules (fail-closed, conservative):
- * - entries whose price is unusable (missing/≤0/non-finite) are EXCLUDED —
- *   they cannot support any freshness claim;
- * - an entry with a usable price but NO recognised status makes the whole
+ * - entries with no usable value (missing/≤0/non-finite) are EXCLUDED —
+ *   they cannot support any freshness claim. A STATIC entry whose value sits
+ *   on `referencePrice` (C35: reference data never rides the observation
+ *   channel) IS included: the page is showing a reference, so the badge must
+ *   say STATIC rather than claim the remaining LIVE tiles as the whole truth;
+ * - an entry with a usable value but NO recognised status makes the whole
  *   aggregate "unavailable" (an unlabelled number supports no claim);
  * - otherwise the WEAKEST state present wins: one STATIC tile among LIVE
  *   ones renders the badge STATIC — a mixed bar is never relabelled LIVE.
@@ -277,7 +295,12 @@ export function aggregatePresentationState(
     if (!entry) continue;
     const usablePrice =
       typeof entry.price === "number" && Number.isFinite(entry.price) && entry.price > 0;
-    if (!usablePrice) continue;
+    const usableReference =
+      typeof entry.referencePrice === "number" &&
+      Number.isFinite(entry.referencePrice) &&
+      entry.referencePrice > 0;
+    const usable = usablePrice || (entry.status === "STATIC" && usableReference);
+    if (!usable) continue;
     switch (entry.status) {
       case "LIVE":
         if (weakest === null) weakest = "live";

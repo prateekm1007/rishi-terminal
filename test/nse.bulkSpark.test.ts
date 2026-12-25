@@ -246,6 +246,7 @@ describe("MUST FAIL PRE-FIX: the shared-cache batch write is ONE upsert", () => 
               symbol: s,
               price: 100,
               change: null,
+              changePercent24h: null,
               currency: "INR",
               source: "yahoo-bulk",
               observedAt: "2026-10-06T09:00:00Z",

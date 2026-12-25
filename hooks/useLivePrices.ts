@@ -8,7 +8,15 @@ export interface PriceData {
    *  missing provider field is UNAVAILABILITY, never zero. `0%` is a real
    *  market observation and must never stand in for "the provider did not
    *  report this". Consumers must handle null explicitly (render an em
-   *  dash / skip); no consumer may infer null → 0. */
+   *  dash / skip); no consumer may infer null → 0.
+   *
+   *  C35 (2026-12-25): THIS FIELD IS THE OBSERVATION CHANNEL. It carries a
+   *  value only for a genuine observation — LIVE, a valid CACHED replay
+   *  (with its original `lastUpdated`), or a DERIVED figure whose inputs are
+   *  observations. A STATIC reference-table value is NOT an observation and
+   *  therefore never appears here; it travels on `referencePrice`. That is
+   *  what makes every `price > 0` liveness predicate in the UI fail closed
+   *  instead of labelling a reference "LIVE". */
   price: number | null;
   change: number | null;
   changePercent24h: number | null;
@@ -30,6 +38,17 @@ export interface PriceData {
    *  needed so an aggregate LIVE badge can honestly downgrade to DELAYED
    *  for delayed transports (yahoo). Null when not transported. */
   source: string | null;
+  /** C35 (2026-12-25): the STATIC reference-table value, VERBATIM — present
+   *  only when `status` is STATIC, absent (undefined) otherwise. It is never
+   *  scaled, converted or merged with the price channel: the reference number
+   *  is whatever the reference table says (lib/livePrice COMMODITY_STATIC_USD
+   *  / BOND_YIELDS_STATIC), and its unit/currency is the table's, not a
+   *  quote's. A surface may render it ONLY as a reference (STATIC chip), never
+   *  as a price, and no derived market figure (52W position, change, margin)
+   *  may be computed from it — it has no observation time and no session.
+   *  Undefined rather than null so the observation contract above stays a
+   *  distinct, single field. */
+  referencePrice?: number;
 }
 
 /** The NSE market state the batch payload carries top-level (U2). */
@@ -65,14 +84,24 @@ function chunkArray<T>(arr: T[], size: number): T[][] {
  * not a zeroed price). */
 export interface BatchPriceEntry {
   status?: string;
-  price?: number;
-  change?: number;
-  changePercent24h?: number;
-  volume24h?: number;
+  price?: number | null;
+  /** G6: a field the transport did not carry (or carried as JSON null) is
+   *  null, not 0 — the wire's own nulls are typed here so a fixture cannot
+   *  silently claim a shape the transport never produces. */
+  change?: number | null;
+  changePercent24h?: number | null;
+  volume24h?: number | null;
   lastUpdated?: string | null;
+  /** The upstream observation time some transports carry alongside
+   *  `lastUpdated` (the STATIC reference path sets both to null). */
+  observedAt?: string | null;
   /** Round 9: the wire's upstream source id (for honest delayed-source
    *  labelling in aggregate badges). */
   source?: string;
+  /** C35: a reference-table value the wire chose to separate from `price`.
+   *  When present it is used verbatim; a STATIC entry whose wire carries only
+   *  `price` moves that value here (hooks/useLivePrices.normalizeBatchEntry). */
+  referencePrice?: number | null;
 }
 
 /**
@@ -82,7 +111,13 @@ export interface BatchPriceEntry {
  *   - a field the provider did not report → null (never 0, never a
  *     different metric's value — the old code used `change` as a
  *     changePercent24h stand-in, mixing an absolute Δ with a percent);
- *   - a reported field passes through verbatim when finite.
+ *   - a reported field passes through verbatim when finite;
+ *   - C35 (2026-12-25): a STATIC entry is a REFERENCE, not an observation.
+ *     Its number moves to `referencePrice`; `price` (the observation channel)
+ *     is null. The status/source ride through unchanged, so the STATIC state
+ *     is preserved for presentation and can never be read as LIVE. Nothing is
+ *     invented for the reference: no observation time (a reference table has
+ *     no session) and no change.
  */
 export function normalizeBatchEntry(
   raw: BatchPriceEntry | undefined,
@@ -90,17 +125,25 @@ export function normalizeBatchEntry(
   if (!raw || raw.status === 'UNAVAILABLE') return null;
   const num = (v: unknown): number | null =>
     typeof v === 'number' && Number.isFinite(v) ? v : null;
+  // Round 9: the wire's provenance status rides through verbatim (the field
+  // the badge derivation needs); absent → null, never guessed.
+  const status = typeof raw.status === 'string' && raw.status ? raw.status : null;
+  const wirePrice = num(raw.price);
+  // C35: a reference-table value is not an observation. Split the channels so
+  // a consumer that only knows about `price` cannot render it as a quote.
+  const isReference = status === 'STATIC';
+  const referencePrice = isReference
+    ? num(raw.referencePrice) ?? wirePrice ?? undefined
+    : num(raw.referencePrice) ?? undefined;
   return {
-    price: num(raw.price),
+    price: isReference ? null : wirePrice,
+    ...(referencePrice !== undefined ? { referencePrice } : {}),
     change: num(raw.change),
     changePercent24h: num(raw.changePercent24h),
     volume24h: num(raw.volume24h),
     lastUpdated:
       typeof raw.lastUpdated === 'string' && raw.lastUpdated ? raw.lastUpdated : null,
-    // Round 9: the wire's provenance status and source id ride through
-    // verbatim (the fields the badge derivation needs); absent → null,
-    // never guessed.
-    status: typeof raw.status === 'string' && raw.status ? raw.status : null,
+    status,
     source: typeof raw.source === 'string' && raw.source ? raw.source : null,
   };
 }

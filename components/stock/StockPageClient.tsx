@@ -319,6 +319,8 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
             <LivePriceWidget stock={stock} renderedAtMs={renderedAtMs} initialEntry={initialQuote ? {
               price: initialQuote.price,
               change: initialQuote.change ?? undefined,
+              // C36: ServedQuote.change IS documented as the percent —
+              // stated on the percent channel (no cross-field guess).
               changePercent24h: initialQuote.change ?? undefined,
               source: initialQuote.source,
               status: initialQuote.status,

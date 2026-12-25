@@ -27,7 +27,6 @@ describe("G6 — normalizeBatchEntry null contract", () => {
       changePercent24h: null,
       marketCap: null,
       volume24h: null,
-      marketCap: null,
       lastUpdated: null,
       status: null,
       source: null,

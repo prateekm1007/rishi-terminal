@@ -43,6 +43,7 @@ import { readMoversSnapshot } from '@/lib/movers/store'; // LIVE-TODAY: the Top 
 import { gateSnapshotToSession, type GatedMovers } from '@/lib/movers/sessionGate'; // P0: read-time session gate
 import { readVerdictsToday, readTrackingState } from '@/lib/verdicts/store'; // TODAY-VERDICTS: the verdicts ledger + the tracking state (one read each, the same cache-read class)
 import { rankVerdictTopBuy, rankVerdictShortRadar } from '@/lib/verdicts/rank'; // TODAY-NIFTY: the ledger-sourced panel rankings
+import { readIndexStripSnapshot } from '@/lib/markets/indexStripStore'; // INDEXSTRIP: the index strip's snapshot (the same cache-read class, Y1-safe)
 import { aggregateLiveNews } from '@/lib/news/server'; // TODAY-MOVERS: the ONE live-news source (the /api/news route shares it)
 import { TodayPanel, type TodayLatestNews } from '@/components/dashboard/TodayPanel'; // DEMO-4 + LIVE-TODAY + TODAY-MOVERS: the honest Today view (server component, zero JS)
 import { TICKER_SYMS, TOP_CRYPTO, WORLD_MARKETS } from '@/lib/dashboardSymbols';
@@ -136,6 +137,11 @@ export default async function Page() {
   // ledger read the Today row uses — no second query, no vendor fetch.
   const verdictBuy = rankVerdictTopBuy(verdicts, 6);
   const verdictShorts = rankVerdictShortRadar(verdicts, 3);
+  // INDEXSTRIP: the strip's snapshot — ONE cheap read (migration 041),
+  // the same cache-read class as the movers read; the build phase
+  // fetches NOTHING (hermetic prerender — the strip renders its honest
+  // empty state until the first ISR regeneration after a warmer tick).
+  const indices = isBuildPhase() ? null : await readIndexStripSnapshot();
 
   // TODAY-MOVERS (founder order, 2026-10-13): the Today panel's news row
   // renders the live aggregation's ACTUAL state (the same ONE source the
@@ -152,7 +158,7 @@ export default async function Page() {
 
   return (
     <NamespaceProvider ns={{ dashboard, dashboard2 }}>
-      <TodayPanel movers={moversGate} latestNews={latestNews} verdicts={verdicts} tracking={tracking} />
+      <TodayPanel movers={moversGate} latestNews={latestNews} verdicts={verdicts} tracking={tracking} indices={indices} />
       <DashboardClient
         rankingsEnabled={rankings}
         rotatingStocks={rotatingStocks}

@@ -3,9 +3,11 @@ import 'server-only';
 import Link from 'next/link';
 import { trackingStatusFor, trackingLineFor } from '@/lib/demoState';
 import { MoversPanel } from '@/components/dashboard/MoversPanel'; // LIVE-TODAY: the live Top Winners / Losers / Movers view
+import { IndexStripPanel } from '@/components/dashboard/IndexStripPanel'; // INDEXSTRIP: the NIFTY 50 / SENSEX strip (FD-32)
 import { livePickFace } from '@/lib/movers/presentation'; // TODAY-FULL: the live Stock of the Day's rendered face
 import { verdictsRowText } from '@/lib/verdicts/presentation'; // TODAY-VERDICTS: the verdicts row's ONE face owner
 import type { GatedMovers } from '@/lib/movers/sessionGate'; // P0: the read-time session gate's face
+import type { IndexStripSnapshot } from '@/lib/markets/indexStrip'; // INDEXSTRIP: the strip's snapshot type
 import type { TrackingState, VerdictsTodayFace } from '@/lib/verdicts/types';
 
 /** TODAY-MOVERS: the news state the page hands the panel — the
@@ -69,11 +71,13 @@ export function TodayPanel({
   latestNews,
   verdicts,
   tracking,
+  indices,
 }: {
   movers: GatedMovers;
   latestNews: TodayLatestNews | null;
   verdicts: VerdictsTodayFace | null;
   tracking: TrackingState | null;
+  indices: IndexStripSnapshot | null;
 }) {
   const istDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   const pick = movers.snapshot?.pick ? livePickFace(movers.snapshot.pick) : null;
@@ -99,6 +103,11 @@ export function TodayPanel({
           the derivation line disclosing how the list was produced. */}
       {/* P0: the gate decides the wording — a stale snapshot keeps its
           rows (real history) but loses every "Today" claim. */}
+      {/* INDEXSTRIP: the NIFTY 50 / SENSEX strip — per-row source
+          and as-of stamped (the founder's "Source: BSE" requirement), the
+          honest empty slot when a leg has no observation. */}
+      <IndexStripPanel indices={indices} />
+
       <MoversPanel movers={movers} />
 
       <div style={{ display: "grid", gap: 8, marginTop: 14, fontSize: 13, lineHeight: 1.6 }}>

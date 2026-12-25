@@ -898,3 +898,67 @@ dashboard."
 - **Battery**: tsc 0; eslint 236 = ratchet exactly; vitest 231 files /
   2530 tests (17 new legs); encoding PASS; validate:stocks 896 clean;
   parity 0; build 1020/1020; ISR gate PASS; budgets OK.
+
+## 2026-12-25 — Steward ledger: #502, #507, #510 merged; production ingest stall diagnosed (open)
+
+- **#502 merged** `c73d997c6d9a4f3b7f587a56ea090fcd3fdf0e3c` at
+  2026-12-25T08:46:01Z from exact HEAD `7998e8e75369cbba4c3aba7c0919acc2cc8861d1`;
+  exact-head CI `51754622999` PASS 5/5; main-push CI `51757611077` PASS 5/5.
+- **#507 merged** `40099d946ded6abc46c7236811cf4e42b9bf4863` at
+  2026-12-25T09:32:16Z from exact HEAD
+  `5caec000e5fc6f6ad70f398a2d9e287c849f3dd5` (docs-only handoff; does not
+  start the C8 production clock); CI `51760101749` PASS 5/5.
+- **#510 merged** `c4305c05b2dc261f007b5fab3dd328892a14e566` at
+  2026-12-25T09:56:22Z from exact HEAD
+  `a2a79d686a4b2553f826f13d2fbb7dbe59bb184f` (successor to #506: rendered
+  root/global error-boundary tests, honest client-side bounded logging);
+  exact-head CI `51765343636` PASS 5/5, every job executed. The Vercel
+  deployment check FAILED on the Vercel-side build rate limit — not a code
+  verdict. Production `/api/version` observed
+  `c73d997c6d9a4f3b7f587a56ea090fcd3fdf0e3c` at 10:06:10Z: the flip to
+  `c4305c05` was still PENDING at last observation (re-poll required; do
+  not claim deployed until the observed sha matches).
+- **C8 budget**: next safe production-relevant merge 2026-12-25T10:56:22Z
+  (one hour after #510). Nothing production-relevant merges before then.
+- **Production ingest stall (P0 — diagnosed, root cause open)**: live
+  `/api/health` probe 2026-12-25T10:03:52Z = `degraded`, db reachable,
+  `lastPriceIngestAt` 2026-11-23T09:59:06Z, `lastFundamentalsIngestAt`
+  2026-11-24T13:53:22Z, quote coverage 0/896 fresh, reasons name both
+  staleness SLO breaches (honest fail-closed, no fabricated freshness).
+  Code-verified mechanism: the warmer logs a `quotes_warm` ingestion row
+  only on authenticated in-session ticks (off-session no-ops deliberately
+  log nothing — G6); `nightly_snapshot` + `ingest_financials` rows carry
+  the fundamentals signal. The `quotes-warm` GitHub workflow IS firing
+  (runs present 2026-12-22…25); recent in-session runs mostly FAIL, and
+  the one success (2026-12-25T03:55Z, run `51720460797`) falls on the
+  Christmas holiday (NSE closed — no-op 200, nothing logged, consistent).
+  Failure class is UNVERIFIED from the sandbox (Actions log download and
+  direct POST probes are egress-blocked): candidates are a warmer/callee
+  secret mismatch (fail-closed 401), `QUOTES_WARM_SECRET`/`CRON_SECRET`
+  unset in the Vercel production environment (fail-closed 500), or
+  transient function errors. Auth is the endpoint's first check, so a
+  non-200 in-session slice means the tick never reached ingestion.
+  Verification path: the weekday Vercel crons fire 13:30Z
+  (`/api/ingest/snapshot`) and 13:45Z (`/api/ingest/observations`) —
+  re-probe `/api/health` after 13:35Z; advancement of
+  `lastFundamentalsIngestAt` = landed, unchanged = still failing closed.
+  No code change made here: open lane #350 owns the universe-ingest files
+  (no overlap with this ledger entry).
+- **Governance (unchanged)**: FD-23 IN EFFECT. FD-24 remains an ACTIVE
+  PROPOSAL — gate FAIL until a founder ACCEPT/DECLINE is recorded in
+  `docs/FOUNDER_DECISIONS.md` (merges by the founder account do not create
+  that record). Licensing unchanged: filings and NSE Indices
+  `founder-confirmed; letter pending archive`, `letterRef: null`; NSE ref
+  `NSE/MD/DATA/PERM/2026/0847` cited, archive artifact unverified.
+- **Lanes**: #506 still OPEN, superseded by #510 (notice posted on #506;
+  steward to close). #497 (cotton static-cents) to be updated onto
+  `c4305c05` via a successor PR from the current session lane (platform
+  rule: push only the session branch) at/after 10:56:22Z, full battery
+  re-run, then merge + `/api/version` + rendered-cotton verification.
+  #444 renumber 037→041 follows #497. Stale tip
+  `arena/253d79a0-rishi-terminal` (`b5b8e4c…`) provenance-checked: backed
+  closed PR #486, unmerged and superseded — prune candidate for the
+  steward (not deleted from a session lane). `arena/7f63b567` retained
+  for #506 provenance.
+- **Rollback**: #510 `git revert -m 1 c4305c05`; #507 `git revert 5caec00`;
+  #502 `git revert -m 1 c73d997`.

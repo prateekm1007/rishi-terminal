@@ -9,13 +9,17 @@
  * stay mounted for THIS boundary, which sits inside the root layout).
  *
  * Contract:
- *   - `reset()` re-renders the segment without a full navigation, so a
- *     transient upstream failure recovers without losing the session.
+ *   - `reset()` re-renders the segment without a full navigation.
  *   - The raw error message/stack is NEVER rendered (Rule 10 — generic
  *     outward). The Next.js-provided `digest` is shown: it is the support
- *     reference that correlates a user report to the server log line below.
- *   - The full error is logged server-side-visible via console.error in an
- *     effect (same pattern as app/stock/[symbol]/error.tsx).
+ *     reference that correlates a user report to the server log line.
+ *   - Logging is CLIENT-SIDE: this is a client component, so the effect
+ *     below runs in the BROWSER and `console.error` writes to the browser
+ *     console — it is not server telemetry (this repo has no approved
+ *     client-telemetry channel today, and none is invented here: the
+ *     digest, not this console line, is the server-log correlation key).
+ *     The payload is bounded to {name, digest}; the raw error object
+ *     (message/stack) is deliberately not sprayed.
  */
 import { useEffect } from 'react';
 import Link from 'next/link';
@@ -28,7 +32,8 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error('[app/error] segment error:', error);
+    // Client-side only (browser console) — see header contract.
+    console.error('[app/error] segment error:', { name: error.name, digest: error.digest });
   }, [error]);
 
   return (
@@ -39,8 +44,8 @@ export default function Error({
           Something went wrong
         </h2>
         <p className="text-sm text-secondary mb-6">
-          This page hit an unexpected error. Your session and saved data are
-          unaffected — try again, or return to the dashboard.
+          This page hit an unexpected error. Try again, or return to the
+          dashboard.
         </p>
         {error.digest ? (
           <p className="text-xs text-secondary mb-6">

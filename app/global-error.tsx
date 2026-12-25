@@ -14,6 +14,12 @@
  * be part of what failed) plus `reset()` for the case where Next calls it
  * for a recoverable layout throw. Raw error/stack text is never rendered
  * (Rule 10); the `digest`, when present, is the support reference.
+ *
+ * Logging is CLIENT-SIDE: this is a client component, so the effect below
+ * runs in the BROWSER and `console.error` writes to the browser console —
+ * it is not server telemetry (no approved client-telemetry channel exists
+ * in this repo today, and none is invented here). The payload is bounded
+ * to {name, digest}; the raw error object is deliberately not sprayed.
  */
 import { useEffect } from 'react';
 
@@ -25,7 +31,8 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error('[app/global-error] root error:', error);
+    // Client-side only (browser console) — see header contract.
+    console.error('[app/global-error] root error:', { name: error.name, digest: error.digest });
   }, [error]);
 
   return (

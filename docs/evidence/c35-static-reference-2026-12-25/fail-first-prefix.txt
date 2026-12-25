@@ -1,0 +1,107 @@
+$ npx vitest run test/c35.staticReferenceNotObservation.test.ts   # PRE-FIX (hooks/useLivePrices.ts + lib/pricePresentation.ts at origin/main 170b609)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.0.2 [39m[90m/home/user/rishi-terminal[39m
+
+ [31m❯[39m test/c35.staticReferenceNotObservation.test.ts [2m([22m[2m11 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 17[2mms[22m[39m
+   [31m❯[39m C35 — a STATIC reference value never rides the observation channel [2m(8)[22m
+[31m     [31m×[31m MUST FAIL PRE-FIX: the cotton STATIC wire entry keeps its value on referencePrice, not on price[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m MUST FAIL PRE-FIX: the bond static-yield fallback is not an observation either[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m MUST FAIL PRE-FIX: the commodity card's own liveness predicate fails closed on COTTON[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m MUST FAIL PRE-FIX: the detail page's derived fields stay suppressed (52W, margin, from-52W)[39m[32m 1[2mms[22m[39m
+     [32m✓[39m positive control: a genuine LIVE cotton observation still lights every predicate[32m 1[2mms[22m[39m
+     [32m✓[39m positive control: a CACHED replay stays an observation with its ORIGINAL timestamp[32m 0[2mms[22m[39m
+     [32m✓[39m UNAVAILABLE still yields no entry at all (unchanged null contract)[32m 0[2mms[22m[39m
+     [32m✓[39m an unrecognised status keeps its price on the observation channel (no silent relabelling)[32m 0[2mms[22m[39m
+   [32m✓[39m C35 — presentation keeps STATIC distinct from UNAVAILABLE and from LIVE [2m(3)[22m
+     [32m✓[39m a STATIC entry carrying only a referencePrice presents as static, never live[32m 3[2mms[22m[39m
+     [32m✓[39m MUST FAIL PRE-FIX: one STATIC reference tile among LIVE entries keeps the page badge STATIC[32m 0[2mms[22m[39m
+     [32m✓[39m a STATIC entry with neither price nor referencePrice stays unavailable[32m 0[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m test/c35.staticReferenceNotObservation.test.ts[2m > [22mC35 — a STATIC reference value never rides the observation channel[2m > [22mMUST FAIL PRE-FIX: the cotton STATIC wire entry keeps its value on referencePrice, not on price
+[31m[1mAssertionError[22m: expected 68 to be null[39m
+
+[32m- Expected:[39m
+null
+
+[31m+ Received:[39m
+68
+
+[36m [2m❯[22m test/c35.staticReferenceNotObservation.test.ts:[2m95:26[22m[39m
+    [90m 93|[39m     expect(entry).not.toBeNull();
+    [90m 94|[39m     // The defect: main hands 68.0 to `price` (the observation channel…
+    [90m 95|[39m     expect(entry!.price).toBeNull();
+    [90m   |[39m                          [31m^[39m
+    [90m 96|[39m     // The reference value survives verbatim for surfaces that opt in.
+    [90m 97|[39m     expect(entry!.referencePrice).toBe(68.0);
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/c35.staticReferenceNotObservation.test.ts[2m > [22mC35 — a STATIC reference value never rides the observation channel[2m > [22mMUST FAIL PRE-FIX: the bond static-yield fallback is not an observation either
+[31m[1mAssertionError[22m: expected 7.2 to be null[39m
+
+[32m- Expected:[39m
+null
+
+[31m+ Received:[39m
+7.2
+
+[36m [2m❯[22m test/c35.staticReferenceNotObservation.test.ts:[2m107:26[22m[39m
+    [90m105|[39m   it("MUST FAIL PRE-FIX: the bond static-yield fallback is not an obse…
+    [90m106|[39m     const entry = normalizeBatchEntry(US10Y_STATIC_WIRE);
+    [90m107|[39m     expect(entry!.price).toBeNull();
+    [90m   |[39m                          [31m^[39m
+    [90m108|[39m     expect(entry!.referencePrice).toBe(7.2);
+    [90m109|[39m     expect(entry!.status).toBe("STATIC");
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/c35.staticReferenceNotObservation.test.ts[2m > [22mC35 — a STATIC reference value never rides the observation channel[2m > [22mMUST FAIL PRE-FIX: the commodity card's own liveness predicate fails closed on COTTON
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[36m [2m❯[22m test/c35.staticReferenceNotObservation.test.ts:[2m114:31[22m[39m
+    [90m112|[39m   it("MUST FAIL PRE-FIX: the commodity card's own liveness predicate f…
+    [90m113|[39m     const entry = normalizeBatchEntry(COTTON_STATIC_WIRE);
+    [90m114|[39m     expect(cardIsLive(entry)).toBe(false);
+    [90m   |[39m                               [31m^[39m
+    [90m115|[39m     expect(detailHasLivePrice(entry)).toBe(false);
+    [90m116|[39m     // …and the header's observation count does not count the referenc…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/c35.staticReferenceNotObservation.test.ts[2m > [22mC35 — a STATIC reference value never rides the observation channel[2m > [22mMUST FAIL PRE-FIX: the detail page's derived fields stay suppressed (52W, margin, from-52W)
+[31m[1mAssertionError[22m: expected 68 to be null[39m
+
+[32m- Expected:[39m
+null
+
+[31m+ Received:[39m
+68
+
+[36m [2m❯[22m test/c35.staticReferenceNotObservation.test.ts:[2m128:26[22m[39m
+    [90m126|[39m     // each dependent figure is unavailable rather than computed from a
+    [90m127|[39m     // reference/seed number.
+    [90m128|[39m     expect(displayPrice).toBeNull();
+    [90m   |[39m                          [31m^[39m
+    [90m129|[39m     const pos52w = displayPrice !== null ? (displayPrice - 72) / (95 -…
+    [90m130|[39m     const costMargin = displayPrice !== null ? (displayPrice - 65) / 6…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m7 passed[39m[22m[90m (11)[39m
+[2m   Start at [22m 07:28:32
+[2m   Duration [22m 327ms[2m (transform 70%, import 14%, tests 9%, setup 4%, worker 2%)[22m
+
+exit code: 1

@@ -68,3 +68,12 @@ lint:ratchet` **211** warnings (baseline 236; removing #508's unused
   deployed, the homepage will read **"Last session: 23 Nov 2026"** and say so,
   which is the honest state until ingestion resumes.
 - FD-33 is NOT decided here. The gate's wording does not depend on it.
+
+## Cadence log for this lane
+
+| push (UTC) | run | outcome |
+|---|---|---|
+| 13:41 | `51794134019` | **C8 cadence gate failed, every substantive job skipped** — inside the window opened by the #505 merge (13:15:11Z); Migrations and Vercel ran, typecheck never did |
+
+That run is a skipped run, not a typecheck result. The re-trigger after 14:15:11Z
+is what produces the battery the merge is judged on.

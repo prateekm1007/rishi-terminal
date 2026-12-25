@@ -231,3 +231,191 @@ export const PRICE_SCORES_LABEL = "Licence pending";
 export function priceScoresPublic(): boolean {
   return PRICE_DATA_LICENSE.status === "licensed";
 }
+
+// ── Feed licence register (c3aa9bc6, 2026-12-25) ─────────────────────
+//
+// One row per data feed this product may ingest or serve, mechanically
+// gating public surfaces and storage (C26 single live decisions file —
+// mirrored in docs/FOUNDER_DECISIONS.md and docs/DATA_PROVIDER_MATRIX.md).
+// The code licence of a client library is NOT the data licence: a row is
+// "licensed" only on the data terms recorded in its note. Anything not
+// "licensed" for display+derived, or missing a required key, refuses —
+// fail closed (rule 6). The Actions -> Supabase lane in lib/ingest/
+// consults ONLY this register; no fetcher may widen it.
+
+export type FeedRights = "licensed" | "unlicensed" | "founder-confirmed; letter pending archive";
+
+export interface FeedLicenceRow {
+  id: string;
+  providerId: string;
+  dataset: string;
+  display: FeedRights;
+  derived: FeedRights;
+  /** May this lane persist observed values (migration 042)? */
+  storage: boolean;
+  redistribution: boolean;
+  /** The exact attribution string surfaces must render. */
+  attribution: string;
+  /** Pipeline freshness budget: last successful fetch must be this recent. */
+  freshnessBudgetMs: number;
+  cadence: string;
+  /** May values be served on public surfaces at all (before key check)? */
+  publicSurface: boolean;
+  /** Env var that must be present (non-empty) for the feed to operate. */
+  requiresKey?: string;
+  note: string;
+}
+
+const H = 3_600_000;
+const D = 24 * H;
+
+export const FEED_LICENCE_REGISTER: readonly FeedLicenceRow[] = [
+  {
+    id: "frankfurter-ecb-fx",
+    providerId: "ecb-fx",
+    dataset: "fx-reference-rates",
+    display: "licensed",
+    derived: "licensed",
+    storage: true,
+    redistribution: true,
+    attribution: "European Central Bank (via Frankfurter)",
+    freshnessBudgetMs: 48 * H,
+    cadence: "daily (ECB reference rates, ~16:00 CET); lane fetches weekdays",
+    publicSurface: true,
+    note: "ECB euro foreign exchange reference rates are published for reuse with attribution; Frankfurter (frankfurter.dev) is an open-source, keyless mirror. DAILY REFERENCE rates — never tradable bid/ask/spread. Independently reconciled against the ECB direct eurofxref XML (PRR-2.5). Twin API surface: PR #526 lib/fx/ecbReference.ts (dedupe when #526 merges).",
+  },
+  {
+    id: "fred-csv-yields",
+    providerId: "fred-csv",
+    dataset: "us-treasury-yields",
+    display: "licensed",
+    derived: "licensed",
+    storage: true,
+    redistribution: true,
+    attribution: "FRED, Federal Reserve Bank of St. Louis",
+    freshnessBudgetMs: 72 * H,
+    cadence: "daily series (business days); keyless fredgraph.csv lane",
+    publicSurface: true,
+    note: "US government series via FRED; keyless CSV needs no API key, so the FRED_API_KEY founder action is NOT required for this lane. Yields are percents per annum — a yield is never a bond price (C34).",
+  },
+  {
+    id: "world-bank-macro",
+    providerId: "world-bank",
+    dataset: "macro-indicators",
+    display: "licensed",
+    derived: "licensed",
+    storage: true,
+    redistribution: true,
+    attribution: "World Bank",
+    freshnessBudgetMs: 45 * D,
+    cadence: "lane re-fetches monthly; indicators are annual/quarterly/monthly upstream",
+    publicSurface: true,
+    note: "World Bank Indicators API is open and keyless. Freshness budget measures the PIPELINE (last successful fetch), not the period age: the latest annual period is legitimately old. Stored by this lane; the /pulse UI still renders its labelled static reference dataset until a follow-up wires the stored series (recorded, not claimed).",
+  },
+  {
+    id: "cmc-crypto",
+    providerId: "coinmarketcap",
+    dataset: "crypto-prices",
+    display: "licensed",
+    derived: "licensed",
+    storage: true,
+    redistribution: true,
+    attribution: "CoinMarketCap",
+    freshnessBudgetMs: 2 * H,
+    cadence: "requires key + sub-daily schedule; shipped schedule is daily until then",
+    publicSurface: true,
+    requiresKey: "CMC_API_KEY",
+    note: "CoinMarketCap Basic free tier carries commercial-use rights (sourcing audit 2026-12-25). The key is a FOUNDER action (free registration); without it this row refuses mechanically — no keyless scrape is substituted. Key rides the X-CMC_PRO_API_KEY header only, never a URL.",
+  },
+  {
+    id: "coingecko-crypto-public",
+    providerId: "coingecko",
+    dataset: "crypto-prices",
+    display: "unlicensed",
+    derived: "unlicensed",
+    storage: false,
+    redistribution: false,
+    attribution: "CoinGecko (attribution-only demo terms)",
+    freshnessBudgetMs: 1 * H,
+    cadence: "n/a — blocked for public/commercial use in this lane",
+    publicSurface: false,
+    note: "CoinGecko Demo/public terms require attribution and do not grant commercial use; commercial plans start at $29/mo (audit). FOUNDER DECISION: paid CoinGecko vs the CMC Basic switch above. The pre-existing runtime CoinGecko path in lib/livePrice.ts is grandfathered code, not a rights claim; this lane never persists or newly serves CoinGecko data.",
+  },
+  {
+    id: "gleif-lei",
+    providerId: "gleif",
+    dataset: "legal-entity-identifiers",
+    display: "licensed",
+    derived: "licensed",
+    storage: true,
+    redistribution: true,
+    attribution: "GLEIF",
+    freshnessBudgetMs: 90 * D,
+    cadence: "on-demand legal-name lookups; lane re-fetches on its schedule",
+    publicSurface: true,
+    note: "GLEIF LEI records are open reference data (CC0-oriented golden copy). Identity enrichment for the security master (PRR-2.2): candidates are stored as returned — a legal-name query is a CONTAINS match, never an asserted symbol mapping.",
+  },
+  {
+    id: "nse-quote-api",
+    providerId: "nse",
+    dataset: "equity-quotes",
+    display: "licensed",
+    derived: "licensed",
+    storage: false,
+    redistribution: false,
+    attribution: "Source: NSE",
+    freshnessBudgetMs: 36 * H,
+    cadence: "near-realtime in session (existing quote_cache path, not this lane)",
+    publicSurface: true,
+    note: "Licensed under NSE/MD/DATA/PERM/2026/0847 (see PRICE_DATA_LICENSE above): display, commercial use and derived figures/rankings on the NSE website quote API. This lane does not persist NSE quotes; quote_cache (016/017) remains the storage path under that letter's conditions.",
+  },
+  {
+    id: "nse-bse-filings",
+    providerId: "filings",
+    dataset: "company-filings",
+    display: "founder-confirmed; letter pending archive",
+    derived: "founder-confirmed; letter pending archive",
+    storage: true,
+    redistribution: false,
+    attribution: "NSE/BSE filings",
+    freshnessBudgetMs: 7 * D,
+    cadence: "event-driven (existing filings-ingest workflow, off until enabled)",
+    publicSurface: false,
+    note: "Mirrors FILINGS_DATA_PERMISSION verbatim — no terms invented. Existing lane: official NSE/BSE announcements downloaded once, SHA-256 + page provenance (migration 040, lib/filings). No public reader is wired yet (040 NOT WIRED), so publicSurface stays false until one is.",
+  },
+  {
+    id: "rbi-dbie-macro",
+    providerId: "rbi-dbie",
+    dataset: "india-macro",
+    display: "unlicensed",
+    derived: "unlicensed",
+    storage: false,
+    redistribution: false,
+    attribution: "Reserve Bank of India (terms unverified)",
+    freshnessBudgetMs: 7 * D,
+    cadence: "n/a — NOT WIRED",
+    publicSurface: false,
+    note: "RBI DBIE reuse terms are unverified and direct fetches are blocked for non-browser clients (matrix probes). Fail closed: no fetcher exists for this row until terms are verified and recorded here. World Bank/FRED carry the macro lane meanwhile.",
+  },
+] as const;
+
+export function feedLicenceRow(id: string): FeedLicenceRow | undefined {
+  return FEED_LICENCE_REGISTER.find((r) => r.id === id);
+}
+
+function keySatisfied(row: FeedLicenceRow, presentEnv: ReadonlySet<string>): boolean {
+  return !row.requiresKey || presentEnv.has(row.requiresKey);
+}
+
+/** Mechanical public-surface gate: licensed display+derived, public
+ *  surface declared, and any required key present. Unknown feed refuses. */
+export function feedPublicEligible(id: string, presentEnv: ReadonlySet<string>): boolean {
+  const row = feedLicenceRow(id);
+  return !!row && row.publicSurface && row.display === "licensed" && row.derived === "licensed" && keySatisfied(row, presentEnv);
+}
+
+/** Mechanical storage gate for the licence-safe lane (migration 042). */
+export function feedStorageEligible(id: string, presentEnv: ReadonlySet<string>): boolean {
+  const row = feedLicenceRow(id);
+  return !!row && row.storage && row.display === "licensed" && keySatisfied(row, presentEnv);
+}

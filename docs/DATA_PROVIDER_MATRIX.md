@@ -294,3 +294,44 @@ cost nothing):**
 Until both answers are in writing: price-based scores are own-use only
 (enforced mechanically by the price-license gate), and no surface claims
 "live".
+
+---
+
+## Licence-safe ingestion lane (c3aa9bc6, 2026-12-25)
+
+GitHub Actions → Supabase directly (`.github/workflows/licence-safe-ingest.yml`
+→ `scripts/ingest/licenceSafe.ts` → migration 042), decoupled from the
+Vercel 402. The mechanical gate is `FEED_LICENCE_REGISTER` in
+`lib/licensing.ts` (one row per feed: display / derived / storage /
+redistribution / attribution / freshness budget / cadence), mirrored in
+`docs/FOUNDER_DECISIONS.md`. A feed that is not `licensed` for
+display+derived, or a key-gated feed without its key, writes nothing and
+serves nothing — pinned by `test/licenceSafeIngest.test.ts`.
+
+| Feed | Rights basis | Key | Cadence (lane) | Freshness budget (pipeline) | Attribution |
+|---|---|---|---|---|---|
+| Frankfurter/ECB FX (`frankfurter-ecb-fx`) | ECB reference rates, reuse with attribution | none | daily reference; lane weekdays | 48h | European Central Bank (via Frankfurter) |
+| FRED yields (`fred-csv-yields`) | US public series via FRED | none (CSV lane — no FRED key needed) | daily series | 72h | FRED, Federal Reserve Bank of St. Louis |
+| World Bank macro (`world-bank-macro`) | World Bank open data | none | monthly re-fetch; annual/quarterly periods | 45d (pipeline, not period age) | World Bank |
+| CoinMarketCap (`cmc-crypto`) | Basic free tier carries commercial rights | `CMC_API_KEY` (founder-issued; absent = NOT_CONFIGURED) | hourly once keyed; daily shipped | 2h | CoinMarketCap |
+| GLEIF LEI (`gleif-lei`) | Open golden-copy reference | none | on-demand legal-name lookups | 90d (pipeline) | GLEIF |
+| CoinGecko public (`coingecko-crypto-public`) | Demo = attribution only, NO commercial | — | blocked in this lane | 1h (n/a) | — |
+| RBI DBIE (`rbi-dbie-macro`) | Terms unverified; fetches blocked for non-browser clients | — | NOT WIRED (fail closed) | 7d (n/a) | — |
+| NSE quote API (`nse-quote-api`) | Letter NSE/MD/DATA/PERM/2026/0847 (display + derived) | none | existing quote_cache path | 36h | Source: NSE |
+| NSE/BSE filings (`nse-bse-filings`) | `founder-confirmed; letter pending archive` (verbatim) | none | existing filings-ingest lane (040: SHA-256 + page provenance) | 7d | NSE/BSE filings |
+
+Independent reconciliation (PRR-2.5): the Frankfurter mirror is checked
+against the ECB's own `eurofxref-daily.xml` on every run (per-EUR crosses,
+≤0.5% tolerance, same publication date required); a divergence is stored
+as a run warning, never silently served. Status surface:
+`GET /api/ingest/licence-safe/status` (verdicts for every feed; values
+only for public-eligible feeds; 503 UNAVAILABLE when the DB is down).
+
+Known gaps, recorded honestly (not claimed): (1) equity quote warming
+still runs through the Vercel endpoint (`quotes-warm.yml`) and stays
+blocked while Vercel returns 402 — decoupling it headlessly via
+`lib/quotePath` is the next slot; (2) `/pulse` still renders its labelled
+static reference macro dataset — the World Bank series are now stored,
+wiring the page to them is a follow-up; (3) CoinGecko commercial rights
+need a founder decision (paid plan vs CMC Basic switch above);
+(4) RBI DBIE stays unwired until its reuse terms are verified.

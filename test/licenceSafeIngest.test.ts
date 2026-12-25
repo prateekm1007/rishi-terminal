@@ -394,7 +394,10 @@ describe("freshness verdicts (measured, never claimed)", () => {
     const ok = { lastObservedAt: "2026-12-25T00:00:00Z", lastFetchedAt: "2026-12-25T00:00:00Z" };
     expect(evaluateFreshness("coingecko-crypto-public", ok, now, CMC_ENV).verdict).toBe("UNLICENSED");
     expect(evaluateFreshness("cmc-crypto", ok, now, NO_ENV).verdict).toBe("NOT_CONFIGURED");
-    expect(evaluateFreshness("cmc-crypto", ok, now, CMC_ENV).verdict).toBe("FRESH");
+    // CMC budget is 2h — a 12h-old fetch is correctly STALE even keyed; 1h-old is FRESH.
+    const recent = { lastObservedAt: "2026-12-25T11:00:00Z", lastFetchedAt: "2026-12-25T11:00:00Z" };
+    expect(evaluateFreshness("cmc-crypto", ok, now, CMC_ENV).verdict).toBe("STALE");
+    expect(evaluateFreshness("cmc-crypto", recent, now, CMC_ENV).verdict).toBe("FRESH");
     expect(evaluateFreshness("no-such-feed", ok, now, NO_ENV).verdict).toBe("UNKNOWN_FEED");
   });
 

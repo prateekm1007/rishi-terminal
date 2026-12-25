@@ -12,18 +12,37 @@ import withBundleAnalyzer from "@next/bundle-analyzer";
 
 // Remediation T9 — baseline security headers.
 //
-// CSP ships in Report-Only first so violations can be observed in devtools /
-// reporting before enforcement. frame-ancestors is enforced immediately: it
-// only restricts who may embed us in an iframe and cannot break the app itself.
-// 'unsafe-inline' / 'unsafe-eval' are still required by Next.js (inline theme
-// bootstrap script, dev-mode HMR); tighten together with enforcement later.
+// CSP (CSP-ENFORCE, auditor finding #2, 2026-12-24): ENFORCED, not
+// Report-Only. The policy below shipped as `Content-Security-Policy-
+// Report-Only` with its own "ENFORCEMENT TARGET: 2026-10-07" comment; that
+// date passed ~11 weeks ago and the only enforced policy was
+// `frame-ancestors 'none'; upgrade-insecure-requests`, so every other
+// directive was advisory and blocked nothing. docs/ROADMAP.md:445 states
+// the acceptance as `curl -sI https://<prod>/ | grep -i
+// "^content-security-policy:"` returning an ENFORCED header.
+//
+// The directive set is UNCHANGED from the reviewed report-only policy —
+// only its delivery changed — so enforcement cannot newly block a source
+// the app did not already declare:
+//   - 'unsafe-inline' / 'unsafe-eval' stay for now (Next.js inline theme
+//     bootstrap in app/layout.tsx, React refresh in dev). Removing them is
+//     a separate, nonce-based change with its own PR — dropping them here
+//     would break the app, and silently loosening anything is worse.
+//   - img-src still allows any https origin; fonts stay on
+//     fonts.googleapis.com / fonts.gstatic.com.
+//   - connect-src lists exactly the origins the server-side transports and
+//     the Supabase browser client use.
+// A directive that turns out to be wrong is now VISIBLE (a blocked
+// resource) instead of silent, and /api/csp-report still collects the
+// violation (report-uri + report-to are part of the enforced policy), so
+// the feedback loop survives the flip.
 //
 // Audit retest 2026-10-02 (A.1): `upgrade-insecure-requests` is spec-ignored
 // inside a Report-Only policy and Chrome logs a console error on EVERY
-// pageview — it was the sole console error on the whole site. It is enforced
-// directly instead (the deployment is HTTPS-only behind HSTS preload, so
-// upgrading http:// subresources is belt-and-braces and breaks nothing).
-const cspReportOnly = [
+// pageview — it was the sole console error on the whole site. It is carried
+// on the enforced policy (the deployment is HTTPS-only behind HSTS preload,
+// so upgrading http:// subresources is belt-and-braces and breaks nothing).
+const cspPolicy = [
   "default-src 'self'",
   // inline theme bootstrap in app/layout.tsx;
   // 'unsafe-eval' needed by next dev / React refresh in development.
@@ -37,9 +56,14 @@ const cspReportOnly = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
+  // Carried from the retired two-directive enforced stub (audit retest
+  // 2026-10-02, A.1): listing it here is only meaningful because THIS
+  // policy is now enforced — in a report-only policy the directive is
+  // spec-ignored and consoles an error on every pageview.
+  "upgrade-insecure-requests",
   // R8: violations land on /api/csp-report (logged server-side, rate-limited).
-  // ENFORCEMENT TARGET: 2026-10-07 — after >= 1 week of clean reports, drop
-  // the -Report-Only suffix (keep frame-ancestors enforced as it is today).
+  // These stay INSIDE the enforced policy: a blocked resource is still
+  // reported, so the collector keeps earning its keep after the flip.
   "report-uri /api/csp-report",
   "report-to csp-endpoint",
 ].join('; ');
@@ -49,13 +73,10 @@ const securityHeaders = [
   { key: 'Reporting-Endpoints', value: 'csp-endpoint="/api/csp-report"' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  // Enforced immediately — see comment above. upgrade-insecure-requests
-  // moved here from Report-Only (audit retest 2026-10-02, A.1).
-  {
-    key: 'Content-Security-Policy',
-    value: "frame-ancestors 'none'; upgrade-insecure-requests",
-  },
-  { key: 'Content-Security-Policy-Report-Only', value: cspReportOnly },
+  // THE one policy, enforced (CSP-ENFORCE). No Report-Only twin: two
+  // policies would double-report every violation and leave a reader asking
+  // which one binds.
+  { key: 'Content-Security-Policy', value: cspPolicy },
   {
     key: 'Permissions-Policy',
     value: 'camera=(), microphone=(), geolocation=(), browsing-topics=()',

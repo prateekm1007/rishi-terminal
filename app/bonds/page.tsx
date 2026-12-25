@@ -87,7 +87,6 @@ export default function BondsPage() {
   const avgYTM = liveYtms.length > 0
     ? (liveYtms.reduce((s, y) => s + y, 0) / liveYtms.length).toFixed(2)
     : null;
-  const avgDuration = (enrichedBonds.reduce((sum, b) => sum + b.duration, 0) / enrichedBonds.length).toFixed(1);
 
   const types: BondType[] = ['All', 'G-Sec', 'SDL', 'Corporate', 'T-Bill', 'US-Treasury'];
 
@@ -104,15 +103,15 @@ export default function BondsPage() {
       label: t('bonds.avgYtm'),
       count: loading ? '...' : (avgYTM === null ? '—' : avgYTM + '%'),
       color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.2)',
-      chip: liveYtms.length > 0 ? `LIVE ${liveYtms.length}/${enrichedBonds.length}` : 'REFERENCE',
+      chip: liveYtms.length > 0 ? `LIVE ${liveYtms.length}/${enrichedBonds.length}` : 'UNAVAILABLE',
       chipState: liveYtms.length > 0 ? 'live' : 'reference',
-      title: liveYtms.length > 0 ? 'Average over LIVE yields only' : 'No live yields — reference data shown',
+      title: liveYtms.length > 0 ? 'Average over LIVE yields only' : 'No live yields — static reference yields withheld (AUDIT P0)',
     },
     {
-      label: t('bonds.avgDuration'), count: avgDuration + 'y',
+      label: t('bonds.avgDuration'), count: '—',
       color: '#f472b6', bg: 'rgba(244,114,182,0.08)', border: 'rgba(244,114,182,0.2)',
-      chip: 'REFERENCE', chipState: 'reference',
-      title: 'Static reference dataset — illustrative',
+      chip: 'UNAVAILABLE', chipState: 'reference',
+      title: 'Durations are static reference values — withheld (AUDIT P0)',
     },
   ];
 
@@ -190,7 +189,7 @@ export default function BondsPage() {
       {error && (
         <div className="content-wrapper" style={{ padding: '12px 24px' }}>
           <div style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 8, padding: '10px 16px', fontSize: 12, color: 'var(--accent-red)' }}>
-            Error: {error} - showing last known yields
+            Error: {error} — live bond yields unavailable (static reference yields withheld)
           </div>
         </div>
       )}
@@ -222,7 +221,7 @@ export default function BondsPage() {
             <span style={{ fontSize: 11, color: 'var(--text-muted)', alignSelf: 'center', fontFamily: 'monospace' }}>
               {t('bonds.sortBy')}
             </span>
-            {['ytm', 'duration', 'maturity'].map(sort => (
+            {['maturity'].map(sort => (
               <button
                 key={sort}
                 onClick={() => setSortBy(sort as any)}
@@ -294,8 +293,8 @@ export default function BondsPage() {
                       </span>
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', fontWeight: 700, fontSize: 16, color: ytmColor(bond.ytm), fontFamily: 'monospace' }}>
-                      {bond.ytm.toFixed(2)}%{bond.maturity === 'matured' ? ' (at maturity)' : ''}
-                      <ProvenanceChip state={bond.ytmIsLive ? 'live' : 'reference'} title={bond.ytmIsLive ? 'Live yield observation' : 'Static reference yield — live yield unavailable'} />
+                      {bond.ytmIsLive ? `${bond.ytm.toFixed(2)}%${bond.maturity === 'matured' ? ' (at maturity)' : ''}` : '—'}
+                      <ProvenanceChip state={bond.ytmIsLive ? 'live' : 'reference'} title={bond.ytmIsLive ? 'Live yield observation' : 'Live yield unavailable — static reference yield withheld (AUDIT P0)'} />
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
                       {new Date(bond.maturityDate).toLocaleDateString('en-IN', { year: 'numeric', month: 'short' })}
@@ -304,7 +303,7 @@ export default function BondsPage() {
                       )}
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
-                      {bond.duration.toFixed(1)}y
+                      {'—'}
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', fontWeight: 600, color: 'var(--accent-gold)' }}>
                       {bond.riskRating || 'AAA'}

@@ -283,7 +283,7 @@ export default function ChatWithRishisPage() {
                   full-opacity muted tone passes and keeps the disclosure
                   quiet. */}
               <div style={{ marginTop: 8, fontSize: 9, color: 'var(--text-muted)', maxWidth: 380, lineHeight: 1.5 }}>
-                Simulated persona — a framework illustration, not the real investor. The chat is unavailable until an approved provider exists.
+                Simulated persona — a framework illustration, not the real investor. Replies carry their model provenance — no model is named until one answers.
               </div>
             </div>
           )}

@@ -188,3 +188,8 @@ export function moversListDerivationLine(
     : `Movers list: computed from this session's cached observations — ${n} tracked symbols observed (Yahoo Finance (unofficial) transport).`;
 }
 
+// NOTE (C5, auditor 2026-12-25): snapshotPriceFace lives in
+// ./snapshotFace (client-safe, types-only imports) — DashboardTail is a
+// 'use client' surface and this module runtime-imports @/data/stocks,
+// which the N1 client-boundary gate bans from the client graph.
+

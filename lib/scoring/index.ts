@@ -125,16 +125,19 @@ function pick<S extends number | null>(
  *
  * `quotePrice` (P1-PB-PRICE-BASIS): the DISPLAYED price — the same
  * quote-cache observation the stock-page header renders. When admissible
- * (> 0, finite) it is the P/B price operand so the panel's P/B and the
- * header's price share one basis; otherwise the derivation falls back to
- * the seed registry price and `pbPriceBasis` says 'seed'. The SCORING
- * basis is untouched — `resolved.stock` keeps the registry price for the
- * record-basis parity contract.
+ * (> 0, finite AND `quoteFresh` attested by the caller) it is the P/B
+ * price operand so the panel's P/B and the header's price share one
+ * basis; otherwise the derivation falls back to the seed registry price
+ * and `pbPriceBasis` says 'seed' (C36 snapshot coherence — auditor
+ * 2026-12-25: a 32-day-old cached price must not divide into seed book
+ * value). The SCORING basis is untouched — `resolved.stock` keeps the
+ * registry price for the record-basis parity contract.
  */
 export function resolveStockMetrics(
   symbol: string,
   live?: FullFundamentals | null,
   quotePrice?: number | null,
+  quoteFresh?: boolean,
 ): ResolvedStockMetrics | null {
   const sym = symbol?.trim().toUpperCase();
   const seed = STOCKS[sym];
@@ -205,8 +208,17 @@ export function resolveStockMetrics(
   // source says "derived" (audit 2026-10-02 P0: it previously took the
   // live asOf whenever BVPS was live, presenting seed-price / live-BVPS
   // as a coherent live figure).
+  // COHERENCE (auditor 2026-12-25, C36): the quote operand is admissible
+  // only with the caller's freshness attestation (`quoteFresh`) — a
+  // price observed 32 days ago divided into seed book value presents
+  // two incompatible snapshots as one number. The attestation is a
+  // REQUIRED argument in effect: omitting it yields the seed basis,
+  // never the displayed one.
   const quoteAdmissible =
-    typeof quotePrice === "number" && Number.isFinite(quotePrice) && quotePrice > 0;
+    quoteFresh === true &&
+    typeof quotePrice === "number" &&
+    Number.isFinite(quotePrice) &&
+    quotePrice > 0;
   const pbPriceOperand = quoteAdmissible ? (quotePrice as number) : seed.price;
   const pb: ResolvedField = {
     // P0-2: no book value observed (null) -> no P/B derived (null), never

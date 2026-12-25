@@ -23,6 +23,7 @@ import { useFundamentals, useBulkFundamentals } from "@/hooks/useFundamentals";
 import { useLanguage } from "@/lib/language";
 import type { RankedStock, ShortCandidate, StockOfTheDay } from "@/lib/scoring/rankings";
 import type { VerdictRanking } from "@/lib/verdicts/rank"; // TODAY-NIFTY: the ledger-sourced panel rankings
+import type { MoversSnapshot } from "@/lib/movers/types"; // C5: the Today snapshot, forwarded to the tail
 import dynamic from "next/dynamic";
 
 // Z5 (Round 13): the below-fold tail (crypto grid, explore-markets tiles,
@@ -128,13 +129,18 @@ interface DashboardProps {
    *  (hourly ISR, every value labelled with its own observation time).
    *  The hook hydrates from it and revalidates on mount. */
   initialPrices?: Record<string, PriceData> | null;
+  /** C5 (auditor 2026-12-25): the SAME gated movers snapshot the Today
+   *  panels render — forwarded so the tail's Stock-of-the-Day card
+   *  resolves its symbol's price from the snapshot row, not the poll
+   *  map (one price per symbol per page). */
+  moversSnapshot?: MoversSnapshot | null;
 }
 
 /* ENG-6 (round 54): the RankingsDisabledPanel that used to live here was
  * dead in this file since Z5 moved the ranked sections to DashboardTail
  * (which defines and renders its own); deleted with its last caller. */
 
-export default function DashboardClient({ rotatingStocks, rotatingShorts, stockOfDay, sodCommentary, verdictBuy, verdictShorts, rankingsEnabled, initialPrices }: DashboardProps) {
+export default function DashboardClient({ rotatingStocks, rotatingShorts, stockOfDay, sodCommentary, verdictBuy, verdictShorts, rankingsEnabled, initialPrices, moversSnapshot }: DashboardProps) {
   const { t } = useLanguage();
 
   const allSyms = useMemo(() => [
@@ -434,6 +440,7 @@ export default function DashboardClient({ rotatingStocks, rotatingShorts, stockO
             verdictBuy={verdictBuy}
             verdictShorts={verdictShorts}
             buyFund={buyFund}
+            moversSnapshot={moversSnapshot ?? null}
           />
 
       </div>

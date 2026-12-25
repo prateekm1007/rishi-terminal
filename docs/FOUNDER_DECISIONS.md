@@ -36,6 +36,19 @@ These are recorded directives, not claims that owner actions or remote merges ha
 - **Evidence base:** the live QA verdict (2026-12-25) rejected ungrounded on-chain metrics; the four S0G audit-hold defects; Constitution v4 C34–C37.
 - **Merge gate:** PRs implementing the null-seed contract (#502's successors) may pass CI but MUST NOT MERGE until the founder records accept/decline on FD-33, or the auditor confirms the founder's explicit decision. (#502 itself merged against this gate — see the violation note above; recorded, not reverted.)
 
+## Licence-safe ingestion lane — OWNER_ACTIONs (recorded 2026-12-25, c3aa9bc6)
+
+The GitHub Actions → Supabase lane (`FEED_LICENCE_REGISTER` in `lib/licensing.ts`, mirrored in `docs/DATA_PROVIDER_MATRIX.md`) is code-complete and fail-closed. The following remain founder-only actions (typed external-authority blockers, not code status):
+
+| # | Action | Why it blocks | Exact step |
+|---|---|---|---|
+| OA-1 | Clear Vercel 402 `DEPLOYMENT_DISABLED` | Production deploys + the legacy Vercel-cron ingest routes cannot run; the new lane is deliberately independent of this | Vercel dashboard → billing/usage for the project (no CLI/API equivalent) |
+| OA-2 | Issue a free CoinMarketCap Basic key | `cmc-crypto` stays mechanically NOT_CONFIGURED until `CMC_API_KEY` exists (no keyless substitute is wired) | Register at coinmarketcap.com → set repo/environment secret `CMC_API_KEY` |
+| OA-3 | Decide CoinGecko: paid plan ($29/mo) vs CMC Basic switch | CoinGecko public/Demo terms do not grant commercial use; the register blocks it for public surfaces meanwhile | Founder picks one; register row updates in the same PR either way |
+| OA-4 | Verify RBI DBIE reuse terms | `rbi-dbie-macro` stays NOT WIRED (unlicensed) until terms are recorded | Founder/counsel confirms reuse in writing; row flips in that PR |
+
+Not required: a FRED API key (the lane reads keyless fredgraph.csv DGS series). FD-33 above is unchanged by this lane and remains awaiting the founder's accept/decline.
+
 ## Supersessions
 
 | Superseded | Superseded by | Effect |

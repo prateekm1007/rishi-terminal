@@ -1,0 +1,84 @@
+// GET /api/ingest/licence-safe/status — the per-feed status chip source
+// for the licence-safe lane (c3aa9bc6). Read-only and public: it serves
+// verdicts + latest values ONLY for feeds the register marks
+// public-eligible (lib/licensing.ts); unlicensed/keyless feeds report
+// their gate state with no values. DB failure → 503 UNAVAILABLE with the
+// same verdict shape (fail closed, no fabricated freshness — C18).
+import { NextResponse } from "next/server";
+import { getAdminSupabase } from "@/lib/services/supabaseAdmin";
+import { buildFreshnessReport } from "@/lib/ingest/freshness";
+import { feedPublicEligible } from "@/lib/licensing";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+interface ObservationRow {
+  feed_id: string;
+  symbol: string;
+  period: string;
+  value: number | string | null;
+  unit: string;
+  currency: string | null;
+  observed_at: string | null;
+  fetched_at: string;
+}
+
+export async function GET() {
+  const asOf = new Date().toISOString();
+  const presentEnv = new Set<string>(
+    (process.env.CMC_API_KEY ?? "").trim() ? ["CMC_API_KEY"] : [],
+  );
+  try {
+    const db = getAdminSupabase();
+    const { data, error } = await db
+      .from("licence_safe_observations")
+      .select("feed_id,symbol,period,value,unit,currency,observed_at,fetched_at")
+      .order("fetched_at", { ascending: false })
+      .limit(1000);
+    if (error) throw new Error(error.message);
+
+    const rows = (data ?? []) as ObservationRow[];
+    const inputs = new Map<string, { feedId: string; lastFetchedAt: string; lastObservedAt: string | null }>();
+    const latestByFeed = new Map<string, ObservationRow[]>();
+    for (const r of rows) {
+      const cur = inputs.get(r.feed_id);
+      const lastFetchedAt = !cur || r.fetched_at > cur.lastFetchedAt ? r.fetched_at : cur.lastFetchedAt;
+      const lastObservedAt =
+        r.observed_at !== null && (cur?.lastObservedAt == null || r.observed_at > cur.lastObservedAt)
+          ? r.observed_at
+          : (cur?.lastObservedAt ?? r.observed_at);
+      inputs.set(r.feed_id, { feedId: r.feed_id, lastFetchedAt, lastObservedAt });
+      const list = latestByFeed.get(r.feed_id) ?? [];
+      if (list.length < 8) list.push(r);
+      latestByFeed.set(r.feed_id, list);
+    }
+
+    const report = buildFreshnessReport([...inputs.values()], new Date(), presentEnv);
+    const feeds = report.map((v) => ({
+      ...v,
+      latest: feedPublicEligible(v.feedId, presentEnv)
+        ? (latestByFeed.get(v.feedId) ?? []).map((r) => ({
+            symbol: r.symbol,
+            period: r.period,
+            value: typeof r.value === "string" ? Number(r.value) : r.value,
+            unit: r.unit,
+            currency: r.currency,
+            observedAt: r.observed_at,
+            fetchedAt: r.fetched_at,
+          }))
+        : [],
+    }));
+
+    return NextResponse.json(
+      { status: "OK", db: true, asOf, feeds },
+      { headers: { "Cache-Control": "no-store, max-age=0" } },
+    );
+  } catch (e) {
+    console.error("[licence-safe/status] failed:", e instanceof Error ? e.message : e);
+    const report = buildFreshnessReport([], new Date(), presentEnv);
+    return NextResponse.json(
+      { status: "UNAVAILABLE", db: false, asOf, feeds: report.map((v) => ({ ...v, latest: [] })) },
+      { status: 503, headers: { "Cache-Control": "no-store, max-age=0" } },
+    );
+  }
+}

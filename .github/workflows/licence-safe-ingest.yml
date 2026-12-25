@@ -1,0 +1,106 @@
+# Licence-safe ingestion lane (c3aa9bc6, 2026-12-25) — GitHub Actions
+# -> Supabase DIRECTLY. This decouples reference-data ingestion from the
+# Vercel deployment: while Vercel returns 402 DEPLOYMENT_DISABLED, this
+# lane keeps writing (Frankfurter/ECB FX, FRED yields, World Bank macro,
+# GLEIF LEI; CoinMarketCap once CMC_API_KEY exists). Writes are
+# idempotent (migration 042, ON CONFLICT DO NOTHING), per-feed
+# quarantined, and every attempt lands in licence_safe_ingest_runs so
+# freshness is measured, not claimed (lib/ingest/freshness.ts).
+#
+# Activation (owner actions, names only — never values in workflow):
+#   1. Create environment "licence-safe-ingest" with secrets
+#      SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_PAT and
+#      (once issued) CMC_API_KEY.
+#   2. Dispatch mode=apply-042 once (DEPLOY_ORDER: before first store).
+#   3. Set repository variable LICENCE_SAFE_INGEST_ENABLED=true to arm
+#      the schedule. Until then the schedule is inert by design.
+# Secrets are passed as named env to the single step that needs them;
+# the secrets context is never serialised (Constitution C23).
+
+name: licence-safe-ingest
+
+on:
+  schedule:
+    - cron: "32 15 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe: fetch+report, store nothing. store: persist to Supabase. apply-042: apply migration 042 via Management API (once)."
+        type: choice
+        options: [probe, store, apply-042]
+        default: probe
+      feeds:
+        description: "Comma-separated feed ids (blank = all lane feeds)"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: licence-safe-ingest
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'probe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Probe licence-safe sources (stores nothing)
+        env:
+          FEEDS: ${{ inputs.feeds }}
+          CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
+        run: |
+          if [ -n "$FEEDS" ]; then
+            npx tsx scripts/ingest/licenceSafe.ts --probe "$FEEDS"
+          else
+            npx tsx scripts/ingest/licenceSafe.ts --probe
+          fi
+
+  store:
+    if: vars.LICENCE_SAFE_INGEST_ENABLED == 'true' && (github.event_name == 'schedule' || inputs.mode == 'store')
+    runs-on: ubuntu-latest
+    environment: licence-safe-ingest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Ingest licence-safe observations into Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
+          FEEDS: ${{ inputs.feeds }}
+        run: |
+          if [ -n "$FEEDS" ]; then
+            npx tsx scripts/ingest/licenceSafe.ts --store "$FEEDS"
+          else
+            npx tsx scripts/ingest/licenceSafe.ts --store
+          fi
+
+  apply042:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'apply-042'
+    runs-on: ubuntu-latest
+    environment: licence-safe-ingest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Apply migration 042 via Supabase Management API (idempotent)
+        env:
+          SUPABASE_PAT: ${{ secrets.SUPABASE_PAT }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        run: node scripts/ci/applyLicenceSafeMigration.mjs

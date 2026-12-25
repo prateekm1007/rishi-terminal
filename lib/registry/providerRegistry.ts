@@ -34,6 +34,10 @@ export const PROVIDER_IDS = {
   FRED_CSV: "fred-csv",
   FRED_API: "fred-api",
   ECB_FX: "ecb-fx",
+  WORLD_BANK: "world-bank",
+  GLEIF: "gleif",
+  COINMARKETCAP: "coinmarketcap",
+  RBI_DBIE: "rbi-dbie",
   RSS_NEWS: "rss-news",
   FMP: "fmp",
   FINNHUB: "finnhub",
@@ -130,6 +134,51 @@ export const PROVIDER_REGISTRY: Record<string, ProviderDefinition> = {
     status: "APPROVED",
     termsUrl: "https://www.ecb.europa.eu/terms/html/index.en.html",
     docsUrl: "https://www.ecb.europa.eu/stats/eurofxref/",
+  },
+  // c3aa9bc6 (2026-12-25): licence-safe lane providers. Rights detail
+  // lives in lib/licensing.ts FEED_LICENCE_REGISTER (the mechanical
+  // gate); these rows keep the registry the single inventory.
+  [PROVIDER_IDS.WORLD_BANK]: {
+    id: PROVIDER_IDS.WORLD_BANK,
+    datasets: ["macro-indicators"],
+    assetClasses: ["macro"],
+    auth: "none",
+    status: "APPROVED",
+    termsUrl: "https://www.worldbank.org/en/about/legal/terms-of-use",
+    docsUrl: "https://datahelpdesk.worldbank.org/knowledgebase/articles/889392",
+  },
+  [PROVIDER_IDS.GLEIF]: {
+    id: PROVIDER_IDS.GLEIF,
+    datasets: ["legal-entity-identifiers"],
+    assetClasses: ["legal-entity"],
+    auth: "none",
+    status: "APPROVED",
+    termsUrl: "https://www.gleif.org/en/about/terms-and-conditions",
+    docsUrl: "https://www.gleif.org/en/lei-data/global-lei-system",
+  },
+  [PROVIDER_IDS.COINMARKETCAP]: {
+    id: PROVIDER_IDS.COINMARKETCAP,
+    datasets: ["crypto-prices", "crypto-24h-change"],
+    assetClasses: ["crypto"],
+    auth: "api-key",
+    // Rights are clear on CMC Basic (commercial use); RESEARCH_ONLY
+    // only because no founder-issued key exists yet. The register
+    // gate (CMC_API_KEY present) is what mechanically admits it.
+    status: "RESEARCH_ONLY",
+    maxRequestsPerMinute: 30,
+    termsUrl: "https://coinmarketcap.com/api/terms/",
+    docsUrl: "https://coinmarketcap.com/api/documentation/v1/",
+  },
+  [PROVIDER_IDS.RBI_DBIE]: {
+    id: PROVIDER_IDS.RBI_DBIE,
+    datasets: ["india-macro"],
+    assetClasses: ["macro"],
+    auth: "none",
+    // Reuse terms unverified; direct fetches blocked for non-browser
+    // clients (matrix probes). Fail closed until terms are recorded.
+    status: "RESEARCH_ONLY",
+    termsUrl: "https://www.rbi.org.in/",
+    docsUrl: "https://dbie.rbi.org.in/",
   },
   [PROVIDER_IDS.RSS_NEWS]: {
     id: PROVIDER_IDS.RSS_NEWS,

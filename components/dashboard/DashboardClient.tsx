@@ -388,9 +388,13 @@ export default function DashboardClient({ rotatingStocks, rotatingShorts, stockO
         <div style={{ marginBottom:"48px" }}>
           <Link href="/pulse?tab=markets" style={{ textDecoration:"none" }}><SectionHeader title="🌍 World Markets →" /></Link>
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(175px,1fr))", gap:"14px" }}>
-            {WORLD_MARKETS.map(({ label, sym }) => {
-              // FD-15: same sourced-rows contract as the ticker.
-              const face = tickerRowFace(prices[sym], { usd: true });
+            {WORLD_MARKETS.map(({ label, sym, usd }) => {
+              // FD-15: same sourced-rows contract as the ticker. C7
+              // (auditor 2026-12-25): indices are POINTS, never dollars —
+              // the unit rides the symbol table (usd:false), exactly like
+              // the STATS tiles above; the old hardcoded usd:true put a
+              // "$" on every index level.
+              const face = tickerRowFace(prices[sym], { usd });
               return (
                 <Link href="/pulse?tab=markets" key={sym} style={{ textDecoration:"none" }}><div style={{ ...card(), padding:"18px", cursor:"pointer" }}>
                   <div style={{ fontSize:"10px",fontWeight:700,color:C.textMuted,textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:"12px",fontFamily:sans }}>

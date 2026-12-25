@@ -122,3 +122,21 @@ STATIC-COMMODITIES`, no `⚡ LIVE`, no `46%`/`27%`/`82.5`, and
   archive`, `letterRef: null`; `NSE/MD/DATA/PERM/2026/0847` stays recorded with
   no verified archive artifact in the checkout. Nothing upgraded here.
 - C40 (PITR drill, numeric RTO/RPO, approving authority) still unsatisfied.
+
+## CI cadence event (dated addendum, 2026-12-25T08:41Z)
+
+The first exact-head CI run on this branch (`51754401155`, SHA `16c8b80`) failed
+at **step 7, "Deploy cadence gate"** in 6 seconds; `Branch hygiene` and the
+`Duplicate open-PR gate` passed, and every substantive job (dependency install,
+typecheck, ESLint, ratchet, vitest, Docker, Playwright, Lighthouse) was
+**skipped**. The cause is C8, not the code: merged #503 is production-relevant at
+`07:38:43Z`, so the one-merge-per-hour window closed at `08:38:43Z` and the run
+started inside it. This is exactly the pattern the audit flagged on #497/#500/
+#493 — a cadence-only red is not a full-green run and is not reported as one.
+
+The session's local `deployCadence --pr` call had reported PASS because this
+checkout is a shallow clone (`git log --merges` sees no merge history), so the
+local verdict is not evidence; the GitHub run is.
+
+Re-run requested after the window (this commit), so the required jobs execute on
+the final SHA. Nothing in the code changed for this retry.

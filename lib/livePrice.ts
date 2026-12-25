@@ -416,7 +416,12 @@ export const COMMODITY_STATIC_USD: Record<string, number> = {
   BRENTCRUDE: 65.0,    // USD per barrel - update periodically
   PLATINUM: 980.0,     // USD per troy oz
   PALLADIUM: 980.0,    // USD per troy oz
-  COTTON: 68.0,        // USD per pound (cents)
+  // fix(COTTON-STATIC): ICE Cotton No.2 quotes US CENTS per pound; this
+  // table stores DOLLARS per its name (and every surface renders the
+  // value against the seed unit $/lb). 68 cents → 0.68 $/lb. The old 68
+  // rendered as "$68.00/lb" — ~77× the real price (live QA 2026-12-25,
+  // AUDIT-13 STEP 2b; fail-first test: test/cottonStaticCents.test.ts).
+  COTTON: 0.68,        // USD per pound (ICE quote is 68 cents/lb)
   RUBBER: 180.0,       // USD per 100kg
   MENTHAOIL: 950.0,    // INR per kg (MCX)
   CARDAMOM: 1800.0,    // INR per kg (MCX)

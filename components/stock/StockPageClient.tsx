@@ -503,7 +503,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
             {activeTab === 'technical' && (
               <>
                 <div className="wisdom-reveal">
-                  <PriceChart stock={stock} />
+                  <PriceChart stock={stock} quote={initialQuote ? { price: initialQuote.price, observedAt: initialQuote.observedAt, source: initialQuote.source, status: initialQuote.status } : null} />
                 </div>
 
                 <div className="wisdom-reveal-delay-1">

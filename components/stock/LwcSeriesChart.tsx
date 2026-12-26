@@ -32,11 +32,24 @@ import {
   type MouseEventParams,
   type UTCTimestamp,
 } from 'lightweight-charts';
-import type { PricePoint } from '../../hooks/usePriceHistory';
+import type { PricePoint, Timeframe } from '../../hooks/usePriceHistory';
+import {
+  dailyAxisTick,
+  formatInstrumentPrice,
+  formatIstClock,
+  formatIstDate,
+  intradayAxisTick,
+  priceFormatSpec,
+} from '../../lib/quoteChartContract';
 
 interface Props {
   points: PricePoint[];
   positive: boolean;
+  /** PR-W5.3: the timeframe drives the x-axis contract — the 1D/1W
+   *  intraday axes print IST clock times (the NSE session is 09:15–15:30
+   *  IST; the audit saw 04:00–10:00 because the axis printed UTC), while
+   *  the ≥1M axes print IST day labels. */
+  timeframe?: Timeframe;
 }
 
 interface HoverState {
@@ -59,7 +72,9 @@ function toChartData(points: PricePoint[]): { time: UTCTimestamp; value: number 
     .map(([time, value]) => ({ time: time as UTCTimestamp, value }));
 }
 
-export function LwcSeriesChart({ points, positive }: Props) {
+const INTRADAY: ReadonlySet<Timeframe> = new Set<Timeframe>(['1D', '1W']);
+
+export function LwcSeriesChart({ points, positive, timeframe = '1M' }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<IChartApi | null>(null);
   // Container width is mirrored into state by the effect/observer (refs are
@@ -87,12 +102,30 @@ export function LwcSeriesChart({ points, positive }: Props) {
         horzLines: { color: 'rgba(255,255,255,0.04)' },
       },
       crosshair: { mode: CrosshairMode.Normal },
-      rightPriceScale: { borderVisible: false },
-      timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false },
+      rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.12, bottom: 0.12 } },
+      localization: {
+        timeFormatter: (time: number) =>
+          INTRADAY.has(timeframe)
+            ? intradayAxisTick(time)
+            : `${dailyAxisTick(time)} IST`,
+      },
+      // PR-W5.3: rightOffset keeps the newest tick label inside the plot —
+      // the audit's clipped "20" label on the 1Y axis was the last tick
+      // sitting flush against the price-scale edge.
+      timeScale: {
+        borderVisible: false,
+        timeVisible: INTRADAY.has(timeframe),
+        secondsVisible: false,
+        rightOffset: 4,
+        fixLeftEdge: true,
+        tickMarkFormatter: (time: number) =>
+          INTRADAY.has(timeframe) ? intradayAxisTick(time) : dailyAxisTick(time),
+      },
     });
     chartRef.current = chart;
 
     const series = chart.addSeries(AreaSeries, {
+      priceFormat: priceFormatSpec('inr-equity'),
       lineColor: line,
       topColor: positive ? 'rgba(34,197,94,0.22)' : 'rgba(239,68,68,0.22)',
       bottomColor: positive ? 'rgba(34,197,94,0.01)' : 'rgba(239,68,68,0.01)',
@@ -129,19 +162,21 @@ export function LwcSeriesChart({ points, positive }: Props) {
       setHover(null);
       chart.remove();
     };
-  }, [points, positive]);
+  }, [points, positive, timeframe]);
 
   // Tooltip display parity with the replaced SVG chart: en-IN date, the
   // same two-branch price formatting. Client-interactive only — never in
   // SSR output (rule 18).
+  // PR-W5.3: dates are IST (computed arithmetically, not via the viewer's
+  // locale/timezone) — an intraday point shows its clock time as well, so a
+  // hovered 04:00 UTC tick can no longer be mistaken for an NSE session time.
   const dateLabel = hover
-    ? new Date(hover.t).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+    ? `${formatIstDate(hover.t) ?? ''}${INTRADAY.has(timeframe) ? ` ${formatIstClock(hover.t) ?? ''} IST` : ''}`
     : '';
-  const priceLabel = hover
-    ? hover.v >= 1000
-      ? hover.v.toLocaleString('en-IN', { maximumFractionDigits: 2 })
-      : hover.v.toFixed(4)
-    : '';
+  // PR-W5: the tooltip reads the same contract as the header (2 decimals on
+  // INR equities) — the pre-fix `>= 1000 ? 2dp : 4dp` branch printed
+  // "985.0000" for one instrument and "1,233.70" for another.
+  const priceLabel = hover ? (formatInstrumentPrice(hover.v, 'inr-equity')?.text ?? '') : '';
 
   return (
     <div

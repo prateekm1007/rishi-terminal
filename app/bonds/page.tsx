@@ -137,9 +137,13 @@ export default function BondsPage() {
               <p style={{ fontSize: 13, color: 'var(--text-secondary)', maxWidth: 480, lineHeight: 1.6 }}>
                 {t('bonds.subtitle')}
               </p>
-              {lastUpdated && (
+              {lastUpdated && liveYtms.length > 0 ? (
                 <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
                   Live - Updated {lastUpdated.toLocaleTimeString('en-IN')}
+                </div>
+              ) : (
+                <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
+                  No live observations — static reference yields withheld
                 </div>
               )}
             </div>

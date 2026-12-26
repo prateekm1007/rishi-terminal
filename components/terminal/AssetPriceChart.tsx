@@ -6,8 +6,37 @@ import React, { useState } from 'react';
 import { useLanguage } from '../../lib/language';
 import type { UniversalAsset } from '../../lib/types/asset';
 import { usePriceHistory, type Timeframe, type PricePoint } from '../../hooks/usePriceHistory';
+import {
+  chartQuoteCoherence,
+  formatInstrumentPrice,
+  formatIstClock,
+  formatIstDate,
+  formatSignedPercent,
+  seriesSummary,
+  type PriceKind,
+  type QuoteObservationLike,
+} from '../../lib/priceChartContract';
 
-interface Props { asset: UniversalAsset; }
+interface Props {
+  asset: UniversalAsset;
+  /** PR-W5: the page header's observation, when the detail client has one.
+   *  Absent means "nothing to compare" — never a fabricated match. */
+  quote?: QuoteObservationLike | null;
+}
+
+/** PR-W5: the asset class owns its precision/currency contract. A commodity
+ *  is unit-quoted ($/oz, $/bbl) and a bond prints a unit price, so both use
+ *  the bare 2-decimal kind and let the card carry the unit. */
+function kindFor(asset: UniversalAsset | null | undefined): PriceKind {
+  switch (asset?.category) {
+    case 'stock': return 'inr-equity';
+    case 'forex': return 'fx-rate';
+    case 'crypto': return 'usd-crypto';
+    default: return 'numeric';
+  }
+}
+
+const INTRADAY: ReadonlySet<Timeframe> = new Set<Timeframe>(['1D', '1W']);
 // ── TIMEFRAMES ──────────────────────────────────────────────
 const TIMEFRAMES: Timeframe[] = ['1D','1W','1M','3M','6M','1Y','3Y','5Y','MAX'];
 const TF_LABEL: Record<Timeframe,string> = {
@@ -19,7 +48,7 @@ const TF_LABEL: Record<Timeframe,string> = {
 interface TooltipState { x: number; y: number; price: number; date: string; visible: boolean; }
 
 // ── SVG LINE CHART WITH TOOLTIP ─────────────────────────────
-function LineChart({ points, positive }: { points: PricePoint[]; positive: boolean }) {
+function LineChart({ points, positive, timeframe, kind }: { points: PricePoint[]; positive: boolean; timeframe: Timeframe; kind: PriceKind }) {
   const [tip, setTip] = React.useState<TooltipState>({ x:0, y:0, price:0, date:'', visible:false });
 
   if (!points || points.length < 2) return null;
@@ -48,14 +77,22 @@ function LineChart({ points, positive }: { points: PricePoint[]; positive: boole
   const color  = positive ? '#22C55E' : '#EF4444';
   const fillId = `cf_${positive?'g':'r'}_${Math.abs(points.length)}`;
 
+  // PR-W5: the axis prints the class contract's precision (never a mixed
+  // 0-or-2-decimal ladder) and IST labels — the previous locale-date call
+  // printed the VIEWER's timezone, so an intraday NSE session read
+  // 04:00–10:00 and the same series could label itself differently in two
+  // browsers (Rule 18).
   const yTicks = Array.from({length:5},(_,i)=>{
     const v=vMin+(vRange/4)*i;
-    return { y:py(v), label: v>=10000 ? v.toLocaleString('en-IN',{maximumFractionDigits:0}) : v>=1000 ? v.toLocaleString('en-IN',{maximumFractionDigits:0}) : v.toFixed(2) };
+    return { y:py(v), label: formatInstrumentPrice(v, kind)?.numeric ?? '' };
   });
 
   const xTicks = Array.from({length:5},(_,i)=>{
     const t=tMin+(tRange/4)*i;
-    return { x:px(t), label:new Date(t).toLocaleDateString('en-IN',{day:'2-digit',month:'short'}) };
+    return {
+      x:px(t),
+      label: INTRADAY.has(timeframe) ? (formatIstClock(t) ?? '') : (formatIstDate(t)?.replace(/ \d{4}$/, '') ?? ''),
+    };
   });
 
   // Convert SVG coords to nearest data point for tooltip
@@ -75,10 +112,7 @@ function LineChart({ points, positive }: { points: PricePoint[]; positive: boole
 
     const snapX = px(best.t);
     const snapY = py(best.v);
-    const dateStr = new Date(best.t).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
-    const priceStr = best.v >= 1000
-      ? best.v.toLocaleString('en-IN',{maximumFractionDigits:2})
-      : best.v.toFixed(4);
+    const dateStr = `${formatIstDate(best.t) ?? ''}${INTRADAY.has(timeframe) ? ` ${formatIstClock(best.t) ?? ''} IST` : ''}`;
 
     setTip({ x:snapX, y:snapY, price:best.v, date:dateStr, visible:true });
   }
@@ -153,36 +187,47 @@ function LineChart({ points, positive }: { points: PricePoint[]; positive: boole
             {tip.date}
           </text>
           <text x={tipX+10} y={tipY+33} fill="#D4AF37" fontSize="13" fontWeight="700" fontFamily="monospace">
-            {tip.price >= 1000
-              ? tip.price.toLocaleString('en-IN',{maximumFractionDigits:2})
-              : tip.price.toFixed(4)}
+            {formatInstrumentPrice(tip.price, kind)?.text ?? '—'}
           </text>
         </>
       )}
     </svg>
   );
 }
-export function AssetPriceChart({ asset }: Props) {
+export function AssetPriceChart({ asset, quote = null }: Props) {
   const { t } = useLanguage();
   const [tf, setTf] = useState<Timeframe>('1M');
   const { points, loading, error, source } = usePriceHistory(asset?.symbol ?? '', tf);
-  if (!asset || !asset.price) return null;
+  if (!asset) return null;
 
-  const first  = points[0]?.v ?? asset.price;
-  const last   = points[points.length-1]?.v ?? asset.price;
-  const change = first > 0 ? ((last-first)/first)*100 : 0;
-  const pos    = change >= 0;
+  const kind = kindFor(asset);
+  // PR-W5.2: the card's number comes from the SERIES only. The pre-fix
+  // loading branch and the empty-series fallback both printed the adapter's
+  // SEED price (the audit's hardcoded loading-flash class) — both are gone;
+  // an unloaded or empty series renders an em dash.
+  const summary = seriesSummary(points);
+  const coherence = chartQuoteCoherence({ quote, series: summary });
+  const lastPrice = summary.last == null ? null : formatInstrumentPrice(summary.last, kind);
+  const changeText = formatSignedPercent(summary.changePct);
+  const pos = summary.positive;
+  const seriesDate = summary.lastT == null ? null : formatIstDate(summary.lastT);
+  const seriesClock = summary.lastT != null && INTRADAY.has(tf) ? formatIstClock(summary.lastT) : null;
 
   return (
     <div className="card-sacred p-6">
       <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', marginBottom:20, flexWrap:'wrap', gap:12 }}>
         <div>
           <div style={{ fontSize:10, color:'var(--text-muted)', letterSpacing:'0.1em', fontFamily:'Cinzel,serif', marginBottom:8 }}>{t("chart.priceChart")}</div>
-          <div style={{ fontSize:36, fontWeight:700, fontFamily:'JetBrains Mono,monospace', color:'var(--text-primary)' }}>
-            {loading ? asset.price.toLocaleString('en-US') : last.toLocaleString('en-US', { maximumFractionDigits: 2 })}
+          <div data-testid="asset-chart-series-price" style={{ fontSize:36, fontWeight:700, fontFamily:'JetBrains Mono,monospace', color:'var(--text-primary)' }}>
+            {loading && summary.last == null ? '—' : (lastPrice?.text ?? '—')}
           </div>
-          <div style={{ fontSize:13, fontFamily:'monospace', marginTop:6, color: pos ? 'var(--accent-green)' : 'var(--accent-red)' }}>
-            {loading ? 'Loading…' : `${pos?'▲':'▼'} ${Math.abs(change).toFixed(2)}% (${TF_LABEL[tf]})`}
+          <div style={{ fontSize:13, fontFamily:'monospace', marginTop:6, color: changeText === null ? 'var(--text-muted)' : pos ? 'var(--accent-green)' : 'var(--accent-red)' }}>
+            {loading && summary.last == null ? t("chart.loading") : changeText === null ? '—' : `${changeText} (${TF_LABEL[tf]})`}
+          </div>
+          <div style={{ fontSize:10, color:'var(--text-muted)', fontFamily:'monospace', marginTop:4 }}>
+            {seriesDate
+              ? `SERIES CLOSE · ${seriesDate}${seriesClock ? ` ${seriesClock} IST` : ''}`
+              : t("chart.noData")}
           </div>
         </div>
         <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
@@ -198,16 +243,30 @@ export function AssetPriceChart({ asset }: Props) {
         </div>
       </div>
 
+      {coherence.state === 'divergent' && coherence.message && (
+        <div
+          role="status"
+          data-testid="asset-chart-quote-divergence"
+          style={{
+            marginBottom: 12, padding: '8px 12px', borderRadius: 8,
+            border: '1px solid rgba(212,175,55,0.35)', background: 'rgba(212,175,55,0.08)',
+            color: 'var(--text-secondary)', fontSize: 11, fontFamily: 'monospace', lineHeight: 1.5,
+          }}
+        >
+          {coherence.message}
+        </div>
+      )}
+
       <div style={{ height:240, background:'rgba(255,255,255,0.02)', borderRadius:8, border:'1px solid var(--border-subtle)', position:'relative', overflow:'hidden' }}>
         {loading && <div style={{ position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-muted)',fontSize:12,fontFamily:'monospace' }}>Loading…</div>}
         {!loading && error && <div style={{ position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--accent-red)',fontSize:11,fontFamily:'monospace' }}>{t("chart.loadFailed")}</div>}
-        {!loading && !error && points.length>=2 && <LineChart points={points} positive={pos}/>}
+        {!loading && !error && points.length>=2 && <LineChart points={points} positive={pos} timeframe={tf} kind={kind} />}
         {!loading && !error && points.length<2 && <div style={{ position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-muted)',fontSize:11 }}>{t("chart.noData")}</div>}
       </div>
 
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginTop:8 }}>
         <span style={{ fontSize:10, color:'var(--text-muted)', fontFamily:'monospace' }}>Source: {source??'—'} · {points.length} pts · Hover to inspect</span>
-        <span style={{ fontSize:10, color:'var(--text-muted)', fontFamily:'monospace' }}>AO · Not investment advice</span>
+        <span style={{ fontSize:10, color:'var(--text-muted)', fontFamily:'monospace' }}>Not investment advice</span>
       </div>
     </div>
   );

@@ -264,7 +264,7 @@ export default function ChatWithRishisPage() {
         </div>
 
         {/* Messages */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div role="region" aria-label="Rishi details" tabIndex={0} style={{ flex: 1, overflowY: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
 
           {/* Empty state */}
           {currentMessages.length === 0 && (

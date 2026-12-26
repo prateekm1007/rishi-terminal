@@ -2,6 +2,7 @@
 
 import { useCallback, useState, useEffect, useRef } from 'react';
 import { Stock } from '../../lib/types';
+import { formatInstrumentPrice } from '../../lib/priceChartContract';
 import {
   presentationState,
   statusLabel,
@@ -289,12 +290,11 @@ export function LivePriceWidget({ stock, initialEntry = null, renderedAtMs }: Li
         marginBottom: 8,
         letterSpacing: -1,
       }}>
-        {hasPrice
-          ? `₹${displayPrice.toLocaleString('en-IN', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}` // PR-W (1d821355): currency on the stock price
-          : '—'}
+        {/* PR-W5.1: the header price carries the instrument class's currency
+            symbol and precision from the shared contract (₹ + 2 decimals on
+            INR equities) — the audit's header read "1,187.70" with no
+            currency while the same page's metrics read "₹". */}
+        {hasPrice ? (formatInstrumentPrice(displayPrice, 'inr-equity')?.text ?? '—') : '—'}
       </div>
 
       {/* Change row — Round 9 (Rule 16): a missing change is "—", never a

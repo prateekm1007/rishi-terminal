@@ -427,12 +427,12 @@ export interface HistoricalCorrelation {
   title: string;
   condition: string;
   outcome: string;
-  winRate: number;
-  avgReturn: string;
-  instances: number;
+  winRate: number | null;
+  avgReturn: string | null;
+  instances: number | null;
   periods: string[];
   regimeMatch: boolean;
-  confidence: 'High' | 'Medium' | 'Low';
+  confidence: 'High' | 'Medium' | 'Low' | null;
   confidenceColor: string;
   philosopher: 'Hayek' | 'Friedman' | 'Keynes' | 'All';
   philosopherColor: string;
@@ -443,13 +443,13 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     id: 'cpi-pharma',
     title: 'CPI > 5% + Repo Rate Paused → Pharma Outperforms',
     condition: 'CPI above 5% with RBI on extended pause (3+ meetings)',
-    outcome: 'Pharma beat Nifty50 by avg 8.4% over next 6 months',
-    winRate: 80,
-    avgReturn: '+8.4% alpha',
-    instances: 5,
+    outcome: '',
+    winRate: null,
+    avgReturn: null,
+    instances: null,
     periods: ['2011–12', '2014', '2018–19', '2022', '2023–24'],
     regimeMatch: true,
-    confidence: 'High',
+    confidence: null,
     confidenceColor: '#10B981',
     philosopher: 'Hayek',
     philosopherColor: '#818CF8',
@@ -458,13 +458,13 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     id: 'rate-pause-it',
     title: 'Extended Rate Pause → IT Underperforms vs Banking',
     condition: 'Repo rate unchanged for 4+ consecutive MPC meetings',
-    outcome: 'IT underperformed Banking by 6.2% on average over 6M',
-    winRate: 75,
-    avgReturn: '-6.2% relative',
-    instances: 4,
+    outcome: '',
+    winRate: null,
+    avgReturn: null,
+    instances: null,
     periods: ['2015–16', '2019', '2021', '2023–24'],
     regimeMatch: true,
-    confidence: 'High',
+    confidence: null,
     confidenceColor: '#10B981',
     philosopher: 'Friedman',
     philosopherColor: '#34D399',
@@ -473,13 +473,13 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     id: 'fiscal-infra',
     title: 'Govt Capex Surge → Infrastructure 12M Outperformance',
     condition: 'Central govt capex grows > 25% YoY for 2+ consecutive years',
-    outcome: 'Infrastructure beat Nifty50 by 14.2% over next 12M',
-    winRate: 67,
-    avgReturn: '+14.2% alpha',
-    instances: 3,
+    outcome: '',
+    winRate: null,
+    avgReturn: null,
+    instances: null,
     periods: ['2004–06', '2009–11', '2022–24'],
     regimeMatch: true,
-    confidence: 'Medium',
+    confidence: null,
     confidenceColor: '#F59E0B',
     philosopher: 'Keynes',
     philosopherColor: '#FB923C',
@@ -488,13 +488,13 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     id: 'late-cycle-quality',
     title: 'Late-Cycle Regime → Quality Factor Dominates',
     condition: 'GDP decelerates with sticky inflation',
-    outcome: 'High-ROE quality beat market by ~11% over 12M',
-    winRate: 83,
-    avgReturn: '+11% alpha',
-    instances: 6,
+    outcome: '',
+    winRate: null,
+    avgReturn: null,
+    instances: null,
     periods: ['2007', '2011', '2015', '2018', '2022', '2024'],
     regimeMatch: true,
-    confidence: 'High',
+    confidence: null,
     confidenceColor: '#10B981',
     philosopher: 'All',
     philosopherColor: '#D4AF37',
@@ -531,8 +531,8 @@ export interface DailyBriefSection {
 }
 
 export function getDailyBrief(): { date: string; headline: string; regimeLabel: string; sections: DailyBriefSection[] } {
-  const d = new Date();
-  const dateStr = d.toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  const d = new Date(2026, 5, 15); // static reference date — never today-stamped
+  const dateStr = d.toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' }) + ' · स्थिर संदर्भ (आजचे ब्रीफिंग नाही) · STATIC REFERENCE';
 
   return {
     date: dateStr,

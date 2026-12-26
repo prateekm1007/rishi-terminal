@@ -300,17 +300,21 @@ const avgHoldingPeriodDays = useMemo(() => {
     const bullCount: Record<string, number> = {};
     const bearCount: Record<string, number> = {};
 
+
     for (const h of enriched) {
       if (h.topBull && h.topBull !== '—') bullCount[h.topBull] = (bullCount[h.topBull] ?? 0) + 1;
       if (h.topBear && h.topBear !== '—') bearCount[h.topBear] = (bearCount[h.topBear] ?? 0) + 1;
+
     }
 
     const portfolioBull = Object.entries(bullCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—';
     const portfolioBear = Object.entries(bearCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—';
-    // W3.4: mean of OBSERVED spreads only, and one shared band table
-    // (lib/lab/spread) — this tab used to carry its own thresholds, so the
-    // same book read a different label here than on Intelligence. With no
-    // observation the reading is "unavailable", never "Strong Consensus".
+    // W3.4 + PR-T reconciled: the mean covers OBSERVED spreads only (a
+    // verdict-less holding is not 0 agreement), and the band table is the
+    // shared one in lib/lab/spread — this tab used to carry its own
+    // thresholds, so the same book read a different label here than on
+    // Intelligence. With no observation the reading is "unavailable" (the
+    // card states that) and never "Strong Consensus".
     const reading = readSpread(meanObservedSpread(enriched));
 
     return { portfolioBull, portfolioBear, reading };

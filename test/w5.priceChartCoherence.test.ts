@@ -135,14 +135,18 @@ describe('W5.3 — the technical panel states its bar date, never "LIVE"', () =>
 describe('W5.3 — the wisdom rail renders the lesson once and labels its examples', () => {
   const sidebar = read('components/stock/WisdomSidebar.tsx');
 
+  // Reconciled with PR-T (#537), which removed the PARALLEL VIEW block on
+  // main while this branch was open: the dedupe now holds because the block
+  // is gone, and the block that remains is PR-T's renamed one. The pins
+  // below assert the OUTCOME (one render, sourced wording), not the route.
   it('renders parallel.lesson exactly once (the TCS duplicate)', () => {
     const renders = sidebar.match(/\{parallel\.lesson\}/g) ?? [];
     expect(renders.length).toBe(1);
-    expect(sidebar).toContain('A historical analogy for the');
+    expect(sidebar).not.toContain('PARALLEL VIEW');
   });
 
   it('marks the company/year pairs as teaching examples, not audited cases', () => {
-    expect(sidebar).toContain('SIMILAR COMPANIES (ILLUSTRATIVE)');
+    expect(sidebar).toContain('COMPANIES FROM THE SAME HISTORICAL PARALLEL:');
     expect(sidebar).toContain('not audited case studies');
     expect(sidebar).toContain('No return is claimed');
   });

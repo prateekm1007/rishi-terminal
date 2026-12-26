@@ -50,11 +50,13 @@ function changeColor(v: number): string {
   return v > 0 ? '#22C55E' : v < 0 ? '#EF4444' : 'var(--text-muted)';
 }
 
-function convictionLabel(c: number): string {
+function convictionLabel(c: number | null): string {
+  if (c === null) return 'No rishi conviction — verdict not produced';
   return c >= 9 ? 'Max Conviction' : c >= 7 ? 'High' : c >= 5 ? 'Moderate' : c >= 3 ? 'Low' : 'Speculative';
 }
 
-function convictionColor(c: number): string {
+function convictionColor(c: number | null): string {
+  if (c === null) return 'var(--text-muted)';
   return c >= 9 ? '#22C55E' : c >= 7 ? '#D4AF37' : c >= 5 ? '#94A3B8' : '#EF4444';
 }
 
@@ -124,15 +126,18 @@ export default function WatchlistTab({ rows }: Props) {
       // PR-O: a missing change is null, not 0 — the cell used to print a
       // confident green "+0.00%" for an unobserved symbol.
       const changePct = prices[i.symbol]?.changePercent24h ?? null;
-      // W3.3: a suppressed verdict renders "—" and a null council
-      // conviction. It used to print score `0` and "Rishi: 1" as if the
-      // council had graded the stock — false data on seed rows (C1/C4).
+      // PR-T: a verdict-less row keeps its honest nulls — the score cell
+      // renders '—', the category label renders, and there is NO rishi
+      // conviction (never the fabricated floor of 1). The user's own
+      // conviction stands alone; combined is null until a verdict exists.
       const score: number | null = row?.consensus ?? null;
       const topBull = row?.topBull?.full ?? '—';
       const category = row?.category ?? '—';
-      const rishiConviction = score === null ? null : score >= 75 ? 9 : score >= 65 ? 7 : score >= 55 ? 5 : score >= 45 ? 3 : 1;
+      const rishiConviction: number | null =
+        score === null ? null : score >= 75 ? 9 : score >= 65 ? 7 : score >= 55 ? 5 : score >= 45 ? 3 : 1;
       const userConviction = i.conviction ?? 5;
-      const combinedConviction = rishiConviction === null ? userConviction : Math.round((rishiConviction + userConviction) / 2);
+      const combinedConviction: number | null =
+        rishiConviction === null ? null : Math.round((rishiConviction + userConviction) / 2);
       return { ...i, row, live, changePct, score, topBull, category, rishiConviction, userConviction, combinedConviction };
     });
   }, [items, prices, rowMap]);
@@ -140,8 +145,8 @@ export default function WatchlistTab({ rows }: Props) {
   const sorted = useMemo(() => {
     const arr = [...enriched];
     if (sortBy === 'added') arr.sort((a, b) => (b.addedDate || '').localeCompare(a.addedDate || ''));
-    else if (sortBy === 'score') arr.sort((a, b) => consensusRank(b.score) - consensusRank(a.score));
-    else if (sortBy === 'conviction') arr.sort((a, b) => b.combinedConviction - a.combinedConviction);
+    else if (sortBy === 'score') arr.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+    else if (sortBy === 'conviction') arr.sort((a, b) => (b.combinedConviction ?? -1) - (a.combinedConviction ?? -1));
     else arr.sort((a, b) => (b.changePct ?? -Infinity) - (a.changePct ?? -Infinity));
     return arr;
   }, [enriched, sortBy]);
@@ -426,7 +431,7 @@ export default function WatchlistTab({ rows }: Props) {
                             aria-label="CONVICTION"
                             style={{ flex: 1, accentColor: convictionColor(i.combinedConviction) }}
                           />
-                          <span style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 14, color: convictionColor(i.combinedConviction), minWidth: 18 }}>{i.combinedConviction}</span>
+                          <span style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 14, color: convictionColor(i.combinedConviction), minWidth: 18 }}>{i.combinedConviction === null ? '—' : i.combinedConviction}</span>
                         </div>
                         <div style={{ fontSize: 9, color: convictionColor(i.combinedConviction) }}>
                           {convictionLabel(i.combinedConviction)} · You: {i.userConviction} · Rishi: {i.rishiConviction ?? '\u2014'}

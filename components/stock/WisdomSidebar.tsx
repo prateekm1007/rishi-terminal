@@ -93,7 +93,10 @@ export function WisdomSidebar({ stock, scores, parallel }: WisdomSidebarProps) {
 
               <div style={{ marginBottom: "16px" }}>
                 <div style={{ fontSize: "10px", color: "var(--text-muted)", fontWeight: 700, marginBottom: "8px" }}>
-                  SIMILAR COMPANIES (ILLUSTRATIVE):
+                  {/* PR-T renamed the block; W5.3 keeps its sourcing
+                      statement (the auditor could not source the
+                      company/year pairs — they are teaching examples). */}
+                  COMPANIES FROM THE SAME HISTORICAL PARALLEL:
                 </div>
                 {parallel.companies.filter(c => !c.toLowerCase().includes(stock.symbol.toLowerCase()) && !stock.name.toLowerCase().includes(c.toLowerCase())).map((c, i) => (
                   <div key={i} style={{
@@ -132,21 +135,10 @@ export function WisdomSidebar({ stock, scores, parallel }: WisdomSidebarProps) {
                 </div>
               )}
 
-              <div style={{
-                paddingTop: "16px", borderTop: "1px solid rgba(51,65,85,0.4)",
-              }}>
-                <div style={{ fontSize: "10px", color: "#D4AF37", fontWeight: 700, marginBottom: "8px" }}>
-                  PARALLEL VIEW
-                </div>
-                {/* W5.3: this block re-rendered `parallel.lesson` — the
-                    identical sentence already shown above under HISTORICAL
-                    WISDOM (live audit, TCS). The lesson stays in one place;
-                    this panel states what the parallel is and is not. */}
-                <div style={{ fontSize: "12px", color: "#94A3B8", lineHeight: 1.7, marginBottom: "8px" }}>
-                  A historical analogy for the <span style={{ color: "#D4AF37" }}>{parallel.era}</span> pattern —
-                  read as context for the rishis below, not as a forecast or a target price.
-                </div>
-              </div>
+              {/* W5.3/PR-T reconciled: the old parallel-view block re-rendered
+                  `parallel.lesson`, the identical sentence already shown under
+                  HISTORICAL WISDOM (live audit, TCS). It is removed — the era,
+                  companies and lesson render once. */}
             </>
           )}
         </div>

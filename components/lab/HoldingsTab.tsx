@@ -10,15 +10,18 @@ import { loadPortfolio, addHolding, removeHolding, type PortfolioHolding } from 
 import { useLanguage } from '../../lib/language';
 import { useLivePrices } from '@/hooks/useLivePrices';
 import { summarizePositions, valuePosition } from '@/lib/portfolio/valuation';
+import { formatCurrency as formatLabCurrency } from '@/components/lab/helpers';
 import PortfolioXRay from '@/components/portfolio/PortfolioXRay';
 import InfoTip from '@/components/lab/InfoTip';
 
 type InnerTab = 'holdings' | 'xray';
 
-function formatCurrency(n: number): string {
-  if (n >= 10000000) return 'Rs ' + (n / 10000000).toFixed(2) + ' Cr';
-  if (n >= 100000)   return 'Rs ' + (n / 100000).toFixed(2) + ' L';
-  return 'Rs ' + n.toLocaleString('en-IN');
+// W3.5 (master brief PR-W3): the holdings tab carried its OWN money
+// formatter ("Rs 1.20 Cr") while every other lab tab rendered ₹ — and the
+// two disagreed on rounding and on the sign of a loss. The single
+// formatter in components/lab/helpers is now the only one.
+function formatCurrency(n: number | null): string {
+  return formatLabCurrency(n);
 }
 
 function plColor(pl: number): string {
@@ -283,8 +286,8 @@ export default function HoldingsTab({ rows }: Props) {
                         <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>{h.row?.name ?? '—'}</div>
                       </td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#E2E8F0' }}>{h.shares.toLocaleString()}</td>
-                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#E2E8F0' }}>{h.avgPrice.toLocaleString('en-IN')}</td>
-                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#E2E8F0' }}>{h.livePrice === null ? '—' : h.livePrice.toLocaleString('en-IN')}</td>
+                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#E2E8F0' }}>{'\u20B9' + h.avgPrice.toLocaleString('en-IN')}</td>
+                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#E2E8F0' }}>{h.livePrice === null ? '\u2014' : '\u20B9' + h.livePrice.toLocaleString('en-IN')}</td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#94A3B8' }}>{formatCurrency(h.invested)}</td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#E2E8F0' }}>{h.current === null ? 'Unavailable' : formatCurrency(h.current)}</td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: h.pl === null ? 'var(--text-muted)' : plColor(h.pl), fontWeight: 600 }}>{h.pl === null ? '—' : formatCurrency(h.pl)}</td>

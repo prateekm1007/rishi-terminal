@@ -41,7 +41,12 @@ describe("R13 — the Today view and the tracking line", () => {
     const page = read("app/methodology/page.tsx");
     expect(page).toContain("from '@/lib/demoState'");
     expect(page).toContain("data-methodology-tracking");
-    expect(page).toContain("S2-03/S2-04");
+    // W4.3 (master brief PR-W4): the track's internal roadmap code
+    // ("S2-03/S2-04") was published UI copy. The pin now holds the
+    // reader-facing sentence and asserts the internal code is GONE — the
+    // line still rides the one source either way.
+    expect(page).not.toContain("S2-03");
+    expect(page).toContain("records its day-0 baseline");
     // TODAY-VERDICTS (founder order, 2026-10-14): the line still rides
     // the ONE source — now the state-derived pair (trackingLineFor /
     // trackingStatusFor, both exported by lib/demoState) fed by the

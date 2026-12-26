@@ -50,15 +50,21 @@ export async function GET() {
     // indices are counted as `unknown` and excluded from the three
     // classified buckets; the ratio is null when declines = 0 (a count is
     // not a ratio — the old code returned the advances count as one).
-    const allSectors = [nifty, bankNifty, midcap, smallcap, it, pharma, auto, fmcg, metal, realty, energy, infra].filter((i): i is NseIndex => Boolean(i));
-    const classified = allSectors.filter(
+    // W2.9 (master brief PR-W2): the breadth buckets are counted over the
+    // SAME sector rows the table renders. The old pool also included NIFTY 50
+    // itself (not a sector row), so the page could print "DECLINING: 11"
+    // above a ten-row table — a count nobody can reconcile with what is on
+    // screen. NIFTY 50 still travels separately in `nifty`.
+    const sectorIndices = [bankNifty, midcap, smallcap, it, pharma, auto, fmcg, metal, realty, energy, infra]
+      .filter((i): i is NseIndex => Boolean(i));
+    const classified = sectorIndices.filter(
       (i): i is NseIndex & { percentChange: number } =>
         typeof i.percentChange === "number" && Number.isFinite(i.percentChange),
     );
     const advances  = classified.filter(i => i.percentChange > 0).length;
     const declines  = classified.filter(i => i.percentChange < 0).length;
     const unchanged = classified.filter(i => i.percentChange === 0).length;
-    const unknown   = allSectors.length - classified.length;
+    const unknown   = sectorIndices.length - classified.length;
 
     // R9 §17: sector rows carry an explicit null for a missing percentChange
     // (undefined would serialize as an absent key — clients then coerce).
@@ -115,7 +121,7 @@ export async function GET() {
         // R9 §17: indices with no disclosed percentChange — counted, not
         // silently relabelled "unchanged".
         unknown,
-        total: allSectors.length,
+        total: sectorIndices.length,
         // R9 §17: a ratio needs a denominator; declines = 0 → null (the
         // raw counts above carry the truth).
         advanceDeclineRatio: declines > 0 ? parseFloat((advances / declines).toFixed(2)) : null,

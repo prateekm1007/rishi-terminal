@@ -6,14 +6,19 @@ import { getSlimIndex } from '@/lib/scoring/slimIndex';
 import { encodeSlimIndex } from '@/lib/transport/slimWire';
 import { LabContent } from '@/components/lab/LabContent';
 import { NamespaceProvider } from '@/components/shared/NamespaceProvider';
-import { compare, holdings, intel, overview } from '@/messages/en.json';
+import { compare, holdings, intel, overview, lab } from '@/messages/en.json';
 import { routeMetadata } from "@/lib/seo/routeMetadata";
 
 // X4 (Round 11): the lab tab namespaces arrive from the server as RSC
 // props (flight payload) instead of riding the client bundle — see the
-// homepage's note in app/page.tsx. (`lab.*` keys used by WatchlistTab have
-// never existed in en.json — they render via the humanize fallback today;
-// recorded in test/bundleBoundary.language.test.ts's known-missing list.)
+// homepage's note in app/page.tsx.
+//
+// W3.3 (master brief PR-W3): the `lab` namespace now EXISTS. WatchlistTab's
+// `lab.*` keys used to miss en.json entirely, so the tab rendered the
+// humanize fallback as literal UI text ("Score Header", "Promote Button",
+// "Description", "Change 24h"). The namespace ships here, next to the tabs
+// that read it; test/bundleBoundary.language.test.ts's recorded baseline was
+// flipped from "lab is missing" to "lab is provided". 
 
 // Round-5 audit (finding 18): per-page title/description.
 export const metadata = routeMetadata({
@@ -29,7 +34,7 @@ export default function PortfolioLabPage() {
   // strings became 39 legend entries). LabContent decodes on arrival.
   const wire = encodeSlimIndex(getSlimIndex());
   return (
-    <NamespaceProvider ns={{ compare, holdings, intel, overview }}>
+    <NamespaceProvider ns={{ compare, holdings, intel, overview, lab }}>
       <Suspense
         fallback={
           <div className="page-bg" style={{ padding: 48, textAlign: 'center' }}>

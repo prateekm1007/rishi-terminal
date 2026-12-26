@@ -28,6 +28,9 @@ interface Props {
 // registry validation lives server-side); this component only projects
 // that server answer.
 
+/** The one request deadline for a Rishi answer (W5.4). */
+const CHAT_REQUEST_TIMEOUT_MS = 45_000;
+
 export default function RishiChat({ stock }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -143,10 +146,18 @@ export default function RishiChat({ stock }: Props) {
     // never sent. The personaId is now an explicit parameter: the debate
     // branch used to send the SOLO selection while LABELING the reply with
     // the first debate persona (misattributed answers — fixed here).
-    const post = (challenge?: { token: string; nonce: string; issuedAt: number; challengeId: string }) =>
-      fetch('/api/chat', {
+    // W5.4 (master brief PR-W5): the request had no deadline. On
+    // /stock/TCS the stream never settled, so `loading` stayed true, the
+    // send button stayed disabled on "…" and the panel hung forever with no
+    // message. Every attempt now carries an AbortController deadline, and a
+    // timeout surfaces the same honest unavailable notice as a failure.
+    const post = (challenge?: { token: string; nonce: string; issuedAt: number; challengeId: string }) => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), CHAT_REQUEST_TIMEOUT_MS);
+      return fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           personaId,
           symbol: stock.symbol,
@@ -157,7 +168,8 @@ export default function RishiChat({ stock }: Props) {
           message: prompt,
           ...(challenge ? { challenge } : {}),
         }),
-      });
+      }).finally(() => clearTimeout(timer));
+    };
 
     let res = await post();
 
@@ -297,6 +309,12 @@ export default function RishiChat({ stock }: Props) {
       // AI unavailable (rule 5): no fabricated answer, no pseudo-AI text.
       // A2: a timed-out/stuck challenge gets its own clear wording — the
       // generic unavailable notice would misstate what happened.
+      if (e instanceof Error && (e.name === 'AbortError' || e.message === 'TIMEOUT')) {
+        console.warn('[RishiChat] chat request timed out — no answer generated');
+        setNotice('The Rishi took too long to answer and the request was stopped. Please try again.');
+        setApiStatus('unavailable');
+        return;
+      }
       if (e instanceof Error && e.message === 'POW_TIMEOUT') {
         console.warn('[RishiChat] chat challenge timed out — user asked to retry');
         setNotice('The security check took too long and was stopped. Please send your question again.');
@@ -396,14 +414,22 @@ export default function RishiChat({ stock }: Props) {
                 updated[idx] = e.target.value;
                 setDebateRishis(updated);
               }}
+              aria-label={idx === 0 ? 'First Rishi in the debate' : 'Second Rishi in the debate'}
               style={{
                 flex: 1, padding: "6px 10px", borderRadius: 8,
                 background: "rgba(5,8,16,0.8)", border: "1px solid rgba(51,65,85,0.6)",
                 color: "#F8FAFC", fontSize: 12, fontWeight: 700,
+                // W5.4: without an explicit dark color-scheme the native
+                // popup painted its options light-on-light and the selected
+                // persona read as blank. The options carry their own colors
+                // too, so the open list matches the closed control.
+                colorScheme: "dark",
               }}
             >
               {availableRishis.map(p => (
-                <option key={p.id} value={p.id}>{p.emoji} {p.name}</option>
+                <option key={p.id} value={p.id} style={{ background: '#0B1221', color: '#F8FAFC' }}>
+                  {p.emoji} {p.name}
+                </option>
               ))}
             </select>
           ))}

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 
 import { listMethodologyDocs, getMethodologyDoc, METHODOLOGY_REQUIRED_HEADINGS } from '@/lib/methodology';
 import { parseInline } from '@/lib/methodology/markdown';
@@ -57,6 +57,10 @@ function Inline({ text }: { text: string }) {
 
 export default async function MethodologyDocPage({ params }: Props) {
   const { scorer } = await params;
+  // W4.3: /methodology/README is a URL people type after seeing the file name
+  // in the repo. It is contributor documentation, not a public doc — send the
+  // reader to the index instead of a bare 404.
+  if (scorer.toLowerCase() === 'readme') redirect('/methodology');
   const doc = await getMethodologyDoc(scorer);
   if (!doc) notFound();
 

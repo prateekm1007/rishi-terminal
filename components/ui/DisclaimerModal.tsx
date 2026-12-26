@@ -90,7 +90,7 @@ export function DisclaimerModal({ onAccept, sourceLine }: Props) {
         }}>
           <p style={{ margin: 0, color: '#CBD5E1', fontSize: '13px', lineHeight: 1.6 }}>
             <strong style={{ color: '#D4AF37' }}>DATA SOURCES.</strong>{' '}
-            {sourceLine}
+            {sourceLine}{' '}
             Data may be delayed or incomplete. Always verify from official exchange sources
             before making decisions. Consult a SEBI-registered financial advisor.
           </p>

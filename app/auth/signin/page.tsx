@@ -77,12 +77,13 @@ export default function SignInPage() {
         borderRadius: 20, padding: 40,
       }}>
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
-          <div style={{ fontSize: 40, marginBottom: 12 }}>🧘</div>
+          {/* W4.4: the meditation emoji read as a spiritual brand mark on an
+              auth screen; the wordmark below carries the identity instead. */}
           <h1 style={{ fontFamily: 'Cinzel, serif', fontSize: 24, color: '#D4AF37', marginBottom: 8 }}>
             Rishi Terminal
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-            Sign in to access your portfolio, watchlist &amp; alerts
+            Sign in for chat identity and quota. Your portfolio, watchlist and notes stay in this browser — no account is needed for them.
           </p>
         </div>
 

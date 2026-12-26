@@ -46,8 +46,8 @@ export default async function MethodologyPage() {
           data-methodology-tracking
           style={{ fontSize: 13, color: 'var(--text-secondary)', padding: '10px 14px', marginTop: 16, border: '1px solid rgba(212,175,55,0.2)', borderRadius: 12 }}
         >
-          Forward-return tracking: <strong style={{ color: 'var(--text-primary)' }}>{trackingStatusFor(tracking)}</strong> ({trackingLineFor(tracking)}) — the
-          S2-03/S2-04 calibration track&apos;s day-0 baselines are recorded alongside each produced verdict on live fundamentals (the verdicts ledger);
+          Forward-return tracking: <strong style={{ color: 'var(--text-primary)' }}>{trackingStatusFor(tracking)}</strong> ({trackingLineFor(tracking)}) — each
+          verdict produced on live fundamentals records its day-0 baseline alongside it;
           forward-return measurements begin after the next session close.
         </div>
 

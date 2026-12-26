@@ -66,13 +66,20 @@ describe("/api/pulse/breadth — missing percentChange is not 'unchanged'", () =
     const res = await GET();
     const body = await res.json();
     expect(res.status).toBe(200);
-    // RED on main: the two missing entries were counted as unchanged (3).
-    expect(body.breadth.advances).toBe(2);
+    // W2.9 (26 Dec 2026): the bucket pool is now the SAME sector-index set
+    // the Breadth table renders — NIFTY 50 travels in `nifty`, not as a
+    // sector, and counting it produced "DECLINING: 11" above a table of
+    // fewer rows. This fixture has five of those sector rows (BANK, MIDCAP,
+    // SMALLCAP, IT, PHARMA), so the null-semantics contract reads:
+    // RED on main: the two missing entries were counted as unchanged.
+    expect(body.breadth.advances).toBe(1);
     expect(body.breadth.declines).toBe(1);
     expect(body.breadth.unchanged).toBe(1);
     // RED on main: no unknown count existed.
     expect(body.breadth.unknown).toBe(2);
-    expect(body.breadth.total).toBe(6);
+    expect(body.breadth.total).toBe(5);
+    // the index itself is still reported separately (positive control)
+    expect(body.nifty).not.toBeNull();
   });
 
   it("the advance/decline ratio is null when declines = 0 — a count is not a ratio", async () => {
@@ -90,9 +97,10 @@ describe("/api/pulse/breadth — missing percentChange is not 'unchanged'", () =
     );
     const res = await GET();
     const body = await res.json();
-    expect(body.breadth.advances).toBe(2);
+    // W2.9: only NIFTY BANK is a sector row here (NIFTY 50 is the index leg).
+    expect(body.breadth.advances).toBe(1);
     expect(body.breadth.declines).toBe(0);
-    // RED on main: ratio === advances (2) — a count posing as a ratio.
+    // RED on main: ratio === advances — a count posing as a ratio.
     expect(body.breadth.advanceDeclineRatio).toBeNull();
   });
 

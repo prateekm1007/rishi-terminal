@@ -2,11 +2,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { TechnicalIndicators } from "@/lib/technical";
 
-const cache = new Map<string, { data: TechnicalIndicators; ts: number }>();
+// W5.3: the payload's AS-OF day travels with the indicators — the panel
+// labels the series' own last bar instead of badging the fetch "LIVE".
+export interface TechnicalSnapshot {
+  data: TechnicalIndicators;
+  asOf: string | null;
+}
+
+const cache = new Map<string, { data: TechnicalSnapshot; ts: number }>();
 const CACHE_TTL = 60_000;
 
 export function useTechnicalData(symbol: string) {
   const [indicators, setIndicators] = useState<TechnicalIndicators | null>(null);
+  const [asOf, setAsOf] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -22,7 +30,8 @@ export function useTechnicalData(symbol: string) {
 
     const cached = cache.get(sym);
     if (cached && Date.now() - cached.ts < CACHE_TTL) {
-      setIndicators(cached.data);
+      setIndicators(cached.data.data);
+      setAsOf(cached.data.asOf);
       setLoading(false);
       setError(null);
       return;
@@ -37,8 +46,13 @@ export function useTechnicalData(symbol: string) {
       const data: TechnicalIndicators | undefined = json?.indicators;
       if (!data) throw new Error("No indicators returned");
 
-      cache.set(sym, { data, ts: Date.now() });
+      const snapshot: TechnicalSnapshot = {
+        data,
+        asOf: typeof json?.asOf === "string" ? json.asOf : null,
+      };
+      cache.set(sym, { data: snapshot, ts: Date.now() });
       setIndicators(data);
+      setAsOf(snapshot.asOf);
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed");
@@ -57,5 +71,5 @@ export function useTechnicalData(symbol: string) {
     };
   }, [fetchData]);
 
-  return { indicators, loading, error, refetch: fetchData };
+  return { indicators, asOf, loading, error, refetch: fetchData };
 }

@@ -439,7 +439,7 @@ export function CommodityDetailClient({ commodity, defaultTab = 'overview' }: { 
             <div className="card-sacred" style={{ padding: 32, textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: 'linear-gradient(90deg, transparent, var(--accent-gold), transparent)' }} />
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginBottom: 12 }}>3 COMMODITY RISHI CONSENSUS · HEURISTIC REFERENCE</div>
-              <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring). Rishi names mark simulated lenses on public frameworks — Jim Rogers, Daniel Yergin and Rick Rule are real analysts, and these scores are NOT their views.</div>
+              <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine. Rishi names label simulated lenses on public frameworks. Jim Rogers, Daniel Yergin and Rick Rule are real investors and commentators whose published views are referenced; this score is a heuristic illustration and is NOT their views, positions or recommendations.</div>
               {/* FD-23: the founder's label + provenance on the consensus
                   card whenever it shows heuristic-reference scores. */}
               {anyHeuristic && (

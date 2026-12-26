@@ -132,7 +132,17 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
   const TABS = [
     { id: 'overview',  label: t('stock.overview'),   desc: t('stock.overviewDesc')   },
     { id: 'technical', label: t('stock.technicals'),  desc: t('stock.technicalsDesc') },
-    { id: 'wisdom',    label: t('stock.rishiWisdom'), desc: t('stock.wisdomDesc')     },
+    // W5.3: the wisdom tab used to carry the ROSTER line ("21 Rishis: 20
+    // scored, Jim Chanos chat-only") on every stock — including a seed row
+    // where the page header says "No verdict — seed data". The subtitle now
+    // states this stock's actual scored count.
+    {
+      id: 'wisdom',
+      label: t('stock.rishiWisdom'),
+      desc: allowed
+        ? `${consensus.scoresCount} of ${verdicts.length} Rishis scored on this stock`
+        : 'No verdict — seed data (21-Rishi roster)',
+    },
   ];
 
   const scoreColor = (s: number) =>

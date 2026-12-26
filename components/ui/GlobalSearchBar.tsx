@@ -236,7 +236,9 @@ export function GlobalSearchBar() {
             }}
             aria-label="Clear search"
           >
-            x
+            {/* W4.4: the clear affordance was an ASCII "x" beside a mono
+                input — it read as a typed character, not a control. */}
+            {'\u00D7'}
           </button>
         )}
       </div>

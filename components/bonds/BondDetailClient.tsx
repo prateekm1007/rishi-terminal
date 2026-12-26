@@ -7,6 +7,7 @@ import { AssetTerminal } from '../terminal/AssetTerminal';
 import { adaptBond } from '../../lib/adapters/bondAdapter';
 import type { UniversalAsset } from '../../lib/types/asset';
 import { dataQualityFromAssetInputs, verdictsAllowed } from '../../lib/dataQuality';
+import { bondMaturityState } from '../../lib/bonds/maturity';
 
 function scoreColor(v: number) {
   return v >= 75 ? '#22C55E' : v >= 55 ? '#D4AF37' : '#EF4444';
@@ -14,6 +15,8 @@ function scoreColor(v: number) {
 
 export function BondDetailClient({ bond }: { bond: Bond }) {
   const { price: livePriceData } = usePrice(bond.symbol);
+  // Derived from the recorded date, never stored (one source of truth).
+  const maturityState = bondMaturityState(bond.maturityDate);
   // G7 (audit 2026-10-02, Coder Directions): value + source state + observation
   // time travel TOGETHER. A live observation renders as LIVE; the static
   // registry price renders as REFERENCE — never "LIVE PRICE" over a fallback
@@ -142,7 +145,7 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
             </>
           ) : (
             <div style={{ border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, padding: 20, color: '#888', fontSize: 13 }}>
-              Price chart unavailable — no live bond price observation (static registry prices are withheld, AUDIT P0).
+              Price chart unavailable — no live bond price observation (static registry prices are withheld).
             </div>
           )}
         </div>
@@ -157,6 +160,30 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
         <div style={{ color: '#999' }}>
           {bond.issuer} • {bond.type} • {bond.country}
         </div>
+
+        {/* W6.4 (master brief PR-W6): the LIST page labelled a matured
+            instrument, but its detail page did not — IN182DTB matured on
+            2026-11-15 and still presented as a live instrument with no
+            replacement date invented (the data fix is FD-9). */}
+        {maturityState === 'matured' && (
+          <div
+            data-bond-matured
+            style={{
+              marginTop: 16,
+              padding: '12px 16px',
+              borderRadius: 10,
+              background: 'rgba(239,68,68,0.10)',
+              border: '1px solid rgba(239,68,68,0.4)',
+              color: '#FCA5A5',
+              fontSize: 12,
+              lineHeight: 1.6,
+            }}
+          >
+            <strong style={{ letterSpacing: 1 }}>MATURED</strong> — this instrument reached its recorded
+            maturity date on {bond.maturityDate} and is shown as historical reference only. It is not
+            a current instrument; no replacement date is asserted here.
+          </div>
+        )}
       </div>
 
 
@@ -241,7 +268,7 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
           <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
             —
           </div>
-          <div>Unavailable bps</div>
+          <div>Unavailable — no spread observation for this instrument</div>
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
@@ -326,7 +353,7 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
 
       <div style={{ marginTop: 24, border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, padding: 20 }}>
         <div style={{ fontSize: 12, color: '#888', marginBottom: 12, letterSpacing: 1 }}>BOND RISHIS · HEURISTIC REFERENCE</div>
-        <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring)</div>
+        <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine</div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 16 }}>
           {bondRishis.map(r => (
             <div key={r.name} style={{ border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: 16, background: 'rgba(255,255,255,0.02)' }}>

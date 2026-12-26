@@ -29,10 +29,16 @@ export const daysBetween = (a: Date, b: Date): number => {
 
 // PR-O (consultant 2026-12-26): a missing value is not zero. These used to
 // coerce to 0, so an absent observation rendered as a confident `0` / `+0.00%`.
+// W3.5 (master brief PR-W3): the rupee mark is ₹, and the sign sits
+// BEFORE it. This used to concatenate an empty string (a removed glyph)
+// with an unsigned rounded number, so a loss rendered as "₹-1,234" and
+// the cr/lakh figures on the same tab read "Rs 1.20 Cr". One formatter, one
+// currency mark, for every lab tab.
 export const formatCurrency = (n: number | null | undefined): string => {
-  if (n === null || n === undefined || !Number.isFinite(n)) return '—';
-  const v = n;
-  return '' + Math.round(v).toLocaleString('en-IN');
+  if (n === null || n === undefined || !Number.isFinite(n)) return '\u2014';
+  const abs = Math.abs(n);
+  const sign = n < 0 ? '\u2212' : '';
+  return `${sign}\u20B9${Math.round(abs).toLocaleString('en-IN')}`;
 };
 
 export const fmtPct = (n: number | null | undefined): string => {

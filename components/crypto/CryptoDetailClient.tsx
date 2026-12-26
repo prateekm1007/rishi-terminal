@@ -306,7 +306,7 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1, display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: 8 }}>
                 {hasLivePrice && displayPrice !== null ? `$${displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : '—'}
-                <ProvenanceChip state={hasLivePrice ? 'live' : 'reference'} title={hasLivePrice ? 'Live price observation' : 'Live price unavailable — static reference price withheld (AUDIT P0)'} />
+                <ProvenanceChip state={hasLivePrice ? 'live' : 'reference'} title={hasLivePrice ? 'Live price observation' : 'Live price unavailable — static reference price withheld'} />
               </div>
               <div style={{ fontSize: 14, fontWeight: 700, fontFamily: 'monospace', marginTop: 6, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
                 {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}% (24h)`}
@@ -343,8 +343,23 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
             {/* Consensus Hero */}
             <div className="card-sacred" style={{ padding: 32, textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: 'linear-gradient(90deg, transparent, var(--accent-gold), transparent)' }} />
-              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginBottom: 12 }}>3 CRYPTO RISHI CONSENSUS · HEURISTIC REFERENCE</div>
-              <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring). Rishi names mark simulated lenses on public frameworks — Michael Saylor is a real analyst and these scores are NOT his views; Satoshi Bodhi and Vitalik Veda are fictional archetypes.</div>
+              {/* W6.1 (master brief PR-W6): the label was hardcoded "3
+                  CRYPTO RISHI CONSENSUS" while the roster only covers BTC
+                  (Satoshi, Saylor) and ETH (Vitalik) — so BTC rendered 2
+                  cards and ETH rendered 1 under a claim of 3. The heading
+                  states the count that actually served. */}
+              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginBottom: 12 }}>
+                {rishiScores.length > 0
+                  ? `${rishiScores.length} CRYPTO ${rishiScores.length === 1 ? 'RISHI' : 'RISHIS'} COVER ${asset.symbol} · HEURISTIC REFERENCE`
+                  : 'NO CRYPTO RISHI COVERS THIS ASSET · HEURISTIC REFERENCE'}
+              </div>
+              {rishiScores.length > 0 && rishiScores.length < 3 && (
+                <div style={{ fontSize: 8, color: 'var(--text-ghost)', letterSpacing: 1, marginBottom: 8 }}>
+                  The crypto roster is three philosophies: Bitcoin (Satoshi Bodhi, Michael Saylor) and
+                  Ethereum (Vitalik Veda). Assets outside those two theses carry no rishi verdict.
+                </div>
+              )}
+              <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine. Rishi names label simulated lenses on public frameworks. Michael Saylor is a real public figure whose published views are referenced; this score is a heuristic illustration and is NOT his views, positions or recommendations. Satoshi Bodhi and Vitalik Veda are fictional archetypes.</div>
               {/* FD-23: the founder's label + provenance on the consensus
                   card whenever it shows heuristic-reference scores. */}
               {anyHeuristic && (
@@ -431,7 +446,7 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16, display: 'flex', alignItems: 'center' }}>
                 <span>TECHNICAL SIGNALS</span>
-                <ProvenanceChip state="unavailable" title="RSI / MACD / moving averages are not computed from live data — unavailable (AUDIT P0)" />
+                <ProvenanceChip state="unavailable" title="RSI / MACD / moving averages are not computed from live data — unavailable" />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
                 {[

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { routeMetadata } from "@/lib/seo/routeMetadata";
+import { CONTACT_EMAIL, CONTACT_PENDING_COPY } from '@/lib/legal/contact';
 
 export const metadata = routeMetadata({
   path: "/terms",
@@ -65,7 +66,8 @@ export default function TermsPage() {
               and no checkout. If you purchased a subscription while paid tiers existed (2026), that purchase no
               longer gates anything — you retain full access, as does everyone. If you believe you are owed a
               refund for a recent purchase under the terms that applied at the time (refundable within 7 days if
-              the service had not met what the pricing page stated), contact us and we will honour it.
+              the service had not met what the pricing page stated), write to the contact address in section 7
+              and we will honour it.
             </p>
           </section>
 
@@ -84,6 +86,23 @@ export default function TermsPage() {
               for a particular purpose. To the maximum extent permitted by law, our liability for any claim
               arising from use of the service is limited to the amount you paid us in the 12 months before the
               claim (for the avoidance of doubt: the service is now free, so that amount is typically zero).
+            </p>
+          </section>
+
+          {/* W4.2: the page used to say "contact us" with no address anywhere
+              on the site. The address is configuration (lib/legal/contact.ts)
+              and the page states the unset state honestly. */}
+          <section id="contact">
+            <h2 style={{ fontSize: 16, color: 'var(--accent-gold)', marginBottom: 8 }}>7. Contact</h2>
+            <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+              {CONTACT_EMAIL ? (
+                <>
+                  Questions about these terms, a refund, or a data request:{' '}
+                  <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: 'var(--accent-gold)' }}>{CONTACT_EMAIL}</a>.
+                </>
+              ) : (
+                CONTACT_PENDING_COPY
+              )}
             </p>
           </section>
         </div>

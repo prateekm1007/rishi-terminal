@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import type { CSSProperties } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 
@@ -49,6 +50,15 @@ export const FOOTER_STRIP_COLORS = {
   text: '#94A3B8',
 } as const;
 
+/** The footer's policy links share the disclaimer button's styling. */
+const FOOTER_LINK: CSSProperties = {
+  color: '#D4AF37',
+  fontSize: '10px',
+  fontFamily: 'monospace',
+  textDecoration: 'underline',
+  whiteSpace: 'nowrap',
+};
+
 export function LegalDisclaimer() {
   const [showModal, setShowModal] = useState(false);
   const pathname = usePathname() || '/';
@@ -80,8 +90,11 @@ export function LegalDisclaimer() {
 
 
 
-      {/* ── Persistent footer strip on every page ── */}
-      <div style={{
+      {/* ── Persistent footer strip on every page ──
+          W4.2: this was a plain <div>, so the site had no landmark footer and
+          no navigable route to the policies it cites. It is a real <footer>
+          with links to Terms, Privacy and the full disclaimer. */}
+      <footer style={{
         borderTop: '1px solid rgba(212,175,55,0.2)',
         background: FOOTER_STRIP_COLORS.background,
         padding: '8px 24px',
@@ -99,6 +112,10 @@ export function LegalDisclaimer() {
         {' · '}
         Consult a SEBI-registered advisor before investing.
         {' · '}
+        <a href="/terms" style={FOOTER_LINK}>Terms</a>
+        {' · '}
+        <a href="/privacy" style={FOOTER_LINK}>Privacy</a>
+        {' · '}
         <button
           onClick={() => setShowModal(true)}
           style={{
@@ -114,7 +131,7 @@ export function LegalDisclaimer() {
         >
           Full Disclaimer
         </button>
-      </div>
+      </footer>
     </>
   );
 }

@@ -32,7 +32,7 @@ export function LanguageSelector() {
   const cur = LANGUAGES.find(l => l.code === locale) || LANGUAGES[0];
 
   return (
-    <div ref={dropdownRef} style={{ position: 'relative', fontFamily: 'Inter, sans-serif' }}>
+    <div ref={dropdownRef} style={{ position: 'relative', fontFamily: 'var(--font-sans)' }}>
 
       {/* Trigger button */}
       <button
@@ -50,7 +50,7 @@ export function LanguageSelector() {
           color: '#e4e4e7',
           fontSize: 12,
           cursor: 'pointer',
-          fontFamily: 'Inter, sans-serif',
+          fontFamily: 'var(--font-sans)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -101,7 +101,7 @@ export function LanguageSelector() {
                   border: 'none',
                   borderBottom: idx < LANGUAGES.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none',
                   cursor: 'pointer',
-                  fontFamily: 'Inter, sans-serif',
+                  fontFamily: 'var(--font-sans)',
                   textAlign: 'left',
                 }}
                 onMouseEnter={e => { if (!active) e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; }}

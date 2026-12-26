@@ -202,11 +202,12 @@ describe("X4 — every namespace-using route is covered by a provider", () => {
 });
 
 describe("X4 — unknown t() prefixes stay at the recorded baseline", () => {
-  // Pre-existing (recorded, not fixed by X4): WatchlistTab uses lab.*
-  // keys that have never existed in en.json — they render through the
-  // humanize fallback today. New unknown prefixes must fail here instead
-  // of silently shipping humanized strings.
-  const KNOWN_MISSING = new Set(["lab"]);
+  // W3.3 (master brief PR-W3): the `lab` namespace EXISTS now — WatchlistTab's
+  // keys were added to en.json and provided by app/lab/page.tsx, so the tab no
+  // longer renders humanized keys as UI text ("Score Header", "Promote
+  // Button", "Description", "Change 24h"). The baseline is empty on purpose:
+  // any unknown prefix is a defect, so this gate now bites with no exemptions.
+  const KNOWN_MISSING = new Set<string>([]);
 
   it("no NEW unknown prefixes appear anywhere in the render tree", () => {
     const found = new Set<string>();
@@ -221,8 +222,9 @@ describe("X4 — unknown t() prefixes stay at the recorded baseline", () => {
     ).toEqual([]);
   });
 
-  it("the recorded baseline is still accurate (lab is still missing)", () => {
-    expect(EN_NAMESPACES.has("lab")).toBe(false);
+  it("the recorded baseline is still accurate (lab now exists — no exemption)", () => {
+    expect(EN_NAMESPACES.has("lab")).toBe(true);
+    expect(KNOWN_MISSING.size).toBe(0);
   });
 });
 

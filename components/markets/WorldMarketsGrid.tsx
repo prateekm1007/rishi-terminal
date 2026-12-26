@@ -2,6 +2,7 @@
 
 import { useLivePrices } from '../../hooks/useLivePrices';
 import { useState, useMemo } from 'react';
+import { classifyRegime, classifyRegion } from '@/lib/markets/regime';
 
 const WORLD_MARKETS = [
   { label: 'S&P 500',    sym: 'SPX',     region: 'US',     desc: 'US Large Cap' },
@@ -30,27 +31,16 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
     : WORLD_MARKETS.filter(m => m.region === selectedRegion);
 
 
-  // Calculate regime indicators
+  // Regime indicators — ONE classifier (`lib/markets/regime`) shared with
+  // the region map below. The pre-fix card table and the map table disagreed
+  // (five buckets vs three), so a market read "Defensive" on its card and
+  // "Neutral" in the map beside it.
   const regimes = useMemo(() => {
-    const data: Record<string, any> = {};
+    const data: Record<string, ReturnType<typeof classifyRegime>> = {};
     WORLD_MARKETS.forEach(m => {
       const raw = prices[m.sym]?.changePercent24h;
       const change = typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
-
-      if (change === null) {
-        data[m.sym] = { regime: 'Unavailable', flow: '—', volatility: null };
-        return;
-      }
-
-      let regime = 'Neutral';
-      let flow = 'Sideways';
-
-      if (change > 1.5) { regime = 'Risk-On'; flow = 'Inflow'; }
-      else if (change < -1.5) { regime = 'Risk-Off'; flow = 'Outflow'; }
-      else if (change > 0.5) { regime = 'Cautious'; flow = 'Moderate In'; }
-      else if (change < -0.5) { regime = 'Defensive'; flow = 'Moderate Out'; }
-
-      data[m.sym] = { regime, flow, volatility: Math.abs(change) };
+      data[m.sym] = classifyRegime(change);
     });
     return data;
   }, [prices]);
@@ -162,9 +152,22 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
     };
   }, [prices]);
 
-  const inflows = WORLD_MARKETS.filter(m => (prices[m.sym]?.changePercent24h ?? 0) > 0.5).length;
-  const outflows = WORLD_MARKETS.filter(m => (prices[m.sym]?.changePercent24h ?? 0) < -0.5).length;
-  const neutral = WORLD_MARKETS.length - inflows - outflows;
+  // W2.5: flow is counted over OBSERVED markets only. `?? 0` used to fold
+  // every unobserved market into the "neutral" bucket, so the summary
+  // claimed 8 markets priced when only 6 had reported.
+  const flowCounts = useMemo(() => {
+    const observed = WORLD_MARKETS
+      .map(m => prices[m.sym]?.changePercent24h)
+      .filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+    return {
+      inflows: observed.filter(v => v > 0.5).length,
+      outflows: observed.filter(v => v < -0.5).length,
+      neutral: observed.filter(v => v >= -0.5 && v <= 0.5).length,
+      observed: observed.length,
+      total: WORLD_MARKETS.length,
+    };
+  }, [prices]);
+  const { inflows, outflows, neutral, observed: observedMarkets, total: totalMarkets } = flowCounts;
 
   return (
     <div>
@@ -220,8 +223,11 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
       }}>
         {filtered.map(market => {
           const data = prices[market.sym];
-          const change = data?.changePercent24h ?? 0;
-          const isUp = change >= 0;
+          // W2.5: an unobserved change is null — the last price still
+          // renders, but no direction, colour or regime is claimed.
+          const rawChange = data?.changePercent24h;
+          const change = typeof rawChange === 'number' && Number.isFinite(rawChange) ? rawChange : null;
+          const isUp = change !== null && change >= 0;
           const regime = regimes[market.sym];
 
           return (
@@ -301,15 +307,19 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
                     <div style={{
                       fontSize: 13,
                       fontWeight: 600,
-                      color: isUp ? 'var(--success)' : 'var(--danger)'
+                      color: change === null ? 'var(--text-muted)' : isUp ? 'var(--success)' : 'var(--danger)'
                     }}>
-                      {isUp ? '▲' : '▼'} {Math.abs(change).toFixed(2)}%
+                      {change === null ? '—' : <>{isUp ? '▲' : '▼'} {Math.abs(change).toFixed(2)}%</>}
                     </div>
                     <div style={{
                       fontSize: 10,
                       color: 'var(--text-muted)'
                     }}>
-                      24h
+                      {/* W2.5: an equity index's provider change is its LAST
+                          SESSION move, not a rolling 24h — DAX read "24h" on
+                          a Monday for a Friday close. The chip names the
+                          session and the quote's own as-of date. */}
+                      last session{data?.lastUpdated ? ` · ${String(data.lastUpdated).slice(0, 10)}` : ''}
                     </div>
                   </div>
 
@@ -325,22 +335,27 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
                       border: '1px solid rgba(212,175,55,0.3)',
                       borderRadius: 4,
                       fontSize: 9,
-                      color: 'var(--gold)',
+                      color: regime?.regime === 'Unavailable' ? 'var(--text-muted)' : 'var(--gold)',
                       fontWeight: 600
                     }}>
                       {regime?.regime}
                     </div>
-                    <div style={{
-                      padding: '4px 8px',
-                      background: regime?.flow.includes('In') ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)',
-                      border: regime?.flow.includes('In') ? '1px solid rgba(34,197,94,0.3)' : '1px solid rgba(239,68,68,0.3)',
-                      borderRadius: 4,
-                      fontSize: 9,
-                      color: regime?.flow.includes('In') ? 'var(--success)' : 'var(--danger)',
-                      fontWeight: 600
-                    }}>
-                      {regime?.flow}
-                    </div>
+                    {/* W2.5: the flow chip was tinted red for "Sideways" and
+                        printed the literal "—" as a flow. It renders only
+                        when an observation yields a direction. */}
+                    {regime?.flow ? (
+                      <div style={{
+                        padding: '4px 8px',
+                        background: regime.flow.includes('In') ? 'rgba(34,197,94,0.1)' : regime.flow === 'Sideways' ? 'rgba(148,163,184,0.1)' : 'rgba(239,68,68,0.1)',
+                        border: regime.flow.includes('In') ? '1px solid rgba(34,197,94,0.3)' : regime.flow === 'Sideways' ? '1px solid rgba(148,163,184,0.3)' : '1px solid rgba(239,68,68,0.3)',
+                        borderRadius: 4,
+                        fontSize: 9,
+                        color: regime.flow.includes('In') ? 'var(--success)' : regime.flow === 'Sideways' ? 'var(--text-muted)' : 'var(--danger)',
+                        fontWeight: 600
+                      }}>
+                        {regime.flow}
+                      </div>
+                    ) : null}
                   </div>
                 </>
               ) : (
@@ -503,33 +518,34 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
           </div>
           {REGIONS.map(region => {
             const regionMarkets = WORLD_MARKETS.filter(m => m.region === region);
-            const observedChanges = regionMarkets
-              .map(m => prices[m.sym]?.changePercent24h)
-              .filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
-            const avgChange = observedChanges.length > 0
-              ? observedChanges.reduce((sum, v) => sum + v, 0) / observedChanges.length
-              : null;
-
-            let status = avgChange === null ? 'Unavailable' : 'Neutral';
-            if (avgChange !== null && avgChange > 1) status = 'Risk-On';
-            else if (avgChange !== null && avgChange < -1) status = 'Risk-Off';
+            // W2.5: the same classifier the cards use, over the region's
+            // OBSERVED moves, with the coverage disclosed.
+            const { reading, observed, total, avgChange } = classifyRegion(
+              regionMarkets.map(m => prices[m.sym]?.changePercent24h),
+            );
 
             return (
               <div key={region} style={{
                 display: 'flex',
                 justifyContent: 'space-between',
+                alignItems: 'baseline',
+                gap: 8,
                 padding: '8px 0',
                 borderBottom: '1px solid rgba(255,255,255,0.05)',
                 fontSize: 12
               }}>
-                <span style={{ color: 'var(--text-muted)' }}>{region}</span>
-                <span style={{
-                  fontWeight: 600,
-                  color: status === 'Risk-On' ? 'var(--success)' :
-                         status === 'Risk-Off' ? 'var(--danger)' :
-                         'var(--text-primary)'
-                }}>
-                  {avgChange === null ? status : <>{status} {avgChange > 0 ? '▲' : avgChange < 0 ? '▼' : '—'} {Math.abs(avgChange).toFixed(2)}%</>}
+                <span style={{ color: 'var(--text-muted)' }}>
+                  {region}
+                  {observed < total ? (
+                    <span style={{ fontSize: 9, marginLeft: 6 }}>
+                      ({observed}/{total} observed)
+                    </span>
+                  ) : null}
+                </span>
+                <span style={{ fontWeight: 600, color: reading.color }}>
+                  {avgChange === null
+                    ? reading.regime
+                    : <>{reading.regime} {avgChange > 0 ? '▲' : avgChange < 0 ? '▼' : '—'} {Math.abs(avgChange).toFixed(2)}%</>}
                 </span>
               </div>
             );
@@ -560,7 +576,12 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
             borderBottom: '1px solid rgba(255,255,255,0.05)',
             fontSize: 12
           }}>
-            <span style={{ color: 'var(--text-muted)' }}>Inflow Markets</span>
+            <span style={{ color: 'var(--text-muted)' }}>
+              Inflow Markets
+              {observedMarkets < totalMarkets ? (
+                <span style={{ fontSize: 9, marginLeft: 6 }}>({observedMarkets}/{totalMarkets} observed)</span>
+              ) : null}
+            </span>
             <span style={{ fontWeight: 600, color: 'var(--success)' }}>{inflows}</span>
           </div>
           <div style={{
@@ -582,17 +603,31 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
             <span style={{ color: 'var(--text-muted)' }}>Neutral</span>
             <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{neutral}</span>
           </div>
+          {/* W2.5: "Net Global Inflow" over a partial panel contradicted the
+              page's own BEARISH mood (live audit: 4 in / 2 out beside a
+              25/100 read). The badge is a COUNT over what reported, and it
+              refuses the "net" claim while any market is unobserved. */}
           <div style={{
             marginTop: 12,
             padding: 12,
-            background: inflows > outflows ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)',
+            background: observedMarkets === 0
+              ? 'rgba(148,163,184,0.1)'
+              : inflows > outflows ? 'rgba(34,197,94,0.1)'
+              : outflows > inflows ? 'rgba(239,68,68,0.1)' : 'rgba(148,163,184,0.1)',
             borderRadius: 6,
             fontSize: 11,
-            color: inflows > outflows ? 'var(--success)' : 'var(--danger)',
+            color: observedMarkets === 0
+              ? 'var(--text-muted)'
+              : inflows > outflows ? 'var(--success)'
+              : outflows > inflows ? 'var(--danger)' : 'var(--text-primary)',
             textAlign: 'center',
             fontWeight: 600
           }}>
-            {inflows > outflows ? '🟢 Net Global Inflow' : outflows > inflows ? '🔴 Net Global Outflow' : '⚪ Balanced Flow'}
+            {observedMarkets === 0
+              ? 'Flow unavailable — no market has reported a move'
+              : observedMarkets < totalMarkets
+                ? `${inflows} in / ${outflows} out of ${observedMarkets} reported markets (${totalMarkets - observedMarkets} unobserved) — no net-global claim`
+                : inflows > outflows ? '🟢 Net Global Inflow' : outflows > inflows ? '🔴 Net Global Outflow' : '⚪ Balanced Flow'}
           </div>
         </div>
       </div>

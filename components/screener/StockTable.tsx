@@ -245,7 +245,8 @@ export function StockTable({ stocks, sectors, query, onQueryChange, onOpenIntell
                     style={{ ...tdStyle, textAlign: 'right', fontWeight: 600, color: 'var(--gold)' }}
                     title={livePrice !== null ? "Live price" : "Live price unavailable \u2014 seed prices are never shown as current"}
                   >
-                    {livePrice !== null ? livePrice.toFixed(2) : "\u2014"}
+                    {/* W1.6: INR price carries its currency mark. */}
+                    {livePrice !== null ? '\u20B9' + livePrice.toFixed(2) : "\u2014"}
                   </td>
                   <td
                     style={{ ...tdStyle, textAlign: 'right', fontWeight: 600, color: changeColor }}

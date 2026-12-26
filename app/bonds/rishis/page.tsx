@@ -45,7 +45,7 @@ export default function BondRishisPage() {
             No verdict — inputs unavailable
           </h3>
           <p style={{ fontSize: 13, color: 'var(--text-muted)', maxWidth: 480, margin: '0 auto' }}>
-            The static bond registry cannot support a verdict (AUDIT P0). Live bond
+            The static bond registry cannot support a verdict. Live bond
             yields, prices and durations return with a licensed feed; until then
             this surface stays unavailable rather than scoring stale reference data.
           </p>

@@ -58,14 +58,21 @@ describe("LWC-CHART: the TradingView attribution renders wherever the chart rend
     // The attribution block must sit in the card footer that renders on
     // EVERY chart render — pinned structurally: its rendered occurrence
     // (lastIndexOf) sits AFTER the last conditional render state
-    // ("chart.noData") — outside loading/error/no-data — and the "AO · Not
+    // ("chart.noData") — outside loading/error/no-data — and the "Not
     // investment advice" line remains present beside it.
+    //
+    // W5.2: the line used to read "AO · Not investment advice"; the audit
+    // read "AO" as a leaked internal code in user-facing chrome, so the pin
+    // moved to the plain wording. The structural assertion is unchanged.
     const lastStateAt = src.lastIndexOf("chart.noData");
     const attributionAt = src.lastIndexOf("TradingView Lightweight Charts™");
-    const adviceAt = src.lastIndexOf("AO · Not investment advice");
+    const adviceAt = src.lastIndexOf("Not investment advice");
     expect(lastStateAt).toBeGreaterThan(-1);
     expect(attributionAt).toBeGreaterThan(lastStateAt);
     expect(adviceAt).toBeGreaterThan(-1);
+    // Positive control (B-18): the plain wording is what renders now, and
+    // the old code prefix is gone from the chart shell.
+    expect(src).not.toContain("AO ·");
   });
 
   it("the lightweight-charts adapter enables the built-in attributionLogo (the README link requirement on the chart itself)", () => {

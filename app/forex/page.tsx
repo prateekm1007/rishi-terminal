@@ -201,7 +201,11 @@ export default function ForexPage() {
                 {enrichedPairs.length}
               </div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>
-                {t('forex.inrCrossRates')}
+                {/* W6.2: the count was labelled "INR Cross Rates" over the whole
+                    roster, but only 4 of the 10 pairs quote the rupee. The line
+                    now states both facts instead of mislabelling the total. */}
+                {enrichedPairs.filter(p => p.quoteCurrency === 'INR').length} INR crosses ·{' '}
+                {enrichedPairs.filter(p => p.quoteCurrency !== 'INR').length} major pairs
               </div>
             </div>
           </div>
@@ -209,8 +213,8 @@ export default function ForexPage() {
           {/* Quick Stats */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
             {[
-              { label: t('forex.avgVolatility'), value: '—', color: 'var(--accent-gold)', bg: 'rgba(255,215,0,0.08)', border: 'rgba(255,215,0,0.2)', chipState: 'reference' as const, chipTitle: 'Volatilities are static reference values — withheld (AUDIT P0)' },
-              { label: t('forex.volume24h'), value: volumeIsLive && totalVolume !== null ? '$' + (totalVolume / 1e9).toFixed(1) + 'B' : '—', color: 'var(--accent-green)', bg: 'rgba(0,186,124,0.08)', border: 'rgba(0,186,124,0.2)', chipState: volumeIsLive ? ('live' as const) : ('reference' as const), chipTitle: volumeIsLive ? `Sum of live-transport 24h volumes (${liveVolumes.length} of ${enrichedPairs.length} pairs) — partial coverage when fewer than all pairs report` : 'FX is over-the-counter — no consolidated volume exists; the rate API discloses no live volume (static aggregate withheld, AUDIT P0)' },
+              { label: t('forex.avgVolatility'), value: '—', color: 'var(--accent-gold)', bg: 'rgba(255,215,0,0.08)', border: 'rgba(255,215,0,0.2)', chipState: 'reference' as const, chipTitle: 'Volatilities are static reference values — withheld' },
+              { label: t('forex.volume24h'), value: volumeIsLive && totalVolume !== null ? '$' + (totalVolume / 1e9).toFixed(1) + 'B' : '—', color: 'var(--accent-green)', bg: 'rgba(0,186,124,0.08)', border: 'rgba(0,186,124,0.2)', chipState: volumeIsLive ? ('live' as const) : ('reference' as const), chipTitle: volumeIsLive ? `Sum of live-transport 24h volumes (${liveVolumes.length} of ${enrichedPairs.length} pairs) — partial coverage when fewer than all pairs report` : 'FX is over-the-counter — no consolidated volume exists; the rate API discloses no live volume (static aggregate withheld)' },
               { // changePct24h, not `change`: the value is a PERCENT sourced
                 // solely from changePercent24h upstream (Auditor HOLD C1) —
                 // naming it `change` re-invites the absolute/percent alias.

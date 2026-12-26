@@ -169,7 +169,7 @@ export function TodayPanel({
         ) : (
           <div data-today-verdicts-empty style={{ color: "var(--text-muted)" }}>
             Verdicts produced today: <strong style={{ color: "var(--text-secondary)" }}>none</strong> — the record set is
-            illustrative seed data, so no Rishi verdicts are produced (P0-1); the honest record renders on every stock page.
+            illustrative seed data, so no Rishi verdicts are produced; the honest record renders on every stock page.
           </div>
         )}
 
@@ -189,8 +189,13 @@ export function TodayPanel({
           </div>
         ) : (
           <div style={{ color: "var(--text-muted)" }}>
+            {/* W4.5 (master brief PR-W4): "No headlines yet" was a claim about
+                the WORLD, and the live audit caught it on a page whose /news
+                route carried 215+ articles — the dashboard snapshot is
+                ISR-baked without a news fetch, so the honest state is that
+                THIS snapshot carries no headline, not that none exists. */}
             News: <Link href="/news" style={{ color: "var(--text-secondary)", textDecoration: "underline", textDecorationColor: "rgba(148,163,184,0.6)", textUnderlineOffset: 2 }}>No headlines yet</Link>{" "}
-            — the live feed returned nothing in its freshness window.
+            — none in this dashboard snapshot; open News for the live aggregation.
           </div>
         )}
 

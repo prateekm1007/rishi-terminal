@@ -38,10 +38,40 @@ const MACRO_RISHIS = [
     name: 'Stanley Druckenmiller',
     initials: 'SD',
     lens: 'Macro Momentum',
-    philosophy: 'Earnings dont move the overall market; the Federal Reserve does.',
+    philosophy: 'Earnings don\u2019t move the overall market; the Federal Reserve does.',
     bio: 'Managed the Quantum Fund alongside Soros (public record). Macro, currency and rate specialist.',
   },
 ];
+
+/**
+ * W6.2 (master brief PR-W6): the stance cards were titled with the currency
+ * code — "GBP Central Bank", "USD Central Bank" — which names nothing real.
+ * A central bank is a named institution; the code rides beside it.
+ */
+const CENTRAL_BANKS: Record<string, string> = {
+  INR: 'Reserve Bank of India',
+  USD: 'US Federal Reserve',
+  EUR: 'European Central Bank',
+  GBP: 'Bank of England',
+  JPY: 'Bank of Japan',
+  CHF: 'Swiss National Bank',
+  AUD: 'Reserve Bank of Australia',
+  CAD: 'Bank of Canada',
+  CNY: 'People\u2019s Bank of China',
+  HKD: 'Hong Kong Monetary Authority',
+  SGD: 'Monetary Authority of Singapore',
+  NZD: 'Reserve Bank of New Zealand',
+  SEK: 'Sveriges Riksbank',
+  NOK: 'Norges Bank',
+  ZAR: 'South African Reserve Bank',
+  BRL: 'Banco Central do Brasil',
+  RUB: 'Bank of Russia',
+  TRY: 'Central Bank of the Republic of T\u00fcrkiye',
+};
+
+function centralBankName(code: string): string {
+  return CENTRAL_BANKS[code] ?? `${code} monetary authority`;
+}
 
 function trendColor(val: number | null) { return val === null ? 'var(--text-muted)' : val >= 0 ? '#22C55E' : '#EF4444'; }
 function volColor(vol: number | null) { return vol === null ? 'var(--text-muted)' : vol < 5 ? '#22C55E' : vol < 7 ? '#D4AF37' : '#EF4444'; }
@@ -275,7 +305,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
             <div className="card-sacred" style={{ padding: 32, textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: 'linear-gradient(90deg, transparent, var(--accent-gold), transparent)' }} />
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginBottom: 12 }}>3 MACRO RISHI CONSENSUS · HEURISTIC REFERENCE</div>
-              <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring). Rishi names mark simulated lenses on public frameworks — Soros, Dalio and Druckenmiller are real analysts, and these scores are NOT their views.</div>
+              <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine. Rishi names label simulated lenses on public frameworks. Soros, Dalio and Druckenmiller are real investors whose published views are referenced; this score is a heuristic illustration and is NOT their views, positions or recommendations.</div>
               <div style={{ fontSize: 80, fontWeight: 900, fontFamily: 'monospace', color: verdictsAllowedHere ? scoreColor(avgScore) : 'var(--text-muted)', lineHeight: 1 }}>{verdictsAllowedHere ? avgScore : '—'}</div>
               <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8 }}>
                 {verdictsAllowedHere
@@ -491,11 +521,16 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
                   { country: livePair.baseCurrency, rate: livePair.interestDiff.base },
                   { country: livePair.quoteCurrency, rate: livePair.interestDiff.quote },
                 ].map(cb => {
+                  // W6.2: an unobserved policy rate used to fall through to
+                  // DOVISH and render a green stance badge over "Unavailable".
                   const stance = cb.rate === null ? 'UNAVAILABLE' : cb.rate > 6 ? 'HAWKISH' : cb.rate > 4 ? 'NEUTRAL' : 'DOVISH';
-                  const stanceColor = stance === 'HAWKISH' ? '#EF4444' : stance === 'NEUTRAL' ? '#D4AF37' : '#22C55E';
+                  const stanceColor = stance === 'HAWKISH' ? '#EF4444' : stance === 'NEUTRAL' ? '#D4AF37' : stance === 'DOVISH' ? '#22C55E' : 'var(--text-secondary)';
                   return (
                     <div key={cb.country} style={{ padding: 20, background: 'var(--bg-secondary)', borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 12 }}>{cb.country} Central Bank</div>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 12 }}>
+                        {centralBankName(cb.country)}{' '}
+                        <span style={{ fontSize: 10, color: 'var(--text-muted)', fontFamily: 'monospace' }}>({cb.country})</span>
+                      </div>
                       <div style={{ marginBottom: 10 }}>
                         <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 4 }}>POLICY RATE</div>
                         <div style={{ fontSize: 24, fontWeight: 700, fontFamily: 'monospace', color: '#D4AF37' }}>{cb.rate === null ? 'Unavailable' : `${cb.rate.toFixed(2)}%`}</div>
@@ -624,17 +659,28 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>MACRO EDGE</div>
               {technicalEdge.map((te, i) => {
-                const good = te.stockVal !== null && te.sectorAvg !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
+                // W6.2 (master brief PR-W6): with no observation on either
+                // side, `good` fell to false and every row badged the missing
+                // data NEGATIVE — Carry, PPP deviation, Volatility and the
+                // rate differential all read as bearish signals on /forex.
+                // Missing data is its own state: UNAVAILABLE, neutral grey.
+                const observed = te.stockVal !== null && te.sectorAvg !== null;
+                const good = observed && (te.higherIsBetter ? te.stockVal! > te.sectorAvg! : te.stockVal! < te.sectorAvg!);
+                const tone = !observed
+                  ? { border: 'rgba(148,163,184,0.35)', chipBg: 'rgba(148,163,184,0.15)', chipFg: 'var(--text-secondary)', bodyBg: 'rgba(148,163,184,0.08)', label: 'UNAVAILABLE' }
+                  : good
+                    ? { border: 'rgba(34,197,94,0.4)', chipBg: 'rgba(34,197,94,0.15)', chipFg: '#22C55E', bodyBg: 'rgba(34,197,94,0.08)', label: 'POSITIVE' }
+                    : { border: 'rgba(239,68,68,0.4)', chipBg: 'rgba(239,68,68,0.15)', chipFg: '#EF4444', bodyBg: 'rgba(239,68,68,0.08)', label: 'NEGATIVE' };
                 return (
-                  <div key={i} style={{ marginBottom: 14, padding: 16, background: 'rgba(17,24,39,0.8)', border: `1px solid ${good ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)'}`, borderRadius: 12 }}>
+                  <div key={i} style={{ marginBottom: 14, padding: 16, background: 'rgba(17,24,39,0.8)', border: `1px solid ${tone.border}`, borderRadius: 12 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
                       <span style={{ fontSize: 13, fontWeight: 700, color: '#F1F5F9' }}>{te.metric}</span>
-                      <div style={{ padding: '4px 12px', background: good ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)', color: good ? '#22C55E' : '#EF4444', borderRadius: 6, fontSize: 11, fontWeight: 700 }}>
-                        {good ? 'POSITIVE' : 'NEGATIVE'}
+                      <div style={{ padding: '4px 12px', background: tone.chipBg, color: tone.chipFg, borderRadius: 6, fontSize: 11, fontWeight: 700 }}>
+                        {tone.label}
                       </div>
                     </div>
-                    <div style={{ padding: 10, background: good ? 'rgba(34,197,94,0.08)' : 'rgba(239,68,68,0.08)', borderRadius: 6, fontSize: 11, color: '#E2E8F0', lineHeight: 1.5 }}>
-                      {te.insight}
+                    <div style={{ padding: 10, background: tone.bodyBg, borderRadius: 6, fontSize: 11, color: '#E2E8F0', lineHeight: 1.5 }}>
+                      {observed ? te.insight : 'No observation on this pair — no directional claim is made.'}
                     </div>
                   </div>
                 );

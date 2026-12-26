@@ -234,11 +234,15 @@ export default function ChatWithRishisPage() {
 
         {/* Chat Header */}
         <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--border-primary)', background: 'var(--bg-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span style={{ fontSize: 32 }}>{selectedRishi.emoji}</span>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 16, fontWeight: 800, color: rankColor }}>{selectedRishi.name}</span>
+          {/* W4.6 (master brief PR-W4): the header's left group had no
+              minWidth:0, so a long "best for" line on the right squeezed the
+              name until it clipped mid-word. The group may shrink, the name
+              truncates with an ellipsis, and the right group never yields. */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+            <span style={{ fontSize: 32, flexShrink: 0 }}>{selectedRishi.emoji}</span>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                <span style={{ fontSize: 16, fontWeight: 800, color: rankColor, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{selectedRishi.name}</span>
                 <span style={{ fontSize: 9, padding: '2px 7px', borderRadius: 10, background: rankColor + '20', color: rankColor, fontWeight: 700, fontFamily: 'monospace' }}>
                   {selectedRishi.rank.toUpperCase()}
                 </span>
@@ -248,8 +252,8 @@ export default function ChatWithRishisPage() {
               </div>
             </div>
           </div>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <div style={{ fontSize: 10, color: 'var(--text-muted)', fontFamily: 'monospace', textAlign: 'right' }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0, marginLeft: 12 }}>
+            <div style={{ fontSize: 10, color: 'var(--text-muted)', fontFamily: 'monospace', textAlign: 'right', maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               <div>{selectedRishi.bestFor.join(' · ')}</div>
             </div>
             {currentMessages.length > 0 && (

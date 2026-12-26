@@ -103,17 +103,17 @@ export default function BondsPage() {
     { label: t('bonds.usTreasuries'), count: ustreas.length,            color: '#34d399',             bg: 'rgba(52,211,153,0.08)',  border: 'rgba(52,211,153,0.2)' },
     {
       label: t('bonds.avgYtm'),
-      count: loading ? '...' : (avgYTM === null ? '—' : avgYTM + '%'),
+      count: loading ? '—' : (avgYTM === null ? '—' : avgYTM + '%'),
       color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.2)',
       chip: liveYtms.length > 0 ? `LIVE ${liveYtms.length}/${enrichedBonds.length}` : 'UNAVAILABLE',
       chipState: liveYtms.length > 0 ? 'live' : 'reference',
-      title: liveYtms.length > 0 ? 'Average over LIVE yields only' : 'No live yields — static reference yields withheld (AUDIT P0)',
+      title: liveYtms.length > 0 ? 'Average over LIVE yields only' : 'No live yields — static reference yields withheld',
     },
     {
       label: t('bonds.avgDuration'), count: '—',
       color: '#f472b6', bg: 'rgba(244,114,182,0.08)', border: 'rgba(244,114,182,0.2)',
       chip: 'UNAVAILABLE', chipState: 'reference',
-      title: 'Durations are static reference values — withheld (AUDIT P0)',
+      title: 'Durations are static reference values — withheld',
     },
   ];
 
@@ -296,7 +296,7 @@ export default function BondsPage() {
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', fontWeight: 700, fontSize: 16, color: ytmColor(bond.ytm), fontFamily: 'monospace' }}>
                       {bond.ytmIsLive && bond.ytm !== null ? `${bond.ytm.toFixed(2)}%${bond.maturity === 'matured' ? ' (at maturity)' : ''}` : '—'}
-                      <ProvenanceChip state={bond.ytmIsLive ? 'live' : 'reference'} title={bond.ytmIsLive ? 'Live yield observation' : 'Live yield unavailable — static reference yield withheld (AUDIT P0)'} />
+                      <ProvenanceChip state={bond.ytmIsLive ? 'live' : 'reference'} title={bond.ytmIsLive ? 'Live yield observation' : 'Live yield unavailable — static reference yield withheld'} />
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
                       {new Date(bond.maturityDate).toLocaleDateString('en-IN', { year: 'numeric', month: 'short' })}

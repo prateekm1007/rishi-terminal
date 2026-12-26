@@ -10,6 +10,7 @@ import type { SlimStockRow } from '@/lib/scoring/slimIndex';
 import { addHolding } from '@/lib/portfolio/index';
 import { useLivePrices } from '@/hooks/useLivePrices';
 import { formatChangePct } from '@/lib/portfolio/valuation';
+import { consensusRank } from '@/lib/lab/compareDisplay';
 import { useLanguage } from '../../lib/language';
 import { useActivationEvents } from '@/hooks/useActivationEvents'; // DEMO-5: the watchlist_added activation event (consent-gated)
 
@@ -26,7 +27,8 @@ interface WatchlistItem {
 
 interface PromoteDialog {
   symbol: string;
-  avgPrice: number;
+  /** Live quote at open time; null when no observation exists (W3.3). */
+  avgPrice: number | null;
   suggestedShares: number;
   shares: number;
   keepInWatchlist: boolean;
@@ -38,7 +40,9 @@ const STORAGE_KEY = 'rishi_watchlist_v3';
 // HELPERS
 // ─────────────────────────────────────────────────────────────────────────────
 
-function scoreColor(s: number): string {
+function scoreColor(s: number | null): string {
+  // W3.3: a suppressed consensus is missing data — neutral, never red-0.
+  if (typeof s !== 'number' || !Number.isFinite(s)) return 'var(--text-muted)';
   return s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444';
 }
 
@@ -120,12 +124,15 @@ export default function WatchlistTab({ rows }: Props) {
       // PR-O: a missing change is null, not 0 — the cell used to print a
       // confident green "+0.00%" for an unobserved symbol.
       const changePct = prices[i.symbol]?.changePercent24h ?? null;
-      const score = row?.consensus ?? 0; // same display semantics as before (null -> 0 on this surface)
+      // W3.3: a suppressed verdict renders "—" and a null council
+      // conviction. It used to print score `0` and "Rishi: 1" as if the
+      // council had graded the stock — false data on seed rows (C1/C4).
+      const score: number | null = row?.consensus ?? null;
       const topBull = row?.topBull?.full ?? '—';
       const category = row?.category ?? '—';
-      const rishiConviction = score >= 75 ? 9 : score >= 65 ? 7 : score >= 55 ? 5 : score >= 45 ? 3 : 1;
+      const rishiConviction = score === null ? null : score >= 75 ? 9 : score >= 65 ? 7 : score >= 55 ? 5 : score >= 45 ? 3 : 1;
       const userConviction = i.conviction ?? 5;
-      const combinedConviction = Math.round((rishiConviction + userConviction) / 2);
+      const combinedConviction = rishiConviction === null ? userConviction : Math.round((rishiConviction + userConviction) / 2);
       return { ...i, row, live, changePct, score, topBull, category, rishiConviction, userConviction, combinedConviction };
     });
   }, [items, prices, rowMap]);
@@ -133,7 +140,7 @@ export default function WatchlistTab({ rows }: Props) {
   const sorted = useMemo(() => {
     const arr = [...enriched];
     if (sortBy === 'added') arr.sort((a, b) => (b.addedDate || '').localeCompare(a.addedDate || ''));
-    else if (sortBy === 'score') arr.sort((a, b) => b.score - a.score);
+    else if (sortBy === 'score') arr.sort((a, b) => consensusRank(b.score) - consensusRank(a.score));
     else if (sortBy === 'conviction') arr.sort((a, b) => b.combinedConviction - a.combinedConviction);
     else arr.sort((a, b) => (b.changePct ?? -Infinity) - (a.changePct ?? -Infinity));
     return arr;
@@ -166,14 +173,21 @@ export default function WatchlistTab({ rows }: Props) {
     if (!row) return;
     // T14: seed price never substitutes for a live quote
     const live = prices[symbol]?.price ?? null;
-    const avgPrice = live !== null && live > 0 ? live : 0;
-    const suggestedShares = avgPrice > 0 ? Math.max(1, Math.round(10000 / avgPrice)) : 1;
+    // W3.3: a missing quote is null here — the dialog renders "—" and
+    // refuses to promote, instead of inserting a position at price 0.
+    const avgPrice = live !== null && live > 0 ? live : null;
+    const suggestedShares = avgPrice !== null ? Math.max(1, Math.round(10000 / avgPrice)) : 1;
     setPromoteDialog({ symbol, avgPrice, suggestedShares, shares: suggestedShares, keepInWatchlist: false });
   }
 
   function confirmPromote() {
     if (!promoteDialog) return;
     const { symbol, avgPrice, shares, keepInWatchlist } = promoteDialog;
+    if (avgPrice === null) {
+      // Fail closed: no quote means no cost basis. Never seed a holding at 0.
+      showToast('⚠️ No live quote for ' + symbol + ' — cannot set a cost basis yet.');
+      return;
+    }
     const finalShares = Math.max(1, shares);
     addHolding({ symbol, shares: finalShares, avgPrice, addedDate: new Date().toISOString() });
     if (!keepInWatchlist) removeItem(symbol);
@@ -226,11 +240,17 @@ export default function WatchlistTab({ rows }: Props) {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
               <div style={{ padding: 12, background: 'rgba(30,41,59,0.6)', borderRadius: 8 }}>
                 <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>LTP</div>
-                <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 18, color: '#E2E8F0' }}>{promoteDialog.avgPrice.toLocaleString('en-IN')}</div>
+                <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 18, color: '#E2E8F0' }}>
+                  {promoteDialog.avgPrice === null ? '\u2014' : '\u20B9' + promoteDialog.avgPrice.toLocaleString('en-IN')}
+                </div>
               </div>
               <div style={{ padding: 12, background: 'rgba(30,41,59,0.6)', borderRadius: 8 }}>
                 <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>TOTAL</div>
-                <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 18, color: '#D4AF37' }}>{(promoteDialog.shares * promoteDialog.avgPrice).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</div>
+                <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 18, color: '#D4AF37' }}>
+                  {promoteDialog.avgPrice === null
+                    ? '\u2014'
+                    : '\u20B9' + (promoteDialog.shares * promoteDialog.avgPrice).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                </div>
               </div>
             </div>
             <div style={{ marginBottom: 16 }}>
@@ -241,7 +261,7 @@ export default function WatchlistTab({ rows }: Props) {
             </div>
             <div style={{ display: 'flex', gap: 8, marginBottom: 20, flexWrap: 'wrap' }}>
               {[5000, 10000, 25000, 50000, 100000].map(amt => {
-                const qty = Math.max(1, Math.round(amt / promoteDialog.avgPrice));
+                const qty = promoteDialog.avgPrice === null ? 1 : Math.max(1, Math.round(amt / promoteDialog.avgPrice));
                 return (
                   <button key={amt} onClick={() => setPromoteDialog({ ...promoteDialog, shares: qty })} style={{ padding: '6px 10px', background: 'rgba(30,41,59,0.6)', border: '1px solid rgba(30,41,59,0.8)', borderRadius: 6, color: '#94A3B8', fontSize: 11, cursor: 'pointer', fontFamily: 'monospace' }}>
                     {amt >= 100000 ? '1L' : `${amt / 1000}k`} ({qty}sh)
@@ -254,7 +274,23 @@ export default function WatchlistTab({ rows }: Props) {
               <label htmlFor="keepInWl" style={{ fontSize: 12, color: '#94A3B8', cursor: 'pointer' }}>{t('lab.promoteDialog.keepInWatchlist')}</label>
             </div>
             <div style={{ display: 'flex', gap: 10 }}>
-              <button onClick={confirmPromote} style={{ ...btnGold, flex: 1, padding: '12px 16px', fontSize: 13, fontWeight: 900, letterSpacing: 2 }}>{t('lab.promoteDialog.confirm')}</button>
+              <button
+                onClick={confirmPromote}
+                disabled={promoteDialog.avgPrice === null}
+                style={{
+                  ...btnGold,
+                  flex: 1,
+                  padding: '12px 16px',
+                  fontSize: 13,
+                  fontWeight: 900,
+                  letterSpacing: 2,
+                  ...(promoteDialog.avgPrice === null
+                    ? { opacity: 0.45, cursor: 'not-allowed' }
+                    : {}),
+                }}
+              >
+                {t('lab.promoteDialog.confirm')}
+              </button>
               <button onClick={() => setPromoteDialog(null)} style={{ padding: '12px 16px', background: 'transparent', border: '1px solid rgba(30,41,59,0.8)', borderRadius: 6, color: 'var(--text-muted)', fontSize: 12, cursor: 'pointer' }}>{t('lab.promoteDialog.cancel')}</button>
             </div>
           </div>
@@ -378,7 +414,7 @@ export default function WatchlistTab({ rows }: Props) {
                         {formatChangePct(i.changePct)}
                       </td>
                       <td style={{ padding: '12px 12px' }}>
-                        <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 16, color: scoreColor(i.score) }}>{i.score}</div>
+                        <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 16, color: scoreColor(i.score) }}>{i.score ?? '\u2014'}</div>
                         <div style={{ fontSize: 9, color: 'var(--text-ghost)', marginTop: 1 }}>{i.category}</div>
                       </td>
                       <td style={{ padding: '12px 12px', minWidth: 160 }}>
@@ -393,7 +429,10 @@ export default function WatchlistTab({ rows }: Props) {
                           <span style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 14, color: convictionColor(i.combinedConviction), minWidth: 18 }}>{i.combinedConviction}</span>
                         </div>
                         <div style={{ fontSize: 9, color: convictionColor(i.combinedConviction) }}>
-                          {convictionLabel(i.combinedConviction)} · You: {i.userConviction} · Rishi: {i.rishiConviction}
+                          {convictionLabel(i.combinedConviction)} · You: {i.userConviction} · Rishi: {i.rishiConviction ?? '\u2014'}
+                          {i.rishiConviction === null && (
+                            <span style={{ color: 'var(--text-ghost)' }}> (no verdict — seed data)</span>
+                          )}
                         </div>
                       </td>
                       <td style={{ padding: '12px 12px', fontSize: 11, color: '#22C55E', fontWeight: 700 }}>{i.topBull}</td>

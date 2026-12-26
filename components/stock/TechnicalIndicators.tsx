@@ -133,8 +133,23 @@ function BollingerRange({ upper, middle, lower, price }: {
   );
 }
 
+/**
+ * W5.3 (master brief PR-W5): a bar date as "24 Dec". The badge used to be a
+ * hardcoded green "LIVE" over a six-month DAILY-CLOSE series — nothing about
+ * the panel streams, and on a seed/pre-open page the claim was worse. The
+ * label now names the last bar the indicators were computed from.
+ */
+function asOfLabel(asOf: string | null): string {
+  if (!asOf) return 'AS-OF DATE UNKNOWN';
+  const ms = Date.parse(`${asOf}T00:00:00Z`);
+  if (!Number.isFinite(ms)) return 'AS-OF DATE UNKNOWN';
+  const d = new Date(ms);
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `CLOSE \u00b7 ${String(d.getUTCDate()).padStart(2, '0')} ${months[d.getUTCMonth()]}`;
+}
+
 export function TechnicalIndicators({ symbol }: Props) {
-  const { indicators, loading, error } = useTechnicalData(symbol);
+  const { indicators, asOf, loading, error } = useTechnicalData(symbol);
 
   const card: React.CSSProperties = {
     background: "#0f172a",
@@ -206,11 +221,15 @@ export function TechnicalIndicators({ symbol }: Props) {
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <h3 style={{ color: "#f1f5f9", fontWeight: 700, fontSize: 17 }}>Technical Indicators</h3>
-        <span style={{
-          fontSize: 10, fontWeight: 700, color: "#22c55e",
-          background: "rgba(34,197,94,0.1)", border: "1px solid rgba(34,197,94,0.3)",
-          padding: "2px 10px", borderRadius: 999, letterSpacing: "0.1em"
-        }}>LIVE</span>
+        {/* W5.3: computed from daily closes — the badge states the bar
+            date instead of claiming a live stream. */}
+        <span
+          data-technical-asof={asOf ?? 'unknown'}
+          style={{
+            fontSize: 10, fontWeight: 700, color: "#94a3b8",
+            background: "rgba(148,163,184,0.12)", border: "1px solid rgba(148,163,184,0.3)",
+            padding: "2px 10px", borderRadius: 999, letterSpacing: "0.1em", whiteSpace: "nowrap",
+          }}>{asOfLabel(asOf)}</span>
       </div>
 
       {/* RSI */}

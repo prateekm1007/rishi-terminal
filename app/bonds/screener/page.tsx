@@ -47,7 +47,7 @@ export default function BondScreenerPage() {
           </h3>
           <p style={{ fontSize: 13, color: 'var(--text-muted)', maxWidth: 480, margin: '0 auto' }}>
             The static registry&apos;s coupon, yield, price and duration figures do not
-            agree with each other (AUDIT P0), so ranking bonds on them would mislead.
+            agree with each other, so ranking bonds on them would mislead.
             The screener returns when a licensed bond feed is wired.
           </p>
         </div>

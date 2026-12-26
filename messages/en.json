@@ -230,7 +230,7 @@
       "title": "Free — No Tiers, No Checkout",
       "subtitle": "Every feature on Rishi Terminal is free — all Rishis, AI chat, the full stock list, portfolio tools and market data where available. No tiers, no subscriptions, no checkout.",
       "price": "Free",
-      "body": "There is nothing to buy. The full product — every Rishi, every tool, every surface — is open to everyone. Signing in is only for saving your own portfolio, watchlist and chat sessions.",
+      "body": "There is nothing to buy. The full product — every Rishi, every tool, every surface — is open to everyone. Signing in creates an account for chat identity and quota; your portfolio, watchlist and notes are stored in this browser only, signed in or not.",
       "cta": "Meet the Rishis",
       "allRishis": "21 Rishis: 20 scored, Jim Chanos chat-only",
       "aiChat": "AI Rishi chat with per-answer grounding provenance",
@@ -238,7 +238,7 @@
       "portfolio": "Portfolio, watchlist and lab analytics",
       "knowledgeGraph": "Stock and macro knowledge graphs (bulls-vs-bears views)",
       "livePrices": "Delayed equity quotes and live crypto/FX where labelled LIVE",
-      "signUpNote": "Sign-in is optional — it only persists your own data. Not investment advice; educational tool only."
+      "signUpNote": "Sign-in is optional. It does not move your portfolio, watchlist or notes to a server — those stay in this browser. Not investment advice; educational tool only."
     }
   },
   "news": {
@@ -471,7 +471,7 @@
       }
     },
     "blocks": {
-      "description": "Live NSE block deal feed.",
+      "description": "NSE block-deal disclosures as published by the exchange — an end-of-day filing feed, not a streaming quote.",
       "tableHeaders": {
         "symbol": "Symbol",
         "qty": "Qty",
@@ -734,5 +734,28 @@
     "volatility": "VOLATILITY",
     "ppp": "PPP",
     "pppValue": "PPP Value"
+  },
+  "lab": {
+    "scoreHeader": "RISHI",
+    "promoteButton": "Promote",
+    "remove": "Remove",
+    "sort": {
+      "recentlyAdded": "Recently Added",
+      "rishiScore": "Rishi Score",
+      "convictionLevel": "Conviction Level",
+      "change24h": "Change (24h)"
+    },
+    "conviction": {
+      "description": "Conviction blends your own 1–10 slider with the Rishi council score. It is a personal note, not advice — the council figure is withheld when no verdict exists."
+    },
+    "promoteDialog": {
+      "promote": "Promote",
+      "holdings": "Holdings",
+      "shares": "Shares",
+      "suggested": "Suggested",
+      "keepInWatchlist": "Keep in watchlist",
+      "confirm": "Add to Holdings",
+      "cancel": "Cancel"
+    }
   }
 }

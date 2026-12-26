@@ -33,6 +33,9 @@ import {
   type UTCTimestamp,
 } from 'lightweight-charts';
 import type { PricePoint } from '../../hooks/usePriceHistory';
+// W5.2: one IST formatter for the axis and the hover label (unit-tested in
+// lib/charts/istTime.ts) — the axis used to render UTC clock marks.
+import { formatIstHover, formatIstTick, isIntradaySpan } from '@/lib/charts/istTime';
 
 interface Props {
   points: PricePoint[];
@@ -72,6 +75,9 @@ export function LwcSeriesChart({ points, positive }: Props) {
     if (!container) return;
 
     const line = positive ? '#22C55E' : '#EF4444';
+    // A series spanning under two days is drawn as an intraday session —
+    // that is when HH:MM marks (rather than dates) are the useful label.
+    const intraday = isIntradaySpan(points);
     const chart = createChart(container, {
       width: container.clientWidth,
       height: container.clientHeight,
@@ -88,7 +94,18 @@ export function LwcSeriesChart({ points, positive }: Props) {
       },
       crosshair: { mode: CrosshairMode.Normal },
       rightPriceScale: { borderVisible: false },
-      timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false },
+      localization: {
+        timeFormatter: (time: unknown) => formatIstTick(time, true),
+      },
+      timeScale: {
+        borderVisible: false,
+        timeVisible: true,
+        secondsVisible: false,
+        // W5.2: the last axis label used to be clipped against the right
+        // edge ("20…"); a small right offset keeps it whole.
+        rightOffset: 2,
+        tickMarkFormatter: (time: unknown) => formatIstTick(time, intraday),
+      },
     });
     chartRef.current = chart;
 
@@ -134,9 +151,7 @@ export function LwcSeriesChart({ points, positive }: Props) {
   // Tooltip display parity with the replaced SVG chart: en-IN date, the
   // same two-branch price formatting. Client-interactive only — never in
   // SSR output (rule 18).
-  const dateLabel = hover
-    ? new Date(hover.t).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
-    : '';
+  const dateLabel = hover ? formatIstHover(hover.t) : '';
   const priceLabel = hover
     ? hover.v >= 1000
       ? hover.v.toLocaleString('en-IN', { maximumFractionDigits: 2 })

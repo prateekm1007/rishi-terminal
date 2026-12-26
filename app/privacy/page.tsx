@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { routeMetadata } from "@/lib/seo/routeMetadata";
+import { CONTACT_EMAIL, CONTACT_PENDING_COPY } from '@/lib/legal/contact';
 
 export const metadata = routeMetadata({
   path: "/privacy",
@@ -81,8 +82,8 @@ export default function PrivacyPage() {
             <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
               You can delete your account, which removes your email and usage records from our database
               (historical payment records, if any, are retained only as long as accounting law requires).
-              Browser-stored data you control directly from your browser. To exercise any of these, contact us
-              from the address you signed up with.
+              Browser-stored data you control directly from your browser. To exercise any of these, use the
+              contact address in section 8, from the address you signed up with.
             </p>
           </section>
 
@@ -91,6 +92,22 @@ export default function PrivacyPage() {
             <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
               We never sell your personal data. We never share it with advertisers or data brokers. We never
               use your watchlists or notes for anything beyond running the features you see.
+            </p>
+          </section>
+
+          {/* W4.2: see the note in app/terms/page.tsx — one configured address,
+              an honest unset state, never a guessed mailbox. */}
+          <section id="contact">
+            <h2 style={{ fontSize: 16, color: 'var(--accent-gold)', marginBottom: 8 }}>8. Contact</h2>
+            <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+              {CONTACT_EMAIL ? (
+                <>
+                  Privacy and data requests:{' '}
+                  <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: 'var(--accent-gold)' }}>{CONTACT_EMAIL}</a>.
+                </>
+              ) : (
+                CONTACT_PENDING_COPY
+              )}
             </p>
           </section>
         </div>

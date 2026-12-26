@@ -32,5 +32,18 @@ export function formatUsdCompact(value: number | null): string {
   if (value >= 1e12) {
     return `$${(value / 1e12).toLocaleString("en-IN", { maximumFractionDigits: 2 })}T`;
   }
-  return `$${(value / 1e9).toLocaleString("en-IN", { maximumFractionDigits: 1 })}B`;
+  // W6.1: the unit used to be pinned to billions for everything under a
+  // trillion, so an observed $12M volume rendered as "$0B" — an observation
+  // presented as zero. The unit now follows the magnitude:
+  // T ≥ 1e12 > B ≥ 1e9 > M ≥ 1e6 > K ≥ 1e3 > whole dollars.
+  if (value >= 1e9) {
+    return `$${(value / 1e9).toLocaleString("en-IN", { maximumFractionDigits: 1 })}B`;
+  }
+  if (value >= 1e6) {
+    return `$${(value / 1e6).toLocaleString("en-IN", { maximumFractionDigits: 1 })}M`;
+  }
+  if (value >= 1e3) {
+    return `$${(value / 1e3).toLocaleString("en-IN", { maximumFractionDigits: 1 })}K`;
+  }
+  return `$${value.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 }

@@ -143,39 +143,43 @@ export default function CryptoPage() {
               value: totalMarketCap === null ? '—' : '$' + (totalMarketCap / 1e12).toFixed(2) + 'T', color: 'var(--accent-gold)',
               state: (totalMarketCap === null ? 'unavailable' : 'derived') as 'derived' | 'unavailable',
               title: totalMarketCap === null
-                ? 'No live price inputs — total market cap unavailable (AUDIT P0)'
+                ? 'No live price inputs — total market cap unavailable'
                 : `Derived from LIVE price inputs x reference market caps (${CRYPTO_ASSETS.filter(a => prices[a.symbol] && typeof prices[a.symbol]?.price === 'number' && a.marketCap !== null && a.price !== null).length} of ${CRYPTO_ASSETS.length} assets priced)`,
             },
             {
               label: t('crypto.volume24h'),
               value: totalVolume24h === null
-                ? (loading ? '...' : '—')
-                : '$' + (totalVolume24h / 1e9).toFixed(1) + 'B',
+                ? (loading ? '—' : '—')
+                : formatUsdCompact(totalVolume24h),
               color: 'var(--text-primary)',
-              state: (totalVolume24h === null ? 'unavailable' : 'live') as 'unavailable' | 'live',
+              // W6.1: this is a PARTIAL sum (only the assets whose upstream
+              // disclosed a live volume). Badging it LIVE claimed a complete
+              // live total — the audit compared it against the per-asset
+              // CACHED figure and got two different numbers for one metric.
+              state: (totalVolume24h === null ? 'unavailable' : 'derived') as 'unavailable' | 'derived',
               title: totalVolume24h === null
                 ? 'No live 24h volume disclosed by the upstream'
-                : `Sum of live 24h volumes (${liveVolumes.length} of ${CRYPTO_ASSETS.length} assets)`,
+                : `Sum of live 24h volumes over ${liveVolumes.length} of ${CRYPTO_ASSETS.length} assets — a partial total, not consolidated market volume`,
             },
             {
               label: t('crypto.avgRsi'), value: '—', color: 'var(--accent-gold)',
               state: 'unavailable' as const,
-              title: 'RSI is not computed from live data — unavailable (AUDIT P0)',
+              title: 'RSI is not computed from live data — unavailable',
             },
             {
               label: t('crypto.sentiment'), value: '—', color: 'var(--accent-green)',
               state: 'unavailable' as const,
-              title: 'No live sentiment source — unavailable (AUDIT P0)',
+              title: 'No live sentiment source — unavailable',
             },
             {
               label: t('crypto.btcDominance'), value: '—', color: 'var(--accent-gold)',
               state: 'unavailable' as const,
-              title: 'Dominance is not fetched live — unavailable (AUDIT P0)',
+              title: 'Dominance is not fetched live — unavailable',
             },
             {
               label: t('crypto.fearGreed'), value: '—', color: fgColor,
               state: 'unavailable' as const,
-              title: 'The Fear & Greed index is not fetched live — unavailable (AUDIT P0)',
+              title: 'The Fear & Greed index is not fetched live — unavailable',
             },
           ].map(stat => (
             <div key={stat.label} className="card-sacred" style={{ padding: 16 }}>
@@ -194,7 +198,7 @@ export default function CryptoPage() {
             <div>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 6, display: 'flex', alignItems: 'center' }}>
                 <span>{t('crypto.fearGreedIndex')}</span>
-                <ProvenanceChip state="unavailable" title="The Fear & Greed index is not fetched live — unavailable (AUDIT P0)" />
+                <ProvenanceChip state="unavailable" title="The Fear & Greed index is not fetched live — unavailable" />
               </div>
               <div style={{ fontSize: 24, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-muted)' }}>
                 {'—'}

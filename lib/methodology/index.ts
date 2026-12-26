@@ -50,7 +50,15 @@ function docDir(): string {
 /** Every methodology doc present in the repo (slugs + parsed blocks). */
 export async function listMethodologyDocs(): Promise<MethodologyDoc[]> {
   const dir = docDir();
-  const files = (await readdir(dir)).filter((f) => f.endsWith('.md')).sort();
+  // W4.3 (master brief PR-W4): README.md documents the doc FORMAT for
+  // contributors (it names internal modules, tests and rule numbers). It was
+  // listed as a public doc at /methodology/readme and answered
+  // /methodology/README with a 404 — a developer note published as product
+  // copy, and a dead URL beside it. The public index lists only the scorer
+  // docs and the metric docs.
+  const files = (await readdir(dir))
+    .filter((f) => f.endsWith('.md') && f.toLowerCase() !== 'readme.md')
+    .sort();
   const docs = await Promise.all(
     files.map(async (f) => {
       const raw = await readFile(path.join(dir, f), 'utf-8');
@@ -70,6 +78,7 @@ export async function listMethodologyDocs(): Promise<MethodologyDoc[]> {
 /** One doc by slug; null when absent (the page renders a 404). */
 export async function getMethodologyDoc(slug: string): Promise<MethodologyDoc | null> {
   if (!/^[a-z0-9-]+$/.test(slug)) return null; // trust boundary: slug is path input (rule 9)
+  if (slug === 'readme') return null; // W4.3: contributor notes are not a public doc
   const dir = docDir();
   try {
     const raw = await readFile(path.join(dir, `${slug}.md`), 'utf-8');

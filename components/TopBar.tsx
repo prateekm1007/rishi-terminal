@@ -3,27 +3,42 @@
 import { useState, useEffect } from 'react';
 import { LanguageSelector } from './LanguageSelector';
 
-export default function TopBar() {
-  const [theme, setTheme] = useState<'blue' | 'dark'>('blue');
+type ThemeVariant = 'blue' | 'dark';
 
+/** Apply a variant to BOTH html and body — the CSS rules key off the pair. */
+function applyThemeClass(next: ThemeVariant) {
+  const root = document.documentElement;
+  const body = document.body;
+  root.classList.remove('theme-blue', 'theme-dark');
+  body.classList.remove('theme-blue', 'theme-dark');
+  root.classList.add('theme-' + next);
+  body.classList.add('theme-' + next);
+}
+
+export default function TopBar() {
+  const [theme, setTheme] = useState<ThemeVariant>('blue');
+
+  // W4.1: a saved preference used to be read into state but never applied
+  // to the document, so the choice silently reset on every reload. Apply it.
   useEffect(() => {
+    let next: ThemeVariant = 'blue';
     try {
-      const saved = localStorage.getItem('rishi.theme');
-      setTheme(saved === 'dark' ? 'dark' : 'blue');
+      if (localStorage.getItem('rishi.theme') === 'dark') next = 'dark';
     } catch {}
+    applyThemeClass(next);
+    setTheme(next);
   }, []);
 
   const toggleTheme = () => {
-    const root = document.documentElement;
-    const body = document.body;
-    const current = body.classList.contains('theme-dark') ? 'dark' : 'blue';
-    const next = current === 'dark' ? 'blue' : 'dark';
-    root.classList.remove('theme-blue', 'theme-dark');
-    body.classList.remove('theme-blue', 'theme-dark');
-    root.classList.add('theme-' + next);
-    body.classList.add('theme-' + next);
+    // W4.1 (master brief PR-W4): this control used to read "☀ Light" — but
+    // there is no light theme. The two variants are the blue gradient and
+    // pure black; choosing "Light" stripped the theme class and left a
+    // transparent body with dark cards. It now names the two real variants
+    // (Constitution C1: no UI text may claim a state the app does not have).
+    const next: ThemeVariant = theme === 'dark' ? 'blue' : 'dark';
+    applyThemeClass(next);
     try { localStorage.setItem('rishi.theme', next); } catch {}
-    setTheme(next as 'blue' | 'dark');
+    setTheme(next);
   };
 
   return (
@@ -73,8 +88,8 @@ export default function TopBar() {
         onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(255,215,0,0.30)')}
         onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.09)')}
       >
-        <span>{theme === 'dark' ? '☀️' : '🌙'}</span>
-        <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+        <span>{theme === 'dark' ? '🔵' : '⚫'}</span>
+        <span>{theme === 'dark' ? 'Blue' : 'Black'}</span>
       </button>
 
       <div style={{ width: 1, height: 18, background: 'rgba(255,255,255,0.08)' }} />

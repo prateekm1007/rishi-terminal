@@ -327,7 +327,7 @@ export default function CommoditiesPage() {
                       ? '...'
                       : isLive
                         ? <>{'$' + (liveEntry!.price as number).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state={chipStateForPresentation(presentationState(liveEntry))} title={presentationState(liveEntry) === 'cached' ? 'Cached observation — a replay, not a fresh quote' : 'Live quote'} /></>
-                        : <>{'—'}<ProvenanceChip state="reference" title="Live quote unavailable — static reference price withheld (AUDIT P0)" /></>}
+                        : <>{'—'}<ProvenanceChip state="reference" title="Live quote unavailable — static reference price withheld" /></>}
                   </div>
                   <div style={{ fontSize: 13, fontFamily: 'monospace', color: liveChange === null ? 'var(--text-muted)' : changeColor(liveChange), fontWeight: 700 }}>
                     {liveChange === null
@@ -336,7 +336,7 @@ export default function CommoditiesPage() {
                   </div>
                 </div>
 
-                {/* 52W Range Bar — static reference range withheld without a live quote (AUDIT P0) */}
+                {/* 52W Range Bar — static reference range withheld without a live quote */}
                 {isLive && commodity.high52w && commodity.low52w && (
                   <div style={{ marginBottom: 12 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9, color: 'var(--text-muted)', fontFamily: 'monospace', marginBottom: 4 }}>

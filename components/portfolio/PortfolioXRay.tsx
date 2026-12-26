@@ -148,7 +148,7 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
       }}>
         <div style={{ fontSize: "48px", marginBottom: "16px" }}>📊</div>
         <div>Unavailable — no usable quote for {analysis.unpricedSymbols.join(", ")} ({analysis.unpricedCount} of {analysis.holdingCount} holdings).</div>
-        <div style={{ marginTop: "8px" }}>Cost basis (invested): {analysis.totalCost.toLocaleString("en-IN", { maximumFractionDigits: 0 })}</div>
+        <div style={{ marginTop: "8px" }}>Cost basis (invested): {'₹' + analysis.totalCost.toLocaleString("en-IN", { maximumFractionDigits: 0 })}</div>
         <div style={{ marginTop: "8px" }}>X-Ray totals appear once every holding has a genuine quote.</div>
       </div>
     );
@@ -311,11 +311,13 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
               // a positive shock on this book must never read "Loss".
               const impactLabel = stressImpactLabel(st.loss);
               const impactColor = impactLabel === "Gain" ? "#22C55E" : impactLabel === "Loss" ? "#EF4444" : "var(--text-muted)";
+              // W3.3: a zero impact is neither a gain nor a loss — the card
+              // keeps a neutral tint (the pre-fix markup tinted it red).
               return (
               <div key={st.label} style={{
                 padding: "16px 18px", borderRadius: "12px",
-                background: impactLabel === "Gain" ? "rgba(34,197,94,0.05)" : "rgba(239,68,68,0.05)",
-                border: impactLabel === "Gain" ? "1px solid rgba(34,197,94,0.2)" : "1px solid rgba(239,68,68,0.2)",
+                background: impactLabel === "Gain" ? "rgba(34,197,94,0.05)" : impactLabel === "Loss" ? "rgba(239,68,68,0.05)" : "rgba(148,163,184,0.05)",
+                border: impactLabel === "Gain" ? "1px solid rgba(34,197,94,0.2)" : impactLabel === "Loss" ? "1px solid rgba(239,68,68,0.2)" : "1px solid rgba(148,163,184,0.2)",
               }}>
                 <div style={{ fontSize: "12px", fontWeight: 700, color: st.color, marginBottom: "8px" }}>
                   {st.label}
@@ -330,7 +332,9 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
                   ₹{st.projectedValue.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
                 </div>
                 <div style={{ fontSize: "13px", fontWeight: 700, color: impactColor, fontFamily: "JetBrains Mono, monospace", marginTop: "4px" }}>
-                  {impactLabel}: ₹{Math.abs(st.loss).toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+                  {/* W3.3: a zero move is "Impact: ₹0" — the pre-fix line
+                      labelled every scenario, zero included, "Loss:". */}
+                  {impactLabel === "No change" ? "Impact" : impactLabel}: ₹{Math.abs(st.loss).toLocaleString("en-IN", { maximumFractionDigits: 0 })}
                 </div>
                 <div style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "6px" }}>
                   Sectors: {(st as any).affectedSectors?.join(", ")}

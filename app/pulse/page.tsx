@@ -7,6 +7,8 @@ import { WorldMarketsGrid } from '../../components/markets/WorldMarketsGrid';
 import Link from 'next/link';
 import { useLanguage } from '../../lib/language';
 import { computePulseMood } from '../../lib/pulse/mood';
+import { sectorBiasOf } from '@/lib/pulse/sectorBias';
+import { evaluateRegimeCondition } from '@/lib/pulse/regimeCondition';
 import {
   MACRO_REGIME as MACRO_REGIME_EN,
   MACRO_INDICATORS as MACRO_INDICATORS_EN,
@@ -387,6 +389,19 @@ export default function MarketPulsePage() {
     run();
   }, [prices, breadth, hist30d]);
 
+  /**
+   * W2.1 (master brief PR-W2): "pending" is not "unavailable". Before the
+   * first quotes/breadth fetch settles the mood card read UNAVAILABLE, then
+   * flipped to BEARISH 25/100 and the disagreement index 10 -> 12 — three
+   * different claims in a few hundred milliseconds. The SSR/first-byte state
+   * stays honest ("unavailable", no data exists yet); once the browser has
+   * hydrated and the fetches are still in flight the card reports that it is
+   * reading, with no verdict. Same gate for the header consensus, so the
+   * score cannot appear and then change.
+   */
+  const quotesPending = fxStarted && (prices === null || breadth === null);
+  const consensusPending = fxStarted && (prices === null || breadth === null || liveContext === null);
+
   const mood = useMemo(() => {
     // AUDIT P0: with no current breadth ratio and no observed index move
     // the mood is unavailable (score null) — never a default NEUTRAL 50.
@@ -420,6 +435,10 @@ export default function MarketPulsePage() {
 
   const regime = MACRO_REGIME;
   const brief = getDailyBrief();
+  // The distinct as-of stamps the macro snapshot carries, in data order.
+  const macroAsOfRange = Array.from(
+    new Set(MACRO_INDICATORS_LIVE.map((i: any) => String(i.asOf ?? '')).filter(Boolean)),
+  ).join(' · ') || 'unstated';
 
   // PULSE-ADVICE (founder direction, 2026-10-10): a DESCRIPTIVE regime
   // readout — what the council's readings say, never what the user
@@ -451,10 +470,25 @@ export default function MarketPulsePage() {
     if (p === null) return '—';
     return dp === 0 ? Math.round(p).toLocaleString() : p.toFixed(dp);
   };
+  /**
+   * W2.2 (master brief PR-W2): the change string used the 0-defaulting
+   * getPct, so an index with no disclosed change rendered "-0.00%" (a
+   * fabricated flat move, tinted green/red by the same default) — the live
+   * audit read "-0.00%" on NIFTY 50, SENSEX and BTC. Only an OBSERVED
+   * change renders, an exact zero carries no minus sign, and the caller's
+   * colour comes from `pctColor`.
+   */
   const pctStr = (k: string) => {
-    const p = getPct(live(k));
-    if (!Number.isFinite(p)) return '';
+    const p = getPctObserved(live(k));
+    if (p === null) return '\u2014';
+    if (Math.abs(p) < 0.005) return '0.00%';
     return (p >= 0 ? '+' : '') + p.toFixed(2) + '%';
+  };
+  const pctColor = (k: string, invert = false) => {
+    const p = getPctObserved(live(k));
+    if (p === null) return 'var(--text-muted)';
+    const up = p >= 0;
+    return (invert ? !up : up) ? 'var(--green)' : 'var(--red)';
   };
 
   return (
@@ -476,16 +510,16 @@ export default function MarketPulsePage() {
 
           <div className="card-unified" style={{ padding: '16px 24px', minWidth: 160, textAlign: 'center' }}>
             <div className="stat-label">{t('pulse.marketMood')}</div>
-            <div style={{ fontSize: 24, fontWeight: 900, color: mood.color, fontFamily: 'var(--font-serif)', lineHeight: 1 }}>
-              {mood.mood}
+            <div style={{ fontSize: 24, fontWeight: 900, color: quotesPending ? 'var(--text-muted)' : mood.color, fontFamily: 'var(--font-serif)', lineHeight: 1 }}>
+              {quotesPending ? '—' : mood.mood}
             </div>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>{t('pulse.scoreLabel')}: {mood.score === null ? '—' : `${mood.score}/100`}</div>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>{t('pulse.scoreLabel')}: {quotesPending || mood.score === null ? '—' : `${mood.score}/100`}</div>
           </div>
         </div>
 
-        <div className="card-unified" style={{ padding: '12px 18px', marginBottom: 24, borderLeft: `3px solid ${mood.color}` }}>
-          <div style={{ fontSize: 13, color: mood.color }}>
-            ⚡ {mood.description}
+        <div className="card-unified" style={{ padding: '12px 18px', marginBottom: 24, borderLeft: `3px solid ${quotesPending ? 'var(--border)' : mood.color}` }}>
+          <div style={{ fontSize: 13, color: quotesPending ? 'var(--text-muted)' : mood.color }}>
+            {quotesPending ? '⚡ Reading live quotes and market breadth — no verdict until they settle.' : `⚡ ${mood.description}`}
           </div>
         </div>
       </div>
@@ -504,11 +538,11 @@ export default function MarketPulsePage() {
 
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 2, fontFamily: 'var(--font-mono)' }}>{t('pulse.consensusScore')}</div>
-              <div style={{ marginTop: 4, fontSize: 16, fontWeight: 800, color: consensus.color, fontFamily: 'var(--font-mono)' }}>
-                {consensus.avgAgreement}/100 · {consensus.label}
+              <div style={{ marginTop: 4, fontSize: 16, fontWeight: 800, color: consensusPending ? 'var(--text-muted)' : consensus.color, fontFamily: 'var(--font-mono)' }}>
+                {consensusPending ? '— reading live inputs' : `${consensus.avgAgreement}/100 · ${consensus.label}`}
               </div>
               <div style={{ marginTop: 6, fontSize: 11, color: 'var(--text-secondary)' }}>
-                {t('pulse.disagreementIndex')}: <span style={{ color: consensus.spread >= 55 ? 'var(--red)' : consensus.spread >= 35 ? 'var(--amber)' : 'var(--green)', fontWeight: 800 }}>{consensus.spread}</span>
+                {t('pulse.disagreementIndex')}: <span style={{ color: consensusPending ? 'var(--text-muted)' : consensus.spread >= 55 ? 'var(--red)' : consensus.spread >= 35 ? 'var(--amber)' : 'var(--green)', fontWeight: 800 }}>{consensusPending ? '—' : consensus.spread}</span>
               </div>
             </div>
           </div>
@@ -557,12 +591,12 @@ export default function MarketPulsePage() {
         {tab === 'overview' && (
           <div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 14, marginBottom: 28 }}>
-              <StatBox label="NIFTY 50" value={priceStr('NIFTY50', 2)} sub={pctStr('NIFTY50')} color={getPct(live('NIFTY50')) >= 0 ? 'var(--green)' : 'var(--red)'} />
-              <StatBox label="SENSEX" value={priceStr('SENSEX', 2)} sub={pctStr('SENSEX')} color={getPct(live('SENSEX')) >= 0 ? 'var(--green)' : 'var(--red)'} />
-              <StatBox label="BANK NIFTY" value={priceStr('BANK_NIFTY', 2)} sub={pctStr('BANK_NIFTY')} color={getPct(live('BANK_NIFTY')) >= 0 ? 'var(--green)' : 'var(--red)'} />
-              <StatBox label="USD/INR" value={priceStr('USD/INR', 4)} sub={pctStr('USD/INR')} color={getPct(live('USD/INR')) >= 0 ? 'var(--red)' : 'var(--green)'} />
-              <StatBox label="GOLD" value={priceStr('GOLD', 2)} sub={pctStr('GOLD')} color={getPct(live('GOLD')) >= 0 ? 'var(--green)' : 'var(--red)'} />
-              <StatBox label="BTC" value={priceStr('BTC', 0)} sub={pctStr('BTC')} color={getPct(live('BTC')) >= 0 ? 'var(--green)' : 'var(--red)'} />
+              <StatBox label="NIFTY 50" value={priceStr('NIFTY50', 2)} sub={pctStr('NIFTY50')} color={pctColor('NIFTY50')} />
+              <StatBox label="SENSEX" value={priceStr('SENSEX', 2)} sub={pctStr('SENSEX')} color={pctColor('SENSEX')} />
+              <StatBox label="BANK NIFTY" value={priceStr('BANK_NIFTY', 2)} sub={pctStr('BANK_NIFTY')} color={pctColor('BANK_NIFTY')} />
+              <StatBox label="USD/INR" value={priceStr('USD/INR', 4)} sub={pctStr('USD/INR')} color={pctColor('USD/INR', true)} />
+              <StatBox label="GOLD" value={priceStr('GOLD', 2)} sub={pctStr('GOLD')} color={pctColor('GOLD')} />
+              <StatBox label="BTC" value={priceStr('BTC', 0)} sub={pctStr('BTC')} color={pctColor('BTC')} />
               <StatBox
                 label={t('pulse.overview.breadthLabel')}
                 value={breadth?.breadth?.advanceDeclineRatio ? String(breadth.breadth.advanceDeclineRatio) : '—'}
@@ -726,6 +760,10 @@ export default function MarketPulsePage() {
                   <tbody>
                     {SECTOR_ROTATION.map((s: any, i: number) => {
                       const spreadCol = s.spread >= 50 ? 'var(--red)' : s.spread >= 30 ? 'var(--amber)' : 'var(--green)';
+                      // W2.3: the bias is DERIVED from the consensus (monotone
+                      // bands), not read from a hand-authored field that could
+                      // contradict the number beside it.
+                      const bias = sectorBiasOf(s.consensus);
                       const scoreCell = (score: number) => {
                         const bg = score >= 70 ? 'rgba(34,197,94,0.1)' : score >= 55 ? 'rgba(245,158,11,0.1)' : 'rgba(239,68,68,0.1)';
                         const fg = score >= 70 ? 'var(--green)' : score >= 55 ? 'var(--amber)' : 'var(--red)';
@@ -764,12 +802,12 @@ export default function MarketPulsePage() {
                           </td>
                           <td style={{ textAlign: 'center' }}>
                             <span className="badge" style={{
-                              background: s.biasColor + '20',
-                              borderColor: s.biasColor + '50',
-                              color: s.biasColor,
+                              background: bias.color + '20',
+                              borderColor: bias.color + '50',
+                              color: bias.color,
                               fontSize: 10
                             }}>
-                              {s.forwardBias}
+                              {bias.bias}
                             </span>
                           </td>
                           <td style={{ fontSize: 11, color: 'var(--text-muted)' }}>{s.keyMacroDriver}</td>
@@ -800,11 +838,34 @@ export default function MarketPulsePage() {
                 .filter((c: any) => activeLens === 'None' ? true : activeLens === 'All' || c.philosopher === activeLens || c.philosopher === 'All')
                 .map((c: any) => (
                   <div key={c.id} style={{ background: 'rgba(17,24,39,0.85)', border: '1px solid rgba(30,41,59,0.8)', borderRadius: 16, padding: 20, position: 'relative' }}>
-                    {c.regimeMatch && (
-                      <div style={{ position: 'absolute', top: 12, right: 12, fontSize: 9, color: 'var(--green)', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', padding: '4px 10px', borderRadius: 999, fontWeight: 700 }}>
-                        ✓ {t('pulse.evidence.regimeMatch')}
-                      </div>
-                    )}
+                    {/* W2.4: the stored `regimeMatch` flag is IGNORED — the
+                        badge is evaluated against the macro snapshot on this
+                        page. A green "match" over a 4.85% CPI beside a
+                        "CPI > 5%" condition was the live defect; an
+                        unverifiable condition now says so in muted ink. */}
+                    {(() => {
+                      const evaluation = evaluateRegimeCondition(c.condition, MACRO_INDICATORS_LIVE);
+                      if (evaluation.verdict === 'match') {
+                        return (
+                          <div
+                            data-regime-badge="match"
+                            title={evaluation.note}
+                            style={{ position: 'absolute', top: 12, right: 12, fontSize: 9, color: 'var(--green)', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', padding: '4px 10px', borderRadius: 999, fontWeight: 700 }}
+                          >
+                            ✓ {t('pulse.evidence.regimeMatch')}
+                          </div>
+                        );
+                      }
+                      return (
+                        <div
+                          data-regime-badge={evaluation.verdict}
+                          title={evaluation.note}
+                          style={{ position: 'absolute', top: 12, right: 12, fontSize: 9, color: 'var(--text-muted)', background: 'rgba(148,163,184,0.1)', border: '1px solid rgba(148,163,184,0.3)', padding: '4px 10px', borderRadius: 999, fontWeight: 700, maxWidth: 150, textAlign: 'right' }}
+                        >
+                          {evaluation.verdict === 'mismatch' ? '✕ condition not met today' : '? condition unverified'}
+                        </div>
+                      );
+                    })()}
 
                     <div style={{ fontSize: 13, color: 'var(--text-primary)', fontWeight: 700, lineHeight: 1.4, marginBottom: 14, paddingRight: 100 }}>
                       {c.title}
@@ -842,6 +903,13 @@ export default function MarketPulsePage() {
                         {c.philosopher}
                       </span>
                     </div>
+                    {/* W2.4: win rate / average alpha / instance count are
+                        authored reference figures from the Economy Plus
+                        dataset (no filing or backtest is cited anywhere in
+                        it), so the card labels them as such. */}
+                    <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.5 }}>
+                      Authored reference estimate from the Economy Plus dataset — not a backtest and not a sourced track record.
+                    </div>
                   </div>
                 ))}
             </div>
@@ -874,28 +942,49 @@ export default function MarketPulsePage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {CURRENCY_SENSITIVITY.map((s: any, i: number) => (
+                    {CURRENCY_SENSITIVITY.map((s: any) => {
+                      // W2.6 (master brief PR-W2): the table claims a
+                      // revenue/cost transmission model. A row with NO
+                      // revenue and NO cost exposure (live audit: Banking,
+                      // "REV: None / COST: None") cannot produce a modelled
+                      // impact — the old code still printed -0.3% / +0.3%.
+                      // Such a row shows '—' and names its actual channel.
+                      const modelled =
+                        !(String(s.revenueExposure).trim() === 'None' && String(s.costExposure).trim() === 'None');
+                      const impact = (v: number) => (modelled ? (v >= 0 ? '+' : '') + v.toFixed(1) + '%' : '\u2014');
+                      const impactColor = (v: number) => (modelled ? (v >= 0 ? 'var(--green)' : 'var(--red)') : 'var(--text-muted)');
+                      return (
                       <tr key={s.sector}>
                         <td>
                           <span style={{ fontSize: 16 }}>{s.icon}</span>
                           <span style={{ fontWeight: 700, marginLeft: 8 }}>{s.sector}</span>
+                          {!modelled && (
+                            <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 2 }}>
+                              FX channel: {s.keyExplanation}
+                            </div>
+                          )}
                         </td>
                         <td style={{ textAlign: 'center', color: 'var(--text-secondary)', fontSize: 11 }}>{s.revenueExposure}</td>
                         <td style={{ textAlign: 'center', color: 'var(--text-secondary)', fontSize: 11 }}>{s.costExposure}</td>
-                        <td style={{ textAlign: 'center', fontWeight: 900, color: s.inrDepreciation1pct >= 0 ? 'var(--green)' : 'var(--red)' }}>
-                          {(s.inrDepreciation1pct >= 0 ? '+' : '') + s.inrDepreciation1pct.toFixed(1) + '%'}
+                        <td style={{ textAlign: 'center', fontWeight: 900, color: impactColor(s.inrDepreciation1pct) }}>
+                          {impact(s.inrDepreciation1pct)}
                         </td>
-                        <td style={{ textAlign: 'center', fontWeight: 900, color: s.inrAppreciation1pct >= 0 ? 'var(--green)' : 'var(--red)' }}>
-                          {(s.inrAppreciation1pct >= 0 ? '+' : '') + s.inrAppreciation1pct.toFixed(1) + '%'}
+                        <td style={{ textAlign: 'center', fontWeight: 900, color: impactColor(s.inrAppreciation1pct) }}>
+                          {impact(s.inrAppreciation1pct)}
                         </td>
                         <td style={{ textAlign: 'center' }}>
-                          <span style={{ fontSize: 10, color: s.biasColor, background: s.biasColor + '18', border: '1px solid ' + s.biasColor + '40', padding: '5px 12px', borderRadius: 999, fontWeight: 700 }}>
-                            {s.netBias}
-                          </span>
+                          {modelled ? (
+                            <span style={{ fontSize: 10, color: s.biasColor, background: s.biasColor + '18', border: '1px solid ' + s.biasColor + '40', padding: '5px 12px', borderRadius: 999, fontWeight: 700 }}>
+                              {s.netBias}
+                            </span>
+                          ) : (
+                            <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>not modelled</span>
+                          )}
                         </td>
                         <td style={{ fontSize: 11, color: 'var(--text-muted)' }}>{s.examples.join(' · ')}</td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -906,7 +995,19 @@ export default function MarketPulsePage() {
         {tab === 'brief' && (
           <div>
             <div style={{ background: 'linear-gradient(135deg, rgba(17,24,39,0.9), rgba(10,15,28,0.95))', border: '1px solid rgba(212,175,55,0.3)', borderRadius: 16, padding: 26, marginBottom: 24 }}>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 6 }}>{brief.date}</div>
+              {/* W2.7 (master brief PR-W2): the header stamped TODAY's date
+                  (live audit: "Saturday, 26 December 2026") over undated
+                  boilerplate that asserts a standing view ("RBI is paused").
+                  The sections are a standing editorial readout built on the
+                  macro snapshot — not a briefing written today — so the
+                  header names the snapshot's own as-of range instead of the
+                  current date. */}
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 6 }}>
+                STANDING READOUT · macro inputs as of {macroAsOfRange}
+              </div>
+              <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 10 }}>
+                Not a dated news briefing — these sections do not change with today&apos;s tape.
+              </div>
               <div style={{ fontFamily: 'var(--font-serif)', fontSize: 22, color: 'var(--accent-gold)', letterSpacing: 2, fontWeight: 700, marginBottom: 10 }}>
                 📰 {brief.headline}
               </div>
@@ -1000,6 +1101,16 @@ export default function MarketPulsePage() {
           <div>
             <div style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 10, padding: '12px 18px', marginBottom: 22, fontSize: 12, color: 'var(--amber)' }}>
               💎 {t('pulse.blocks.description')}
+            </div>
+            {/* W2.8: the disclosure date the provider reported. The tab used
+                to read "Live" with no date, on a Saturday, over a feed that
+                is a published end-of-day disclosure. */}
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 14, fontFamily: 'var(--font-mono)' }}>
+              {blocks === null
+                ? 'Reading the NSE block-deal disclosure…'
+                : blocks.timestamp
+                  ? `Provider disclosure stamp: ${String(blocks.timestamp)}`
+                  : 'The provider disclosed no timestamp — the deals below are not dated by this page.'}
             </div>
 
             <div className="card-unified" style={{ padding: 0, overflow: 'hidden' }}>

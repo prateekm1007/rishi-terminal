@@ -20,6 +20,8 @@ import {
 } from './helpers';
 import InfoTip from '@/components/lab/InfoTip';
 import { MACRO_REGIME } from '@/data/economyPlus/macroData';
+import { meanObservedSpread } from '@/lib/lab/compareDisplay';
+import { readSpread } from '@/lib/lab/spread';
 
 // W3.4d: the count-up animation on CURRENT VALUE was removed — it
 // rendered intermediate wrong totals (0 -> ... -> total over 650ms, so
@@ -297,33 +299,21 @@ const avgHoldingPeriodDays = useMemo(() => {
     if (enriched.length === 0) return null;
     const bullCount: Record<string, number> = {};
     const bearCount: Record<string, number> = {};
-    let spreadSum = 0;
 
     for (const h of enriched) {
       if (h.topBull && h.topBull !== '—') bullCount[h.topBull] = (bullCount[h.topBull] ?? 0) + 1;
       if (h.topBear && h.topBear !== '—') bearCount[h.topBear] = (bearCount[h.topBear] ?? 0) + 1;
-      spreadSum += h.tensionSpread || 0;
     }
 
     const portfolioBull = Object.entries(bullCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—';
     const portfolioBear = Object.entries(bearCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—';
-    const avgSpread = spreadSum / Math.max(1, enriched.length);
+    // W3.4: mean of OBSERVED spreads only, and one shared band table
+    // (lib/lab/spread) — this tab used to carry its own thresholds, so the
+    // same book read a different label here than on Intelligence. With no
+    // observation the reading is "unavailable", never "Strong Consensus".
+    const reading = readSpread(meanObservedSpread(enriched));
 
-    const spreadLabel = avgSpread < 15 ? 'Strong Consensus'
-      : avgSpread < 30 ? 'Moderate Divergence'
-      : avgSpread < 50 ? 'Philosophical Tension'
-      : 'Deep Conflict';
-
-    const verdict =
-      avgSpread < 15
-        ? 'The Council largely agrees. Your portfolio has coherent philosophy and consistent conviction.'
-        : avgSpread < 30
-        ? 'The Council is mildly divided. Conviction exists, but a few holdings spark philosophical disagreement.'
-        : avgSpread < 50
-        ? 'The Council debates intensely. Expect mixed signals across holdings and higher uncertainty.'
-        : 'Deep conflict detected. The Council is split sharply—revisit thesis, sizing, and risk limits.';
-
-    return { portfolioBull, portfolioBear, avgSpread: Math.round(avgSpread), spreadLabel, verdict };
+    return { portfolioBull, portfolioBear, reading };
   }, [enriched]);
 
   const styleFit = useMemo(() => {
@@ -688,11 +678,16 @@ const [beta, setBeta] = useState<number | null>(null);
       {rishiCouncil && (
         <div style={{ ...card, background: 'linear-gradient(135deg, rgba(212,175,55,0.08), rgba(15,23,42,0.6))' }}>
           <div style={label}>◌ Rishi Council Verdict</div>
-          <div style={{ fontSize: 18, fontWeight: 700, color: '#D4AF37', marginTop: 8, marginBottom: 8 }}>
-            {rishiCouncil.spreadLabel}
+          <div style={{ fontSize: 18, fontWeight: 700, color: rishiCouncil.reading.available ? '#D4AF37' : 'var(--text-muted)', marginTop: 8, marginBottom: 8 }}>
+            {rishiCouncil.reading.label}
           </div>
           <div style={{ fontSize: 13, color: '#CBD5E1', lineHeight: 1.7, marginBottom: 12 }}>
-            {rishiCouncil.verdict}
+            {rishiCouncil.reading.available
+              ? rishiCouncil.reading.verdict
+              : 'No holding carries a scored verdict yet, so the Council has not spoken on this book. No agreement is claimed.'}
+          </div>
+          <div style={{ fontFamily: 'monospace', fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>
+            Spread: {rishiCouncil.reading.value === null ? '\u2014' : rishiCouncil.reading.value}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, fontSize: 11 }}>
             <div>
@@ -705,7 +700,9 @@ const [beta, setBeta] = useState<number | null>(null);
             </div>
             <div>
               <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}><InfoTip term="Disagreement Index" icon={false}>{t("overview.disagreementIndex")}</InfoTip></div>
-              <div style={{ color: '#F97316', fontWeight: 700 }}>{rishiCouncil.avgSpread}/100</div>
+              <div style={{ color: '#F97316', fontWeight: 700 }}>
+                {rishiCouncil.reading.value === null ? '\u2014' : `${rishiCouncil.reading.value}/100`}
+              </div>
             </div>
           </div>
         </div>

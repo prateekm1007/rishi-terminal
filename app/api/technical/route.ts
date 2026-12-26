@@ -20,14 +20,19 @@ function cleanRows(quote: { high?: unknown[]; low?: unknown[]; close?: unknown[]
   const lows: number[] = [];
   const closes: number[] = [];
   const volumes: number[] = [];
+  // W5.3: the retained source index of each kept bar, so the payload can
+  // state the AS-OF day of the last bar the indicators were computed from
+  // (not the fetch time — a daily-close series is not "live").
+  const kept: number[] = [];
   for (let i = 0; i < n; i++) {
     const h = quote?.high?.[i], l = quote?.low?.[i], c = quote?.close?.[i], v = quote?.volume?.[i];
     const ok = (x: unknown) => typeof x === "number" && Number.isFinite(x);
     if (ok(h) && ok(l) && ok(c) && ok(v)) {
       highs.push(h as number); lows.push(l as number); closes.push(c as number); volumes.push(v as number);
+      kept.push(i);
     }
   }
-  return { highs, lows, closes, volumes };
+  return { highs, lows, closes, volumes, kept };
 }
 
 export async function GET(req: NextRequest) {
@@ -74,7 +79,7 @@ export async function GET(req: NextRequest) {
     const result = json.chart.result?.[0];
     const quote = result?.indicators?.quote?.[0];
 
-    const { highs, lows, closes, volumes } = cleanRows(quote);
+    const { highs, lows, closes, volumes, kept } = cleanRows(quote);
 
     if (closes.length < 35) {
       // 35 = MACD's honest minimum; the indicator module nulls fields
@@ -84,11 +89,23 @@ export async function GET(req: NextRequest) {
 
     const indicators = computeIndicators(closes, highs, lows, volumes);
 
+    // W5.3: the AS-OF day of the last retained bar. `lastUpdated` is the
+    // FETCH time — the panel used to badge that as "LIVE", which claimed a
+    // streaming quote over a 6-month daily-close series. Null when the
+    // vendor sent no timestamps (the panel then states the date is unknown).
+    const lastIdx = kept.length > 0 ? kept[kept.length - 1] : -1;
+    const lastTs = lastIdx >= 0 ? json.chart.result?.[0]?.timestamp?.[lastIdx] : undefined;
+    const asOf =
+      typeof lastTs === "number" && Number.isFinite(lastTs)
+        ? new Date(lastTs * 1000).toISOString().slice(0, 10)
+        : null;
+
     return NextResponse.json(
       {
         symbol,
         yahooSymbol,
         indicators,
+        asOf,
         lastUpdated: new Date().toISOString(),
         points: closes.length,
         source: "yahoo",

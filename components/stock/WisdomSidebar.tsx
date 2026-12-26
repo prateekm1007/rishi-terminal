@@ -93,7 +93,7 @@ export function WisdomSidebar({ stock, scores, parallel }: WisdomSidebarProps) {
 
               <div style={{ marginBottom: "16px" }}>
                 <div style={{ fontSize: "10px", color: "var(--text-muted)", fontWeight: 700, marginBottom: "8px" }}>
-                  SIMILAR COMPANIES:
+                  SIMILAR COMPANIES (ILLUSTRATIVE):
                 </div>
                 {parallel.companies.filter(c => !c.toLowerCase().includes(stock.symbol.toLowerCase()) && !stock.name.toLowerCase().includes(c.toLowerCase())).map((c, i) => (
                   <div key={i} style={{
@@ -102,6 +102,15 @@ export function WisdomSidebar({ stock, scores, parallel }: WisdomSidebarProps) {
                     paddingLeft: "10px", marginBottom: "6px",
                   }}>{c}</div>
                 ))}
+                {/* W5.3 (master brief PR-W5): the auditor could not source
+                    "HDFC Bank (2005)" / "Infosys (2008)". These are teaching
+                    examples of a business archetype, not audited studies, and
+                    no return is claimed for any of them — so the panel says so
+                    instead of presenting the pairs as sourced fact. */}
+                <div style={{ fontSize: "10px", color: "var(--text-muted)", lineHeight: 1.6, marginTop: 4 }}>
+                  Teaching examples of this business archetype, not audited case studies.
+                  No return is claimed for any company named here.
+                </div>
               </div>
 
               {relevantScores.length > 0 && (
@@ -129,10 +138,14 @@ export function WisdomSidebar({ stock, scores, parallel }: WisdomSidebarProps) {
                 <div style={{ fontSize: "10px", color: "#D4AF37", fontWeight: 700, marginBottom: "8px" }}>
                   PARALLEL VIEW
                 </div>
+                {/* W5.3: this block re-rendered `parallel.lesson` — the
+                    identical sentence already shown above under HISTORICAL
+                    WISDOM (live audit, TCS). The lesson stays in one place;
+                    this panel states what the parallel is and is not. */}
                 <div style={{ fontSize: "12px", color: "#94A3B8", lineHeight: 1.7, marginBottom: "8px" }}>
-                  {parallel.lesson}
+                  A historical analogy for the <span style={{ color: "#D4AF37" }}>{parallel.era}</span> pattern —
+                  read as context for the rishis below, not as a forecast or a target price.
                 </div>
-
               </div>
             </>
           )}

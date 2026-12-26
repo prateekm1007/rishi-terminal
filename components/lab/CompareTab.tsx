@@ -61,8 +61,15 @@ const PILLAR_MAP: Record<string, string> = {
   'Philip Fisher': 'Quality',
 };
 
-function scoreColor(s: number): string {
+function scoreColor(s: number | null | undefined): string {
+  // PR-S: no score is not a bad score — muted, never the 0-red bucket.
+  if (typeof s !== 'number' || !Number.isFinite(s)) return 'var(--text-muted)';
   return s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444';
+}
+
+/** PR-S: an absent verdict/consensus renders "—", never null/NaN text. */
+function displayScore(s: number | null | undefined): string {
+  return typeof s === 'number' && Number.isFinite(s) ? String(s) : '—';
 }
 
 function changeColor(v: number): string {
@@ -286,10 +293,10 @@ export default function CompareTab({ rows }: Props) {
         const pb = live && bookValue && bookValue > 0 ? live / bookValue : 0;
 
         // Extract pillar scores by matching full names
-        const pillarScores: Record<string, number> = {};
+        const pillarScores: Record<string, number | null> = {};
         Object.entries(PILLAR_MAP).forEach(([fullName, pillar]) => {
           const match = scores.find(r => r.full === fullName);
-          pillarScores[pillar.toLowerCase() + 'Score'] = match?.score ?? 0;
+          pillarScores[pillar.toLowerCase() + 'Score'] = match?.score ?? null;
         });
 
         return {
@@ -312,12 +319,12 @@ export default function CompareTab({ rows }: Props) {
           topBull: row.topBull?.full ?? '—',
           topBear: row.topBear?.full ?? '—',
           scores,
-          moatScore: scores.find((r: any) => r.full === 'Warren Buffett')?.score ?? 0,
-          valuationScore: scores.find((r: any) => r.full === 'Benjamin Graham')?.score ?? 0,
-          growthScore: scores.find((r: any) => r.full === 'Peter Lynch')?.score ?? 0,
-          governanceScore: scores.find((r: any) => r.full === 'Charlie Munger')?.score ?? 0,
-          sentimentScore: scores.find((r: any) => r.full === 'George Soros')?.score ?? 0,
-          qualityScore: scores.find((r: any) => r.full === 'Philip Fisher')?.score ?? 0,
+          moatScore: scores.find((r: any) => r.full === 'Warren Buffett')?.score ?? null,
+          valuationScore: scores.find((r: any) => r.full === 'Benjamin Graham')?.score ?? null,
+          growthScore: scores.find((r: any) => r.full === 'Peter Lynch')?.score ?? null,
+          governanceScore: scores.find((r: any) => r.full === 'Charlie Munger')?.score ?? null,
+          sentimentScore: scores.find((r: any) => r.full === 'George Soros')?.score ?? null,
+          qualityScore: scores.find((r: any) => r.full === 'Philip Fisher')?.score ?? null,
           ...pillarScores,
         };
       })
@@ -325,8 +332,12 @@ export default function CompareTab({ rows }: Props) {
   }, [symbols, prices, rowMap, verdictUpgrades, bulkFund]);
 
   const disagreementIndex = useMemo(() => {
-    if (!enriched.length) return 0;
-    return Math.round(enriched.reduce((s: number, e: any) => s + e.tensionSpread, 0) / enriched.length);
+    // PR-S: verdict-less rows carry tensionSpread null. A null spread is
+    // not 0 — only observed spreads enter the average, and none observed
+    // means the metric itself is unavailable (null), never a fake 0/100.
+    const observed = enriched.filter((e: any) => typeof e.tensionSpread === 'number');
+    if (observed.length === 0) return null;
+    return Math.round(observed.reduce((s: number, e: any) => s + (e.tensionSpread ?? 0), 0) / observed.length);
   }, [enriched]);
 
   // Build dynamic Rishi list from actual scores
@@ -345,8 +356,8 @@ export default function CompareTab({ rows }: Props) {
       let best = -1,
         bestSym = '';
       enriched.forEach((e: any) => {
-        const sc = e.scores.find((r: any) => r.full === rishi)?.score ?? 0;
-        if (sc > best) {
+        const sc = e.scores.find((r: any) => r.full === rishi)?.score ?? null;
+        if (typeof sc === 'number' && sc > best) {
           best = sc;
           bestSym = e.symbol;
         }
@@ -358,28 +369,29 @@ export default function CompareTab({ rows }: Props) {
 
   function generateThesis(): string {
     if (!enriched.length) return '';
-    const winner = [...enriched].sort((a: any, b: any) => b.consensus - a.consensus)[0];
-    const loser = [...enriched].sort((a: any, b: any) => a.consensus - b.consensus)[0];
+    const cons = (e: any) => (typeof e.consensus === 'number' ? e.consensus : -1);
+    const winner = [...enriched].sort((a: any, b: any) => cons(b) - cons(a))[0];
+    const loser = [...enriched].sort((a: any, b: any) => cons(a) - cons(b))[0];
     const lines: string[] = [
       `# ⚔️ Battle Thesis — ${enriched.map((e: any) => e.symbol).join(' vs ')}`,
       `Generated: ${new Date().toLocaleDateString('en-IN')}`,
       '',
       `## 🏆 Rishi Council Verdict`,
-      `**${winner.symbol}** leads with a Rishi Score of **${winner.consensus}** (${winner.category}).`,
-      `**${loser.symbol}** trails at **${loser.consensus}** (${loser.category}).`,
+      `**${winner.symbol}** leads with a Rishi Score of **${displayScore(winner.consensus)}** (${winner.category ?? 'No verdict'}).`,
+      `**${loser.symbol}** trails at **${displayScore(loser.consensus)}** (${loser.category ?? 'No verdict'}).`,
       '',
       `## 📊 Pillar Scores`,
       '| Stock | Moat | Valuation | Growth | Governance | Sentiment | Quality |',
       '|-------|------|-----------|--------|------------|-----------|---------|',
-      ...enriched.map((e: any) => `| ${e.symbol} | ${e.moatScore || 0} | ${e.valuationScore || 0} | ${e.growthScore || 0} | ${e.governanceScore || 0} | ${e.sentimentScore || 0} | ${e.qualityScore || 0} |`),
+      ...enriched.map((e: any) => `| ${e.symbol} | ${displayScore(e.moatScore)} | ${displayScore(e.valuationScore)} | ${displayScore(e.growthScore)} | ${displayScore(e.governanceScore)} | ${displayScore(e.sentimentScore)} | ${displayScore(e.qualityScore)} |`),
       '',
       `## 🔑 Key Ratios`,
       '| Stock | P/E | P/B | ROE% | ROCE% | D/E | FCF Yield% |',
       '|-------|-----|-----|------|-------|-----|------------|',
       ...enriched.map((e: any) => `| ${e.symbol} | ${fmt(e.pe, 1)} | ${fmt(e.pb, 1)} | ${fmt(e.roe, 1)} | ${fmt(e.roce, 1)} | ${fmt(e.de, 2)} | ${fmt(e.fcfYield, 1)} |`),
       '',
-      `## 🧠 Disagreement Index: ${disagreementIndex}/100`,
-      disagreementIndex < 20 ? 'Strong consensus across all stocks — high conviction comparison.' : disagreementIndex < 50 ? 'Moderate disagreement — some philosophical differences worth noting.' : 'High disagreement — requires deep due diligence before committing.',
+      `## 🧠 Disagreement Index: ${disagreementIndex === null ? '— not observed' : disagreementIndex + '/100'}`,
+      disagreementIndex === null ? 'No observed verdict spread across the compared stocks — the disagreement metric is unavailable.' : disagreementIndex < 20 ? 'Strong consensus across all stocks — high conviction comparison.' : disagreementIndex < 50 ? 'Moderate disagreement — some philosophical differences worth noting.' : 'High disagreement — requires deep due diligence before committing.',
       '',
       `## 👑 Philosophy Kings`,
       ...Object.entries(crowns).slice(0, 10).map(([rishi, sym]) => `- **${rishi}** prefers **${sym}**`),
@@ -685,7 +697,7 @@ export default function CompareTab({ rows }: Props) {
               <Link href={`/stock/${e.symbol}`} style={{ color: '#E2E8F0', textDecoration: 'none', fontSize: 13, fontWeight: 700, fontFamily: 'monospace' }}>
                 {e.symbol}
               </Link>
-              <span style={{ fontSize: 11, color: scoreColor(e.consensus), fontFamily: 'monospace' }}>{e.consensus}</span>
+              <span style={{ fontSize: 11, color: scoreColor(e.consensus), fontFamily: 'monospace' }}>{displayScore(e.consensus)}</span>
               {/* PR-O: a missing change renders "—", never a confident +0.0% */}
               <span style={{ fontSize: 11, color: e.changePct === null ? 'var(--text-muted)' : changeColor(e.changePct) }}>
                 {formatChangePct(e.changePct, 1)}
@@ -787,7 +799,7 @@ export default function CompareTab({ rows }: Props) {
                     </td>
                     <td style={{ ...tdStyle, color: '#94A3B8', fontSize: 10 }}>{fmtCr(e.mktcap)}</td>
                     <td style={{ ...tdStyle, textAlign: 'center' }}>
-                      <span style={{ fontWeight: 900, fontSize: 14, color: scoreColor(e.consensus) }}>{e.consensus}</span>
+                      <span style={{ fontWeight: 900, fontSize: 14, color: scoreColor(e.consensus) }}>{displayScore(e.consensus)}</span>
                     </td>
                     <td style={{ ...tdStyle, color: e.pe > 0 ? metricColor(e.pe, 15, 30) : 'var(--text-muted)' }}>{fmt(e.pe, 1)}</td>
                     <td style={{ ...tdStyle, color: e.pb > 0 ? metricColor(e.pb, 1.5, 4) : 'var(--text-muted)' }}>{fmt(e.pb, 1)}</td>
@@ -858,9 +870,10 @@ export default function CompareTab({ rows }: Props) {
                   {allRishis.map(rishi => {
                     const row = enriched.map((e: any) => ({
                       sym: e.symbol,
-                      score: e.scores.find((r: any) => r.full === rishi)?.score ?? 0,
+                      score: e.scores.find((r: any) => r.full === rishi)?.score ?? null,
                     }));
-                    const maxScore = Math.max(...row.map(r => r.score));
+                    const observedScores = row.map(r => r.score).filter((sc: number | null): sc is number => typeof sc === 'number');
+                    const maxScore = observedScores.length ? Math.max(...observedScores) : null;
                     const winner = row.find(r => r.score === maxScore);
                     return (
                       <tr
@@ -881,16 +894,16 @@ export default function CompareTab({ rows }: Props) {
                                 display: 'inline-block',
                                 padding: '2px 6px',
                                 borderRadius: 4,
-                                background: r.score === maxScore && maxScore > 0 ? 'rgba(212,175,55,0.15)' : 'transparent',
-                                border: r.score === maxScore && maxScore > 0 ? '1px solid rgba(212,175,55,0.3)' : '1px solid transparent',
-                                fontWeight: r.score === maxScore ? 800 : 400,
+                                background: r.score !== null && maxScore !== null && r.score === maxScore && maxScore > 0 ? 'rgba(212,175,55,0.15)' : 'transparent',
+                                border: r.score !== null && maxScore !== null && r.score === maxScore && maxScore > 0 ? '1px solid rgba(212,175,55,0.3)' : '1px solid transparent',
+                                fontWeight: r.score !== null && maxScore !== null && r.score === maxScore ? 800 : 400,
                                 color: scoreColor(r.score),
                                 fontFamily: 'monospace',
                                 fontSize: 11,
                               }}
                             >
-                              {r.score === maxScore && maxScore > 0 ? '👑 ' : ''}
-                              {r.score}
+                              {r.score !== null && maxScore !== null && r.score === maxScore && maxScore > 0 ? '👑 ' : ''}
+                              {displayScore(r.score)}
                             </span>
                           </td>
                         ))}
@@ -903,18 +916,19 @@ export default function CompareTab({ rows }: Props) {
                   <tr style={{ borderTop: '2px solid rgba(212,175,55,0.3)', background: 'rgba(212,175,55,0.05)' }}>
                     <td style={{ ...tdStyle, textAlign: 'left', color: '#D4AF37', fontWeight: 700, fontSize: 10 }}>{t("compare.rishiConsensus")}</td>
                     {enriched.map((e: any, i: number) => {
-                      const maxC = Math.max(...enriched.map((x: any) => x.consensus));
+                      const observedC = enriched.map((x: any) => x.consensus).filter((c: number | null): c is number => typeof c === 'number');
+                      const maxC = observedC.length ? Math.max(...observedC) : null;
                       return (
                         <td key={e.symbol} style={{ ...tdStyle, textAlign: 'center' }}>
                           <span style={{ fontWeight: 900, fontSize: 14, color: scoreColor(e.consensus), fontFamily: 'monospace' }}>
-                            {e.consensus === maxC ? '🏆 ' : ''}
-                            {e.consensus}
+                            {typeof e.consensus === 'number' && e.consensus === maxC ? '🏆 ' : ''}
+                            {displayScore(e.consensus)}
                           </span>
                         </td>
                       );
                     })}
                     <td style={{ ...tdStyle, textAlign: 'center', color: '#D4AF37', fontWeight: 800, fontSize: 11 }}>
-                      {[...enriched].sort((a: any, b: any) => b.consensus - a.consensus)[0]?.symbol ?? '—'}
+                      {[...enriched].sort((a: any, b: any) => (typeof b.consensus === 'number' ? b.consensus : -1) - (typeof a.consensus === 'number' ? a.consensus : -1))[0]?.symbol ?? '—'}
                     </td>
                   </tr>
                 </tbody>
@@ -937,24 +951,24 @@ export default function CompareTab({ rows }: Props) {
                     padding: '10px 14px',
                     background: 'rgba(15,23,42,0.4)',
                     borderRadius: 6,
-                    border: `1px solid ${e.tensionSpread < 20 ? 'rgba(34,197,94,0.2)' : e.tensionSpread > 60 ? 'rgba(239,68,68,0.2)' : 'rgba(212,175,55,0.15)'}`,
+                    border: `1px solid ${typeof e.tensionSpread !== 'number' ? 'rgba(100,116,139,0.2)' : e.tensionSpread < 20 ? 'rgba(34,197,94,0.2)' : e.tensionSpread > 60 ? 'rgba(239,68,68,0.2)' : 'rgba(212,175,55,0.15)'}`,
                   }}
                 >
                   <span style={{ fontFamily: 'monospace', fontWeight: 800, color: '#D4AF37', minWidth: 80 }}>{e.symbol}</span>
-                  <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{e.tension}</span>
+                  <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{e.tension ?? '— spread not observed'}</span>
                   <div style={{ flex: 1, height: 6, background: 'rgba(30,41,59,0.6)', borderRadius: 3, minWidth: 80 }}>
                     <div
                       style={{
-                        width: `${Math.min(100, e.tensionSpread)}%`,
+                        width: `${typeof e.tensionSpread === 'number' ? Math.min(100, e.tensionSpread) : 0}%`,
                         height: '100%',
                         borderRadius: 3,
-                        background: e.tensionSpread < 20 ? '#22C55E' : e.tensionSpread < 50 ? '#D4AF37' : '#EF4444',
+                        background: typeof e.tensionSpread !== 'number' ? 'rgba(100,116,139,0.4)' : e.tensionSpread < 20 ? '#22C55E' : e.tensionSpread < 50 ? '#D4AF37' : '#EF4444',
                       }}
                     />
                   </div>
-                  <span style={{ fontSize: 11, color: e.tensionSpread > 60 ? '#EF4444' : 'var(--text-muted)', fontFamily: 'monospace' }}>Spread: {e.tensionSpread}</span>
+                  <span style={{ fontSize: 11, color: e.tensionSpread > 60 ? '#EF4444' : 'var(--text-muted)', fontFamily: 'monospace' }}>Spread: {typeof e.tensionSpread === 'number' ? e.tensionSpread : '—'}</span>
                   <span style={{ fontSize: 10, color: 'var(--text-ghost)' }}>
-                    {e.tensionSpread < 20 ? '✅ Unanimous' : e.tensionSpread < 40 ? '🟡 Minor' : e.tensionSpread < 60 ? '🟠 Notable' : '🔴 Sharp'}
+                    {typeof e.tensionSpread !== 'number' ? '— not observed' : e.tensionSpread < 20 ? '✅ Unanimous' : e.tensionSpread < 40 ? '🟡 Minor' : e.tensionSpread < 60 ? '🟠 Notable' : '🔴 Sharp'}
                   </span>
                 </div>
               ))}
@@ -1062,19 +1076,20 @@ export default function CompareTab({ rows }: Props) {
               </thead>
               <tbody>
                 {[...enriched]
-                  .sort((a: any, b: any) => b.consensus - a.consensus)
+                  .sort((a: any, b: any) => (typeof b.consensus === 'number' ? b.consensus : -1) - (typeof a.consensus === 'number' ? a.consensus : -1))
                   .map((e: any, i: number) => {
-                    const pillars = [e.moatScore, e.valuationScore, e.growthScore, e.governanceScore, e.sentimentScore, e.qualityScore];
-                    const avg = Math.round(pillars.reduce((s, v) => s + (v || 0), 0) / pillars.length);
+                    const pillars: (number | null)[] = [e.moatScore, e.valuationScore, e.growthScore, e.governanceScore, e.sentimentScore, e.qualityScore];
+                    const observed = pillars.filter((v): v is number => typeof v === 'number');
+                    const avg = observed.length ? Math.round(observed.reduce((s, v) => s + v, 0) / observed.length) : null;
                     return (
                       <tr key={e.symbol} style={{ borderBottom: '1px solid rgba(30,41,59,0.3)' }}>
                         <td style={{ ...tdStyle, textAlign: 'left', color: STOCK_COLORS[enriched.indexOf(e) % STOCK_COLORS.length], fontWeight: 800 }}>{e.symbol}</td>
                         {pillars.map((v, j) => (
-                          <td key={j} style={{ ...tdStyle, color: scoreColor(v || 0), fontWeight: 700 }}>
-                            {v || 0}
+                          <td key={j} style={{ ...tdStyle, color: scoreColor(v), fontWeight: 700 }}>
+                            {displayScore(v)}
                           </td>
                         ))}
-                        <td style={{ ...tdStyle, color: scoreColor(avg), fontWeight: 900 }}>{avg}</td>
+                        <td style={{ ...tdStyle, color: scoreColor(avg), fontWeight: 900 }}>{displayScore(avg)}</td>
                       </tr>
                     );
                   })}
@@ -1164,14 +1179,16 @@ export default function CompareTab({ rows }: Props) {
         <div style={{ ...cardStyle, display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
           <div>
             <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 1 }}>{t("compare.disagreementIndex")}</div>
-            <div style={{ fontSize: 22, fontWeight: 900, fontFamily: 'monospace', color: disagreementIndex > 60 ? '#EF4444' : disagreementIndex > 30 ? '#D4AF37' : '#22C55E' }}>
-              {disagreementIndex}
-              <span style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 4 }}>/100</span>
+            <div style={{ fontSize: 22, fontWeight: 900, fontFamily: 'monospace', color: typeof disagreementIndex !== 'number' ? 'var(--text-muted)' : disagreementIndex > 60 ? '#EF4444' : disagreementIndex > 30 ? '#D4AF37' : '#22C55E' }}>
+              {typeof disagreementIndex === 'number' ? disagreementIndex : '—'}
+              <span style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 4 }}>{typeof disagreementIndex === 'number' ? '/100' : 'not observed'}</span>
             </div>
           </div>
           <div style={{ flex: 1, minWidth: 200 }}>
             <div style={{ fontSize: 11, color: '#94A3B8' }}>
-              {disagreementIndex < 20
+              {typeof disagreementIndex !== 'number'
+                ? 'No observed verdict spread — the disagreement metric is unavailable for this set.'
+                : disagreementIndex < 20
                 ? '✅ Strong consensus — high conviction group.'
                 : disagreementIndex < 40
                 ? '🟡 Mild disagreement — cross-check fundamentals.'

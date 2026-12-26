@@ -195,7 +195,20 @@
     "rishiScore": "RISHI",
     "empty": "NO STOCKS IN WATCHLIST",
     "emptyHint": "Add stocks above to track their Rishi scores and set price alerts.",
-    "notePlaceholder": "Add a note... (e.g. Watching the 3500 level)"
+    "notePlaceholder": "Add a note... (e.g. Watching the 3500 level)",
+    "scoreHeader": "RISHI SCORE",
+    "promote": "Promote",
+    "sortRecentlyAdded": "Recently added",
+    "sortRishiScore": "Rishi Score",
+    "sortConvictionLevel": "Conviction level",
+    "promotePromote": "Promote",
+    "promoteHoldings": "Holdings",
+    "promoteShares": "Shares",
+    "promoteSuggested": "Suggested",
+    "promoteKeepInWatchlist": "Keep in watchlist",
+    "promoteConfirm": "Confirm",
+    "promoteCancel": "Cancel",
+    "convictionDescription": "Your conviction (1–10) is combined with the Rishi-derived conviction. A stock with no verdict gets no Rishi conviction — not the floor."
   },
   "rishis": {
     "title": "The Rishis",

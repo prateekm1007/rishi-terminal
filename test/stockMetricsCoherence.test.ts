@@ -41,6 +41,15 @@ describe("P1(a) MetricsPanel chip reflects displayed-set provenance", () => {
     expect(panelChipState([src(28, "seed"), src(14, "seed"), src(null, "seed")])).toBe("SEED");
   });
 
+  it("all-vendor displayed set WITH disclosed as-of → LIVE (positive control)", () => {
+    expect(
+      panelChipState([
+        { value: 20.2, source: "vendor:screener", asOf: "2026-09-30" },
+        { value: 8.9, source: "vendor:screener", asOf: "2026-09-30" },
+      ]),
+    ).toBe("LIVE");
+  });
+
   it("all-vendor displayed set WITH an observation time → LIVE (positive control)", () => {
     expect(
       panelChipState(

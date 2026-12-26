@@ -67,12 +67,14 @@ describe("/api/pulse/breadth — missing percentChange is not 'unchanged'", () =
     const body = await res.json();
     expect(res.status).toBe(200);
     // RED on main: the two missing entries were counted as unchanged (3).
-    expect(body.breadth.advances).toBe(2);
+    // PR-W (1d821355): breadth universe is the rendered sector rows — NIFTY 50
+    // itself is not a sector row, so advances counts IT only (1), total 5.
+    expect(body.breadth.advances).toBe(1);
     expect(body.breadth.declines).toBe(1);
     expect(body.breadth.unchanged).toBe(1);
     // RED on main: no unknown count existed.
     expect(body.breadth.unknown).toBe(2);
-    expect(body.breadth.total).toBe(6);
+    expect(body.breadth.total).toBe(5);
   });
 
   it("the advance/decline ratio is null when declines = 0 — a count is not a ratio", async () => {
@@ -90,9 +92,10 @@ describe("/api/pulse/breadth — missing percentChange is not 'unchanged'", () =
     );
     const res = await GET();
     const body = await res.json();
-    expect(body.breadth.advances).toBe(2);
+    // PR-W: sector-row universe — only NIFTY BANK counts here (NIFTY 50 excluded).
+    expect(body.breadth.advances).toBe(1);
     expect(body.breadth.declines).toBe(0);
-    // RED on main: ratio === advances (2) — a count posing as a ratio.
+    // RED on main: ratio === advances — a count posing as a ratio.
     expect(body.breadth.advanceDeclineRatio).toBeNull();
   });
 

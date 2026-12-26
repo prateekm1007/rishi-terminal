@@ -116,7 +116,9 @@ export default function WatchlistTab({ rows }: Props) {
     return items.map(i => {
       const row = rowMap.get(i.symbol) ?? null;
       const live = prices[i.symbol]?.price ?? null; // T14: no seed fallback
-      const changePct = prices[i.symbol]?.changePercent24h ?? 0;
+      // P1 (auditor 2026-12-25): an unobserved percent is null, not a
+      // measured 0 — ?? 0 fabricated flat days for unquoted rows.
+      const changePct = prices[i.symbol]?.changePercent24h ?? null;
       const score = row?.consensus ?? 0; // same display semantics as before (null -> 0 on this surface)
       const topBull = row?.topBull?.full ?? '—';
       const category = row?.category ?? '—';
@@ -132,7 +134,7 @@ export default function WatchlistTab({ rows }: Props) {
     if (sortBy === 'added') arr.sort((a, b) => (b.addedDate || '').localeCompare(a.addedDate || ''));
     else if (sortBy === 'score') arr.sort((a, b) => b.score - a.score);
     else if (sortBy === 'conviction') arr.sort((a, b) => b.combinedConviction - a.combinedConviction);
-    else arr.sort((a, b) => b.changePct - a.changePct);
+    else arr.sort((a, b) => (b.changePct ?? -Infinity) - (a.changePct ?? -Infinity)); // nulls last
     return arr;
   }, [enriched, sortBy]);
 
@@ -371,8 +373,8 @@ export default function WatchlistTab({ rows }: Props) {
                         <div style={{ fontSize: 10, color: 'var(--text-ghost)', marginTop: 2 }}>{i.row?.name ?? '—'}</div>
                       </td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#E2E8F0', fontWeight: 700 }}>{i.live != null ? i.live.toLocaleString('en-IN') : '\u2014'}</td>
-                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: changeColor(i.changePct ?? 0), fontWeight: 700 }}>
-                        {(i.changePct ?? 0) >= 0 ? '+' : ''}{(i.changePct ?? 0).toFixed(2)}%
+                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: i.changePct === null ? 'var(--text-muted)' : changeColor(i.changePct), fontWeight: 700 }}>
+                        {i.changePct === null ? '—' : `${i.changePct >= 0 ? '+' : ''}${i.changePct.toFixed(2)}%`}
                       </td>
                       <td style={{ padding: '12px 12px' }}>
                         <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 16, color: scoreColor(i.score) }}>{i.score}</div>

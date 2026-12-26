@@ -82,8 +82,17 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
 
   // Philosopher interpretations
   const philosopherInsights = useMemo(() => {
+    // Auditor round-3 finding 4 (C35): a market reading counts as an
+    // OBSERVATION only when its provenance status is LIVE, a valid CACHED
+    // replay, or DERIVED-from-observations. A STATIC reference value (or
+    // UNAVAILABLE / missing status) is NOT a reading — including it would
+    // classify reference data as a live market move.
+    const isObservationStatus = (st: string | null | undefined): boolean =>
+      st === 'LIVE' || st === 'CACHED' || st === 'DERIVED';
     const obs = (sym: string): number | null => {
-      const v = prices[sym]?.changePercent24h;
+      const e = prices[sym];
+      if (!e || !isObservationStatus(e.status)) return null;
+      const v = e.changePercent24h;
       return typeof v === 'number' && Number.isFinite(v) ? v : null;
     };
     const us = (['SPX', 'DJI', 'IXIC'].map(obs).filter((v): v is number => v !== null));
@@ -162,9 +171,28 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
     };
   }, [prices]);
 
-  const inflows = WORLD_MARKETS.filter(m => (prices[m.sym]?.changePercent24h ?? 0) > 0.5).length;
-  const outflows = WORLD_MARKETS.filter(m => (prices[m.sym]?.changePercent24h ?? 0) < -0.5).length;
-  const neutral = WORLD_MARKETS.length - inflows - outflows;
+  // P1 (auditor 2026-12-25): unobserved markets are EXCLUDED from the
+  // flow counts — the old ?? 0 folded unquoted markets into "neutral"
+  // while still counting them in the denominator.
+  const isObs = (sym: string): number | null => {
+    const e = prices[sym];
+    if (!e) return null;
+    // C35: only LIVE/CACHED/DERIVED entries are observations.
+    if (e.status !== 'LIVE' && e.status !== 'CACHED' && e.status !== 'DERIVED') return null;
+    const v = e.changePercent24h;
+    return typeof v === 'number' && Number.isFinite(v) ? v : null;
+  };
+  const observed = WORLD_MARKETS.map(m => isObs(m.sym)).filter((v): v is number => v !== null);
+  const inflows = observed.filter(v => v > 0.5).length;
+  const outflows = observed.filter(v => v < -0.5).length;
+  // Auditor round-3 finding 4: neutral counts OBSERVED flat markets only
+  // (-0.5 <= v <= 0.5). The old WORLD_MARKETS.length - inflows - outflows
+  // folded every unobserved market into "neutral" — claiming flatness for
+  // markets with no reading at all (C36: a partial aggregate must not
+  // launder absence into a measurement).
+  const neutral = observed.filter(v => v >= -0.5 && v <= 0.5).length;
+  // C36 disclosure: the counts' coverage vs the full universe.
+  const observedCount = observed.length;
 
   return (
     <div>
@@ -220,8 +248,11 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
       }}>
         {filtered.map(market => {
           const data = prices[market.sym];
-          const change = data?.changePercent24h ?? 0;
-          const isUp = change >= 0;
+          // P1 (auditor 2026-12-25): an unobserved percent is null — the old
+          // ?? 0 rendered unquoted markets as flat/neutral-green. Null
+          // renders neutral-grey with an em-dash instead.
+          const change = data?.changePercent24h ?? null;
+          const isUp = change === null ? null : change >= 0;
           const regime = regimes[market.sym];
 
           return (
@@ -301,9 +332,9 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
                     <div style={{
                       fontSize: 13,
                       fontWeight: 600,
-                      color: isUp ? 'var(--success)' : 'var(--danger)'
+                      color: isUp === null ? 'var(--text-muted)' : isUp ? 'var(--success)' : 'var(--danger)'
                     }}>
-                      {isUp ? '▲' : '▼'} {Math.abs(change).toFixed(2)}%
+                      {isUp === null || change === null ? '—' : `${isUp ? '▲' : '▼'} ${Math.abs(change).toFixed(2)}%`}
                     </div>
                     <div style={{
                       fontSize: 10,
@@ -581,6 +612,15 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
           }}>
             <span style={{ color: 'var(--text-muted)' }}>Neutral</span>
             <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{neutral}</span>
+          </div>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            padding: '4px 0',
+            fontSize: 11
+          }}>
+            <span style={{ color: 'var(--text-muted)' }}>Observed markets</span>
+            <span style={{ fontWeight: 500, color: 'var(--text-muted)' }}>{observedCount} of {WORLD_MARKETS.length}</span>
           </div>
           <div style={{
             marginTop: 12,

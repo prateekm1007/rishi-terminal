@@ -11,13 +11,15 @@ export function adaptBond(bond: Bond): UniversalAsset {
     category:  "bond",
     // In bonds, we treat "price" in UI as YTM (yield)
     price:     bond.ytm,
-    change24h: 0,
+    // P1 (auditor 2026-12-25): the hardcoded 0 fabricated a flat day for
+    // every adapted bond — null is the honest "not disclosed" (Rule 16).
+    change24h: bond.change24h ?? null,
     metadata: {
       // IMPORTANT: consensus engine expects these
       symbol:    bond.symbol,
       name:      bond.name,
       price:     bond.ytm,
-      change24h: 0,
+      change24h: bond.change24h ?? null,
 
       issuer:       bond.issuer,
       type:         bond.type,

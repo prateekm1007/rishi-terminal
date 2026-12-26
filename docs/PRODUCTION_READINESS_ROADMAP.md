@@ -1,7 +1,7 @@
 # Rishi Terminal — Production Readiness Roadmap (10/10)
 
 **Task token:** PRR  
-**Snapshot baseline:** `main` at `6621d867b6e9d80dcec04acf7a9116dd0e08ddcb` (merge of #527, 2026-12-25T19:58:45Z) — refreshed 2026-12-26T02:11Z; deployment to this SHA verified live via `/api/version`. The previous baseline (`a358991`, 2026-12-25T14:35Z census) and the `cb393e1` 4.7/10 estimate are historical, see the status companion §13 for the current census and acceptance register  
+**Snapshot baseline:** `main` at `6621d867b6e9d80dcec04acf7a9116dd0e08ddcb` (2026-12-25 19:58:45Z, PR #527; refreshed 2026-12-25T20:1xZ — see `docs/evidence/prr-baseline-6621d86-2026-12-25/CENSUS.md`; Step-1 live probes, acceptance register and 24-PR classification at 2026-12-26T02:11Z in the status companion §13, deployment to this SHA verified via `/api/version`); previous baseline `a3589913e6516e9c06d73bd23f444dd2f9d1e73f` (2026-12-25 14:21:23 UTC) — refreshed from `cb393e1` on 2026-12-25T14:35Z; the previous baseline and its 4.7/10 estimate are historical, see the status companion  
 **Status companion:** [PRODUCTION_READINESS_STATUS.md](./PRODUCTION_READINESS_STATUS.md)  
 **Governing law:** [CONSTITUTION.md](../CONSTITUTION.md)  
 **AI architecture authority:** [INTELLIGENCE_ROADMAP.md](./INTELLIGENCE_ROADMAP.md)  

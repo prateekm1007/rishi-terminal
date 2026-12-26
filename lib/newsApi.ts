@@ -21,6 +21,25 @@ export interface LiveNewsItem {
   pubDate: string;
 }
 
+/**
+ * W4.1.2: absolute publication stamp ("26 Dec 2026, 09:42") shown
+ * alongside the relative age ("3h ago") — relative-only ages are
+ * unverifiable on a page a reader may open hours later. Null when the
+ * wire timestamp does not parse (the caller then shows age only).
+ */
+export function formatAbsoluteNewsTime(pubDate: string): string | null {
+  const ms = Date.parse(pubDate);
+  if (!Number.isFinite(ms)) return null;
+  return new Date(ms).toLocaleString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+}
+
 export async function fetchAllNews(): Promise<LiveNewsItem[]> {
   try {
     const res = await fetch('/api/news', {

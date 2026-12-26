@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { summarizePositions, valuePosition } from "@/lib/portfolio/valuation";
+import { stressImpactLabel, summarizePositions, valuePosition } from "@/lib/portfolio/valuation";
 
 interface Holding {
   symbol: string;
@@ -116,12 +116,16 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
       };
     });
 
-    const marginOfSafety = totalValue == null || totalCost <= 0 ? null : ((totalValue - totalCost) / totalCost) * 100;
+    // W3.2: this is the unrealized RETURN vs cost basis — it is not a
+    // margin of safety (that needs a fair-value estimate this component
+    // does not have). Named and labelled accordingly below.
+    const unrealizedReturnPct = totalValue == null || totalCost <= 0 ? null : ((totalValue - totalCost) / totalCost) * 100;
+    const unrealizedPnL = totalValue == null ? null : totalValue - totalCost;
     const top3Pct = sectorAllocation.slice(0, 3).reduce((s, a) => s + a.pct, 0);
     const hhi = sectorAllocation.reduce((s, a) => s + Math.pow(a.pct / 100, 2), 0);
     const diversificationScore = Math.round((1 - hhi) * 100);
 
-    return { totalValue, totalCost, marginOfSafety, sectorAllocation, stressTests, top3Pct, diversificationScore, pricedCount: totals.pricedCount, unpricedCount: totals.unpricedCount, unpricedSymbols: totals.unpricedSymbols, holdingCount: positions.length };
+    return { totalValue, totalCost, unrealizedReturnPct, unrealizedPnL, sectorAllocation, stressTests, top3Pct, diversificationScore, pricedCount: totals.pricedCount, unpricedCount: totals.unpricedCount, unpricedSymbols: totals.unpricedSymbols, holdingCount: positions.length };
   }, [holdings, prices]);
 
   if (!analysis) {
@@ -150,9 +154,8 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
     );
   }
 
-  const mos = analysis.marginOfSafety;
-  const mosColor = (mos ?? 0) >= 20 ? "#22C55E"
-    : (mos ?? 0) >= 0 ? "#F59E0B" : "#EF4444";
+  const ret = analysis.unrealizedReturnPct;
+  const retColor = ret === null ? "var(--text-muted)" : ret >= 0 ? "#22C55E" : "#EF4444";
 
   const concColor = analysis.top3Pct > 70 ? "#EF4444"
     : analysis.top3Pct > 50 ? "#F59E0B" : "#22C55E";
@@ -181,25 +184,28 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
 
       {/* Summary Row */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px" }}>
-        {/* Margin of Safety */}
+        {/* Unrealized return vs cost basis (W3.2: NOT a margin of safety —
+            no fair-value estimate exists on this surface, so no
+            intrinsic-value verdict is claimed) */}
         {card(
           <>
-            {sectionLabel("💎 MARGIN OF SAFETY")}
-            <div style={{ fontSize: "36px", fontWeight: 900, color: mosColor, fontFamily: "JetBrains Mono, monospace", marginBottom: "8px" }}>
-              {mos == null ? "—" : `${mos >= 0 ? "+" : ""}${mos.toFixed(1)}%`}
+            {sectionLabel("📈 UNREALIZED RETURN")}
+            <div style={{ fontSize: "36px", fontWeight: 900, color: retColor, fontFamily: "JetBrains Mono, monospace", marginBottom: "8px" }}>
+              {ret == null ? "—" : `${ret >= 0 ? "+" : ""}${ret.toFixed(1)}%`}
             </div>
             <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>
-              {mos == null ? "Unavailable — no cost basis to compare"
-                : mos >= 30 ? "✅ Excellent — well below intrinsic value"
-                : mos >= 15 ? "✓ Good — moderate safety margin"
-                : mos >= 0 ? "⚠ Fair — limited margin of safety"
-                : "🔴 Underwater — portfolio in loss"}
+              {ret == null || analysis.unrealizedPnL == null
+                ? "Unavailable — not fully priced"
+                : `vs cost basis · ${analysis.unrealizedPnL >= 0 ? "+" : "−"}₹${Math.abs(analysis.unrealizedPnL).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`}
+            </div>
+            <div style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "4px" }}>
+              Paper return on what you paid — not a valuation cushion.
             </div>
             <div style={{ marginTop: "12px", height: "8px", background: "rgba(51,65,85,0.5)", borderRadius: "4px", overflow: "hidden" }}>
               <div style={{
                 height: "100%",
-                width: Math.min(100, Math.abs(mos ?? 0)) + "%",
-                background: mosColor, borderRadius: "4px",
+                width: Math.min(100, Math.abs(ret ?? 0)) + "%",
+                background: retColor, borderRadius: "4px",
                 transition: "width 0.8s ease",
               }} />
             </div>
@@ -300,11 +306,16 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
         <>
           {sectionLabel("🔬 STRESS TEST SCENARIOS")}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
-            {analysis.stressTests.map(st => (
+            {analysis.stressTests.map(st => {
+              // W3.3: the signed impact decides Gain vs Loss (and the tint);
+              // a positive shock on this book must never read "Loss".
+              const impactLabel = stressImpactLabel(st.loss);
+              const impactColor = impactLabel === "Gain" ? "#22C55E" : impactLabel === "Loss" ? "#EF4444" : "var(--text-muted)";
+              return (
               <div key={st.label} style={{
                 padding: "16px 18px", borderRadius: "12px",
-                background: "rgba(239,68,68,0.05)",
-                border: "1px solid rgba(239,68,68,0.2)",
+                background: impactLabel === "Gain" ? "rgba(34,197,94,0.05)" : "rgba(239,68,68,0.05)",
+                border: impactLabel === "Gain" ? "1px solid rgba(34,197,94,0.2)" : "1px solid rgba(239,68,68,0.2)",
               }}>
                 <div style={{ fontSize: "12px", fontWeight: 700, color: st.color, marginBottom: "8px" }}>
                   {st.label}
@@ -316,13 +327,17 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
                   Portfolio value:
                 </div>
                 <div style={{ fontSize: "16px", fontWeight: 800, color: "#F8FAFC", fontFamily: "JetBrains Mono, monospace" }}>
-                  {st.projectedValue.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+                  ₹{st.projectedValue.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
                 </div>
-                <div style={{ fontSize: "13px", fontWeight: 700, color: st.color, fontFamily: "JetBrains Mono, monospace", marginTop: "4px" }}>
-                  Loss: {Math.abs(st.loss).toLocaleString("en-IN", { maximumFractionDigits: 0 })}</div><div style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "6px" }}>Sectors: {(st as any).affectedSectors?.join(", ")}
+                <div style={{ fontSize: "13px", fontWeight: 700, color: impactColor, fontFamily: "JetBrains Mono, monospace", marginTop: "4px" }}>
+                  {impactLabel}: ₹{Math.abs(st.loss).toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+                </div>
+                <div style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "6px" }}>
+                  Sectors: {(st as any).affectedSectors?.join(", ")}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
           <div style={{
             marginTop: "16px", padding: "14px 16px", borderRadius: "10px",

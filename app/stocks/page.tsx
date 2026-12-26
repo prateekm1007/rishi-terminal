@@ -9,17 +9,28 @@
 import { getSlimIndex } from '@/lib/scoring/slimIndex';
 import { toScreenerRows, type ScreenerPickerRow } from '@/lib/transport/slimWire';
 import { verdictsAllowed } from '@/lib/dataQuality';
+import { applyStocksQuery, parseStocksParams, STOCKS_PAGE_SIZE } from '@/lib/screener/query';
 import { ScreenerClient } from '@/components/screener/ScreenerClient';
 import { NamespaceProvider } from '@/components/shared/NamespaceProvider';
 import { screener } from '@/messages/en.json';
 import { routeMetadata } from "@/lib/seo/routeMetadata";
 
+// W1 (master brief PR-W1): the query pipeline lives in
+// lib/screener/query (pure, client-safe) and runs HERE over the full
+// slim universe BEFORE pagination — preset, text search, sector and
+// sort all see every row; the slice is cut last. Re-exported so the
+// W1 contract test imports the same symbol the page renders with.
+export { applyStocksQuery } from '@/lib/screener/query';
+export type { StocksQuery, StocksSortKey, StocksSortDir } from '@/lib/screener/query';
+
 // F008 (consultant P2-2, 2026-12-22): server-side pagination. The page
 // used to render ALL 896 rows (~1.9 MB HTML) into one document; it now
 // renders exactly one page. Deterministic: the slim index order is the
 // seed order (stable), the slice is pure — no Date.now/Math.random in
-// the render path (rule 18).
-export const PAGE_SIZE = 50;
+// the render path (rule 18). The constant itself lives in
+// lib/screener/query (client-safe) so ScreenerClient slices its
+// custom-query mode with the identical size; F008 imports PAGE_SIZE here.
+export const PAGE_SIZE = STOCKS_PAGE_SIZE;
 
 /** Slice `rows` to the 1-indexed `page` (clamped; invalid -> page 1).
  *  Pure and order-preserving — exported for the F008 contract test. */
@@ -89,44 +100,30 @@ export default async function StocksPage({ searchParams }: PageProps) {
   // shape) and remain assignable (API routes keep their paths — internal
   // transport, not the product surface).
   const all = toScreenerRows(getSlimIndex());
-  // F008: render only the requested page server-side. The stat-pill
-  // counts and the coverage count read the FULL universe (computed here
-  // via statPillCounts; passed down as pillCounts + totalCount) so the
-  // honest totals survive the pagination (C9 paired guard).
+  // F008 + W1: the FULL universe is queried first (preset/search/sector/
+  // sort over every row), THEN sliced to the requested page — the slice
+  // can no longer hide rows from the controls (the live TCS defect).
+  // The stat-pill counts and the coverage count read the FULL universe
+  // (computed here via statPillCounts; passed down as pillCounts +
+  // universeCount) so the honest totals survive the pagination (C9).
   const params = await searchParams;
-  const rawPage = Array.isArray(params?.page) ? params?.page?.[0] : params?.page;
-  const parsed = Number.parseInt(String(rawPage ?? "1"), 10);
-  const rows = paginateStocks(all, Number.isNaN(parsed) ? 1 : parsed);
+  const { query, page } = parseStocksParams(params);
+  const filtered = applyStocksQuery(all, query);
+  const rows = paginateStocks(filtered, page);
   const pills = statPillCounts(all);
-  const totalPages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
-  const current = Number.isNaN(parsed) || parsed < 1 || parsed > totalPages ? 1 : parsed;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const current = page < 1 || page > totalPages ? 1 : page;
+  const sectors = ["All", ...Array.from(new Set(all.map((s) => s.sector))).sort()];
   return (
     <NamespaceProvider ns={{ screener }}>
-      <ScreenerClient rows={rows} totalCount={all.length} pillCounts={pills} />
-      {/*
-        F008: pagination nav rendered SERVER-side — plain <a> links, zero
-        client JS (the first cut put it in the client component and CI's
-        E6-02 bundle ratchet caught the +2 kB: /stocks 164.9 kB vs the
-        162.9 kB ratchet; run 51208862103, step "Bundle budget").
-      */}
-      <nav aria-label="Pagination" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center', marginTop: 16 }}>
-        {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-          <a
-            key={p}
-            href={`/stocks?page=${p}`}
-            aria-current={p === current ? 'page' : undefined}
-            style={{
-              padding: '6px 12px', borderRadius: 8, textDecoration: 'none',
-              fontSize: 12, fontWeight: 700, fontFamily: 'monospace',
-              background: p === current ? 'rgba(212,175,55,0.12)' : 'rgba(31,41,59,0.6)',
-              outline: p === current ? '1px solid rgba(212,175,55,0.4)' : '1px solid rgba(51,65,85,0.4)',
-              color: p === current ? '#D4AF37' : 'var(--text-muted)',
-            }}
-          >
-            {p}
-          </a>
-        ))}
-      </nav>
+      <ScreenerClient
+        rows={rows}
+        totalCount={filtered.length}
+        universeCount={all.length}
+        pillCounts={pills}
+        sectors={sectors}
+        query={{ ...query, page: current, totalPages }}
+      />
     </NamespaceProvider>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { FOREX_MACRO_RISHIS } from '../../lib/forex/roster'; // PR-U: canonical roster
 import { useLanguage } from '../../lib/language';
 import Link from 'next/link';
 import type { ForexPair } from '../../data/forex';
@@ -19,30 +20,9 @@ const TABS = [
   { id: 'knowledge',  label: 'Knowledge Graph', desc: 'Bulls vs Bears & Edge'      },
 ];
 
-const MACRO_RISHIS = [
-  {
-    name: 'George Soros',
-    initials: 'GS',
-    lens: 'Reflexivity',
-    philosophy: 'Markets are always biased in one direction or another. The key is to find the bias.',
-    bio: 'Co-founder of Quantum Fund. Broke the Bank of England. Father of reflexivity theory.',
-  },
-  {
-    name: 'Ray Dalio',
-    initials: 'RD',
-    lens: 'Debt Cycles',
-    philosophy: 'Understand the machine — interest rates and debt cycles drive all major currency moves.',
-    bio: 'Founder of Bridgewater. Creator of the economic machine framework. All-weather portfolio pioneer.',
-  },
-  {
-    name: 'Stanley Druckenmiller',
-    initials: 'SD',
-    lens: 'Macro Momentum',
-    philosophy: "Earnings don't move the overall market; the Federal Reserve does.",
-    bio: 'Managed the Quantum Fund alongside Soros (public record). Macro, currency and rate specialist.',
-  },
-];
-
+// PR-U: ONE canonical forex macro roster (lib/forex/roster) — this list
+// and /forex/rishis used to ship different hand-written rosters.
+const MACRO_RISHIS = FOREX_MACRO_RISHIS;
 function trendColor(val: number | null) { return val === null ? 'var(--text-muted)' : val >= 0 ? '#22C55E' : '#EF4444'; }
 function volColor(vol: number | null) { return vol === null ? 'var(--text-muted)' : vol < 5 ? '#22C55E' : vol < 7 ? '#D4AF37' : '#EF4444'; }
 function scoreColor(s: number | null) { return s === null ? 'var(--text-muted)' : s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444'; }
@@ -459,7 +439,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
                   <div key={i} style={{ marginBottom: 14, padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: `1px solid ${!hasData ? 'rgba(100,116,139,0.3)' : good ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}` }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                       <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>{te.metric}</span>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: !hasData ? 'var(--text-muted)' : good ? '#22C55E' : '#EF4444' }}>{te.stockVal === null ? 'Unavailable' : te.stockVal.toFixed(2)}{te.unit}</span>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: !hasData ? 'var(--text-muted)' : good ? '#22C55E' : '#EF4444' }}>{te.stockVal === null ? 'Unavailable' : `${te.stockVal.toFixed(2)}${te.unit}`}</span>
                     </div>
                     <div style={{ height: 6, background: 'rgba(51,65,85,0.5)', borderRadius: 3, marginBottom: 8, overflow: 'hidden' }}>
                       <div style={{ height: '100%', width: (te.stockVal === null ? 0 : Math.min(100, Math.abs(te.stockVal) * 10)) + '%', background: !hasData ? 'rgba(100,116,139,0.5)' : good ? '#22C55E' : '#EF4444', borderRadius: 3 }} />

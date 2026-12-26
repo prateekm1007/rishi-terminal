@@ -139,10 +139,15 @@ const serif = 'Cinzel, serif';
 const sans  = 'Inter, sans-serif';
 const mono  = 'JetBrains Mono, monospace';
 
+// PR-U: /commodities and /bonds are HIDDEN from the product navigation
+// until their prices/yields render from live sources (AUDIT P0, 24 Dec
+// 2026 — the Sidebar comment is the recorded rationale). The homepage
+// cards keep the routes reachable but carry the SAME gate state instead
+// of implying live coverage: reference data, live pricing pending.
 const MARKETS = [
   { href: '/forex',            icon: '💱', label: 'Forex',        desc: '10 currency pairs' },
-  { href: '/commodities',      icon: '🥇', label: 'Commodities',  desc: 'Gold, Oil, Metals' },
-  { href: '/bonds',            icon: '📜', label: 'Bonds',        desc: 'G-Secs & Corporate' },
+  { href: '/commodities',      icon: '🥇', label: 'Commodities',  desc: 'Reference data — live pricing pending' },
+  { href: '/bonds',            icon: '📜', label: 'Bonds',        desc: 'Reference data — live pricing pending' },
   { href: '/pulse?tab=macro',  icon: '📡', label: 'Economy Plus', desc: 'Macro regime & rotation' },
   // Commit O (#18): /compare never existed — the real compare surface is the Lab's Compare tab.
   { href: '/lab',              icon: '⚖️', label: 'Compare',      desc: 'Side-by-side analysis' },
@@ -570,7 +575,7 @@ export function DashboardTail({ prices, rankingsEnabled, stockOfDay, sodCommenta
               >
                 <div style={{ fontSize: '36px', marginBottom: '12px' }}>{icon}</div>
                 <div style={{ fontSize: '14px', fontWeight: 700, color: C.text, marginBottom: '5px', fontFamily: serif }}>{href === '/forex' ? t('nav.forex') : href === '/commodities' ? t('nav.commodities') : href === '/bonds' ? t('nav.bonds') : href.startsWith('/pulse') ? t('nav.economyPlus') : href === '/lab' ? t('nav.compare') : label}</div>
-                <div style={{ fontSize: '11px', color: C.textMuted }}>{href === '/forex' ? t('dashboard.markets.forexDesc') : href === '/commodities' ? t('dashboard.markets.commoditiesDesc') : href === '/bonds' ? t('dashboard.markets.bondsDesc') : href.startsWith('/pulse') ? t('dashboard.markets.economyPlusDesc') : href === '/lab' ? t('dashboard.markets.compareDesc') : desc}</div>
+                <div style={{ fontSize: '11px', color: C.textMuted }}>{href === '/forex' ? t('dashboard.markets.forexDesc') : href === '/commodities' ? t('dashboard.markets.commoditiesPendingDesc') : href === '/bonds' ? t('dashboard.markets.bondsPendingDesc') : href.startsWith('/pulse') ? t('dashboard.markets.economyPlusDesc') : href === '/lab' ? t('dashboard.markets.compareDesc') : desc}</div>
               </div>
             </Link>
           ))}

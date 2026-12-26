@@ -76,7 +76,7 @@ export function LanguageSelector() {
           <span style={{ color: '#e4e4e7', fontFamily: INDIC_FONT_STACK }}>{cur.nativeName}</span>
           {/* Latin fallback beside the native script — readable even when
               the host has no Indic fonts (the tofu audit). #a1a1aa, not the
-              dropdown's #71717a: this span is ALWAYS visible in the TopBar,
+              dropdown's former #71717a: this span is ALWAYS visible in the TopBar,
               so it must clear WCAG AA 4.5:1 (the a11y gate scans it on
               every route; #71717a measures 3.67:1 on the dark surface). */}
           <span style={{ fontSize: 10, color: '#a1a1aa' }}>{cur.name}</span>
@@ -138,7 +138,7 @@ export function LanguageSelector() {
                   <span style={{ fontSize: 13, color: active ? '#fbbf24' : '#e4e4e7', fontWeight: active ? 600 : 400, fontFamily: INDIC_FONT_STACK }}>
                     {lang.nativeName}
                   </span>
-                  <span style={{ fontSize: 10, color: '#71717a' }}>{lang.name}</span>
+                  <span style={{ fontSize: 10, color: '#a1a1aa' }}>{lang.name}</span>
                 </div>
                 {active && <span style={{ marginLeft: 'auto', color: '#fbbf24', fontSize: 13 }}>✓</span>}
               </button>

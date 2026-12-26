@@ -45,7 +45,10 @@ test("PR-W: Holdings X-Ray states return-on-cost, margin Unavailable", async ({ 
   await page.goto("/lab?tab=holdings");
   await expect(page.locator("text=RETURN ON COST")).toBeVisible();
   await expect(page.locator("text=Margin of safety vs intrinsic value: Unavailable")).toBeVisible();
-  await expect(page.locator("text=MARGIN OF SAFETY")).toHaveCount(0);
+  // NOTE: unquoted text= is a case-insensitive SUBSTRING match, so plain
+  // "MARGIN OF SAFETY" would match the Unavailable line above. The old
+  // heading carried the diamond emoji — pin the absence to that heading.
+  await expect(page.locator("text=💎 MARGIN OF SAFETY")).toHaveCount(0);
 });
 
 test("PR-W: Overview settled value, no duplicated best/worst, ₹ What-If", async ({ page }) => {

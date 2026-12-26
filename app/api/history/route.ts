@@ -61,10 +61,19 @@ function parseTf(input: string | null): Timeframe {
   return (ok as readonly string[]).includes(v) ? (v as Timeframe) : "1M";
 }
 
+// PR-L: bond registry symbols have NO instrument price history. The old
+// YAHOO_SPECIAL mapping served the ISSUER'S EQUITY candles as the bond's
+// chart (RELIANCE.NS on /bonds/RELIANCE_CORP — a different instrument).
+// Bonds answer "no instrument history" instead: the registry yield is a
+// level, not a series, and an equity proxy is not a bond history.
+import { BONDS } from "@/data/bonds";
+const BOND_SYMBOLS = new Set(BONDS.map((b) => b.symbol.toUpperCase()));
+
 function yahooTickerFromSymbol(symbolRaw: string): string {
   const symbol = symbolRaw.toUpperCase().trim();
 
-  // Special mappings
+  // Special mappings (bonds excluded — no proxy histories)
+  if (BOND_SYMBOLS.has(symbol)) return "";
   if (YAHOO_SPECIAL[symbol]) return YAHOO_SPECIAL[symbol];
 
   // Forex like USD/INR -> USDINR=X
@@ -162,8 +171,17 @@ export async function GET(req: NextRequest) {
         source = "coingecko";
         points = await fetchCoinGeckoSeries(upper, tf);
       } else {
-        source = "yahoo";
         const ticker = yahooTickerFromSymbol(upper);
+        // PR-L: a bond registry symbol has no instrument series — the
+        // honest answer is an empty series with the reason, never the
+        // issuer's equity candles as a proxy.
+        if (ticker === "") {
+          return NextResponse.json(
+            { symbol: upper, tf, source: "none", points: [], warning: "no instrument history available for this bond — the registry carries a yield level, not a price series, and an issuer-equity proxy would be a different instrument" },
+            { status: 200, headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } }
+          );
+        }
+        source = "yahoo";
         points = await fetchYahooSeries(ticker, tf);
       }
     } catch (e) {

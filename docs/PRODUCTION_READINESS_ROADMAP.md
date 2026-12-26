@@ -1,7 +1,7 @@
 # Rishi Terminal — Production Readiness Roadmap (10/10)
 
 **Task token:** PRR  
-**Snapshot baseline:** `main` at `a3589913e6516e9c06d73bd23f444dd2f9d1e73f` (2026-12-25 14:21:23 UTC) — refreshed from `cb393e1` on 2026-12-25T14:35Z; the previous baseline and its 4.7/10 estimate are historical, see the status companion  
+**Snapshot baseline:** `main` at `6621d867b6e9d80dcec04acf7a9116dd0e08ddcb` (2026-12-25 19:58:45Z, PR #527; refreshed 2026-12-25T20:1xZ — see `docs/evidence/prr-baseline-6621d86-2026-12-25/CENSUS.md`; Step-1 live probes, acceptance register and 24-PR classification at 2026-12-26T02:11Z in the status companion §13, deployment to this SHA verified via `/api/version`); previous baseline `a3589913e6516e9c06d73bd23f444dd2f9d1e73f` (2026-12-25 14:21:23 UTC) — refreshed from `cb393e1` on 2026-12-25T14:35Z; the previous baseline and its 4.7/10 estimate are historical, see the status companion and §10 addendum below
 **Status companion:** [PRODUCTION_READINESS_STATUS.md](./PRODUCTION_READINESS_STATUS.md)  
 **Governing law:** [CONSTITUTION.md](../CONSTITUTION.md)  
 **AI architecture authority:** [INTELLIGENCE_ROADMAP.md](./INTELLIGENCE_ROADMAP.md)  
@@ -13,7 +13,7 @@ This document defines the product-level route from the audited repository baseli
 
 It is an **acceptance and delivery overlay**, not a replacement for existing governance or architecture:
 
-- `CONSTITUTION.md` remains the engineering law. Its C1–C33 controls and applicable appendices prevail over this roadmap.
+- `CONSTITUTION.md` remains the engineering law. Its C1–C42 controls and applicable appendices prevail over this roadmap.
 - `docs/INTELLIGENCE_ROADMAP.md` remains the sequencing and architecture authority for the intelligence programme. Its canonical insight contract, temporal memory, event/materiality, cache, grounding and AI loop must be reused.
 - `docs/FOUNDER_DECISIONS.md` remains the single live register for founder orders and licensing status.
 - `docs/DATA_PROVIDER_MATRIX.md` remains the source-by-source provider and rights register.
@@ -307,4 +307,58 @@ The status file is a current snapshot. Historical evidence files must never be r
 
 The dated, evidence-backed task order is in the status companion. The first work is to stabilize and reconcile the existing data-integrity PR queue, repair demonstrated build defects, complete full CI on current-base candidates, and then produce the complete financial-field inventory. Do not launch cosmetic redesign or new intelligence surfaces while P0 data-integrity defects remain. Execute PRR-4A.1 reproduction only after the financial-data P0 queue is reconciled; complete functional/search and detail-template work before theme rollout.
 
+### 9.1 Refresh at `6621d86` (2026-12-26T02:11Z) — queue order
+
+Evidence: status companion §13 (24-PR census, Step-1 live probes, acceptance register). Since the `a358991` census, main gained #520 (`ab96ee2`), #499 (`9bca9cc`), #521 (`ea53447`), #524 (`c517bb3`), #522 (`3f7923a`), #523 (`434969b`) and #527 (`6621d86`, migration 042). Production now serves `6621d86`; prices remain stale (last ingest 2026-11-23) until the founder sets the `licence-safe-ingest` environment secrets for #527's lane (OWNER_ACTION, see `docs/FOUNDER_DECISIONS.md`).
+
+Execution order from this baseline:
+
+1. **Triage the licence-safe lanes** #526 (ECB/Frankfurter FX) and #528 (World Bank macro) on their owner branches: update onto `6621d86`, distinguish cadence-gate Lint failures from code failures (C42), require 5/5 EXECUTED green on the exact head, then merge in C8 slots. Do not duplicate them from another branch (C27).
+2. **#509 stays CI-only** until FD-33 is recorded ACCEPT/DECLINE; **#500 serialises after #509** (`lib/livePrice.ts` collision).
+3. **Integrity queue, serial owner lanes:** #493 → #494 → #495 (all DIRTY at census; owner rebase first), with #488 serialised against #495 on `app/api/history/route.ts`; then the small PR-F lanes #490/#491/#492 rebased onto current main.
+4. **Long-tail disposition:** #347–#430 each get an explicit rebase/reuse or close-as-superseded decision; docs-only PRs (#405/#406/#407) may merge exempt from C8 once clean and current-base green.
+5. **Unowned follow-ups** (no open PR): US10Y static-coupon render, RRVL registry removal (896→895) with its count tests, APLAPOLLO movers-extreme quarantine pending corporate-action clearance, `/news` absolute dates, and the Step-1 residuals (fundamentals `lastUpdated` attestation, commodities Cotton REFERENCE-vs-0.68, `/pulse` macro render, five ex-404 routes).
+6. **Founder-gated, unchanged:** FD-33 decision; `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_PAT` in env `licence-safe-ingest`; CMC Basic key issue; RBI DBIE counsel confirmation; NSE letter archive/scope verification; FBIL/CCIL permission for live G-Sec; staging project + approved RTO/RPO (C40/C41 NOT SATISFIED).
+
 **Release principle:** accuracy before coverage; provenance before verdicts; production proof before completion; independent audit before 10/10.
+
+## 10. Addendum 2026-12-25 — baseline `6621d86`, #527 landed, 24-PR classification (d4481038)
+
+Evidence probed in-session (gh + live fetch, 2026-12-25/26): `origin/main` = `6621d86`; `/api/version` on production returns sha `6621d867b6e9d80dcec04acf7a9116dd0e08ddcb` — **C6 DEPLOYED+LIVE verified for #527** (auditor correction accepted; earlier "Vercel blocked" applied to pre-`6621d86` builds). #527 merge commit `6621d86`, merged 2026-12-25T19:58:45Z after C8 cadence waits behind #524 (16:38:40Z), #522 (17:44:36Z), #523 (18:51:14Z); final run 51839234213 all-green including Vercel. Next free migration: **043** (no open PR carries a migration — verified per-PR file lists).
+
+Licence-safe lane (#527) state on main: workflow `.github/workflows/licence-safe-ingest.yml` present; **zero runs yet** — `apply-042 → probe → store` not executed (sandbox integration token gets 403 on dispatch/secrets APIs; secrets state unverifiable from sandbox). Owner action OA-5 stands: set env secrets `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_PAT`, dispatch `apply-042`, then `probe`, then `LICENCE_SAFE_INGEST_ENABLED=true`, then `store`. Until then freshness verdicts honestly read MISSING/NOT_CONFIGURED — measured, not claimed.
+
+Reconciliation vs #527 (Step 1 — neither PR is superseded; both keep unique surfaces and must dedupe fetchers):
+- **#526** (ECB/Frankfurter, `be519c2`, 3 files): unique surface = `GET /api/fx/reference` (live, DB-free). Duplicate = its own Frankfurter client vs #527 `lib/ingest/licenceSafeSources.ts`. Verdict: **rebase onto `6621d86`, delegate fetching to #527's exported fetcher, keep route + tests.** Session comment posted with exact mapping.
+- **#528** (World Bank macro, `f481873`, 4 files): unique surface = `GET /api/macro/worldbank` + /pulse panel wiring (the follow-up #527 explicitly deferred). Duplicate = its `lib/macro/worldBank.ts` fetcher vs #527 `fetchWorldBankMacro`. Verdict: **update branch, delegate fetching to #527's, keep API + panel.**
+
+All 24 open PRs classified (checks = latest rollup at probe time; most "failures" are stale cadence/Vercel-rate-limit runs from old heads — every lane re-runs green-or-red only after its branch update; BEHIND = mergeable but branch must be updated before merge, CONFLICTING = needs lane rebase):
+
+| PR | Head | State | Class / next step |
+|---|---|---|---|
+| #528 World Bank macro API + pulse panel | `f481873` | MERGEABLE/BEHIND | REBASE+DEDUPE vs #527 (above) |
+| #526 ECB FX via Frankfurter | `be519c2` | MERGEABLE/BEHIND | REBASE+DEDUPE vs #527 (above) |
+| #509 P1 sweep (FD-33 gated) | `fe50925` | MERGEABLE/BEHIND | FD-33-GATED: CI-only until founder ACCEPT/DECLINE |
+| #500 CoinGecko same-payload cap | `83219c7` | MERGEABLE/BEHIND | SERIALIZE-AFTER-#509 (`lib/livePrice.ts`) |
+| #495 PR-L bond honesty | `a50ab88` | CONFLICTING/DIRTY | LANE-REBASE: branch-hygiene fail = foreign `AUDIT`-token commits in range; rebase PR-L commits onto `6621d86` (triage comment posted) |
+| #494 PR-K crypto coherence | `47895b4` | CONFLICTING/DIRTY | LANE-REBASE onto current main, re-run |
+| #493 PR-J units/commodities | `964bf8d` | CONFLICTING/DIRTY | LANE-REBASE onto current main, re-run |
+| #492 PR-I indicators LIVE gate | `fbed386` | MERGEABLE/BEHIND | UPDATE-BRANCH in cadence order |
+| #491 PR-H snapshotBatch gate | `4346534` | MERGEABLE/BEHIND | UPDATE-BRANCH in cadence order |
+| #490 PR-F prices/batch channels | `46706ce` | MERGEABLE/BEHIND | UPDATE-BRANCH in cadence order |
+| #488 PR-G history unavailable | `133fb39` | MERGEABLE/BEHIND | UPDATE-BRANCH in cadence order |
+| #430 investor-universe verified | `a7ed6ec` | CONFLICTING/DIRTY | LANE-REBASE (feature lane) |
+| #421 TanStack stocks table | `ec3fdef` | CONFLICTING/DIRTY | LANE-REBASE (stale Playwright fail) |
+| #407 R55 datalic adoptions (docs) | `d32c408` | CONFLICTING/DIRTY | LANE-REBASE (deploy-exempt docs) |
+| #406 licence register (docs) | `bec23e1` | MERGEABLE/BEHIND | UPDATE-BRANCH (deploy-exempt docs) |
+| #405 unofficial sources (docs) | `24dfc0e` | MERGEABLE/BEHIND | UPDATE-BRANCH (deploy-exempt docs) |
+| #390 ENG-2 formula contract (test) | `f5274a6` | MERGEABLE/BEHIND | UPDATE-BRANCH |
+| #374 CI workflow_dispatch | `9730656` | MERGEABLE/BEHIND | UPDATE-BRANCH |
+| #362 R5 advice identifiers | `86f6726` | CONFLICTING/DIRTY | LANE-REBASE |
+| #358 FD13 seed residuals | `41b8c99` | CONFLICTING/DIRTY | LANE-REBASE |
+| #357 chat FD-8 gate | `bc76f39` | MERGEABLE/BEHIND | FD-8-GATED (merge awaits FD-8 ruling) |
+| #350 P1 live universe stage 1 | `73255c9` | CONFLICTING/DIRTY | LANE-REBASE (large; NSE route) |
+| #348 routing shells (a) | `4cb8e2a` | CONFLICTING/DIRTY | LANE-REBASE |
+| #347 methodology clean (b) | `98dddbb` | CONFLICTING/DIRTY | LANE-REBASE (28 files) |
+
+Queue discipline unchanged: C8 one production merge/hour (docs-only exempt), Merge Steward owns order, FD-33 gates #509, #500 serializes after #509. Next production slot after #527: ≥2026-12-25T20:58:45Z.

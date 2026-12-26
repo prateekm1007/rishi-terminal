@@ -1,4 +1,4 @@
-# QUEUE STATE — 2026-12-25 15:2xZ refresh (auditor round 5 absorbed; delegated owner loop)
+# QUEUE STATE — 2026-12-26T02:11Z refresh (baseline `6621d86`; 24-PR census)
 
 > Carried onto `ab96ee2` by the session lane after #511 went dirty. Lane
 > identifiers are corrected to what actually merged; every status line below
@@ -8,7 +8,46 @@ out-of-repo handoff as not done). English-only (C10). Re-read CONSTITUTION.md
 v4 (C1–C42) and AGENT.md before acting. One task per branch; C8: at most one
 production-relevant merge per hour.
 
-## Disposition of the 2026-12-25 auditor round 3
+## Current queue — 2026-12-26T02:11Z (supersedes the sections below)
+
+Full evidence: `docs/PRODUCTION_READINESS_STATUS.md` §13. Baseline `main` =
+`6621d86` (#527, migration 042), verified deployed via `/api/version`.
+Last production merge 2026-12-25T19:58:45Z → next C8 slot was 20:58:45Z (elapsed
+at census; the Merge Steward recomputes from the latest merge at merge time,
+max 1 production-relevant merge/hour). Docs-only merges are C8-exempt.
+
+1. **Step 3 triage (owner branches, do not push from another lane):** #526
+   (ECB FX, `be519c2`, BEHIND, 2 PASS/1 FAIL/2 SKIP) and #528 (World Bank
+   macro, `f481873`, BEHIND, 2/1/2). Update onto `6621d86`, split cadence vs
+   code Lint failures, 5/5 EXECUTED on exact head, then C8 merge.
+2. **#509** (`fe50925`) — FD-33-gated: update-branch + CI only, **no merge**
+   until FD-33 ACCEPT/DECLINE is recorded. **#500** (`83219c7`) serialises
+   after #509 on `lib/livePrice.ts`.
+3. **Integrity queue (serial, owner rebase first):** #493 → #494 → #495
+   (all DIRTY; #494 also Docker FAIL). #488 serialises against #495 on
+   `app/api/history/route.ts`. Small lanes #490/#491/#492 (BEHIND) rebase
+   onto current main.
+4. **Docs-only candidates:** #406/#405 (BEHIND, 5/0/0 on recorded heads) and
+   #407 (DIRTY, 5/0/0) — update/clean, then C8-exempt merge eligibility.
+5. **Long-tail G:** #347, #348, #350, #357, #358, #362, #374, #390, #421,
+   #430 — each needs an explicit rebase/reuse or close-as-superseded decision.
+6. **Unowned follow-ups (Step 4):** US10Y static-coupon render; RRVL
+   896→895 registry removal + count tests; APLAPOLLO movers quarantine pending
+   corporate-action clearance; `/news` absolute dates; Step-1 residuals
+   (a)–(d) in STATUS §13.
+7. **Migrations:** no open PR carries one; main max = 042. Next candidate
+   **043** after a fresh global reservation scan (C28).
+
+**OWNER_ACTION blockers (founder-only, not code status):** set
+`SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_PAT` in env
+`licence-safe-ingest` (prices stale since 2026-11-23 until dispatched);
+FD-33 accept/decline; CMC Basic key issue; RBI DBIE counsel confirmation;
+NSE letter archive/scope verification; FBIL/CCIL permission for live G-Sec;
+staging project + approved RTO/RPO (C40/C41 NOT SATISFIED).
+
+---
+
+## Disposition of the 2026-12-25 auditor round 3 (historical)
 
 - **#502 merged against the FD gate** (c73d997, 08:46Z, parallel lane). NOT
   reverted (auditor direction 8). FD-24 draft RENUMBERED to **FD-33** (the

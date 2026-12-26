@@ -169,7 +169,7 @@ export function TodayPanel({
         ) : (
           <div data-today-verdicts-empty style={{ color: "var(--text-muted)" }}>
             Verdicts produced today: <strong style={{ color: "var(--text-secondary)" }}>none</strong> — the record set is
-            illustrative seed data, so no Rishi verdicts are produced (P0-1); the honest record renders on every stock page.
+            illustrative seed data, so no Rishi verdicts are produced; the honest record renders on every stock page.
           </div>
         )}
 
@@ -204,9 +204,14 @@ export function TodayPanel({
           <strong data-tracking-status style={{ color: "var(--text-secondary)" }}>
             {trackingStatusFor(tracking)}
           </strong>{" "}
-          ({trackingLineFor(tracking)}) —{" "}
-          <Link href="/methodology" style={{ color: "var(--text-secondary)", textDecoration: "underline", textDecorationColor: "rgba(148,163,184,0.6)", textUnderlineOffset: 2 }}>methodology</Link> carries the
-          same line; forward-return measurements begin after the next session close.
+          ({trackingLineFor(tracking)})
+          {tracking && tracking.baselines > 0 ? (
+            <>
+              {" "}—{" "}
+              <Link href="/methodology" style={{ color: "var(--text-secondary)", textDecoration: "underline", textDecorationColor: "rgba(148,163,184,0.6)", textUnderlineOffset: 2 }}>methodology</Link> carries the
+              same line; forward-return measurements begin after the next session close.
+            </>
+          ) : null}
         </div>
       </div>
     </section>

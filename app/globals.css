@@ -7,6 +7,10 @@
 *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
 
 :root {
+  /* PR-W (1d821355): the design system is dark-only; without this
+     declaration browsers render NATIVE controls (select, date, color,
+     scrollbar) in the OS light scheme — raw white inputs on /stocks. */
+  color-scheme: dark;
   --bg-void:        #020408;
   --bg-primary:     #0A0F1C;
   --bg-surface:     #111827;
@@ -1467,6 +1471,8 @@ body.theme-dark {
 .shell-main {
   margin-left: 220px;
   margin-top: 52px;
+  /* PR-W: reserve space under fixed 52px TopBar so sticky bars don't clip under header */
+  scroll-padding-top: 52px;
   flex: 1;
   min-height: calc(100vh - 52px);
   overflow-x: hidden;

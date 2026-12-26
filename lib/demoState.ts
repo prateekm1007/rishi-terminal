@@ -34,11 +34,17 @@ export const trackingLine = (): string => `tracking: ${TRACKING_STATUS}`;
  * forward-return measurements become possible only after the next
  * session closes — stated, never promised as done.
  *
- * A null state (read failure / nothing recorded) keeps the not-started
- * literal — fail-closed (C2).
+ * PR-W (1d821355): a null state means the ledger READ FAILED (or was not
+ * attempted — e.g. at build time). That is NOT "nothing recorded", and
+ * rendering it as "not started" made the homepage claim the track had
+ * never begun while /methodology showed the real baselines. Null now
+ * renders the distinct honest state "unavailable"; "not started" is
+ * reserved for a recorded-empty ledger. Fail-closed on the claim, honest
+ * about the failure (C2/C10).
  */
 export function trackingLineFor(state: TrackingState | null): string {
-  if (!state || state.baselines === 0 || !state.startedOn) {
+  if (!state) return "tracking: unavailable — the verdict ledger could not be read";
+  if (state.baselines === 0 || !state.startedOn) {
     return trackingLine();
   }
   return `tracking: started ${state.startedOn} — ${state.baselines} verdict baseline${state.baselines === 1 ? "" : "s"} recorded; forward returns measurable after the next session close`;
@@ -46,7 +52,8 @@ export function trackingLineFor(state: TrackingState | null): string {
 
 /** The bold status word the two surfaces render (data-tracking-status). */
 export function trackingStatusFor(state: TrackingState | null): string {
-  if (!state || state.baselines === 0 || !state.startedOn) {
+  if (!state) return "unavailable";
+  if (state.baselines === 0 || !state.startedOn) {
     return TRACKING_STATUS;
   }
   return "started";

@@ -142,7 +142,11 @@ export function GlobalSearchBar() {
     }
   };
 
-  const showDropdown = focused && results.length > 0;
+  // PR-W (1d821355): a submitted query with zero matches renders an
+  // explicit "No results found" empty state in the listbox — the old
+  // `results.length > 0` gate hid #global-search-listbox entirely, so a
+  // typo looked identical to a broken search.
+  const showDropdown = focused && (results.length > 0 || query.trim().length >= 2);
   // Audit 2026-10-02 (F): combobox/listbox semantics — the input announces
   // itself, its expansion, and the active option; options are real options.
   const listboxId = "global-search-listbox";

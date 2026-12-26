@@ -217,7 +217,7 @@ describe("TODAY-MOVERS — the third panel (biggest absolute swings, founder ord
 describe("TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-14)", () => {
   it("a pick renders: symbol link, price, change, traded value, pool size, provenance, NOT-a-verdict label", () => {
     const html = renderToStaticMarkup(
-      React.createElement(TodayPanel, { movers: asToday(SNAPSHOT), latestNews: null, verdicts: null, tracking: null, indices: null }),
+      React.createElement(TodayPanel, { movers: asToday(SNAPSHOT), latestNews: null, verdicts: null, tracking: { baselines: 0, startedOn: null }, indices: null }) // PR-W: recorded-empty vs null=unread,
     );
     expect(html).toContain("data-today-sod-row");
     expect(html).toContain('data-today-sod');
@@ -303,7 +303,7 @@ describe("TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-1
 describe("LIVE-TODAY — TodayPanel render (the honest literals survive)", () => {
   it("the Today panel mounts the movers view and keeps every honest literal", () => {
     const html = renderToStaticMarkup(
-      React.createElement(TodayPanel, { movers: asToday(SNAPSHOT), latestNews: null, verdicts: null, tracking: null, indices: null }),
+      React.createElement(TodayPanel, { movers: asToday(SNAPSHOT), latestNews: null, verdicts: null, tracking: { baselines: 0, startedOn: null }, indices: null }) // PR-W: recorded-empty vs null=unread,
     );
     expect(html).toContain("data-today-panel");
     expect(html).toContain("data-movers-panel");

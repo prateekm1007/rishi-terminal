@@ -7,6 +7,7 @@ import { WorldMarketsGrid } from '../../components/markets/WorldMarketsGrid';
 import Link from 'next/link';
 import { useLanguage } from '../../lib/language';
 import { computePulseMood } from '../../lib/pulse/mood';
+import { evidenceRegimeMatch, formatMacroValue, formatSignedPct, pulsePricesFace } from '../../lib/pulse/presentation'; // PR-W (1d821355): badge gate + honest formatting (one owner)
 import {
   MACRO_REGIME as MACRO_REGIME_EN,
   MACRO_INDICATORS as MACRO_INDICATORS_EN,
@@ -451,11 +452,9 @@ export default function MarketPulsePage() {
     if (p === null) return '—';
     return dp === 0 ? Math.round(p).toLocaleString() : p.toFixed(dp);
   };
-  const pctStr = (k: string) => {
-    const p = getPct(live(k));
-    if (!Number.isFinite(p)) return '';
-    return (p >= 0 ? '+' : '') + p.toFixed(2) + '%';
-  };
+  // PR-W (1d821355): observed-or-null (missing never renders as a
+  // fabricated "0.00%"), signed-zero-free formatting via the ONE owner.
+  const pctStr = (k: string) => formatSignedPct(getPctObserved(live(k)));
 
   return (
     <div className="page-bg">
@@ -556,6 +555,25 @@ export default function MarketPulsePage() {
         {/* OVERVIEW */}
         {tab === 'overview' && (
           <div>
+            {/* PR-W (1d821355): provenance line under the grid's data —
+                derived from the entries' own statuses + disclosed
+                observation times (pulsePricesFace). A Saturday replay of
+                Friday's close says CACHED with Friday's time; a grid of
+                unobserved symbols says so. Nothing here claims from the
+                fetch clock alone. */}
+            {(() => {
+              const face = pulsePricesFace([
+                prices?.['NIFTY50'], prices?.['SENSEX'], prices?.['BANK_NIFTY'], prices?.['USD/INR'], prices?.['GOLD'], prices?.['BTC'],
+              ].filter(Boolean));
+              const line = face.state === 'unavailable'
+                ? 'Prices: unavailable — no NSE/BSE observation yet'
+                : `Prices: ${face.state.toUpperCase()}${face.observedAtIso ? ` · as of ${face.observedAtIso}` : ' · no observation time disclosed'}`;
+              return (
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 10, fontFamily: 'var(--font-mono)' }}>
+                  {line}
+                </div>
+              );
+            })()}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 14, marginBottom: 28 }}>
               <StatBox label="NIFTY 50" value={priceStr('NIFTY50', 2)} sub={pctStr('NIFTY50')} color={getPct(live('NIFTY50')) >= 0 ? 'var(--green)' : 'var(--red)'} />
               <StatBox label="SENSEX" value={priceStr('SENSEX', 2)} sub={pctStr('SENSEX')} color={getPct(live('SENSEX')) >= 0 ? 'var(--green)' : 'var(--red)'} />
@@ -591,7 +609,7 @@ export default function MarketPulsePage() {
                     <div key={s.sector} className="card-unified" style={{ padding: 14 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
                         <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'var(--font-sans)' }}>{s.sector}</div>
-                        <div style={{ fontSize: 12, fontWeight: 800, color: col, fontFamily: 'var(--font-mono)' }}>{pct !== null ? ((pct >= 0 ? '+' : '') + pct.toFixed(2) + '%') : '—'}</div>
+                        <div style={{ fontSize: 12, fontWeight: 800, color: col, fontFamily: 'var(--font-mono)' }}>{formatSignedPct(pct)}</div>
                       </div>
                       <div style={{ fontSize: 11, color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>
                         {t('pulse.overview.lastLabel')}: {safeNum(s.last) !== null ? Number(s.last).toFixed(2) : '—'}
@@ -630,7 +648,7 @@ export default function MarketPulsePage() {
                       fontFamily: 'var(--font-mono)',
                       color: ind.signal === 'bullish' ? 'var(--green)' : ind.signal === 'bearish' ? 'var(--red)' : 'var(--amber)'
                     }}>
-                      {ind.value}{ind.unit}
+                      {formatMacroValue(String(ind.value), String(ind.unit ?? ''))}
                     </div>
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1.6 }}>{ind.description}</div>
@@ -679,7 +697,7 @@ export default function MarketPulsePage() {
                         <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>{rate !== null ? rate.toFixed(4) : '—'}</div>
                       </div>
                       <div style={{ fontSize: 11, color: col, fontWeight: 800, fontFamily: 'var(--font-mono)' }}>
-                        {cpct !== null ? ((pos ? '+' : '') + cpct.toFixed(2) + '%') : '—'}
+                        {formatSignedPct(cpct)}
                         {' '}
                         {(safeNum(c.change) !== null) ? '(' + (pos ? '+' : '') + Number(c.change).toFixed(4) + ')' : ''}
                       </div>
@@ -799,14 +817,18 @@ export default function MarketPulsePage() {
               {HISTORICAL_CORRELATIONS
                 .filter((c: any) => activeLens === 'None' ? true : activeLens === 'All' || c.philosopher === activeLens || c.philosopher === 'All')
                 .map((c: any) => (
-                  <div key={c.id} style={{ background: 'rgba(17,24,39,0.85)', border: '1px solid rgba(30,41,59,0.8)', borderRadius: 16, padding: 20, position: 'relative' }}>
-                    {c.regimeMatch && (
-                      <div style={{ position: 'absolute', top: 12, right: 12, fontSize: 9, color: 'var(--green)', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', padding: '4px 10px', borderRadius: 999, fontWeight: 700 }}>
+                  <div key={c.id} style={{ background: 'rgba(17,24,39,0.85)', border: '1px solid rgba(30,41,59,0.8)', borderRadius: 16, padding: 20 }}>
+                    {/* PR-W (1d821355): the badge is gated on the shipped
+                        indicator VALUES (evidenceRegimeMatch — CPI must
+                        actually exceed 5%) and sits in normal flow, never
+                        absolutely positioned over the card title. */}
+                    {evidenceRegimeMatch(c, MACRO_INDICATORS) && (
+                      <div style={{ display: 'inline-block', marginBottom: 10, fontSize: 9, color: 'var(--green)', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', padding: '4px 10px', borderRadius: 999, fontWeight: 700 }}>
                         ✓ {t('pulse.evidence.regimeMatch')}
                       </div>
                     )}
 
-                    <div style={{ fontSize: 13, color: 'var(--text-primary)', fontWeight: 700, lineHeight: 1.4, marginBottom: 14, paddingRight: 100 }}>
+                    <div style={{ fontSize: 13, color: 'var(--text-primary)', fontWeight: 700, lineHeight: 1.4, marginBottom: 14 }}>
                       {c.title}
                     </div>
 
@@ -981,7 +1003,55 @@ export default function MarketPulsePage() {
                         <tr key={s.sector}>
                           <td style={{ fontWeight: 600 }}>{s.sector}</td>
                           <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{safeNum(s.last) !== null ? Number(s.last).toFixed(2) : '—'}</td>
-                          <td style={{ textAlign: 'right', fontWeight: 800, color: col }}>{pct !== null ? ((pct >= 0 ? '+' : '') + pct.toFixed(2) + '%') : '—'}</td>
+                          <td style={{ textAlign: 'right', fontWeight: 800, color: col }}>{formatSignedPct(pct)}</td>
+                          <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{safeNum(s.high) !== null ? Number(s.high).toFixed(2) : '—'}</td>
+                          <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{safeNum(s.low) !== null ? Number(s.low).toFixed(2) : '—'}</td>
+                          <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{safeNum(s.open) !== null ? Number(s.open).toFixed(2) : '—'}</td>
+                          <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{safeNum(s.prevClose) !== null ? Number(s.prevClose).toFixed(2) : '—'}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === 'blocks' && (
+          <div>
+            <div style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 10, padding: '12px 18px', marginBottom: 22, fontSize: 12, color: 'var(--amber)' }}>
+              💎 {t('pulse.blocks.description')}
+            </div>
+
+            <div className="card-unified" style={{ padding: 0, overflow: 'hidden' }}>
+              <div style={{ overflowX: 'auto' }}>
+                <table className="table-sacred" style={{ fontSize: 12 }}>
+                  <thead>
+                    <tr>
+                      {[
+  { key: 'sector', label: t('pulse.breadth.tableHeaders.sector'), align: 'left' as const },
+  { key: 'last', label: t('pulse.breadth.tableHeaders.last'), align: 'right' as const },
+  { key: 'change', label: t('pulse.breadth.tableHeaders.change'), align: 'right' as const },
+  { key: 'high', label: t('pulse.breadth.tableHeaders.high'), align: 'right' as const },
+  { key: 'low', label: t('pulse.breadth.tableHeaders.low'), align: 'right' as const },
+  { key: 'open', label: t('pulse.breadth.tableHeaders.open'), align: 'right' as const },
+  { key: 'prevClose', label: t('pulse.breadth.tableHeaders.prevClose'), align: 'right' as const },
+].map((h: any) => (
+  <th key={h.key} style={{ textAlign: h.align }}>{h.label}</th>
+))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(breadth?.sectors || []).map((s: any, i: number) => {
+                      // R9 §17: missing change → '—' with no color claim.
+                      const pct = safeNum(s.changePct);
+                      const col = pct === null ? 'var(--text-muted)' : pct >= 0 ? 'var(--green)' : 'var(--red)';
+                      return (
+                        <tr key={s.sector}>
+                          <td style={{ fontWeight: 600 }}>{s.sector}</td>
+                          <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{safeNum(s.last) !== null ? Number(s.last).toFixed(2) : '—'}</td>
+                          <td style={{ textAlign: 'right', fontWeight: 800, color: col }}>{formatSignedPct(pct)}</td>
                           <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{safeNum(s.high) !== null ? Number(s.high).toFixed(2) : '—'}</td>
                           <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{safeNum(s.low) !== null ? Number(s.low).toFixed(2) : '—'}</td>
                           <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{safeNum(s.open) !== null ? Number(s.open).toFixed(2) : '—'}</td>
@@ -1033,7 +1103,7 @@ export default function MarketPulsePage() {
                           <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{safeNum(d.quantity) !== null ? Number(d.quantity).toLocaleString() : '—'}</td>
                           <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{safeNum(d.price) !== null ? Number(d.price).toFixed(2) : '—'}</td>
                           <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--accent-gold)' }}>{safeNum(d.value) !== null ? Number(d.value).toFixed(2) : '—'}</td>
-                          <td style={{ textAlign: 'right', fontWeight: 800, color: col }}>{pct !== null ? ((pct >= 0 ? '+' : '') + pct.toFixed(2) + '%') : '—'}</td>
+                          <td style={{ textAlign: 'right', fontWeight: 800, color: col }}>{formatSignedPct(pct)}</td>
                           <td style={{ textAlign: 'right' }}>
                             {d.side ? (
                               <span style={{

@@ -33,14 +33,23 @@ function getColor(
  * PROVENANCE OF THE DISPLAYED VALUES, never from whether the fundamentals
  * fetch succeeded (the old `isLive = source !== 'static'` flag claimed
  * LIVE for a panel still showing seed-baseline values). Every displayed
- * value vendor-sourced → LIVE; every one seed → SEED; anything else
- * (mixed, or a derived ratio whose operands are not all live) → MIXED.
- * Values that render nothing (null) do not vote.
+ * value vendor-sourced AND carrying a disclosed observation time → LIVE;
+ * every one seed → SEED; anything else (mixed, or a derived ratio whose
+ * operands are not all live) → MIXED. Values that render nothing (null)
+ * do not vote.
+ *
+ * PR-W (1d821355, C35): vendor-sourced but UNDATED values (the Screener
+ * scrape carries lastUpdated null) are "VENDOR", never LIVE — the TCS
+ * key-metrics chip showed green LIVE over undated vendor-sourced figures
+ * on a seed record. LIVE requires a disclosed as-of on every present
+ * field.
  */
-export function panelChipState(fields: readonly Sourced<number>[]): "LIVE" | "SEED" | "MIXED" | null {
+export function panelChipState(fields: readonly Sourced<number>[]): "LIVE" | "VENDOR" | "SEED" | "MIXED" | null {
   const present = fields.filter((f) => f.value !== null);
   if (present.length === 0) return null;
-  if (present.every((f) => f.source.startsWith("vendor:"))) return "LIVE";
+  if (present.every((f) => f.source.startsWith("vendor:"))) {
+    return present.every((f) => f.asOf !== null && f.asOf !== "") ? "LIVE" : "VENDOR";
+  }
   if (present.every((f) => f.source === "seed")) return "SEED";
   return "MIXED";
 }
@@ -154,8 +163,8 @@ export function MetricsPanel({ resolved }: Props) {
         {chip && (
           <div style={{
             padding: '4px 10px',
-            background: chip === 'LIVE' ? 'rgba(34,197,94,0.15)' : chip === 'SEED' ? 'rgba(148,163,184,0.15)' : 'rgba(245,158,11,0.15)',
-            border: `1px solid ${chip === 'LIVE' ? 'rgba(34,197,94,0.4)' : chip === 'SEED' ? 'rgba(148,163,184,0.4)' : 'rgba(245,158,11,0.4)'}`,
+            background: chip === 'LIVE' ? 'rgba(34,197,94,0.15)' : chip === 'SEED' ? 'rgba(148,163,184,0.15)' : chip === 'VENDOR' ? 'rgba(56,189,248,0.15)' : 'rgba(245,158,11,0.15)',
+            border: `1px solid ${chip === 'LIVE' ? 'rgba(34,197,94,0.4)' : chip === 'SEED' ? 'rgba(148,163,184,0.4)' : chip === 'VENDOR' ? 'rgba(56,189,248,0.4)' : 'rgba(245,158,11,0.4)'}`,
             borderRadius: 6,
             fontSize: 10,
             color: chip === 'LIVE' ? '#22C55E' : chip === 'SEED' ? '#94A3B8' : '#F59E0B',

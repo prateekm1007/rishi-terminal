@@ -112,12 +112,12 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
       };
     });
 
-    const marginOfSafety = totalCost > 0 ? ((totalValue - totalCost) / totalCost) * 100 : 0;
+    const returnOnCost = totalCost > 0 ? ((totalValue - totalCost) / totalCost) * 100 : 0; // PR-W: P&L return, NOT intrinsic-value margin
     const top3Pct = sectorAllocation.slice(0, 3).reduce((s, a) => s + a.pct, 0);
     const hhi = sectorAllocation.reduce((s, a) => s + Math.pow(a.pct / 100, 2), 0);
     const diversificationScore = Math.round((1 - hhi) * 100);
 
-    return { totalValue, totalCost, marginOfSafety, sectorAllocation, stressTests, top3Pct, diversificationScore };
+    return { totalValue, totalCost, returnOnCost, sectorAllocation, stressTests, top3Pct, diversificationScore };
   }, [holdings, prices]);
 
   if (!analysis) {
@@ -132,8 +132,8 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
     );
   }
 
-  const mosColor = analysis.marginOfSafety >= 20 ? "#22C55E"
-    : analysis.marginOfSafety >= 0 ? "#F59E0B" : "#EF4444";
+  const mosColor = analysis.returnOnCost >= 20 ? "#22C55E"
+    : analysis.returnOnCost >= 0 ? "#F59E0B" : "#EF4444";
 
   const concColor = analysis.top3Pct > 70 ? "#EF4444"
     : analysis.top3Pct > 50 ? "#F59E0B" : "#22C55E";
@@ -162,26 +162,31 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
 
       {/* Summary Row */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px" }}>
-        {/* Margin of Safety */}
+        {/* Return on cost (renamed in PR-W away from intrinsic-value wording — see returnOnCost).
+            The margin line states plainly that no fair-value input backs
+            a safety claim here. */}
         {card(
           <>
-            {sectionLabel("💎 MARGIN OF SAFETY")}
+            {sectionLabel("💎 RETURN ON COST")}
             <div style={{ fontSize: "36px", fontWeight: 900, color: mosColor, fontFamily: "JetBrains Mono, monospace", marginBottom: "8px" }}>
-              {analysis.marginOfSafety >= 0 ? "+" : ""}{analysis.marginOfSafety.toFixed(1)}%
+              {analysis.returnOnCost >= 0 ? "+" : ""}{analysis.returnOnCost.toFixed(1)}%
             </div>
             <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>
-              {analysis.marginOfSafety >= 30 ? "✅ Excellent — well below intrinsic value"
-                : analysis.marginOfSafety >= 15 ? "✓ Good — moderate safety margin"
-                : analysis.marginOfSafety >= 0 ? "⚠ Fair — limited margin of safety"
-                : "🔴 Underwater — portfolio in loss"}
+              {analysis.returnOnCost >= 30 ? "✅ Strong gain over cost basis"
+                : analysis.returnOnCost >= 15 ? "✓ Solid gain over cost basis"
+                : analysis.returnOnCost >= 0 ? "⚠ Small gain over cost basis"
+                : "🔴 Portfolio below cost basis"}
             </div>
             <div style={{ marginTop: "12px", height: "8px", background: "rgba(51,65,85,0.5)", borderRadius: "4px", overflow: "hidden" }}>
               <div style={{
                 height: "100%",
-                width: Math.min(100, Math.abs(analysis.marginOfSafety)) + "%",
+                width: Math.min(100, Math.abs(analysis.returnOnCost)) + "%",
                 background: mosColor, borderRadius: "4px",
                 transition: "width 0.8s ease",
               }} />
+            </div>
+            <div style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "10px" }}>
+              Margin of safety vs intrinsic value: Unavailable
             </div>
           </>
         )}
@@ -299,7 +304,11 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
                   {st.projectedValue.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
                 </div>
                 <div style={{ fontSize: "13px", fontWeight: 700, color: st.color, fontFamily: "JetBrains Mono, monospace", marginTop: "4px" }}>
-                  Loss: {Math.abs(st.loss).toLocaleString("en-IN", { maximumFractionDigits: 0 })}</div><div style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "6px" }}>Sectors: {(st as any).affectedSectors?.join(", ")}
+                  {/* PR-W (1d821355): `loss` is the SIGNED portfolio
+                      delta (a negative scenario pct makes it negative),
+                      so the label follows the move — a positive scenario
+                      is a Gain's magnitude, never a "Loss". */}
+                  {st.loss < 0 ? "Loss" : "Gain"}: {Math.abs(st.loss).toLocaleString("en-IN", { maximumFractionDigits: 0 })}</div><div style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "6px" }}>Sectors: {(st as any).affectedSectors?.join(", ")}
                 </div>
               </div>
             ))}
@@ -317,3 +326,4 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
     </div>
   );
 }
+

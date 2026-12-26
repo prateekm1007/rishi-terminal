@@ -41,7 +41,7 @@ describe("R13 — the Today view and the tracking line", () => {
     const page = read("app/methodology/page.tsx");
     expect(page).toContain("from '@/lib/demoState'");
     expect(page).toContain("data-methodology-tracking");
-    expect(page).toContain("S2-03/S2-04");
+    expect(page).not.toContain("S2-03/S2-04"); // PR-W (1d821355): no internal codename in user copy
     // TODAY-VERDICTS (founder order, 2026-10-14): the line still rides
     // the ONE source — now the state-derived pair (trackingLineFor /
     // trackingStatusFor, both exported by lib/demoState) fed by the

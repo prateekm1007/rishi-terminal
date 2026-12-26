@@ -103,7 +103,9 @@ export default function BondsPage() {
     { label: t('bonds.usTreasuries'), count: ustreas.length,            color: '#34d399',             bg: 'rgba(52,211,153,0.08)',  border: 'rgba(52,211,153,0.2)' },
     {
       label: t('bonds.avgYtm'),
-      count: loading ? '...' : (avgYTM === null ? '—' : avgYTM + '%'),
+      // PR-W (1d821355): never an unbounded loading ellipsis — the value
+      // is "—" until live yields settle (the fetch now times out too).
+      count: avgYTM === null ? '—' : avgYTM + '%',
       color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.2)',
       chip: liveYtms.length > 0 ? `LIVE ${liveYtms.length}/${enrichedBonds.length}` : 'UNAVAILABLE',
       chipState: liveYtms.length > 0 ? 'live' : 'reference',

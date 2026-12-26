@@ -21,32 +21,12 @@ import {
 import InfoTip from '@/components/lab/InfoTip';
 import { MACRO_REGIME } from '@/data/economyPlus/macroData';
 
-function useAnimatedNumber(value: number, durationMs = 650) {
-  const [display, setDisplay] = useState(value);
-  const prevRef = useRef(value);
-
-  useEffect(() => {
-    const start = prevRef.current;
-    const end = value;
-    if (!Number.isFinite(start) || !Number.isFinite(end)) return;
-
-    const t0 = performance.now();
-    let raf = 0;
-
-    const tick = (now: number) => {
-      const t = clamp((now - t0) / durationMs, 0, 1);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setDisplay(start + (end - start) * eased);
-      if (t < 1) raf = requestAnimationFrame(tick);
-      else prevRef.current = end;
-    };
-
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [value, durationMs]);
-
-  return display;
-}
+// PR-W (1d821355): the former animated-number hook is REMOVED. Animating the hero
+// current-value total from 0 (or between partial sums while prices
+// hydrate) rendered transient WRONG values ("CURRENT VALUE: 2,424"
+// before the real ×10 total) — a total that has not settled must render
+// "—", never a swept intermediate (C10). The hero shows the settled
+// totals.totalCurrent directly.
 
 function calcTWRRTotal(holdings: PortfolioHolding[], endDate: Date, historyBySymbol: Record<string, HistoryPoint[]>): number | null {
   if (holdings.length === 0) return null;
@@ -243,8 +223,9 @@ export default function OverviewTab({ rows }: Props) {
     const todayPLPct = todayPL === null || todayPrev === null || todayPrev <= 0 ? null : (todayPL / todayPrev) * 100;
 
     const rankable = [...enriched].filter(h => h.plPct !== null);
+    // PR-W: with one rankable holding, best and worst would be the same row (duplicate TCS) — worst exists only when >1.
     const best = [...rankable].sort((a, b) => (b.plPct as number) - (a.plPct as number))[0];
-    const worst = [...rankable].sort((a, b) => (a.plPct as number) - (b.plPct as number))[0];
+    const worst = rankable.length > 1 ? [...rankable].sort((a, b) => (a.plPct as number) - (b.plPct as number))[0] : undefined;
 
     return {
       totalInvested,
@@ -259,7 +240,7 @@ export default function OverviewTab({ rows }: Props) {
     };
   }, [enriched]);
 
-  const animatedCurrent = useAnimatedNumber(totals.totalCurrent ?? 0);
+  // PR-W: hero shows settled totalCurrent directly (no animated sweep).
 
   const sectorAlloc = useMemo(() => {
     const map: Record<string, number> = {};
@@ -600,7 +581,7 @@ const [beta, setBeta] = useState<number | null>(null);
         <div style={card}>
           <div style={label}>{t("overview.currentValue")}</div>
           <div style={{ fontSize: 28, fontWeight: 800, color: '#D4AF37', fontFamily: 'monospace' }}>
-            {formatCurrency(animatedCurrent)}
+            {formatCurrency(totals.totalCurrent)}
           </div>
         </div>
         <div style={card}>
@@ -743,7 +724,7 @@ const [beta, setBeta] = useState<number | null>(null);
             </datalist>
           </div>
           <div>
-            <label style={{ fontSize: 11, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>Amount ()</label>
+            <label style={{ fontSize: 11, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>Amount (₹)</label>
             <input
               type="number"
               value={whatIfAmount}

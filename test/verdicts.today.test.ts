@@ -397,10 +397,12 @@ describe("TODAY-VERDICTS — the ledger round-trip", () => {
 // ---------------------------------------------------------------------
 
 describe("TODAY-VERDICTS — the tracking line flips with the ledger state", () => {
-  it("null state (nothing recorded / read failed) keeps the DEMO-2 literal, fail-closed", () => {
-    expect(trackingStatusFor(null)).toBe(TRACKING_STATUS);
-    expect(trackingLineFor(null)).toBe(trackingLine());
+  it("PR-W (1d821355): null state (ledger read FAILED / not attempted) is 'unavailable', never 'not started'; a recorded-empty ledger keeps the DEMO-2 literal", () => {
+    expect(trackingStatusFor(null)).toBe("unavailable");
+    expect(trackingLineFor(null)).toContain("unavailable");
+    expect(trackingLineFor(null)).not.toContain("not started");
     expect(trackingLineFor({ baselines: 0, startedOn: null })).toBe("tracking: not started");
+    expect(trackingStatusFor({ baselines: 0, startedOn: null })).toBe(TRACKING_STATUS);
   });
 
   it("a recorded track states the start date, the baseline count, and when forward returns become measurable", () => {
@@ -475,13 +477,13 @@ describe("TODAY-VERDICTS — the Today panel rows", () => {
     expect(html).not.toContain("not started");
   });
 
-  it("an EMPTY ledger keeps the P0-1 honesty (the seed wording) and the not-started literal", () => {
+  it("an EMPTY ledger keeps the P0-1 honesty (the seed wording) and the not-started literal (PR-W: recorded-empty, not null)", () => {
     const html = renderToStaticMarkup(
       React.createElement(TodayPanel, {
         movers: asEmptyToday(EMPTY_MOVERS),
         latestNews: null,
         verdicts: null,
-        tracking: null,
+        tracking: { baselines: 0, startedOn: null },
         indices: null,
       }),
     );

@@ -420,15 +420,17 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>MACRO EDGE ANALYSIS</div>
               {technicalEdge.map((te, i) => {
-                const good = te.stockVal !== null && te.sectorAvg !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
+                // PR-T: missing observation → UNAVAILABLE, never NEGATIVE.
+                const hasData = te.stockVal !== null && te.sectorAvg !== null;
+                const good = hasData && te.stockVal !== null && te.sectorAvg !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
                 return (
-                  <div key={i} style={{ marginBottom: 14, padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: `1px solid ${good ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}` }}>
+                  <div key={i} style={{ marginBottom: 14, padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: `1px solid ${!hasData ? 'rgba(100,116,139,0.3)' : good ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}` }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                       <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>{te.metric}</span>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: good ? '#22C55E' : '#EF4444' }}>{te.stockVal === null ? 'Unavailable' : te.stockVal.toFixed(2)}{te.unit}</span>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: !hasData ? 'var(--text-muted)' : good ? '#22C55E' : '#EF4444' }}>{te.stockVal === null ? 'Unavailable' : te.stockVal.toFixed(2)}{te.unit}</span>
                     </div>
                     <div style={{ height: 6, background: 'rgba(51,65,85,0.5)', borderRadius: 3, marginBottom: 8, overflow: 'hidden' }}>
-                      <div style={{ height: '100%', width: (te.stockVal === null ? 0 : Math.min(100, Math.abs(te.stockVal) * 10)) + '%', background: good ? '#22C55E' : '#EF4444', borderRadius: 3 }} />
+                      <div style={{ height: '100%', width: (te.stockVal === null ? 0 : Math.min(100, Math.abs(te.stockVal) * 10)) + '%', background: !hasData ? 'rgba(100,116,139,0.5)' : good ? '#22C55E' : '#EF4444', borderRadius: 3 }} />
                     </div>
                     <div style={{ fontSize: 10, color: '#D4AF37' }}>{te.insight}</div>
                   </div>
@@ -604,13 +606,16 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>MACRO EDGE</div>
               {technicalEdge.map((te, i) => {
-                const good = te.stockVal !== null && te.sectorAvg !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
+                // PR-T: a missing observation is UNAVAILABLE — it is not a
+                // negative signal (the old chip printed NEGATIVE red).
+                const hasData = te.stockVal !== null && te.sectorAvg !== null;
+                const good = hasData && te.stockVal !== null && te.sectorAvg !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
                 return (
-                  <div key={i} style={{ marginBottom: 14, padding: 16, background: 'rgba(17,24,39,0.8)', border: `1px solid ${good ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)'}`, borderRadius: 12 }}>
+                  <div key={i} style={{ marginBottom: 14, padding: 16, background: 'rgba(17,24,39,0.8)', border: `1px solid ${!hasData ? 'rgba(100,116,139,0.4)' : good ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)'}`, borderRadius: 12 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
                       <span style={{ fontSize: 13, fontWeight: 700, color: '#F1F5F9' }}>{te.metric}</span>
-                      <div style={{ padding: '4px 12px', background: good ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)', color: good ? '#22C55E' : '#EF4444', borderRadius: 6, fontSize: 11, fontWeight: 700 }}>
-                        {good ? 'POSITIVE' : 'NEGATIVE'}
+                      <div style={{ padding: '4px 12px', background: !hasData ? 'rgba(100,116,139,0.15)' : good ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)', color: !hasData ? 'var(--text-muted)' : good ? '#22C55E' : '#EF4444', borderRadius: 6, fontSize: 11, fontWeight: 700 }}>
+                        {!hasData ? 'UNAVAILABLE' : good ? 'POSITIVE' : 'NEGATIVE'}
                       </div>
                     </div>
                     <div style={{ padding: 10, background: good ? 'rgba(34,197,94,0.08)' : 'rgba(239,68,68,0.08)', borderRadius: 6, fontSize: 11, color: '#E2E8F0', lineHeight: 1.5 }}>

@@ -197,7 +197,7 @@ describe("P0-8 — unbacked live claims removed; News stays in the nav (RESP-2)"
     // RULES-3 (founder, 12 Oct 2026): the count claim is the canonical
     // one-wording sentence — "every persona, every framework" phrasing is
     // retired with the "All 21 Rishis" form it rode in.
-    expect(en).toContain("21 Rishis: 20 scored, Jim Chanos chat-only");
+    expect(en).toContain("21 Rishis: 20 frameworks, Jim Chanos chat-only");
     // the forex subtitle qualifies liveness instead of claiming it wholesale
     expect(en).toContain("Currency markets with macro lenses — live rates where labelled LIVE, reference data otherwise");
     // the knowledge-graph unavailability renders honestly (nothing is 'building')

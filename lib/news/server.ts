@@ -217,15 +217,50 @@ function extractTag(xml: string, tag: string): string {
   return content;
 }
 
-function detectImpact(text: string): 'POSITIVE' | 'NEGATIVE' | 'NEUTRAL' {
-  const t = text.toLowerCase();
-  const pos = ['surge','rally','gain','jump','rise','high','bull','growth','profit','beat','record','strong','boost','recover','up','win','victory','buy'];
-  const neg = ['crash','fall','drop','plunge','loss','bear','decline','down','weak','miss','slump','cut','ban','risk','warn','concern','sell','fear'];
-  const ps = pos.filter(w => t.includes(w)).length;
-  const ns = neg.filter(w => t.includes(w)).length;
+// W4.1.5 (master brief PR-W4): token/stem matching, not raw substrings.
+// The pre-fix `t.includes(w)` counted 'up' inside "group"/"update" as a
+// positive hit — a cyberattack headline could read BULLISH. A lexicon
+// word now matches a token exactly, as a stem prefix ("surges"~"surge",
+// "fears"~"fear"), or — for words of 6+ letters — as a contained stem
+// ("cyberattack"~"attack"). Short words ('up','cut','ban') match whole
+// tokens only.
+const IMPACT_POSITIVE = ['surge','rally','gain','jump','rise','high','bull','growth','profit','beat','record','strong','boost','recover','up','win','victory','buy'];
+const IMPACT_NEGATIVE = ['crash','fall','drop','plunge','loss','bear','decline','down','weak','miss','slump','cut','ban','risk','warn','concern','sell','fear','attack','hack','breach','outage','ransomware','fraud','scam','default','downgrade','recall'];
+
+function lexiconHits(tokens: readonly string[], lexicon: readonly string[]): number {
+  let hits = 0;
+  for (const w of lexicon) {
+    // Stem-prefix only for words of 4+ letters: 'up' must not fire on
+    // "update", 'cut'/'ban'/'win' match whole tokens only.
+    const hit = tokens.some(tok =>
+      tok === w || (w.length >= 4 && tok.startsWith(w)) || (w.length >= 6 && tok.includes(w)),
+    );
+    if (hit) hits += 1;
+  }
+  return hits;
+}
+
+export function detectImpact(text: string): 'POSITIVE' | 'NEGATIVE' | 'NEUTRAL' {
+  const tokens = text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const ps = lexiconHits(tokens, IMPACT_POSITIVE);
+  const ns = lexiconHits(tokens, IMPACT_NEGATIVE);
   if (ps > ns) return 'POSITIVE';
   if (ns > ps) return 'NEGATIVE';
   return 'NEUTRAL';
+}
+
+/** W4.1.4: sports items carry NO financial sentiment — a cricket injury
+ *  is not a market signal, and tagging it BULLISH/BEARISH (14 live items
+ *  at audit time) fed noise into Market Intelligence. Region SPORTS or
+ *  Cricket/IPL categories are NEUTRAL at the source, whatever the
+ *  headline says. */
+export function impactForItem(
+  region: string,
+  category: string,
+  text: string,
+): 'POSITIVE' | 'NEGATIVE' | 'NEUTRAL' {
+  if (region === 'SPORTS' || category === 'Cricket' || category === 'IPL') return 'NEUTRAL';
+  return detectImpact(text);
 }
 
 function extractTags(text: string, category: string): string[] {
@@ -309,7 +344,7 @@ async function fetchFeed(feed: typeof RSS_FEEDS[0]): Promise<LiveNewsItem[]> {
       // Hard stale filter: never return old articles.
       if (minutesAgo > MAX_AGE_MINUTES) continue;
 
-      const impact = detectImpact(title + ' ' + desc);
+      const impact = impactForItem(feed.region, feed.category, title + ' ' + desc);
 
       items.push({
         id: feed.source.replace(/\s/g, '-') + '-' + i + '-' + Date.now(),

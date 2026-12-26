@@ -364,7 +364,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 72, stance: 'समर्थन', rationale: 'कम मुद्रास्फीति पर्यावरण मात्रा वसूली में मदद करता है। रक्षात्मक।' },
     keynes:   { score: 55, stance: 'तटस्थ',    rationale: 'ग्रामीण मांग सुधर रही है लेकिन शहरी विवेकाधीन खर्च मौन।' },
     consensus: 65, spread: 17,
-    regimeOutlook: '3M', forwardBias: 'तटस्थ', biasColor: '#F59E0B',
+    regimeOutlook: '3M', forwardBias: 'समर्थन', biasColor: '#10B981',
     keyMacroDriver: 'ग्रामीण मजदूरी वृद्धि + खाद्य मुद्रास्फीति प्रक्षेपवक्र',
   },
   {
@@ -384,7 +384,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 48, stance: 'आलोचनात्मक',     rationale: 'दर-संवेदनशील। अभी तक कोई कटौती नहीं = खरीदारों पर मार्जिन दबाव।' },
     keynes:   { score: 75, stance: 'समर्थन', rationale: 'आवास मांग वास्तविक है। दर कटौती उत्प्रेरक रियल्टी के लिए शक्तिशाली है।' },
     consensus: 48, spread: 53,
-    regimeOutlook: '6M', forwardBias: 'तटस्थ', biasColor: '#F59E0B',
+    regimeOutlook: '6M', forwardBias: 'आलोचनात्मक', biasColor: '#F97316',
     keyMacroDriver: 'रेपो दर कटौती + किफायती आवास मांग',
   },
   {
@@ -404,7 +404,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 60, stance: 'तटस्थ',    rationale: 'ऊर्जा मुद्रास्फीति पारित मूल्य निर्धारण जटिलता बनाता है।' },
     keynes:   { score: 72, stance: 'समर्थन', rationale: 'नवीकरणीय बुनियादी ढांचा हैं — सरकारी गुणक लागू होता है।' },
     consensus: 62, spread: 17,
-    regimeOutlook: '12M', forwardBias: 'समर्थन', biasColor: '#10B981',
+    regimeOutlook: '12M', forwardBias: 'तटस्थ', biasColor: '#F59E0B',
     keyMacroDriver: 'कच्चे तेल की कीमत + नवीकरणीय नीति + सब्सिडी व्यवस्था',
   },
   {
@@ -425,12 +425,12 @@ export interface HistoricalCorrelation {
   title: string;
   condition: string;
   outcome: string;
-  winRate: number;
-  avgReturn: string;
-  instances: number;
+  winRate: number | null;
+  avgReturn: string | null;
+  instances: number | null;
   periods: string[];
   regimeMatch: boolean;
-  confidence: string;
+  confidence: string | null;
   confidenceColor: string;
   philosopher: 'Hayek' | 'Friedman' | 'Keynes' | 'All';
   philosopherColor: string;
@@ -441,13 +441,13 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     id: 'cpi-pharma',
     title: 'CPI > 5% + रेपो दर विराम → फार्मा बेहतर प्रदर्शन',
     condition: 'CPI 5% से ऊपर RBI विस्तारित विराम के साथ (3+ बैठकें)',
-    outcome: 'अगले 6 महीनों में फार्मा ने Nifty50 को औसतन 8.4% से हराया',
-    winRate: 80,
-    avgReturn: '+8.4% अल्फा',
-    instances: 5,
+    outcome: '',
+    winRate: null,
+    avgReturn: null,
+    instances: null,
     periods: ['2011–12', '2014', '2018–19', '2022', '2023–24'],
     regimeMatch: true,
-    confidence: 'उच्च',
+    confidence: null,
     confidenceColor: '#10B981',
     philosopher: 'Hayek',
     philosopherColor: '#818CF8',
@@ -456,13 +456,13 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     id: 'rate-pause-it',
     title: 'विस्तारित दर विराम → IT बैंकिंग बनाम कम प्रदर्शन',
     condition: 'रेपो दर 4+ लगातार MPC बैठकों के लिए अपरिवर्तित',
-    outcome: 'IT ने 6M में औसतन बैंकिंग से 6.2% कम प्रदर्शन किया',
-    winRate: 75,
-    avgReturn: '-6.2% सापेक्ष',
-    instances: 4,
+    outcome: '',
+    winRate: null,
+    avgReturn: null,
+    instances: null,
     periods: ['2015–16', '2019', '2021', '2023–24'],
     regimeMatch: true,
-    confidence: 'उच्च',
+    confidence: null,
     confidenceColor: '#10B981',
     philosopher: 'Friedman',
     philosopherColor: '#34D399',
@@ -471,13 +471,13 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     id: 'fiscal-infra',
     title: 'सरकारी पूंजीगत व्यय वृद्धि → बुनियादी ढांचा 12M बेहतर प्रदर्शन',
     condition: 'केंद्रीय सरकारी पूंजीगत व्यय लगातार 2+ वर्षों के लिए > 25% YoY बढ़ता है',
-    outcome: 'अगले 12M में बुनियादी ढांचा ने Nifty50 को 14.2% से हराया',
-    winRate: 67,
-    avgReturn: '+14.2% अल्फा',
-    instances: 3,
+    outcome: '',
+    winRate: null,
+    avgReturn: null,
+    instances: null,
     periods: ['2004–06', '2009–11', '2022–24'],
     regimeMatch: true,
-    confidence: 'मध्यम',
+    confidence: null,
     confidenceColor: '#F59E0B',
     philosopher: 'Keynes',
     philosopherColor: '#FB923C',
@@ -486,13 +486,13 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     id: 'late-cycle-quality',
     title: 'उत्तर-चक्र व्यवस्था → गुणवत्ता कारक प्रभुत्व',
     condition: 'GDP चिपचिपी मुद्रास्फीति के साथ धीमा होता है',
-    outcome: '12M में उच्च-ROE गुणवत्ता ने बाजार को ~11% से हराया',
-    winRate: 83,
-    avgReturn: '+11% अल्फा',
-    instances: 6,
+    outcome: '',
+    winRate: null,
+    avgReturn: null,
+    instances: null,
     periods: ['2007', '2011', '2015', '2018', '2022', '2024'],
     regimeMatch: true,
-    confidence: 'उच्च',
+    confidence: null,
     confidenceColor: '#10B981',
     philosopher: 'All',
     philosopherColor: '#D4AF37',
@@ -518,7 +518,7 @@ export const CURRENCY_SENSITIVITY: CurrencySensitivityEntry[] = [
   { sector:'फार्मा', icon:'💊', revenueExposure:'उच्च USD', costExposure:'मध्यम USD', inrDepreciation1pct: 1.2, inrAppreciation1pct:-1.2, netBias:'कमजोर INR से लाभ', biasColor:'#10B981', keyExplanation:'API आयात ऑफसेट के साथ निर्यात राजस्व।', examples:['SUNPHARMA','DRREDDY','DIVISLAB'] },
   { sector:'ऑटो', icon:'🚗', revenueExposure:'निम्न USD', costExposure:'मध्यम USD', inrDepreciation1pct:-0.8, inrAppreciation1pct: 0.8, netBias:'मजबूत INR से लाभ', biasColor:'#EF4444', keyExplanation:'आयातित घटक INR कमजोर होने पर लागत बढ़ाते हैं।', examples:['MARUTI','M&M','BAJAJ-AUTO'] },
   { sector:'FMCG', icon:'🛒', revenueExposure:'कोई नहीं', costExposure:'मध्यम USD', inrDepreciation1pct:-0.6, inrAppreciation1pct: 0.6, netBias:'मजबूत INR से लाभ', biasColor:'#EF4444', keyExplanation:'पाम तेल/कच्चे डेरिवेटिव USD-जुड़े इनपुट हैं।', examples:['HINDUNILVR','NESTLEIND','BRITANNIA'] },
-  { sector:'बैंकिंग', icon:'🏦', revenueExposure:'कोई नहीं', costExposure:'कोई नहीं', inrDepreciation1pct:-0.3, inrAppreciation1pct: 0.3, netBias:'मजबूत INR से लाभ', biasColor:'#EF4444', keyExplanation:'प्रवाह, जोखिम प्रीमियम और दरों के माध्यम से FX प्रभाव।', examples:['HDFCBANK','ICICIBANK','SBIN'] },
+  { sector:'बैंकिंग', icon:'🏦', revenueExposure:'कोई नहीं', costExposure:'कोई नहीं', inrDepreciation1pct: 0, inrAppreciation1pct: 0, netBias:'तटस्थ', biasColor:'#F59E0B', keyExplanation:'कोई प्रत्यक्ष USD राजस्व या लागत एक्सपोज़र नहीं; प्रवाह प्रभाव इस अनुमान में मात्राबद्ध नहीं हैं।', examples:['HDFCBANK','ICICIBANK','SBIN'] },
 ];
 
 // ── दैनिक संक्षिप्त ────────────────────────────────────────────────────────
@@ -531,8 +531,8 @@ export interface DailyBriefSection {
 }
 
 export function getDailyBrief(): { date: string; headline: string; regimeLabel: string; sections: DailyBriefSection[] } {
-  const d = new Date();
-  const dateStr = d.toLocaleDateString('hi-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  const d = new Date(2026, 5, 15); // static reference date — never today-stamped
+  const dateStr = d.toLocaleDateString('hi-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' }) + ' · स्थिर संदर्भ (आज का ब्रीफिंग नहीं) · STATIC REFERENCE';
 
   return {
     date: dateStr,

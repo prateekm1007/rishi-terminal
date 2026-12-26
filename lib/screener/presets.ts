@@ -88,17 +88,33 @@ export const SCREENER_PRESETS: ScreenerPreset[] = [
   },
 ];
 
+/**
+ * W1.6 (master brief PR-W1): a stated bound EXCLUDES rows whose bounded
+ * field is unknown. The pre-fix comparisons used raw JS coercion —
+ * `null > maxPE` is false, so a null-PE row silently PASSED every max
+ * bound (and a null D/E passed maxDE): "unknown" was read as "satisfies
+ * the screen". Constitution C34/C20: an unobserved field must never
+ * satisfy a predicate over that field; non-finite values (NaN/Infinity)
+ * fail bounds the same way. Rows are excluded only on fields the preset
+ * actually bounds — unbounded fields (incl. null) pass as before.
+ */
+function failsBound(value: unknown, bound: number | undefined, kind: "min" | "max"): boolean {
+  if (bound === undefined) return false;
+  if (typeof value !== "number" || !Number.isFinite(value)) return true;
+  return kind === "min" ? value < bound : value > bound;
+}
+
 export function applyFilters(stocks: any[], filters: ScreenerFilters): any[] {
   return stocks.filter(s => {
-    if (filters.minPE !== undefined && s.pe < filters.minPE) return false;
-    if (filters.maxPE !== undefined && s.pe > filters.maxPE) return false;
-    if (filters.minROE !== undefined && s.roe < filters.minROE) return false;
-    if (filters.maxROE !== undefined && s.roe > filters.maxROE) return false;
-    if (filters.minMarketCap !== undefined && s.mktcap < filters.minMarketCap) return false;
-    if (filters.maxMarketCap !== undefined && s.mktcap > filters.maxMarketCap) return false;
-    if (filters.minDE !== undefined && s.de < filters.minDE) return false;
-    if (filters.maxDE !== undefined && s.de > filters.maxDE) return false;
-    if (filters.minRevCAGR !== undefined && s.revcagr < filters.minRevCAGR) return false;
+    if (failsBound(s.pe, filters.minPE, "min")) return false;
+    if (failsBound(s.pe, filters.maxPE, "max")) return false;
+    if (failsBound(s.roe, filters.minROE, "min")) return false;
+    if (failsBound(s.roe, filters.maxROE, "max")) return false;
+    if (failsBound(s.mktcap, filters.minMarketCap, "min")) return false;
+    if (failsBound(s.mktcap, filters.maxMarketCap, "max")) return false;
+    if (failsBound(s.de, filters.minDE, "min")) return false;
+    if (failsBound(s.de, filters.maxDE, "max")) return false;
+    if (failsBound(s.revcagr, filters.minRevCAGR, "min")) return false;
     if (filters.sectors && !filters.sectors.includes(s.sector)) return false;
     if (filters.excludeSectors && filters.excludeSectors.includes(s.sector)) return false;
     return true;

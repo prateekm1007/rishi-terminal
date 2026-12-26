@@ -33,6 +33,7 @@ import {
   type UTCTimestamp,
 } from 'lightweight-charts';
 import type { PricePoint } from '../../hooks/usePriceHistory';
+import { toChartTimestamp, fromChartTimestamp, formatIstDateTime } from '../../lib/priceChartContract';
 
 interface Props {
   points: PricePoint[];
@@ -48,11 +49,14 @@ interface HoverState {
 /** Map the fetched series onto lightweight-charts data: ascending,
  *  unique per second (an upstream series can repeat a second across
  *  refreshes — the LAST observation for a timestamp wins; nothing is
- *  invented, only deduplicated deterministically). */
+ *  invented, only deduplicated deterministically). Timestamps are
+ *  shifted +05:30 (PR-W5) so the axis reads IST wall time, since the
+ *  chart renders times in UTC; hover shifts back via
+ *  fromChartTimestamp. */
 function toChartData(points: PricePoint[]): { time: UTCTimestamp; value: number }[] {
   const bySecond = new Map<number, number>();
   for (const p of points) {
-    bySecond.set(Math.floor(p.t / 1000), p.v);
+    bySecond.set(toChartTimestamp(p.t), p.v);
   }
   return [...bySecond.entries()]
     .sort((a, b) => a[0] - b[0])
@@ -107,7 +111,7 @@ export function LwcSeriesChart({ points, positive }: Props) {
       if (param.time === undefined || param.point === undefined) return null;
       const value = param.seriesData.get(series);
       if (!value || typeof (value as { value?: unknown }).value !== 'number') return null;
-      const t = Number(param.time) * 1000;
+      const t = fromChartTimestamp(Number(param.time));
       return { t, v: (value as { value: number }).value, x: param.point.x };
     };
     const onMove = (param: MouseEventParams) => setHover(toPoint(param));
@@ -134,9 +138,7 @@ export function LwcSeriesChart({ points, positive }: Props) {
   // Tooltip display parity with the replaced SVG chart: en-IN date, the
   // same two-branch price formatting. Client-interactive only — never in
   // SSR output (rule 18).
-  const dateLabel = hover
-    ? new Date(hover.t).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
-    : '';
+  const dateLabel = hover ? formatIstDateTime(hover.t) : '';
   const priceLabel = hover
     ? hover.v >= 1000
       ? hover.v.toLocaleString('en-IN', { maximumFractionDigits: 2 })

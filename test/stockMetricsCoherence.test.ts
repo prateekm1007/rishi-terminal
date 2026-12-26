@@ -41,10 +41,26 @@ describe("P1(a) MetricsPanel chip reflects displayed-set provenance", () => {
     expect(panelChipState([src(28, "seed"), src(14, "seed"), src(null, "seed")])).toBe("SEED");
   });
 
-  it("all-vendor displayed set → LIVE (positive control)", () => {
+  it("all-vendor displayed set WITH an observation time → LIVE (positive control)", () => {
     expect(
-      panelChipState([src(20.2, "vendor:screener"), src(8.9, "vendor:screener")]),
+      panelChipState(
+        [src(20.2, "vendor:screener"), src(8.9, "vendor:screener")],
+        "2026-12-26T04:10:00.000Z",
+      ),
     ).toBe("LIVE");
+  });
+
+  it("all-vendor displayed set WITHOUT an observation time → UNSTAMPED (never LIVE)", () => {
+    // PR-W5.4 (live /stock/360ONE, 2026-12-26): /api/fundamentals answers
+    // {"source":"screener","lastUpdated":null}. Every displayed value is
+    // vendor-sourced, but the payload disclosed no observation time — a
+    // green LIVE dot over it is a freshness claim the data cannot support.
+    expect(
+      panelChipState([src(42.9, "vendor:screener"), src(14.4, "vendor:screener")], null),
+    ).toBe("UNSTAMPED");
+    expect(
+      panelChipState([src(42.9, "vendor:screener"), src(14.4, "vendor:screener")]),
+    ).toBe("UNSTAMPED");
   });
 
   it("mixed vendor + seed → MIXED (panel-level LIVE refused)", () => {

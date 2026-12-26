@@ -37,10 +37,25 @@ function getColor(
  * (mixed, or a derived ratio whose operands are not all live) → MIXED.
  * Values that render nothing (null) do not vote.
  */
-export function panelChipState(fields: readonly Sourced<number>[]): "LIVE" | "SEED" | "MIXED" | null {
+export type PanelChipState = "LIVE" | "UNSTAMPED" | "SEED" | "MIXED" | null;
+
+export function panelChipState(
+  fields: readonly Sourced<number>[],
+  asOf?: string | null,
+): PanelChipState {
   const present = fields.filter((f) => f.value !== null);
   if (present.length === 0) return null;
-  if (present.every((f) => f.source.startsWith("vendor:"))) return "LIVE";
+  if (present.every((f) => f.source.startsWith("vendor:"))) {
+    // PR-W5.4 (auditor 2026-12-26, live `360ONE` finding): every displayed
+    // value may be vendor-sourced and the panel still not be LIVE. The
+    // live `/api/fundamentals` body for 360ONE is
+    // `{"source":"screener","lastUpdated":null,...}` — a vendor payload
+    // that disclosed NO observation time. A green LIVE dot over an
+    // unstamped payload is a freshness claim the data cannot support
+    // (C1/Rule 16), so the panel says what it knows: vendor-sourced,
+    // unstamped.
+    return asOf ? "LIVE" : "UNSTAMPED";
+  }
   if (present.every((f) => f.source === "seed")) return "SEED";
   return "MIXED";
 }
@@ -145,28 +160,35 @@ export function MetricsPanel({ resolved }: Props) {
   // C35 (auditor 2026-12-25): the panel chip reads the provenance of the
   // DISPLAYED set — a successful fundamentals fetch no longer claims
   // LIVE for values the seed baseline still supplied.
-  const chip = panelChipState(metrics.map((m) => m.sourced));
+  const chip = panelChipState(metrics.map((m) => m.sourced), asOf);
 
   return (
     <div className="card-sacred p-6">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div className="philosophy-heading text-lg">{t("common.keyMetrics")}</div>
         {chip && (
-          <div style={{
-            padding: '4px 10px',
-            background: chip === 'LIVE' ? 'rgba(34,197,94,0.15)' : chip === 'SEED' ? 'rgba(148,163,184,0.15)' : 'rgba(245,158,11,0.15)',
-            border: `1px solid ${chip === 'LIVE' ? 'rgba(34,197,94,0.4)' : chip === 'SEED' ? 'rgba(148,163,184,0.4)' : 'rgba(245,158,11,0.4)'}`,
-            borderRadius: 6,
-            fontSize: 10,
-            color: chip === 'LIVE' ? '#22C55E' : chip === 'SEED' ? '#94A3B8' : '#F59E0B',
-            fontWeight: 700,
-            letterSpacing: 1,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-          }}>
+          <div
+            title={
+              chip === 'UNSTAMPED'
+                ? `Values are vendor-sourced${vendor ? ` (${vendor})` : ''}, which disclosed no observation time — not claimed as live.`
+                : undefined
+            }
+            data-chip={chip}
+            style={{
+              padding: '4px 10px',
+              background: chip === 'LIVE' ? 'rgba(34,197,94,0.15)' : chip === 'SEED' ? 'rgba(148,163,184,0.15)' : 'rgba(245,158,11,0.15)',
+              border: `1px solid ${chip === 'LIVE' ? 'rgba(34,197,94,0.4)' : chip === 'SEED' ? 'rgba(148,163,184,0.4)' : 'rgba(245,158,11,0.4)'}`,
+              borderRadius: 6,
+              fontSize: 10,
+              color: chip === 'LIVE' ? '#22C55E' : chip === 'SEED' ? '#94A3B8' : '#F59E0B',
+              fontWeight: 700,
+              letterSpacing: 1,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+            }}>
             <div style={{ width: 6, height: 6, borderRadius: '50%', background: chip === 'LIVE' ? '#22C55E' : chip === 'SEED' ? '#94A3B8' : '#F59E0B' }} />
-            {chip}
+            {chip === 'UNSTAMPED' ? 'VENDOR · NO AS-OF' : chip}
           </div>
         )}
       </div>

@@ -1,4 +1,5 @@
 import 'server-only';
+import { marketImpactFor, newsRegionFor } from './relevance';
 
 // lib/news/server.ts — the server-side RSS aggregation, extracted from
 // app/api/news/route.ts (TODAY-MOVERS, 2026-10-13).
@@ -309,7 +310,15 @@ async function fetchFeed(feed: typeof RSS_FEEDS[0]): Promise<LiveNewsItem[]> {
       // Hard stale filter: never return old articles.
       if (minutesAgo > MAX_AGE_MINUTES) continue;
 
-      const impact = detectImpact(title + ' ' + desc);
+      // PR-W: sports items never carry a market-impact verdict (a cricket
+      // result is not BULLISH), and the region is corrected at headline
+      // level — an India-search feed returning a Xerox headline must not
+      // tag it IN INDIA.
+      const impact = marketImpactFor({
+        region: feed.region,
+        category: feed.category,
+        impact: detectImpact(title + ' ' + desc),
+      });
 
       items.push({
         id: feed.source.replace(/\s/g, '-') + '-' + i + '-' + Date.now(),
@@ -324,7 +333,7 @@ async function fetchFeed(feed: typeof RSS_FEEDS[0]): Promise<LiveNewsItem[]> {
         tags: extractTags(title + ' ' + desc, feed.category),
         isBreaking: minutesAgo < 30,
         isTrending: minutesAgo < 180,
-        region: feed.region as LiveNewsItem['region'],
+        region: newsRegionFor(title, feed.region) as LiveNewsItem['region'],
         url: link,
         pubDate: pubDate || new Date().toISOString(),
       });

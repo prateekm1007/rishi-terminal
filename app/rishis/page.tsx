@@ -146,8 +146,11 @@ export default function ChatWithRishisPage() {
 
   const rankColor = RANK_COLORS[selectedRishi.rank] || '#888';
 
+  // PR-W: height arithmetic matches the shell (52px topbar offset via
+  // .shell-main margin + the layout's global-search row ≈58px) — the
+  // old -60px left the panel header clipped under the fixed header.
   return (
-    <div style={{ display: 'flex', height: 'calc(100vh - 60px)', background: 'var(--bg-primary)', color: 'var(--text-primary)', overflow: 'hidden' }}>
+    <div style={{ display: 'flex', height: 'calc(100vh - 110px)', background: 'var(--bg-primary)', color: 'var(--text-primary)', overflow: 'hidden', scrollMarginTop: 52 }}>
 
       {/* ── LEFT PANEL: Rishi List ── */}
       <div style={{ width: 280, borderRight: '1px solid var(--border-primary)', display: 'flex', flexDirection: 'column', flexShrink: 0 }}>

@@ -35,7 +35,7 @@ export default function BondsPage() {
   
   // Extract bond symbols for live YTM fetching
   const bondSymbols = useMemo(() => bondList.map(b => b.symbol), []);
-  const { prices, loading, error, lastUpdated } = useLivePrices(bondSymbols);
+  const { prices, error, lastUpdated } = useLivePrices(bondSymbols);
 
   // Merge live yields into bonds. Audit 2026-10-02 (P1): each row tracks
   // whether its YTM is live or the static reference value, and a matured
@@ -103,7 +103,9 @@ export default function BondsPage() {
     { label: t('bonds.usTreasuries'), count: ustreas.length,            color: '#34d399',             bg: 'rgba(52,211,153,0.08)',  border: 'rgba(52,211,153,0.2)' },
     {
       label: t('bonds.avgYtm'),
-      count: loading ? '...' : (avgYTM === null ? '—' : avgYTM + '%'),
+      // PR-W: never a loading-dots stand-in — with no live yields yet the
+      // honest value is the em dash (the UNAVAILABLE chip below says why).
+      count: avgYTM === null ? '—' : avgYTM + '%',
       color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.2)',
       chip: liveYtms.length > 0 ? `LIVE ${liveYtms.length}/${enrichedBonds.length}` : 'UNAVAILABLE',
       chipState: liveYtms.length > 0 ? 'live' : 'reference',

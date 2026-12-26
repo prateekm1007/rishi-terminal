@@ -169,7 +169,7 @@ export function TodayPanel({
         ) : (
           <div data-today-verdicts-empty style={{ color: "var(--text-muted)" }}>
             Verdicts produced today: <strong style={{ color: "var(--text-secondary)" }}>none</strong> — the record set is
-            illustrative seed data, so no Rishi verdicts are produced (P0-1); the honest record renders on every stock page.
+            illustrative seed data, so no Rishi verdicts are produced; the honest record renders on every stock page.
           </div>
         )}
 
@@ -189,8 +189,8 @@ export function TodayPanel({
           </div>
         ) : (
           <div style={{ color: "var(--text-muted)" }}>
-            News: <Link href="/news" style={{ color: "var(--text-secondary)", textDecoration: "underline", textDecorationColor: "rgba(148,163,184,0.6)", textUnderlineOffset: 2 }}>No headlines yet</Link>{" "}
-            — the live feed returned nothing in its freshness window.
+            News: <Link href="/news" style={{ color: "var(--text-secondary)", textDecoration: "underline", textDecorationColor: "rgba(148,163,184,0.6)", textUnderlineOffset: 2 }}>No market headlines in the latest check</Link>{" "}
+            — the full live feed is on the News page.
           </div>
         )}
 

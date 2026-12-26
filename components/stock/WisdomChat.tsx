@@ -13,6 +13,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Stock, RishiScore } from '../../lib/types';
+import { readJsonBody, CHAT_UNAVAILABLE_MESSAGE } from '@/lib/chat/safeBody'; // PR-W (from #538 PR-S3): never surface a JSON parser message
 
 interface MessageProvenance {
   provider: string;
@@ -81,13 +82,14 @@ export function WisdomChat({ stock, scores }: Props) {
         }),
       });
 
-      const data = await res.json();
+      const data = await readJsonBody<{ text?: unknown; error?: unknown; provenance?: unknown }>(res);
+      if (data === null) throw new Error(CHAT_UNAVAILABLE_MESSAGE);
 
       if (!res.ok) {
-        throw new Error(data.error || `API error: ${res.status}`);
+        throw new Error(typeof data.error === 'string' && data.error ? data.error : `API error: ${res.status}`);
       }
 
-      if (!data.text) {
+      if (typeof data.text !== 'string' || !data.text) {
         throw new Error('Empty response from Gemini');
       }
 
@@ -95,14 +97,16 @@ export function WisdomChat({ stock, scores }: Props) {
         id: Date.now().toString() + "_r",
         role: "rishi",
         rishiName: selectedRishi,
-        text: data.text,
+        text: data.text as string,
         timestamp: new Date(),
         provenance: (data.provenance ?? undefined) as MessageProvenance | undefined,
       };
       setMessages(prev => [...prev, rishiMsg]);
     } catch (err: unknown) {
       console.error('Chat error:', err);
-      const errorMsg = err instanceof Error ? err.message : 'Something went wrong';
+      const errorMsg = err instanceof Error && !/unexpected|json|gemini/i.test(err.message)
+        ? err.message
+        : err instanceof Error ? CHAT_UNAVAILABLE_MESSAGE : 'Something went wrong';
       setError(errorMsg);
     } finally {
       setIsLoading(false);

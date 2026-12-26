@@ -45,6 +45,7 @@ import { readVerdictsToday, readTrackingState } from '@/lib/verdicts/store'; // 
 import { rankVerdictTopBuy, rankVerdictShortRadar } from '@/lib/verdicts/rank'; // TODAY-NIFTY: the ledger-sourced panel rankings
 import { readIndexStripSnapshot } from '@/lib/markets/indexStripStore'; // INDEXSTRIP: the index strip's snapshot (the same cache-read class, Y1-safe)
 import { aggregateLiveNews } from '@/lib/news/server'; // TODAY-MOVERS: the ONE live-news source (the /api/news route shares it)
+import { isSportsNews } from '@/lib/news/relevance'; // PR-W: the homepage news row is market intelligence — sports excluded
 import { TodayPanel, type TodayLatestNews } from '@/components/dashboard/TodayPanel'; // DEMO-4 + LIVE-TODAY + TODAY-MOVERS: the honest Today view (server component, zero JS)
 import { TICKER_SYMS, TOP_CRYPTO, WORLD_MARKETS } from '@/lib/dashboardSymbols';
 import DashboardClient from '@/components/dashboard/DashboardClient';
@@ -150,11 +151,17 @@ export default async function Page() {
   // covers the build bake.
   const latestNews: TodayLatestNews | null = isBuildPhase()
     ? null
-    : await aggregateLiveNews().then(items =>
-        items[0]
-          ? { headline: items[0].headline, source: items[0].source, minutesAgo: items[0].minutesAgo }
-          : null,
-      );
+    : await aggregateLiveNews()
+        .then(items => {
+          // PR-W: pick the first MARKET item — the freshest item overall
+          // is routinely a cricket story, which must never headline the
+          // dashboard's news row.
+          const first = items.find(i => !isSportsNews(i));
+          return first
+            ? { headline: first.headline, source: first.source, minutesAgo: first.minutesAgo }
+            : null;
+        })
+        .catch(() => null);
 
   return (
     <NamespaceProvider ns={{ dashboard, dashboard2 }}>

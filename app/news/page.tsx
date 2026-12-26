@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import { NewsItem } from '../../data/news';
 import { fetchAllNews, LiveNewsItem } from '../../lib/newsApi';
 import { useLanguage } from '../../lib/language';
+import { isSportsNews } from '../../lib/news/relevance';
 import { useLivePrices } from '../../hooks/useLivePrices';
 
 type Region   = 'ALL' | 'INDIA' | 'GLOBAL' | 'CRYPTO' | 'SPORTS';
@@ -86,7 +87,9 @@ function NewsCard({ news, saved, toggleSave, t }: {
     }
   };
 
-  const impactLabel = news.impact === 'POSITIVE' ? t('news.bullish') : news.impact === 'NEGATIVE' ? t('news.bearish') : t('news.neutral');
+  // PR-W: a sports item never carries a BULLISH/BEARISH chip on this
+  // surface either — stored impact is ignored for sports, neutral only.
+  const impactLabel = isSportsNews(news) ? t('news.neutral') : news.impact === 'POSITIVE' ? t('news.bullish') : news.impact === 'NEGATIVE' ? t('news.bearish') : t('news.neutral');
 
   // Audit 2026-10-02 (F): the card is a semantic link (opens the article)
   // — role + tabIndex + Enter/Space activation, not a mouse-only div.

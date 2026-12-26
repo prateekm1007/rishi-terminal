@@ -40,7 +40,10 @@ function getColor(
 export function panelChipState(fields: readonly Sourced<number>[]): "LIVE" | "SEED" | "MIXED" | null {
   const present = fields.filter((f) => f.value !== null);
   if (present.length === 0) return null;
-  if (present.every((f) => f.source.startsWith("vendor:"))) return "LIVE";
+  // PR-W (C35): LIVE additionally requires an observation stamp on every
+  // displayed value — a vendor attribution with no as-of is not a live
+  // claim the panel can defend, so it reads MIXED, never green LIVE.
+  if (present.every((f) => f.source.startsWith("vendor:") && f.asOf)) return "LIVE";
   if (present.every((f) => f.source === "seed")) return "SEED";
   return "MIXED";
 }

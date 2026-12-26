@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 
 
@@ -10,6 +10,7 @@ import type { SlimStockRow } from '@/lib/scoring/slimIndex';
 import { loadPortfolio, type PortfolioHolding } from '@/lib/portfolio/index';
 import { useLivePrices } from '@/hooks/useLivePrices';
 import { valuePosition } from '@/lib/portfolio/valuation';
+import { bestWorstOf } from '@/lib/lab/prWFace';
 import { useLanguage } from '../../lib/language';
 import {
   clamp, toISODateOnly, parseDateSafe, daysBetween,
@@ -21,32 +22,11 @@ import {
 import InfoTip from '@/components/lab/InfoTip';
 import { MACRO_REGIME } from '@/data/economyPlus/macroData';
 
-function useAnimatedNumber(value: number, durationMs = 650) {
-  const [display, setDisplay] = useState(value);
-  const prevRef = useRef(value);
-
-  useEffect(() => {
-    const start = prevRef.current;
-    const end = value;
-    if (!Number.isFinite(start) || !Number.isFinite(end)) return;
-
-    const t0 = performance.now();
-    let raf = 0;
-
-    const tick = (now: number) => {
-      const t = clamp((now - t0) / durationMs, 0, 1);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setDisplay(start + (end - start) * eased);
-      if (t < 1) raf = requestAnimationFrame(tick);
-      else prevRef.current = end;
-    };
-
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [value, durationMs]);
-
-  return display;
-}
+// PR-W: the CURRENT VALUE total is NEVER count-up animated. The old
+// count-up hook animated 0 → total over 650 ms, so the hero rendered
+// transient wrong values (e.g. "2,424" — about one share — en route to
+// the real 24,537) that a screenshot or a fast reader takes as the
+// portfolio value. Money totals render their exact value or "—".
 
 function calcTWRRTotal(holdings: PortfolioHolding[], endDate: Date, historyBySymbol: Record<string, HistoryPoint[]>): number | null {
   if (holdings.length === 0) return null;
@@ -242,9 +222,8 @@ export default function OverviewTab({ rows }: Props) {
     const todayPL = totalCurrent === null || todayPrev === null ? null : totalCurrent - todayPrev;
     const todayPLPct = todayPL === null || todayPrev === null || todayPrev <= 0 ? null : (todayPL / todayPrev) * 100;
 
-    const rankable = [...enriched].filter(h => h.plPct !== null);
-    const best = [...rankable].sort((a, b) => (b.plPct as number) - (a.plPct as number))[0];
-    const worst = [...rankable].sort((a, b) => (a.plPct as number) - (b.plPct as number))[0];
+    // PR-W: one rankable holding is never both best and worst.
+    const { best, worst } = bestWorstOf(enriched);
 
     return {
       totalInvested,
@@ -258,8 +237,6 @@ export default function OverviewTab({ rows }: Props) {
       worst,
     };
   }, [enriched]);
-
-  const animatedCurrent = useAnimatedNumber(totals.totalCurrent ?? 0);
 
   const sectorAlloc = useMemo(() => {
     const map: Record<string, number> = {};
@@ -600,7 +577,7 @@ const [beta, setBeta] = useState<number | null>(null);
         <div style={card}>
           <div style={label}>{t("overview.currentValue")}</div>
           <div style={{ fontSize: 28, fontWeight: 800, color: '#D4AF37', fontFamily: 'monospace' }}>
-            {formatCurrency(animatedCurrent)}
+            {formatCurrency(totals.totalCurrent)}
           </div>
         </div>
         <div style={card}>
@@ -743,7 +720,7 @@ const [beta, setBeta] = useState<number | null>(null);
             </datalist>
           </div>
           <div>
-            <label style={{ fontSize: 11, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>Amount ()</label>
+            <label style={{ fontSize: 11, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>Amount (₹)</label>
             <input
               type="number"
               value={whatIfAmount}

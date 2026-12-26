@@ -309,7 +309,11 @@ describe("LIVE-TODAY — TodayPanel render (the honest literals survive)", () =>
     expect(html).toContain("data-movers-panel");
     expect(html).toContain("Verdicts produced today");
     expect(html).toContain("none");
-    expect(html).toContain("No headlines yet");
+    // PR-W: the empty-news literal no longer claims "No headlines yet"
+    // (the live feed on /news routinely has items) — it scopes the claim
+    // to the latest check and points at the full feed.
+    expect(html).toContain("No market headlines in the latest check");
+    expect(html).not.toContain("No headlines yet");
     expect(html).toContain("not started");
     expect(html).toContain("IST");
   });
@@ -337,6 +341,6 @@ describe("LIVE-TODAY — TodayPanel render (the honest literals survive)", () =>
     expect(html).toContain("Markets close higher");
     expect(html).toContain("Economic Times");
     expect(html).toContain("12 min ago");
-    expect(html).not.toContain("No headlines yet");
+    expect(html).not.toContain("No market headlines in the latest check");
   });
 });

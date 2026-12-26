@@ -29,7 +29,9 @@ export default function PricingPage() {
 
   return (
     <main className="page-bg">
-      <div className="page-header">
+      {/* PR-W: sticky-offset guard so the fixed 52px shell header never
+          clips this page's header block. */}
+      <div className="page-header" style={{ scrollMarginTop: 52 }}>
         <div className="content-wrapper" style={{ padding: '0 24px' }}>
           <p style={{ fontSize: 11, fontFamily: 'JetBrains Mono', color: 'var(--text-muted)', marginBottom: 16, letterSpacing: 2 }}>
             <Link href="/" style={{ color: 'var(--accent-gold)', textDecoration: 'none' }}>RISHI TERMINAL</Link>

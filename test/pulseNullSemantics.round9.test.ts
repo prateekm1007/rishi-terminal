@@ -51,7 +51,11 @@ describe("/api/pulse/breadth — missing percentChange is not 'unchanged'", () =
       new Response(
         JSON.stringify({
           data: [
-            nseIndexRow({ indexSymbol: "NIFTY 50", percentChange: 1.2 }),
+            // PR-W universe: breadth buckets classify the SECTOR rows only
+            // (the rendered table) — the NIFTY 50 headline keeps its own
+            // tile and never enters the buckets (C36 coherence), so this
+            // fixture's advancing row is a sector (AUTO) instead.
+            nseIndexRow({ indexSymbol: "NIFTY AUTO", percentChange: 1.2 }),
             nseIndexRow({ indexSymbol: "NIFTY BANK", percentChange: -0.8 }),
             nseIndexRow({ indexSymbol: "NIFTY MIDCAP 100", percentChange: 0 }), // genuine flat
             nseIndexRow({ indexSymbol: "NIFTY SMALLCAP 100", percentChange: undefined }), // MISSING
@@ -81,7 +85,7 @@ describe("/api/pulse/breadth — missing percentChange is not 'unchanged'", () =
       new Response(
         JSON.stringify({
           data: [
-            nseIndexRow({ indexSymbol: "NIFTY 50", percentChange: 1.2 }),
+            nseIndexRow({ indexSymbol: "NIFTY AUTO", percentChange: 1.2 }),
             nseIndexRow({ indexSymbol: "NIFTY BANK", percentChange: 0.9 }),
           ],
         }),
@@ -94,6 +98,33 @@ describe("/api/pulse/breadth — missing percentChange is not 'unchanged'", () =
     expect(body.breadth.declines).toBe(0);
     // RED on main: ratio === advances (2) — a count posing as a ratio.
     expect(body.breadth.advanceDeclineRatio).toBeNull();
+  });
+
+  it("PR-W: the NIFTY 50 headline never enters the breadth buckets (sectors only)", async () => {
+    const { GET } = await import("@/app/api/pulse/breadth/route");
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+      new Response(
+        JSON.stringify({
+          data: [
+            nseIndexRow({ indexSymbol: "NIFTY 50", percentChange: 1.2 }),
+            nseIndexRow({ indexSymbol: "NIFTY BANK", percentChange: -0.8 }),
+            nseIndexRow({ indexSymbol: "NIFTY IT", percentChange: 0.5 }),
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+    const res = await GET();
+    const body = await res.json();
+    expect(res.status).toBe(200);
+    // headline tile data still transports...
+    expect(body.nifty.changePct).toBeCloseTo(1.2, 6);
+    // ...but buckets count ONLY the sector rows beside them (Banking, IT):
+    // the old 12-index count read DECLINING 11 over a 10-row table.
+    expect(body.breadth.advances).toBe(1);
+    expect(body.breadth.declines).toBe(1);
+    expect(body.breadth.total).toBe(2);
+    expect(body.breadth.total).toBe(body.sectors.length);
   });
 
   it("a sector's missing percentChange transports as null (JSON), not 0", async () => {

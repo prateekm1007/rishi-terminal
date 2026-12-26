@@ -15,10 +15,14 @@ export const metadata = routeMetadata({
 // TODAY-VERDICTS: this page was fully static (build-time) while its
 // tracking line claimed a state that could change at runtime. The
 // calibration track's state now derives from the verdicts ledger
-// (migration 036), so the page regenerates hourly to carry the SAME
+// (migration 036), so the page regenerates every 60 s to carry the SAME
 // line the Today panel renders (rule 14: one state source) — never a
 // build-baked "not started" that outlives the first recorded baseline.
-export const revalidate = 3600;
+// PR-W: same 60 s cadence as the homepage Today panel — the two surfaces
+// render ONE tracking state from ONE ledger read; divergent regeneration
+// windows were how "/" said "not started" while this page (correctly)
+// said "started" with the baseline count.
+export const revalidate = 60;
 
 /**
  * S2-01 (Round 13): the public methodology index. Statically generated
@@ -47,7 +51,7 @@ export default async function MethodologyPage() {
           style={{ fontSize: 13, color: 'var(--text-secondary)', padding: '10px 14px', marginTop: 16, border: '1px solid rgba(212,175,55,0.2)', borderRadius: 12 }}
         >
           Forward-return tracking: <strong style={{ color: 'var(--text-primary)' }}>{trackingStatusFor(tracking)}</strong> ({trackingLineFor(tracking)}) — the
-          S2-03/S2-04 calibration track&apos;s day-0 baselines are recorded alongside each produced verdict on live fundamentals (the verdicts ledger);
+          calibration track&apos;s day-0 baselines are recorded alongside each produced verdict on live fundamentals (the verdicts ledger);
           forward-return measurements begin after the next session close.
         </div>
 

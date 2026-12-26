@@ -169,11 +169,8 @@ export function StockTable({ stocks, onOpenIntelligence }: Props) {
           placeholder="Search symbols or company names..."
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className={`rounded-lg border px-4 py-2 text-sm font-mono transition ${
-            dark
-              ? "border-gray-700 bg-gray-900/50 text-gray-100 placeholder-gray-500"
-              : "border-gray-300 bg-white text-gray-900 placeholder-gray-400"
-          }`}
+          className="rounded-lg border px-4 py-2 text-sm font-mono transition border-gray-700 bg-gray-900 text-gray-100 placeholder-gray-500"
+          style={{ background: '#0B1020', color: '#F8FAFC' }}
         />
         {/* Audit retest 2026-10-02 (C.3): label-less select failed Lighthouse
             select-name — a screen reader announced nothing for this filter. */}
@@ -181,11 +178,8 @@ export function StockTable({ stocks, onOpenIntelligence }: Props) {
           value={sectorFilter}
           onChange={e => setSectorFilter(e.target.value)}
           aria-label="Filter by sector"
-          className={`rounded-lg border px-4 py-2 text-sm font-mono transition ${
-            dark
-              ? "border-gray-700 bg-gray-900/50 text-gray-100"
-              : "border-gray-300 bg-white text-gray-900"
-          }`}
+          className="rounded-lg border px-4 py-2 text-sm font-mono transition border-gray-700 bg-gray-900 text-gray-100"
+          style={{ background: '#0B1020', color: '#F8FAFC' }}
         >
           {sectors.map(s => (
             <option key={s} value={s}>

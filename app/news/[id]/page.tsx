@@ -3,6 +3,7 @@
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { NEWS_FEED } from '../../../data/news';
+import { isSportsNews } from '../../../lib/news/relevance';
 
 function impactColor(impact: string) {
   if (impact === 'POSITIVE') return '#10B981';
@@ -42,6 +43,8 @@ export default function NewsStory() {
     );
   }
 
+  // PR-W: a sports story gets no BULLISH/MARKET IMPACT framing at all.
+  const isSports = isSportsNews(news);
   const related = NEWS_FEED.filter(n =>
     n.id !== news.id && (
       n.category === news.category ||
@@ -73,7 +76,7 @@ export default function NewsStory() {
             {news.category} · {news.subCategory}
           </span>
           <span style={{ fontSize:9, color:impactColor(news.impact), background:`${impactColor(news.impact)}15`, border:`1px solid ${impactColor(news.impact)}30`, borderRadius:4, padding:'3px 10px', fontWeight:700 }}>
-            {news.impact === 'POSITIVE' ? '▲ BULLISH IMPACT' : news.impact === 'NEGATIVE' ? '▼ BEARISH IMPACT' : '→ NEUTRAL IMPACT'}
+            {isSports ? 'SPORTS — NO MARKET IMPACT ASSESSED' : news.impact === 'POSITIVE' ? '▲ BULLISH IMPACT' : news.impact === 'NEGATIVE' ? '▼ BEARISH IMPACT' : '→ NEUTRAL IMPACT'}
           </span>
           {news.isBreaking && (
             <span style={{ fontSize:9, color:'#EF4444', background:'#EF444420', border:'1px solid #EF444440', borderRadius:4, padding:'3px 10px', fontWeight:700 }}>
@@ -98,7 +101,8 @@ export default function NewsStory() {
           <span style={{ fontSize:11, color:'#334155' }}>🕐 {news.time} · {timeAgoLabel(news.minutesAgo)}</span>
         </div>
 
-        {/* IMPACT BANNER */}
+        {/* IMPACT BANNER — suppressed for sports items */}
+        {!isSports && (
         <div style={{ background:`${impactColor(news.impact)}10`, border:`1px solid ${impactColor(news.impact)}30`, borderLeft:`4px solid ${impactColor(news.impact)}`, borderRadius:8, padding:'14px 18px', marginBottom:24 }}>
           <div style={{ fontSize:9, color:impactColor(news.impact), letterSpacing:2, fontWeight:700, marginBottom:6 }}>
             MARKET IMPACT ANALYSIS
@@ -110,7 +114,7 @@ export default function NewsStory() {
               ? 'This news may create selling pressure on related stocks. Exercise caution and review your positions.'
               : 'This news is broadly neutral. Market reaction may be limited but monitor for any secondary effects.'}
           </div>
-        </div>
+        </div>)}
 
         {/* ARTICLE BODY */}
         <div style={{ background:'#09090F', border:'1px solid #1E293B', borderRadius:12, padding:28, marginBottom:24 }}>

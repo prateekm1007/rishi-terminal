@@ -9,7 +9,7 @@ import { AssetPriceChart } from '../terminal/AssetPriceChart';
 import { AssetTerminal } from '../terminal/AssetTerminal';
 import { adaptForex } from '../../lib/adapters/forexAdapter';
 import { dataQualityFromAssetInputs, verdictsAllowed } from '../../lib/dataQuality';
-import { presentationState, priceChartHeading } from '../../lib/pricePresentation';
+import { presentationState, priceChartHeading, observedPrice } from '../../lib/pricePresentation';
 import { ProvenanceChip, chipStateForPresentation } from '../shared/ProvenanceChip';
 
 const TABS = [
@@ -38,7 +38,7 @@ const MACRO_RISHIS = [
     name: 'Stanley Druckenmiller',
     initials: 'SD',
     lens: 'Macro Momentum',
-    philosophy: 'Earnings dont move the overall market; the Federal Reserve does.',
+    philosophy: "Earnings don't move the overall market; the Federal Reserve does.",
     bio: 'Managed the Quantum Fund alongside Soros (public record). Macro, currency and rate specialist.',
   },
 ];
@@ -99,7 +99,12 @@ export function ForexDetailClient({ pair }: { pair: ForexPair }) {
 const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
   // G7/G6 pattern (mirrors BondDetailClient): value + source state travel
   // together; an unobserved 24h change is null and renders '—', never 0.00%.
-  const displayRate = livePriceData?.price && livePriceData.price > 0 ? livePriceData.price : pair.spotRate;
+  // PR-W: the displayed spot is the OBSERVED price (live/cached via the
+  // one presentation owner) — never a reference-table fallback rendered
+  // as if observed beside a "no spot observation" note. The static
+  // reference rate survives only as the labelled analytics input below.
+  const observedSpot = observedPrice(livePriceData);
+  const displayRate = observedSpot ?? pair.spotRate;
   const displayChange: number | null = livePriceData
     ? (typeof livePriceData.changePercent24h === 'number' ? livePriceData.changePercent24h : null)
     : pair.change24h;
@@ -112,6 +117,12 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
 
   const change1D: number | null = livePair.change24h;
   const pppDeviation: number | null = (livePair.spotRate === null || livePair.pppValue === null || livePair.pppValue === 0) ? null : ((livePair.spotRate - livePair.pppValue) / livePair.pppValue * 100);
+  // PR-W: name the ACTUALLY missing input — with a spot on screen
+  // (92.9300) the old copy blamed a missing spot observation when the
+  // PPP fair value was the unobserved leg.
+  const pppUnavailableReason = livePair.spotRate === null
+    ? 'PPP deviation unavailable — no spot observation.'
+    : 'PPP deviation unavailable — no PPP fair-value observation.';
   const isOvervalued = livePair.spotRate !== null && livePair.pppValue !== null && livePair.spotRate > livePair.pppValue;
 
   // P0-5 (round 47, founder order: every surface calls the ONE verdict
@@ -119,7 +130,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
   // and PPP — all STATIC reference values (data/forex.ts). The spot rate
   // may be a live observation, but a verdict built on reference
   // indicators is a seed verdict: mixed provenance gates to no verdict.
-  const hasLiveSpot = !!(livePriceData?.price && livePriceData.price > 0);
+  const hasLiveSpot = observedSpot !== null;
   // Audit follow-up (2026-12-25): the spot's presentation state derives
   // from the observation's own status — a CACHED replay or STATIC
   // reference must never render bare (chip) or under a LIVE chart
@@ -144,7 +155,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
 
   const technicalEdge = [
     { metric: 'Carry Trade Yield', stockVal: livePair.interestDiff.diff === null ? null : Math.abs(livePair.interestDiff.diff), sectorAvg: 1.5, unit: '%', higherIsBetter: true, insight: livePair.interestDiff.diff === null ? 'Carry unavailable — no rate observation.' : livePair.interestDiff.diff > 1.5 ? `Strong positive carry of ${livePair.interestDiff.diff.toFixed(2)}% favors ${livePair.baseCurrency} longs` : 'Low carry yield — FX gains required for profitability' },
-    { metric: 'PPP Deviation', stockVal: pppDeviation === null ? null : Math.abs(pppDeviation), sectorAvg: 5, unit: '%', higherIsBetter: false, insight: pppDeviation === null ? 'PPP deviation unavailable — no spot observation.' : `${livePair.baseCurrency} is ${isOvervalued ? 'overvalued' : 'undervalued'} by ${Math.abs(pppDeviation).toFixed(1)}% vs PPP fair value` },
+    { metric: 'PPP Deviation', stockVal: pppDeviation === null ? null : Math.abs(pppDeviation), sectorAvg: 5, unit: '%', higherIsBetter: false, insight: pppDeviation === null ? pppUnavailableReason : `${livePair.baseCurrency} is ${isOvervalued ? 'overvalued' : 'undervalued'} by ${Math.abs(pppDeviation).toFixed(1)}% vs PPP fair value` },
     { metric: 'Volatility', stockVal: livePair.volatility, sectorAvg: 5, unit: '%', higherIsBetter: false, insight: livePair.volatility === null ? 'Volatility unavailable — no observation.' : livePair.volatility < 5 ? 'Low volatility — stable trend regime' : livePair.volatility < 7 ? 'Moderate volatility — size positions carefully' : 'High volatility — use tighter stops' },
     { metric: 'Rate Differential', stockVal: livePair.interestDiff.base, sectorAvg: livePair.interestDiff.quote, unit: '%', higherIsBetter: true, insight: (livePair.interestDiff.base === null || livePair.interestDiff.quote === null) ? 'Rate differential unavailable — no policy-rate observation.' : `${livePair.baseCurrency} at ${livePair.interestDiff.base.toFixed(2)}% vs ${livePair.quoteCurrency} at ${livePair.interestDiff.quote.toFixed(2)}%` },
   ];
@@ -193,7 +204,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
                 <div key={i} style={{ marginBottom: 10, padding: 12, background: 'rgba(17,24,39,0.8)', border: `1px solid ${good ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}`, borderRadius: 8 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
                     <span style={{ fontSize: 11, fontWeight: 700, color: '#F8FAFC' }}>{te.metric}</span>
-                    <span style={{ fontSize: 11, color: good ? '#22C55E' : '#EF4444', fontWeight: 700 }}>{te.stockVal === null ? 'Unavailable' : te.stockVal.toFixed(2)}{te.unit}</span>
+                    <span style={{ fontSize: 11, color: good ? '#22C55E' : '#EF4444', fontWeight: 700 }}>{te.stockVal === null ? 'Unavailable' : `${te.stockVal.toFixed(2)}${te.unit}`}</span>
                   </div>
                   <div style={{ fontSize: 10, color: '#D4AF37' }}>{te.insight}</div>
                 </div>
@@ -225,7 +236,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 24 }}>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6, flexWrap: 'wrap' }}>
                 <span style={{ fontSize: 32 }}>💱</span>
                 <h1 className="philosophy-heading" style={{ fontSize: 28, color: 'var(--accent-gold)', letterSpacing: 2 }}>{livePair.baseCurrency}/{livePair.quoteCurrency}</h1>
                 <span style={{ fontFamily: 'monospace', fontSize: 11, padding: '3px 8px', background: 'rgba(255,215,0,0.1)', border: '1px solid rgba(255,215,0,0.3)', borderRadius: 4, color: 'var(--accent-gold)' }}>{livePair.symbol}</span>
@@ -428,7 +439,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
               <div style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, borderLeft: '3px solid #D4AF37' }}>
                 <p style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0 }}>
                   {pppDeviation === null
-                    ? 'PPP deviation unavailable — no spot observation.'
+                    ? pppUnavailableReason
                     : isOvervalued
                     ? `${livePair.baseCurrency} is overvalued by ${Math.abs(pppDeviation).toFixed(1)}% vs ${livePair.quoteCurrency} based on PPP. Ray Dalio's debt cycle model suggests mean reversion risk.`
                     : `${livePair.baseCurrency} is undervalued by ${Math.abs(pppDeviation).toFixed(1)}% vs ${livePair.quoteCurrency} based on PPP. Druckenmiller sees potential upside catalyst if macro turns.`}
@@ -445,7 +456,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
                   <div key={i} style={{ marginBottom: 14, padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: `1px solid ${good ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}` }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                       <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>{te.metric}</span>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: good ? '#22C55E' : '#EF4444' }}>{te.stockVal === null ? 'Unavailable' : te.stockVal.toFixed(2)}{te.unit}</span>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: good ? '#22C55E' : '#EF4444' }}>{te.stockVal === null ? 'Unavailable' : `${te.stockVal.toFixed(2)}${te.unit}`}</span>
                     </div>
                     <div style={{ height: 6, background: 'rgba(51,65,85,0.5)', borderRadius: 3, marginBottom: 8, overflow: 'hidden' }}>
                       <div style={{ height: '100%', width: (te.stockVal === null ? 0 : Math.min(100, Math.abs(te.stockVal) * 10)) + '%', background: good ? '#22C55E' : '#EF4444', borderRadius: 3 }} />

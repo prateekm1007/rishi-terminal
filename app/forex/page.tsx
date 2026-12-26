@@ -159,6 +159,14 @@ export default function ForexPage() {
 
   const usdInrPair = enrichedPairs.find(p => p.symbol === 'USDINR');
   const eurInrPair = enrichedPairs.find(p => p.symbol === 'EURINR');
+  // PR-W: the header may say "Live" only over a genuine live observation
+  // (spotState 'live') — a CACHED replay or static roster must not ride
+  // under a Live badge (the /forex vs /forex/USDINR label divergence).
+  const liveSpotCount = enrichedPairs.filter(p => p.spotState === 'live').length;
+  // PR-W: the count above the "INR Cross Rates" label counts INR pairs
+  // only — the roster holds majors/crosses too, so the total read as a
+  // false "10 INR Cross Rates".
+  const inrPairCount = enrichedPairs.filter(p => p.baseCurrency === 'INR' || p.quoteCurrency === 'INR').length;
 
   const volColor = (vol: number) =>
     vol < 5 ? 'var(--accent-green)' : vol < 7 ? 'var(--accent-gold)' : 'var(--accent-red)';
@@ -188,7 +196,9 @@ export default function ForexPage() {
               </p>
               {lastUpdated && (
                 <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
-                  ⚡ Live • Updated {lastUpdated.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true }) + ' IST'}
+                  {liveSpotCount > 0
+                    ? `⚡ Live • Updated ${lastUpdated.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true })} IST`
+                    : `No live observations — showing static reference rates • Checked ${lastUpdated.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true })} IST`}
                 </div>
               )}
             </div>
@@ -198,7 +208,7 @@ export default function ForexPage() {
                 {t('forex.pairs')}
               </div>
               <div style={{ fontSize: 48, fontFamily: 'monospace', fontWeight: 700, color: 'var(--accent-gold)', lineHeight: 1 }}>
-                {enrichedPairs.length}
+                {inrPairCount}
               </div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>
                 {t('forex.inrCrossRates')}

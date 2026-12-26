@@ -14,6 +14,7 @@ import type { RishiScore } from '@/lib/types';
 import { loadPortfolio, type PortfolioHolding } from '@/lib/portfolio/index';
 import { useLivePrices } from '@/hooks/useLivePrices';
 import { valuePosition } from '@/lib/portfolio/valuation';
+import { sectorRegimeBucket } from '@/lib/lab/prWFace';
 import { useLanguage } from '../../lib/language';
 import InfoTip from '@/components/lab/InfoTip';
 
@@ -196,9 +197,9 @@ export default function IntelligenceTab({ rows }: Props) {
     const total = enriched.reduce((s, h) => s + (h.current ?? 0), 0);
     if (total <= 0) return { cyclical: 0, defensive: 0, label: 'Neutral', color: '#94A3B8' };
 
-    const cyclicalSectors = new Set(['Energy', 'Infra', 'Metals', 'Auto', 'Realty', 'Banking', 'Capital Goods', 'Industrials']);
-    const defensiveSectors = new Set(['Pharma', 'IT', 'FMCG', 'Utilities', 'Healthcare', 'Staples']);
-
+    // PR-W: IT no longer sits in the defensive bucket (export-led IT is
+    // pro-cyclical to global tech spend) — a one-stock TCS book must not
+    // read "100% Defensive". sectorRegimeBucket is the single owner.
     let cyclical = 0, defensive = 0;
     for (const h of enriched) {
       const sector = h.row?.sector ?? 'Unknown';
@@ -206,8 +207,9 @@ export default function IntelligenceTab({ rows }: Props) {
       // cyclical/defensive either, so it is skipped, not silently zeroed.
       if (h.current === null || total <= 0) continue;
       const w = h.current / total;
-      if (cyclicalSectors.has(sector)) cyclical += w;
-      else if (defensiveSectors.has(sector)) defensive += w;
+      const bucket = sectorRegimeBucket(sector);
+      if (bucket === 'cyclical') cyclical += w;
+      else if (bucket === 'defensive') defensive += w;
     }
 
     const cyclicalPct = Math.round(cyclical * 100);

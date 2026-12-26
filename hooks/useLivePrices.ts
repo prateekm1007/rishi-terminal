@@ -149,10 +149,13 @@ export function normalizeBatchEntry(
 }
 
 async function fetchChunk(symbols: string[]): Promise<{ entries: Record<string, BatchPriceEntry>; market: WireMarketState | null }> {
+  // PR-W: time-bounded — an unbounded fetch left useLivePrices' loading
+  // stuck true (e.g. /bonds AVG YTM rendering "..." forever).
   const response = await fetch('/api/prices/batch', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ symbols }),
+    signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok) throw new Error('Price API returned ' + response.status);
   const data = await response.json();

@@ -7,6 +7,7 @@ import { WorldMarketsGrid } from '../../components/markets/WorldMarketsGrid';
 import Link from 'next/link';
 import { useLanguage } from '../../lib/language';
 import { computePulseMood } from '../../lib/pulse/mood';
+import { evidenceRegimeMatches, fmtSignedPct, valueUnitLabel } from '../../lib/pulse/regimeGate';
 import {
   MACRO_REGIME as MACRO_REGIME_EN,
   MACRO_INDICATORS as MACRO_INDICATORS_EN,
@@ -454,7 +455,12 @@ export default function MarketPulsePage() {
   const pctStr = (k: string) => {
     const p = getPct(live(k));
     if (!Number.isFinite(p)) return '';
-    return (p >= 0 ? '+' : '') + p.toFixed(2) + '%';
+    // PR-W: shared formatter — a -0.001 tick rounds to +0.00%, never -0.00%.
+    return fmtSignedPct(p);
+  };
+  const btcPriceStr = () => {
+    const v = priceStr('BTC', 0);
+    return v === '—' ? v : '$' + v;
   };
 
   return (
@@ -562,7 +568,7 @@ export default function MarketPulsePage() {
               <StatBox label="BANK NIFTY" value={priceStr('BANK_NIFTY', 2)} sub={pctStr('BANK_NIFTY')} color={getPct(live('BANK_NIFTY')) >= 0 ? 'var(--green)' : 'var(--red)'} />
               <StatBox label="USD/INR" value={priceStr('USD/INR', 4)} sub={pctStr('USD/INR')} color={getPct(live('USD/INR')) >= 0 ? 'var(--red)' : 'var(--green)'} />
               <StatBox label="GOLD" value={priceStr('GOLD', 2)} sub={pctStr('GOLD')} color={getPct(live('GOLD')) >= 0 ? 'var(--green)' : 'var(--red)'} />
-              <StatBox label="BTC" value={priceStr('BTC', 0)} sub={pctStr('BTC')} color={getPct(live('BTC')) >= 0 ? 'var(--green)' : 'var(--red)'} />
+              <StatBox label="BTC" value={btcPriceStr()} sub={pctStr('BTC')} color={getPct(live('BTC')) >= 0 ? 'var(--green)' : 'var(--red)'} />
               <StatBox
                 label={t('pulse.overview.breadthLabel')}
                 value={breadth?.breadth?.advanceDeclineRatio ? String(breadth.breadth.advanceDeclineRatio) : '—'}
@@ -581,6 +587,11 @@ export default function MarketPulsePage() {
 
             <div className="card-unified">
               <SectionTitle emoji="📈" title={t('pulse.overview.sectorSnapshot')} />
+              {breadth?.generatedAt && (
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginBottom: 12 }}>
+                  As of {new Date(breadth.generatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true })} IST
+                </div>
+              )}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 12 }}>
                 {(breadth?.sectors || []).slice(0, 12).map((s: any) => {
                   // R9 §17: a missing sector change renders '—' with no
@@ -591,7 +602,7 @@ export default function MarketPulsePage() {
                     <div key={s.sector} className="card-unified" style={{ padding: 14 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
                         <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'var(--font-sans)' }}>{s.sector}</div>
-                        <div style={{ fontSize: 12, fontWeight: 800, color: col, fontFamily: 'var(--font-mono)' }}>{pct !== null ? ((pct >= 0 ? '+' : '') + pct.toFixed(2) + '%') : '—'}</div>
+                        <div style={{ fontSize: 12, fontWeight: 800, color: col, fontFamily: 'var(--font-mono)' }}>{fmtSignedPct(pct)}</div>
                       </div>
                       <div style={{ fontSize: 11, color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>
                         {t('pulse.overview.lastLabel')}: {safeNum(s.last) !== null ? Number(s.last).toFixed(2) : '—'}
@@ -630,7 +641,7 @@ export default function MarketPulsePage() {
                       fontFamily: 'var(--font-mono)',
                       color: ind.signal === 'bullish' ? 'var(--green)' : ind.signal === 'bearish' ? 'var(--red)' : 'var(--amber)'
                     }}>
-                      {ind.value}{ind.unit}
+                      {valueUnitLabel(ind.value, ind.unit)}
                     </div>
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1.6 }}>{ind.description}</div>
@@ -679,7 +690,7 @@ export default function MarketPulsePage() {
                         <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>{rate !== null ? rate.toFixed(4) : '—'}</div>
                       </div>
                       <div style={{ fontSize: 11, color: col, fontWeight: 800, fontFamily: 'var(--font-mono)' }}>
-                        {cpct !== null ? ((pos ? '+' : '') + cpct.toFixed(2) + '%') : '—'}
+                        {fmtSignedPct(cpct)}
                         {' '}
                         {(safeNum(c.change) !== null) ? '(' + (pos ? '+' : '') + Number(c.change).toFixed(4) + ')' : ''}
                       </div>
@@ -800,13 +811,16 @@ export default function MarketPulsePage() {
                 .filter((c: any) => activeLens === 'None' ? true : activeLens === 'All' || c.philosopher === activeLens || c.philosopher === 'All')
                 .map((c: any) => (
                   <div key={c.id} style={{ background: 'rgba(17,24,39,0.85)', border: '1px solid rgba(30,41,59,0.8)', borderRadius: 16, padding: 20, position: 'relative' }}>
-                    {c.regimeMatch && (
-                      <div style={{ position: 'absolute', top: 12, right: 12, fontSize: 9, color: 'var(--green)', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', padding: '4px 10px', borderRadius: 999, fontWeight: 700 }}>
+                    {/* PR-W: gated on CURRENT displayed indicators (CPI > 5%
+                        must not badge at CPI 4.85%) and in flow — the old
+                        absolute badge clipped the card title. */}
+                    {c.regimeMatch && evidenceRegimeMatches(c.id, MACRO_INDICATORS_LIVE) && (
+                      <div style={{ display: 'inline-block', fontSize: 9, color: 'var(--green)', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', padding: '4px 10px', borderRadius: 999, fontWeight: 700, marginBottom: 10 }}>
                         ✓ {t('pulse.evidence.regimeMatch')}
                       </div>
                     )}
 
-                    <div style={{ fontSize: 13, color: 'var(--text-primary)', fontWeight: 700, lineHeight: 1.4, marginBottom: 14, paddingRight: 100 }}>
+                    <div style={{ fontSize: 13, color: 'var(--text-primary)', fontWeight: 700, lineHeight: 1.4, marginBottom: 14 }}>
                       {c.title}
                     </div>
 
@@ -938,6 +952,13 @@ export default function MarketPulsePage() {
           <div>
             <div className="card-unified" style={{ padding: 20, marginBottom: 24 }}>
               <SectionTitle emoji="📈" title={t('pulse.breadth.title')} />
+              {/* PR-W: the snapshot's as-of stamp — last-close data on a
+                  weekend must not read as live. */}
+              {breadth?.generatedAt && (
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginBottom: 12 }}>
+                  As of {new Date(breadth.generatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true })} IST
+                </div>
+              )}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 14 }}>
                 <StatBox label={t('pulse.breadth.advancing')} value={breadth?.breadth ? String(breadth.breadth.advances) : '—'} color="var(--green)" />
                 <StatBox label={t('pulse.breadth.declining')} value={breadth?.breadth ? String(breadth.breadth.declines) : '—'} color="var(--red)" />
@@ -981,7 +1002,7 @@ export default function MarketPulsePage() {
                         <tr key={s.sector}>
                           <td style={{ fontWeight: 600 }}>{s.sector}</td>
                           <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{safeNum(s.last) !== null ? Number(s.last).toFixed(2) : '—'}</td>
-                          <td style={{ textAlign: 'right', fontWeight: 800, color: col }}>{pct !== null ? ((pct >= 0 ? '+' : '') + pct.toFixed(2) + '%') : '—'}</td>
+                          <td style={{ textAlign: 'right', fontWeight: 800, color: col }}>{fmtSignedPct(pct)}</td>
                           <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{safeNum(s.high) !== null ? Number(s.high).toFixed(2) : '—'}</td>
                           <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{safeNum(s.low) !== null ? Number(s.low).toFixed(2) : '—'}</td>
                           <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{safeNum(s.open) !== null ? Number(s.open).toFixed(2) : '—'}</td>
@@ -1033,7 +1054,7 @@ export default function MarketPulsePage() {
                           <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{safeNum(d.quantity) !== null ? Number(d.quantity).toLocaleString() : '—'}</td>
                           <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{safeNum(d.price) !== null ? Number(d.price).toFixed(2) : '—'}</td>
                           <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--accent-gold)' }}>{safeNum(d.value) !== null ? Number(d.value).toFixed(2) : '—'}</td>
-                          <td style={{ textAlign: 'right', fontWeight: 800, color: col }}>{pct !== null ? ((pct >= 0 ? '+' : '') + pct.toFixed(2) + '%') : '—'}</td>
+                          <td style={{ textAlign: 'right', fontWeight: 800, color: col }}>{fmtSignedPct(pct)}</td>
                           <td style={{ textAlign: 'right' }}>
                             {d.side ? (
                               <span style={{

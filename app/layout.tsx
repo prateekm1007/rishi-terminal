@@ -48,11 +48,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="theme-blue" suppressHydrationWarning style={{ margin: 0, padding: 0, overflowX: "hidden" }}>
         <script dangerouslySetInnerHTML={{__html: `
           (function() {
-            try {
-              var theme = localStorage.getItem('rishi.theme') || 'blue';
-              document.documentElement.classList.add('theme-' + theme);
-              document.body.classList.add('theme-' + theme);
-            } catch {}
+            // PR-W (ported from #538, sequenced after #539 removed the
+            // theme toggle): any stored rishi.theme from the retired
+            // toggle era is cleared and the one dark-blue theme always
+            // applies — a stale stored value must not resurrect a
+            // toggle-less theme variant on load.
+            try { localStorage.removeItem('rishi.theme'); } catch {}
+            document.documentElement.classList.add('theme-blue');
+            document.body.classList.add('theme-blue');
           })();
         `}} />
         <AuthProvider>

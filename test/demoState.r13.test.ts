@@ -41,7 +41,11 @@ describe("R13 — the Today view and the tracking line", () => {
     const page = read("app/methodology/page.tsx");
     expect(page).toContain("from '@/lib/demoState'");
     expect(page).toContain("data-methodology-tracking");
-    expect(page).toContain("S2-03/S2-04");
+    // PR-W: the internal S2-03/S2-04 code retired from the rendered
+    // page (founder audit leak) — the calibration wording stays, the
+    // code goes.
+    expect(page).not.toContain("S2-03/S2-04");
+    expect(page).toContain("calibration track");
     // TODAY-VERDICTS (founder order, 2026-10-14): the line still rides
     // the ONE source — now the state-derived pair (trackingLineFor /
     // trackingStatusFor, both exported by lib/demoState) fed by the
@@ -97,7 +101,9 @@ describe("R13 — the Today view and the tracking line", () => {
     // WITH the row's seed derivation).
     expect(panel).toContain("no live pick yet");
     expect(panel).toContain("not a verdict");
-    expect(panel).toContain("No headlines yet");
+    // PR-W: scoped honest empty-news literal (see movers.panel pin).
+    expect(panel).toContain("No market headlines in the latest check");
+    expect(panel).not.toContain("No headlines yet");
     // the tracking status rides the ONE source, not a local literal
     expect(panel).toContain("from '@/lib/demoState'");
     // TODAY-VERDICTS: the state-derived pair (lib/demoState exports

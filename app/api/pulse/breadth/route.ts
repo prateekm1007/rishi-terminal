@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { nseAllIndicesSchema, type NseIndex } from '@/lib/validation/schemas';
+import { classifyBreadth } from '@/lib/pulse/breadthClassify';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -44,22 +45,6 @@ export async function GET() {
     const energy    = bySymbol('NIFTY ENERGY');
     const infra     = bySymbol('NIFTY INFRA');
 
-    // Breadth: count advancing vs declining indices.
-    // Round 9 §17 (Rule 16): an index WITHOUT a disclosed percentChange is
-    // NOT "unchanged" — a missing observation is not a flat one. Such
-    // indices are counted as `unknown` and excluded from the three
-    // classified buckets; the ratio is null when declines = 0 (a count is
-    // not a ratio — the old code returned the advances count as one).
-    const allSectors = [nifty, bankNifty, midcap, smallcap, it, pharma, auto, fmcg, metal, realty, energy, infra].filter((i): i is NseIndex => Boolean(i));
-    const classified = allSectors.filter(
-      (i): i is NseIndex & { percentChange: number } =>
-        typeof i.percentChange === "number" && Number.isFinite(i.percentChange),
-    );
-    const advances  = classified.filter(i => i.percentChange > 0).length;
-    const declines  = classified.filter(i => i.percentChange < 0).length;
-    const unchanged = classified.filter(i => i.percentChange === 0).length;
-    const unknown   = allSectors.length - classified.length;
-
     // R9 §17: sector rows carry an explicit null for a missing percentChange
     // (undefined would serialize as an absent key — clients then coerce).
     const sectorData = [
@@ -87,6 +72,14 @@ export async function GET() {
       yearLow:    s.index.yearLow,
     }));
 
+    // PR-W (C36 coherence): breadth buckets classify EXACTLY the sector
+    // rows rendered beside them. The old count included the NIFTY 50 /
+    // BANK NIFTY headline indices, so DECLINING could read 11 over a
+    // 10-row table. Headline indices keep their own overview tiles.
+    // Round 9 §17 retained: a missing percentChange is `unknown`, never
+    // "unchanged"; ratio null when declines = 0.
+    const buckets = classifyBreadth(sectorData.map(s => ({ changePct: s.changePct })));
+
     return NextResponse.json({
       nifty: nifty ? {
         last:      nifty.last,
@@ -109,16 +102,16 @@ export async function GET() {
         low:       bankNifty.low,
       } : null,
       breadth: {
-        advances,
-        declines,
-        unchanged,
+        advances: buckets.advances,
+        declines: buckets.declines,
+        unchanged: buckets.unchanged,
         // R9 §17: indices with no disclosed percentChange — counted, not
         // silently relabelled "unchanged".
-        unknown,
-        total: allSectors.length,
+        unknown: buckets.unknown,
+        total: buckets.total,
         // R9 §17: a ratio needs a denominator; declines = 0 → null (the
         // raw counts above carry the truth).
-        advanceDeclineRatio: declines > 0 ? parseFloat((advances / declines).toFixed(2)) : null,
+        advanceDeclineRatio: buckets.advanceDeclineRatio,
       },
       sectors: sectorData,
       generatedAt: new Date().toISOString(),

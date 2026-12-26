@@ -42,8 +42,16 @@ describe("P1(a) MetricsPanel chip reflects displayed-set provenance", () => {
   });
 
   it("all-vendor displayed set → LIVE (positive control)", () => {
+    // PR-W (C35): LIVE also requires an observation stamp on every value;
+    // vendor attribution alone (asOf null) now reads MIXED — see
+    // test/pr-w-blindspots.test.ts.
+    const stamped = (v: number, s: Sourced<number>["source"]): Sourced<number> => ({
+      value: v,
+      source: s,
+      asOf: "2026-06-15",
+    });
     expect(
-      panelChipState([src(20.2, "vendor:screener"), src(8.9, "vendor:screener")]),
+      panelChipState([stamped(20.2, "vendor:screener"), stamped(8.9, "vendor:screener")]),
     ).toBe("LIVE");
   });
 

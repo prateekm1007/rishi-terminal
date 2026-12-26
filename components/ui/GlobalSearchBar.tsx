@@ -35,6 +35,9 @@ export function GlobalSearchBar() {
   const { track } = useActivationEvents(); // DEMO-5: fail-closed consent gate
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
+  // PR-W: a completed search with zero hits is an explicit state —
+  // the listbox renders "No results found" instead of silently hiding.
+  const [searched, setSearched] = useState(false);
   const [focused, setFocused] = useState(false);
   const [selected, setSelected] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -81,10 +84,15 @@ export function GlobalSearchBar() {
           signal: abortRef.current.signal,
           headers: { "Accept": "application/json" },
         });
-        if (!res.ok) return;
+        if (!res.ok) {
+          setResults([]);
+          setSearched(true);
+          return;
+        }
 
         const data = await res.json();
         setResults(Array.isArray(data?.results) ? data.results : []);
+        setSearched(true);
         setSelected(-1);
       } catch {
         // ignore aborts
@@ -103,6 +111,7 @@ export function GlobalSearchBar() {
       if (dropdownRef.current && dropdownRef.current.contains(t)) return;
       if (inputRef.current && inputRef.current.contains(t)) return;
       setResults([]);
+      setSearched(false);
       setFocused(false);
       setSelected(-1);
     }
@@ -142,7 +151,7 @@ export function GlobalSearchBar() {
     }
   };
 
-  const showDropdown = focused && results.length > 0;
+  const showDropdown = focused && (results.length > 0 || searched);
   // Audit 2026-10-02 (F): combobox/listbox semantics — the input announces
   // itself, its expansion, and the active option; options are real options.
   const listboxId = "global-search-listbox";
@@ -172,7 +181,7 @@ export function GlobalSearchBar() {
         <input
           ref={inputRef}
           value={query}
-          onChange={e => setQuery(e.target.value)}
+          onChange={e => { setQuery(e.target.value); setSearched(false); }}
           onFocus={() => setFocused(true)}
           onKeyDown={handleKey}
           placeholder="Search stocks, crypto, commodities, forex..."
@@ -214,7 +223,7 @@ export function GlobalSearchBar() {
 
         {query && (
           <button
-            onClick={() => { setQuery(""); setResults([]); inputRef.current?.focus(); }}
+            onClick={() => { setQuery(""); setResults([]); setSearched(false); inputRef.current?.focus(); }}
             style={{
               background: "none",
               border: "none",
@@ -251,6 +260,21 @@ export function GlobalSearchBar() {
             boxShadow: "0 16px 48px rgba(0,0,0,0.85)",
           }}
         >
+          {searched && results.length === 0 && (
+            <div
+              role="option"
+              aria-selected={false}
+              aria-disabled="true"
+              style={{
+                padding: "12px 16px",
+                fontSize: 12,
+                color: "#94A3B8",
+                fontFamily: "monospace",
+              }}
+            >
+              No results found for &ldquo;{query}&rdquo;
+            </div>
+          )}
           {results.map((r, i) => (
             <div
               key={r.category + ":" + r.symbol}

@@ -114,6 +114,12 @@ export function LegalDisclaimer() {
         >
           Full Disclaimer
         </button>
+        {' · '}
+        {/* PR-W: Terms & Privacy reachable from the persistent footer on
+            every page (previously only via sign-in). */}
+        <a href="/terms" style={{ color: '#D4AF37', textDecoration: 'underline' }}>Terms</a>
+        {' · '}
+        <a href="/privacy" style={{ color: '#D4AF37', textDecoration: 'underline' }}>Privacy</a>
       </div>
     </>
   );

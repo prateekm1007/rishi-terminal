@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { stressMoveLabel } from "@/lib/lab/prWFace";
 
 interface Holding {
   symbol: string;
@@ -112,7 +113,13 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
       };
     });
 
-    const marginOfSafety = totalCost > 0 ? ((totalValue - totalCost) / totalCost) * 100 : 0;
+    // PR-W: margin of safety is measured against INTRINSIC (fair) value,
+    // which this surface does not carry. The old computation substituted
+    // the P&L return on cost and labelled e.g. +22.7% "✓ Good — moderate
+    // safety margin" — a profit is not a safety margin (C1). No fair-value
+    // input is wired, so the honest value is Unavailable (null), and cost
+    // basis is never relabelled as intrinsic value.
+    const marginOfSafety: number | null = null;
     const top3Pct = sectorAllocation.slice(0, 3).reduce((s, a) => s + a.pct, 0);
     const hhi = sectorAllocation.reduce((s, a) => s + Math.pow(a.pct / 100, 2), 0);
     const diversificationScore = Math.round((1 - hhi) * 100);
@@ -132,8 +139,10 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
     );
   }
 
-  const mosColor = analysis.marginOfSafety >= 20 ? "#22C55E"
-    : analysis.marginOfSafety >= 0 ? "#F59E0B" : "#EF4444";
+  const mos: number | null = analysis.marginOfSafety;
+  const mosColor = mos === null ? "var(--text-muted)"
+    : mos >= 20 ? "#22C55E"
+    : mos >= 0 ? "#F59E0B" : "#EF4444";
 
   const concColor = analysis.top3Pct > 70 ? "#EF4444"
     : analysis.top3Pct > 50 ? "#F59E0B" : "#22C55E";
@@ -167,10 +176,12 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
           <>
             {sectionLabel("💎 MARGIN OF SAFETY")}
             <div style={{ fontSize: "36px", fontWeight: 900, color: mosColor, fontFamily: "JetBrains Mono, monospace", marginBottom: "8px" }}>
-              {analysis.marginOfSafety >= 0 ? "+" : ""}{analysis.marginOfSafety.toFixed(1)}%
+              {analysis.marginOfSafety === null ? "Unavailable" : `${analysis.marginOfSafety >= 0 ? "+" : ""}${(analysis.marginOfSafety as number).toFixed(1)}%`}
             </div>
             <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>
-              {analysis.marginOfSafety >= 30 ? "✅ Excellent — well below intrinsic value"
+              {analysis.marginOfSafety === null
+                ? "Intrinsic (fair) value is not available for these holdings, so no margin of safety can be computed. Return on cost is shown in Overview — it is not a safety margin."
+                : analysis.marginOfSafety >= 30 ? "✅ Excellent margin vs intrinsic value"
                 : analysis.marginOfSafety >= 15 ? "✓ Good — moderate safety margin"
                 : analysis.marginOfSafety >= 0 ? "⚠ Fair — limited margin of safety"
                 : "🔴 Underwater — portfolio in loss"}
@@ -178,7 +189,7 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
             <div style={{ marginTop: "12px", height: "8px", background: "rgba(51,65,85,0.5)", borderRadius: "4px", overflow: "hidden" }}>
               <div style={{
                 height: "100%",
-                width: Math.min(100, Math.abs(analysis.marginOfSafety)) + "%",
+                width: analysis.marginOfSafety === null ? "0%" : Math.min(100, Math.abs(analysis.marginOfSafety)) + "%",
                 background: mosColor, borderRadius: "4px",
                 transition: "width 0.8s ease",
               }} />
@@ -298,8 +309,8 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
                 <div style={{ fontSize: "16px", fontWeight: 800, color: "#F8FAFC", fontFamily: "JetBrains Mono, monospace" }}>
                   {st.projectedValue.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
                 </div>
-                <div style={{ fontSize: "13px", fontWeight: 700, color: st.color, fontFamily: "JetBrains Mono, monospace", marginTop: "4px" }}>
-                  Loss: {Math.abs(st.loss).toLocaleString("en-IN", { maximumFractionDigits: 0 })}</div><div style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "6px" }}>Sectors: {(st as any).affectedSectors?.join(", ")}
+                <div style={{ fontSize: "13px", fontWeight: 700, color: st.loss > 0 ? "#22C55E" : st.color, fontFamily: "JetBrains Mono, monospace", marginTop: "4px" }}>
+                  {stressMoveLabel(st.loss)}: {st.loss > 0 ? "+" : ""}{st.loss.toLocaleString("en-IN", { maximumFractionDigits: 0 })}</div><div style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "6px" }}>Sectors: {(st as any).affectedSectors?.join(", ")}
                 </div>
               </div>
             ))}

@@ -58,12 +58,14 @@ describe("U2 — toPriceData (SSR→client mapper, pure)", () => {
   it("preserves disclosed values and nulls verbatim — never zero-fills", () => {
     const mapped = toPriceData({
       symbol: "TCS", price: 3120.5, change: null, volume24h: null,
+      marketCap: null,
       source: "yahoo-bulk", status: "CACHED",
       observedAt: null, lastUpdated: null,
       marketOpen: true, marketFreshness: "live-delayed", sessionDate: "2026-10-02",
     });
     expect(mapped).toEqual({
-      price: 3120.5, change: null, changePercent24h: null, volume24h: null, lastUpdated: null,
+      price: 3120.5, change: null, changePercent24h: null, volume24h: null,
+      marketCap: null, lastUpdated: null,
       // Round 9: provenance fields ride through the SSR snapshot verbatim.
       status: "CACHED", source: "yahoo-bulk",
     });
@@ -84,6 +86,7 @@ describe("U2 — toPriceData (SSR→client mapper, pure)", () => {
     });
     expect(mapped).toEqual({
       price: 66000, change: 1.5, changePercent24h: 1.5, volume24h: 900_000_000,
+      marketCap: null,
       lastUpdated: "2026-10-02T04:29:00.000Z",
       status: "LIVE", source: "coingecko",
     });
@@ -104,7 +107,8 @@ describe("U2 — initialPriceSnapshot (SSR surface)", () => {
       expect(symbols).toEqual(["TCS", "WIPRO"]); // the whole list rides ONE read
       return {
         TCS: {
-          symbol: "TCS", price: 3120.5, change: 0.62, volume24h: null, source: "yahoo-bulk",
+          symbol: "TCS", price: 3120.5, change: 0.62, volume24h: null,
+      marketCap: null, source: "yahoo-bulk",
           status: "CACHED", observedAt: "2026-10-02T04:29:00.000Z", lastUpdated: "2026-10-02T04:29:00.000Z",
           marketOpen: true, marketFreshness: "live-delayed", sessionDate: "2026-10-02",
         },
@@ -124,7 +128,8 @@ describe("U2 — initialPriceSnapshot (SSR surface)", () => {
       expect(symbols).toEqual(["NIFTY50", "BTC", "GOLD"]);
       return {
         NIFTY50: {
-          symbol: "NIFTY50", price: 25312.4, change: -0.31, volume24h: null, source: "yahoo-index",
+          symbol: "NIFTY50", price: 25312.4, change: -0.31, volume24h: null,
+      marketCap: null, source: "yahoo-index",
           status: "CACHED", observedAt: "2026-10-05T04:31:00.000Z", lastUpdated: "2026-10-05T04:31:00.000Z",
           marketOpen: true, marketFreshness: "live-delayed", sessionDate: "2026-10-05",
         },

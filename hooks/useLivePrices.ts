@@ -153,6 +153,9 @@ async function fetchChunk(symbols: string[]): Promise<{ entries: Record<string, 
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ symbols }),
+    // PR-W (1d821355): a hung batch fetch must not strand consumers in
+    // `loading` forever (the bonds "AVG YTM ..." tile, stuck charts).
+    signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) throw new Error('Price API returned ' + response.status);
   const data = await response.json();

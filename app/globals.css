@@ -7,9 +7,9 @@
 *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
 
 :root {
-  /* W1.5: the app is dark-only — declare it so native form controls
-     (search inputs, selects, scrollbars) render dark instead of the
-     browser's white default (the live /stocks audit defect). */
+  /* W1.5 + PR-W (1d821355): the app is dark-only — declare it so native
+     form controls (search inputs, selects, scrollbars) render dark
+     instead of the browser's white default (the live /stocks defect). */
   color-scheme: dark;
   --bg-void:        #020408;
   --bg-primary:     #0A0F1C;
@@ -1471,6 +1471,8 @@ body.theme-dark {
 .shell-main {
   margin-left: 220px;
   margin-top: 52px;
+  /* PR-W: reserve space under fixed 52px TopBar so sticky bars don't clip under header */
+  scroll-padding-top: 52px;
   flex: 1;
   min-height: calc(100vh - 52px);
   overflow-x: hidden;

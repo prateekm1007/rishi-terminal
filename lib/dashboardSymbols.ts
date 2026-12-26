@@ -8,6 +8,17 @@
 
 export const TICKER_SYMS = ["NIFTY50","SENSEX","BANK_NIFTY","SPX","DJI","IXIC","DAX","FTSE","HSI","BTC","ETH","GOLD","SILVER","WTI","SOL"];
 
+/**
+ * PR-W (1d821355): display labels for the ticker strip. The internal
+ * symbol `BANK_NIFTY` rendered verbatim in the strip ("BANK_NIFTY");
+ * labels come from here (the ONE owner), falling back to the symbol.
+ * Internal keys stay (lib/livePrice, api/prices match on them).
+ */
+export const TICKER_LABELS: Record<string, string> = {
+  NIFTY50: "NIFTY 50",
+  BANK_NIFTY: "BANK NIFTY",
+};
+
 export const TOP_CRYPTO = [
   { symbol:"BTC", name:"Bitcoin",  icon:"₿", color:"#F7931A" },
   { symbol:"ETH", name:"Ethereum", icon:"Ξ", color:"#627EEA" },

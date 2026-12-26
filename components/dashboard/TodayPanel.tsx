@@ -208,9 +208,14 @@ export function TodayPanel({
           <strong data-tracking-status style={{ color: "var(--text-secondary)" }}>
             {trackingStatusFor(tracking)}
           </strong>{" "}
-          ({trackingLineFor(tracking)}) —{" "}
-          <Link href="/methodology" style={{ color: "var(--text-secondary)", textDecoration: "underline", textDecorationColor: "rgba(148,163,184,0.6)", textUnderlineOffset: 2 }}>methodology</Link> carries the
-          same line; forward-return measurements begin after the next session close.
+          ({trackingLineFor(tracking)})
+          {tracking && tracking.baselines > 0 ? (
+            <>
+              {" "}—{" "}
+              <Link href="/methodology" style={{ color: "var(--text-secondary)", textDecoration: "underline", textDecorationColor: "rgba(148,163,184,0.6)", textUnderlineOffset: 2 }}>methodology</Link> carries the
+              same line; forward-return measurements begin after the next session close.
+            </>
+          ) : null}
         </div>
       </div>
     </section>

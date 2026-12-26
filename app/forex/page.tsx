@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FOREX_PAIRS } from '../../data/forex';
 import { ProvenanceChip, chipStateForPresentation } from '../../components/shared/ProvenanceChip';
-import { presentationState, type PresentationState } from '../../lib/pricePresentation';
+import { aggregatePresentationState, latestObservedAt, presentationState, type PresentationState } from '../../lib/pricePresentation'; // PR-W: header state derived from entries
 import { useLanguage } from '../../lib/language';
 import { useLivePrices } from '../../hooks/useLivePrices';
 
@@ -97,7 +97,11 @@ export default function ForexPage() {
 
   // Extract symbols for live price fetching
   const symbols = useMemo(() => pairList.map(p => p.pair), []);
-  const { prices, loading, error, lastUpdated } = useLivePrices(symbols);
+  const { prices, loading, error } = useLivePrices(symbols);
+
+  // PR-W (1d821355): header provenance from the ENTRIES, never fetch clock.
+  const headerState = aggregatePresentationState(Object.values(prices));
+  const headerObservedAt = latestObservedAt(Object.values(prices));
 
   // Merge the price overlay with static data. Audit 2026-10-02 (P1): a pair
   // without a live quote keeps its STATIC reference values but is labelled;
@@ -188,9 +192,15 @@ export default function ForexPage() {
               <p style={{ fontSize: 13, color: 'var(--text-secondary)', maxWidth: 480, lineHeight: 1.6 }}>
                 {t('forex.subtitle')}
               </p>
-              {liveSpotCount > 0 && lastUpdated ? (
+              {/* #532 gate (genuine LIVE count) + PR-W (1d821355): the stamp's
+                  time is the latest DISCLOSED observation time from the
+                  entries — never the fetch clock (lastUpdated). */}
+              {liveSpotCount > 0 ? (
                 <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
-                  ⚡ Live • Updated {lastUpdated.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true }) + ' IST'}
+                  {headerState.toUpperCase()}
+                  {headerObservedAt
+                    ? ` • Live • Updated ${headerObservedAt}`
+                    : ' • no observation time disclosed'}
                 </div>
               ) : (
                 <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>

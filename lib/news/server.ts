@@ -418,19 +418,16 @@ async function aggregateLiveNewsUncached(region?: string | null): Promise<LiveNe
     : RSS_FEEDS;
 
   const results = await Promise.allSettled(feedsToFetch.map(f => fetchFeed(f)));
-  const seen = new Set<string>();
   const all: LiveNewsItem[] = [];
 
   results.forEach(r => {
     if (r.status !== 'fulfilled') return;
-
-    r.value.forEach(item => {
-      const key = headlineKey(item.headline);
-      if (!key || seen.has(key)) return;
-      seen.add(key);
-      all.push(item);
-    });
+    r.value.forEach(item => all.push(item));
   });
+
+  // PR-W: one dedupe owner (dedupeLiveNews) — GLOBAL wire copies win over
+  // INDIA-feed copies of the same headline (see its doc comment).
+  all.splice(0, all.length, ...dedupeLiveNews(all));
 
   all.sort((a, b) => a.minutesAgo - b.minutesAgo);
   return all;
@@ -449,3 +446,29 @@ export function liveNewsFeedCount(region?: string | null): number {
 }
 
 export { MAX_AGE_MINUTES };
+
+export { parseJsonBodyText } from '@/lib/chat/safeBody';
+
+/**
+ * PR-W (1d821355): dedupe by headline key with region precedence.
+ *
+ * The same wire story is syndicated into India feeds AND global feeds
+ * (an ET/Investing copy of a Xerox Corp story). First-seen-wins kept the
+ * INDIA copy (India feeds are fetched first), tagging a US wire story
+ * "IN INDIA". When the identical headline exists in both, the GLOBAL
+ * (wire-origin) copy wins; every other collision keeps first-seen order.
+ */
+export function dedupeLiveNews<T extends { headline: string; region: string }>(items: readonly T[]): T[] {
+  const byKey = new Map<string, T>();
+  for (const item of items) {
+    const key = headlineKey(item.headline);
+    if (!key) continue;
+    const existing = byKey.get(key);
+    if (!existing) {
+      byKey.set(key, item);
+    } else if (existing.region === 'INDIA' && item.region === 'GLOBAL') {
+      byKey.set(key, item);
+    }
+  }
+  return [...byKey.values()];
+}

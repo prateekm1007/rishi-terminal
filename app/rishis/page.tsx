@@ -146,8 +146,11 @@ export default function ChatWithRishisPage() {
 
   const rankColor = RANK_COLORS[selectedRishi.rank] || '#888';
 
+  // PR-W (1d821355): height accounts for the shell offsets — the fixed
+  // TopBar (52px) + the LazyGlobalSearchBar row (~56px incl. padding) —
+  // so the chat header/footer are never clipped by the shell.
   return (
-    <div style={{ display: 'flex', height: 'calc(100vh - 60px)', background: 'var(--bg-primary)', color: 'var(--text-primary)', overflow: 'hidden' }}>
+    <div style={{ display: 'flex', height: 'calc(100dvh - 108px)', background: 'var(--bg-primary)', color: 'var(--text-primary)', overflow: 'hidden' }}>
 
       {/* ── LEFT PANEL: Rishi List ── */}
       <div style={{ width: 280, borderRight: '1px solid var(--border-primary)', display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
@@ -261,7 +264,7 @@ export default function ChatWithRishisPage() {
         </div>
 
         {/* Messages */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div role="region" aria-label="Rishi details" tabIndex={0} style={{ flex: 1, overflowY: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
 
           {/* Empty state */}
           {currentMessages.length === 0 && (

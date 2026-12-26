@@ -114,6 +114,23 @@ export function LegalDisclaimer() {
         >
           Full Disclaimer
         </button>
+        {/* PR-W (1d821355): Terms & Privacy reachable from the footer on
+            every page (were modal/page-buried only). Same footer colors
+            (test/footer.contrast pins the pair). */}
+        {' · '}
+        <a
+          href="/terms"
+          style={{ color: '#D4AF37', fontSize: '10px', fontFamily: 'monospace', textDecoration: 'underline' }}
+        >
+          Terms
+        </a>
+        {' · '}
+        <a
+          href="/privacy"
+          style={{ color: '#D4AF37', fontSize: '10px', fontFamily: 'monospace', textDecoration: 'underline' }}
+        >
+          Privacy
+        </a>
       </div>
     </>
   );

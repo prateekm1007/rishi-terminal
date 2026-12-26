@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { nseAllIndicesSchema, type NseIndex } from '@/lib/validation/schemas';
+import { computeBreadth } from '@/lib/pulse/breadthCompute'; // PR-W: one counting owner over the rendered rows
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -50,18 +51,11 @@ export async function GET() {
     // indices are counted as `unknown` and excluded from the three
     // classified buckets; the ratio is null when declines = 0 (a count is
     // not a ratio — the old code returned the advances count as one).
-    const allSectors = [nifty, bankNifty, midcap, smallcap, it, pharma, auto, fmcg, metal, realty, energy, infra].filter((i): i is NseIndex => Boolean(i));
-    const classified = allSectors.filter(
-      (i): i is NseIndex & { percentChange: number } =>
-        typeof i.percentChange === "number" && Number.isFinite(i.percentChange),
-    );
-    const advances  = classified.filter(i => i.percentChange > 0).length;
-    const declines  = classified.filter(i => i.percentChange < 0).length;
-    const unchanged = classified.filter(i => i.percentChange === 0).length;
-    const unknown   = allSectors.length - classified.length;
-
-    // R9 §17: sector rows carry an explicit null for a missing percentChange
-    // (undefined would serialize as an absent key — clients then coerce).
+    //
+    // PR-W (1d821355): ONE universe — the rows the sectors table renders.
+    // The old count included NIFTY 50 itself (12) while the table rendered
+    // 11 sector rows, so "DECLINING: 11" stood over a 10-row table. The
+    // counts now derive from sectorData via computeBreadth (the one owner).
     const sectorData = [
       { sector: 'IT',       index: it,       symbol: 'NIFTY IT' },
       { sector: 'Pharma',   index: pharma,   symbol: 'NIFTY PHARMA' },
@@ -108,18 +102,10 @@ export async function GET() {
         high:      bankNifty.high,
         low:       bankNifty.low,
       } : null,
-      breadth: {
-        advances,
-        declines,
-        unchanged,
-        // R9 §17: indices with no disclosed percentChange — counted, not
-        // silently relabelled "unchanged".
-        unknown,
-        total: allSectors.length,
-        // R9 §17: a ratio needs a denominator; declines = 0 → null (the
-        // raw counts above carry the truth).
-        advanceDeclineRatio: declines > 0 ? parseFloat((advances / declines).toFixed(2)) : null,
-      },
+      // PR-W: computed AFTER sectorData from exactly the rendered rows
+      // (computeBreadth: missing changePct -> unknown, ratio null when
+      // declines = 0 — R9 §17 semantics preserved, universe unified).
+      breadth: computeBreadth(sectorData),
       sectors: sectorData,
       generatedAt: new Date().toISOString(),
     }, {

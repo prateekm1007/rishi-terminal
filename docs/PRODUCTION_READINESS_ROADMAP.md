@@ -1,7 +1,7 @@
 # Rishi Terminal — Production Readiness Roadmap (10/10)
 
 **Task token:** PRR  
-**Snapshot baseline:** `main` at `a3589913e6516e9c06d73bd23f444dd2f9d1e73f` (2026-12-25 14:21:23 UTC) — refreshed from `cb393e1` on 2026-12-25T14:35Z; the previous baseline and its 4.7/10 estimate are historical, see the status companion  
+**Snapshot baseline:** `main` at `6621d867b6e9d80dcec04acf7a9116dd0e08ddcb` (merge of #527, 2026-12-25T19:58:45Z) — refreshed 2026-12-26T02:11Z; deployment to this SHA verified live via `/api/version`. The previous baseline (`a358991`, 2026-12-25T14:35Z census) and the `cb393e1` 4.7/10 estimate are historical, see the status companion §13 for the current census and acceptance register  
 **Status companion:** [PRODUCTION_READINESS_STATUS.md](./PRODUCTION_READINESS_STATUS.md)  
 **Governing law:** [CONSTITUTION.md](../CONSTITUTION.md)  
 **AI architecture authority:** [INTELLIGENCE_ROADMAP.md](./INTELLIGENCE_ROADMAP.md)  
@@ -13,7 +13,7 @@ This document defines the product-level route from the audited repository baseli
 
 It is an **acceptance and delivery overlay**, not a replacement for existing governance or architecture:
 
-- `CONSTITUTION.md` remains the engineering law. Its C1–C33 controls and applicable appendices prevail over this roadmap.
+- `CONSTITUTION.md` remains the engineering law. Its C1–C42 controls and applicable appendices prevail over this roadmap.
 - `docs/INTELLIGENCE_ROADMAP.md` remains the sequencing and architecture authority for the intelligence programme. Its canonical insight contract, temporal memory, event/materiality, cache, grounding and AI loop must be reused.
 - `docs/FOUNDER_DECISIONS.md` remains the single live register for founder orders and licensing status.
 - `docs/DATA_PROVIDER_MATRIX.md` remains the source-by-source provider and rights register.
@@ -306,5 +306,18 @@ The status file is a current snapshot. Historical evidence files must never be r
 ## 9. Immediate execution queue at the baseline
 
 The dated, evidence-backed task order is in the status companion. The first work is to stabilize and reconcile the existing data-integrity PR queue, repair demonstrated build defects, complete full CI on current-base candidates, and then produce the complete financial-field inventory. Do not launch cosmetic redesign or new intelligence surfaces while P0 data-integrity defects remain. Execute PRR-4A.1 reproduction only after the financial-data P0 queue is reconciled; complete functional/search and detail-template work before theme rollout.
+
+### 9.1 Refresh at `6621d86` (2026-12-26T02:11Z) — queue order
+
+Evidence: status companion §13 (24-PR census, Step-1 live probes, acceptance register). Since the `a358991` census, main gained #520 (`ab96ee2`), #499 (`9bca9cc`), #521 (`ea53447`), #524 (`c517bb3`), #522 (`3f7923a`), #523 (`434969b`) and #527 (`6621d86`, migration 042). Production now serves `6621d86`; prices remain stale (last ingest 2026-11-23) until the founder sets the `licence-safe-ingest` environment secrets for #527's lane (OWNER_ACTION, see `docs/FOUNDER_DECISIONS.md`).
+
+Execution order from this baseline:
+
+1. **Triage the licence-safe lanes** #526 (ECB/Frankfurter FX) and #528 (World Bank macro) on their owner branches: update onto `6621d86`, distinguish cadence-gate Lint failures from code failures (C42), require 5/5 EXECUTED green on the exact head, then merge in C8 slots. Do not duplicate them from another branch (C27).
+2. **#509 stays CI-only** until FD-33 is recorded ACCEPT/DECLINE; **#500 serialises after #509** (`lib/livePrice.ts` collision).
+3. **Integrity queue, serial owner lanes:** #493 → #494 → #495 (all DIRTY at census; owner rebase first), with #488 serialised against #495 on `app/api/history/route.ts`; then the small PR-F lanes #490/#491/#492 rebased onto current main.
+4. **Long-tail disposition:** #347–#430 each get an explicit rebase/reuse or close-as-superseded decision; docs-only PRs (#405/#406/#407) may merge exempt from C8 once clean and current-base green.
+5. **Unowned follow-ups** (no open PR): US10Y static-coupon render, RRVL registry removal (896→895) with its count tests, APLAPOLLO movers-extreme quarantine pending corporate-action clearance, `/news` absolute dates, and the Step-1 residuals (fundamentals `lastUpdated` attestation, commodities Cotton REFERENCE-vs-0.68, `/pulse` macro render, five ex-404 routes).
+6. **Founder-gated, unchanged:** FD-33 decision; `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_PAT` in env `licence-safe-ingest`; CMC Basic key issue; RBI DBIE counsel confirmation; NSE letter archive/scope verification; FBIL/CCIL permission for live G-Sec; staging project + approved RTO/RPO (C40/C41 NOT SATISFIED).
 
 **Release principle:** accuracy before coverage; provenance before verdicts; production proof before completion; independent audit before 10/10.

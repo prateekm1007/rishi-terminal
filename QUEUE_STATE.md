@@ -1,4 +1,4 @@
-# QUEUE STATE — 2026-12-26T02:11Z refresh (baseline `6621d86`; 24-PR census)
+# QUEUE STATE — 2026-12-26T05:45Z refresh (baseline `48c2d72`; 29-PR census)
 
 > Carried onto `ab96ee2` by the session lane after #511 went dirty. Lane
 > identifiers are corrected to what actually merged; every status line below
@@ -8,7 +8,51 @@ out-of-repo handoff as not done). English-only (C10). Re-read CONSTITUTION.md
 v4 (C1–C42) and AGENT.md before acting. One task per branch; C8: at most one
 production-relevant merge per hour.
 
-## Current queue — 2026-12-26T02:11Z (supersedes the sections below)
+## Current queue — 2026-12-26T05:45Z `[coder-71526897]` (supersedes 02:11Z)
+
+Baseline `main` = `48c2d72` (#540 merged 2026-12-26T05:19:38Z). Next C8 slot
+**2026-12-26T06:19:38Z** (max 1 production-relevant merge/hour; docs-only exempt).
+29 open PRs after this refresh's duplicate closures.
+
+1. **Merge order #545 → #532 (auditor-directed; steward comments on both PRs).**
+   #545 (`afd516e`, 9 files) first at 06:19:38Z: full rerun of run `51903409014`
+   so Lighthouse + Playwright EXECUTE (currently SKIPPED, C42 — skipped is never
+   pass), merge only on 5/5 PASS on exact head, then verify live SHA via
+   `/api/version` and smoke `/pulse?tab=rotation|currency|markets` (C6).
+   #532 (`edee7d1b`, 25 files) second, next C8 slot: update onto post-#545 main,
+   rerun 5/5 EXECUTED, merge. Collision proof: trial merge #532+#545 in isolated
+   worktree auto-merged clean (0 unmerged, 0 markers); merged tree grepped with
+   both intents present (monotonic `forwardBias` + Banking 0/0 Neutral AND null
+   `HISTORICAL_CORRELATIONS`). Both Lint reds are the C8 cadence step only
+   (all code steps SKIPPED per job-step API — no code verdict yet, either PR).
+   Vercel correction: #545 `Vercel – rishi-terminal` was `Canceled by Ignored
+   Build Step`, NOT a passing preview deployment; never claim otherwise (C42).
+2. **Duplicates closed (branches KEPT for salvage; decisions reversible).**
+   PR-W2: #546 + #547 closed → canonical #545 (earliest 05:32Z, C14).
+   Salvage lane **W2b**: block-deal as-of/₹, `pctFormat` sub-0.1% precision,
+   bond missing-spread copy, LanguageSelector Indic stack (brief/regime-gating
+   already covered by #532/#542).
+   PR-W5: #544 closed → canonical #543 (earliest 05:09Z, C14; shared files all
+   differ). Salvage lane **W5b**: AssetPriceChart seed-flash removal,
+   `quoteChartContract` divergence banner.
+   PR-W: #541 closed → canonical #542 (C14 deviation, evidenced: #541
+   CONFLICTING/DIRTY 43 files vs #542 MERGEABLE 35 files at 05:44Z; 23 shared
+   files differ). Salvage lane **PR-Wb**: layout theme-clear, GlobalSearchBar,
+   MetricsPanel/TechnicalIndicators, history/timeout hooks (do NOT transplant
+   #541's ratchet-baseline cut blindly). #542 serialises after #532 (pulse overlap).
+3. **OWNER_ACTION (unchanged, founder-only):** FD-33 reply `ACCEPT`/`DECLINE`;
+   env `licence-safe-ingest` set `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` +
+   `SUPABASE_PAT`; set `ALERTS_UNSUB_SECRET` if unreachable by runner; flip ON
+   "Require a pull request before merging" (rule `88339791`); LIC gates —
+   executed vendor licences + free `CMC_API_KEY` + `dbie@rbi.org.in` + public
+   contact email.
+4. **Handoff (C15):** branch `arena/71526897-rishi-terminal`; pushed HEAD = this
+   PR's head; last CI runs #545=`51903409014` (2 PASS/1 cadence FAIL/2 SKIP),
+   #532=`51904169490` (same shape); pending: post-window reruns + merges above;
+   C8 next safe merge `2026-12-26T06:19:38Z`; next exact command after window:
+   `gh run rerun 51903409014 --repo prateekm1007/rishi-terminal`.
+
+## Current queue — 2026-12-26T02:11Z (historical; superseded above)
 
 Full evidence: `docs/PRODUCTION_READINESS_STATUS.md` §13. Baseline `main` =
 `6621d86` (#527, migration 042), verified deployed via `/api/version`.

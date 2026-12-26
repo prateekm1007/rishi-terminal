@@ -871,17 +871,17 @@ export default function MarketPulsePage() {
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 14 }}>
                       <div style={{ background: 'rgba(31,41,59,0.6)', border: '1px solid rgba(51,65,85,0.5)', borderRadius: 10, padding: 12, textAlign: 'center' }}>
                         <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>{t('pulse.evidence.winRate')}</div>
-                        <div style={{ fontSize: 20, fontWeight: 900, color: c.winRate >= 75 ? 'var(--green)' : c.winRate >= 60 ? 'var(--amber)' : 'var(--red)' }}>
-                          {c.winRate}%
+                        <div style={{ fontSize: 20, fontWeight: 900, color: c.winRate === null ? 'var(--text-muted)' : c.winRate >= 75 ? 'var(--green)' : c.winRate >= 60 ? 'var(--amber)' : 'var(--red)' }}>
+                          {c.winRate === null ? '—' : c.winRate + '%'}
                         </div>
                       </div>
                       <div style={{ background: 'rgba(31,41,59,0.6)', border: '1px solid rgba(51,65,85,0.5)', borderRadius: 10, padding: 12, textAlign: 'center' }}>
                         <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>{t('pulse.evidence.avg')}</div>
-                        <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--accent-gold)' }}>{c.avgReturn}</div>
+                        <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--accent-gold)' }}>{c.avgReturn === null ? '—' : c.avgReturn}</div>
                       </div>
                       <div style={{ background: 'rgba(31,41,59,0.6)', border: '1px solid rgba(51,65,85,0.5)', borderRadius: 10, padding: 12, textAlign: 'center' }}>
                         <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>{t('pulse.evidence.instances')}</div>
-                        <div style={{ fontSize: 20, fontWeight: 900, color: 'var(--text-primary)' }}>{c.instances}</div>
+                        <div style={{ fontSize: 20, fontWeight: 900, color: 'var(--text-primary)' }}>{c.instances === null ? '—' : c.instances}</div>
                       </div>
                     </div>
 
@@ -889,12 +889,12 @@ export default function MarketPulsePage() {
                       <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>{t('pulse.evidence.conditionLabel')} </span>{c.condition}
                     </div>
                     <div style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 12 }}>
-                      <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>{t('pulse.evidence.outcomeLabel')} </span>{c.outcome}
+                      <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>{t('pulse.evidence.outcomeLabel')} </span>{c.outcome === '' ? 'Unavailable — no verified ledger outcomes yet.' : c.outcome}
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span style={{ fontSize: 9, color: c.confidenceColor, background: c.confidenceColor + '15', border: '1px solid ' + c.confidenceColor + '30', padding: '4px 10px', borderRadius: 999, fontWeight: 700 }}>
-                        {c.confidence} {t('pulse.evidence.confidenceSuffix')}
+                        {c.confidence === null ? 'Unavailable' : c.confidence + ' ' + t('pulse.evidence.confidenceSuffix')}
                       </span>
                       <span style={{ fontSize: 9, color: c.philosopherColor }}>
                         {c.philosopher}

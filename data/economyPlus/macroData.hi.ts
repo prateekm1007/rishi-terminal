@@ -425,12 +425,12 @@ export interface HistoricalCorrelation {
   title: string;
   condition: string;
   outcome: string;
-  winRate: number;
-  avgReturn: string;
-  instances: number;
+  winRate: number | null;
+  avgReturn: string | null;
+  instances: number | null;
   periods: string[];
   regimeMatch: boolean;
-  confidence: string;
+  confidence: string | null;
   confidenceColor: string;
   philosopher: 'Hayek' | 'Friedman' | 'Keynes' | 'All';
   philosopherColor: string;
@@ -441,13 +441,13 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     id: 'cpi-pharma',
     title: 'CPI > 5% + रेपो दर विराम → फार्मा बेहतर प्रदर्शन',
     condition: 'CPI 5% से ऊपर RBI विस्तारित विराम के साथ (3+ बैठकें)',
-    outcome: 'अगले 6 महीनों में फार्मा ने Nifty50 को औसतन 8.4% से हराया',
-    winRate: 80,
-    avgReturn: '+8.4% अल्फा',
-    instances: 5,
+    outcome: '',
+    winRate: null,
+    avgReturn: null,
+    instances: null,
     periods: ['2011–12', '2014', '2018–19', '2022', '2023–24'],
     regimeMatch: true,
-    confidence: 'उच्च',
+    confidence: null,
     confidenceColor: '#10B981',
     philosopher: 'Hayek',
     philosopherColor: '#818CF8',
@@ -456,13 +456,13 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     id: 'rate-pause-it',
     title: 'विस्तारित दर विराम → IT बैंकिंग बनाम कम प्रदर्शन',
     condition: 'रेपो दर 4+ लगातार MPC बैठकों के लिए अपरिवर्तित',
-    outcome: 'IT ने 6M में औसतन बैंकिंग से 6.2% कम प्रदर्शन किया',
-    winRate: 75,
-    avgReturn: '-6.2% सापेक्ष',
-    instances: 4,
+    outcome: '',
+    winRate: null,
+    avgReturn: null,
+    instances: null,
     periods: ['2015–16', '2019', '2021', '2023–24'],
     regimeMatch: true,
-    confidence: 'उच्च',
+    confidence: null,
     confidenceColor: '#10B981',
     philosopher: 'Friedman',
     philosopherColor: '#34D399',
@@ -471,13 +471,13 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     id: 'fiscal-infra',
     title: 'सरकारी पूंजीगत व्यय वृद्धि → बुनियादी ढांचा 12M बेहतर प्रदर्शन',
     condition: 'केंद्रीय सरकारी पूंजीगत व्यय लगातार 2+ वर्षों के लिए > 25% YoY बढ़ता है',
-    outcome: 'अगले 12M में बुनियादी ढांचा ने Nifty50 को 14.2% से हराया',
-    winRate: 67,
-    avgReturn: '+14.2% अल्फा',
-    instances: 3,
+    outcome: '',
+    winRate: null,
+    avgReturn: null,
+    instances: null,
     periods: ['2004–06', '2009–11', '2022–24'],
     regimeMatch: true,
-    confidence: 'मध्यम',
+    confidence: null,
     confidenceColor: '#F59E0B',
     philosopher: 'Keynes',
     philosopherColor: '#FB923C',
@@ -486,13 +486,13 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     id: 'late-cycle-quality',
     title: 'उत्तर-चक्र व्यवस्था → गुणवत्ता कारक प्रभुत्व',
     condition: 'GDP चिपचिपी मुद्रास्फीति के साथ धीमा होता है',
-    outcome: '12M में उच्च-ROE गुणवत्ता ने बाजार को ~11% से हराया',
-    winRate: 83,
-    avgReturn: '+11% अल्फा',
-    instances: 6,
+    outcome: '',
+    winRate: null,
+    avgReturn: null,
+    instances: null,
     periods: ['2007', '2011', '2015', '2018', '2022', '2024'],
     regimeMatch: true,
-    confidence: 'उच्च',
+    confidence: null,
     confidenceColor: '#10B981',
     philosopher: 'All',
     philosopherColor: '#D4AF37',
@@ -531,8 +531,8 @@ export interface DailyBriefSection {
 }
 
 export function getDailyBrief(): { date: string; headline: string; regimeLabel: string; sections: DailyBriefSection[] } {
-  const d = new Date();
-  const dateStr = d.toLocaleDateString('hi-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  const d = new Date(2026, 5, 15); // static reference date — never today-stamped
+  const dateStr = d.toLocaleDateString('hi-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' }) + ' · स्थिर संदर्भ (आज का ब्रीफिंग नहीं) · STATIC REFERENCE';
 
   return {
     date: dateStr,

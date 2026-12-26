@@ -105,15 +105,18 @@ export default function BondsPage() {
       label: t('bonds.avgYtm'),
       count: loading ? '—' : (avgYTM === null ? '—' : avgYTM + '%'),
       color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.2)',
-      chip: liveYtms.length > 0 ? `LIVE ${liveYtms.length}/${enrichedBonds.length}` : 'UNAVAILABLE',
+      // W6.6: while the quote sweep is in flight the card said UNAVAILABLE —
+      // a verdict on data that had not arrived. It says CHECKING until the
+      // sweep settles, then states the observed coverage.
+      chip: loading ? 'CHECKING' : liveYtms.length > 0 ? `LIVE ${liveYtms.length}/${enrichedBonds.length}` : 'UNAVAILABLE',
       chipState: liveYtms.length > 0 ? 'live' : 'reference',
-      title: liveYtms.length > 0 ? 'Average over LIVE yields only' : 'No live yields — static reference yields withheld',
+      title: loading ? 'Waiting for the quote sweep' : liveYtms.length > 0 ? 'Average over LIVE yields only' : 'No live yields — static reference yields withheld',
     },
     {
       label: t('bonds.avgDuration'), count: '—',
       color: '#f472b6', bg: 'rgba(244,114,182,0.08)', border: 'rgba(244,114,182,0.2)',
-      chip: 'UNAVAILABLE', chipState: 'reference',
-      title: 'Durations are static reference values — withheld',
+      chip: loading ? 'CHECKING' : 'UNAVAILABLE', chipState: 'reference',
+      title: loading ? 'Waiting for the quote sweep' : 'Durations are static reference values — withheld',
     },
   ];
 

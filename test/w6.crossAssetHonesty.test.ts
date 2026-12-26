@@ -94,3 +94,56 @@ describe('W6.1 — $0B on an observed volume is gone', () => {
     expect(formatUsdCompact(-1)).toBe('—');
   });
 });
+
+describe('W6.5 — a commodity price carries its unit, and ONE badge owns the state', () => {
+  const list = read('app/commodities/page.tsx');
+
+  it('renders the instrument unit beside the price (per ounce / barrel / MMBtu)', () => {
+    expect(list).toContain('{stat.data.unit}');
+    expect(list).toContain('{commodity.unit}');
+  });
+
+  it('the static units exist in the data, so the label is not invented in the view', () => {
+    const data = read('data/markets.ts');
+    expect(data).toContain("unit: '$/oz'");
+    expect(data).toContain("unit: '$/bbl'");
+  });
+
+  it('no hardcoded "⚡ LIVE" beside the provenance chip (the duplicate badge)', () => {
+    expect(list).not.toContain('⚡ LIVE');
+    expect(list).toContain('<ProvenanceChip');
+  });
+});
+
+describe('W6.3 — crypto coverage is a claim only when the read succeeded', () => {
+  const src = read('components/crypto/CryptoDetailClient.tsx');
+
+  it('a pending/failed verdict read never renders "NO CRYPTO RISHI COVERS THIS ASSET"', () => {
+    expect(src).toContain("'CHECKING CRYPTO RISHI COVERAGE · HEURISTIC REFERENCE'");
+    expect(src).toContain('CRYPTO RISHI VERDICTS DID NOT LOAD');
+    // The no-coverage sentence survives ONLY as the resolved-empty branch.
+    const noCoverIdx = src.indexOf("'NO CRYPTO RISHI COVERS THIS ASSET · HEURISTIC REFERENCE'");
+    const failedIdx = src.indexOf('CRYPTO RISHI VERDICTS DID NOT LOAD');
+    expect(failedIdx).toBeGreaterThan(-1);
+    expect(noCoverIdx).toBeGreaterThan(failedIdx);
+  });
+
+  it('tracks the load outcome rather than inferring it from an empty array', () => {
+    expect(src).toContain("useState<'pending' | 'ok' | 'failed'>('pending')");
+    expect(src).toContain('setVerdictLoad(\'failed\')');
+    expect(src).toContain('setVerdictLoad(\'ok\')');
+  });
+});
+
+describe('W6.6 — the bond aggregates do not call unarrived data unavailable', () => {
+  const page = read('app/bonds/page.tsx');
+
+  it('the avg-YTM chip says CHECKING while the sweep is in flight', () => {
+    expect(page).toContain("chip: loading ? 'CHECKING' : liveYtms.length > 0");
+    expect(page).toContain("title: loading ? 'Waiting for the quote sweep'");
+  });
+
+  it('the duration chip is loading-aware too', () => {
+    expect(page).toContain("chip: loading ? 'CHECKING' : 'UNAVAILABLE'");
+  });
+});

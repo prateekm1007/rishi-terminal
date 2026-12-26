@@ -77,16 +77,22 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
   // P0-5 (round 47): the record's dataQuality rides the wire — the hero
   // reads it so the no-verdict state names the gate reason (seed inputs).
   const [recordQuality, setRecordQuality] = useState<string | null>(null);
+  // W6.3: `verdicts === null` covers BOTH "still loading" and "the request
+  // failed". The card used to collapse those into "NO CRYPTO RISHI COVERS
+  // THIS ASSET" — a coverage claim about the roster that is only true when
+  // the read actually succeeded and came back empty.
+  const [verdictLoad, setVerdictLoad] = useState<'pending' | 'ok' | 'failed'>('pending');
   useEffect(() => {
     let cancelled = false;
     fetch(`/api/gurus?kind=crypto&symbol=${encodeURIComponent(asset.symbol)}`, { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`gurus ${r.status}`))))
       .then((d) => {
         if (cancelled) return;
-        if (Array.isArray(d?.gurus)) setVerdicts(d.gurus);
+        if (Array.isArray(d?.gurus)) { setVerdicts(d.gurus); setVerdictLoad('ok'); }
+        else setVerdictLoad('failed');
         if (typeof d?.dataQuality === 'string') setRecordQuality(d.dataQuality);
       })
-      .catch(() => {});
+      .catch(() => { if (!cancelled) setVerdictLoad('failed'); });
     return () => { cancelled = true; };
   }, [asset.symbol]);
 
@@ -351,9 +357,15 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginBottom: 12 }}>
                 {rishiScores.length > 0
                   ? `${rishiScores.length} CRYPTO ${rishiScores.length === 1 ? 'RISHI' : 'RISHIS'} COVER ${asset.symbol} · HEURISTIC REFERENCE`
-                  : 'NO CRYPTO RISHI COVERS THIS ASSET · HEURISTIC REFERENCE'}
+                  // W6.3: an unloaded or failed read says so — it is not
+                  // evidence that the roster excludes this asset.
+                  : verdictLoad === 'pending'
+                    ? 'CHECKING CRYPTO RISHI COVERAGE · HEURISTIC REFERENCE'
+                    : verdictLoad === 'failed'
+                      ? 'CRYPTO RISHI VERDICTS DID NOT LOAD — COVERAGE UNKNOWN · HEURISTIC REFERENCE'
+                      : 'NO CRYPTO RISHI COVERS THIS ASSET · HEURISTIC REFERENCE'}
               </div>
-              {rishiScores.length > 0 && rishiScores.length < 3 && (
+              {verdictLoad === 'ok' && rishiScores.length > 0 && rishiScores.length < 3 && (
                 <div style={{ fontSize: 8, color: 'var(--text-ghost)', letterSpacing: 1, marginBottom: 8 }}>
                   The crypto roster is three philosophies: Bitcoin (Satoshi Bodhi, Michael Saylor) and
                   Ethereum (Vitalik Veda). Assets outside those two theses carry no rishi verdict.

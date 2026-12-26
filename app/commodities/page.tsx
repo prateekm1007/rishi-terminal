@@ -195,7 +195,19 @@ export default function CommoditiesPage() {
                 </div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                   <div style={{ fontSize: 20, fontFamily: 'monospace', fontWeight: 700, color: stat.color }}>
-                    {loading ? '...' : stat.data?.price === null || stat.data?.price === undefined ? 'Unavailable' : stat.data ? stat.prefix + stat.data.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}
+                    {loading ? '...' : stat.data?.price === null || stat.data?.price === undefined
+                      // The unit is the instrument's quote convention, not a
+                      // price claim — it prints even when no price arrived.
+                      ? <>Unavailable<span style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 4 }}>{stat.data?.unit}</span></>
+                      : stat.data
+                      // W6.5: the tile printed a bare "$3,646.70" — a price
+                      // per WHAT was left to the reader. The instrument's own
+                      // unit ($/oz, $/bbl, $/MMBtu) renders with it.
+                      ? <>
+                          {stat.prefix + stat.data.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          <span style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 2 }}>{stat.data.unit}</span>
+                        </>
+                      : '—'}
                   </div>
                   {!loading && stat.data && (
                     <div style={{ fontSize: 11, fontFamily: 'monospace', color: stat.data.change24h === null || stat.data.change24h === undefined ? 'var(--text-muted)' : changeColor(stat.data.change24h) }}>
@@ -298,9 +310,6 @@ export default function CommoditiesPage() {
                       </div>
                       <div style={{ fontSize: 10, color: 'var(--text-muted)', fontFamily: 'monospace', letterSpacing: 1 }}>
                         {commodity.symbol} • {commodity.category}
-                        {isLive && (
-                          <span style={{ color: 'var(--accent-green)', marginLeft: 6 }}>⚡ LIVE</span>
-                        )}
                       </div>
                     </div>
                   </div>
@@ -326,8 +335,20 @@ export default function CommoditiesPage() {
                     {loading && !prices[commodity.symbol]
                       ? '...'
                       : isLive
-                        ? <>{'$' + (liveEntry!.price as number).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state={chipStateForPresentation(presentationState(liveEntry))} title={presentationState(liveEntry) === 'cached' ? 'Cached observation — a replay, not a fresh quote' : 'Live quote'} /></>
-                        : <>{'—'}<ProvenanceChip state="reference" title="Live quote unavailable — static reference price withheld" /></>}
+                        ? <>
+                            {'$' + (liveEntry!.price as number).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            {/* W6.5: the unit rides the price, and the chip is
+                                the ONLY place the state word renders — the
+                                card used to print a green LIVE span beside a LIVE
+                                chip, and to print it over cached replays. */}
+                            <span style={{ fontSize: 12, color: 'var(--text-muted)', marginLeft: 4 }}>{commodity.unit}</span>
+                            <ProvenanceChip state={chipStateForPresentation(presentationState(liveEntry))} title={presentationState(liveEntry) === 'cached' ? 'Cached observation — a replay, not a fresh quote' : 'Live quote'} />
+                          </>
+                        : <>
+                            {'—'}
+                            <span style={{ fontSize: 12, color: 'var(--text-muted)', marginLeft: 4 }}>{commodity.unit}</span>
+                            <ProvenanceChip state="reference" title="Live quote unavailable — static reference price withheld" />
+                          </>}
                   </div>
                   <div style={{ fontSize: 13, fontFamily: 'monospace', color: liveChange === null ? 'var(--text-muted)' : changeColor(liveChange), fontWeight: 700 }}>
                     {liveChange === null

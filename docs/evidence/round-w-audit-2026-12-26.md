@@ -36,14 +36,18 @@ work (W1/W3/W4/W5/W6 partials, already green at the start of this round).
 | Homepage "No headlines yet" beside `/news` 215+ articles | scope stated: "none in this dashboard snapshot; open News for the live aggregation" | W4 |
 | `/rishis` sticky header clipped the rishi name | `minWidth: 0` on the shrinkable group, ellipsis on the name, non-yielding right group | W4 |
 | Indic language rows could render as tofu | native name is never the only label (Latin name always shown) | W4 |
+| `/commodities` tiles printed `$3,646.70` with no unit; cards carried a green `⚡ LIVE` span beside a LIVE chip (two badges, and it painted cached replays as live) | the instrument's own `unit` (`$/oz`, `$/bbl`, `$/MMBtu`) renders with the price — and with `Unavailable`, since a unit is a quote convention, not a price claim; the provenance chip is the only state word | W6 |
+| `/crypto/BTC` said "NO CRYPTO RISHI COVERS THIS ASSET" whenever the verdict read was in flight or failed | `verdictLoad` (`pending`/`ok`/`failed`): `CHECKING…` / `VERDICTS DID NOT LOAD — COVERAGE UNKNOWN` / the no-coverage sentence only on a resolved empty read | W6 |
+| `/bonds` AVG YTM and AVG DURATION said `UNAVAILABLE` while the quote sweep was still running | chips read `CHECKING` until the sweep settles, then state observed coverage | W6 |
 
 ## 2. Verification (executed on this branch, this round)
 
 ```
 $ npx tsc --noEmit -p tsconfig.json          # exit 0 (no output)
-$ npx eslint .                               # 0 errors, 217 warnings (ratchet baseline)
-$ npx vitest run                             # 299 files, 3213 tests, all passed
+$ npx eslint .                               # 0 errors, 219 warnings (baseline 236)
+$ npx vitest run                             # 302 files, 3250 tests, all passed
 $ npm run build                              # exit 0
+$ npm run check:branch                       # PASS (arena/14c76302-rishi-terminal)
 ```
 
 Runtime smoke (production server, `next start`, this head):
@@ -68,13 +72,30 @@ included NIFTY 50 (a non-sector row). The null-semantics contract it exists for
 (missing ≠ unchanged, count ≠ ratio) is unchanged and still pinned; only the
 pool membership moved so the counts reconcile with the table (W2.9).
 
+## 3b. Reconcile with main (the branch was open while main moved)
+
+`main` advanced to `05eebe9` (#537 false-signals copy, #495 bonds proxy) and
+touched the same files. The merge keeps one implementation of each fix:
+PR-T's removal of the duplicate wisdom block and its renamed "companies from
+the same historical parallel" heading (this branch keeps the sourcing note),
+PR-T's nullable conviction/sort on the watchlist, and this branch's shared
+`lib/lab/spread` reading for the council verdict. `test/w5` was updated to
+pin the reconciled outcome (one lesson render, sourced wording) rather than
+the removed block.
+
 ## 4. Still open at the end of this round
 
-- W6 cosmetics not yet touched: forex copy items (`"10 INR Cross Rates"`,
-  `"Earnings dont"`, `EUR/USDLIVE` spacing, `GBP/USD Central Bank` naming,
-  `"real analysts"`), commodities `/oz` `/bbl` `/lb` units + double `LIVE`
-  badges, `JI/RI/DA` vs `JR/RR/DY`, `/bonds` `—REFERENCE` spacing and
-  `Unavailable bps`, `/forex` `Unavailable%`.
+- W6 copy residuals named by the audit no longer occur in the tree: `"10 INR
+  Cross Rates"` (now `4 INR crosses · 6 major pairs`), `"Earnings dont"`,
+  `EUR/USDLIVE` spacing, `GBP/USD Central Bank`, `"real analysts"`,
+  `Unavailable bps`, `/forex Unavailable%` — all greps are empty on this head
+  and on the running server, and `>LIVE<` appears nowhere in `/forex`.
+- Not verifiable in this sandbox and deferred to the deploy: the client-side
+  post-fetch states (commodity unit + `Unavailable` after the sweep fails,
+  `/crypto` verdict-load failure copy, `/bonds` `CHECKING` → verdict). They
+  are pinned by tests on the source, not observed in SSR HTML, because SSR
+  renders the loading branch and this box has no Supabase env (the `/api/gurus`
+  read 500s here — an environment gap, not a code defect).
 - W4: homepage-vs-methodology tracking line is now ONE source
   (`lib/demoState.trackingStatusFor` + the verdicts ledger) — the audit's
   mismatch was a stale ISR bake, not a second wording owner; `/methodology/README`

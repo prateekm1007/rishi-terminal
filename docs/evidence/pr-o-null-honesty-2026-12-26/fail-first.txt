@@ -1,0 +1,44 @@
+$ npx vitest run test/portfolioNullHonesty.test.ts test/portfolioNoCostBasisFallback.test.ts
+# PRE-FIX: the five lab components + helpers at HEAD; lib/portfolio/valuation.ts absent (new module)
+exit code: 1
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/user/rishi-terminal
+
+ ❯ test/portfolioNullHonesty.test.ts (0 test)
+ ❯ test/portfolioNoCostBasisFallback.test.ts (7 tests | 6 failed) 28ms
+   ❯ no component substitutes a cost basis for a price (PR-O) (7)
+     ✓ HoldingsTab has no cost-basis fallback (/\?\s*h\.avgPrice\s*:/) 2ms
+     × IntelligenceTab has no cost-basis fallback (/\?\?\s*h\.avgPrice\b/) 5ms
+     × OverviewTab has no cost-basis fallback (/\?\?\s*h\.avgPrice\b/) 1ms
+     × OverviewTab has no cost-basis fallback (/\(\s*p2\s*\?\?\s*h\.avgPrice\s*\)/) 2ms
+     × the three valuation surfaces all route through the shared helper 14ms
+     × a missing change percentage is never defaulted to 0 in the watchlist/compare surfaces 1ms
+     × the currency/percent formatters refuse to coerce an absent value to zero 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/portfolioNullHonesty.test.ts [ test/portfolioNullHonesty.test.ts ]
+Error: Cannot find package '@/lib/portfolio/valuation' imported from /home/user/rishi-terminal/test/portfolioNullHonesty.test.ts
+ ❯ test/portfolioNullHonesty.test.ts:16:1
+     14|  */
+     15| import { describe, expect, it } from "vitest";
+     16| import {
+       | ^
+     17|   formatChangePct,
+     18|   isUsableQuote,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/portfolioNoCostBasisFallback.test.ts > no component substitutes a cost basis for a price (PR-O) > IntelligenceTab has no cost-basis fallback (/\?\?\s*h\.avgPrice\b/)
+AssertionError: IntelligenceTab.tsx must not match /\?\?\s*h\.avgPrice\b/: expected '\'use client\';\n\nimport { useEffect…' not to match /\?\?\s*h\.avgPrice\b/
+
+/\?\?\s*h\.avgPrice\b/
+
+"'use client';

@@ -9,6 +9,7 @@ import Link from 'next/link';
 import type { SlimStockRow } from '@/lib/scoring/slimIndex';
 import { loadPortfolio, type PortfolioHolding } from '@/lib/portfolio/index';
 import { useLivePrices } from '@/hooks/useLivePrices';
+import { valuePosition } from '@/lib/portfolio/valuation';
 import { useLanguage } from '../../lib/language';
 import {
   clamp, toISODateOnly, parseDateSafe, daysBetween,
@@ -66,7 +67,11 @@ function calcTWRRTotal(holdings: PortfolioHolding[], endDate: Date, historyBySym
       const ad = toISODateOnly(parseDateSafe(h.addedDate));
       const include = mode === 'le' ? (ad <= ds) : (ad < ds);
       if (!include) continue;
-      const px = closestClose(historyBySymbol[h.symbol], d) ?? h.avgPrice;
+      // PR-O: no close at this date means the position contributes nothing to
+      // the series — the cost basis is not a market price, and drawing it would
+      // make the curve flat wherever history is missing.
+      const px = closestClose(historyBySymbol[h.symbol], d);
+      if (px === null || !Number.isFinite(px) || px <= 0) continue;
       v += h.shares * px;
     }
     return v;
@@ -174,24 +179,27 @@ export default function OverviewTab({ rows }: Props) {
     return holdings.map(h => {
       const sym = String(h.symbol ?? '').trim().toUpperCase();
       const row = rowMap.get(sym) ?? null;
-      // T14/N1: live price or cost basis — the seed price is never
-      // rendered as a current value.
-      const livePrice = prices[sym]?.price ?? h.avgPrice;
-      const invested = h.shares * h.avgPrice;
-      const current = h.shares * livePrice;
-      const pl = current - invested;
-      const plPct = invested > 0 ? (pl / invested) * 100 : 0;
+      // T14/N1 + PR-O: the buy price is not a price. The old `?? h.avgPrice`
+      // made market value the cost basis and the return identically 0.00%.
+      const v = valuePosition({ shares: h.shares, avgPrice: h.avgPrice, quotePrice: prices[sym]?.price ?? null });
+      const livePrice = v.currentPrice;
+      const invested = v.costBasis;
+      const current = v.marketValue;
+      const pl = v.unrealizedPnL;
+      const plPct = v.returnPct;
 
       const score = row?.consensus ?? 0; // same display semantics as before (null -> 0 on this surface)
       const sector = row?.sector ?? 'Unknown';
 
       const change = prices[sym]?.change;
       const changePct = prices[sym]?.changePercent24h;
-      let prevPrice = livePrice;
-      if (typeof change === 'number' && Number.isFinite(change) && change !== 0) prevPrice = livePrice - change;
-      else if (typeof changePct === 'number' && Number.isFinite(changePct) && changePct !== 0) prevPrice = livePrice / (1 + changePct / 100);
+      // PR-O: with no quote there is no previous price either — null, not the
+      // cost basis (which made "today's P&L" identically zero).
+      let prevPrice: number | null = livePrice;
+      if (livePrice !== null && typeof change === 'number' && Number.isFinite(change) && change !== 0) prevPrice = livePrice - change;
+      else if (livePrice !== null && typeof changePct === 'number' && Number.isFinite(changePct) && changePct !== 0) prevPrice = livePrice / (1 + changePct / 100);
 
-      const prevValue = h.shares * prevPrice;
+      const prevValue = prevPrice === null ? null : h.shares * prevPrice;
 
       return {
         ...h,
@@ -214,21 +222,29 @@ export default function OverviewTab({ rows }: Props) {
   }, [holdings, prices, rowMap]);
 
   const totals = useMemo(() => {
+    // PR-O: every total below is null unless it is a real, fully-priced total.
     const totalInvested = enriched.reduce((s, h) => s + h.invested, 0);
-    const totalCurrent  = enriched.reduce((s, h) => s + h.current, 0);
-    const totalPL = totalCurrent - totalInvested;
-    const totalPLPct = totalInvested > 0 ? (totalPL / totalInvested) * 100 : 0;
+    const priced = enriched.filter(h => h.current !== null);
+    const totalCurrent = priced.length === enriched.length && priced.length > 0
+      ? priced.reduce((s, h) => s + (h.current as number), 0)
+      : null;
+    const totalPL = totalCurrent === null ? null : totalCurrent - totalInvested;
+    const totalPLPct = totalPL === null || totalInvested <= 0 ? null : (totalPL / totalInvested) * 100;
 
-    const weightedScore = totalCurrent > 0
-      ? enriched.reduce((s, h) => s + (h.score * h.current), 0) / totalCurrent
+    const weightedScore = priced.length > 0
+      ? priced.reduce((s, h) => s + h.score * (h.current as number), 0) / (priced.reduce((s, h) => s + (h.current as number), 0) || 1)
       : 0;
 
-    const todayPrev = enriched.reduce((s, h) => s + (h.prevValue || 0), 0);
-    const todayPL = totalCurrent - todayPrev;
-    const todayPLPct = todayPrev > 0 ? (todayPL / todayPrev) * 100 : 0;
+    const prevKnown = enriched.filter(h => h.prevValue !== null);
+    const todayPrev = prevKnown.length === enriched.length && prevKnown.length > 0
+      ? prevKnown.reduce((s, h) => s + (h.prevValue as number), 0)
+      : null;
+    const todayPL = totalCurrent === null || todayPrev === null ? null : totalCurrent - todayPrev;
+    const todayPLPct = todayPL === null || todayPrev === null || todayPrev <= 0 ? null : (todayPL / todayPrev) * 100;
 
-    const best = [...enriched].sort((a, b) => b.plPct - a.plPct)[0];
-    const worst = [...enriched].sort((a, b) => a.plPct - b.plPct)[0];
+    const rankable = [...enriched].filter(h => h.plPct !== null);
+    const best = [...rankable].sort((a, b) => (b.plPct as number) - (a.plPct as number))[0];
+    const worst = [...rankable].sort((a, b) => (a.plPct as number) - (b.plPct as number))[0];
 
     return {
       totalInvested,
@@ -243,13 +259,13 @@ export default function OverviewTab({ rows }: Props) {
     };
   }, [enriched]);
 
-  const animatedCurrent = useAnimatedNumber(totals.totalCurrent);
+  const animatedCurrent = useAnimatedNumber(totals.totalCurrent ?? 0);
 
   const sectorAlloc = useMemo(() => {
     const map: Record<string, number> = {};
     for (const h of enriched) {
       const sec = (h.sector && typeof h.sector === 'string' && h.sector.trim()) ? h.sector.trim() : 'Other';
-      const v = Number.isFinite(h.current) ? h.current : 0;
+      const v = typeof h.current === 'number' && Number.isFinite(h.current) ? h.current : 0;
       map[sec] = (map[sec] ?? 0) + v;
     }
     const total = Object.values(map).reduce((a, b) => a + b, 0);
@@ -259,24 +275,34 @@ export default function OverviewTab({ rows }: Props) {
       .sort((a, b) => b.val - a.val);
   }, [enriched]);
 
-  const topHoldings = useMemo(() => [...enriched].sort((a, b) => b.current - a.current).slice(0, 8), [enriched]);
+  const topHoldings = useMemo(
+    () => [...enriched]
+      .filter(h => h.current !== null)
+      .sort((a, b) => (b.current as number) - (a.current as number))
+      .slice(0, 8),
+    [enriched],
+  );
 
   const topWeights = useMemo(() => {
     const total = totals.totalCurrent;
-    if (total <= 0 || !Array.isArray(topHoldings) || topHoldings.length === 0) return [];
+    if (total === null || total <= 0 || !Array.isArray(topHoldings) || topHoldings.length === 0) return [];
     return topHoldings
-      .filter(h => h && typeof h.symbol === 'string' && Number.isFinite(h.current) && h.current > 0)
+      .filter(h => h && typeof h.symbol === 'string' && typeof h.current === 'number' && Number.isFinite(h.current) && h.current > 0)
       .map(h => ({
         symbol: h.symbol,
-        weightPct: (h.current / total) * 100,
-        value: h.current,
+        weightPct: ((h.current as number) / total) * 100,
+        value: h.current as number,
         score: h.score ?? 0,
       }));
-  }, [topHoldings, totals.totalCurrent]);  const concentration = useMemo(() => {
+  }, [topHoldings, totals.totalCurrent]);
+
+  const concentration = useMemo(() => {
     const total = totals.totalCurrent;
-    if (total <= 0) return { top5: 0 };
-    const sorted = [...enriched].sort((a, b) => b.current - a.current);
-    const top5 = (sorted.slice(0, 5).reduce((s, h) => s + h.current, 0) / total) * 100;
+    if (total === null || total <= 0) return { top5: null as number | null };
+    const sorted = [...enriched]
+      .filter(h => h.current !== null)
+      .sort((a, b) => (b.current as number) - (a.current as number));
+    const top5 = (sorted.slice(0, 5).reduce((s, h) => s + (h.current as number), 0) / total) * 100;
     return { top5 };
   }, [enriched, totals.totalCurrent]);
 const avgHoldingPeriodDays = useMemo(() => {
@@ -321,10 +347,11 @@ const avgHoldingPeriodDays = useMemo(() => {
 
   const styleFit = useMemo(() => {
     const total = totals.totalCurrent;
-    if (total <= 0) return { value: 0, growth: 0, blend: 0 };
+    if (total === null || total <= 0) return { value: null, growth: null, blend: null };
 
     let value = 0, growth = 0, blend = 0;
     for (const h of enriched) {
+      if (h.current === null) continue;
       const w = h.current / total;
       const pe = h.row?.pe ?? 0;
       const g = h.row?.revcagr ?? 0;
@@ -343,12 +370,13 @@ const avgHoldingPeriodDays = useMemo(() => {
 
   const fcfYieldPct = useMemo(() => {
     const total = totals.totalCurrent;
-    if (total <= 0) return 0;
+    if (total === null || total <= 0) return null;
 
     let y = 0;
     for (const h of enriched) {
       const fcf = h.row?.fcf;
       const mktcap = h.row?.mktcap;
+      if (h.current === null) continue;
       if (typeof fcf !== 'number' || typeof mktcap !== 'number' || mktcap <= 0) continue;
       const w = h.current / total;
       y += w * (fcf / mktcap) * 100;
@@ -359,17 +387,18 @@ const avgHoldingPeriodDays = useMemo(() => {
   const cyclicalRisk = useMemo(() => {
     const cyc = new Set(['Energy', 'Infra', 'Metals', 'Auto', 'Realty', 'Telecom', 'Banking', 'Capital Goods', 'Industrials']);
     const total = totals.totalCurrent;
-    if (total <= 0) return 0;
-    const cycWeight = enriched.reduce((s, h) => s + (cyc.has(h.sector) ? h.current : 0), 0) / total;
+    if (total === null || total <= 0) return null;
+    const cycWeight = enriched.reduce((s, h) => s + (cyc.has(h.sector) ? (h.current ?? 0) : 0), 0) / total;
     return cycWeight * 100;
   }, [enriched, totals.totalCurrent]);
 
   const liquidityRisk = useMemo(() => {
     const total = totals.totalCurrent;
-    if (total <= 0) return 0;
+    if (total === null || total <= 0) return null;
 
     let risk = 0;
     for (const h of enriched) {
+      if (h.current === null) continue;
       const tradedValue = Math.max(1, (h.volume24h || 0) * (h.livePrice || 0));
       const ratio = h.current / tradedValue;
       const perHoldingRisk = clamp(ratio * 120, 0, 100);
@@ -401,8 +430,10 @@ const [beta, setBeta] = useState<number | null>(null);
         const ad = toISODateOnly(parseDateSafe(h.addedDate));
         if (ad > d) continue;
         const px = symMaps[h.symbol]?.[d];
-        const p2 = typeof px === 'number' ? px : null;
-        v += h.shares * (p2 ?? h.avgPrice);
+        const p2 = typeof px === 'number' && Number.isFinite(px) && px > 0 ? px : null;
+        // PR-O: an absent close is skipped, never replaced by the cost basis
+        // (which would draw the user's own buy price as if it were the market).
+        if (p2 !== null) v += h.shares * p2;
       }
       portVals.push(v);
     }
@@ -420,7 +451,7 @@ const [beta, setBeta] = useState<number | null>(null);
 
 
   const xirrPct = useMemo(() => {
-    if (holdings.length === 0 || totals.totalCurrent <= 0) return null;
+    if (holdings.length === 0 || totals.totalCurrent === null || totals.totalCurrent <= 0) return null;
     const cfs: Array<{ date: Date; amount: number }> = [];
 
     for (const h of holdings) {
@@ -433,9 +464,12 @@ const [beta, setBeta] = useState<number | null>(null);
   }, [holdings, totals.totalCurrent]);
 
   const twrrTotalPct = useMemo(() => {
-    if (holdings.length === 0 || totals.totalCurrent <= 0) return null;
+    if (holdings.length === 0 || totals.totalCurrent === null || totals.totalCurrent <= 0) return null;
     return calcTWRRTotal(holdings, new Date(), historyBySymbol);
   }, [holdings, totals.totalCurrent, historyKey]);  const overallRiskScore = useMemo(() => {
+    // PR-O: an unpriced portfolio has no risk score — null, not a 0-100 number
+    // computed from three unknowns.
+    if (concentration.top5 === null || cyclicalRisk === null || liquidityRisk === null) return null;
     const betaRisk = beta == null ? 50 : clamp(50 + (beta - 1) * 35, 0, 100);
     const concRisk = clamp((concentration.top5 / 80) * 100, 0, 100);
     const macroRisk = clamp(cyclicalRisk, 0, 100);
@@ -482,7 +516,16 @@ const [beta, setBeta] = useState<number | null>(null);
     fontWeight: 600,
   };
 
-  const gauge = (v: number) => {
+  // PR-O: a gauge with no observation renders "Unavailable", not a dial at 0 —
+  // a needle at zero is a measurement, and there is none.
+  const gauge = (v: number | null) => {
+    if (v === null || !Number.isFinite(v)) {
+      return (
+        <div style={{ height: 96, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, color: 'var(--text-muted)' }}>
+          Unavailable
+        </div>
+      );
+    }
     const pct = clamp(v, 0, 100);
     const stroke = pct < 35 ? '#22C55E' : pct < 60 ? '#D4AF37' : pct < 80 ? '#F97316' : '#EF4444';
     const circ = 2 * Math.PI * 36;
@@ -538,8 +581,9 @@ const [beta, setBeta] = useState<number | null>(null);
   const whatIfShares = (whatIfLtp > 0) ? (whatIfAmount / whatIfLtp) : 0;
   const whatIfScore = whatIfRow?.consensus ?? 0;
 
-  const whatIfNewValue = totals.totalCurrent + whatIfAmount;
-  const whatIfNewScore = (whatIfNewValue > 0)
+  // PR-O: with no priced portfolio there is no new value to project.
+  const whatIfNewValue = totals.totalCurrent === null ? null : totals.totalCurrent + whatIfAmount;
+  const whatIfNewScore = (whatIfNewValue !== null && whatIfNewValue > 0 && totals.totalCurrent !== null)
     ? Math.round(((totals.avgScore * totals.totalCurrent) + (whatIfScore * whatIfAmount)) / whatIfNewValue)
     : totals.avgScore;
 

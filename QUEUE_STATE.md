@@ -8,7 +8,41 @@ out-of-repo handoff as not done). English-only (C10). Re-read CONSTITUTION.md
 v4 (C1–C42) and AGENT.md before acting. One task per branch; C8: at most one
 production-relevant merge per hour.
 
-## Current queue — 2026-12-26T02:11Z (supersedes the sections below)
+## Current queue — 2026-12-26T05:35Z refresh (supersedes the 02:11Z section)
+
+Re-checked live against `git`/`gh` at 05:35Z by the `64deab1e` lane (C24/C30):
+
+- **States verified:** #526 and #538 are **CLOSED** (superseded/duplicate —
+  the auditor's collision-guard items are already discharged); #533 and
+  #535 are **MERGED** (`origin/main` = `1128bee`, migration max 042, next
+  free **043** — unchanged). Last production merge: **#535 at
+  05:02:13Z → next C8 slot opens 06:02:13Z**.
+- **New in queue (PR-W audit lanes, 2026-12-26):** #540 (PR-W1 stocks +
+  W3/W4 commits), #541 and #542 (PR-W blind-spot residuals — overlapping
+  surfaces; the update-branch pass must reconcile both against
+  #536/#537/#539), #543 (PR-W5 stock-chart slice), and the **PR-W2 delta
+  lane from this branch** (monotonic rotation labels, null currency
+  sensitivity, clock-free brief, block-deal as-of/₹, one world-regime
+  vocabulary, sub-0.1% pct precision, bond bps honesty, Indic selector
+  fallback — the slice none of #540–#543 touches, collision-checked
+  against all eight open diffs).
+- **Drain order (C8 pacing, one merge per 60m window, 5/5 EXECUTED on the
+  exact head before each):** #532 → #536 → #537 → #539 → #540 → #541 →
+  #542 → #543 → the 64deab1e PR-W2 delta PR. Most of these show CI red
+  on the **deploy-cadence step only** (C42 FAIL-cadence while merges
+  re-arm the window) — rerun failed jobs inside an open window instead
+  of force-pushing. #509 stays FD-33-gated (NO merge; #500 serialises
+  behind it). Long-tail #492–#495/#490/#491/#488 and the docs lanes
+  (#405/#406/#407) keep their earlier rebase-then-merge conditions.
+- **OWNER_ACTION blockers unchanged:** FD-33 accept/decline;
+  Vercel 402 `DEPLOYMENT_DISABLED`; `licence-safe-ingest` env secrets;
+  CMC key; RBI DBIE terms; NSE letter archive; staging/PITR/RTO-RPO
+  (C38–C41).
+
+---
+
+## Current queue — 2026-12-26T02:11Z (historical, kept for traceability)
+
 
 Full evidence: `docs/PRODUCTION_READINESS_STATUS.md` §13. Baseline `main` =
 `6621d86` (#527, migration 042), verified deployed via `/api/version`.

@@ -287,7 +287,11 @@ export default function NewsPage() {
 
   const allNews = liveNews;
   const filtered = allNews
-    .filter(n => region === 'ALL' || n.region === region)
+    // PR-W (1d821355): the default Market Intelligence view (ALL) excludes
+    // SPORTS — cricket/IPL items (and their keyword-derived "BULLISH"
+    // impact chips) never pose as market intelligence. SPORTS stays an
+    // explicit filter choice.
+    .filter(n => region === 'ALL' ? n.region !== 'SPORTS' : n.region === region)
     .filter(n => category === 'All' || n.category === category);
 
   const categories: Category[] = ['All', 'Markets', 'Economy', 'Earnings', 'Cricket', 'IPL', 'Tech', 'Regulation', 'Corporate', 'Crypto'];
@@ -360,7 +364,7 @@ export default function NewsPage() {
             // previously showed whole-dataset counts while the list below
             // was region-filtered (categoryCounts was computed but unused).
             const count = c === 'All'
-              ? allNews.filter(n => region === 'ALL' || n.region === region).length
+              ? allNews.filter(n => region === 'ALL' ? n.region !== 'SPORTS' : n.region === region).length // PR-W: ALL excludes SPORTS (one rule)
               : (categoryCounts[c] ?? 0);
             if (c !== 'All' && count === 0) return null;
             return (

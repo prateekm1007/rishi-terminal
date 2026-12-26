@@ -52,7 +52,7 @@ export default function TermsPage() {
               Live market data, where shown, comes from mixed sources with different rights.
               NSE India equity, index and market-status quote data is displayed under NSE
               permission letter Ref. No. NSE/MD/DATA/PERM/2026/0847 (13 October 2026) — public
-              display, commercial use and derived figures authorised; attribution "Source: NSE"
+              display, commercial use and derived figures authorised; attribution &quot;Source: NSE&quot;
               appears wherever it or a derived figure is shown. Yahoo Finance endpoints (fallback
               quotes and historical series) and CoinGecko (crypto) are unofficial, delayed public
               sources with no data contract, and may be delayed or incomplete. Analytical values

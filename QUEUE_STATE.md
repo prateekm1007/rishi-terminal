@@ -51,6 +51,13 @@ Baseline `main` = `48c2d72` (#540 merged 2026-12-26T05:19:38Z). Next C8 slot
    #532=`51904169490` (same shape); pending: post-window reruns + merges above;
    C8 next safe merge `2026-12-26T06:19:38Z`; next exact command after window:
    `gh run rerun 51903409014 --repo prateekm1007/rishi-terminal`.
+5. **06:20Z correction (supersedes slot above):** parallel lane merged #495
+   (06:04:23Z) + #537 (06:04:29Z); recorded factually (C42), not relitigated.
+   `main` = `05eebe9`. #545 owner-rebased: head `75e4a4c05`, run `51907503553`
+   (cadence-only FAIL, Docker+Migrations PASS, Lighthouse/Playwright SKIPPED).
+   Old run `51903409014` cannot be rerun ("workflow file may be broken").
+   Next C8 slot recomputes from latest merge: **2026-12-26T07:04:29Z**.
+   Steward stand-down (C13): active lane merges #545; this session does not race.
 
 ## Current queue — 2026-12-26T02:11Z (historical; superseded above)
 

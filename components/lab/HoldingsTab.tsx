@@ -62,7 +62,9 @@ export default function HoldingsTab({ rows }: Props) {
       // used to be `hookPrice > 0 ? hookPrice : h.avgPrice`, which turned a
       // missing quote into ₹2,000 current value and 0.00% return.
       const v = valuePosition({ shares: h.shares, avgPrice: h.avgPrice, quotePrice: hookPrice ?? null });
-      const score = row?.consensus ?? 0; // same display semantics as before (null -> 0 on this surface)
+      // W3.1r: null consensus (seed/no-verdict) is unknown — render '—',
+      // never a fabricated 0 score.
+      const score = row?.consensus ?? null;
 
       return {
         ...h, row, score,
@@ -288,7 +290,9 @@ export default function HoldingsTab({ rows }: Props) {
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: h.pl === null ? 'var(--text-muted)' : plColor(h.pl), fontWeight: 600 }}>{h.pl === null ? '—' : formatCurrency(h.pl)}</td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: h.plPct === null ? 'var(--text-muted)' : plColor(h.plPct), fontWeight: 600 }}>{h.plPct === null ? '—' : h.plPct.toFixed(2) + '%'}</td>
                       <td style={{ padding: '12px 12px' }}>
-                        <span style={{ fontFamily: 'monospace', fontWeight: 700, color: scoreColor(h.score) }}>{h.score}</span>
+                        <span style={{ fontFamily: 'monospace', fontWeight: 700, color: h.score === null ? 'var(--text-muted)' : scoreColor(h.score) }}>
+                          {h.score === null ? '—' : h.score}
+                        </span>
                       </td>
                       <td style={{ padding: '12px 12px' }}>
                         <button onClick={() => handleRemove(h.symbol)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14 }} title="Remove">✕</button>

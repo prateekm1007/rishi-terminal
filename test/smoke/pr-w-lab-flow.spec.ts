@@ -43,6 +43,9 @@ test.beforeEach(async ({ page }) => {
 
 test("PR-W: Holdings X-Ray states return-on-cost, margin Unavailable", async ({ page }) => {
   await page.goto("/lab?tab=holdings");
+  // X-Ray is the Holdings inner tab (innerTab state) — it does not render
+  // until the X-Ray button is clicked (HoldingsTab.tsx).
+  await page.getByRole("button", { name: "X-Ray" }).click();
   await expect(page.locator("text=UNREALIZED RETURN")).toBeVisible(); // W3.2 wording (main #540)
   await expect(page.locator("text=not a valuation cushion")).toBeVisible(); // no intrinsic-value claim (W3.2)
   // NOTE: unquoted text= is a case-insensitive SUBSTRING match, so plain

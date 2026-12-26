@@ -8,6 +8,30 @@ out-of-repo handoff as not done). English-only (C10). Re-read CONSTITUTION.md
 v4 (C1–C42) and AGENT.md before acting. One task per branch; C8: at most one
 production-relevant merge per hour.
 
+## 2026-12-26T05:21Z — PR-W5 lane (session `2c5ff2df`, PR #544)
+
+- **Landed on one branch (Arena session pins the branch, so the six auditor
+  lanes cannot be six branches from this session):** `PR-W5` only.
+  `fix/price-chart-coherence` scope = shared quote ⇄ chart contract.
+- **#544 head `0488183`** (`1128bee` base): `lib/quoteChartContract.ts` +
+  PriceChart / LwcSeriesChart / LivePriceWidget / AssetPriceChart. Kills the
+  seed loading-flash (985 / 3,600 / cross-asset `?? asset.price`), prints
+  the `divergent` banner when the header quote and the chart series are
+  different observations (360ONE / TCS / USDINR), IST 1D axis, IST
+  tooltips, `AO` removed from chart footers, `₹`+2dp header.
+  Local: tsc 0, eslint 0 errors (214/236 warnings), vitest 3104/3104,
+  build OK, isr/route/freeAccess/aiLoop/encoding/stocks/parity/i18n/bundle
+  PASS. CI: green except the C8 window (next slot 06:02Z after #535).
+- **Collision guard honoured:** no `lib/livePrice.ts` edit (#509/#500),
+  no `TechnicalIndicators` LIVE gate (#492), no chat/compare/i18n files
+  (#536/#537), no pulse or cross-asset roster files (#539/#541/#542).
+- **Queue items already closed before this session reached them:** #526
+  (ECB FX, superseded) and #538 (PR-S/T/U duplicate) are CLOSED — nothing
+  left for `QUEUE` in the auditor table.
+- **Lanes #540/#541/#542/#536/#537/#539 are NOT green** (Lint job red,
+  several on the C8 gate). They stay with their own lanes; this session
+  does not merge a PR below 5/5.
+
 ## Current queue — 2026-12-26T02:11Z (supersedes the sections below)
 
 Full evidence: `docs/PRODUCTION_READINESS_STATUS.md` §13. Baseline `main` =

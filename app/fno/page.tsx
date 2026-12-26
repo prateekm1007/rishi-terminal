@@ -29,7 +29,7 @@ const FEATURES = [
     href:  "/stocks",
     icon:  "🔴",
     title: "Short Radar",
-    desc:  "The Rishi deterioration model identifies structurally weak candidates with high conviction.",
+    desc:  "The Rishi deterioration model screens for structurally weak candidates. F&O data is currently unavailable — no signals are shown.",
     tag:   "Deterioration Screen",
     color: "#EF4444",
   },

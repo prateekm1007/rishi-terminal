@@ -158,6 +158,9 @@ function clamp(n: number, lo: number, hi: number) {
   return Math.max(lo, Math.min(hi, n));
 }
 
+interface WbPanelIndicator { code: string; label: string; unit: string; value: number; year: number }
+interface WbPanelData { country: string; source: string; feedId: string; attribution: string; fetchedAt: string; indicators: WbPanelIndicator[] }
+
 export default function MarketPulsePage() {
   const { t, locale } = useLanguage();
 
@@ -203,6 +206,12 @@ export default function MarketPulsePage() {
   // unavailable state renders (pinned by the failure-injection leg in
   // test/smoke/hydration-pins.spec.ts). Never a fabricated rate.
   const [currencies, setCurrencies] = useState<any[] | null>(null);
+  // World Bank annual macro reference via /api/macro/worldbank (#527
+  // canonical fetcher; reconciled #528): wbMacro null + wbDone false =
+  // not yet resolved (SSR renders no panel); wbDone && !wbMacro = the
+  // honest unavailable line in the macro tab.
+  const [wbMacro, setWbMacro] = useState<WbPanelData | null>(null);
+  const [wbDone, setWbDone] = useState(false);
   const [blocks, setBlocks] = useState<any | null>(null);
 
   const [hist30d, setHist30d] = useState<number | null>(null);
@@ -310,6 +319,24 @@ export default function MarketPulsePage() {
     run();
     const t = setInterval(run, 120000);
     return () => { cancelled = true; clearInterval(t); };
+  }, []);
+
+  // Fetch: World Bank annual macro reference (annual cadence — one
+  // fetch per mount; the route edge-caches for an hour).
+  useEffect(() => {
+    let cancelled = false;
+    const run = async () => {
+      try {
+        const res = await fetch('/api/macro/worldbank', { cache: 'no-store' });
+        if (!res.ok) { if (!cancelled) setWbDone(true); return; }
+        const data = await res.json();
+        if (!cancelled) { setWbMacro(data); setWbDone(true); }
+      } catch {
+        if (!cancelled) setWbDone(true);
+      }
+    };
+    run();
+    return () => { cancelled = true; };
   }, []);
 
   // Fetch live: block deals (NSE)
@@ -659,6 +686,37 @@ export default function MarketPulsePage() {
               ))}
             </div>
 
+            {/* World Bank annual reference indicators (licence register:
+                world-bank-macro, publicSurface). Fed by #527's canonical
+                fetcher via /api/macro/worldbank; every value carries its
+                statistical year — annual observations, never current
+                prints. Distinct from the static reference grid above. */}
+            <div className="card-unified" style={{ marginBottom: 24 }}>
+              <SectionTitle emoji="🌐" title="Annual indicators — World Bank" color="var(--accent-gold)" />
+              {wbMacro && wbMacro.indicators.length > 0 ? (
+                <>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+                    {wbMacro.indicators.map((ind) => (
+                      <div key={ind.code} style={{ padding: 12, border: '1px solid var(--border-subtle)', borderRadius: 8 }}>
+                        <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 0.5, textTransform: 'uppercase' }}>{ind.label}</div>
+                        <div style={{ fontSize: 18, fontWeight: 800, fontFamily: 'var(--font-mono)', color: 'var(--text-primary)', marginTop: 4 }}>
+                          {Number(ind.value).toFixed(ind.unit === 'USD Bn' ? 0 : 2)} <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{ind.unit}</span>
+                        </div>
+                        <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>{ind.year}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 10, fontFamily: 'var(--font-mono)' }}>
+                    Source: {wbMacro.attribution} · annual observations, latest year shown
+                  </div>
+                </>
+              ) : wbDone ? (
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                  Annual World Bank indicators unavailable right now — nothing is shown rather than made-up numbers.
+                </div>
+              ) : null}
+            </div>
+
             <div className="card-unified">
               <SectionTitle emoji="💱" title={t('pulse.macro.currencyImpact')} color="var(--accent-gold)" />
               {/* Round-5 audit (finding 17): this grid used to render as an
@@ -835,17 +893,17 @@ export default function MarketPulsePage() {
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 14 }}>
                       <div style={{ background: 'rgba(31,41,59,0.6)', border: '1px solid rgba(51,65,85,0.5)', borderRadius: 10, padding: 12, textAlign: 'center' }}>
                         <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>{t('pulse.evidence.winRate')}</div>
-                        <div style={{ fontSize: 20, fontWeight: 900, color: c.winRate >= 75 ? 'var(--green)' : c.winRate >= 60 ? 'var(--amber)' : 'var(--red)' }}>
-                          {c.winRate}%
+                        <div style={{ fontSize: 20, fontWeight: 900, color: c.winRate === null ? 'var(--text-muted)' : c.winRate >= 75 ? 'var(--green)' : c.winRate >= 60 ? 'var(--amber)' : 'var(--red)' }}>
+                          {c.winRate === null ? '—' : c.winRate + '%'}
                         </div>
                       </div>
                       <div style={{ background: 'rgba(31,41,59,0.6)', border: '1px solid rgba(51,65,85,0.5)', borderRadius: 10, padding: 12, textAlign: 'center' }}>
                         <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>{t('pulse.evidence.avg')}</div>
-                        <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--accent-gold)' }}>{c.avgReturn}</div>
+                        <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--accent-gold)' }}>{c.avgReturn === null ? '—' : c.avgReturn}</div>
                       </div>
                       <div style={{ background: 'rgba(31,41,59,0.6)', border: '1px solid rgba(51,65,85,0.5)', borderRadius: 10, padding: 12, textAlign: 'center' }}>
                         <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>{t('pulse.evidence.instances')}</div>
-                        <div style={{ fontSize: 20, fontWeight: 900, color: 'var(--text-primary)' }}>{c.instances}</div>
+                        <div style={{ fontSize: 20, fontWeight: 900, color: 'var(--text-primary)' }}>{c.instances === null ? '—' : c.instances}</div>
                       </div>
                     </div>
 
@@ -853,12 +911,12 @@ export default function MarketPulsePage() {
                       <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>{t('pulse.evidence.conditionLabel')} </span>{c.condition}
                     </div>
                     <div style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 12 }}>
-                      <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>{t('pulse.evidence.outcomeLabel')} </span>{c.outcome}
+                      <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>{t('pulse.evidence.outcomeLabel')} </span>{c.outcome === '' ? 'Unavailable — no verified ledger outcomes yet.' : c.outcome}
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span style={{ fontSize: 9, color: c.confidenceColor, background: c.confidenceColor + '15', border: '1px solid ' + c.confidenceColor + '30', padding: '4px 10px', borderRadius: 999, fontWeight: 700 }}>
-                        {c.confidence} {t('pulse.evidence.confidenceSuffix')}
+                        {c.confidence === null ? 'Unavailable' : c.confidence + ' ' + t('pulse.evidence.confidenceSuffix')}
                       </span>
                       <span style={{ fontSize: 9, color: c.philosopherColor }}>
                         {c.philosopher}

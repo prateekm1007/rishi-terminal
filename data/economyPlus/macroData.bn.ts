@@ -367,11 +367,11 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 72, stance: 'Supportive', rationale: 'Low inflation environment helps volume recovery. Defensive.' },
     keynes:   { score: 55, stance: 'Neutral',    rationale: 'Rural demand improving but urban discretionary spending muted.' },
     consensus: 65, spread: 17,
-    regimeOutlook: '3M', forwardBias: 'Neutral', biasColor: '#F59E0B',
+    regimeOutlook: '3M', forwardBias: 'Supportive', biasColor: '#10B981',
     keyMacroDriver: 'Rural wage growth + food inflation trajectory',
   },
   {
-    sector: 'Infrastructure',
+    sector: 'Infra',
     icon: '🏗️',
     hayek:    { score: 28, stance: 'Opposed',      rationale: 'Government capex dependency = malinvestment risk. Extended gestation, execution risk.' },
     friedman: { score: 55, stance: 'Neutral',    rationale: 'Productive capex is fine but fiscal crowding-out is a concern.' },
@@ -387,11 +387,11 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 48, stance: 'Critical',     rationale: 'Rate-sensitive. No cuts yet = margin pressure on buyers.' },
     keynes:   { score: 75, stance: 'Supportive', rationale: 'Housing demand is real. Rate cut catalyst is powerful for realty.' },
     consensus: 48, spread: 53,
-    regimeOutlook: '6M', forwardBias: 'Neutral', biasColor: '#F59E0B',
+    regimeOutlook: '6M', forwardBias: 'Critical', biasColor: '#F97316',
     keyMacroDriver: 'Repo rate cuts + affordable housing demand',
   },
   {
-    sector: 'Metals',
+    sector: 'Metal',
     icon: '⚙️',
     hayek:    { score: 40, stance: 'Critical',     rationale: 'China slowdown and commodity price cycles are unpredictable.' },
     friedman: { score: 45, stance: 'Critical',     rationale: 'Global dollar strength pressures commodity prices.' },
@@ -407,7 +407,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 60, stance: 'Neutral',    rationale: 'Energy inflation passthrough creates pricing complexity.' },
     keynes:   { score: 72, stance: 'Supportive', rationale: 'Renewables are infrastructure — government multiplier applies.' },
     consensus: 62, spread: 17,
-    regimeOutlook: '12M', forwardBias: 'Supportive', biasColor: '#10B981',
+    regimeOutlook: '12M', forwardBias: 'Neutral', biasColor: '#F59E0B',
     keyMacroDriver: 'Crude oil price + renewables policy + subsidy regime',
   },
   {
@@ -427,12 +427,12 @@ export interface HistoricalCorrelation {
   title: string;
   condition: string;
   outcome: string;
-  winRate: number;
-  avgReturn: string;
-  instances: number;
+  winRate: number | null;
+  avgReturn: string | null;
+  instances: number | null;
   periods: string[];
   regimeMatch: boolean;
-  confidence: 'High' | 'Medium' | 'Low';
+  confidence: 'High' | 'Medium' | 'Low' | null;
   confidenceColor: string;
   philosopher: 'Hayek' | 'Friedman' | 'Keynes' | 'All';
   philosopherColor: string;
@@ -443,13 +443,13 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     id: 'cpi-pharma',
     title: 'CPI > 5% + Repo Rate Paused → Pharma Outperforms',
     condition: 'CPI above 5% with RBI on extended pause (3+ meetings)',
-    outcome: 'Pharma beat Nifty50 by avg 8.4% over next 6 months',
-    winRate: 80,
-    avgReturn: '+8.4% alpha',
-    instances: 5,
+    outcome: '',
+    winRate: null,
+    avgReturn: null,
+    instances: null,
     periods: ['2011–12', '2014', '2018–19', '2022', '2023–24'],
     regimeMatch: true,
-    confidence: 'High',
+    confidence: null,
     confidenceColor: '#10B981',
     philosopher: 'Hayek',
     philosopherColor: '#818CF8',
@@ -458,13 +458,13 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     id: 'rate-pause-it',
     title: 'Extended Rate Pause → IT Underperforms vs Banking',
     condition: 'Repo rate unchanged for 4+ consecutive MPC meetings',
-    outcome: 'IT underperformed Banking by 6.2% on average over 6M',
-    winRate: 75,
-    avgReturn: '-6.2% relative',
-    instances: 4,
+    outcome: '',
+    winRate: null,
+    avgReturn: null,
+    instances: null,
     periods: ['2015–16', '2019', '2021', '2023–24'],
     regimeMatch: true,
-    confidence: 'High',
+    confidence: null,
     confidenceColor: '#10B981',
     philosopher: 'Friedman',
     philosopherColor: '#34D399',
@@ -473,13 +473,13 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     id: 'fiscal-infra',
     title: 'Govt Capex Surge → Infrastructure 12M Outperformance',
     condition: 'Central govt capex grows > 25% YoY for 2+ consecutive years',
-    outcome: 'Infrastructure beat Nifty50 by 14.2% over next 12M',
-    winRate: 67,
-    avgReturn: '+14.2% alpha',
-    instances: 3,
+    outcome: '',
+    winRate: null,
+    avgReturn: null,
+    instances: null,
     periods: ['2004–06', '2009–11', '2022–24'],
     regimeMatch: true,
-    confidence: 'Medium',
+    confidence: null,
     confidenceColor: '#F59E0B',
     philosopher: 'Keynes',
     philosopherColor: '#FB923C',
@@ -488,13 +488,13 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     id: 'late-cycle-quality',
     title: 'Late-Cycle Regime → Quality Factor Dominates',
     condition: 'GDP decelerates with sticky inflation',
-    outcome: 'High-ROE quality beat market by ~11% over 12M',
-    winRate: 83,
-    avgReturn: '+11% alpha',
-    instances: 6,
+    outcome: '',
+    winRate: null,
+    avgReturn: null,
+    instances: null,
     periods: ['2007', '2011', '2015', '2018', '2022', '2024'],
     regimeMatch: true,
-    confidence: 'High',
+    confidence: null,
     confidenceColor: '#10B981',
     philosopher: 'All',
     philosopherColor: '#D4AF37',
@@ -519,7 +519,7 @@ export const CURRENCY_SENSITIVITY: CurrencySensitivityEntry[] = [
   { sector:'Pharma', icon:'💊', revenueExposure:'High USD', costExposure:'Medium USD', inrDepreciation1pct: 1.2, inrAppreciation1pct:-1.2, netBias:'Benefits from Weak INR', biasColor:'#10B981', keyExplanation:'Export revenues with API import offset.', examples:['SUNPHARMA','DRREDDY',"DIVISLAB"] },
   { sector:'Auto', icon:'🚗', revenueExposure:'Low USD', costExposure:'Medium USD', inrDepreciation1pct:-0.8, inrAppreciation1pct: 0.8, netBias:'Benefits from Strong INR', biasColor:'#EF4444', keyExplanation:'Imported components raise costs when INR weakens.', examples:['MARUTI','M&M','BAJAJ-AUTO'] },
   { sector:'FMCG', icon:'🛒', revenueExposure:'None', costExposure:'Medium USD', inrDepreciation1pct:-0.6, inrAppreciation1pct: 0.6, netBias:'Benefits from Strong INR', biasColor:'#EF4444', keyExplanation:'Palm oil/crude derivatives are USD-linked inputs.', examples:['HINDUNILVR','NESTLEIND','BRITANNIA'] },
-  { sector:'Banking', icon:'🏦', revenueExposure:'None', costExposure:'None', inrDepreciation1pct:-0.3, inrAppreciation1pct: 0.3, netBias:'Benefits from Strong INR', biasColor:'#EF4444', keyExplanation:'FX impacts via flows, risk premium, and rates.', examples:['HDFCBANK','ICICIBANK','SBIN'] },
+  { sector:'Banking', icon:'🏦', revenueExposure:'None', costExposure:'None', inrDepreciation1pct: 0, inrAppreciation1pct: 0, netBias:'Neutral', biasColor:'#F59E0B', keyExplanation:'No direct USD revenue or cost exposure; flow effects are not quantified in this heuristic.', examples:['HDFCBANK','ICICIBANK','SBIN'] },
 ];
 // ── E: DAILY BRIEF ───────────────────────────────────────────────────────
 export interface DailyBriefSection {
@@ -531,8 +531,8 @@ export interface DailyBriefSection {
 }
 
 export function getDailyBrief(): { date: string; headline: string; regimeLabel: string; sections: DailyBriefSection[] } {
-  const d = new Date();
-  const dateStr = d.toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  const d = new Date(2026, 5, 15); // static reference date — never today-stamped
+  const dateStr = d.toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' }) + ' · স্থির রেফারেন্স (আজকের ব্রিফিং নয়) · STATIC REFERENCE';
 
   return {
     date: dateStr,

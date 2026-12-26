@@ -121,7 +121,7 @@ const LIVE_CONTROL_KEYS = [
  * script (Latin 21/20, Bengali ২১/২০, Devanagari २१/२०) and "Chanos"
  * transliterates per locale — the pins below test the CONTENT (both
  * counts + the Chanos qualifier), not the bytes. */
-const CANONICAL_RISHI_COUNT = "21 Rishis: 20 scored, Jim Chanos chat-only";
+const CANONICAL_RISHI_COUNT = "21 Rishis: 20 frameworks, Jim Chanos chat-only";
 const COUNT_21 = /21|২১|२१/;
 const COUNT_20 = /20|২০|२०/;
 const CHANOS_FORM = /Chanos|चानोस|চ্যানোস|ચેનોસ|चॅनोस|சானோஸ்|చానోస్/;
@@ -232,7 +232,7 @@ describe("RISHI-COUNT — one concept, one number: the roster is 21 everywhere i
       const offenders = out
         .split("\n")
         .filter(Boolean)
-        .filter((l) => !/:\s*\/\//.test(l) && !/21 Rishis: 20 scored/.test(l) && !/"21 Rishis"/.test(l) && !/21 legendary/.test(l));
+        .filter((l) => !/:\s*\/\//.test(l) && !/21 Rishis: 20 frameworks/.test(l) && !/"21 Rishis"/.test(l) && !/21 legendary/.test(l));
       expect(offenders, `hardcoded count claims outside the canonical forms:\n${offenders.join("\n")}`).toEqual([]);
     }
   });
@@ -267,7 +267,7 @@ describe("RISHI-COUNT — one concept, one number: the roster is 21 everywhere i
     // to match the ACTUAL roster and council sizes — a future roster or
     // council change must force this copy (and every translation).
     expect(Number(CANONICAL_RISHI_COUNT.match(/(\d+) Rishis/)![1])).toBe(ALL_RISHIS.length);
-    expect(Number(CANONICAL_RISHI_COUNT.match(/(\d+) scored/)![1])).toBe(RISHI_WEIGHT_CONFIG.length);
+    expect(Number(CANONICAL_RISHI_COUNT.match(/(\d+) frameworks/)![1])).toBe(RISHI_WEIGHT_CONFIG.length);
     // The same canonical content ships in every locale (translated; the
     // pseudo locale decorates en — it matches en by construction).
     for (const locale of localeFiles()) {
@@ -279,7 +279,7 @@ describe("RISHI-COUNT — one concept, one number: the roster is 21 everywhere i
       ).toBe(true);
       expect(
         COUNT_20.test(localized!),
-        `${locale} pricing copy must carry the 20 scored count, got: ${localized}`,
+        `${locale} pricing copy must carry the 20 frameworks count, got: ${localized}`,
       ).toBe(true);
       expect(
         CHANOS_FORM.test(localized!),
@@ -295,7 +295,7 @@ describe("RISHI-COUNT — one concept, one number: the roster is 21 everywhere i
         expect(value, `${locale}.${key} exists`).toBeTruthy();
         expect(
           COUNT_21.test(value!) && COUNT_20.test(value!) && CHANOS_FORM.test(value!),
-          `${locale}.${key} must carry the canonical wording (21 roster, 20 scored, Chanos chat-only), got: ${value}`,
+          `${locale}.${key} must carry the canonical wording (21 roster, 20 frameworks, Chanos chat-only), got: ${value}`,
         ).toBe(true);
       }
     }

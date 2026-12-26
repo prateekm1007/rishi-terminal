@@ -64,7 +64,15 @@ export async function POST(req: NextRequest) {
       if (r && r.quote) {
         prices[sym] = {
           price: r.quote.price,
-          change: r.quote.change,
+          // PR-F (honesty): change and changePercent24h are SEPARATE
+          // nullable fields. The cache's `change` IS the percent change
+          // (quoteCache.ts: "Percent change when the source disclosed it;
+          // null is NOT 0 (Rule 16)") — the old code aliased it into BOTH
+          // fields, fabricating an absolute-change value that was never
+          // observed. Now: changePercent24h carries the percent when the
+          // source disclosed it, null otherwise; change stays null — no
+          // absolute change was ever measured for this row.
+          change: null,
           changePercent24h: r.quote.change,
           volume24h: r.quote.volume24h,
           source: r.quote.source,
@@ -129,27 +137,23 @@ export async function POST(req: NextRequest) {
         // Normalize payload shape for clients:
     // - Provide { prices: ... } wrapper (expected by hooks/useLivePrices in UI)
     // - Keep legacy top-level symbol keys for backward compatibility
-    // - Ensure changePercent24h exists by aliasing from change/changePercent
+    // - PR-F (honesty): change and changePercent24h stay SEPARATE nullable
+    //   fields — no cross-field aliasing, no fallback invention. The old
+    //   normaliser derived changePercent24h from change/changePercent (or
+    //   vice versa), which fabricated a value the source never disclosed
+    //   (Rule 16: null is NOT 0, and absence is not a substitute value).
+    //   Each field is passed through exactly as the fetcher produced it;
+    //   a missing field stays missing (undefined → omitted downstream by
+    //   JSON serialisation), never defaulted from its sibling.
     // - U2: the NSE market state rides top-level so the client hook can
     //   adapt its polling cadence (server decides, Rule 7).
-    // R4: the merged quote shape from the fetchers — only the fields the
-    // normalisation below reads are declared.
     const normalized: Record<string, Record<string, unknown>> = {};
     const quoteMap = (prices ?? {}) as Record<string, Record<string, unknown>>;
     Object.keys(quoteMap).forEach((k) => {
       const v = quoteMap[k];
       if (!v) return;
 
-      const ch =
-        v.changePercent24h !== undefined
-          ? v.changePercent24h
-          : (v.changePercent !== undefined ? v.changePercent : v.change);
-
-      normalized[k] = {
-        ...v,
-        change: v.change !== undefined ? v.change : ch,
-        changePercent24h: ch,
-      };
+      normalized[k] = { ...v };
     });
 
     return NextResponse.json(

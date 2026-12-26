@@ -172,7 +172,14 @@ export default function SignInPage() {
           By signing in, you agree to our{' '}
           <a href="/terms" style={{ color: 'var(--accent-gold, #D4AF37)', textDecoration: 'underline' }}>Terms of Service</a>{' '}
           and{' '}
-          <a href="/privacy" style={{ color: 'var(--accent-gold, #D4AF37)', textDecoration: 'underline' }}>Privacy Policy</a>.
+          <a href="/privacy" style={{ color: 'var(--accent-gold, #D4AF37)', textDecoration: 'underline', whiteSpace: 'nowrap' }}>Privacy Policy</a>{'\u00A0'}.
+        </p>
+        {/* W4.4: the equity disclaimer belongs on this surface too — the
+            sign-in card is where a first-time user lands, and it previously
+            carried no risk statement at all. */}
+        <p style={{ textAlign: 'center', fontSize: 10, color: 'var(--text-ghost)', marginTop: 10, lineHeight: 1.6 }}>
+          Equity research for education only — not investment advice.
+          Consult a SEBI-registered advisor before investing.
         </p>
       </div>
     </main>

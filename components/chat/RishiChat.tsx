@@ -201,10 +201,21 @@ export default function RishiChat({ stock }: Props) {
       throw new Error(err.error || 'API error');
     }
 
-    const data = await res.json();
+    // PR-S: a 200 with an empty/non-JSON body (upstream crash mid-stream,
+    // edge truncation, HTML error page) must surface the clean unavailable
+    // notice — never "Unexpected end of JSON input" to the user.
+    const raw = await res.text();
+    let data: { text?: string; provenance?: unknown };
+    if (raw.trim().length === 0) throw new Error('EMPTY_BODY');
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      throw new Error('UNPARSEABLE_BODY');
+    }
+    if (typeof data.text !== 'string' || !data.text) throw new Error('EMPTY_BODY');
     // End-to-end AI loop: provenance (provider/model/grounding/claims) rides
     // on the wire and is retained with the message — never hidden.
-    return { text: data.text, provenance: data.provenance };
+    return { text: data.text, provenance: data.provenance as ChatMessage["provenance"] };
   }
 
   async function sendMessage(text: string) {
@@ -303,7 +314,12 @@ export default function RishiChat({ stock }: Props) {
         setApiStatus('unavailable');
         return;
       }
-      console.warn('[RishiChat] AI unavailable — no answer generated');
+      const cause = e instanceof Error ? e.message : String(e);
+      if (cause === 'EMPTY_BODY' || cause === 'UNPARSEABLE_BODY') {
+        console.warn('[RishiChat] chat returned an empty/unparseable body — no answer generated');
+      } else {
+        console.warn('[RishiChat] AI unavailable — no answer generated');
+      }
       setNotice(t('chat.aiUnavailable'));
       setApiStatus('unavailable');
     } finally {

@@ -220,7 +220,7 @@ export default function WatchlistTab({ rows }: Props) {
         <div style={{ position: 'fixed', inset: 0, zIndex: 9998, background: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={() => setPromoteDialog(null)}>
           <div style={{ background: '#0F172A', border: '1px solid rgba(212,175,55,0.4)', borderRadius: 12, padding: 28, minWidth: 360, maxWidth: 440 }} onClick={e => e.stopPropagation()}>
             <div style={{ fontSize: 16, fontWeight: 900, color: '#D4AF37', marginBottom: 4, fontFamily: 'monospace' }}>
-              {t('lab.promoteDialog.promote')} {promoteDialog.symbol} → {t('lab.promoteDialog.holdings')}
+              {t('watchlist.promotePromote')} {promoteDialog.symbol} → {t('watchlist.promoteHoldings')}
             </div>
             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 20 }}>{rowMap.get(promoteDialog.symbol)?.name ?? ''}</div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
@@ -235,7 +235,7 @@ export default function WatchlistTab({ rows }: Props) {
             </div>
             <div style={{ marginBottom: 16 }}>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>
-                {t('lab.promoteDialog.shares')} ({t('lab.promoteDialog.suggested')}: {promoteDialog.suggestedShares} ≈ 10,000)
+                {t('watchlist.promoteShares')} ({t('watchlist.promoteSuggested')}: {promoteDialog.suggestedShares} ≈ 10,000)
               </div>
               <input type="number" min={1} value={promoteDialog.shares} onChange={e => setPromoteDialog({ ...promoteDialog, shares: Math.max(1, Number(e.target.value)) })} style={{ ...inputStyle, fontSize: 18, fontWeight: 900, textAlign: 'center' }} />
             </div>
@@ -251,11 +251,11 @@ export default function WatchlistTab({ rows }: Props) {
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
               <input type="checkbox" id="keepInWl" checked={promoteDialog.keepInWatchlist} onChange={e => setPromoteDialog({ ...promoteDialog, keepInWatchlist: e.target.checked })} style={{ accentColor: '#D4AF37', width: 16, height: 16 }} />
-              <label htmlFor="keepInWl" style={{ fontSize: 12, color: '#94A3B8', cursor: 'pointer' }}>{t('lab.promoteDialog.keepInWatchlist')}</label>
+              <label htmlFor="keepInWl" style={{ fontSize: 12, color: '#94A3B8', cursor: 'pointer' }}>{t('watchlist.promoteKeepInWatchlist')}</label>
             </div>
             <div style={{ display: 'flex', gap: 10 }}>
-              <button onClick={confirmPromote} style={{ ...btnGold, flex: 1, padding: '12px 16px', fontSize: 13, fontWeight: 900, letterSpacing: 2 }}>{t('lab.promoteDialog.confirm')}</button>
-              <button onClick={() => setPromoteDialog(null)} style={{ padding: '12px 16px', background: 'transparent', border: '1px solid rgba(30,41,59,0.8)', borderRadius: 6, color: 'var(--text-muted)', fontSize: 12, cursor: 'pointer' }}>{t('lab.promoteDialog.cancel')}</button>
+              <button onClick={confirmPromote} style={{ ...btnGold, flex: 1, padding: '12px 16px', fontSize: 13, fontWeight: 900, letterSpacing: 2 }}>{t('watchlist.promoteConfirm')}</button>
+              <button onClick={() => setPromoteDialog(null)} style={{ padding: '12px 16px', background: 'transparent', border: '1px solid rgba(30,41,59,0.8)', borderRadius: 6, color: 'var(--text-muted)', fontSize: 12, cursor: 'pointer' }}>{t('watchlist.promoteCancel')}</button>
             </div>
           </div>
         </div>
@@ -328,9 +328,9 @@ export default function WatchlistTab({ rows }: Props) {
               label (axe select-name, WCAG 4.1.2) — same words, now associated. */}
           <label htmlFor="watchlist-sort" style={{ display: 'block', fontSize: 10, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>SORT</label>
           <select id="watchlist-sort" value={sortBy} onChange={e => setSortBy(e.target.value as typeof sortBy)} style={inputStyle}>
-            <option value="added">{t('lab.sort.recentlyAdded')}</option>
-            <option value="score">{t('lab.sort.rishiScore')}</option>
-            <option value="conviction">{t('lab.sort.convictionLevel')}</option>
+            <option value="added">{t('watchlist.sortRecentlyAdded')}</option>
+            <option value="score">{t('watchlist.sortRishiScore')}</option>
+            <option value="conviction">{t('watchlist.sortConvictionLevel')}</option>
             <option value="change">{t('lab.sort.change24h')}</option>
           </select>
         </div>
@@ -357,7 +357,7 @@ export default function WatchlistTab({ rows }: Props) {
                 <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 9, color: 'var(--text-ghost)', letterSpacing: 1, fontWeight: 700 }}>STOCK</th>
                 <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 9, color: 'var(--text-ghost)', letterSpacing: 1, fontWeight: 700 }}>PRICE</th>
                 <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 9, color: 'var(--text-ghost)', letterSpacing: 1, fontWeight: 700 }}>24H %</th>
-                <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 9, color: 'var(--text-ghost)', letterSpacing: 1, fontWeight: 700 }}>{t('lab.scoreHeader')}</th>
+                <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 9, color: 'var(--text-ghost)', letterSpacing: 1, fontWeight: 700 }}>{t('watchlist.scoreHeader')}</th>
                 <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 9, color: 'var(--text-ghost)', letterSpacing: 1, fontWeight: 700 }}>CONVICTION</th>
                 <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 9, color: 'var(--text-ghost)', letterSpacing: 1, fontWeight: 700 }}>TOP BULL</th>
                 <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 9, color: 'var(--text-ghost)', letterSpacing: 1, fontWeight: 700 }}>ACTIONS</th>
@@ -399,14 +399,14 @@ export default function WatchlistTab({ rows }: Props) {
                       <td style={{ padding: '12px 12px', fontSize: 11, color: '#22C55E', fontWeight: 700 }}>{i.topBull}</td>
                       <td style={{ padding: '12px 12px' }}>
                         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                          <button onClick={() => openPromoteDialog(i.symbol)} style={btnGold}>{t('lab.promoteButton')}</button>
+                          <button onClick={() => openPromoteDialog(i.symbol)} style={btnGold}>{t('watchlist.promote')}</button>
                           <button
                             onClick={() => setExpandedSymbol(isExpanded ? null : i.symbol)}
                             style={{ background: isExpanded ? 'rgba(212,175,55,0.12)' : 'none', border: '1px solid rgba(30,41,59,0.8)', borderRadius: 4, color: isExpanded ? '#D4AF37' : 'var(--text-muted)', cursor: 'pointer', fontSize: 11, padding: '4px 8px' }}
                           >
                             {isExpanded ? '▲ Hide' : '▼ Thesis'}
                           </button>
-                          <button onClick={() => removeItem(i.symbol)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14 }} title={t('lab.remove')}>✕</button>
+                          <button onClick={() => removeItem(i.symbol)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14 }} title={t('watchlist.remove')}>✕</button>
                         </div>
                       </td>
                     </tr>
@@ -430,7 +430,7 @@ export default function WatchlistTab({ rows }: Props) {
               })}
             </tbody>
           </table>
-          <div style={{ marginTop: 10, fontSize: 11, color: 'var(--text-ghost)' }}>{t('lab.conviction.description')}</div>
+          <div style={{ marginTop: 10, fontSize: 11, color: 'var(--text-ghost)' }}>{t('watchlist.convictionDescription')}</div>
         </div>
       )}
     </div>

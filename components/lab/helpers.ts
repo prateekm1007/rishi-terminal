@@ -29,6 +29,22 @@ export const daysBetween = (a: Date, b: Date): number => {
 
 // PR-O (consultant 2026-12-26): a missing value is not zero. These used to
 // coerce to 0, so an absent observation rendered as a confident `0` / `+0.00%`.
+// PR-W3 (external consultant, 2026-12-26): a verdict-less row (seed / missing
+// observation) carries `tension: null`. The compare table rendered
+// `e.tension.split(' ')[0]`, which threw "Cannot read properties of null
+// (reading 'split')" the moment the tab loaded on TCS. A missing tension is
+// "—": never a throw, never a fabricated label.
+export const tensionLead = (tension: string | null | undefined): string => {
+  if (typeof tension !== 'string') return '—';
+  const head = tension.trim().split(/\s+/)[0];
+  return head ? head : '—';
+};
+
+// A missing spread is "—", never a fabricated 0 (0 is a real observation:
+// unanimous council).
+export const tensionSpreadText = (spread: number | null | undefined): string =>
+  typeof spread === 'number' && Number.isFinite(spread) ? String(spread) : '—';
+
 export const formatCurrency = (n: number | null | undefined): string => {
   if (n === null || n === undefined || !Number.isFinite(n)) return '—';
   const v = n;

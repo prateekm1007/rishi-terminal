@@ -416,7 +416,7 @@
     },
     "rotation": {
       "title": "SECTOR ROTATION OUTLOOK",
-      "description": "Scores are regime-based (updated when macro view is updated). Live market data is shown in Overview/Breadth/Currency/Blocks tabs.",
+      "description": "Scores are regime-based (updated when macro view is updated). Live market data is shown in Overview/Breadth/Currency/Block Deals tabs.",
       "tableHeaders": {
         "sector": "SECTOR",
         "hayek": "HAYEK",
@@ -471,12 +471,12 @@
       }
     },
     "blocks": {
-      "description": "Live NSE block deal feed.",
+      "description": "NSE block deals — unofficial, delayed feed; treat as reference.",
       "tableHeaders": {
         "symbol": "Symbol",
         "qty": "Qty",
         "price": "Price",
-        "value": "Value (Cr)",
+        "value": "Value (₹ Cr)",
         "change": "Chg %",
         "side": "Side",
         "series": "Series"

@@ -311,8 +311,6 @@ export interface SectorRotationEntry {
   consensus: number;
   spread:    number;
   regimeOutlook: '3M' | '6M' | '12M';
-  forwardBias: string;
-  biasColor: string;
   keyMacroDriver: string;
 }
 
@@ -324,7 +322,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 72, stance: 'समर्थन', rationale: 'दर विराम NIM स्थिरता में मदद करता है। मुद्रीकरण जोखिम निहित है।' },
     keynes:   { score: 80, stance: 'प्रबल समर्थन', rationale: 'मांग प्रोत्साहन का लंगर। दर कटौती ऋण और मार्जिन को बढ़ावा देगी।' },
     consensus: 71, spread: 18,
-    regimeOutlook: '6M', forwardBias: 'समर्थन', biasColor: '#10B981',
+    regimeOutlook: '6M',
     keyMacroDriver: 'रेपो दर प्रक्षेपवक्र + ऋण वृद्धि',
   },
   {
@@ -334,7 +332,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 58, stance: 'तटस्थ',    rationale: 'डॉलर ताकत राजस्व में मदद करती है लेकिन US मंदी चिंताएं बनी रहती हैं।' },
     keynes:   { score: 44, stance: 'आलोचनात्मक',     rationale: 'निर्यात-उन्मुख; घरेलू गुणक IT को सीधे मदद नहीं करता।' },
     consensus: 57, spread: 26,
-    regimeOutlook: '6M', forwardBias: 'तटस्थ', biasColor: '#F59E0B',
+    regimeOutlook: '6M',
     keyMacroDriver: 'USD/INR + US एंटरप्राइज IT खर्च',
   },
   {
@@ -344,7 +342,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 68, stance: 'समर्थन', rationale: 'मुद्रास्फीति-प्रतिरोधी राजस्व। डॉलर आय INR कमजोरी हेज।' },
     keynes:   { score: 60, stance: 'तटस्थ',    rationale: 'घरेलू मांग स्थिर लेकिन प्रोत्साहन का प्रत्यक्ष लाभार्थी नहीं।' },
     consensus: 68, spread: 15,
-    regimeOutlook: '6M', forwardBias: 'समर्थन', biasColor: '#10B981',
+    regimeOutlook: '6M',
     keyMacroDriver: 'USD/INR + US FDA अनुमोदन + घरेलू फॉर्मूलेशन',
   },
   {
@@ -354,7 +352,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 60, stance: 'तटस्थ',    rationale: 'दर कटौती EMI-संचालित मांग में मदद करेगी; कीमत लगाने के लिए समय से पहले।' },
     keynes:   { score: 82, stance: 'प्रबल समर्थन', rationale: 'पशु आत्माओं चालक। दर कटौती + ग्रामीण मांग पुनरुद्धार = पुनर्मूल्यांकन।' },
     consensus: 65, spread: 30,
-    regimeOutlook: '6M', forwardBias: 'समर्थन', biasColor: '#10B981',
+    regimeOutlook: '6M',
     keyMacroDriver: 'दर कटौती + ग्रामीण आय + EV नीति',
   },
   {
@@ -364,7 +362,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 72, stance: 'समर्थन', rationale: 'कम मुद्रास्फीति पर्यावरण मात्रा वसूली में मदद करता है। रक्षात्मक।' },
     keynes:   { score: 55, stance: 'तटस्थ',    rationale: 'ग्रामीण मांग सुधर रही है लेकिन शहरी विवेकाधीन खर्च मौन।' },
     consensus: 65, spread: 17,
-    regimeOutlook: '3M', forwardBias: 'तटस्थ', biasColor: '#F59E0B',
+    regimeOutlook: '3M',
     keyMacroDriver: 'ग्रामीण मजदूरी वृद्धि + खाद्य मुद्रास्फीति प्रक्षेपवक्र',
   },
   {
@@ -374,7 +372,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 55, stance: 'तटस्थ',    rationale: 'उत्पादक पूंजीगत व्यय ठीक है लेकिन राजकोषीय भीड़-बाहर चिंता है।' },
     keynes:   { score: 90, stance: 'प्रबल समर्थन', rationale: 'गुणक यहां है। सरकारी पूंजीगत व्यय का हर रुपया 2-3x डाउनस्ट्रीम उत्पन्न करता है।' },
     consensus: 58, spread: 62,
-    regimeOutlook: '12M', forwardBias: 'तटस्थ', biasColor: '#F59E0B',
+    regimeOutlook: '12M',
     keyMacroDriver: 'बजट पूंजीगत व्यय आवंटन + ऑर्डर बुक दृश्यता',
   },
   {
@@ -384,7 +382,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 48, stance: 'आलोचनात्मक',     rationale: 'दर-संवेदनशील। अभी तक कोई कटौती नहीं = खरीदारों पर मार्जिन दबाव।' },
     keynes:   { score: 75, stance: 'समर्थन', rationale: 'आवास मांग वास्तविक है। दर कटौती उत्प्रेरक रियल्टी के लिए शक्तिशाली है।' },
     consensus: 48, spread: 53,
-    regimeOutlook: '6M', forwardBias: 'तटस्थ', biasColor: '#F59E0B',
+    regimeOutlook: '6M',
     keyMacroDriver: 'रेपो दर कटौती + किफायती आवास मांग',
   },
   {
@@ -394,7 +392,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 45, stance: 'आलोचनात्मक',     rationale: 'वैश्विक डॉलर ताकत कमोडिटी कीमतों पर दबाव डालती है।' },
     keynes:   { score: 62, stance: 'तटस्थ',    rationale: 'बुनियादी ढांचा धक्का घरेलू स्टील मांग का समर्थन करता है।' },
     consensus: 49, spread: 22,
-    regimeOutlook: '6M', forwardBias: 'आलोचनात्मक', biasColor: '#F97316',
+    regimeOutlook: '6M',
     keyMacroDriver: 'चीन मांग + वैश्विक कमोडिटी चक्र + INR',
   },
   {
@@ -404,7 +402,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 60, stance: 'तटस्थ',    rationale: 'ऊर्जा मुद्रास्फीति पारित मूल्य निर्धारण जटिलता बनाता है।' },
     keynes:   { score: 72, stance: 'समर्थन', rationale: 'नवीकरणीय बुनियादी ढांचा हैं — सरकारी गुणक लागू होता है।' },
     consensus: 62, spread: 17,
-    regimeOutlook: '12M', forwardBias: 'समर्थन', biasColor: '#10B981',
+    regimeOutlook: '12M',
     keyMacroDriver: 'कच्चे तेल की कीमत + नवीकरणीय नीति + सब्सिडी व्यवस्था',
   },
   {
@@ -414,7 +412,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 63, stance: 'तटस्थ',    rationale: 'वास्तविक मजदूरी पर मुद्रास्फीति निचोड़ एक खींच है। सावधानी से निगरानी करें।' },
     keynes:   { score: 78, stance: 'समर्थन', rationale: 'पशु आत्माएं और आत्मविश्वास बढ़ रहा है। कटौती पर विवेकाधीन पुनर्मूल्यांकन।' },
     consensus: 69, spread: 15,
-    regimeOutlook: '6M', forwardBias: 'समर्थन', biasColor: '#10B981',
+    regimeOutlook: '6M',
     keyMacroDriver: 'वास्तविक मजदूरी वृद्धि + दर कटौती भावना + शहरी आत्मविश्वास',
   },
 ];
@@ -446,7 +444,7 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     avgReturn: '+8.4% अल्फा',
     instances: 5,
     periods: ['2011–12', '2014', '2018–19', '2022', '2023–24'],
-    regimeMatch: true,
+    regimeMatch: false,
     confidence: 'उच्च',
     confidenceColor: '#10B981',
     philosopher: 'Hayek',
@@ -461,7 +459,7 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     avgReturn: '-6.2% सापेक्ष',
     instances: 4,
     periods: ['2015–16', '2019', '2021', '2023–24'],
-    regimeMatch: true,
+    regimeMatch: false,
     confidence: 'उच्च',
     confidenceColor: '#10B981',
     philosopher: 'Friedman',
@@ -531,15 +529,14 @@ export interface DailyBriefSection {
 }
 
 export function getDailyBrief(): { date: string; headline: string; regimeLabel: string; sections: DailyBriefSection[] } {
-  const d = new Date();
-  const dateStr = d.toLocaleDateString('hi-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  const briefDate = 'Static snapshot — not a live readout';
 
   return {
-    date: dateStr,
+    date: briefDate,
     headline: 'उत्तर-चक्र विस्तार जारी — गति पर गुणवत्ता',
     regimeLabel: 'उत्तर-चक्र ऋण विस्तार · मध्यम दार्शनिक विभाजन',
     sections: [
-      { title:'मैक्रो पल्स', icon:'🌍', content:'CPI कम रुझान लेकिन चिपचिपे घटक बने रहते हैं। RBI विराम पर है। M3 पुनः त्वरित हो रहा है — एक विलंबित जोखिम संकेत।' },
+      { title:'मैक्रो पल्स', icon:'🌍', content:'CPI कम रुझान लेकिन चिपचिपे घटक बने रहते हैं। RBI ने Q1 2026 में 25bps कटौती की है और डेटा-निर्भर है। M3 पुनः त्वरित हो रहा है — एक विलंबित जोखिम संकेत।' },
       { title:'Hayek चेतावनी देता है', icon:'🏛️', philosopher:'Hayek', philosopherColor:'#818CF8', content:'राजकोषीय प्रभुत्व पूंजी आवंटन को विकृत कर सकता है। लीवरेज और ऋण गुणवत्ता देखें।' },
       { title:'Friedman देखता है', icon:'📊', philosopher:'Friedman', philosopherColor:'#34D399', content:'मुद्रा आपूर्ति > नाममात्र GDP मायने रखता है। नीति अंतराल लंबे और परिवर्तनशील हैं।' },
       { title:'Keynes कार्रवाई का आग्रह करता है', icon:'⚙️', philosopher:'Keynes', philosopherColor:'#FB923C', content:'मांग समर्थन पशु आत्माओं को बनाए रखता है। गुणक मायने रखते हैं।' },

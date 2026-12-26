@@ -108,7 +108,7 @@ export const MACRO_INDICATORS: MacroIndicator[] = [
     trend: 'flat',
     trendValue: 'Cut by 25bps — data-driven normalization',
     signal: 'neutral',
-    description: 'RBI on extended pause. RBI delivered 25bps cut in Q1 2026 — further easing possible if CPI falls below 4.5% sustainably.',
+    description: 'RBI delivered a 25bps cut in Q1 2026 and is now data-dependent; further easing possible if CPI falls below 4.5% sustainably.',
     asOf: 'Jun 2026',
   },
   {
@@ -128,7 +128,7 @@ export const MACRO_INDICATORS: MacroIndicator[] = [
     trend: 'down',
     trendValue: 'vs 6.4% prior year',
     signal: 'neutral',
-    description: 'Growth moderating but remains among highest globally. Moderation driven by slower private capex and export weakness. Govt capex offsetting.',
+    description: 'Growth accelerating — 6.7% is above the 6.4% prior year and remains among the highest globally. Private capex lagging; Govt capex offsetting.',
     asOf: 'Q2 FY25',
   },
   {
@@ -163,10 +163,10 @@ export const MACRO_INDICATORS: MacroIndicator[] = [
   },
   {
     label: 'Forex Reserves',
-    value: '658',
-    unit: 'USD Bn',
+    value: '$658',
+    unit: 'Bn',
     trend: 'down',
-    trendValue: '-$18Bn from peak',
+    trendValue: '-$18 Bn from peak',
     signal: 'neutral',
     description: 'RBI deploying reserves to smooth INR volatility. Still covers ~11 months of imports — comfortable buffer.',
     asOf: 'Jun 2026',
@@ -233,7 +233,7 @@ export const PHILOSOPHER_STANCES: PhilosopherStance[] = [
     currentStance: 'BULLISH',
     stanceColor: 'bullish',
     regimeView: 'Government capex is exactly the right medicine. Animal spirits need nurturing — private sector will follow public investment. RBI should cut rates NOW to boost consumption and crowd in private capex.',
-    keyWarning: 'The risk is doing too little, not too much. GDP deceleration from 7.6% to 6.4% is early warning. Pre-emptive rate cut of 50bps + continued fiscal spending will re-ignite private investment.',
+    keyWarning: 'The risk is doing too little, not too much. GDP growth of 6.7% (vs 6.4% prior year) holds near trend. Pre-emptive rate cut of 50bps + continued fiscal spending will re-ignite private investment.',
     keyConcernTag: 'Demand Support',
     sectorImplications: [
       'Overweight domestic demand proxies (banks, consumer, infra)',
@@ -243,7 +243,7 @@ export const PHILOSOPHER_STANCES: PhilosopherStance[] = [
     ],
     agreement: 74,
     indicators: [
-      { label: 'GDP at 6.4%', view: 'Deceleration requires counter-cyclical response', signal: 'negative' },
+      { label: 'GDP at 6.7%', view: 'Acceleration above the 6.4% prior year — not a deceleration signal', signal: 'neutral' },
       { label: 'Govt Capex', view: 'Multiplier effect working — must continue', signal: 'positive' },
       { label: 'RBI Pause', view: 'Rate cut of 50bps overdue — demand needs support', signal: 'negative' },
       { label: 'Debt/GDP 84%', view: 'Sustainable at current growth rates — not alarming', signal: 'neutral' },
@@ -310,8 +310,6 @@ export interface SectorRotationEntry {
   consensus: number;   // avg of three scores
   spread:    number;   // max - min
   regimeOutlook: '3M' | '6M' | '12M';
-  forwardBias: 'Strongly Supportive' | 'Supportive' | 'Neutral' | 'Critical' | 'Opposed';
-  biasColor: string;
   keyMacroDriver: string;
 }
 
@@ -323,7 +321,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 72, stance: 'Supportive', rationale: 'Rate pause helps NIM stability. Monetisation risk is contained.' },
     keynes:   { score: 80, stance: 'Strongly Supportive', rationale: 'Anchor of demand stimulus. Rate cut will boost credit and margins.' },
     consensus: 71, spread: 18,
-    regimeOutlook: '6M', forwardBias: 'Supportive', biasColor: '#10B981',
+    regimeOutlook: '6M',
     keyMacroDriver: 'Repo rate trajectory + credit growth',
   },
   {
@@ -333,7 +331,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 58, stance: 'Neutral',    rationale: 'Dollar strength helps revenues but US slowdown concerns linger.' },
     keynes:   { score: 44, stance: 'Critical',     rationale: 'Export-oriented; domestic multiplier does not help IT directly.' },
     consensus: 57, spread: 26,
-    regimeOutlook: '6M', forwardBias: 'Neutral', biasColor: '#F59E0B',
+    regimeOutlook: '6M',
     keyMacroDriver: 'USD/INR + US enterprise IT spend',
   },
   {
@@ -343,7 +341,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 68, stance: 'Supportive', rationale: 'Inflation-resistant revenues. Dollar earnings hedge INR weakness.' },
     keynes:   { score: 60, stance: 'Neutral',    rationale: 'Domestic demand stable but not a direct beneficiary of stimulus.' },
     consensus: 68, spread: 15,
-    regimeOutlook: '6M', forwardBias: 'Supportive', biasColor: '#10B981',
+    regimeOutlook: '6M',
     keyMacroDriver: 'USD/INR + US FDA approvals + domestic formulations',
   },
   {
@@ -353,7 +351,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 60, stance: 'Neutral',    rationale: 'Rate cuts would help EMI-driven demand; premature to price in.' },
     keynes:   { score: 82, stance: 'Strongly Supportive', rationale: 'Animal spirits driver. Rate cut + rural demand revival = re-rating.' },
     consensus: 65, spread: 30,
-    regimeOutlook: '6M', forwardBias: 'Supportive', biasColor: '#10B981',
+    regimeOutlook: '6M',
     keyMacroDriver: 'Rate cuts + rural income + EV policy',
   },
   {
@@ -363,7 +361,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 72, stance: 'Supportive', rationale: 'Low inflation environment helps volume recovery. Defensive.' },
     keynes:   { score: 55, stance: 'Neutral',    rationale: 'Rural demand improving but urban discretionary spending muted.' },
     consensus: 65, spread: 17,
-    regimeOutlook: '3M', forwardBias: 'Neutral', biasColor: '#F59E0B',
+    regimeOutlook: '3M',
     keyMacroDriver: 'Rural wage growth + food inflation trajectory',
   },
   {
@@ -373,7 +371,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 55, stance: 'Neutral',    rationale: 'Productive capex is fine but fiscal crowding-out is a concern.' },
     keynes:   { score: 90, stance: 'Strongly Supportive', rationale: 'The multiplier is here. Every rupee of govt capex generates 2-3x downstream.' },
     consensus: 58, spread: 62,
-    regimeOutlook: '12M', forwardBias: 'Neutral', biasColor: '#F59E0B',
+    regimeOutlook: '12M',
     keyMacroDriver: 'Budget capex allocation + order book visibility',
   },
   {
@@ -383,7 +381,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 48, stance: 'Critical',     rationale: 'Rate-sensitive. No cuts yet = margin pressure on buyers.' },
     keynes:   { score: 75, stance: 'Supportive', rationale: 'Housing demand is real. Rate cut catalyst is powerful for realty.' },
     consensus: 48, spread: 53,
-    regimeOutlook: '6M', forwardBias: 'Neutral', biasColor: '#F59E0B',
+    regimeOutlook: '6M',
     keyMacroDriver: 'Repo rate cuts + affordable housing demand',
   },
   {
@@ -393,7 +391,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 45, stance: 'Critical',     rationale: 'Global dollar strength pressures commodity prices.' },
     keynes:   { score: 62, stance: 'Neutral',    rationale: 'Infrastructure push supports domestic steel demand.' },
     consensus: 49, spread: 22,
-    regimeOutlook: '6M', forwardBias: 'Critical', biasColor: '#F97316',
+    regimeOutlook: '6M',
     keyMacroDriver: 'China demand + global commodity cycle + INR',
   },
   {
@@ -403,7 +401,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 60, stance: 'Neutral',    rationale: 'Energy inflation passthrough creates pricing complexity.' },
     keynes:   { score: 72, stance: 'Supportive', rationale: 'Renewables are infrastructure — government multiplier applies.' },
     consensus: 62, spread: 17,
-    regimeOutlook: '12M', forwardBias: 'Supportive', biasColor: '#10B981',
+    regimeOutlook: '12M',
     keyMacroDriver: 'Crude oil price + renewables policy + subsidy regime',
   },
   {
@@ -413,7 +411,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 63, stance: 'Neutral',    rationale: 'Inflation squeeze on real wages is a drag. Monitor carefully.' },
     keynes:   { score: 78, stance: 'Supportive', rationale: 'Animal spirits and confidence are rising. Discretionary re-rates on cuts.' },
     consensus: 69, spread: 15,
-    regimeOutlook: '6M', forwardBias: 'Supportive', biasColor: '#10B981',
+    regimeOutlook: '6M',
     keyMacroDriver: 'Real wage growth + rate cut sentiment + urban confidence',
   },
 ];
@@ -444,7 +442,7 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     avgReturn: '+8.4% alpha',
     instances: 5,
     periods: ['2011–12', '2014', '2018–19', '2022', '2023–24'],
-    regimeMatch: true,
+    regimeMatch: false,
     confidence: 'High',
     confidenceColor: '#10B981',
     philosopher: 'Hayek',
@@ -459,7 +457,7 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     avgReturn: '-6.2% relative',
     instances: 4,
     periods: ['2015–16', '2019', '2021', '2023–24'],
-    regimeMatch: true,
+    regimeMatch: false,
     confidence: 'High',
     confidenceColor: '#10B981',
     philosopher: 'Friedman',
@@ -486,7 +484,7 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
     condition: 'GDP decelerates with sticky inflation',
     outcome: 'High-ROE quality beat market by ~11% over 12M',
     winRate: 83,
-    avgReturn: '+11% alpha',
+    avgReturn: '+11.0% alpha',
     instances: 6,
     periods: ['2007', '2011', '2015', '2018', '2022', '2024'],
     regimeMatch: true,
@@ -527,15 +525,14 @@ export interface DailyBriefSection {
 }
 
 export function getDailyBrief(): { date: string; headline: string; regimeLabel: string; sections: DailyBriefSection[] } {
-  const d = new Date();
-  const dateStr = d.toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  const briefDate = 'Static snapshot — not a live readout';
 
   return {
-    date: dateStr,
+    date: briefDate,
     headline: 'Late-Cycle Expansion Persists — Quality Over Momentum',
     regimeLabel: 'Late-Cycle Credit Expansion · Moderate Philosopher Division',
     sections: [
-      { title:'Macro Pulse', icon:'🌐', content:'CPI trends lower but sticky components remain. RBI is paused. M3 is re-accelerating — a lagged risk signal.' },
+      { title:'Macro Pulse', icon:'🌐', content:'CPI trends lower but sticky components remain. RBI delivered a 25bps cut in Q1 2026 and is data-dependent. M3 is re-accelerating — a lagged risk signal.' },
       { title:'Hayek Warns', icon:'🏛️', philosopher:'Hayek', philosopherColor:'#818CF8', content:'Fiscal dominance can distort capital allocation. Watch leverage and credit quality.' },
       { title:'Friedman Watches', icon:'📊', philosopher:'Friedman', philosopherColor:'#34D399', content:'Money supply > nominal GDP matters. Policy lags are long and variable.' },
       { title:'Keynes Urges Action', icon:'⚙️', philosopher:'Keynes', philosopherColor:'#FB923C', content:'Demand support sustains animal spirits. Multipliers matter.' },

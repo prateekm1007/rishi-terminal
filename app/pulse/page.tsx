@@ -7,6 +7,7 @@ import { WorldMarketsGrid } from '../../components/markets/WorldMarketsGrid';
 import Link from 'next/link';
 import { useLanguage } from '../../lib/language';
 import { computePulseMood } from '../../lib/pulse/mood';
+import { rotationBiasFor } from '../../lib/pulse/rotationBias';
 import {
   MACRO_REGIME as MACRO_REGIME_EN,
   MACRO_INDICATORS as MACRO_INDICATORS_EN,
@@ -452,9 +453,19 @@ export default function MarketPulsePage() {
     return dp === 0 ? Math.round(p).toLocaleString() : p.toFixed(dp);
   };
   const pctStr = (k: string) => {
-    const p = getPct(live(k));
-    if (!Number.isFinite(p)) return '';
-    return (p >= 0 ? '+' : '') + p.toFixed(2) + '%';
+    // PR-W2.1/2: an unobserved move renders '—' — never a fabricated
+    // positive-zero percent, and a value that rounds to zero renders '0.00%'
+    // without a sign.
+    const p = getPctObserved(live(k));
+    if (p === null || !Number.isFinite(p)) return '—';
+    const r = Math.abs(p) < 0.005 ? 0 : p;
+    if (r === 0) return '0.00%';
+    return (r > 0 ? '+' : '') + r.toFixed(2) + '%';
+  };
+  const pctColor = (k: string) => {
+    const p = getPctObserved(live(k));
+    if (p === null || !Number.isFinite(p)) return 'var(--text-muted)';
+    return p > 0.005 ? 'var(--green)' : p < -0.005 ? 'var(--red)' : 'var(--text-muted)';
   };
 
   return (
@@ -557,16 +568,15 @@ export default function MarketPulsePage() {
         {tab === 'overview' && (
           <div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 14, marginBottom: 28 }}>
-              <StatBox label="NIFTY 50" value={priceStr('NIFTY50', 2)} sub={pctStr('NIFTY50')} color={getPct(live('NIFTY50')) >= 0 ? 'var(--green)' : 'var(--red)'} />
-              <StatBox label="SENSEX" value={priceStr('SENSEX', 2)} sub={pctStr('SENSEX')} color={getPct(live('SENSEX')) >= 0 ? 'var(--green)' : 'var(--red)'} />
-              <StatBox label="BANK NIFTY" value={priceStr('BANK_NIFTY', 2)} sub={pctStr('BANK_NIFTY')} color={getPct(live('BANK_NIFTY')) >= 0 ? 'var(--green)' : 'var(--red)'} />
-              <StatBox label="USD/INR" value={priceStr('USD/INR', 4)} sub={pctStr('USD/INR')} color={getPct(live('USD/INR')) >= 0 ? 'var(--red)' : 'var(--green)'} />
-              <StatBox label="GOLD" value={priceStr('GOLD', 2)} sub={pctStr('GOLD')} color={getPct(live('GOLD')) >= 0 ? 'var(--green)' : 'var(--red)'} />
-              <StatBox label="BTC" value={priceStr('BTC', 0)} sub={pctStr('BTC')} color={getPct(live('BTC')) >= 0 ? 'var(--green)' : 'var(--red)'} />
+              <StatBox label="NIFTY 50" value={priceStr('NIFTY50', 2)} sub={pctStr('NIFTY50')} color={pctColor('NIFTY50')} />
+              <StatBox label="SENSEX" value={priceStr('SENSEX', 2)} sub={pctStr('SENSEX')} color={pctColor('SENSEX')} />
+              <StatBox label="BANK NIFTY" value={priceStr('BANK_NIFTY', 2)} sub={pctStr('BANK_NIFTY')} color={pctColor('BANK_NIFTY')} />
+              <StatBox label="USD/INR" value={priceStr('USD/INR', 4)} sub={pctStr('USD/INR')} color={(() => { const p = getPctObserved(live('USD/INR')); return p === null ? 'var(--text-muted)' : (p >= 0 ? 'var(--red)' : 'var(--green)'); })()} />
+              <StatBox label="GOLD" value={priceStr('GOLD', 2)} sub={pctStr('GOLD')} color={pctColor('GOLD')} />
+              <StatBox label="BTC" value={priceStr('BTC', 0)} sub={pctStr('BTC')} color={pctColor('BTC')} />
               <StatBox
                 label={t('pulse.overview.breadthLabel')}
                 value={breadth?.breadth?.advanceDeclineRatio ? String(breadth.breadth.advanceDeclineRatio) : '—'}
-                sub={breadth?.breadth ? `  ·  ` : undefined}
                 color="var(--amber)"
                 onClick={() => setTab('breadth')}
               />
@@ -630,7 +640,7 @@ export default function MarketPulsePage() {
                       fontFamily: 'var(--font-mono)',
                       color: ind.signal === 'bullish' ? 'var(--green)' : ind.signal === 'bearish' ? 'var(--red)' : 'var(--amber)'
                     }}>
-                      {ind.value}{ind.unit}
+                      {ind.value}{typeof ind.unit === 'string' && (ind.unit.startsWith('%') || ind.unit.toLowerCase().startsWith('bps')) ? ind.unit : ' ' + ind.unit}
                     </div>
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1.6 }}>{ind.description}</div>
@@ -735,6 +745,10 @@ export default function MarketPulsePage() {
                       const fc = scoreCell(s.friedman.score);
                       const kc = scoreCell(s.keynes.score);
                       const cc = scoreCell(s.consensus);
+                      // PR-W2.3: bias badge derived from consensus via one
+                      // monotonic threshold function — never the hand-written
+                      // per-locale forwardBias string (which was not monotone).
+                      const bias = rotationBiasFor(s.consensus);
 
                       return (
                         <tr key={s.sector}>
@@ -764,12 +778,13 @@ export default function MarketPulsePage() {
                           </td>
                           <td style={{ textAlign: 'center' }}>
                             <span className="badge" style={{
-                              background: s.biasColor + '20',
-                              borderColor: s.biasColor + '50',
-                              color: s.biasColor,
-                              fontSize: 10
+                              background: bias.color + '20',
+                              borderColor: bias.color + '50',
+                              color: bias.color,
+                              fontSize: 10,
+                              whiteSpace: 'nowrap'
                             }}>
-                              {s.forwardBias}
+                              {bias.label}
                             </span>
                           </td>
                           <td style={{ fontSize: 11, color: 'var(--text-muted)' }}>{s.keyMacroDriver}</td>
@@ -806,7 +821,7 @@ export default function MarketPulsePage() {
                       </div>
                     )}
 
-                    <div style={{ fontSize: 13, color: 'var(--text-primary)', fontWeight: 700, lineHeight: 1.4, marginBottom: 14, paddingRight: 100 }}>
+                      <div style={{ fontSize: 13, color: 'var(--text-primary)', fontWeight: 700, lineHeight: 1.4, marginBottom: 14, paddingRight: 130 }}>
                       {c.title}
                     </div>
 
@@ -874,7 +889,18 @@ export default function MarketPulsePage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {CURRENCY_SENSITIVITY.map((s: any, i: number) => (
+                    {CURRENCY_SENSITIVITY.map((s: any, i: number) => {
+                      // PR-W2.4: rows with no direct USD revenue AND no direct
+                      // USD cost (e.g. Banking) carry no computable 1% FX
+                      // sensitivity — render '—' and a Neutral pill, never a
+                      // fabricated -0.3%/+0.3%.
+                      const absent = (v: any) => typeof v === 'string' && /^(none|कोई नहीं|no exposure|n\/a)$/i.test(v.trim());
+                      const directFx = !(absent(s.revenueExposure) && absent(s.costExposure));
+                      const dep = directFx && typeof s.inrDepreciation1pct === 'number' ? s.inrDepreciation1pct : null;
+                      const app = directFx && typeof s.inrAppreciation1pct === 'number' ? s.inrAppreciation1pct : null;
+                      const biasLabel = directFx ? s.netBias : 'Neutral — no direct FX exposure';
+                      const biasColor = directFx ? s.biasColor : '#F59E0B';
+                      return (
                       <tr key={s.sector}>
                         <td>
                           <span style={{ fontSize: 16 }}>{s.icon}</span>
@@ -882,20 +908,21 @@ export default function MarketPulsePage() {
                         </td>
                         <td style={{ textAlign: 'center', color: 'var(--text-secondary)', fontSize: 11 }}>{s.revenueExposure}</td>
                         <td style={{ textAlign: 'center', color: 'var(--text-secondary)', fontSize: 11 }}>{s.costExposure}</td>
-                        <td style={{ textAlign: 'center', fontWeight: 900, color: s.inrDepreciation1pct >= 0 ? 'var(--green)' : 'var(--red)' }}>
-                          {(s.inrDepreciation1pct >= 0 ? '+' : '') + s.inrDepreciation1pct.toFixed(1) + '%'}
+                        <td style={{ textAlign: 'center', fontWeight: 900, color: dep === null ? 'var(--text-muted)' : dep >= 0 ? 'var(--green)' : 'var(--red)' }}>
+                          {dep === null ? '—' : (dep >= 0 ? '+' : '') + dep.toFixed(1) + '%'}
                         </td>
-                        <td style={{ textAlign: 'center', fontWeight: 900, color: s.inrAppreciation1pct >= 0 ? 'var(--green)' : 'var(--red)' }}>
-                          {(s.inrAppreciation1pct >= 0 ? '+' : '') + s.inrAppreciation1pct.toFixed(1) + '%'}
+                        <td style={{ textAlign: 'center', fontWeight: 900, color: app === null ? 'var(--text-muted)' : app >= 0 ? 'var(--green)' : 'var(--red)' }}>
+                          {app === null ? '—' : (app >= 0 ? '+' : '') + app.toFixed(1) + '%'}
                         </td>
                         <td style={{ textAlign: 'center' }}>
-                          <span style={{ fontSize: 10, color: s.biasColor, background: s.biasColor + '18', border: '1px solid ' + s.biasColor + '40', padding: '5px 12px', borderRadius: 999, fontWeight: 700 }}>
-                            {s.netBias}
+                          <span style={{ fontSize: 10, color: biasColor, background: biasColor + '18', border: '1px solid ' + biasColor + '40', padding: '5px 12px', borderRadius: 999, fontWeight: 700, whiteSpace: 'nowrap' }}>
+                            {biasLabel}
                           </span>
                         </td>
                         <td style={{ fontSize: 11, color: 'var(--text-muted)' }}>{s.examples.join(' · ')}</td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -1000,6 +1027,9 @@ export default function MarketPulsePage() {
           <div>
             <div style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 10, padding: '12px 18px', marginBottom: 22, fontSize: 12, color: 'var(--amber)' }}>
               💎 {t('pulse.blocks.description')}
+              {blocks?.timestamp ? (
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, fontFamily: 'var(--font-mono)' }}>As of {String(blocks.timestamp)}</div>
+              ) : null}
             </div>
 
             <div className="card-unified" style={{ padding: 0, overflow: 'hidden' }}>
@@ -1031,8 +1061,8 @@ export default function MarketPulsePage() {
                         <tr key={d.symbol + '-' + i}>
                           <td style={{ color: 'var(--amber)', fontWeight: 700 }}>{d.symbol}</td>
                           <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{safeNum(d.quantity) !== null ? Number(d.quantity).toLocaleString() : '—'}</td>
-                          <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{safeNum(d.price) !== null ? Number(d.price).toFixed(2) : '—'}</td>
-                          <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--accent-gold)' }}>{safeNum(d.value) !== null ? Number(d.value).toFixed(2) : '—'}</td>
+                          <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{safeNum(d.price) !== null ? Number(d.price).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</td>
+                          <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--accent-gold)' }}>{safeNum(d.value) !== null ? '₹' + Number(d.value).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</td>
                           <td style={{ textAlign: 'right', fontWeight: 800, color: col }}>{pct !== null ? ((pct >= 0 ? '+' : '') + pct.toFixed(2) + '%') : '—'}</td>
                           <td style={{ textAlign: 'right' }}>
                             {d.side ? (

@@ -195,7 +195,20 @@
     "rishiScore": "ऋषि",
     "empty": "वॉचलिस्ट में कोई शेयर नहीं",
     "emptyHint": "ऋषि स्कोर ट्रैक करने के लिए ऊपर शेयर जोड़ें।",
-    "notePlaceholder": "नोट जोड़ें... (जैसे 3500 स्तर पर नज़र)"
+    "notePlaceholder": "नोट जोड़ें... (जैसे 3500 स्तर पर नज़र)",
+    "scoreHeader": "ऋषि स्कोर",
+    "promote": "पोर्टफोलियो में लाएं",
+    "sortRecentlyAdded": "हाल ही में जोड़े गए",
+    "sortRishiScore": "ऋषि स्कोर",
+    "sortConvictionLevel": "विश्वास स्तर",
+    "promotePromote": "पोर्टफोलियो में लाएं",
+    "promoteHoldings": "होल्डिंग्स",
+    "promoteShares": "शेयर",
+    "promoteSuggested": "सुझाया गया",
+    "promoteKeepInWatchlist": "वॉचलिस्ट में बनाए रखें",
+    "promoteConfirm": "पुष्टि करें",
+    "promoteCancel": "रद्द करें",
+    "convictionDescription": "आपका विश्वास (1–10) ऋषि-व्युत्पन्न विश्वास के साथ जोड़ा जाता है। जिस शेयर पर कोई निर्णय नहीं है, उसे ऋषि विश्वास नहीं मिलता — न्यूनतम स्तर भी नहीं।"
   },
   "rishis": {
     "title": "ऋषि",

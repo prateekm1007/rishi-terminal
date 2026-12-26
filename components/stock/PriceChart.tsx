@@ -16,7 +16,7 @@ import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useLanguage } from '../../lib/language';
 import { Stock } from '../../lib/types';
-import { usePriceHistory, type Timeframe } from '../../hooks/usePriceHistory';
+import { summarizePriceHistory, usePriceHistory, type Timeframe } from '../../hooks/usePriceHistory';
 
 // The lightweight-charts adapter loads as an async chunk after hydration —
 // never in the first-load script tags.
@@ -36,13 +36,12 @@ const TF_LABEL: Record<Timeframe,string> = {
 export function PriceChart({ stock }: Props) {
   const { t } = useLanguage();
   const [tf, setTf] = useState<Timeframe>('1M');
-  const { points, loading, error, source } = usePriceHistory(stock?.symbol ?? '', tf);
+  const { points, loading, error, source, warning } = usePriceHistory(stock?.symbol ?? '', tf);
   if (!stock || !stock.price) return null;
 
-  const first  = points[0]?.v ?? stock.price;
-  const last   = points[points.length-1]?.v ?? stock.price;
-  const change = first > 0 ? ((last-first)/first)*100 : 0;
-  const pos    = change >= 0;
+  const { last, change } = summarizePriceHistory(points);
+  const pos = change !== null && change >= 0;
+  const unavailable = Boolean(error || warning);
 
   return (
     <div className="card-sacred p-6">
@@ -50,10 +49,10 @@ export function PriceChart({ stock }: Props) {
         <div>
           <div style={{ fontSize:10, color:'var(--text-muted)', letterSpacing:'0.1em', fontFamily:'Cinzel,serif', marginBottom:8 }}>{t("chart.priceChart")}</div>
           <div style={{ fontSize:36, fontWeight:700, fontFamily:'JetBrains Mono,monospace', color:'var(--text-primary)' }}>
-            {loading ? stock.price.toLocaleString('en-IN') : last.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+            {loading ? stock.price.toLocaleString('en-IN') : last === null ? '—' : last.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
           </div>
-          <div style={{ fontSize:13, fontFamily:'monospace', marginTop:6, color: pos ? 'var(--accent-green)' : 'var(--accent-red)' }}>
-            {loading ? 'Loading…' : `${pos?'▲':'▼'} ${Math.abs(change).toFixed(2)}% (${TF_LABEL[tf]})`}
+          <div style={{ fontSize:13, fontFamily:'monospace', marginTop:6, color: change === null ? 'var(--text-muted)' : pos ? 'var(--accent-green)' : 'var(--accent-red)' }}>
+            {loading ? 'Loading…' : change === null ? '— change not observed' : `${pos?'▲':'▼'} ${Math.abs(change).toFixed(2)}% (${TF_LABEL[tf]})`}
           </div>
         </div>
         <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
@@ -71,9 +70,9 @@ export function PriceChart({ stock }: Props) {
 
       <div style={{ height:240, background:'rgba(255,255,255,0.02)', borderRadius:8, border:'1px solid var(--border-subtle)', position:'relative', overflow:'hidden' }}>
         {loading && <div style={{ position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-muted)',fontSize:12,fontFamily:'monospace' }}>Loading…</div>}
-        {!loading && error && <div style={{ position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--accent-red)',fontSize:11,fontFamily:'monospace' }}>{t("chart.loadFailed")}</div>}
-        {!loading && !error && points.length>=2 && <LwcSeriesChart points={points} positive={pos} />}
-        {!loading && !error && points.length<2 && <div style={{ position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-muted)',fontSize:11 }}>{t("chart.noData")}</div>}
+        {!loading && unavailable && <div style={{ position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--accent-red)',fontSize:11,fontFamily:'monospace' }}>{warning ?? t("chart.loadFailed")}</div>}
+        {!loading && !unavailable && change !== null && points.length>=2 && <LwcSeriesChart points={points} positive={pos} />}
+        {!loading && !unavailable && change === null && <div style={{ position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-muted)',fontSize:11 }}>{t("chart.noData")}</div>}
       </div>
 
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginTop:8, flexWrap:'wrap', gap:4 }}>

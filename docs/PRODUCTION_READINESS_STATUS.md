@@ -263,3 +263,143 @@ because Vercel returns **402 `DEPLOYMENT_DISABLED`** to function execution; ever
 merge since then is undeployed. `MERGED ≠ DEPLOYED ≠ LIVE ≠ ACCEPTED`. FD-33 has
 no recorded ACCEPT/DECLINE; FD-23 remains in effect; `QUEUE_STATE` is still
 outside the repository (C26 open).
+
+## 13. 2026-12-26T02:11Z — Step 1 probes + Step 2 census refresh (on `6621d86`)
+
+Refreshed to `main` = `6621d867b6e9d80dcec04acf7a9116dd0e08ddcb` (merge of #527,
+2026-12-25T19:58:45Z, migration 042). This section supersedes the 14:35Z census
+above; the older text is retained as history. Re-derive every line at the start
+of an execution session (C24/C30).
+
+### Merged since the `a358991` census, in order (from `git log` on main)
+
+| merge | SHA | lane | note |
+|---|---|---|---|
+| #520 | `ab96ee2` | 3ba57cfd | shared-file collision census / PRR-0.4 refresh |
+| #499 | `9bca9cc` | docs/audit13-evidence | AUDIT-13 evidence (baseline `cb393e1`) |
+| #521 | `ea53447` | dc988b0e | — |
+| #524 | `c517bb3` | dbeb5442 | C8 macro temporal direction (FY23) |
+| #522 | `3f7923a` | ff59712e | NSE-2027 calendar; fundamentals liveness; C7 points |
+| #523 | `434969b` | f558ca36 | C1/C3/C5/C6/C7/C8 honesty carriers |
+| #527 | `6621d86` | c3aa9bc6 | licence-safe Actions→Supabase ingest lane, migration 042 |
+
+### Deployment and health (live probes, 2026-12-26, via `rishi-terminal.vercel.app`)
+
+`www.rishi-terminal.in` did not resolve through the probe tool; all probes below
+used the `vercel.app` host.
+
+- `/api/version` returns `6621d867…` — **production serves current main**
+  (acceptance item 7 moves FAIL → PASS-DEPLOYED). The earlier 402
+  `DEPLOYMENT_DISABLED` imperative no longer blocks deployment; its cause is
+  not stated here because it was not independently established.
+- `/api/health` is **degraded**: database ok; prices stale (last ingest
+  2026-11-23, 0/896 fresh); fundamentals ingest 2026-12-25T13:53Z. Prices stay
+  stale until the founder sets `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` /
+  `SUPABASE_PAT` in the `licence-safe-ingest` environment (OWNER_ACTION).
+
+### Step 1 positive controls (rendered behaviour, not defect-string absence)
+
+| surface | observed | disposition |
+|---|---|---|
+| `/api/stock/RELIANCE` | `resolved.pbPriceBasis: "seed"` | #523 C1 PASS live |
+| `/stock/RELIANCE` | P/B `2.27x · seed-price basis`, no verdict | #523 C1 PASS live |
+| `/` (homepage) | world-market/index values as bare points, no `$` prefix | #523 C7 + #516 PASS live |
+| `/` Today panel | honest empty/last-session state, no stale movers | #517 PASS live |
+| `/index/NIFTY50` | Yahoo-populated values (25,280.4 at probe time); 52-week range honestly Unavailable | #523 C3 PASS live |
+| `/chat` | "Model: not yet reported" (no invented attribution) | #523 C6 PASS live |
+| `/api/prices` (RELIANCE, HDFCBANK, COTTON) | Nov-23 CACHED rows labelled as such; COTTON `0.68` STATIC | #514 PASS live (API) |
+| `/pulse` macro tab | FY23 temporal render **not yet probed** | residual (c) |
+
+### Residuals and unprobed surfaces (explicitly not accepted)
+
+- **(a) Fundamentals time-attestation gap:** stock-page LIVE metrics show
+  screener-sourced values (differing from seed) while the API fundamentals
+  payload carries `lastUpdated: null`. Provenance-time must be attested before
+  these values are accepted as live.
+- **(b) Commodities Cotton card:** `/commodities` renders the Cotton card as
+  `—REFERENCE` while the API returns `0.68` static. The #505 detail gate was
+  not separately probed; reconcile card vs API basis.
+- **(c) Macro render:** `/pulse` FY23 rendering (post-#524) not probed.
+- **(d) Five ex-404 routes not re-probed post-deploy:** `/stock/[symbol]/technicals`,
+  `/stock/[symbol]/history`, `/bonds/yield-curve`, `/api/verdicts/today`,
+  `/api/licensing` (404 at the `c73d997` auditor baseline).
+
+### PRR-0.4 — open-PR census (24 open at 02:11Z) and classification
+
+Check counts are per C42 (`PASS/FAIL/SKIP` on the recorded head via the
+check-runs API, 2026-12-26T02:11Z). A `Lint` FAIL whose check-run summary carries
+no step detail is recorded as FAIL (reason unverified — cadence-gate vs code is
+distinguished only by re-running on a current base); `SKIP` is never a pass.
+No open PR carries a migration file (full-tree diff scan), so the next free
+migration prefix is **043**, subject to a fresh reservation scan at claim time
+(C28). `6621d86` is migration 042; deployment order for any future migration PR
+must be declared in its header.
+
+| PR | head | merge state | checks PASS/FAIL/SKIP | files | classification |
+|---|---|---|---|---:|---|
+| #528 | `f481873` | BEHIND | 2/1/2 | 4 | A — licence-safe World Bank macro lane (owner `dbeb5442`); Step-3 triage |
+| #526 | `be519c2` | BEHIND | 2/1/2 | 3 | A — licence-safe ECB/Frankfurter FX lane (owner `audfxecb`); Step-3 triage |
+| #509 | `fe50925` | BEHIND | 3/1/2 | 11 | B — FD-33-gated P1 sweep; CI/update-branch only, no merge |
+| #500 | `83219c7` | BEHIND | 2/1/2 | 9 | C — serialise after #509 (`lib/livePrice.ts`) |
+| #495 | `a50ab88` | DIRTY | 3/1/2 | 3 | D — integrity queue (bonds); owner rebase first |
+| #494 | `47895b4` | DIRTY | 2/2/2 | 9 | D — integrity queue (crypto); Lint **and** Docker FAIL |
+| #493 | `964bf8d` | DIRTY | 3/1/2 | 4 | D — integrity queue (commodities); owner rebase first |
+| #492 | `fbed386` | BEHIND | 3/1/2 | 2 | E — PR-F small lane (TechnicalIndicators label) |
+| #491 | `4346534` | BEHIND | 3/1/2 | 1 | E — PR-F small lane (snapshotBatch scoring gate) |
+| #490 | `46706ce` | BEHIND | 3/1/2 | 2 | E — PR-F small lane (prices/batch nullable channels) |
+| #488 | `133fb39` | BEHIND | 3/1/2 | 7 | E — PR-G history semantics; serialise vs #495 |
+| #407 | `d32c408` | DIRTY | 5/0/0 | 6 | F — docs-only (R55 adoptions); clean → C8-exempt candidate |
+| #406 | `bec23e1` | BEHIND | 5/0/0 | 1 | F — docs-only (licence register); update-branch → C8-exempt candidate |
+| #405 | `24dfc0e` | BEHIND | 5/0/0 | 4 | F — docs-only (unofficial sources); update-branch → C8-exempt candidate |
+| #430 | `a7ed6ec` | DIRTY | 3/1/2 | 12 | G — long-tail; explicit rebase-or-close decision (+13,192 lines) |
+| #421 | `ec3fdef` | DIRTY | 5/1/0 | 10 | G — long-tail (TanStack table; Playwright FAIL); after #358 |
+| #390 | `f5274a6` | BEHIND | 2/1/2 | 1 | G — long-tail (ENG-2 formula contract test) |
+| #374 | `9730656` | BEHIND | 7/1/2 | 1 | G — long-tail (CI `workflow_dispatch`, 1 line) |
+| #362 | `86f6726` | DIRTY | 2/1/2 | 9 | G — long-tail (R5 advice identifiers) |
+| #358 | `41b8c99` | DIRTY | 2/1/2 | 9 | G — long-tail (FD13 seed residuals); before #421 |
+| #357 | `bc76f39` | BEHIND | 3/1/2 | 7 | G — long-tail (CHAT-FD8 gate); recheck overlap vs #523 C6 at rebase |
+| #350 | `73255c9` | DIRTY | 2/1/2 | 13 | G — long-tail (P1 live universe stage 1) |
+| #348 | `4cb8e2a` | DIRTY | 2/1/2 | 6 | G — long-tail (routing shells a); pair with #347 |
+| #347 | `98dddbb` | DIRTY | 2/1/2 | 28 | G — long-tail (methodology clean b); pair with #348 |
+
+Classes: **A** licence-safe triage (Step 3) · **B** FD-33-gated · **C** serialise
+after #509 · **D** integrity queue #493→#494→#495 · **E** PR-F/G small lanes ·
+**F** docs-only · **G** long-tail disposition. Count: A2+B1+C1+D3+E4+F3+G10 = 24.
+
+Shared-file collisions carried forward (re-verify at each rebase):
+
+| file | PRs | order |
+|---|---|---|
+| `app/api/gurus/route.ts` | #494, #509 | #509 first (when ungated), then #494 |
+| `lib/livePrice.ts` | #500, #509 | #509 first; #500 after |
+| `app/crypto/page.tsx` | #494, #500 | #494 first, #500 after |
+| `app/api/history/route.ts` | #488, #495 | serialise; no issuer-equity history for bonds |
+| `components/screener/StockTable.tsx` | #358, #421 | #358 first, #421 after |
+
+Neither #526 nor #528 touches the PRR/status/queue files refreshed here
+(verified by diff name scan, 2026-12-26); #526 adds new files only, #528's
+pulse panel is additive against the #523 macro grid — both still rebase onto
+`6621d86` before any merge claim.
+
+### Acceptance register (10/10) at 2026-12-26T02:11Z
+
+| item | state | why |
+|---|---|---|
+| 1 observations instrument-correct and state-labelled | PARTIAL | #523 C1/C3/C7 + #517 verified live (Step 1); #493/#494/#495 open; Cotton card residual (b) |
+| 2 derived numbers have formulas and reference tests | PARTIAL | #500 market-cap total still open; C3 52-week honesty live |
+| 3 no seed data drives a verdict | PARTIAL | seed-basis P/B with no verdict verified live; FD-33 accept/decline still unrecorded |
+| 4 advertised workflows have real callers | PARTIAL | #517 gate live; ex-404 routes (d) unprobed |
+| 5 fail-closed critical paths | PARTIAL | C40/C41 unmet |
+| 6 CI gates execute, skips visible | PASS | skipped jobs recorded as skips (§13 census), never passes (C42) |
+| 7 production serves the intended SHA | **PASS — DEPLOYED** | `/api/version` = `6621d867…` = main; positive controls in Step-1 table |
+| 8 monitoring | NOT ESTABLISHED | prices stale since 2026-11-23; #527 lane coded, dispatch blocked on founder env secrets (OA) |
+| 9 recovery exercised | NOT ESTABLISHED | C40 PITR/RTO/RPO pending founder authority |
+| 10 30-day unattended run | NOT STARTED | foundations unmet; clock may start only after C41 prerequisites pass |
+
+### Production truth at this baseline
+
+`MERGED ≠ DEPLOYED ≠ LIVE ≠ ACCEPTED` still applies per-surface: item 7 passes
+for deployment identity, but price freshness (item 8) remains failed until the
+#527 lane is dispatched with founder-held environment secrets. FD-33 has no
+recorded ACCEPT/DECLINE; FD-23 remains in effect. C40/C41 remain NOT SATISFIED.
+This refresh is docs-only and owes no deployment (C6/C8 exemption).

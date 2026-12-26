@@ -93,7 +93,7 @@ export function WisdomSidebar({ stock, scores, parallel }: WisdomSidebarProps) {
 
               <div style={{ marginBottom: "16px" }}>
                 <div style={{ fontSize: "10px", color: "var(--text-muted)", fontWeight: 700, marginBottom: "8px" }}>
-                  SIMILAR COMPANIES:
+                  COMPANIES FROM THE SAME HISTORICAL PARALLEL:
                 </div>
                 {parallel.companies.filter(c => !c.toLowerCase().includes(stock.symbol.toLowerCase()) && !stock.name.toLowerCase().includes(c.toLowerCase())).map((c, i) => (
                   <div key={i} style={{
@@ -123,17 +123,9 @@ export function WisdomSidebar({ stock, scores, parallel }: WisdomSidebarProps) {
                 </div>
               )}
 
-              <div style={{
-                paddingTop: "16px", borderTop: "1px solid rgba(51,65,85,0.4)",
-              }}>
-                <div style={{ fontSize: "10px", color: "#D4AF37", fontWeight: 700, marginBottom: "8px" }}>
-                  PARALLEL VIEW
-                </div>
-                <div style={{ fontSize: "12px", color: "#94A3B8", lineHeight: 1.7, marginBottom: "8px" }}>
-                  {parallel.lesson}
-                </div>
-
-              </div>
+              {/* PR-T: the PARALLEL VIEW block repeated the SAME lesson the
+                  HISTORICAL WISDOM block above already renders — removed
+                  (deduplicated); the era + companies + lesson read once. */}
             </>
           )}
         </div>

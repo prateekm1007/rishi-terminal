@@ -8,6 +8,35 @@ out-of-repo handoff as not done). English-only (C10). Re-read CONSTITUTION.md
 v4 (C1–C42) and AGENT.md before acting. One task per branch; C8: at most one
 production-relevant merge per hour.
 
+## 2026-12-26T09:40Z — PR-W5 lane CLOSED `[coder-2c5ff2df]`
+
+- **Merged (2 PRs, same lane, C8 windows honoured):** `#554` -> `cc62914`
+  (08:24:34Z, 5/5 green) and `#555` -> `28399e2` (09:27Z, 5/5 green).
+  Both verified deployed: live `/api/version` read `cc629145` at 08:28:42Z
+  and `d3fa2cb` (main HEAD containing `28399e2`) at 09:37:29Z.
+- **What changed:** `lib/priceChartContract.ts` gained the instrument-class
+  precision contract (INR 2dp + rupee, USD 2dp, FX 4dp, unit-quoted 2dp),
+  deterministic grouping, `formatSignedPercent`, IST date/clock and
+  `chartQuoteCoherence()` (aligned | divergent | unknown) — the banner names
+  BOTH observations when the header quote and the chart series disagree
+  (the 360ONE 1,187.70-vs-1,233.7 and TCS opposite-sign cases). The chart
+  receives the header's observation; the cross-asset chart
+  (crypto/forex/commodities/bonds) no longer prints its seed price while
+  loading, prints contract precision + IST ticks, and drops the internal
+  `AO` code. `panelChipState` gained `UNSTAMPED`: vendor values with no
+  observation time render `VENDOR · NO AS-OF`, never a green LIVE.
+- **Live evidence for W5.4:** `/api/fundamentals?symbol=360ONE` returns
+  `{"source":"screener","lastUpdated":null}`; the page now reads
+  `VENDOR · NO AS-OF` instead of `● LIVE` (verified on production).
+- **Still open on the live page (other lanes):** `Mkt Cap 53.5K Cr` and the
+  peer-table prices print no currency symbol/precision; two missing spaces
+  ("live ordelayed", "marked.Data"); the `Illustrative sample data` banner
+  carries a stray `·` separator.
+- **Runner limits recorded:** `gh run rerun` is 403 (`actions:write`
+  absent) — CI is re-run by pushing; every CI push outside the C8 window
+  fails that gate by design.
+- **Queue row done:** `#526` and `#538` were already CLOSED.
+
 ## Current queue — 2026-12-26T05:45Z `[coder-71526897]` (supersedes 02:11Z)
 
 Baseline `main` = `48c2d72` (#540 merged 2026-12-26T05:19:38Z). Next C8 slot

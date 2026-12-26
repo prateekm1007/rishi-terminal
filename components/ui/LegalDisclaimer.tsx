@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
+import { priceScoresPublic } from '@/lib/licensing'; // PR-U: licence state derives from the register, never copy
 
 // Z5: the acceptance modal loads only for first-visit acceptance (the
 // footer strip below stays static on every page).
@@ -30,9 +31,13 @@ function dataSourceLine(pathname: string): string {
     return 'Macro indicators: static reference — as-of dates shown per row; live FX where labelled.';
   // G4 (founder round 23): Screener.in is removed from the public source
   // line (the provider registry marks it RESEARCH_ONLY and price routing
-  // is structurally barred from it), and the NSE/Yahoo path is described
-  // by its actual behavior: unofficial endpoints, delayed quotes.
-  return 'Equity data: unofficial, delayed quotes from NSE India / Yahoo Finance endpoints where labelled LIVE; fundamentals seeded illustratively where marked.';
+  // is structurally barred from it). PR-U: the NSE line derives from the
+  // licence register (lib/licensing.ts) — the NSE quote API is licensed
+  // (letter NSE/MD/DATA/PERM/2026/0847); Yahoo fallback quotes remain
+  // unofficial, delayed. Never assert licence state from copy alone.
+  return priceScoresPublic()
+    ? 'Equity data: NSE India quote API under licence (Source: NSE) with unofficial, delayed Yahoo Finance fallback and history where labelled; fundamentals seeded illustratively where marked.'
+    : 'Equity data: unofficial, delayed quotes from NSE India / Yahoo Finance endpoints where labelled LIVE; fundamentals seeded illustratively where marked.';
 }
 
 /**

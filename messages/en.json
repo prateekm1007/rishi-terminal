@@ -52,7 +52,9 @@
       "commoditiesDesc": "Gold, Oil, Metals",
       "bondsDesc": "G-Secs & Corporate",
       "economyPlusDesc": "Macro regime & rotation",
-      "compareDesc": "Side-by-side analysis"
+      "compareDesc": "Side-by-side analysis",
+      "commoditiesPendingDesc": "Reference data — live pricing pending",
+      "bondsPendingDesc": "Reference data — live pricing pending"
     }
   },
   "stock": {

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { FOREX_MACRO_RISHIS } from '../../lib/forex/roster'; // PR-U: canonical roster
 import { useLanguage } from '../../lib/language';
 import Link from 'next/link';
 import type { ForexPair } from '../../data/forex';
@@ -19,30 +20,9 @@ const TABS = [
   { id: 'knowledge',  label: 'Knowledge Graph', desc: 'Bulls vs Bears & Edge'      },
 ];
 
-const MACRO_RISHIS = [
-  {
-    name: 'George Soros',
-    initials: 'GS',
-    lens: 'Reflexivity',
-    philosophy: 'Markets are always biased in one direction or another. The key is to find the bias.',
-    bio: 'Co-founder of Quantum Fund. Broke the Bank of England. Father of reflexivity theory.',
-  },
-  {
-    name: 'Ray Dalio',
-    initials: 'RD',
-    lens: 'Debt Cycles',
-    philosophy: 'Understand the machine — interest rates and debt cycles drive all major currency moves.',
-    bio: 'Founder of Bridgewater. Creator of the economic machine framework. All-weather portfolio pioneer.',
-  },
-  {
-    name: 'Stanley Druckenmiller',
-    initials: 'SD',
-    lens: 'Macro Momentum',
-    philosophy: 'Earnings dont move the overall market; the Federal Reserve does.',
-    bio: 'Managed the Quantum Fund alongside Soros (public record). Macro, currency and rate specialist.',
-  },
-];
-
+// PR-U: ONE canonical forex macro roster (lib/forex/roster) — this list
+// and /forex/rishis used to ship different hand-written rosters.
+const MACRO_RISHIS = FOREX_MACRO_RISHIS;
 function trendColor(val: number | null) { return val === null ? 'var(--text-muted)' : val >= 0 ? '#22C55E' : '#EF4444'; }
 function volColor(vol: number | null) { return vol === null ? 'var(--text-muted)' : vol < 5 ? '#22C55E' : vol < 7 ? '#D4AF37' : '#EF4444'; }
 function scoreColor(s: number | null) { return s === null ? 'var(--text-muted)' : s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444'; }

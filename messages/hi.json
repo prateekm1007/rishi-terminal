@@ -52,7 +52,9 @@
       "commoditiesDesc": "सोना, तेल, धातुएँ",
       "bondsDesc": "सरकारी व कॉर्पोरेट",
       "economyPlusDesc": "मैक्रो रेजीम व रोटेशन",
-      "compareDesc": "साइड-बाय-साइड विश्लेषण"
+      "compareDesc": "साइड-बाय-साइड विश्लेषण",
+      "commoditiesPendingDesc": "संदर्भ डेटा — लाइव मूल्य निर्धारण लंबित",
+      "bondsPendingDesc": "संदर्भ डेटा — लाइव मूल्य निर्धारण लंबित"
     }
   },
   "stock": {

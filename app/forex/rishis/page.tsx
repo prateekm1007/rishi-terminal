@@ -7,45 +7,9 @@ export const metadata = routeMetadata({
   description: "Currency trading wisdom from legendary macro investors",
 });
 
-const FOREX_RISHIS = [
-  {
-    name: 'George Soros',
-    title: 'The Man Who Broke the Bank of England',
-    philosophy: 'Reflexivity Theory',
-    origin: 'Global',
-    icon: '🦅',
-    color: 'var(--accent-gold)',
-    expertise: 'Central bank psychology, currency crises, macro trends',
-  },
-  {
-    name: 'Stanley Druckenmiller',
-    title: 'Macro Master',
-    philosophy: 'Top-Down Analysis',
-    origin: 'Global',
-    icon: '🎯',
-    color: '#60a5fa',
-    expertise: 'Regime change detection, position sizing, trend following',
-  },
-  {
-    name: 'Paul Tudor Jones',
-    title: 'Defensive Trader',
-    philosophy: 'Risk-First Approach',
-    origin: 'Global',
-    icon: '🛡️',
-    color: 'var(--accent-green)',
-    expertise: 'Technical analysis, macro overlays, volatility trading',
-  },
-  {
-    name: 'Raghuram Rajan',
-    title: 'The Institutional Thinker',
-    philosophy: 'Policy-Aware Macro',
-    origin: 'India',
-    icon: '🏛️',
-    color: '#c084fc',
-    expertise: 'Emerging markets, central bank actions, capital flows',
-  },
-];
-
+// PR-U: ONE canonical forex macro roster (lib/forex/roster) — this page
+// and the pair detail used to ship different hand-written rosters.
+import { FOREX_MACRO_RISHIS as FOREX_RISHIS } from '@/lib/forex/roster';
 export default function ForexRishisPage() {
   return (
     <main style={{ minHeight: '100vh', background: 'var(--bg-primary)', color: 'var(--text-primary)' }}>

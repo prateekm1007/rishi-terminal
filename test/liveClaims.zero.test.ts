@@ -216,9 +216,13 @@ describe("P0-8 — unbacked live claims removed; News stays in the nav (RESP-2)"
   });
 
   it("the forex macro-rishi section carries no unbacked superlative and discloses the simulated lenses", () => {
+    // PR-U: the bios moved to the canonical roster (lib/forex/roster.ts);
+    // the disclosure line stays in the detail client. Check both homes.
     const fx = read("components/forex/ForexDetailClient.tsx");
+    const roster = read("lib/forex/roster.ts");
     expect(fx).not.toContain("Best macro track record in history");
-    expect(fx).toContain("Managed the Quantum Fund alongside Soros (public record)");
+    expect(roster).not.toContain("Best macro track record in history");
+    expect(roster).toContain("Managed the Quantum Fund alongside Soros (public record)");
     expect(fx).toContain("simulated lenses on public frameworks");
     expect(fx).toContain("NOT their views");
   });

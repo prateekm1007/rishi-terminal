@@ -27,13 +27,20 @@ const REPO = path.resolve(__dirname, "..");
 const read = (p: string) => readFileSync(path.join(REPO, p), "utf8");
 
 describe("G4 — Screener.in removed from the legal surfaces", () => {
-  it("LegalDisclaimer's equity line names no Screener.in and says unofficial, delayed", () => {
+  it("LegalDisclaimer's equity line names no Screener.in and describes the sources honestly", () => {
     const src = read("components/ui/LegalDisclaimer.tsx");
-    const equityLine = src.split("\n").find((l) => l.includes("Equity data:"));
-    expect(equityLine, "the equity source line must exist").toBeDefined();
-    expect(equityLine!).not.toContain("Screener.in");
-    expect(equityLine!).toMatch(/unofficial/i);
-    expect(equityLine!).toMatch(/delayed/i);
+    // PR-U: the line is now register-driven (lib/licensing.ts). Both
+    // branches must exist — the licensed NSE branch and the unresolved
+    // fallback — and neither may name Screener.in. "unofficial, delayed"
+    // still describes the Yahoo fallback inside the licensed branch.
+    const licensed = src.split("\n").find((l) => l.includes("NSE India quote API under licence"));
+    const fallback = src.split("\n").find((l) => l.includes("unofficial, delayed quotes from NSE India"));
+    expect(licensed, "the licensed branch must exist (register-driven)").toBeDefined();
+    expect(fallback, "the unresolved-register fallback branch must exist").toBeDefined();
+    expect(licensed!).not.toContain("Screener.in");
+    expect(fallback!).not.toContain("Screener.in");
+    expect(licensed!).toMatch(/unofficial/i); // the Yahoo fallback clause
+    expect(licensed!).toMatch(/delayed/i);
   });
 
   it("/terms names no Screener.in as an upstream source and says unofficial, delayed", () => {

@@ -1,30 +1,21 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { LanguageSelector } from './LanguageSelector';
 
 export default function TopBar() {
-  const [theme, setTheme] = useState<'blue' | 'dark'>('blue');
-
+  // Bootstrap only (PR-U): apply the persisted theme choice — the toggle
+  // itself is removed; this honours previously-saved preferences without
+  // offering a 'Light' option that never had a real palette behind it.
   useEffect(() => {
     try {
       const saved = localStorage.getItem('rishi.theme');
-      setTheme(saved === 'dark' ? 'dark' : 'blue');
+      if (saved === 'dark') {
+        document.documentElement.classList.add('theme-dark');
+        document.body.classList.add('theme-dark');
+      }
     } catch {}
   }, []);
-
-  const toggleTheme = () => {
-    const root = document.documentElement;
-    const body = document.body;
-    const current = body.classList.contains('theme-dark') ? 'dark' : 'blue';
-    const next = current === 'dark' ? 'blue' : 'dark';
-    root.classList.remove('theme-blue', 'theme-dark');
-    body.classList.remove('theme-blue', 'theme-dark');
-    root.classList.add('theme-' + next);
-    body.classList.add('theme-' + next);
-    try { localStorage.setItem('rishi.theme', next); } catch {}
-    setTheme(next as 'blue' | 'dark');
-  };
 
   return (
     <div
@@ -54,28 +45,12 @@ export default function TopBar() {
       <div style={{ width: 1, height: 18, background: 'rgba(255,255,255,0.08)' }} />
 
       {/* Theme toggle */}
-      <button
-        onClick={toggleTheme}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 7,
-          padding: '5px 12px',
-          borderRadius: 7,
-          border: '1px solid rgba(255,255,255,0.09)',
-          background: 'rgba(255,255,255,0.03)',
-          color: '#e4e4e7',
-          fontSize: 12,
-          cursor: 'pointer',
-          fontFamily: 'Inter, sans-serif',
-          whiteSpace: 'nowrap',
-        }}
-        onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(255,215,0,0.30)')}
-        onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.09)')}
-      >
-        <span>{theme === 'dark' ? '☀️' : '🌙'}</span>
-        <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
-      </button>
+      {/* PR-U (consultant item 1): the Light/Dark toggle is REMOVED —
+          'Light' selected theme-blue, a dark navy gradient, so the
+          control promised a light mode that does not exist. A real light
+          palette is a design-system change; until it ships the UI is
+          honestly dark-only (the persisted 'rishi.theme' key is honoured
+          harmlessly by the existing body class bootstrap). */}
 
       <div style={{ width: 1, height: 18, background: 'rgba(255,255,255,0.08)' }} />
 

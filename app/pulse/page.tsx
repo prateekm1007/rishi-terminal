@@ -451,10 +451,17 @@ export default function MarketPulsePage() {
     if (p === null) return '—';
     return dp === 0 ? Math.round(p).toLocaleString() : p.toFixed(dp);
   };
+  // PR-W: one signed-percent renderer — rounds first so a −0.004% move
+  // reads "0.00%", never "-0.00%".
+  const signedPct = (p: number) => {
+    const r = Math.round(p * 100) / 100;
+    if (r === 0) return '0.00%';
+    return (r > 0 ? '+' : '-') + Math.abs(r).toFixed(2) + '%';
+  };
   const pctStr = (k: string) => {
     const p = getPct(live(k));
     if (!Number.isFinite(p)) return '';
-    return (p >= 0 ? '+' : '') + p.toFixed(2) + '%';
+    return signedPct(p);
   };
 
   return (
@@ -566,7 +573,7 @@ export default function MarketPulsePage() {
               <StatBox
                 label={t('pulse.overview.breadthLabel')}
                 value={breadth?.breadth?.advanceDeclineRatio ? String(breadth.breadth.advanceDeclineRatio) : '—'}
-                sub={breadth?.breadth ? `  ·  ` : undefined}
+                sub={breadth?.breadth ? `${breadth.breadth.advances} adv · ${breadth.breadth.declines} dec${(breadth.breadth.unknown ?? 0) > 0 ? ` · ${breadth.breadth.unknown} unknown` : ''}` : undefined}
                 color="var(--amber)"
                 onClick={() => setTab('breadth')}
               />
@@ -591,7 +598,7 @@ export default function MarketPulsePage() {
                     <div key={s.sector} className="card-unified" style={{ padding: 14 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
                         <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'var(--font-sans)' }}>{s.sector}</div>
-                        <div style={{ fontSize: 12, fontWeight: 800, color: col, fontFamily: 'var(--font-mono)' }}>{pct !== null ? ((pct >= 0 ? '+' : '') + pct.toFixed(2) + '%') : '—'}</div>
+                        <div style={{ fontSize: 12, fontWeight: 800, color: col, fontFamily: 'var(--font-mono)' }}>{pct !== null ? signedPct(pct) : '—'}</div>
                       </div>
                       <div style={{ fontSize: 11, color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>
                         {t('pulse.overview.lastLabel')}: {safeNum(s.last) !== null ? Number(s.last).toFixed(2) : '—'}
@@ -679,7 +686,7 @@ export default function MarketPulsePage() {
                         <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>{rate !== null ? rate.toFixed(4) : '—'}</div>
                       </div>
                       <div style={{ fontSize: 11, color: col, fontWeight: 800, fontFamily: 'var(--font-mono)' }}>
-                        {cpct !== null ? ((pos ? '+' : '') + cpct.toFixed(2) + '%') : '—'}
+                        {cpct !== null ? signedPct(cpct) : '—'}
                         {' '}
                         {(safeNum(c.change) !== null) ? '(' + (pos ? '+' : '') + Number(c.change).toFixed(4) + ')' : ''}
                       </div>
@@ -938,6 +945,11 @@ export default function MarketPulsePage() {
           <div>
             <div className="card-unified" style={{ padding: 20, marginBottom: 24 }}>
               <SectionTitle emoji="📈" title={t('pulse.breadth.title')} />
+              {breadth?.generatedAt ? (
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>
+                  As of {new Date(breadth.generatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })} IST — reflects the last available session close when the market is shut.
+                </div>
+              ) : null}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 14 }}>
                 <StatBox label={t('pulse.breadth.advancing')} value={breadth?.breadth ? String(breadth.breadth.advances) : '—'} color="var(--green)" />
                 <StatBox label={t('pulse.breadth.declining')} value={breadth?.breadth ? String(breadth.breadth.declines) : '—'} color="var(--red)" />
@@ -981,7 +993,7 @@ export default function MarketPulsePage() {
                         <tr key={s.sector}>
                           <td style={{ fontWeight: 600 }}>{s.sector}</td>
                           <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{safeNum(s.last) !== null ? Number(s.last).toFixed(2) : '—'}</td>
-                          <td style={{ textAlign: 'right', fontWeight: 800, color: col }}>{pct !== null ? ((pct >= 0 ? '+' : '') + pct.toFixed(2) + '%') : '—'}</td>
+                          <td style={{ textAlign: 'right', fontWeight: 800, color: col }}>{pct !== null ? signedPct(pct) : '—'}</td>
                           <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{safeNum(s.high) !== null ? Number(s.high).toFixed(2) : '—'}</td>
                           <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{safeNum(s.low) !== null ? Number(s.low).toFixed(2) : '—'}</td>
                           <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{safeNum(s.open) !== null ? Number(s.open).toFixed(2) : '—'}</td>
@@ -1033,7 +1045,7 @@ export default function MarketPulsePage() {
                           <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{safeNum(d.quantity) !== null ? Number(d.quantity).toLocaleString() : '—'}</td>
                           <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{safeNum(d.price) !== null ? Number(d.price).toFixed(2) : '—'}</td>
                           <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--accent-gold)' }}>{safeNum(d.value) !== null ? Number(d.value).toFixed(2) : '—'}</td>
-                          <td style={{ textAlign: 'right', fontWeight: 800, color: col }}>{pct !== null ? ((pct >= 0 ? '+' : '') + pct.toFixed(2) + '%') : '—'}</td>
+                          <td style={{ textAlign: 'right', fontWeight: 800, color: col }}>{pct !== null ? signedPct(pct) : '—'}</td>
                           <td style={{ textAlign: 'right' }}>
                             {d.side ? (
                               <span style={{

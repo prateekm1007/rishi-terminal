@@ -200,11 +200,13 @@ export default function IntelligenceTab({ rows }: Props) {
     const defensiveSectors = new Set(['Pharma', 'IT', 'FMCG', 'Utilities', 'Healthcare', 'Staples']);
 
     let cyclical = 0, defensive = 0;
+    let pricedCount = 0;
     for (const h of enriched) {
       const sector = h.row?.sector ?? 'Unknown';
       // PR-O: an unpriced position has no weight — it cannot be counted as 0%
       // cyclical/defensive either, so it is skipped, not silently zeroed.
       if (h.current === null || total <= 0) continue;
+      pricedCount += 1;
       const w = h.current / total;
       if (cyclicalSectors.has(sector)) cyclical += w;
       else if (defensiveSectors.has(sector)) defensive += w;
@@ -212,6 +214,13 @@ export default function IntelligenceTab({ rows }: Props) {
 
     const cyclicalPct = Math.round(cyclical * 100);
     const defensivePct = Math.round(defensive * 100);
+
+    // PR-W: one priced position is a position, not a regime — a lone TCS
+    // read "100% Defensive (Growth slowdown hedge)". Weights stay shown
+    // (they are arithmetically true); the regime label does not apply.
+    if (pricedCount <= 1) {
+      return { cyclical: cyclicalPct, defensive: defensivePct, label: 'Single position — regime fit n/a', color: '#94A3B8' };
+    }
 
     let label = 'Balanced';
     let color = '#D4AF37';

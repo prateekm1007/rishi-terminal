@@ -244,7 +244,11 @@ export default function OverviewTab({ rows }: Props) {
 
     const rankable = [...enriched].filter(h => h.plPct !== null);
     const best = [...rankable].sort((a, b) => (b.plPct as number) - (a.plPct as number))[0];
-    const worst = [...rankable].sort((a, b) => (a.plPct as number) - (b.plPct as number))[0];
+    // PR-W: with one rankable holding, best and worst are the same stock —
+    // rendering both ▲ and ▼ for it claims a spread that does not exist.
+    const worst = rankable.length > 1
+      ? [...rankable].sort((a, b) => (a.plPct as number) - (b.plPct as number))[0]
+      : undefined;
 
     return {
       totalInvested,

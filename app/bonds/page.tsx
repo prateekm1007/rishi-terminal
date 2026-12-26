@@ -103,7 +103,11 @@ export default function BondsPage() {
     { label: t('bonds.usTreasuries'), count: ustreas.length,            color: '#34d399',             bg: 'rgba(52,211,153,0.08)',  border: 'rgba(52,211,153,0.2)' },
     {
       label: t('bonds.avgYtm'),
-      count: loading ? '...' : (avgYTM === null ? '—' : avgYTM + '%'),
+      // PR-W: the average is live-only by construction, so it renders as
+      // soon as any live yield exists — gating on the fetch's loading flag
+      // left a spinning '...' with no information (the chip below carries
+      // the LIVE coverage; '—' + UNAVAILABLE when no live yield is in).
+      count: avgYTM === null ? '—' : avgYTM + '%',
       color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.2)',
       chip: liveYtms.length > 0 ? `LIVE ${liveYtms.length}/${enrichedBonds.length}` : 'UNAVAILABLE',
       chipState: liveYtms.length > 0 ? 'live' : 'reference',

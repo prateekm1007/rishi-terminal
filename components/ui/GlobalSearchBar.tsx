@@ -37,6 +37,9 @@ export function GlobalSearchBar() {
   const [results, setResults] = useState<SearchResult[]>([]);
   const [focused, setFocused] = useState(false);
   const [selected, setSelected] = useState(-1);
+  // PR-W: the query a completed search ran for — distinguishes "not
+  // searched yet" from "searched, zero hits" (was silent either way).
+  const [searchedQuery, setSearchedQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -86,6 +89,7 @@ export function GlobalSearchBar() {
         const data = await res.json();
         setResults(Array.isArray(data?.results) ? data.results : []);
         setSelected(-1);
+        setSearchedQuery(q);
       } catch {
         // ignore aborts
       }
@@ -142,7 +146,7 @@ export function GlobalSearchBar() {
     }
   };
 
-  const showDropdown = focused && results.length > 0;
+  const showDropdown = focused && (results.length > 0 || (searchedQuery !== "" && searchedQuery === query.trim()));
   // Audit 2026-10-02 (F): combobox/listbox semantics — the input announces
   // itself, its expansion, and the active option; options are real options.
   const listboxId = "global-search-listbox";
@@ -251,6 +255,11 @@ export function GlobalSearchBar() {
             boxShadow: "0 16px 48px rgba(0,0,0,0.85)",
           }}
         >
+          {results.length === 0 && (
+            <div role="status" style={{ padding: "12px 16px", fontSize: 12, color: "var(--text-muted)", fontFamily: "monospace" }}>
+              No matches for “{query.trim()}” — try a symbol (e.g. RELIANCE) or a company name.
+            </div>
+          )}
           {results.map((r, i) => (
             <div
               key={r.category + ":" + r.symbol}

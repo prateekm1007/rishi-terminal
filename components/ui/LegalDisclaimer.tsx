@@ -114,6 +114,30 @@ export function LegalDisclaimer() {
         >
           Full Disclaimer
         </button>
+        {' · '}
+        <a
+          href="/terms"
+          style={{
+            color: FOOTER_STRIP_COLORS.text,
+            fontSize: '10px',
+            fontFamily: 'monospace',
+            textDecoration: 'underline',
+          }}
+        >
+          Terms
+        </a>
+        {' · '}
+        <a
+          href="/privacy"
+          style={{
+            color: FOOTER_STRIP_COLORS.text,
+            fontSize: '10px',
+            fontFamily: 'monospace',
+            textDecoration: 'underline',
+          }}
+        >
+          Privacy
+        </a>
       </div>
     </>
   );

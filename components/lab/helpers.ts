@@ -31,14 +31,18 @@ export const daysBetween = (a: Date, b: Date): number => {
 // coerce to 0, so an absent observation rendered as a confident `0` / `+0.00%`.
 export const formatCurrency = (n: number | null | undefined): string => {
   if (n === null || n === undefined || !Number.isFinite(n)) return '—';
-  const v = n;
-  return '' + Math.round(v).toLocaleString('en-IN');
+  // PR-W: values carry their currency — a bare en-IN number read as an
+  // unlabelled figure. Sign precedes the symbol for losses (-₹1,234).
+  const v = Math.round(n);
+  return (v < 0 ? '-₹' : '₹') + Math.abs(v).toLocaleString('en-IN');
 };
 
 export const fmtPct = (n: number | null | undefined): string => {
   if (n === null || n === undefined || !Number.isFinite(n)) return '—';
-  const v = n;
-  return (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
+  // PR-W: round first so a −0.004% move renders "0.00%", never "-0.00%".
+  const r = Math.round(n * 100) / 100;
+  if (r === 0) return '0.00%';
+  return (r > 0 ? '+' : '-') + Math.abs(r).toFixed(2) + '%';
 };
 
 export const plColor = (n: number | null | undefined): string =>

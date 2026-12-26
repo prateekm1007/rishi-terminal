@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 // only the live RSS items (allNews = liveNews). The fabricated static
 // stories are NOT a fallback for this surface.
 import { NewsItem } from '../../data/news';
-import { fetchAllNews, LiveNewsItem } from '../../lib/newsApi';
+import { fetchAllNews, formatAbsoluteNewsTime, LiveNewsItem } from '../../lib/newsApi';
 import { useLanguage } from '../../lib/language';
 import { useLivePrices } from '../../hooks/useLivePrices';
 
@@ -86,7 +86,19 @@ function NewsCard({ news, saved, toggleSave, t }: {
     }
   };
 
-  const impactLabel = news.impact === 'POSITIVE' ? t('news.bullish') : news.impact === 'NEGATIVE' ? t('news.bearish') : t('news.neutral');
+  // W4.1.4: sports carries no financial sentiment — enforced again at
+  // render so a stale cached payload (pre-fix server impact) can never
+  // show a BULLISH/BEARISH chip on a cricket injury report.
+  const effectiveImpact = news.region === 'SPORTS' || news.category === 'Cricket' || news.category === 'IPL'
+    ? 'NEUTRAL'
+    : news.impact;
+  const impactLabel = effectiveImpact === 'POSITIVE' ? t('news.bullish') : effectiveImpact === 'NEGATIVE' ? t('news.bearish') : t('news.neutral');
+
+  // W4.1.1: the publisher URL as a REAL anchor (copy-link, middle-click,
+  // no-JS all work) — the live audit found zero source links on the page
+  // because the card only window.open()ed on mouse click.
+  const externalUrl = news.url && /^https?:\/\//i.test(news.url) ? news.url : null;
+  const absoluteTime = formatAbsoluteNewsTime('pubDate' in news ? news.pubDate : '');
 
   // Audit 2026-10-02 (F): the card is a semantic link (opens the article)
   // — role + tabIndex + Enter/Space activation, not a mouse-only div.
@@ -105,18 +117,32 @@ function NewsCard({ news, saved, toggleSave, t }: {
       tabIndex={0}
       aria-label={`${news.headline} — ${news.source}`}
       className="card-sacred"
-      style={{ padding: 16, cursor: 'pointer', transition: 'all 0.15s', borderLeft: '3px solid ' + impactColor(news.impact) }}
+      style={{ padding: 16, cursor: 'pointer', transition: 'all 0.15s', borderLeft: '3px solid ' + impactColor(effectiveImpact) }}
       onMouseEnter={e => (e.currentTarget as HTMLElement).style.transform = 'translateY(-2px)'}
       onMouseLeave={e => (e.currentTarget as HTMLElement).style.transform = 'translateY(0)'}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10, gap: 8 }}>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', flex: 1 }}>
           <span style={{ fontSize: 8, fontFamily: 'monospace', letterSpacing: 1, color: regionColor(news.region), background: regionColor(news.region) + '15', border: '1px solid ' + regionColor(news.region) + '30', borderRadius: 4, padding: '2px 7px', fontWeight: 700 }}>{regionFlag(news.region)} {news.region}</span>
           <span style={{ fontSize: 8, color: 'var(--text-muted)', background: 'var(--bg-secondary)', borderRadius: 4, padding: '2px 7px' }}>{news.category}</span>
-          <span style={{ fontSize: 8, fontWeight: 700, color: impactColor(news.impact), background: impactBg(news.impact), borderRadius: 4, padding: '2px 7px', letterSpacing: 1 }}>{impactLabel}</span>
+          <span style={{ fontSize: 8, fontWeight: 700, color: impactColor(effectiveImpact), background: impactBg(effectiveImpact), borderRadius: 4, padding: '2px 7px', letterSpacing: 1 }}>{impactLabel}</span>
         </div>
         <button onClick={e => { e.stopPropagation(); toggleSave(news.id); }} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, color: isSaved ? 'var(--accent-gold)' : 'var(--text-muted)', transition: 'color 0.2s' }}>{isSaved ? '\u2605' : '\u2606'}</button>
       </div>
-      <h3 style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8, lineHeight: 1.4 }}>{news.headline}</h3>
+      <h3 style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8, lineHeight: 1.4 }}>
+        {externalUrl ? (
+          <a
+            href={externalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={e => e.stopPropagation()}
+            style={{ color: 'inherit', textDecoration: 'none' }}
+          >
+            {news.headline}
+          </a>
+        ) : (
+          news.headline
+        )}
+      </h3>
       {news.summary && news.summary !== news.headline && news.summary.length > 30 && (
         <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 10 }}>{news.summary}</p>
       )}
@@ -124,6 +150,8 @@ function NewsCard({ news, saved, toggleSave, t }: {
         <div style={{ display: 'flex', gap: 8, fontSize: 10, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
           <span>{news.source}</span>
           <span>&bull;</span>
+          {/* W4.1.2: absolute stamp beside the relative age. */}
+          {absoluteTime !== null && <><span>{absoluteTime}</span><span>&bull;</span></>}
           <span>{timeAgoLabel(news.minutesAgo)}</span>
         </div>
         {/* ENG-6 (round 54): the ticker-chips block that lived here was
@@ -162,7 +190,9 @@ export default function NewsPage() {
       const livePrice = prices[sym];
       // G6: no observation keeps the ticker's '—' unavailable visual; an
       // entry with an unobserved price/change renders '—', never 0/0.00%.
-      if (!livePrice) return { symbol: sym, price: '--', change: null };
+      // W4.1.3: unobserved renders a single honest em dash (the '--'
+      // placeholder next to the change dash read as a broken tape).
+      if (!livePrice) return { symbol: sym, price: '\u2014', change: null };
       const p = livePrice.price;
       const priceFormatted = typeof p !== 'number'
         ? '—'

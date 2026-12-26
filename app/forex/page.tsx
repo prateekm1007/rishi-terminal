@@ -148,6 +148,8 @@ export default function ForexPage() {
     });
   }, [prices, pairList]);
 
+  const liveSpotCount = enrichedPairs.filter(p => p.spotIsLive && p.spotState === 'live').length;
+
   // P1: only genuinely live volumes count toward the total — the forex rate
   // API discloses none, so this renders the static total WITH a reference
   // chip instead of posing as a live aggregate next to the LIVE badge.
@@ -186,9 +188,13 @@ export default function ForexPage() {
               <p style={{ fontSize: 13, color: 'var(--text-secondary)', maxWidth: 480, lineHeight: 1.6 }}>
                 {t('forex.subtitle')}
               </p>
-              {lastUpdated && (
+              {liveSpotCount > 0 && lastUpdated ? (
                 <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
                   ⚡ Live • Updated {lastUpdated.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true }) + ' IST'}
+                </div>
+              ) : (
+                <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
+                  No live observations — showing static reference rates
                 </div>
               )}
             </div>

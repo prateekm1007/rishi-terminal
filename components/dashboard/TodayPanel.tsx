@@ -7,6 +7,7 @@ import { IndexStripPanel } from '@/components/dashboard/IndexStripPanel'; // IND
 import { livePickFace } from '@/lib/movers/presentation'; // TODAY-FULL: the live Stock of the Day's rendered face
 import { verdictsRowText } from '@/lib/verdicts/presentation'; // TODAY-VERDICTS: the verdicts row's ONE face owner
 import type { GatedMovers } from '@/lib/movers/sessionGate'; // P0: the read-time session gate's face
+import { marketState } from '@/lib/marketHours'; // PR-T: the SOD empty state names the REAL session state
 import type { IndexStripSnapshot } from '@/lib/markets/indexStrip'; // INDEXSTRIP: the strip's snapshot type
 import type { TrackingState, VerdictsTodayFace } from '@/lib/verdicts/types';
 
@@ -147,8 +148,11 @@ export function TodayPanel({
           </div>
         ) : (
           <div data-today-sod-empty style={{ color: "var(--text-muted)" }}>
-            Stock of the Day: — no live pick yet (today&apos;s session has not produced ranked market data;
-            nothing is estimated in the meantime)
+            Stock of the Day: — no live pick yet ({"the market is closed — the last trading session's ranked data is in the movers above" /* PR-T: weekend/closed wording, not "today's session" */}){"; "}
+            {marketState(Date.now()).open
+              ? "this session has not produced ranked market data yet"
+              : "no new session data arrives while the market is closed"}
+            ; nothing is estimated in the meantime
           </div>
         )}
 
@@ -169,7 +173,7 @@ export function TodayPanel({
         ) : (
           <div data-today-verdicts-empty style={{ color: "var(--text-muted)" }}>
             Verdicts produced today: <strong style={{ color: "var(--text-secondary)" }}>none</strong> — the record set is
-            illustrative seed data, so no Rishi verdicts are produced (P0-1); the honest record renders on every stock page.
+            illustrative seed data, so no Rishi verdicts are produced; the honest record renders on every stock page.
           </div>
         )}
 

@@ -2,6 +2,13 @@
 
 import { useLivePrices } from '../../hooks/useLivePrices';
 import { useState, useMemo } from 'react';
+import {
+  classifyMarketRegime,
+  flowForRegime,
+  summarizeFlows,
+  netFlowLabel,
+  formatAsOfIST,
+} from '../../lib/pulse/marketsRegime';
 
 const WORLD_MARKETS = [
   { label: 'S&P 500',    sym: 'SPX',     region: 'US',     desc: 'US Large Cap' },
@@ -42,15 +49,9 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
         return;
       }
 
-      let regime = 'Neutral';
-      let flow = 'Sideways';
+      const regime = classifyMarketRegime(change);
 
-      if (change > 1.5) { regime = 'Risk-On'; flow = 'Inflow'; }
-      else if (change < -1.5) { regime = 'Risk-Off'; flow = 'Outflow'; }
-      else if (change > 0.5) { regime = 'Cautious'; flow = 'Moderate In'; }
-      else if (change < -0.5) { regime = 'Defensive'; flow = 'Moderate Out'; }
-
-      data[m.sym] = { regime, flow, volatility: Math.abs(change) };
+      data[m.sym] = { regime, flow: flowForRegime(regime), volatility: Math.abs(change) };
     });
     return data;
   }, [prices]);
@@ -107,8 +108,8 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
     const usAvg = us.reduce((a,b) => a+b, 0) / us.length;
     const indiaAvg = india.reduce((a,b) => a+b, 0) / india.length;
 
-    const spxChange = obs('SPX') ?? 0;
-    const nasdaqChange = obs('IXIC') ?? 0;
+    const nasdaqObs = obs('IXIC');
+    const nasdaqTxt = nasdaqObs === null ? 'n/a' : `${nasdaqObs > 0 ? '+' : ''}${nasdaqObs.toFixed(2)}%`;
 
     const globalRiskOn = usAvg > 0.5;
     const globalRiskOff = usAvg < -0.5;
@@ -133,9 +134,9 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
         title: 'Monetarist Lens: Money Supply, Velocity & Lag Effects',
         color: '#34D399',
         interpretation: globalRiskOn
-          ? `US markets up ${usAvg.toFixed(2)}% — consistent with 12-18 month lag from 2023 liquidity injection. Nasdaq (+${nasdaqChange.toFixed(2)}%) leading suggests risk appetite rising. But: watch M2 growth. If rally driven by valuation expansion (multiple re-rating) rather than earnings, it's speculative. India's move (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) may reflect domestic M3 growth at 11%+ — monetary conditions still accommodative despite RBI pause. Inflation risk in 6-9 months if money velocity picks up.`
+          ? `US markets up ${usAvg.toFixed(2)}% — consistent with 12-18 month lag from 2023 liquidity injection. Nasdaq (${nasdaqTxt}) leading suggests risk appetite rising. But: watch M2 growth. If rally driven by valuation expansion (multiple re-rating) rather than earnings, it's speculative. India's move (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) may reflect domestic M3 growth at 11%+ — monetary conditions still accommodative despite RBI pause. Inflation risk in 6-9 months if money velocity picks up.`
           : globalRiskOff
-          ? `Global selloff (${usAvg.toFixed(2)}%) likely driven by monetary tightening lags catching up. Fed's 2022-23 hikes still transmitting through credit channels. Nasdaq weakness (${nasdaqChange.toFixed(2)}%) confirms long-duration asset repricing. India ${indiaAvg < 0 ? 'not immune' : 'holding up'} (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) — but RBI's policy lag also applies. If US enters recession, India will face headwinds via trade and FII flows, regardless of domestic M3.`
+          ? `Global selloff (${usAvg.toFixed(2)}%) likely driven by monetary tightening lags catching up. Fed's 2022-23 hikes still transmitting through credit channels. Nasdaq weakness (${nasdaqTxt}) confirms long-duration asset repricing. India ${indiaAvg < 0 ? 'not immune' : 'holding up'} (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) — but RBI's policy lag also applies. If US enters recession, India will face headwinds via trade and FII flows, regardless of domestic M3.`
           : `Markets flat (US ${usAvg > 0 ? '+' : ''}${usAvg.toFixed(2)}%). No directional signal in the observed closes; India (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) is flat alongside. Policy-rate commentary is not derived from price action and is not shown.`,
         actionable: [
           'Track M2/M3 growth rates — leading indicator for 12-month forward returns',
@@ -148,7 +149,7 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
         title: 'Keynesian View: Aggregate Demand, Confidence & Policy Response',
         color: '#FB923C',
         interpretation: globalRiskOn
-          ? `Markets rising ${usAvg.toFixed(2)}% — animal spirits awakening. This is exactly what expansionary policy aims for: wealth effect → consumption → capex → self-reinforcing growth. Nasdaq strength (${nasdaqChange.toFixed(2)}%) signals confidence in future innovation and productivity. India's rally (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) reflects domestic demand stimulus working. Now is NOT the time to withdraw support. Central banks should cut rates pre-emptively to sustain momentum. Fiscal austerity would be self-defeating.`
+          ? `Markets rising ${usAvg.toFixed(2)}% — animal spirits awakening. This is exactly what expansionary policy aims for: wealth effect → consumption → capex → self-reinforcing growth. Nasdaq strength (${nasdaqTxt}) signals confidence in future innovation and productivity. India's rally (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) reflects domestic demand stimulus working. Now is NOT the time to withdraw support. Central banks should cut rates pre-emptively to sustain momentum. Fiscal austerity would be self-defeating.`
           : globalRiskOff
           ? `Markets falling ${usAvg.toFixed(2)}% — confidence collapsing. This is the paradox of thrift and liquidity preference in action. If everyone hoards cash simultaneously, aggregate demand craters. Central banks MUST act: cut rates 50bps+ immediately, restart QE if needed. Fiscal policy should step in with targeted spending. India's ${indiaAvg < 0 ? 'decline' : 'resilience'} (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) shows ${indiaAvg < 0 ? 'we are all in same boat — global coordination needed' : 'domestic demand can cushion external shocks IF policy supports it'}.`
           : `Markets neutral (US ${usAvg > 0 ? '+' : ''}${usAvg.toFixed(2)}%). The observed closes are flat; no policy stance is inferred from them. India (${indiaAvg > 0 ? '+' : ''}${indiaAvg.toFixed(2)}%) shows the same flat reading.`,
@@ -162,9 +163,9 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
     };
   }, [prices]);
 
-  const inflows = WORLD_MARKETS.filter(m => (prices[m.sym]?.changePercent24h ?? 0) > 0.5).length;
-  const outflows = WORLD_MARKETS.filter(m => (prices[m.sym]?.changePercent24h ?? 0) < -0.5).length;
-  const neutral = WORLD_MARKETS.length - inflows - outflows;
+  const flows = summarizeFlows(WORLD_MARKETS.map(m => prices[m.sym]?.changePercent24h));
+  const { inflows, outflows, neutral, missing } = flows;
+  const netFlow = netFlowLabel(flows);
 
   return (
     <div>
@@ -220,9 +221,12 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
       }}>
         {filtered.map(market => {
           const data = prices[market.sym];
-          const change = data?.changePercent24h ?? 0;
-          const isUp = change >= 0;
+          const rawChange = data?.changePercent24h;
+          const change = typeof rawChange === 'number' && Number.isFinite(rawChange) ? rawChange : null;
+          const isUp = change !== null && change >= 0;
+          const asOf = formatAsOfIST(data?.lastUpdated);
           const regime = regimes[market.sym];
+          const flowUp = regime?.flow === 'Inflow' || regime?.flow === 'Moderate In';
 
           return (
             <div
@@ -287,10 +291,12 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
                     fontFamily: 'var(--font-mono)',
                     marginBottom: 6
                   }}>
-                    {data.price?.toLocaleString('en-US', {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2
-                    })}
+                    {typeof data.price === 'number' && Number.isFinite(data.price)
+                      ? data.price.toLocaleString('en-US', {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2
+                        })
+                      : '—'}
                   </div>
                   <div style={{
                     display: 'flex',
@@ -301,15 +307,15 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
                     <div style={{
                       fontSize: 13,
                       fontWeight: 600,
-                      color: isUp ? 'var(--success)' : 'var(--danger)'
+                      color: change === null ? 'var(--text-muted)' : isUp ? 'var(--success)' : 'var(--danger)'
                     }}>
-                      {isUp ? '▲' : '▼'} {Math.abs(change).toFixed(2)}%
+                      {change === null ? '—' : <>{isUp ? '▲' : '▼'} {Math.abs(change).toFixed(2)}%</>}
                     </div>
                     <div style={{
                       fontSize: 10,
                       color: 'var(--text-muted)'
                     }}>
-                      24h
+                      {change === null ? '—' : <>vs prev close{asOf ? ` · as of ${asOf}` : ''}</>}
                     </div>
                   </div>
 
@@ -332,11 +338,11 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
                     </div>
                     <div style={{
                       padding: '4px 8px',
-                      background: regime?.flow.includes('In') ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)',
-                      border: regime?.flow.includes('In') ? '1px solid rgba(34,197,94,0.3)' : '1px solid rgba(239,68,68,0.3)',
+                      background: flowUp ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)',
+                      border: flowUp ? '1px solid rgba(34,197,94,0.3)' : '1px solid rgba(239,68,68,0.3)',
                       borderRadius: 4,
                       fontSize: 9,
-                      color: regime?.flow.includes('In') ? 'var(--success)' : 'var(--danger)',
+                      color: flowUp ? 'var(--success)' : 'var(--danger)',
                       fontWeight: 600
                     }}>
                       {regime?.flow}
@@ -510,9 +516,7 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
               ? observedChanges.reduce((sum, v) => sum + v, 0) / observedChanges.length
               : null;
 
-            let status = avgChange === null ? 'Unavailable' : 'Neutral';
-            if (avgChange !== null && avgChange > 1) status = 'Risk-On';
-            else if (avgChange !== null && avgChange < -1) status = 'Risk-Off';
+            const status = classifyMarketRegime(avgChange);
 
             return (
               <div key={region} style={{
@@ -527,6 +531,8 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
                   fontWeight: 600,
                   color: status === 'Risk-On' ? 'var(--success)' :
                          status === 'Risk-Off' ? 'var(--danger)' :
+                         status === 'Cautious' || status === 'Defensive' ? 'var(--gold)' :
+                         status === 'Unavailable' ? 'var(--text-muted)' :
                          'var(--text-primary)'
                 }}>
                   {avgChange === null ? status : <>{status} {avgChange > 0 ? '▲' : avgChange < 0 ? '▼' : '—'} {Math.abs(avgChange).toFixed(2)}%</>}
@@ -582,17 +588,30 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
             <span style={{ color: 'var(--text-muted)' }}>Neutral</span>
             <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{neutral}</span>
           </div>
+          {missing > 0 && (
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              padding: '8px 0',
+              fontSize: 12
+            }}>
+              <span style={{ color: 'var(--text-muted)' }}>No data</span>
+              <span style={{ fontWeight: 600, color: 'var(--text-muted)' }}>{missing}</span>
+            </div>
+          )}
           <div style={{
             marginTop: 12,
             padding: 12,
-            background: inflows > outflows ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)',
+            background: netFlow === 'Net Global Inflow' ? 'rgba(34,197,94,0.1)' : netFlow === 'Net Global Outflow' ? 'rgba(239,68,68,0.1)' : 'rgba(255,255,255,0.05)',
             borderRadius: 6,
             fontSize: 11,
-            color: inflows > outflows ? 'var(--success)' : 'var(--danger)',
+            color: netFlow === 'Net Global Inflow' ? 'var(--success)' : netFlow === 'Net Global Outflow' ? 'var(--danger)' : 'var(--text-primary)',
             textAlign: 'center',
             fontWeight: 600
           }}>
-            {inflows > outflows ? '🟢 Net Global Inflow' : outflows > inflows ? '🔴 Net Global Outflow' : '⚪ Balanced Flow'}
+            {netFlow === 'Unavailable'
+              ? '— No observed markets'
+              : <>{netFlow === 'Net Global Inflow' ? '🟢' : netFlow === 'Net Global Outflow' ? '🔴' : '⚪'} {netFlow} ({inflows} in / {outflows} out)</>}
           </div>
         </div>
       </div>

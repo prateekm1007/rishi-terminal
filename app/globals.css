@@ -7,6 +7,10 @@
 *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
 
 :root {
+  /* W1.5: the app is dark-only — declare it so native form controls
+     (search inputs, selects, scrollbars) render dark instead of the
+     browser's white default (the live /stocks audit defect). */
+  color-scheme: dark;
   --bg-void:        #020408;
   --bg-primary:     #0A0F1C;
   --bg-surface:     #111827;

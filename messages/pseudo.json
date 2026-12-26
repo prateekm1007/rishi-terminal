@@ -539,7 +539,8 @@
       "aiUnavailable": "[AI unavailable — no answer was generated. Please try again.××××××××××××××××××××××××]",
       "personaLocked": "[This Rishi requires a higher tier. Upgrade to continue.××××××××××××××××××××××]"
     },
-    "personaUnavailable": "[This Rishi is temporarily unavailable — the roster could not be loaded. Please retry.××××××××××××××××××××××××××××××××××]"
+    "personaUnavailable": "[This Rishi is temporarily unavailable — the roster could not be loaded. Please retry.××××××××××××××××××××××××××××××××××]",
+    "aiUnavailable": "[AI unavailable — no answer was generated. Please try again.××××××××××××××××××××××××]"
   },
   "kg": {
     "close": "[CLOSE×××]",
@@ -734,5 +735,28 @@
     "volatility": "[VOLATILITY××××]",
     "ppp": "[PPP×××]",
     "pppValue": "[PPP Value××××]"
+  },
+  "lab": {
+    "scoreHeader": "[Rishi Score××××]",
+    "promoteButton": "[Promote×××]",
+    "remove": "[Remove×××]",
+    "sort": {
+      "recentlyAdded": "[Recently added××××××]",
+      "rishiScore": "[Rishi score××××]",
+      "convictionLevel": "[Conviction level××××××]",
+      "change24h": "[Change (24h)×××××]"
+    },
+    "conviction": {
+      "description": "[Combined conviction blends your rating with the Rishi score. A dash means no Rishi verdict is available for that stock.××××××××××××××××××××××××××××××××××××××××××××××××]"
+    },
+    "promoteDialog": {
+      "promote": "[Promote to××××]",
+      "holdings": "[Holdings×××]",
+      "shares": "[Shares×××]",
+      "suggested": "[Suggested××××]",
+      "keepInWatchlist": "[Keep in watchlist×××××××]",
+      "confirm": "[Add to Holdings××××××]",
+      "cancel": "[Cancel×××]"
+    }
   }
 }

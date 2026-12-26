@@ -539,7 +539,8 @@
       "aiUnavailable": "AI अनुपलब्ध — कोई उत्तर तैयार नहीं हुआ। कृपया पुनः प्रयास करें।",
       "personaLocked": "यह ऋषि उच्च टियर की आवश्यकता रखता है। जारी रखने के लिए अपग्रेड करें।"
     },
-    "personaUnavailable": "This Rishi is temporarily unavailable — the roster could not be loaded. Please retry."
+    "personaUnavailable": "This Rishi is temporarily unavailable — the roster could not be loaded. Please retry.",
+    "aiUnavailable": "AI अनुपलब्ध — कोई उत्तर तैयार नहीं हुआ। कृपया पुनः प्रयास करें।"
   },
   "kg": {
     "close": "बंद करें",
@@ -734,5 +735,28 @@
     "volatility": "वोलैटिलिटी",
     "ppp": "PPP",
     "pppValue": "PPP मूल्य"
+  },
+  "lab": {
+    "scoreHeader": "ऋषि स्कोर",
+    "promoteButton": "प्रमोट करें",
+    "remove": "हटाएं",
+    "sort": {
+      "recentlyAdded": "हाल में जोड़ा गया",
+      "rishiScore": "ऋषि स्कोर",
+      "convictionLevel": "विश्वास स्तर",
+      "change24h": "बदलाव (24 घंटे)"
+    },
+    "conviction": {
+      "description": "संयुक्त विश्वास आपकी रेटिंग को ऋषि स्कोर के साथ मिलाता है। डैश का अर्थ है कि उस स्टॉक के लिए कोई ऋषि निर्णय उपलब्ध नहीं है।"
+    },
+    "promoteDialog": {
+      "promote": "प्रमोट करें:",
+      "holdings": "होल्डिंग्स",
+      "shares": "शेयर",
+      "suggested": "सुझावित",
+      "keepInWatchlist": "वॉचलिस्ट में रखें",
+      "confirm": "होल्डिंग्स में जोड़ें",
+      "cancel": "रद्द करें"
+    }
   }
 }

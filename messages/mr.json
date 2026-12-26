@@ -538,7 +538,8 @@
       "aiUnavailable": "AI अनुपलब्ध — कोणताही उत्तर तयार झाला नाही. कृपया पुन्हा प्रयत्न करा.",
       "personaLocked": "या ऋषीसाठी उच्च श्रेणी आवश्यक आहे. सुरू ठेवण्यासाठी अपग्रेड करा."
     },
-    "personaUnavailable": "This Rishi is temporarily unavailable — the roster could not be loaded. Please retry."
+    "personaUnavailable": "This Rishi is temporarily unavailable — the roster could not be loaded. Please retry.",
+    "aiUnavailable": "AI अनुपलब्ध — कोणताही उत्तर तयार झाला नाही. कृपया पुन्हा प्रयत्न करा."
   },
   "kg": {
     "close": "बंद करा",
@@ -732,5 +733,28 @@
     "volatility": "व्होलॅटिलिटी",
     "ppp": "PPP",
     "pppValue": "PPP मूल्य"
+  },
+  "lab": {
+    "scoreHeader": "ऋषी स्कोअर",
+    "promoteButton": "प्रमोट करा",
+    "remove": "काढा",
+    "sort": {
+      "recentlyAdded": "अलीकडे जोडलेले",
+      "rishiScore": "ऋषी स्कोअर",
+      "convictionLevel": "विश्वास पातळी",
+      "change24h": "बदल (24 तास)"
+    },
+    "conviction": {
+      "description": "एकत्रित विश्वास तुमचे रेटिंग ऋषी स्कोअरसोबत मिसळतो. डॅश म्हणजे त्या स्टॉकसाठी कोणताही ऋषी निर्णय उपलब्ध नाही."
+    },
+    "promoteDialog": {
+      "promote": "प्रमोट करा:",
+      "holdings": "होल्डिंग्ज",
+      "shares": "शेअर्स",
+      "suggested": "सुचविलेले",
+      "keepInWatchlist": "वॉचलिस्टमध्ये ठेवा",
+      "confirm": "होल्डिंग्जमध्ये जोडा",
+      "cancel": "रद्द करा"
+    }
   }
 }

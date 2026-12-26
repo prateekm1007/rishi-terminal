@@ -538,7 +538,8 @@
       "aiUnavailable": "AI கிடைக்கவில்லை — எந்த பதிலும் உருவாக்கப்படவில்லை. மீண்டும் முயற்சிக்கவும்.",
       "personaLocked": "இந்த முனிவுக்கு உயர்நிலை தேவை. தொடர மேம்படுத்தவும்."
     },
-    "personaUnavailable": "This Rishi is temporarily unavailable — the roster could not be loaded. Please retry."
+    "personaUnavailable": "This Rishi is temporarily unavailable — the roster could not be loaded. Please retry.",
+    "aiUnavailable": "AI கிடைக்கவில்லை — எந்த பதிலும் உருவாக்கப்படவில்லை. மீண்டும் முயற்சிக்கவும்."
   },
   "kg": {
     "close": "மூடுக",
@@ -732,5 +733,28 @@
     "volatility": "ஏற்ற இறக்கம்",
     "ppp": "PPP",
     "pppValue": "PPP மதிப்பு"
+  },
+  "lab": {
+    "scoreHeader": "ரிஷி மதிப்பெண்",
+    "promoteButton": "உயர்த்துக",
+    "remove": "நீக்கு",
+    "sort": {
+      "recentlyAdded": "சமீபத்தில் சேர்க்கப்பட்டது",
+      "rishiScore": "ரிஷி மதிப்பெண்",
+      "convictionLevel": "நம்பிக்கை நிலை",
+      "change24h": "மாற்றம் (24 மணி)"
+    },
+    "conviction": {
+      "description": "ஒருங்கிணைந்த நம்பிக்கை உங்கள் மதிப்பீட்டை ரிஷி மதிப்பெண்ணுடன் கலக்கிறது. கோடு என்றால் அந்தப் பங்கிற்கு ரிஷி தீர்ப்பு இல்லை."
+    },
+    "promoteDialog": {
+      "promote": "உயர்த்துக:",
+      "holdings": "ஹோல்டிங்ஸ்",
+      "shares": "பங்குகள்",
+      "suggested": "பரிந்துரைக்கப்பட்டது",
+      "keepInWatchlist": "கண்காணிப்புப் பட்டியலில் வைத்திரு",
+      "confirm": "ஹோல்டிங்ஸில் சேர்",
+      "cancel": "ரத்து செய்"
+    }
   }
 }

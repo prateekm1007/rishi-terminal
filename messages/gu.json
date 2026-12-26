@@ -424,5 +424,31 @@
   },
   "fno": {
     "strategyEdu": "શૈક્ષણિક સંદર્ભ: પ્રમાણભૂત વ્યૂહ વ્યાખ્યાઓ, દૃષ્ટાંત પર્સોના ટૅગ સાથે. લાઇવ ડેટા કે સલાહ નથી."
+  },
+  "chat": {
+    "aiUnavailable": "AI unavailable — no answer was generated. Please try again."
+  },
+  "lab": {
+    "scoreHeader": "ઋષિ સ્કોર",
+    "promoteButton": "પ્રમોટ કરો",
+    "remove": "દૂર કરો",
+    "sort": {
+      "recentlyAdded": "તાજેતરમાં ઉમેરેલ",
+      "rishiScore": "ઋષિ સ્કોર",
+      "convictionLevel": "વિશ્વાસ સ્તર",
+      "change24h": "ફેરફાર (24 કલાક)"
+    },
+    "conviction": {
+      "description": "સંયુક્ત વિશ્વાસ તમારા રેટિંગને ઋષિ સ્કોર સાથે મેળવે છે. ડેશ એટલે તે સ્ટોક માટે કોઈ ઋષિ ચુકાદો ઉપલબ્ધ નથી."
+    },
+    "promoteDialog": {
+      "promote": "પ્રમોટ કરો:",
+      "holdings": "હોલ્ડિંગ્સ",
+      "shares": "શેર",
+      "suggested": "સૂચવેલ",
+      "keepInWatchlist": "વોચલિસ્ટમાં રાખો",
+      "confirm": "હોલ્ડિંગ્સમાં ઉમેરો",
+      "cancel": "રદ કરો"
+    }
   }
 }

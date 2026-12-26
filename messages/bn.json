@@ -538,7 +538,8 @@
       "aiUnavailable": "AI অনুপলব্ধ — কোনো উত্তর তৈরি হয়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
       "personaLocked": "এই ঋষির জন্য উচ্চতর স্তর প্রয়োজন। চালিয়ে যেতে আপগ্রেড করুন।"
     },
-    "personaUnavailable": "This Rishi is temporarily unavailable — the roster could not be loaded. Please retry."
+    "personaUnavailable": "This Rishi is temporarily unavailable — the roster could not be loaded. Please retry.",
+    "aiUnavailable": "AI অনুপলব্ধ — কোনো উত্তর তৈরি হয়নি। অনুগ্রহ করে আবার চেষ্টা করুন।"
   },
   "kg": {
     "close": "বন্ধ করুন",
@@ -732,5 +733,28 @@
     "volatility": "ভোলাটিলিটি",
     "ppp": "PPP",
     "pppValue": "PPP মূল্য"
+  },
+  "lab": {
+    "scoreHeader": "ঋষি স্কোর",
+    "promoteButton": "প্রমোট করুন",
+    "remove": "সরান",
+    "sort": {
+      "recentlyAdded": "সম্প্রতি যোগ করা",
+      "rishiScore": "ঋষি স্কোর",
+      "convictionLevel": "প্রত্যয়ের মাত্রা",
+      "change24h": "পরিবর্তন (24 ঘণ্টা)"
+    },
+    "conviction": {
+      "description": "সম্মিলিত প্রত্যয় আপনার রেটিংয়ের সঙ্গে ঋষি স্কোর মেশায়। ড্যাশ মানে সেই স্টকের জন্য কোনো ঋষি রায় নেই।"
+    },
+    "promoteDialog": {
+      "promote": "প্রমোট করুন:",
+      "holdings": "হোল্ডিংস",
+      "shares": "শেয়ার",
+      "suggested": "প্রস্তাবিত",
+      "keepInWatchlist": "ওয়াচলিস্টে রাখুন",
+      "confirm": "হোল্ডিংসে যোগ করুন",
+      "cancel": "বাতিল"
+    }
   }
 }

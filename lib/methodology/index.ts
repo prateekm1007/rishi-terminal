@@ -47,10 +47,21 @@ function docDir(): string {
   return path.join(process.cwd(), 'docs', 'methodology');
 }
 
-/** Every methodology doc present in the repo (slugs + parsed blocks). */
+/**
+ * Every methodology doc present in the repo (slugs + parsed blocks).
+ *
+ * PR-S4: README.md is EXCLUDED — it is the contributor doc for this
+ * directory, not a scorer doc. It used to be listed with slug "README",
+ * the index linked to /methodology/README, and getMethodologyDoc's slug
+ * guard (lowercase only) 404'd it. The coverage gate already treats
+ * readme as a documented non-scorer file; the public list must not
+ * advertise a route that cannot resolve.
+ */
 export async function listMethodologyDocs(): Promise<MethodologyDoc[]> {
   const dir = docDir();
-  const files = (await readdir(dir)).filter((f) => f.endsWith('.md')).sort();
+  const files = (await readdir(dir))
+    .filter((f) => f.endsWith('.md') && f.toLowerCase() !== 'readme.md')
+    .sort();
   const docs = await Promise.all(
     files.map(async (f) => {
       const raw = await readFile(path.join(dir, f), 'utf-8');

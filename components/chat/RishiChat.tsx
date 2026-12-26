@@ -9,6 +9,7 @@ import {
   createSession, addMessageToSession, getSessionsBySymbol,
   type ChatMessage,
 } from "@/lib/chat/sessionManager";
+import { readJsonBody, CHAT_UNAVAILABLE_MESSAGE } from "@/lib/chat/safeBody"; // PR-S3: empty/non-JSON bodies must never throw a parser message at the user
 
 interface Props {
   stock: Stock;
@@ -83,8 +84,10 @@ export default function RishiChat({ stock }: Props) {
       try {
         const res = await fetch('/api/chat/personas', { cache: 'no-store' });
         if (!cancelled && res.ok) {
-          const data = await res.json();
-          setAllowedPersonaIds((data.personas ?? []).map((p: { id: string }) => p.id));
+          const data = await readJsonBody(res);
+          if (data && Array.isArray(data.personas)) {
+            setAllowedPersonaIds((data.personas as Array<{ id: string }>).map(p => p.id));
+          }
         }
       } catch {
         // keep the full display roster as the offline fallback
@@ -167,7 +170,7 @@ export default function RishiChat({ stock }: Props) {
     // ONCE with the solution. The server consumes the challenge
     // atomically, so a replay can never help anyone else.
     if (res.status === 429) {
-      const err = await res.json().catch(() => ({} as Record<string, unknown>));
+      const err = (await readJsonBody(res)) ?? {};
       if (
         err &&
         err.challengeRequired === true &&
@@ -196,15 +199,18 @@ export default function RishiChat({ stock }: Props) {
     }
 
     if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
+      const err = (await readJsonBody(res)) ?? {};
       if (err.fallback) throw new Error('FALLBACK');
-      throw new Error(err.error || 'API error');
+      throw new Error(typeof err.error === 'string' && err.error ? err.error : CHAT_UNAVAILABLE_MESSAGE);
     }
 
-    const data = await res.json();
+    const data = await readJsonBody(res);
+    if (!data || typeof data.text !== 'string' || !data.text) {
+      throw new Error(CHAT_UNAVAILABLE_MESSAGE);
+    }
     // End-to-end AI loop: provenance (provider/model/grounding/claims) rides
     // on the wire and is retained with the message — never hidden.
-    return { text: data.text, provenance: data.provenance };
+    return { text: data.text, provenance: data.provenance as ChatMessage["provenance"] };
   }
 
   async function sendMessage(text: string) {

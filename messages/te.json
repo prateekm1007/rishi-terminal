@@ -538,7 +538,8 @@
       "aiUnavailable": "AI అందుబాటులో లేదు — ఏ సమాధానం రూపొందించబడలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.",
       "personaLocked": "ఈ ఋషికి ఉన్నత స్థాయి అవసరం. కొనసాగించడానికి అప్‌గ్రేడ్ చేయండి."
     },
-    "personaUnavailable": "This Rishi is temporarily unavailable — the roster could not be loaded. Please retry."
+    "personaUnavailable": "This Rishi is temporarily unavailable — the roster could not be loaded. Please retry.",
+    "aiUnavailable": "AI అందుబాటులో లేదు — ఏ సమాధానం రూపొందించబడలేదు. దయచేసి మళ్లీ ప్రయత్నించండి."
   },
   "kg": {
     "close": "మూసివేయండి",
@@ -732,5 +733,28 @@
     "volatility": "వోలాటిలిటీ",
     "ppp": "PPP",
     "pppValue": "PPP విలువ"
+  },
+  "lab": {
+    "scoreHeader": "రిషి స్కోర్",
+    "promoteButton": "ప్రమోట్ చేయండి",
+    "remove": "తీసివేయండి",
+    "sort": {
+      "recentlyAdded": "ఇటీవల జోడించబడింది",
+      "rishiScore": "రిషి స్కోర్",
+      "convictionLevel": "నమ్మక స్థాయి",
+      "change24h": "మార్పు (24 గంటలు)"
+    },
+    "conviction": {
+      "description": "కలిపిన నమ్మకం మీ రేటింగ్‌ను రిషి స్కోర్‌తో కలుపుతుంది. డాష్ అంటే ఆ స్టాక్‌కు రిషి తీర్పు అందుబాటులో లేదు."
+    },
+    "promoteDialog": {
+      "promote": "ప్రమోట్ చేయండి:",
+      "holdings": "హోల్డింగ్స్",
+      "shares": "షేర్లు",
+      "suggested": "సూచించబడింది",
+      "keepInWatchlist": "వాచ్‌లిస్ట్‌లో ఉంచండి",
+      "confirm": "హోల్డింగ్స్‌కు జోడించండి",
+      "cancel": "రద్దు చేయండి"
+    }
   }
 }

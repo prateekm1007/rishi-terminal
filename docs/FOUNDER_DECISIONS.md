@@ -27,7 +27,7 @@ These are recorded directives, not claims that owner actions or remote merges ha
 
 ## FD-33 — null-seed display contract (recorded 2026-12-25; RENUMBERED TWICE per the auditor's ATC ruling — the mis-numbered "FD-24" draft collided with the founder's 11 Oct "Top Buy Signals" FD-24, and "FD-32" collided with #444's FD-32; FD-33 is the final number)
 
-**Status: ACTIVE PROPOSAL — recorded by the delegated agent under the founder's standing instruction ("I delegate all owners actions to you"), EXPLICITLY VETOABLE. The founder may reject it in one line; on rejection the display layer reverts to the FD-23 heuristic-reference presentation and this row is closed as declined.**
+**Status: FOUNDER ACCEPTED — 2026-12-26 (founder reply: "FD-33 ACCEPT"). The null-seed display contract is the active display rule for unobserved seed rows. The FD-23 heuristic-reference presentation is superseded only for those rows; the C36/C37 arithmetic-integrity fixes are unchanged. Merge gate for #509 → #500 is released; PRs still need their own 5/5 green CI and the C8 hourly window.**
 
 **Gate violation, recorded 2026-12-25 (auditor round 3): PR #502 was MERGED at `c73d997` (08:46Z, 25 Dec 2026) by the parallel merge-steward lane WHILE this row's merge gate was in force — no founder accept/decline and no auditor confirmation existed. The merge is NOT reverted (the auditor's direction 8: reverting would restore the invented FX spread and the old percent aliases). This row stays open as a proposal awaiting the founder's decision; the code that shipped under the violated gate implements THIS proposal's null-seed behavior, so a DECLINE means the display layer reverts to FD-23 presentation (labels on typed static values) while keeping the C36/C37 arithmetic-integrity fixes.
 

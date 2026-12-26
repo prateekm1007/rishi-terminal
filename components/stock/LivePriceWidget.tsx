@@ -290,10 +290,10 @@ export function LivePriceWidget({ stock, initialEntry = null, renderedAtMs }: Li
         letterSpacing: -1,
       }}>
         {hasPrice
-          ? displayPrice.toLocaleString('en-IN', {
+          ? `₹${displayPrice.toLocaleString('en-IN', {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,
-            })
+            })}` // PR-W (1d821355): currency on the stock price
           : '—'}
       </div>
 

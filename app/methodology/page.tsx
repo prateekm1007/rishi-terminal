@@ -46,9 +46,10 @@ export default async function MethodologyPage() {
           data-methodology-tracking
           style={{ fontSize: 13, color: 'var(--text-secondary)', padding: '10px 14px', marginTop: 16, border: '1px solid rgba(212,175,55,0.2)', borderRadius: 12 }}
         >
-          Forward-return tracking: <strong style={{ color: 'var(--text-primary)' }}>{trackingStatusFor(tracking)}</strong> ({trackingLineFor(tracking)}) — the
-          S2-03/S2-04 calibration track&apos;s day-0 baselines are recorded alongside each produced verdict on live fundamentals (the verdicts ledger);
-          forward-return measurements begin after the next session close.
+          Forward-return tracking: <strong style={{ color: 'var(--text-primary)' }}>{trackingStatusFor(tracking)}</strong> ({trackingLineFor(tracking)})
+          {tracking && tracking.baselines > 0 ? (
+            <> — the calibration track&apos;s day-0 baselines are recorded alongside each produced verdict on live fundamentals (the verdicts ledger); forward-return measurements begin after the next session close.</>
+          ) : null}
         </div>
 
         <div className="card-unified" style={{ padding: 20, marginTop: 24 }}>

@@ -38,7 +38,7 @@ const DashboardTail = dynamic(() => import("./DashboardTail").then(m => m.Dashbo
 // (Rule 14). The nav-tiles list lives with the Explore Markets section in
 // DashboardTail (Z5) — nothing presentation-only stays here.
 
-import { TICKER_SYMS, TOP_CRYPTO, WORLD_MARKETS, STATS } from "@/lib/dashboardSymbols";
+import { TICKER_SYMS, TICKER_LABELS, TOP_CRYPTO, WORLD_MARKETS, STATS } from "@/lib/dashboardSymbols";
 
 /* ── Style Helpers ─────────────────────────────────────────── */
 
@@ -216,7 +216,7 @@ export default function DashboardClient({ rotatingStocks, rotatingShorts, stockO
                 padding:"0 24px", borderRight:"1px solid rgba(212,175,55,0.08)",
                 flexShrink:0,
               }}>
-                <span style={{ color:C.textMuted, fontSize:"11px", fontWeight:700, letterSpacing:"0.08em", fontFamily:mono }}>{sym}</span>
+                <span style={{ color:C.textMuted, fontSize:"11px", fontWeight:700, letterSpacing:"0.08em", fontFamily:mono }}>{TICKER_LABELS[sym] ?? sym}</span>
                 <span style={{ color: face.positive == null ? C.textMuted : C.text, fontWeight:700, fontSize:"13px", fontFamily:mono }}>
                   {face.value}
                 </span>

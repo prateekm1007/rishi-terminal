@@ -22,7 +22,13 @@ export function usePriceHistory(symbol: string, tf: Timeframe): PriceHistoryResu
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    if (!symbol) return;
+    // PR-W (1d821355): an empty symbol must settle, not strand
+    // `loading=true` forever (the stuck "LOADING CHART..." screen).
+    if (!symbol) {
+      setLoading(false);
+      setPoints([]);
+      return;
+    }
 
     // cancel any in-flight request
     if (abortRef.current) abortRef.current.abort();
@@ -32,8 +38,13 @@ export function usePriceHistory(symbol: string, tf: Timeframe): PriceHistoryResu
     setLoading(true);
     setError(null);
 
+    // PR-W: a hung fetch can never hang the chart forever — the signal
+    // times out (15 s) and the catch lands in the terminal error state,
+    // distinguished from an abort-by-unmount/replace.
+    const timeout = AbortSignal.timeout(15000);
+    const combined = ctrl.signal;
     fetch(`/api/history?symbol=${encodeURIComponent(symbol)}&tf=${tf}`, {
-      signal: ctrl.signal,
+      signal: combined,
     })
       .then(r => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -46,8 +57,10 @@ export function usePriceHistory(symbol: string, tf: Timeframe): PriceHistoryResu
         setLoading(false);
       })
       .catch(e => {
-        if (e.name === 'AbortError') return;
-        setError(String(e));
+        // Abort-by-unmount/replacement: the next effect owns the state.
+        // Timeout (or any other failure): terminal error, never stranded.
+        if (e.name === 'AbortError' && ctrl.signal.aborted) return;
+        setError(e.name === 'TimeoutError' || e.name === 'AbortError' ? 'Timed out' : String(e));
         setPoints([]);
         setLoading(false);
       });

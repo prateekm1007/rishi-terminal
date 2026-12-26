@@ -12,6 +12,7 @@ import type { RishiScore } from '@/lib/types';
 
 import { useBulkFundamentals } from '@/hooks/useFundamentals';
 import { useLivePrices } from '@/hooks/useLivePrices';
+import { formatChangePct } from '@/lib/portfolio/valuation';
 import { useLanguage } from '../../lib/language';
 import { fetchHistoryPoints } from '@/components/lab/helpers';
 import type { HistoryPoint } from '@/components/lab/helpers';
@@ -272,7 +273,8 @@ export default function CompareTab({ rows }: Props) {
         // N1: the bounded list summary, upgraded to the full set when fetched
         const scores: RishiScore[] = verdictUpgrades[sym] ?? row.summaryScores;
         const live = prices[sym]?.price ?? null; // T14: no seed fallback
-        const chg = prices[sym]?.changePercent24h ?? 0;
+        // PR-O: no observation is null (rendered "—"), never 0.
+        const chg = prices[sym]?.changePercent24h ?? null;
         // Rule 16: live marketCap may be null (unreported) — fall back to
         // the seed baseline, never divide a coerced 0.
         const fundMktcapRaw = bulkFund[row.symbol]?.marketCap;
@@ -684,9 +686,9 @@ export default function CompareTab({ rows }: Props) {
                 {e.symbol}
               </Link>
               <span style={{ fontSize: 11, color: scoreColor(e.consensus), fontFamily: 'monospace' }}>{e.consensus}</span>
-              <span style={{ fontSize: 11, color: changeColor(e.changePct) }}>
-                {e.changePct >= 0 ? '+' : ''}
-                {e.changePct.toFixed(1)}%
+              {/* PR-O: a missing change renders "—", never a confident +0.0% */}
+              <span style={{ fontSize: 11, color: e.changePct === null ? 'var(--text-muted)' : changeColor(e.changePct) }}>
+                {formatChangePct(e.changePct, 1)}
               </span>
               <button onClick={() => removeStock(e.symbol)} style={{ background: 'none', border: 'none', color: 'var(--text-ghost)', cursor: 'pointer', fontSize: 13, padding: 0, lineHeight: 1 }}>
                 ✕
@@ -780,9 +782,8 @@ export default function CompareTab({ rows }: Props) {
                       </div>
                     </td>
                     <td style={{ ...tdStyle, color: '#E2E8F0' }}>{e.live !== null ? e.live.toLocaleString('en-IN') : '\u2014'}</td>
-                    <td style={{ ...tdStyle, color: changeColor(e.changePct), fontWeight: 700 }}>
-                      {e.changePct >= 0 ? '+' : ''}
-                      {e.changePct.toFixed(1)}%
+                    <td style={{ ...tdStyle, color: e.changePct === null ? 'var(--text-muted)' : changeColor(e.changePct), fontWeight: 700 }}>
+                      {formatChangePct(e.changePct, 1)}
                     </td>
                     <td style={{ ...tdStyle, color: '#94A3B8', fontSize: 10 }}>{fmtCr(e.mktcap)}</td>
                     <td style={{ ...tdStyle, textAlign: 'center' }}>

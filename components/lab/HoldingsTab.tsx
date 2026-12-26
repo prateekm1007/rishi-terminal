@@ -9,6 +9,7 @@ import type { SlimStockRow } from '@/lib/scoring/slimIndex';
 import { loadPortfolio, addHolding, removeHolding, type PortfolioHolding } from '@/lib/portfolio/index';
 import { useLanguage } from '../../lib/language';
 import { useLivePrices } from '@/hooks/useLivePrices';
+import { summarizePositions, valuePosition } from '@/lib/portfolio/valuation';
 import PortfolioXRay from '@/components/portfolio/PortfolioXRay';
 import InfoTip from '@/components/lab/InfoTip';
 
@@ -56,24 +57,32 @@ export default function HoldingsTab({ rows }: Props) {
   const enriched = useMemo(() => {
     return holdings.map(h => {
       const row = rowMap.get(h.symbol) ?? null;
-            const hookPrice = prices[h.symbol]?.price;
-      const livePrice = (typeof hookPrice === 'number' && hookPrice > 0) ? hookPrice : h.avgPrice;
-      const invested = h.shares * h.avgPrice;
-      const current = h.shares * livePrice;
-      const pl = current - invested;
-      const plPct = invested > 0 ? (pl / invested) * 100 : 0;
+      const hookPrice = prices[h.symbol]?.price;
+      // PR-O (consultant 2026-12-26): the buy price is NOT a price. This line
+      // used to be `hookPrice > 0 ? hookPrice : h.avgPrice`, which turned a
+      // missing quote into ₹2,000 current value and 0.00% return.
+      const v = valuePosition({ shares: h.shares, avgPrice: h.avgPrice, quotePrice: hookPrice ?? null });
       const score = row?.consensus ?? 0; // same display semantics as before (null -> 0 on this surface)
 
-      return { ...h, row, livePrice, invested, current, pl, plPct, score };
+      return {
+        ...h, row, score,
+        livePrice: v.currentPrice,
+        invested: v.costBasis,
+        current: v.marketValue,
+        pl: v.unrealizedPnL,
+        plPct: v.returnPct,
+        priced: v.priced,
+      };
     });
   }, [holdings, prices, rowMap]);
 
   const totals = useMemo(() => {
-    const totalInvested = enriched.reduce((s, h) => s + h.invested, 0);
-    const totalCurrent = enriched.reduce((s, h) => s + h.current, 0);
-    const totalPL = totalCurrent - totalInvested;
-    const totalPLPct = totalInvested > 0 ? (totalPL / totalInvested) * 100 : 0;
-    return { totalInvested, totalCurrent, totalPL, totalPLPct };
+    // PR-O: a partial total is not a total — summarizePositions returns null
+    // market value unless every position carries a quote.
+    return summarizePositions(holdings.map(h => ({
+      symbol: h.symbol, shares: h.shares, avgPrice: h.avgPrice,
+      quotePrice: prices[h.symbol]?.price ?? null,
+    })));
   }, [enriched]);
 
   function handleAdd() {
@@ -169,10 +178,25 @@ export default function HoldingsTab({ rows }: Props) {
           {holdings.length > 0 && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 24 }}>
               {[
-                { label: 'Invested', value: formatCurrency(totals.totalInvested) },
-                { label: 'Current Value', value: formatCurrency(totals.totalCurrent) },
-                { label: 'Total P&L', value: formatCurrency(totals.totalPL), color: plColor(totals.totalPL) },
-                { label: 'Return', value: totals.totalPLPct.toFixed(2) + '%', color: plColor(totals.totalPLPct), tip: 'CAGR' },
+                { label: 'Invested', value: formatCurrency(totals.totalCost) },
+                {
+                  label: 'Current Value',
+                  value: totals.totalMarketValue === null
+                    ? (totals.partial ? `${totals.pricedCount} of ${totals.pricedCount + totals.unpricedCount} priced` : 'Unavailable')
+                    : formatCurrency(totals.totalMarketValue),
+                  color: totals.totalMarketValue === null ? 'var(--text-muted)' : undefined,
+                },
+                {
+                  label: 'Total P&L',
+                  value: totals.totalUnrealizedPnL === null ? '—' : formatCurrency(totals.totalUnrealizedPnL),
+                  color: totals.totalUnrealizedPnL === null ? 'var(--text-muted)' : plColor(totals.totalUnrealizedPnL),
+                },
+                {
+                  label: 'Return',
+                  value: totals.totalReturnPct === null ? '—' : totals.totalReturnPct.toFixed(2) + '%',
+                  color: totals.totalReturnPct === null ? 'var(--text-muted)' : plColor(totals.totalReturnPct),
+                  tip: 'CAGR',
+                },
               ].map(m => (
                 <div key={m.label} style={{ padding: 16, background: 'rgba(15,23,42,0.6)', borderRadius: 8, border: '1px solid rgba(30,41,59,0.8)' }}>
                   <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 6 }}>{(m as any).tip ? <InfoTip term={(m as any).tip} icon={true}>{m.label}</InfoTip> : m.label}</div>
@@ -258,11 +282,11 @@ export default function HoldingsTab({ rows }: Props) {
                       </td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#E2E8F0' }}>{h.shares.toLocaleString()}</td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#E2E8F0' }}>{h.avgPrice.toLocaleString('en-IN')}</td>
-                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#E2E8F0' }}>{h.livePrice.toLocaleString('en-IN')}</td>
+                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#E2E8F0' }}>{h.livePrice === null ? '—' : h.livePrice.toLocaleString('en-IN')}</td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#94A3B8' }}>{formatCurrency(h.invested)}</td>
-                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#E2E8F0' }}>{formatCurrency(h.current)}</td>
-                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: plColor(h.pl), fontWeight: 600 }}>{formatCurrency(h.pl)}</td>
-                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: plColor(h.plPct), fontWeight: 600 }}>{h.plPct.toFixed(2)}%</td>
+                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#E2E8F0' }}>{h.current === null ? 'Unavailable' : formatCurrency(h.current)}</td>
+                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: h.pl === null ? 'var(--text-muted)' : plColor(h.pl), fontWeight: 600 }}>{h.pl === null ? '—' : formatCurrency(h.pl)}</td>
+                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: h.plPct === null ? 'var(--text-muted)' : plColor(h.plPct), fontWeight: 600 }}>{h.plPct === null ? '—' : h.plPct.toFixed(2) + '%'}</td>
                       <td style={{ padding: '12px 12px' }}>
                         <span style={{ fontFamily: 'monospace', fontWeight: 700, color: scoreColor(h.score) }}>{h.score}</span>
                       </td>

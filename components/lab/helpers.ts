@@ -27,18 +27,24 @@ export const daysBetween = (a: Date, b: Date): number => {
   return diff / (1000 * 60 * 60 * 24);
 };
 
-export const formatCurrency = (n: number): string => {
-  const v = Number.isFinite(n) ? n : 0;
+// PR-O (consultant 2026-12-26): a missing value is not zero. These used to
+// coerce to 0, so an absent observation rendered as a confident `0` / `+0.00%`.
+export const formatCurrency = (n: number | null | undefined): string => {
+  if (n === null || n === undefined || !Number.isFinite(n)) return '—';
+  const v = n;
   return '' + Math.round(v).toLocaleString('en-IN');
 };
 
-export const fmtPct = (n: number): string => {
-  const v = Number.isFinite(n) ? n : 0;
+export const fmtPct = (n: number | null | undefined): string => {
+  if (n === null || n === undefined || !Number.isFinite(n)) return '—';
+  const v = n;
   return (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
 };
 
-export const plColor = (n: number): string =>
-  n > 0 ? '#22C55E' : n < 0 ? '#EF4444' : '#94A3B8';
+export const plColor = (n: number | null | undefined): string =>
+  n === null || n === undefined || !Number.isFinite(n)
+    ? '#94A3B8'
+    : n > 0 ? '#22C55E' : n < 0 ? '#EF4444' : '#94A3B8';
 
 export const scoreColor = (s: number): string =>
   s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444';

@@ -364,7 +364,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 72, stance: 'समर्थन', rationale: 'कम मुद्रास्फीति पर्यावरण मात्रा वसूली में मदद करता है। रक्षात्मक।' },
     keynes:   { score: 55, stance: 'तटस्थ',    rationale: 'ग्रामीण मांग सुधर रही है लेकिन शहरी विवेकाधीन खर्च मौन।' },
     consensus: 65, spread: 17,
-    regimeOutlook: '3M', forwardBias: 'तटस्थ', biasColor: '#F59E0B',
+    regimeOutlook: '3M', forwardBias: 'समर्थन', biasColor: '#10B981',
     keyMacroDriver: 'ग्रामीण मजदूरी वृद्धि + खाद्य मुद्रास्फीति प्रक्षेपवक्र',
   },
   {
@@ -384,7 +384,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 48, stance: 'आलोचनात्मक',     rationale: 'दर-संवेदनशील। अभी तक कोई कटौती नहीं = खरीदारों पर मार्जिन दबाव।' },
     keynes:   { score: 75, stance: 'समर्थन', rationale: 'आवास मांग वास्तविक है। दर कटौती उत्प्रेरक रियल्टी के लिए शक्तिशाली है।' },
     consensus: 48, spread: 53,
-    regimeOutlook: '6M', forwardBias: 'तटस्थ', biasColor: '#F59E0B',
+    regimeOutlook: '6M', forwardBias: 'आलोचनात्मक', biasColor: '#F97316',
     keyMacroDriver: 'रेपो दर कटौती + किफायती आवास मांग',
   },
   {
@@ -404,7 +404,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 60, stance: 'तटस्थ',    rationale: 'ऊर्जा मुद्रास्फीति पारित मूल्य निर्धारण जटिलता बनाता है।' },
     keynes:   { score: 72, stance: 'समर्थन', rationale: 'नवीकरणीय बुनियादी ढांचा हैं — सरकारी गुणक लागू होता है।' },
     consensus: 62, spread: 17,
-    regimeOutlook: '12M', forwardBias: 'समर्थन', biasColor: '#10B981',
+    regimeOutlook: '12M', forwardBias: 'तटस्थ', biasColor: '#F59E0B',
     keyMacroDriver: 'कच्चे तेल की कीमत + नवीकरणीय नीति + सब्सिडी व्यवस्था',
   },
   {
@@ -518,7 +518,7 @@ export const CURRENCY_SENSITIVITY: CurrencySensitivityEntry[] = [
   { sector:'फार्मा', icon:'💊', revenueExposure:'उच्च USD', costExposure:'मध्यम USD', inrDepreciation1pct: 1.2, inrAppreciation1pct:-1.2, netBias:'कमजोर INR से लाभ', biasColor:'#10B981', keyExplanation:'API आयात ऑफसेट के साथ निर्यात राजस्व।', examples:['SUNPHARMA','DRREDDY','DIVISLAB'] },
   { sector:'ऑटो', icon:'🚗', revenueExposure:'निम्न USD', costExposure:'मध्यम USD', inrDepreciation1pct:-0.8, inrAppreciation1pct: 0.8, netBias:'मजबूत INR से लाभ', biasColor:'#EF4444', keyExplanation:'आयातित घटक INR कमजोर होने पर लागत बढ़ाते हैं।', examples:['MARUTI','M&M','BAJAJ-AUTO'] },
   { sector:'FMCG', icon:'🛒', revenueExposure:'कोई नहीं', costExposure:'मध्यम USD', inrDepreciation1pct:-0.6, inrAppreciation1pct: 0.6, netBias:'मजबूत INR से लाभ', biasColor:'#EF4444', keyExplanation:'पाम तेल/कच्चे डेरिवेटिव USD-जुड़े इनपुट हैं।', examples:['HINDUNILVR','NESTLEIND','BRITANNIA'] },
-  { sector:'बैंकिंग', icon:'🏦', revenueExposure:'कोई नहीं', costExposure:'कोई नहीं', inrDepreciation1pct:-0.3, inrAppreciation1pct: 0.3, netBias:'मजबूत INR से लाभ', biasColor:'#EF4444', keyExplanation:'प्रवाह, जोखिम प्रीमियम और दरों के माध्यम से FX प्रभाव।', examples:['HDFCBANK','ICICIBANK','SBIN'] },
+  { sector:'बैंकिंग', icon:'🏦', revenueExposure:'कोई नहीं', costExposure:'कोई नहीं', inrDepreciation1pct: 0, inrAppreciation1pct: 0, netBias:'तटस्थ', biasColor:'#F59E0B', keyExplanation:'कोई प्रत्यक्ष USD राजस्व या लागत एक्सपोज़र नहीं; प्रवाह प्रभाव इस अनुमान में मात्राबद्ध नहीं हैं।', examples:['HDFCBANK','ICICIBANK','SBIN'] },
 ];
 
 // ── दैनिक संक्षिप्त ────────────────────────────────────────────────────────

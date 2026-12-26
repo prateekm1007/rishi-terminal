@@ -46,11 +46,11 @@ export const plColor = (n: number | null | undefined): string =>
     ? '#94A3B8'
     : n > 0 ? '#22C55E' : n < 0 ? '#EF4444' : '#94A3B8';
 
-export const scoreColor = (s: number): string =>
-  s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444';
+export const scoreColor = (s: number | null): string =>
+  s === null ? 'var(--text-muted)' : s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444';
 
-export const scoreLabel = (s: number): string =>
-  s >= 75 ? 'High Conviction' : s >= 55 ? 'Balanced' : s >= 35 ? 'Conflict' : 'Low Conviction';
+export const scoreLabel = (s: number | null): string =>
+  s === null ? 'No verdict' : s >= 75 ? 'High Conviction' : s >= 55 ? 'Balanced' : s >= 35 ? 'Conflict' : 'Low Conviction';
 
 function dateOnlyFromAny(x: any): string | null {
   if (typeof x === 'string') {

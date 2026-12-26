@@ -457,6 +457,8 @@ describe("TODAY-VERDICTS — the Today panel rows", () => {
         },
         tracking: { baselines: 1, startedOn: "2026-10-14" },
         indices: null,
+        // PR-T4: pin the weekday session moment the ledger fixture describes.
+        nowMs: Date.parse("2026-10-13T10:30:00.000Z"),
       }),
     );
     expect(html).toContain("data-today-verdicts-row");
@@ -483,6 +485,7 @@ describe("TODAY-VERDICTS — the Today panel rows", () => {
         verdicts: null,
         tracking: null,
         indices: null,
+        nowMs: Date.parse("2026-10-13T10:30:00.000Z"),
       }),
     );
     expect(html).toContain("data-today-verdicts-empty");

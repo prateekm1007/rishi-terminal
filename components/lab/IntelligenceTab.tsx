@@ -16,12 +16,16 @@ import { useLivePrices } from '@/hooks/useLivePrices';
 import { valuePosition } from '@/lib/portfolio/valuation';
 import { useLanguage } from '../../lib/language';
 import InfoTip from '@/components/lab/InfoTip';
+import { councilFace } from '@/lib/lab/portfolioCouncilFace'; // PR-T1: no measured spread → no council claim
+import { readJsonBody } from '@/lib/chat/safeBody'; // PR-S3: text-first body parse
 
-function scoreColor(s: number): string {
+function scoreColor(s: number | null): string {
+  if (s === null) return 'var(--text-muted)'; // PR-T1: no verdict, no colour claim
   return s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444';
 }
 
-function spreadLabel(spread: number): string {
+function spreadLabel(spread: number | null): string {
+  if (spread === null) return 'No verdict data'; // PR-T1: unmeasured is not "Strong Consensus"
   return spread < 20 ? 'Strong Consensus'
     : spread < 40 ? 'Mild Disagreement'
     : spread < 60 ? 'Moderate Disagreement'
@@ -29,7 +33,8 @@ function spreadLabel(spread: number): string {
     : 'Sharp Division';
 }
 
-function spreadColor(spread: number): string {
+function spreadColor(spread: number | null): string {
+  if (spread === null) return 'var(--text-muted)';
   return spread < 20 ? '#22C55E' : spread < 40 ? '#A3E635' : spread < 60 ? '#F59E0B' : spread < 80 ? '#F97316' : '#EF4444';
 }
 
@@ -60,8 +65,8 @@ export default function IntelligenceTab({ rows }: Props) {
         try {
           const res = await fetch(`/api/rishis/${encodeURIComponent(h.symbol)}`, { cache: 'no-store' });
           if (!res.ok) return;
-          const data = await res.json();
-          if (Array.isArray(data.verdicts)) {
+          const data = await readJsonBody(res);
+          if (data && Array.isArray(data.verdicts)) {
             next[h.symbol] = data.verdicts;
           }
         } catch {
@@ -89,11 +94,11 @@ export default function IntelligenceTab({ rows }: Props) {
         ...h,
         row,
         current,
-        score: row?.consensus ?? 0, // same display semantics as before (null -> 0 on this surface)
+        score: row?.consensus ?? null, // PR-T1: no verdict → null, never a fabricated 0
         scores: verdictUpgrades[h.symbol] ?? row?.summaryScores ?? [],
         topBull: row?.topBull ?? undefined,
         topBear: row?.topBear ?? undefined,
-        tensionSpread: row?.tensionSpread ?? 0,
+        tensionSpread: row?.tensionSpread ?? null,
         tension: row?.tension ?? '—',
         category: row?.category ?? '—',
       };
@@ -143,25 +148,35 @@ export default function IntelligenceTab({ rows }: Props) {
     return [...bulls, ...bears];
   }, [rishiAverages]);
 
-  // Portfolio-wide disagreement
-  const avgSpread = useMemo(() => {
-    if (enriched.length === 0) return 0;
-    return Math.round(enriched.reduce((s, h) => s + h.tensionSpread, 0) / enriched.length);
-  }, [enriched]);
+  // Portfolio-wide disagreement — PR-T1: null when no holding has a
+  // measured spread (the old mean over ?? 0s read as 0 = "Strong Consensus").
+  const council = useMemo(() => councilFace(enriched.map(h => ({
+    consensus: h.score,
+    tensionSpread: h.tensionSpread,
+    topBull: h.topBull?.full ?? null,
+    topBear: h.topBear?.full ?? null,
+  }))), [enriched]);
+  const avgSpread = council.avgSpread;
 
   // Knowledge gaps: holdings where ANY metric flags an issue
   const knowledgeGaps = useMemo(() => {
-    return enriched.filter(h => h.score < 55 || h.tensionSpread > 40).map(h => ({
-      symbol: h.symbol,
-      name: h.row?.name ?? h.symbol,
-      score: h.score,
-      spread: h.tensionSpread,
-      issue: h.score < 55 && h.tensionSpread > 40
-        ? 'Low score + High conflict'
-        : h.score < 55
-        ? 'Low Rishi conviction'
-        : 'High philosophical conflict',
-    }));
+    // PR-T1: an unscored/unmeasured holding is unknown, not a "low conviction" gap.
+    return enriched.flatMap(h => {
+      const low = h.score !== null && h.score < 55;
+      const conflict = h.tensionSpread !== null && h.tensionSpread > 40;
+      if (!low && !conflict) return [];
+      return [{
+        symbol: h.symbol,
+        name: h.row?.name ?? h.symbol,
+        score: h.score,
+        spread: h.tensionSpread,
+        issue: low && conflict
+          ? 'Low score + High conflict'
+          : low
+          ? 'Low Rishi conviction'
+          : 'High philosophical conflict',
+      }];
+    });
   }, [enriched]);
 
   // Conviction heatmap: top 6 Rishis vs all holdings
@@ -298,21 +313,21 @@ export default function IntelligenceTab({ rows }: Props) {
           <div style={{ padding: 16, background: 'rgba(34,197,94,0.06)', border: '1px solid rgba(34,197,94,0.2)', borderRadius: 8 }}>
             <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 8 }}>{t("intel.mostBullish")}</div>
             <div style={{ color: '#22C55E', fontWeight: 900, fontSize: 15 }}>{portfolioBull?.full ?? '—'}</div>
-            <div style={{ fontFamily: 'monospace', color: '#22C55E', marginTop: 6 }}>Avg: {portfolioBull?.avg ?? 0}</div>
+            <div style={{ fontFamily: 'monospace', color: '#22C55E', marginTop: 6 }}>Avg: {portfolioBull?.avg ?? '—'}</div>
             <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>{portfolioBull?.origin ?? ''}</div>
           </div>
 
           <div style={{ padding: 16, background: 'rgba(212,175,55,0.05)', border: '1px solid rgba(212,175,55,0.2)', borderRadius: 8 }}>
             <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 8 }}><InfoTip term="Disagreement Index" icon={true}>{t("intel.disagreementIndex")}</InfoTip></div>
-            <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 28, color: spreadColor(avgSpread) }}>{avgSpread}</div>
+            <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 28, color: spreadColor(avgSpread) }}>{avgSpread ?? '—'}</div>
             <div style={{ fontSize: 12, color: spreadColor(avgSpread), marginTop: 6 }}>{spreadLabel(avgSpread)}</div>
-            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>Avg spread across {enriched.length} holding{enriched.length !== 1 ? 's' : ''}</div>
+            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>{avgSpread === null ? 'No measured spread in the portfolio' : `Avg spread across ${enriched.length} holding${enriched.length !== 1 ? 's' : ''}`}</div>
           </div>
 
           <div style={{ padding: 16, background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 8 }}>
             <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 8 }}>{t("intel.mostBearish")}</div>
             <div style={{ color: '#EF4444', fontWeight: 900, fontSize: 15 }}>{portfolioBear?.full ?? '—'}</div>
-            <div style={{ fontFamily: 'monospace', color: '#EF4444', marginTop: 6 }}>Avg: {portfolioBear?.avg ?? 0}</div>
+            <div style={{ fontFamily: 'monospace', color: '#EF4444', marginTop: 6 }}>Avg: {portfolioBear?.avg ?? '—'}</div>
             <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>{portfolioBear?.origin ?? ''}</div>
           </div>
         </div>

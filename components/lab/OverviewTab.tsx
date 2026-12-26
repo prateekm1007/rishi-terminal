@@ -18,6 +18,7 @@ import {
   maxDrawdownPct, computeBeta, calcXIRR,
   type HistoryPoint
 } from './helpers';
+import { portfolioScoreFace, councilFace } from '@/lib/lab/portfolioCouncilFace'; // PR-T1: no verdict → no score/council claim
 import InfoTip from '@/components/lab/InfoTip';
 import { MACRO_REGIME } from '@/data/economyPlus/macroData';
 
@@ -188,7 +189,7 @@ export default function OverviewTab({ rows }: Props) {
       const pl = v.unrealizedPnL;
       const plPct = v.returnPct;
 
-      const score = row?.consensus ?? 0; // same display semantics as before (null -> 0 on this surface)
+      const score = row?.consensus ?? null; // PR-T1: no verdict → null, never a fabricated 0
       const sector = row?.sector ?? 'Unknown';
 
       const change = prices[sym]?.change;
@@ -212,7 +213,7 @@ export default function OverviewTab({ rows }: Props) {
         plPct,
         score,
         sector,
-        tensionSpread: row?.tensionSpread ?? 0,
+        tensionSpread: row?.tensionSpread ?? null,
         topBull: row?.topBull?.full ?? '—',
         topBear: row?.topBear?.full ?? '—',
         prevValue,
@@ -231,9 +232,8 @@ export default function OverviewTab({ rows }: Props) {
     const totalPL = totalCurrent === null ? null : totalCurrent - totalInvested;
     const totalPLPct = totalPL === null || totalInvested <= 0 ? null : (totalPL / totalInvested) * 100;
 
-    const weightedScore = priced.length > 0
-      ? priced.reduce((s, h) => s + h.score * (h.current as number), 0) / (priced.reduce((s, h) => s + (h.current as number), 0) || 1)
-      : 0;
+    // PR-T1: value-weighted over scored+priced holdings only; null when none qualify.
+    const weightedScore = portfolioScoreFace(enriched.map(h => ({ score: h.score, current: h.current })));
 
     const prevKnown = enriched.filter(h => h.prevValue !== null);
     const todayPrev = prevKnown.length === enriched.length && prevKnown.length > 0
@@ -251,7 +251,7 @@ export default function OverviewTab({ rows }: Props) {
       totalCurrent,
       totalPL,
       totalPLPct,
-      avgScore: Math.round(weightedScore),
+      avgScore: weightedScore,
       todayPL,
       todayPLPct,
       best,
@@ -314,35 +314,21 @@ const avgHoldingPeriodDays = useMemo(() => {
 
   const rishiCouncil = useMemo(() => {
     if (enriched.length === 0) return null;
-    const bullCount: Record<string, number> = {};
-    const bearCount: Record<string, number> = {};
-    let spreadSum = 0;
-
-    for (const h of enriched) {
-      if (h.topBull && h.topBull !== '—') bullCount[h.topBull] = (bullCount[h.topBull] ?? 0) + 1;
-      if (h.topBear && h.topBear !== '—') bearCount[h.topBear] = (bearCount[h.topBear] ?? 0) + 1;
-      spreadSum += h.tensionSpread || 0;
-    }
-
-    const portfolioBull = Object.entries(bullCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—';
-    const portfolioBear = Object.entries(bearCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—';
-    const avgSpread = spreadSum / Math.max(1, enriched.length);
-
-    const spreadLabel = avgSpread < 15 ? 'Strong Consensus'
-      : avgSpread < 30 ? 'Moderate Divergence'
-      : avgSpread < 50 ? 'Philosophical Tension'
-      : 'Deep Conflict';
-
-    const verdict =
-      avgSpread < 15
-        ? 'The Council largely agrees. Your portfolio has coherent philosophy and consistent conviction.'
-        : avgSpread < 30
-        ? 'The Council is mildly divided. Conviction exists, but a few holdings spark philosophical disagreement.'
-        : avgSpread < 50
-        ? 'The Council debates intensely. Expect mixed signals across holdings and higher uncertainty.'
-        : 'Deep conflict detected. The Council is split sharply—revisit thesis, sizing, and risk limits.';
-
-    return { portfolioBull, portfolioBear, avgSpread: Math.round(avgSpread), spreadLabel, verdict };
+    // PR-T1: one council owner — no scored holding (or no measured spread)
+    // yields the honest no-verdict face, never "Strong Consensus" over nulls.
+    const face = councilFace(enriched.map(h => ({
+      consensus: h.score,
+      tensionSpread: h.tensionSpread,
+      topBull: h.topBull,
+      topBear: h.topBear,
+    })));
+    return {
+      portfolioBull: face.portfolioBull,
+      portfolioBear: face.portfolioBear,
+      avgSpread: face.avgSpread,
+      spreadLabel: face.label,
+      verdict: face.verdict,
+    };
   }, [enriched]);
 
   const styleFit = useMemo(() => {
@@ -579,11 +565,11 @@ const [beta, setBeta] = useState<number | null>(null);
   // T14: what-if uses the live quote only; seed prices are never presented as current
   const whatIfLtp = whatIfSymbol ? (prices[whatIfSymbol.trim().toUpperCase()]?.price ?? 0) : 0;
   const whatIfShares = (whatIfLtp > 0) ? (whatIfAmount / whatIfLtp) : 0;
-  const whatIfScore = whatIfRow?.consensus ?? 0;
+  const whatIfScore = whatIfRow?.consensus ?? null; // PR-T1: an unscored what-if symbol stays unknown
 
   // PR-O: with no priced portfolio there is no new value to project.
   const whatIfNewValue = totals.totalCurrent === null ? null : totals.totalCurrent + whatIfAmount;
-  const whatIfNewScore = (whatIfNewValue !== null && whatIfNewValue > 0 && totals.totalCurrent !== null)
+  const whatIfNewScore = (whatIfNewValue !== null && whatIfNewValue > 0 && totals.totalCurrent !== null && totals.avgScore !== null && whatIfScore !== null)
     ? Math.round(((totals.avgScore * totals.totalCurrent) + (whatIfScore * whatIfAmount)) / whatIfNewValue)
     : totals.avgScore;
 
@@ -616,7 +602,7 @@ const [beta, setBeta] = useState<number | null>(null);
         <div style={card}>
           <div style={label}>{t("overview.portfolioRishiScore")}</div>
           <div style={{ fontSize: 28, fontWeight: 800, color: scoreColor(totals.avgScore), fontFamily: 'monospace' }}>
-            {totals.avgScore}/100
+            {totals.avgScore === null ? '—' : `${totals.avgScore}/100`}
           </div>
           <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>{scoreLabel(totals.avgScore)}</div>
         </div>
@@ -718,7 +704,7 @@ const [beta, setBeta] = useState<number | null>(null);
             </div>
             <div>
               <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}><InfoTip term="Disagreement Index" icon={false}>{t("overview.disagreementIndex")}</InfoTip></div>
-              <div style={{ color: '#F97316', fontWeight: 700 }}>{rishiCouncil.avgSpread}/100</div>
+              <div style={{ color: '#F97316', fontWeight: 700 }}>{rishiCouncil.avgSpread === null ? '—' : `${rishiCouncil.avgSpread}/100`}</div>
             </div>
           </div>
         </div>
@@ -762,12 +748,12 @@ const [beta, setBeta] = useState<number | null>(null);
               </div>
               <div>
                 <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}>{t("overview.newRishiScore")}</div>
-                <div style={{ color: scoreColor(whatIfNewScore), fontWeight: 700 }}>{whatIfNewScore}/100</div>
+                <div style={{ color: scoreColor(whatIfNewScore), fontWeight: 700 }}>{whatIfNewScore === null ? '—' : `${whatIfNewScore}/100`}</div>
               </div>
               <div>
                 <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}>{t("overview.scoreImpact")}</div>
-                <div style={{ color: plColor(whatIfNewScore - totals.avgScore), fontWeight: 700 }}>
-                  {whatIfNewScore - totals.avgScore >= 0 ? '+' : ''}{whatIfNewScore - totals.avgScore}
+                <div style={{ color: whatIfNewScore === null || totals.avgScore === null ? 'var(--text-muted)' : plColor(whatIfNewScore - totals.avgScore), fontWeight: 700 }}>
+                  {whatIfNewScore === null || totals.avgScore === null ? '—' : `${whatIfNewScore - totals.avgScore >= 0 ? '+' : ''}${whatIfNewScore - totals.avgScore}`}
                 </div>
               </div>
             </div>

@@ -105,8 +105,10 @@ describe("R13 — the Today view and the tracking line", () => {
     // panel renders the pair, never a local literal)
     expect(panel).toContain("trackingStatusFor");
     expect(panel).toContain("trackingLineFor");
-    // the deterministic IST date renders (rule 18 class: fixed timezone)
-    expect(panel).toContain("Asia/Kolkata");
+    // PR-T4: the deterministic IST date renders via the session face
+    // (lib/marketHours owns the arithmetic IST derivation — rule 18 class)
+    expect(panel).toContain("todayPanelFace");
+    expect(read("lib/marketHours.ts")).toContain("IST_OFFSET_MIN");
     // LIVE-TODAY: the movers view mounts inside the panel
     expect(panel).toContain("MoversPanel");
     expect(panel).toContain("movers");

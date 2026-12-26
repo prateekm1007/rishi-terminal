@@ -109,6 +109,45 @@ function snapshotSessionIsoDate(snap: MoversSnapshot): string | null {
   return Number.isFinite(writtenMs) ? istParts(writtenMs).isoDate : null;
 }
 
+export interface TodayPanelFace {
+  /** IST calendar date of the render moment (YYYY-MM-DD). */
+  istDate: string;
+  /** IST date of the session the panel may honestly reference. */
+  sessionDate: string;
+  /** "24 Dec 2026" — the session date in the panel's label form. */
+  sessionLabel: string;
+  isWeekend: boolean;
+  /** True only when the expected session IS today (marketState-owned). */
+  isSessionToday: boolean;
+  /** "Today" on a session day; "Last session: <date>" otherwise. */
+  headline: string;
+  /** "Weekend — market closed" / "Market closed" / null on a session day. */
+  closedNote: string | null;
+}
+
+/**
+ * PR-T4: the Today panel's session face. The panel used to hard-code
+ * "Today" / "today's session" / "Verdicts produced today" on every
+ * render — on a Saturday there is no today's session. One pure owner:
+ * session wording follows marketState's sessionDate, and a weekend says
+ * so, referencing the last trading session.
+ */
+export function todayPanelFace(nowMs: number = Date.now()): TodayPanelFace {
+  const ist = istParts(nowMs);
+  const ms = marketState(nowMs);
+  const isSessionToday = ms.sessionDate === ist.isoDate;
+  const isWeekend = ist.weekday === 0 || ist.weekday === 6;
+  return {
+    istDate: ist.isoDate,
+    sessionDate: ms.sessionDate,
+    sessionLabel: istLabel(ms.sessionDate),
+    isWeekend,
+    isSessionToday,
+    headline: isSessionToday ? "Today" : `Last session: ${istLabel(ms.sessionDate)}`,
+    closedNote: isSessionToday ? null : isWeekend ? "Weekend — market closed" : "Market closed",
+  };
+}
+
 /** Pure read-time gate. See the module comment for semantics. */
 export function gateSnapshotToSession(
   snap: MoversSnapshot | null,

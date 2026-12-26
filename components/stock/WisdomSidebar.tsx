@@ -91,18 +91,11 @@ export function WisdomSidebar({ stock, scores, parallel }: WisdomSidebarProps) {
                 </div>
               </div>
 
-              <div style={{ marginBottom: "16px" }}>
-                <div style={{ fontSize: "10px", color: "var(--text-muted)", fontWeight: 700, marginBottom: "8px" }}>
-                  SIMILAR COMPANIES:
-                </div>
-                {parallel.companies.filter(c => !c.toLowerCase().includes(stock.symbol.toLowerCase()) && !stock.name.toLowerCase().includes(c.toLowerCase())).map((c, i) => (
-                  <div key={i} style={{
-                    fontSize: "11px", color: "#94A3B8",
-                    borderLeft: "2px solid rgba(212,175,55,0.3)",
-                    paddingLeft: "10px", marginBottom: "6px",
-                  }}>{c}</div>
-                ))}
-              </div>
+              {/* PR-T5: the "similar companies" list is removed — it was a
+                  hardcoded illustrative pattern with no source, presented
+                  as if these companies were similar to this stock. The
+                  lesson below is the only claim, rendered once (it used
+                  to repeat verbatim under a second PARALLEL VIEW block). */}
 
               {relevantScores.length > 0 && (
                 <div style={{ marginBottom: "16px" }}>
@@ -123,17 +116,8 @@ export function WisdomSidebar({ stock, scores, parallel }: WisdomSidebarProps) {
                 </div>
               )}
 
-              <div style={{
-                paddingTop: "16px", borderTop: "1px solid rgba(51,65,85,0.4)",
-              }}>
-                <div style={{ fontSize: "10px", color: "#D4AF37", fontWeight: 700, marginBottom: "8px" }}>
-                  PARALLEL VIEW
-                </div>
-                <div style={{ fontSize: "12px", color: "#94A3B8", lineHeight: 1.7, marginBottom: "8px" }}>
-                  {parallel.lesson}
-                </div>
-
-              </div>
+{/* PR-T5: the duplicate PARALLEL VIEW block (the same lesson repeated
+                  verbatim) is deleted — the lesson renders once, above. */}
             </>
           )}
         </div>

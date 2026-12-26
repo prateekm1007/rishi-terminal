@@ -7,6 +7,7 @@ import { IndexStripPanel } from '@/components/dashboard/IndexStripPanel'; // IND
 import { livePickFace } from '@/lib/movers/presentation'; // TODAY-FULL: the live Stock of the Day's rendered face
 import { verdictsRowText } from '@/lib/verdicts/presentation'; // TODAY-VERDICTS: the verdicts row's ONE face owner
 import type { GatedMovers } from '@/lib/movers/sessionGate'; // P0: the read-time session gate's face
+import { todayPanelFace } from '@/lib/movers/sessionGate'; // PR-T4: session-aware headline + wording (never "today's session" on a Saturday)
 import type { IndexStripSnapshot } from '@/lib/markets/indexStrip'; // INDEXSTRIP: the strip's snapshot type
 import type { TrackingState, VerdictsTodayFace } from '@/lib/verdicts/types';
 
@@ -72,14 +73,18 @@ export function TodayPanel({
   verdicts,
   tracking,
   indices,
+  nowMs,
 }: {
   movers: GatedMovers;
   latestNews: TodayLatestNews | null;
   verdicts: VerdictsTodayFace | null;
   tracking: TrackingState | null;
   indices: IndexStripSnapshot | null;
+  /** PR-T4: render moment override (tests pin Saturdays); defaults to now. */
+  nowMs?: number;
 }) {
-  const istDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+  const face = todayPanelFace(nowMs);
+  const istDate = face.istDate;
   const pick = movers.snapshot?.pick ? livePickFace(movers.snapshot.pick) : null;
 
   return (
@@ -91,10 +96,17 @@ export function TodayPanel({
         marginTop: 24,
         border: "1px solid rgba(212,175,55,0.2)",
       }}
-      aria-label="Today"
+      aria-label={face.headline}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
-        <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--accent-gold)", margin: 0 }}>Today</h2>
+        <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--accent-gold)", margin: 0 }}>
+          {face.headline}
+          {face.closedNote && (
+            <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-muted)", marginLeft: 8 }}>
+              {face.closedNote}
+            </span>
+          )}
+        </h2>
         <span data-today-date style={{ fontSize: 12, color: "var(--text-muted)" }}>{istDate} IST</span>
       </div>
 
@@ -147,8 +159,14 @@ export function TodayPanel({
           </div>
         ) : (
           <div data-today-sod-empty style={{ color: "var(--text-muted)" }}>
-            Stock of the Day: — no live pick yet (today&apos;s session has not produced ranked market data;
-            nothing is estimated in the meantime)
+            {face.isSessionToday ? (
+              <>Stock of the Day: — no live pick yet (today&apos;s session has not produced ranked market data;
+              nothing is estimated in the meantime)</>
+            ) : (
+              <>Stock of the Day: — no live pick yet ({face.closedNote ?? "Market closed"}; the last trading
+              session was {face.sessionLabel} and it has not produced a ranked pick; nothing is estimated
+              in the meantime)</>
+            )}
           </div>
         )}
 
@@ -160,7 +178,7 @@ export function TodayPanel({
             Empty ledger → the honest P0-1 wording, nothing estimated. */}
         {verdicts && verdicts.count > 0 ? (
           <div data-today-verdicts-row style={{ color: "var(--text-muted)" }}>
-            Verdicts produced today:{" "}
+            {face.isSessionToday ? "Verdicts produced today:" : `Verdicts produced on the last session (${face.sessionLabel}):`}{" "}
             <strong style={{ color: "var(--text-secondary)" }} data-today-verdicts-count>
               {verdicts.count}
             </strong>{" "}
@@ -168,8 +186,12 @@ export function TodayPanel({
           </div>
         ) : (
           <div data-today-verdicts-empty style={{ color: "var(--text-muted)" }}>
-            Verdicts produced today: <strong style={{ color: "var(--text-secondary)" }}>none</strong> — the record set is
-            illustrative seed data, so no Rishi verdicts are produced (P0-1); the honest record renders on every stock page.
+            {face.isSessionToday ? (
+              <>Verdicts produced today: <strong style={{ color: "var(--text-secondary)" }}>none</strong> — the record set is
+              illustrative seed data, so no Rishi verdicts are produced; the honest record renders on every stock page.</>
+            ) : (
+              <>Verdicts: <strong style={{ color: "var(--text-secondary)" }}>none</strong> — {face.closedNote ?? "Market closed"}; no verdicts were produced on the last session ({face.sessionLabel}); the honest record renders on every stock page.</>
+            )}
           </div>
         )}
 

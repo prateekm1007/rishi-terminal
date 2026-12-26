@@ -303,7 +303,9 @@ describe("TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-1
 describe("LIVE-TODAY — TodayPanel render (the honest literals survive)", () => {
   it("the Today panel mounts the movers view and keeps every honest literal", () => {
     const html = renderToStaticMarkup(
-      React.createElement(TodayPanel, { movers: asToday(SNAPSHOT), latestNews: null, verdicts: null, tracking: null, indices: null }),
+      // PR-T4: pin a weekday session moment — the panel is session-aware now,
+      // so "Verdicts produced today" is only the weekday face.
+      React.createElement(TodayPanel, { movers: asToday(SNAPSHOT), latestNews: null, verdicts: null, tracking: null, indices: null, nowMs: Date.parse("2026-10-13T10:30:00.000Z") }),
     );
     expect(html).toContain("data-today-panel");
     expect(html).toContain("data-movers-panel");
@@ -316,7 +318,7 @@ describe("LIVE-TODAY — TodayPanel render (the honest literals survive)", () =>
 
   it("a null movers snapshot keeps the Today panel honest, not broken", () => {
     const html = renderToStaticMarkup(
-      React.createElement(TodayPanel, { movers: asToday(null), latestNews: null, verdicts: null, tracking: null, indices: null }),
+      React.createElement(TodayPanel, { movers: asToday(null), latestNews: null, verdicts: null, tracking: null, indices: null, nowMs: Date.parse("2026-10-13T10:30:00.000Z") }),
     );
     expect(html).toContain("data-today-panel");
     expect(html).toContain("data-movers-notgenerated");

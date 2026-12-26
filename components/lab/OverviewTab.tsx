@@ -317,16 +317,23 @@ const avgHoldingPeriodDays = useMemo(() => {
     const bullCount: Record<string, number> = {};
     const bearCount: Record<string, number> = {};
     let spreadSum = 0;
+    let spreadObserved = 0;
 
     for (const h of enriched) {
       if (h.topBull && h.topBull !== '—') bullCount[h.topBull] = (bullCount[h.topBull] ?? 0) + 1;
       if (h.topBear && h.topBear !== '—') bearCount[h.topBear] = (bearCount[h.topBear] ?? 0) + 1;
-      spreadSum += h.tensionSpread || 0;
+      // PR-T: a null spread (verdict-less holding) is not 0 agreement —
+      // only observed spreads enter the average.
+      if (typeof h.tensionSpread === 'number') { spreadSum += h.tensionSpread; spreadObserved += 1; }
     }
 
     const portfolioBull = Object.entries(bullCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—';
     const portfolioBear = Object.entries(bearCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—';
-    const avgSpread = spreadSum / Math.max(1, enriched.length);
+    // PR-T: with no observed spread there is NO council reading — render
+    // the honest no-verdict state, never "Strong Consensus … consistent
+    // conviction" over holdings the council never scored.
+    if (spreadObserved === 0) return null;
+    const avgSpread = spreadSum / spreadObserved;
 
     const spreadLabel = avgSpread < 15 ? 'Strong Consensus'
       : avgSpread < 30 ? 'Moderate Divergence'

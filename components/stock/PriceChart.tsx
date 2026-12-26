@@ -17,7 +17,12 @@ import dynamic from 'next/dynamic';
 import { useLanguage } from '../../lib/language';
 import { Stock } from '../../lib/types';
 import { usePriceHistory, type Timeframe } from '../../hooks/usePriceHistory';
-import { seriesSummary, formatIstDateTime } from '../../lib/priceChartContract';
+import {
+  chartQuoteCoherence,
+  formatIstDateTime,
+  seriesSummary,
+  type QuoteObservationLike,
+} from '../../lib/priceChartContract';
 
 // The lightweight-charts adapter loads as an async chunk after hydration —
 // never in the first-load script tags.
@@ -26,7 +31,13 @@ const LwcSeriesChart = dynamic(
   { ssr: false },
 );
 
-interface Props { stock: Stock; }
+interface Props {
+  stock: Stock;
+  /** PR-W5: the SAME observation the page header renders (the SSR quote
+   *  peek). Optional — absent means "no quote to compare against", never a
+   *  fabricated match. */
+  quote?: QuoteObservationLike | null;
+}
 // ── TIMEFRAMES ──────────────────────────────────────────────
 const TIMEFRAMES: Timeframe[] = ['1D','1W','1M','3M','6M','1Y','3Y','5Y','MAX'];
 const TF_LABEL: Record<Timeframe,string> = {
@@ -34,7 +45,7 @@ const TF_LABEL: Record<Timeframe,string> = {
   '6M':'6 Months','1Y':'1 Year','3Y':'3 Years','5Y':'5 Years','MAX':'All Time',
 };
 
-export function PriceChart({ stock }: Props) {
+export function PriceChart({ stock, quote = null }: Props) {
   const { t } = useLanguage();
   const [tf, setTf] = useState<Timeframe>('1M');
   const { points, loading, error, source } = usePriceHistory(stock?.symbol ?? '', tf);
@@ -45,6 +56,11 @@ export function PriceChart({ stock }: Props) {
   // 360ONE/TCS while loading); no series -> null -> em dash.
   const summary = seriesSummary(points);
   const pos = summary.positive;
+  // PR-W5: the header tile and this card read different sources (shared
+  // quote cache vs vendor series). When they disagree — different IST
+  // session, or a gap above the printed precision — the card says so
+  // instead of leaving two prices on one screen (C1).
+  const coherence = chartQuoteCoherence({ quote, series: summary });
 
   return (
     <div className="card-sacred p-6">
@@ -70,6 +86,20 @@ export function PriceChart({ stock }: Props) {
           ))}
         </div>
       </div>
+
+      {coherence.state === 'divergent' && coherence.message && (
+        <div
+          role="status"
+          data-testid="chart-quote-divergence"
+          style={{
+            marginBottom: 12, padding: '8px 12px', borderRadius: 8,
+            border: '1px solid rgba(212,175,55,0.35)', background: 'rgba(212,175,55,0.08)',
+            color: 'var(--text-secondary)', fontSize: 11, fontFamily: 'monospace', lineHeight: 1.5,
+          }}
+        >
+          {coherence.message}
+        </div>
+      )}
 
       <div style={{ height:240, background:'rgba(255,255,255,0.02)', borderRadius:8, border:'1px solid var(--border-subtle)', position:'relative', overflow:'hidden' }}>
         {loading && <div style={{ position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-muted)',fontSize:12,fontFamily:'monospace' }}>Loading…</div>}

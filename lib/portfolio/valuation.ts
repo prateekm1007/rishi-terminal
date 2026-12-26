@@ -147,3 +147,15 @@ export function formatChangePct(value: number | null | undefined, digits = 2): s
   const sign = value > 0 ? "+" : "";
   return `${sign}${value.toFixed(digits)}%`;
 }
+
+/**
+ * W3.3 (master brief PR-W3): a signed stress impact is labelled by its
+ * sign. The X-Ray printed `Math.abs(impact)` under the literal word
+ * "Loss" for every scenario — so a USDINR +10% shock that GAINED an
+ * IT-heavy book +4.0% still read "Loss: 981". Positive → "Gain",
+ * negative → "Loss", zero/non-finite → "No change".
+ */
+export function stressImpactLabel(impact: number): "Gain" | "Loss" | "No change" {
+  if (!Number.isFinite(impact) || impact === 0) return "No change";
+  return impact > 0 ? "Gain" : "Loss";
+}

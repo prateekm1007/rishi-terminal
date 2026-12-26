@@ -2,7 +2,6 @@
 
 import type { Bond } from '../../data/bonds';
 import { usePrice } from '../../hooks/useLivePrices';
-import { bondMaturityState } from '../../lib/bonds/maturity';
 import { AssetPriceChart } from '../terminal/AssetPriceChart';
 import { AssetTerminal } from '../terminal/AssetTerminal';
 import { adaptBond } from '../../lib/adapters/bondAdapter';
@@ -20,18 +19,10 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
   // registry price renders as REFERENCE — never "LIVE PRICE" over a fallback
   // value. An unobserved change renders as an em dash, never a fabricated
   // 0.00% (a zero change is a real market observation, not unavailability).
-  // PR-L: a positive number alone is not liveness — the wire's own status
-  // decides. The bond "price" on the wire is a YIELD LEVEL (the static
-  // registry carries it as STATIC); QA saw that static 6.85 rendered
-  // under a "LIVE PRICE" label next to "YTM · REFERENCE" — the exact
-  // contradiction this gate removes.
-  const isLiveObservation =
-    livePriceData?.status === 'LIVE' &&
-    typeof livePriceData.price === 'number' &&
-    livePriceData.price > 0;
-  const displayPrice = isLiveObservation ? (livePriceData!.price as number) : bond.ytm;
+  const hasLivePrice = typeof livePriceData?.price === 'number' && livePriceData.price > 0;
+  const displayPrice = hasLivePrice ? (livePriceData!.price as number) : bond.price;
+  const priceState: 'live' | 'reference' = hasLivePrice ? 'live' : 'reference';
   const displayChange: number | null = livePriceData?.changePercent24h ?? null;
-  const maturity = bondMaturityState(bond.maturityDate);
 
   // S0G-2: seed rows carry null numerics. Derived scores below use 0
   // placeholders only when unobserved — all verdict renders are gated
@@ -84,7 +75,7 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
   // observation cannot make the verdict inputs live. Mixed provenance
   // rolls up to "seed" — no verdict until live-sourced inputs land.
   const bondQuality = dataQualityFromAssetInputs({
-    price: { source: isLiveObservation ? 'live' : 'reference', value: displayPrice },
+    price: { source: hasLivePrice ? 'live' : 'reference', value: displayPrice },
     duration: { source: 'reference', value: bond.duration },
     ytm: { source: 'reference', value: bond.ytm },
     spread: { source: 'reference', value: bond.spread ?? null },
@@ -142,7 +133,7 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
           {/* Universal asset header (Commit 4: adapters wired; the
               AI-context disclosure shows the exact prompt block the
               evidence pipeline assembles for this asset). */}
-          {isLiveObservation ? (
+          {hasLivePrice ? (
             <>
               <div style={{ marginBottom: 12 }}>
                 <AssetTerminal asset={chartAsset} />
@@ -179,17 +170,11 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
         borderRadius: 12
       }}>
         <div>
-          {/* PR-L: the displayed number is a YIELD (%, per annum) — the label
-              says so, LIVE only for a wire-observed LIVE status, and a
-              matured instrument is badged exactly as the list page does. */}
           <div style={{ fontSize: 12, color: '#888', marginBottom: 4 }}>
-{maturity === 'matured' ? (
-              <span style={{ color: '#F59E0B', fontWeight: 700, letterSpacing: 1 }}>MATURED · </span>
-            ) : null}
-            {isLiveObservation ? 'LIVE YIELD' : 'REFERENCE YIELD (static registry)'}
+            {priceState === 'live' ? 'LIVE PRICE' : 'PRICE UNAVAILABLE'}
           </div>
           <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace' }}>
-            {isLiveObservation && displayPrice !== null ? displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—'}
+            {hasLivePrice && displayPrice !== null ? displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—'}
           </div>
           <div style={{ fontSize: 13, fontFamily: 'monospace', marginTop: 4,
             color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
@@ -256,7 +241,9 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
           <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
             —
           </div>
-          <div>Unavailable bps</div>
+          {/* PR-W2 (2026-12-26): a missing observation carries no unit —
+              the old copy dressed a null value as a bps figure. */}
+          <div>No spread observation disclosed</div>
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>

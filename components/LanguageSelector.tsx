@@ -12,6 +12,13 @@ const LANGUAGES = [
   { code: 'ta', short: 'TA', name: 'Tamil',   nativeName: 'தமிழ்'  },
 ] as const;
 
+// PR-W2 (2026-12-26): the audit caught □□□□□ tofu boxes on hosts with no
+// Indic fonts installed. Native-script labels now (a) try the platform
+// Indic fonts explicitly and (b) always sit beside their Latin name, so
+// the selector stays readable even when every native glyph is missing.
+const INDIC_FONT_STACK =
+  "'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Nirmala UI', 'Kohinoor Devanagari', 'Kohinoor Bengali', 'Kohinoor Telugu', 'Kohinoor Tamil', 'Vrinda', 'Latha', system-ui, sans-serif";
+
 type LangCode = typeof LANGUAGES[number]['code'];
 
 export function LanguageSelector() {
@@ -66,7 +73,10 @@ export function LanguageSelector() {
           }}>
             {cur.short}
           </span>
-          <span style={{ color: '#e4e4e7' }}>{cur.nativeName}</span>
+          <span style={{ color: '#e4e4e7', fontFamily: INDIC_FONT_STACK }}>{cur.nativeName}</span>
+          {/* Latin fallback beside the native script — readable even when
+              the host has no Indic fonts (the tofu audit). */}
+          <span style={{ fontSize: 10, color: '#71717a' }}>{cur.name}</span>
         </div>
         <span style={{ fontSize: 9, color: '#71717a' }}>{isOpen ? '▲' : '▼'}</span>
       </button>
@@ -122,7 +132,7 @@ export function LanguageSelector() {
                   {lang.short}
                 </span>
                 <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
-                  <span style={{ fontSize: 13, color: active ? '#fbbf24' : '#e4e4e7', fontWeight: active ? 600 : 400 }}>
+                  <span style={{ fontSize: 13, color: active ? '#fbbf24' : '#e4e4e7', fontWeight: active ? 600 : 400, fontFamily: INDIC_FONT_STACK }}>
                     {lang.nativeName}
                   </span>
                   <span style={{ fontSize: 10, color: '#71717a' }}>{lang.name}</span>

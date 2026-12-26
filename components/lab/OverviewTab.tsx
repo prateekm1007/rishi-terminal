@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 
 
@@ -15,18 +15,17 @@ import {
   clamp, toISODateOnly, parseDateSafe, daysBetween,
   formatCurrency, fmtPct, plColor, scoreColor, scoreLabel,
   fetchHistoryPoints, buildCloseMap, closestClose,
-  maxDrawdownPct, computeBeta, calcXIRR,
+  maxDrawdownPct, computeBeta, calcXIRR, pickBestWorst,
   type HistoryPoint
 } from './helpers';
 import InfoTip from '@/components/lab/InfoTip';
 import { MACRO_REGIME } from '@/data/economyPlus/macroData';
 
-// PR-W (1d821355): the former animated-number hook is REMOVED. Animating the hero
-// current-value total from 0 (or between partial sums while prices
-// hydrate) rendered transient WRONG values ("CURRENT VALUE: 2,424"
-// before the real ×10 total) — a total that has not settled must render
-// "—", never a swept intermediate (C10). The hero shows the settled
-// totals.totalCurrent directly.
+// W3.4d: the count-up animation on CURRENT VALUE was removed — it
+// rendered intermediate wrong totals (0 -> ... -> total over 650ms, so
+// screenshots caught figures like 2,424 for a 24,537 book, and it ran
+// from 0 before the stored portfolio had even loaded). Financial
+// totals render their exact value, or '—' until loaded and priced.
 
 function calcTWRRTotal(holdings: PortfolioHolding[], endDate: Date, historyBySymbol: Record<string, HistoryPoint[]>): number | null {
   if (holdings.length === 0) return null;
@@ -168,7 +167,9 @@ export default function OverviewTab({ rows }: Props) {
       const pl = v.unrealizedPnL;
       const plPct = v.returnPct;
 
-      const score = row?.consensus ?? 0; // same display semantics as before (null -> 0 on this surface)
+      // W3.1r: a null consensus (seed / no-verdict row) is UNKNOWN, not a 0
+      // score — it must not drag the weighted average or render as "0".
+      const score = row?.consensus ?? null;
       const sector = row?.sector ?? 'Unknown';
 
       const change = prices[sym]?.change;
@@ -211,9 +212,12 @@ export default function OverviewTab({ rows }: Props) {
     const totalPL = totalCurrent === null ? null : totalCurrent - totalInvested;
     const totalPLPct = totalPL === null || totalInvested <= 0 ? null : (totalPL / totalInvested) * 100;
 
-    const weightedScore = priced.length > 0
-      ? priced.reduce((s, h) => s + h.score * (h.current as number), 0) / (priced.reduce((s, h) => s + (h.current as number), 0) || 1)
-      : 0;
+    // W3.1r: the value-weighted average runs over SCORED priced rows
+    // only; null when none carry a verdict (renders '—', never 0/100).
+    const scoredPriced = priced.filter(h => h.score !== null);
+    const weightedScore = scoredPriced.length > 0
+      ? scoredPriced.reduce((s, h) => s + (h.score as number) * (h.current as number), 0) / (scoredPriced.reduce((s, h) => s + (h.current as number), 0) || 1)
+      : null;
 
     const prevKnown = enriched.filter(h => h.prevValue !== null);
     const todayPrev = prevKnown.length === enriched.length && prevKnown.length > 0
@@ -222,25 +226,21 @@ export default function OverviewTab({ rows }: Props) {
     const todayPL = totalCurrent === null || todayPrev === null ? null : totalCurrent - todayPrev;
     const todayPLPct = todayPL === null || todayPrev === null || todayPrev <= 0 ? null : (todayPL / todayPrev) * 100;
 
-    const rankable = [...enriched].filter(h => h.plPct !== null);
-    // PR-W: with one rankable holding, best and worst would be the same row (duplicate TCS) — worst exists only when >1.
-    const best = [...rankable].sort((a, b) => (b.plPct as number) - (a.plPct as number))[0];
-    const worst = rankable.length > 1 ? [...rankable].sort((a, b) => (a.plPct as number) - (b.plPct as number))[0] : undefined;
+    // W3.4b: one rankable holding is best only — never also "worst".
+    const { best, worst } = pickBestWorst(enriched);
 
     return {
       totalInvested,
       totalCurrent,
       totalPL,
       totalPLPct,
-      avgScore: Math.round(weightedScore),
+      avgScore: weightedScore === null ? null : Math.round(weightedScore),
       todayPL,
       todayPLPct,
       best,
       worst,
     };
   }, [enriched]);
-
-  // PR-W: hero shows settled totalCurrent directly (no animated sweep).
 
   const sectorAlloc = useMemo(() => {
     const map: Record<string, number> = {};
@@ -273,7 +273,7 @@ export default function OverviewTab({ rows }: Props) {
         symbol: h.symbol,
         weightPct: ((h.current as number) / total) * 100,
         value: h.current as number,
-        score: h.score ?? 0,
+        score: h.score,
       }));
   }, [topHoldings, totals.totalCurrent]);
 
@@ -560,13 +560,15 @@ const [beta, setBeta] = useState<number | null>(null);
   // T14: what-if uses the live quote only; seed prices are never presented as current
   const whatIfLtp = whatIfSymbol ? (prices[whatIfSymbol.trim().toUpperCase()]?.price ?? 0) : 0;
   const whatIfShares = (whatIfLtp > 0) ? (whatIfAmount / whatIfLtp) : 0;
-  const whatIfScore = whatIfRow?.consensus ?? 0;
+  const whatIfScore = whatIfRow?.consensus ?? null;
 
   // PR-O: with no priced portfolio there is no new value to project.
+  // W3.1r: with no SCORED portfolio (or an unscored candidate) there is
+  // no projected score either — null renders '—', never a 0-blended dial.
   const whatIfNewValue = totals.totalCurrent === null ? null : totals.totalCurrent + whatIfAmount;
-  const whatIfNewScore = (whatIfNewValue !== null && whatIfNewValue > 0 && totals.totalCurrent !== null)
+  const whatIfNewScore = (whatIfNewValue !== null && whatIfNewValue > 0 && totals.totalCurrent !== null && totals.avgScore !== null && whatIfScore !== null)
     ? Math.round(((totals.avgScore * totals.totalCurrent) + (whatIfScore * whatIfAmount)) / whatIfNewValue)
-    : totals.avgScore;
+    : null;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
@@ -575,13 +577,15 @@ const [beta, setBeta] = useState<number | null>(null);
         <div style={card}>
           <div style={label}>{t("overview.totalInvested")}</div>
           <div style={{ fontSize: 28, fontWeight: 800, color: '#E2E8F0', fontFamily: 'monospace' }}>
-            {formatCurrency(totals.totalInvested)}
+            {/* W3.4d: nothing renders until the stored portfolio has loaded. */}
+            {formatCurrency(portfolioLoaded ? totals.totalInvested : null)}
           </div>
         </div>
         <div style={card}>
           <div style={label}>{t("overview.currentValue")}</div>
           <div style={{ fontSize: 28, fontWeight: 800, color: '#D4AF37', fontFamily: 'monospace' }}>
-            {formatCurrency(totals.totalCurrent)}
+            {/* W3.4d: exact total or '—' — no count-up, no pre-load zero. */}
+            {formatCurrency(portfolioLoaded ? totals.totalCurrent : null)}
           </div>
         </div>
         <div style={card}>
@@ -596,10 +600,12 @@ const [beta, setBeta] = useState<number | null>(null);
         </div>
         <div style={card}>
           <div style={label}>{t("overview.portfolioRishiScore")}</div>
-          <div style={{ fontSize: 28, fontWeight: 800, color: scoreColor(totals.avgScore), fontFamily: 'monospace' }}>
-            {totals.avgScore}/100
+          <div style={{ fontSize: 28, fontWeight: 800, color: totals.avgScore === null ? 'var(--text-muted)' : scoreColor(totals.avgScore), fontFamily: 'monospace' }}>
+            {totals.avgScore === null ? '—' : `${totals.avgScore}/100`}
           </div>
-          <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>{scoreLabel(totals.avgScore)}</div>
+          <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
+            {totals.avgScore === null ? 'No scored holdings yet' : scoreLabel(totals.avgScore)}
+          </div>
         </div>
       </div>
 
@@ -743,12 +749,16 @@ const [beta, setBeta] = useState<number | null>(null);
               </div>
               <div>
                 <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}>{t("overview.newRishiScore")}</div>
-                <div style={{ color: scoreColor(whatIfNewScore), fontWeight: 700 }}>{whatIfNewScore}/100</div>
+                <div style={{ color: whatIfNewScore === null ? 'var(--text-muted)' : scoreColor(whatIfNewScore), fontWeight: 700 }}>
+                  {whatIfNewScore === null ? '—' : `${whatIfNewScore}/100`}
+                </div>
               </div>
               <div>
                 <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}>{t("overview.scoreImpact")}</div>
-                <div style={{ color: plColor(whatIfNewScore - totals.avgScore), fontWeight: 700 }}>
-                  {whatIfNewScore - totals.avgScore >= 0 ? '+' : ''}{whatIfNewScore - totals.avgScore}
+                <div style={{ color: plColor(whatIfNewScore === null || totals.avgScore === null ? null : whatIfNewScore - totals.avgScore), fontWeight: 700 }}>
+                  {whatIfNewScore === null || totals.avgScore === null
+                    ? '—'
+                    : `${whatIfNewScore - totals.avgScore >= 0 ? '+' : ''}${whatIfNewScore - totals.avgScore}`}
                 </div>
               </div>
             </div>

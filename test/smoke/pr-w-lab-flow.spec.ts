@@ -43,8 +43,8 @@ test.beforeEach(async ({ page }) => {
 
 test("PR-W: Holdings X-Ray states return-on-cost, margin Unavailable", async ({ page }) => {
   await page.goto("/lab?tab=holdings");
-  await expect(page.locator("text=RETURN ON COST")).toBeVisible();
-  await expect(page.locator("text=Margin of safety vs intrinsic value: Unavailable")).toBeVisible();
+  await expect(page.locator("text=UNREALIZED RETURN")).toBeVisible(); // W3.2 wording (main #540)
+  await expect(page.locator("text=not a valuation cushion")).toBeVisible(); // no intrinsic-value claim (W3.2)
   // NOTE: unquoted text= is a case-insensitive SUBSTRING match, so plain
   // "MARGIN OF SAFETY" would match the Unavailable line above. The old
   // heading carried the diamond emoji — pin the absence to that heading.

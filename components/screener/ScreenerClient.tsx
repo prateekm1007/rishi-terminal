@@ -5,13 +5,29 @@
 // STOCKS, no engine. Preset filters, stat pills, search and sorting all
 // operate on the slim rows; per-Rishi verdicts stay behind the
 // tier-gated /api/rishis/[symbol] route.
-import { useState, useMemo } from 'react';
+//
+// W1 (master brief PR-W1): presets, search, sector and sort are URL
+// state (server mode) — the page runs the whole-dataset query BEFORE
+// pagination, so a preset or a symbol search can no longer be confined
+// to the 50-row slice. This client owns only two local modes: the
+// custom NL-query result set (server-evaluated rows, queried in-memory
+// with the same lib/screener/query pipeline) and the intelligence
+// drawer subject. Control changes in server mode are router.replace
+// navigations (scroll preserved); in custom-query mode they are local.
+import { useCallback, useMemo, useState, type CSSProperties } from 'react';
 import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
 import type { ScreenerPickerRow } from '@/lib/transport/slimWire';
 import type { StatPillCounts } from '@/app/stocks/page';
-import { StockTable } from '@/components/screener/StockTable';
+import { StockTable, type StockTableQuery } from '@/components/screener/StockTable';
 import { useLanguage } from '@/lib/language';
-import { SCREENER_PRESETS, applyFilters } from '@/lib/screener/presets';
+import { SCREENER_PRESETS } from '@/lib/screener/presets';
+import {
+  applyStocksQuery,
+  stocksHref,
+  STOCKS_PAGE_SIZE,
+  type StocksQuery,
+} from '@/lib/screener/query';
 import SeedDataBanner from '@/components/shared/SeedDataBanner';
 import Link from 'next/link';
 
@@ -33,40 +49,102 @@ const ScreenerQueryBar = dynamic(
   { ssr: false, loading: () => null },
 );
 
-interface Props {
-  rows: ScreenerPickerRow[];
-  /** F008: the honest universe count (the page renders one slice). */
-  totalCount: number;
-  /** F008 C1 fix: the five pill counts, computed server-side over the
-   *  FULL universe (see app/stocks/page.tsx statPillCounts) — the client
-   *  never recounts them over the 50-row slice. */
-  pillCounts: StatPillCounts;
+export interface StocksPageQuery extends Required<StocksQuery> {
+  page: number;
+  totalPages: number;
 }
 
-export function ScreenerClient({ rows, totalCount, pillCounts }: Props) {
-  const { t, locale } = useLanguage();
-  const [activePreset, setActivePreset] = useState<string | null>(null);
+interface Props {
+  /** The server-rendered display slice (already queried + paginated). */
+  rows: ScreenerPickerRow[];
+  /** W1: rows matching the active server query (preset/search/sector). */
+  totalCount: number;
+  /** The honest full-universe count (F008 totalCoverage). */
+  universeCount: number;
+  /** F008 C1 fix: the five pill counts, computed server-side over the
+   *  FULL universe (see statPillCounts in app/stocks/page.tsx) — the client
+   *  never recounts them over the 50-row slice. */
+  pillCounts: StatPillCounts;
+  /** Full-dataset sector vocabulary for the table's sector select. */
+  sectors: string[];
+  /** The validated server query (URL state) + pagination position. */
+  query: StocksPageQuery;
+}
+
+export function ScreenerClient({ rows, totalCount, universeCount, pillCounts, sectors, query }: Props) {
+  const { t } = useLanguage();
+  const router = useRouter();
   // X3-05: custom-expression results (server-evaluated). Null = the
   // expression mode is off; a custom query takes precedence over the
   // presets until cleared, because the user's explicit query is the
   // most recent intent. The API's rows are a superset of the picker
   // shape (extra fields are ignored at runtime).
   const [queryRows, setQueryRows] = useState<ScreenerPickerRow[] | null>(null);
+  // Custom-query mode controls + page (local mirrors of the server query
+  // shape, snapshotted when the mode engages).
+  const [localQuery, setLocalQuery] = useState<StockTableQuery>({
+    q: query.q, sector: query.sector, sort: query.sort, dir: query.dir,
+  });
+  const [queryPage, setQueryPage] = useState(1);
   // INT-D2: the ONE drawer subject — null = closed. Opening another row
   // re-keys the drawer (the last-opened subject wins, no state bleed);
   // closing nulls it and aborts the in-flight request (the drawer's
   // unmount cleanup).
   const [intelligenceSubject, setIntelligenceSubject] = useState<string | null>(null);
 
-  const filteredStocks = useMemo(() => {
-    if (queryRows) return queryRows;
-    if (!activePreset) return rows;
-    const preset = SCREENER_PRESETS.find(p => p.id === activePreset);
-    if (!preset) return rows;
-    return applyFilters(rows, preset.filters);
-  }, [rows, activePreset, queryRows]);
-
+  const activePreset = queryRows ? null : query.preset;
   const activePresetData = SCREENER_PRESETS.find(p => p.id === activePreset);
+
+  // Custom-query mode runs the SAME whole-dataset pipeline in memory
+  // over the expression result set (W1: one query semantics everywhere).
+  const queryFiltered = useMemo(
+    () => (queryRows ? applyStocksQuery(queryRows, localQuery) : null),
+    [queryRows, localQuery],
+  );
+  const queryTotalPages = queryFiltered
+    ? Math.max(1, Math.ceil(queryFiltered.length / STOCKS_PAGE_SIZE))
+    : 1;
+  const safeQueryPage = Math.min(queryPage, queryTotalPages);
+  const displayRows = queryFiltered
+    ? queryFiltered.slice((safeQueryPage - 1) * STOCKS_PAGE_SIZE, safeQueryPage * STOCKS_PAGE_SIZE)
+    : rows;
+  const filteredCount = queryFiltered ? queryFiltered.length : totalCount;
+  const tableQuery: StockTableQuery = queryRows
+    ? localQuery
+    : { q: query.q, sector: query.sector, sort: query.sort, dir: query.dir };
+
+  const navigate = useCallback((next: StocksQuery, page = 1) => {
+    router.replace(stocksHref(next, page), { scroll: false });
+  }, [router]);
+
+  /** Table controls: local in custom-query mode; URL state (server
+   *  re-renders the queried slice) otherwise. Filter changes reset to
+   *  page 1 — a deep page of a shrinking result set is an empty table. */
+  const handleTableQueryChange = useCallback((patch: Partial<StockTableQuery>) => {
+    if (queryRows) {
+      setLocalQuery(prev => ({ ...prev, ...patch }));
+      setQueryPage(1);
+      return;
+    }
+    navigate({ ...query, ...patch }, 1);
+  }, [queryRows, navigate, query]);
+
+  const handlePresetClick = useCallback((presetId: string) => {
+    setQueryRows(null);
+    const next = query.preset === presetId ? null : presetId;
+    navigate({ ...query, preset: next, q: query.q, sector: query.sector, sort: query.sort, dir: query.dir }, 1);
+  }, [navigate, query]);
+
+  const handleQueryResult = useCallback((resultRows: ScreenerPickerRow[] | null) => {
+    setQueryRows(resultRows);
+    if (resultRows) {
+      // Custom query is the most recent intent: clear the preset from
+      // the URL (row set is local now) and snapshot the visible controls.
+      setLocalQuery({ q: query.q, sector: query.sector, sort: query.sort, dir: query.dir });
+      setQueryPage(1);
+      navigate({ ...query, preset: null }, query.page);
+    }
+  }, [navigate, query]);
 
   // F008 C1 fix (run-1341 follow-up): the pill COUNTS arrive from the
   // server (computed over the FULL universe — see statPillCounts in
@@ -83,9 +161,18 @@ export function ScreenerClient({ rows, totalCount, pillCounts }: Props) {
     { label: t('screener.highConviction'),  count: pillCounts.highConviction, color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)',  border: 'rgba(16,185,129,0.2)',  title: 'Consensus >= 75 (High Conviction / Legendary bands)' },
     { label: t('screener.lowPE'), count: pillCounts.lowPE,  color: 'var(--accent-gold)',  bg: 'rgba(245,158,11,0.08)', border: 'rgba(245,158,11,0.2)', title: 'P/E below 20 with positive earnings' },
     { label: t('screener.largeCap'),   count: pillCounts.largeCap,     color: '#c084fc',             bg: 'rgba(192,132,252,0.08)', border: 'rgba(192,132,252,0.2)', title: 'Top 100 by market cap (AMFI definition)' },
-    { label: t('screener.highROE'),    count: pillCounts.highROE,      color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)',  border: 'rgba(16,185,129,0.2)',  title: 'ROE above 25%' },
+    { label: t('screener.highROE'),    count: pillCounts.highROE,      color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)',  border: 'rgba(16,185,129,0.2)', title: 'ROE above 25%' },
     { label: t('screener.debtFree'),   count: pillCounts.debtFree,     color: '#f472b6',             bg: 'rgba(244,114,182,0.08)', border: 'rgba(244,114,182,0.2)', title: 'Debt-to-equity below 0.3' },
   ];
+
+  const pageLinkStyle = (active: boolean): CSSProperties => ({
+    padding: '6px 12px', borderRadius: 8, textDecoration: 'none', cursor: 'pointer',
+    fontSize: 12, fontWeight: 700, fontFamily: 'monospace',
+    background: active ? 'rgba(212,175,55,0.12)' : 'rgba(31,41,59,0.6)',
+    border: active ? '1px solid rgba(212,175,55,0.4)' : '1px solid rgba(51,65,85,0.4)',
+    color: active ? '#D4AF37' : 'var(--text-muted)',
+  });
+
   return (
     <main className="page-bg">
 
@@ -112,7 +199,7 @@ export function ScreenerClient({ rows, totalCount, pillCounts }: Props) {
                 {activePresetData ? (
                   <><strong style={{ color: '#D4AF37' }}>{activePresetData.emoji} {activePresetData.name}:</strong> {activePresetData.description}</>
                 ) : (
-                  `Filter ${totalCount} Indian stocks by Rishi wisdom — Buffett Mode, Damani Mode, Graham Mode, Deterioration Mode & more`
+                  `Filter ${universeCount} Indian stocks by Rishi wisdom — Buffett Mode, Damani Mode, Graham Mode, Deterioration Mode & more`
                 )}
               </p>
             </div>
@@ -122,10 +209,10 @@ export function ScreenerClient({ rows, totalCount, pillCounts }: Props) {
                 {activePreset || queryRows ? 'FILTERED' : 'TOTAL COVERAGE'}
               </div>
               {/* F008 C1 fix: TOTAL COVERAGE shows the FULL universe count
-                  (server-provided totalCount) — never the 50-row slice
+                  (server-provided universeCount) — never the 50-row slice
                   length; FILTERED stays the interactive count. */}
               <div style={{ fontSize: 48, fontFamily: 'monospace', fontWeight: 700, color: 'var(--accent-gold)', lineHeight: 1 }}>
-                {activePreset || queryRows ? filteredStocks.length : totalCount}
+                {activePreset || queryRows ? filteredCount : universeCount}
               </div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>
                 {activePreset ? 'stocks matching' : 'NSE / BSE stocks'}
@@ -139,7 +226,7 @@ export function ScreenerClient({ rows, totalCount, pillCounts }: Props) {
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button
-                onClick={() => setActivePreset(null)}
+                onClick={() => { setQueryRows(null); navigate({ ...query, preset: null }, 1); }}
                 style={{
                   padding: '9px 16px', borderRadius: 10, border: 'none', cursor: 'pointer',
                   background: !activePreset ? 'rgba(212,175,55,0.12)' : 'rgba(31,41,59,0.6)',
@@ -153,7 +240,7 @@ export function ScreenerClient({ rows, totalCount, pillCounts }: Props) {
               {SCREENER_PRESETS.map(preset => (
                 <button
                   key={preset.id}
-                  onClick={() => setActivePreset(preset.id === activePreset ? null : preset.id)}
+                  onClick={() => handlePresetClick(preset.id)}
                   style={{
                     padding: '9px 16px', borderRadius: 10, border: 'none', cursor: 'pointer',
                     background: activePreset === preset.id ? 'rgba(212,175,55,0.12)' : 'rgba(31,41,59,0.6)',
@@ -172,8 +259,7 @@ export function ScreenerClient({ rows, totalCount, pillCounts }: Props) {
 
           <ScreenerQueryBar
             onQueryResult={(resultRows) => {
-              setQueryRows(resultRows);
-              if (resultRows) setActivePreset(null);
+              handleQueryResult(resultRows);
             }}
           />
 
@@ -194,7 +280,46 @@ export function ScreenerClient({ rows, totalCount, pillCounts }: Props) {
 
       <div style={{ maxWidth: 1400, margin: '0 auto', padding: '32px 24px' }}>
         <SeedDataBanner suffix="all fundamentals on this page are illustrative placeholders" />
-        <StockTable stocks={filteredStocks} onOpenIntelligence={setIntelligenceSubject} />
+        <StockTable
+          stocks={displayRows}
+          sectors={sectors}
+          query={tableQuery}
+          onQueryChange={handleTableQueryChange}
+          onOpenIntelligence={setIntelligenceSubject}
+        />
+        {/* W1 pagination: moved from the server page into this client so
+            ONE nav serves both modes (server slice links preserve the
+            whole query; custom-query mode pages locally). Still rendered
+            in the first byte via SSR — the hydration-pins breadth guard
+            (>= 18 page links for the 896-row universe) holds. */}
+        <nav aria-label="Pagination" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center', marginTop: 16 }}>
+          {queryRows
+            ? Array.from({ length: queryTotalPages }, (_, i) => i + 1).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setQueryPage(p)}
+                  aria-current={p === safeQueryPage ? 'page' : undefined}
+                  style={pageLinkStyle(p === safeQueryPage)}
+                >
+                  {p}
+                </button>
+              ))
+            : Array.from({ length: query.totalPages }, (_, i) => i + 1).map((p) => (
+                <a
+                  key={p}
+                  href={stocksHref(query, p)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    router.push(stocksHref(query, p), { scroll: false });
+                  }}
+                  aria-current={p === query.page ? 'page' : undefined}
+                  style={pageLinkStyle(p === query.page)}
+                >
+                  {p}
+                </a>
+              ))}
+        </nav>
       </div>
 
       {intelligenceSubject && (

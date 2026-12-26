@@ -35,6 +35,9 @@ export function GlobalSearchBar() {
   const { track } = useActivationEvents(); // DEMO-5: fail-closed consent gate
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
+  // W4.4: true once the fetch for the CURRENT query has settled — the
+  // "No results found" row renders only then, never mid-debounce.
+  const [settled, setSettled] = useState(false);
   const [focused, setFocused] = useState(false);
   const [selected, setSelected] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -68,6 +71,7 @@ export function GlobalSearchBar() {
       const reset = setTimeout(() => {
         setResults([]);
         setSelected(-1);
+        setSettled(false);
       }, 0);
       return () => clearTimeout(reset);
     }
@@ -75,6 +79,7 @@ export function GlobalSearchBar() {
     debounceRef.current = setTimeout(async () => {
       const q = query.trim();
       abortRef.current = new AbortController();
+      setSettled(false);
 
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&limit=8`, {
@@ -86,6 +91,7 @@ export function GlobalSearchBar() {
         const data = await res.json();
         setResults(Array.isArray(data?.results) ? data.results : []);
         setSelected(-1);
+        setSettled(true);
       } catch {
         // ignore aborts
       }
@@ -142,11 +148,10 @@ export function GlobalSearchBar() {
     }
   };
 
-  // PR-W (1d821355): a submitted query with zero matches renders an
-  // explicit "No results found" empty state in the listbox — the old
-  // `results.length > 0` gate hid #global-search-listbox entirely, so a
-  // typo looked identical to a broken search.
-  const showDropdown = focused && (results.length > 0 || query.trim().length >= 2);
+  const showDropdown = focused && results.length > 0;
+  // W4.4: a settled zero-match query (e.g. INVALIDXYZ) must SAY so —
+  // pre-fix the dropdown simply never appeared and the search looked dead.
+  const showEmpty = focused && settled && query.trim().length > 0 && results.length === 0;
   // Audit 2026-10-02 (F): combobox/listbox semantics — the input announces
   // itself, its expansion, and the active option; options are real options.
   const listboxId = "global-search-listbox";
@@ -181,7 +186,7 @@ export function GlobalSearchBar() {
           onKeyDown={handleKey}
           placeholder="Search stocks, crypto, commodities, forex..."
           role="combobox"
-          aria-expanded={showDropdown}
+          aria-expanded={showDropdown || showEmpty}
           aria-controls={listboxId}
           aria-autocomplete="list"
           aria-activedescendant={activeDescendantId}
@@ -236,7 +241,7 @@ export function GlobalSearchBar() {
         )}
       </div>
 
-      {showDropdown && (
+      {(showDropdown || showEmpty) && (
         <div
           ref={dropdownRef}
           role="listbox"
@@ -255,6 +260,22 @@ export function GlobalSearchBar() {
             boxShadow: "0 16px 48px rgba(0,0,0,0.85)",
           }}
         >
+          {showEmpty && (
+            <div
+              role="option"
+              aria-selected={false}
+              aria-disabled="true"
+              style={{
+                padding: "12px 16px",
+                fontSize: 12,
+                color: "#94A3B8",
+                fontFamily: "monospace",
+              }}
+            >
+              No results found for &ldquo;{query.trim()}&rdquo;
+            </div>
+          )}
+
           {results.map((r, i) => (
             <div
               key={r.category + ":" + r.symbol}
@@ -324,16 +345,18 @@ export function GlobalSearchBar() {
             </div>
           ))}
 
-          <div style={{
-            padding: "6px 16px",
-            fontSize: 10,
-            color: "var(--text-ghost)",
-            fontFamily: "monospace",
-            background: "#050812",
-            borderTop: "1px solid rgba(255,255,255,0.04)",
-          }}>
-            Enter to open - Arrows to select - Esc to close
-          </div>
+          {!showEmpty && (
+            <div style={{
+              padding: "6px 16px",
+              fontSize: 10,
+              color: "var(--text-ghost)",
+              fontFamily: "monospace",
+              background: "#050812",
+              borderTop: "1px solid rgba(255,255,255,0.04)",
+            }}>
+              Enter to open - Arrows to select - Esc to close
+            </div>
+          )}
         </div>
       )}
     </div>

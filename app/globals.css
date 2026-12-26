@@ -7,9 +7,9 @@
 *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
 
 :root {
-  /* PR-W (1d821355): the design system is dark-only; without this
-     declaration browsers render NATIVE controls (select, date, color,
-     scrollbar) in the OS light scheme — raw white inputs on /stocks. */
+  /* W1.5 + PR-W (1d821355): the app is dark-only — declare it so native
+     form controls (search inputs, selects, scrollbars) render dark
+     instead of the browser's white default (the live /stocks defect). */
   color-scheme: dark;
   --bg-void:        #020408;
   --bg-primary:     #0A0F1C;

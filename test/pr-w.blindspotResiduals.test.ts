@@ -172,12 +172,15 @@ describe("PR-W dashboard ticker labels", () => {
 
 describe("PR-W render surfaces (source contracts)", () => {
   it("X-Ray never labels P&L return as intrinsic-value margin of safety; stress loss is signed", () => {
+    // W3.2/W3.3 merged via #540 superseded the PR-W wording: the return card
+    // is UNREALIZED RETURN with an explicit not-a-valuation-cushion line,
+    // and stress impact is sign-aware (impactLabel Gain/Loss).
     const xray = read("components/portfolio/PortfolioXRay.tsx");
-    expect(xray).toContain("RETURN ON COST"); // positive control
-    expect(xray).not.toContain("MARGIN OF SAFETY");
+    expect(xray).toContain("UNREALIZED RETURN"); // positive control
+    expect(xray).not.toContain("💎 MARGIN OF SAFETY");
     expect(xray).not.toContain("well below intrinsic value");
-    expect(xray).toContain("Margin of safety vs intrinsic value: Unavailable");
-    expect(xray).toContain("st.loss < 0");
+    expect(xray).toContain("not a valuation cushion");
+    expect(xray).toContain('impactLabel === "Gain"');
   });
 
   it("Overview: no animated transient current-value, best/worst cannot duplicate one holding, What-If amount carries ₹", () => {
@@ -185,15 +188,19 @@ describe("PR-W render surfaces (source contracts)", () => {
     expect(t).toContain("totals.totalCurrent"); // positive control
     expect(t).not.toContain("useAnimatedNumber");
     expect(t).not.toContain("animatedCurrent");
-    expect(t).toContain("rankable.length > 1");
+    expect(t).toContain("pickBestWorst"); // W3.4b (main #540): single rankable -> best only
     expect(t).toContain("Amount (₹)");
     expect(t).not.toContain("Amount ()");
   });
 
   it("Intelligence: IT is not classified defensive", () => {
+    // W3.4a (main #540): buckets moved to helpers.computeMacroRegimeFit —
+    // IT is a GROWTH sector there; neither tab nor helpers may put IT in defense.
     const t = read("components/lab/IntelligenceTab.tsx");
-    expect(t).toContain("defensiveSectors"); // positive control
-    expect(t).not.toMatch(/defensiveSectors = new Set\(\[[^\]]*'IT'/);
+    const helpers = read("components/lab/helpers.ts");
+    expect(t).toContain("computeMacroRegimeFit"); // positive control
+    expect(helpers).toMatch(/GROWTH_SECTORS = new Set\(\['IT'\]\)/);
+    expect(helpers).not.toMatch(/DEFENSIVE_SECTORS = new Set\(\[[^\]]*'IT'/);
   });
 
   it("pulse evidence badge is not absolutely positioned over the title", () => {

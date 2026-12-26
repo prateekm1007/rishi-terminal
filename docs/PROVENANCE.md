@@ -15,7 +15,7 @@ decision on "India equities only until G-C". Hiding them from nav and
 returning a "not available yet" state is BLOCKED: FD-3 — not the
 coder's call (Constitution art. 31).
 
-Snapshot: 2026-12-25 · seed: 5 · sourced: 14 · static-editorial: 1 · none: 17
+Snapshot: 2026-12-26 · seed: 5 · sourced: 14 · static-editorial: 1 · none: 17
 
 | Route | Classification | Seed label | Notes |
 |---|---|---|---|

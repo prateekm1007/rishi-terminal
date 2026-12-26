@@ -33,9 +33,16 @@ function getColor(
  * PROVENANCE OF THE DISPLAYED VALUES, never from whether the fundamentals
  * fetch succeeded (the old `isLive = source !== 'static'` flag claimed
  * LIVE for a panel still showing seed-baseline values). Every displayed
- * value vendor-sourced → LIVE; every one seed → SEED; anything else
- * (mixed, or a derived ratio whose operands are not all live) → MIXED.
- * Values that render nothing (null) do not vote.
+ * value vendor-sourced AND carrying a disclosed observation time → LIVE;
+ * every one seed → SEED; anything else (mixed, or a derived ratio whose
+ * operands are not all live) → MIXED. Values that render nothing (null)
+ * do not vote.
+ *
+ * PR-W (1d821355, C35): vendor-sourced but UNDATED values (the Screener
+ * scrape carries lastUpdated null) are not LIVE — the TCS
+ * key-metrics chip showed green LIVE over undated vendor-sourced figures
+ * on a seed record. LIVE requires a disclosed as-of on every present
+ * field.
  */
 export type PanelChipState = "LIVE" | "UNSTAMPED" | "SEED" | "MIXED" | null;
 
@@ -46,7 +53,7 @@ export function panelChipState(
   const present = fields.filter((f) => f.value !== null);
   if (present.length === 0) return null;
   if (present.every((f) => f.source.startsWith("vendor:"))) {
-    // PR-W5.4 (auditor 2026-12-26, live `360ONE` finding): every displayed
+    // PR-W5.4 (auditor 2026-12-26, live `360ONE` finding, #555): every displayed
     // value may be vendor-sourced and the panel still not be LIVE. The
     // live `/api/fundamentals` body for 360ONE is
     // `{"source":"screener","lastUpdated":null,...}` — a vendor payload
@@ -54,7 +61,15 @@ export function panelChipState(
     // unstamped payload is a freshness claim the data cannot support
     // (C1/Rule 16), so the panel says what it knows: vendor-sourced,
     // unstamped.
-    return asOf ? "LIVE" : "UNSTAMPED";
+    //
+    // PR-W (1d821355, C35, #542) reached the same verdict from the
+    // displayed fields' own as-of. When the caller passes the payload
+    // stamp (MetricsPanel passes `lastUpdated`), #555's rule decides;
+    // a one-argument call falls back to the fields' disclosed as-of.
+    // Either way an undated vendor set is UNSTAMPED (rendered
+    // "VENDOR · NO AS-OF"), never LIVE.
+    if (arguments.length >= 2) return asOf ? "LIVE" : "UNSTAMPED";
+    return present.every((f) => f.asOf !== null && f.asOf !== "") ? "LIVE" : "UNSTAMPED";
   }
   if (present.every((f) => f.source === "seed")) return "SEED";
   return "MIXED";

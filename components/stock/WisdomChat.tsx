@@ -13,6 +13,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Stock, RishiScore } from '../../lib/types';
+import { readJsonBody, CHAT_UNAVAILABLE_MESSAGE } from '@/lib/chat/safeBody'; // PR-W (from #538)
 
 interface MessageProvenance {
   provider: string;
@@ -81,14 +82,14 @@ export function WisdomChat({ stock, scores }: Props) {
         }),
       });
 
-      const data = await res.json();
+      const data = await readJsonBody(res);
 
       if (!res.ok) {
-        throw new Error(data.error || `API error: ${res.status}`);
+        throw new Error(data && typeof data.error === 'string' && data.error ? data.error : CHAT_UNAVAILABLE_MESSAGE);
       }
 
-      if (!data.text) {
-        throw new Error('Empty response from Gemini');
+      if (!data || typeof data.text !== 'string' || !data.text) {
+        throw new Error(CHAT_UNAVAILABLE_MESSAGE);
       }
 
       const rishiMsg: Message = {

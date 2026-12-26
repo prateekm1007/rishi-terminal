@@ -2,6 +2,7 @@
 
 import { useLivePrices } from '../../hooks/useLivePrices';
 import { useState, useMemo } from 'react';
+import { marketRegime, regionRegime } from '../../lib/pulse/worldRegime';
 
 const WORLD_MARKETS = [
   { label: 'S&P 500',    sym: 'SPX',     region: 'US',     desc: 'US Large Cap' },
@@ -42,13 +43,11 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
         return;
       }
 
-      let regime = 'Neutral';
-      let flow = 'Sideways';
-
-      if (change > 1.5) { regime = 'Risk-On'; flow = 'Inflow'; }
-      else if (change < -1.5) { regime = 'Risk-Off'; flow = 'Outflow'; }
-      else if (change > 0.5) { regime = 'Cautious'; flow = 'Moderate In'; }
-      else if (change < -0.5) { regime = 'Defensive'; flow = 'Moderate Out'; }
+      // PR-W2 (2026-12-26): the regime label and flow word come from the
+      // ONE shared vocabulary module (lib/pulse/worldRegime) — the same
+      // bands the Global Regime Map below uses for region averages, so a
+      // card and its map summary can never disagree again.
+      const { regime, flow } = marketRegime(change);
 
       data[m.sym] = { regime, flow, volatility: Math.abs(change) };
     });
@@ -162,9 +161,17 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
     };
   }, [prices]);
 
-  const inflows = WORLD_MARKETS.filter(m => (prices[m.sym]?.changePercent24h ?? 0) > 0.5).length;
-  const outflows = WORLD_MARKETS.filter(m => (prices[m.sym]?.changePercent24h ?? 0) < -0.5).length;
-  const neutral = WORLD_MARKETS.length - inflows - outflows;
+  // PR-W2 (2026-12-26): the flow tally no longer treats a MISSING reading
+  // as a flat zero (`?? 0`) — only observed close moves are counted, and
+  // unobserved markets are shown separately instead of silently inflating
+  // "Neutral".
+  const observedMoves = WORLD_MARKETS
+    .map(m => prices[m.sym]?.changePercent24h)
+    .filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+  const inflows = observedMoves.filter(v => v > 0.5).length;
+  const outflows = observedMoves.filter(v => v < -0.5).length;
+  const neutral = observedMoves.filter(v => Math.abs(v) <= 0.5).length;
+  const unobserved = WORLD_MARKETS.length - observedMoves.length;
 
   return (
     <div>
@@ -510,9 +517,12 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
               ? observedChanges.reduce((sum, v) => sum + v, 0) / observedChanges.length
               : null;
 
-            let status = avgChange === null ? 'Unavailable' : 'Neutral';
-            if (avgChange !== null && avgChange > 1) status = 'Risk-On';
-            else if (avgChange !== null && avgChange < -1) status = 'Risk-Off';
+            // PR-W2 (2026-12-26): region status uses the SAME shared bands
+            // and vocabulary as the market cards (was: averages judged at
+            // ±1% while the cards used ±0.5%/±1.5% — the audit caught
+            // "India: Neutral" on this map while the cards below read
+            // Cautious/Defensive).
+            const status = regionRegime(avgChange);
 
             return (
               <div key={region} style={{
@@ -527,6 +537,8 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
                   fontWeight: 600,
                   color: status === 'Risk-On' ? 'var(--success)' :
                          status === 'Risk-Off' ? 'var(--danger)' :
+                         status === 'Cautious' || status === 'Defensive' ? 'var(--amber)' :
+                         status === 'Unavailable' ? 'var(--text-muted)' :
                          'var(--text-primary)'
                 }}>
                   {avgChange === null ? status : <>{status} {avgChange > 0 ? '▲' : avgChange < 0 ? '▼' : '—'} {Math.abs(avgChange).toFixed(2)}%</>}
@@ -582,6 +594,18 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
             <span style={{ color: 'var(--text-muted)' }}>Neutral</span>
             <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{neutral}</span>
           </div>
+          {unobserved > 0 && (
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              padding: '8px 0',
+              borderBottom: '1px solid rgba(255,255,255,0.05)',
+              fontSize: 12
+            }}>
+              <span style={{ color: 'var(--text-muted)' }}>Unavailable</span>
+              <span style={{ fontWeight: 600, color: 'var(--text-muted)' }}>{unobserved}</span>
+            </div>
+          )}
           <div style={{
             marginTop: 12,
             padding: 12,
@@ -593,6 +617,12 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
             fontWeight: 600
           }}>
             {inflows > outflows ? '🟢 Net Global Inflow' : outflows > inflows ? '🔴 Net Global Outflow' : '⚪ Balanced Flow'}
+          </div>
+          {/* PR-W2 (2026-12-26): the audit flagged "Net Global Inflow (4/2)"
+              reading as a bullish verdict next to a BEARISH consensus. The
+              tally is descriptive — say so, on the surface itself. */}
+          <div style={{ marginTop: 8, fontSize: 10, color: 'var(--text-muted)', lineHeight: 1.5, textAlign: 'center' }}>
+            Tally of observed per-market close moves beyond ±0.5% — descriptive counts, not a regime verdict.
           </div>
         </div>
       </div>

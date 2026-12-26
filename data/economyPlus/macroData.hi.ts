@@ -2,6 +2,20 @@
 // हिंदी अनुवाद - जनवरी 2025
 // सभी मान भारतीय मैक्रो स्थितियों के यथार्थवादी अनुमान हैं
 
+import { forwardBiasFromConsensus, biasColorFor } from '../../lib/pulse/sectorRotation';
+
+// PR-W2 (2026-12-26): the forward-bias label is DERIVED from the one
+// monotonic threshold function (lib/pulse/sectorRotation.ts) — this map
+// only translates the derived label, so a hand-set word can never
+// contradict the consensus score again.
+const ROTATION_BIAS_HI: Record<string, string> = {
+  'Strongly Supportive': 'पुरजोर समर्थन',
+  'Supportive': 'समर्थन',
+  'Neutral': 'तटस्थ',
+  'Critical': 'आलोचनात्मक',
+  'Opposed': 'विरोध',
+};
+const rotBiasHi = (score: number): string => ROTATION_BIAS_HI[forwardBiasFromConsensus(score)];
 export interface MacroIndicator {
   label: string;
   value: string;
@@ -324,7 +338,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 72, stance: 'समर्थन', rationale: 'दर विराम NIM स्थिरता में मदद करता है। मुद्रीकरण जोखिम निहित है।' },
     keynes:   { score: 80, stance: 'प्रबल समर्थन', rationale: 'मांग प्रोत्साहन का लंगर। दर कटौती ऋण और मार्जिन को बढ़ावा देगी।' },
     consensus: 71, spread: 18,
-    regimeOutlook: '6M', forwardBias: 'समर्थन', biasColor: '#10B981',
+    regimeOutlook: '6M', forwardBias: rotBiasHi(71), biasColor: biasColorFor(71),
     keyMacroDriver: 'रेपो दर प्रक्षेपवक्र + ऋण वृद्धि',
   },
   {
@@ -334,7 +348,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 58, stance: 'तटस्थ',    rationale: 'डॉलर ताकत राजस्व में मदद करती है लेकिन US मंदी चिंताएं बनी रहती हैं।' },
     keynes:   { score: 44, stance: 'आलोचनात्मक',     rationale: 'निर्यात-उन्मुख; घरेलू गुणक IT को सीधे मदद नहीं करता।' },
     consensus: 57, spread: 26,
-    regimeOutlook: '6M', forwardBias: 'तटस्थ', biasColor: '#F59E0B',
+    regimeOutlook: '6M', forwardBias: rotBiasHi(57), biasColor: biasColorFor(57),
     keyMacroDriver: 'USD/INR + US एंटरप्राइज IT खर्च',
   },
   {
@@ -344,7 +358,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 68, stance: 'समर्थन', rationale: 'मुद्रास्फीति-प्रतिरोधी राजस्व। डॉलर आय INR कमजोरी हेज।' },
     keynes:   { score: 60, stance: 'तटस्थ',    rationale: 'घरेलू मांग स्थिर लेकिन प्रोत्साहन का प्रत्यक्ष लाभार्थी नहीं।' },
     consensus: 68, spread: 15,
-    regimeOutlook: '6M', forwardBias: 'समर्थन', biasColor: '#10B981',
+    regimeOutlook: '6M', forwardBias: rotBiasHi(68), biasColor: biasColorFor(68),
     keyMacroDriver: 'USD/INR + US FDA अनुमोदन + घरेलू फॉर्मूलेशन',
   },
   {
@@ -354,7 +368,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 60, stance: 'तटस्थ',    rationale: 'दर कटौती EMI-संचालित मांग में मदद करेगी; कीमत लगाने के लिए समय से पहले।' },
     keynes:   { score: 82, stance: 'प्रबल समर्थन', rationale: 'पशु आत्माओं चालक। दर कटौती + ग्रामीण मांग पुनरुद्धार = पुनर्मूल्यांकन।' },
     consensus: 65, spread: 30,
-    regimeOutlook: '6M', forwardBias: 'समर्थन', biasColor: '#10B981',
+    regimeOutlook: '6M', forwardBias: rotBiasHi(65), biasColor: biasColorFor(65),
     keyMacroDriver: 'दर कटौती + ग्रामीण आय + EV नीति',
   },
   {
@@ -364,7 +378,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 72, stance: 'समर्थन', rationale: 'कम मुद्रास्फीति पर्यावरण मात्रा वसूली में मदद करता है। रक्षात्मक।' },
     keynes:   { score: 55, stance: 'तटस्थ',    rationale: 'ग्रामीण मांग सुधर रही है लेकिन शहरी विवेकाधीन खर्च मौन।' },
     consensus: 65, spread: 17,
-    regimeOutlook: '3M', forwardBias: 'तटस्थ', biasColor: '#F59E0B',
+    regimeOutlook: '3M', forwardBias: rotBiasHi(65), biasColor: biasColorFor(65),
     keyMacroDriver: 'ग्रामीण मजदूरी वृद्धि + खाद्य मुद्रास्फीति प्रक्षेपवक्र',
   },
   {
@@ -374,7 +388,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 55, stance: 'तटस्थ',    rationale: 'उत्पादक पूंजीगत व्यय ठीक है लेकिन राजकोषीय भीड़-बाहर चिंता है।' },
     keynes:   { score: 90, stance: 'प्रबल समर्थन', rationale: 'गुणक यहां है। सरकारी पूंजीगत व्यय का हर रुपया 2-3x डाउनस्ट्रीम उत्पन्न करता है।' },
     consensus: 58, spread: 62,
-    regimeOutlook: '12M', forwardBias: 'तटस्थ', biasColor: '#F59E0B',
+    regimeOutlook: '12M', forwardBias: rotBiasHi(58), biasColor: biasColorFor(58),
     keyMacroDriver: 'बजट पूंजीगत व्यय आवंटन + ऑर्डर बुक दृश्यता',
   },
   {
@@ -384,7 +398,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 48, stance: 'आलोचनात्मक',     rationale: 'दर-संवेदनशील। अभी तक कोई कटौती नहीं = खरीदारों पर मार्जिन दबाव।' },
     keynes:   { score: 75, stance: 'समर्थन', rationale: 'आवास मांग वास्तविक है। दर कटौती उत्प्रेरक रियल्टी के लिए शक्तिशाली है।' },
     consensus: 48, spread: 53,
-    regimeOutlook: '6M', forwardBias: 'तटस्थ', biasColor: '#F59E0B',
+    regimeOutlook: '6M', forwardBias: rotBiasHi(48), biasColor: biasColorFor(48),
     keyMacroDriver: 'रेपो दर कटौती + किफायती आवास मांग',
   },
   {
@@ -394,7 +408,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 45, stance: 'आलोचनात्मक',     rationale: 'वैश्विक डॉलर ताकत कमोडिटी कीमतों पर दबाव डालती है।' },
     keynes:   { score: 62, stance: 'तटस्थ',    rationale: 'बुनियादी ढांचा धक्का घरेलू स्टील मांग का समर्थन करता है।' },
     consensus: 49, spread: 22,
-    regimeOutlook: '6M', forwardBias: 'आलोचनात्मक', biasColor: '#F97316',
+    regimeOutlook: '6M', forwardBias: rotBiasHi(49), biasColor: biasColorFor(49),
     keyMacroDriver: 'चीन मांग + वैश्विक कमोडिटी चक्र + INR',
   },
   {
@@ -404,7 +418,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 60, stance: 'तटस्थ',    rationale: 'ऊर्जा मुद्रास्फीति पारित मूल्य निर्धारण जटिलता बनाता है।' },
     keynes:   { score: 72, stance: 'समर्थन', rationale: 'नवीकरणीय बुनियादी ढांचा हैं — सरकारी गुणक लागू होता है।' },
     consensus: 62, spread: 17,
-    regimeOutlook: '12M', forwardBias: 'समर्थन', biasColor: '#10B981',
+    regimeOutlook: '12M', forwardBias: rotBiasHi(62), biasColor: biasColorFor(62),
     keyMacroDriver: 'कच्चे तेल की कीमत + नवीकरणीय नीति + सब्सिडी व्यवस्था',
   },
   {
@@ -414,7 +428,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 63, stance: 'तटस्थ',    rationale: 'वास्तविक मजदूरी पर मुद्रास्फीति निचोड़ एक खींच है। सावधानी से निगरानी करें।' },
     keynes:   { score: 78, stance: 'समर्थन', rationale: 'पशु आत्माएं और आत्मविश्वास बढ़ रहा है। कटौती पर विवेकाधीन पुनर्मूल्यांकन।' },
     consensus: 69, spread: 15,
-    regimeOutlook: '6M', forwardBias: 'समर्थन', biasColor: '#10B981',
+    regimeOutlook: '6M', forwardBias: rotBiasHi(69), biasColor: biasColorFor(69),
     keyMacroDriver: 'वास्तविक मजदूरी वृद्धि + दर कटौती भावना + शहरी आत्मविश्वास',
   },
 ];
@@ -505,8 +519,8 @@ export interface CurrencySensitivityEntry {
   icon: string;
   revenueExposure: string;
   costExposure: string;
-  inrDepreciation1pct: number;
-  inrAppreciation1pct: number;
+  inrDepreciation1pct: number | null;
+  inrAppreciation1pct: number | null;
   netBias: string;
   biasColor: string;
   keyExplanation: string;
@@ -518,7 +532,7 @@ export const CURRENCY_SENSITIVITY: CurrencySensitivityEntry[] = [
   { sector:'फार्मा', icon:'💊', revenueExposure:'उच्च USD', costExposure:'मध्यम USD', inrDepreciation1pct: 1.2, inrAppreciation1pct:-1.2, netBias:'कमजोर INR से लाभ', biasColor:'#10B981', keyExplanation:'API आयात ऑफसेट के साथ निर्यात राजस्व।', examples:['SUNPHARMA','DRREDDY','DIVISLAB'] },
   { sector:'ऑटो', icon:'🚗', revenueExposure:'निम्न USD', costExposure:'मध्यम USD', inrDepreciation1pct:-0.8, inrAppreciation1pct: 0.8, netBias:'मजबूत INR से लाभ', biasColor:'#EF4444', keyExplanation:'आयातित घटक INR कमजोर होने पर लागत बढ़ाते हैं।', examples:['MARUTI','M&M','BAJAJ-AUTO'] },
   { sector:'FMCG', icon:'🛒', revenueExposure:'कोई नहीं', costExposure:'मध्यम USD', inrDepreciation1pct:-0.6, inrAppreciation1pct: 0.6, netBias:'मजबूत INR से लाभ', biasColor:'#EF4444', keyExplanation:'पाम तेल/कच्चे डेरिवेटिव USD-जुड़े इनपुट हैं।', examples:['HINDUNILVR','NESTLEIND','BRITANNIA'] },
-  { sector:'बैंकिंग', icon:'🏦', revenueExposure:'कोई नहीं', costExposure:'कोई नहीं', inrDepreciation1pct:-0.3, inrAppreciation1pct: 0.3, netBias:'मजबूत INR से लाभ', biasColor:'#EF4444', keyExplanation:'प्रवाह, जोखिम प्रीमियम और दरों के माध्यम से FX प्रभाव।', examples:['HDFCBANK','ICICIBANK','SBIN'] },
+  { sector:'बैंकिंग', icon:'🏦', revenueExposure:'कोई नहीं', costExposure:'कोई नहीं', inrDepreciation1pct: null, inrAppreciation1pct: null, netBias:'सीधा USD जोखिम नहीं — प्रवाह और दरों के माध्यम से', biasColor:'#F59E0B', keyExplanation:'प्रवाह, जोखिम प्रीमियम और दरों के माध्यम से FX प्रभाव।', examples:['HDFCBANK','ICICIBANK','SBIN'] },
 ];
 
 // ── दैनिक संक्षिप्त ────────────────────────────────────────────────────────
@@ -531,8 +545,10 @@ export interface DailyBriefSection {
 }
 
 export function getDailyBrief(): { date: string; headline: string; regimeLabel: string; sections: DailyBriefSection[] } {
-  const d = new Date();
-  const dateStr = d.toLocaleDateString('hi-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  // PR-W2 (2026-12-26): this brief is undated static reference boilerplate —
+  // it must not carry the visitor's clock date (the live audit caught a
+  // Saturday stamped over text with no observation date).
+  const dateStr = 'स्थिर संदर्भ · बिना तारीख';
 
   return {
     date: dateStr,

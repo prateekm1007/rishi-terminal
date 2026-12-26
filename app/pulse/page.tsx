@@ -7,6 +7,7 @@ import { WorldMarketsGrid } from '../../components/markets/WorldMarketsGrid';
 import Link from 'next/link';
 import { useLanguage } from '../../lib/language';
 import { computePulseMood } from '../../lib/pulse/mood';
+import { formatSignedPctSmart } from '../../lib/pulse/pctFormat';
 import {
   MACRO_REGIME as MACRO_REGIME_EN,
   MACRO_INDICATORS as MACRO_INDICATORS_EN,
@@ -679,7 +680,7 @@ export default function MarketPulsePage() {
                         <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>{rate !== null ? rate.toFixed(4) : '—'}</div>
                       </div>
                       <div style={{ fontSize: 11, color: col, fontWeight: 800, fontFamily: 'var(--font-mono)' }}>
-                        {cpct !== null ? ((pos ? '+' : '') + cpct.toFixed(2) + '%') : '—'}
+                        {formatSignedPctSmart(cpct)}
                         {' '}
                         {(safeNum(c.change) !== null) ? '(' + (pos ? '+' : '') + Number(c.change).toFixed(4) + ')' : ''}
                       </div>
@@ -1000,6 +1001,15 @@ export default function MarketPulsePage() {
           <div>
             <div style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 10, padding: '12px 18px', marginBottom: 22, fontSize: 12, color: 'var(--amber)' }}>
               💎 {t('pulse.blocks.description')}
+              {/* PR-W2 (2026-12-26): the tab carries the provider's own
+                  as-of — never a "live feed" claim without a timestamp
+                  (the audit caught a Saturday rendering the live wording
+                  with no observation date). */}
+              <div style={{ marginTop: 6, fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                {blocks?.timestamp
+                  ? `As of ${blocks.timestamp}`
+                  : 'As of: unavailable — no fresh provider observation; nothing is estimated.'}
+              </div>
             </div>
 
             <div className="card-unified" style={{ padding: 0, overflow: 'hidden' }}>
@@ -1031,8 +1041,8 @@ export default function MarketPulsePage() {
                         <tr key={d.symbol + '-' + i}>
                           <td style={{ color: 'var(--amber)', fontWeight: 700 }}>{d.symbol}</td>
                           <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{safeNum(d.quantity) !== null ? Number(d.quantity).toLocaleString() : '—'}</td>
-                          <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{safeNum(d.price) !== null ? Number(d.price).toFixed(2) : '—'}</td>
-                          <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--accent-gold)' }}>{safeNum(d.value) !== null ? Number(d.value).toFixed(2) : '—'}</td>
+                          <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{safeNum(d.price) !== null ? '₹' + Number(d.price).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</td>
+                          <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--accent-gold)' }}>{safeNum(d.value) !== null ? '₹' + Number(d.value).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</td>
                           <td style={{ textAlign: 'right', fontWeight: 800, color: col }}>{pct !== null ? ((pct >= 0 ? '+' : '') + pct.toFixed(2) + '%') : '—'}</td>
                           <td style={{ textAlign: 'right' }}>
                             {d.side ? (
@@ -1059,6 +1069,14 @@ export default function MarketPulsePage() {
                 </table>
               </div>
             </div>
+
+            {/* PR-W2: an empty payload is an honest empty state, never a
+                silently blank grid pretending to be a live feed. */}
+            {(blocks?.deals || []).length === 0 && (
+              <div className="card-unified" style={{ padding: '16px 18px', fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                No block-deal observation in the provider payload — nothing is estimated.
+              </div>
+            )}
           </div>
         )}
         {tab === 'markets' && (

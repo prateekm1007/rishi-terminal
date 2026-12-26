@@ -6,6 +6,8 @@
 // Seeded macro data — as of January 2025
 // All values are realistic approximations of Indian macro conditions
 
+import { forwardBiasFromConsensus, biasColorFor } from '../../lib/pulse/sectorRotation';
+
 export interface MacroIndicator {
   label: string;
   value: string;
@@ -327,7 +329,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 72, stance: 'Supportive', rationale: 'Rate pause helps NIM stability. Monetisation risk is contained.' },
     keynes:   { score: 80, stance: 'Strongly Supportive', rationale: 'Anchor of demand stimulus. Rate cut will boost credit and margins.' },
     consensus: 71, spread: 18,
-    regimeOutlook: '6M', forwardBias: 'Supportive', biasColor: '#10B981',
+    regimeOutlook: '6M', forwardBias: forwardBiasFromConsensus(71), biasColor: biasColorFor(71),
     keyMacroDriver: 'Repo rate trajectory + credit growth',
   },
   {
@@ -337,7 +339,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 58, stance: 'Neutral',    rationale: 'Dollar strength helps revenues but US slowdown concerns linger.' },
     keynes:   { score: 44, stance: 'Critical',     rationale: 'Export-oriented; domestic multiplier does not help IT directly.' },
     consensus: 57, spread: 26,
-    regimeOutlook: '6M', forwardBias: 'Neutral', biasColor: '#F59E0B',
+    regimeOutlook: '6M', forwardBias: forwardBiasFromConsensus(57), biasColor: biasColorFor(57),
     keyMacroDriver: 'USD/INR + US enterprise IT spend',
   },
   {
@@ -347,7 +349,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 68, stance: 'Supportive', rationale: 'Inflation-resistant revenues. Dollar earnings hedge INR weakness.' },
     keynes:   { score: 60, stance: 'Neutral',    rationale: 'Domestic demand stable but not a direct beneficiary of stimulus.' },
     consensus: 68, spread: 15,
-    regimeOutlook: '6M', forwardBias: 'Supportive', biasColor: '#10B981',
+    regimeOutlook: '6M', forwardBias: forwardBiasFromConsensus(68), biasColor: biasColorFor(68),
     keyMacroDriver: 'USD/INR + US FDA approvals + domestic formulations',
   },
   {
@@ -357,7 +359,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 60, stance: 'Neutral',    rationale: 'Rate cuts would help EMI-driven demand; premature to price in.' },
     keynes:   { score: 82, stance: 'Strongly Supportive', rationale: 'Animal spirits driver. Rate cut + rural demand revival = re-rating.' },
     consensus: 65, spread: 30,
-    regimeOutlook: '6M', forwardBias: 'Supportive', biasColor: '#10B981',
+    regimeOutlook: '6M', forwardBias: forwardBiasFromConsensus(65), biasColor: biasColorFor(65),
     keyMacroDriver: 'Rate cuts + rural income + EV policy',
   },
   {
@@ -367,7 +369,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 72, stance: 'Supportive', rationale: 'Low inflation environment helps volume recovery. Defensive.' },
     keynes:   { score: 55, stance: 'Neutral',    rationale: 'Rural demand improving but urban discretionary spending muted.' },
     consensus: 65, spread: 17,
-    regimeOutlook: '3M', forwardBias: 'Neutral', biasColor: '#F59E0B',
+    regimeOutlook: '3M', forwardBias: forwardBiasFromConsensus(65), biasColor: biasColorFor(65),
     keyMacroDriver: 'Rural wage growth + food inflation trajectory',
   },
   {
@@ -377,7 +379,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 55, stance: 'Neutral',    rationale: 'Productive capex is fine but fiscal crowding-out is a concern.' },
     keynes:   { score: 90, stance: 'Strongly Supportive', rationale: 'The multiplier is here. Every rupee of govt capex generates 2-3x downstream.' },
     consensus: 58, spread: 62,
-    regimeOutlook: '12M', forwardBias: 'Neutral', biasColor: '#F59E0B',
+    regimeOutlook: '12M', forwardBias: forwardBiasFromConsensus(58), biasColor: biasColorFor(58),
     keyMacroDriver: 'Budget capex allocation + order book visibility',
   },
   {
@@ -387,7 +389,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 48, stance: 'Critical',     rationale: 'Rate-sensitive. No cuts yet = margin pressure on buyers.' },
     keynes:   { score: 75, stance: 'Supportive', rationale: 'Housing demand is real. Rate cut catalyst is powerful for realty.' },
     consensus: 48, spread: 53,
-    regimeOutlook: '6M', forwardBias: 'Neutral', biasColor: '#F59E0B',
+    regimeOutlook: '6M', forwardBias: forwardBiasFromConsensus(48), biasColor: biasColorFor(48),
     keyMacroDriver: 'Repo rate cuts + affordable housing demand',
   },
   {
@@ -397,7 +399,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 45, stance: 'Critical',     rationale: 'Global dollar strength pressures commodity prices.' },
     keynes:   { score: 62, stance: 'Neutral',    rationale: 'Infrastructure push supports domestic steel demand.' },
     consensus: 49, spread: 22,
-    regimeOutlook: '6M', forwardBias: 'Critical', biasColor: '#F97316',
+    regimeOutlook: '6M', forwardBias: forwardBiasFromConsensus(49), biasColor: biasColorFor(49),
     keyMacroDriver: 'China demand + global commodity cycle + INR',
   },
   {
@@ -407,7 +409,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 60, stance: 'Neutral',    rationale: 'Energy inflation passthrough creates pricing complexity.' },
     keynes:   { score: 72, stance: 'Supportive', rationale: 'Renewables are infrastructure — government multiplier applies.' },
     consensus: 62, spread: 17,
-    regimeOutlook: '12M', forwardBias: 'Supportive', biasColor: '#10B981',
+    regimeOutlook: '12M', forwardBias: forwardBiasFromConsensus(62), biasColor: biasColorFor(62),
     keyMacroDriver: 'Crude oil price + renewables policy + subsidy regime',
   },
   {
@@ -417,7 +419,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     friedman: { score: 63, stance: 'Neutral',    rationale: 'Inflation squeeze on real wages is a drag. Monitor carefully.' },
     keynes:   { score: 78, stance: 'Supportive', rationale: 'Animal spirits and confidence are rising. Discretionary re-rates on cuts.' },
     consensus: 69, spread: 15,
-    regimeOutlook: '6M', forwardBias: 'Supportive', biasColor: '#10B981',
+    regimeOutlook: '6M', forwardBias: forwardBiasFromConsensus(69), biasColor: biasColorFor(69),
     keyMacroDriver: 'Real wage growth + rate cut sentiment + urban confidence',
   },
 ];
@@ -506,9 +508,12 @@ export interface CurrencySensitivityEntry {
   icon: string;
   revenueExposure: 'High USD' | 'Medium USD' | 'Low USD' | 'None';
   costExposure: 'High USD' | 'Medium USD' | 'Low USD' | 'None';
-  inrDepreciation1pct: number;
-  inrAppreciation1pct: number;
-  netBias: 'Benefits from Weak INR' | 'Benefits from Strong INR' | 'Neutral';
+  inrDepreciation1pct: number | null;
+  inrAppreciation1pct: number | null;
+  // PR-W2: widened from the two "Benefits from …" literals — a sector with
+  // no direct USD exposure carries a NON-directional bias word, and a
+  // directional claim on REV: None / COST: None was the audited defect.
+  netBias: string;
   biasColor: string;
   keyExplanation: string;
   examples: string[];
@@ -519,7 +524,7 @@ export const CURRENCY_SENSITIVITY: CurrencySensitivityEntry[] = [
   { sector:'Pharma', icon:'💊', revenueExposure:'High USD', costExposure:'Medium USD', inrDepreciation1pct: 1.2, inrAppreciation1pct:-1.2, netBias:'Benefits from Weak INR', biasColor:'#10B981', keyExplanation:'Export revenues with API import offset.', examples:['SUNPHARMA','DRREDDY',"DIVISLAB"] },
   { sector:'Auto', icon:'🚗', revenueExposure:'Low USD', costExposure:'Medium USD', inrDepreciation1pct:-0.8, inrAppreciation1pct: 0.8, netBias:'Benefits from Strong INR', biasColor:'#EF4444', keyExplanation:'Imported components raise costs when INR weakens.', examples:['MARUTI','M&M','BAJAJ-AUTO'] },
   { sector:'FMCG', icon:'🛒', revenueExposure:'None', costExposure:'Medium USD', inrDepreciation1pct:-0.6, inrAppreciation1pct: 0.6, netBias:'Benefits from Strong INR', biasColor:'#EF4444', keyExplanation:'Palm oil/crude derivatives are USD-linked inputs.', examples:['HINDUNILVR','NESTLEIND','BRITANNIA'] },
-  { sector:'Banking', icon:'🏦', revenueExposure:'None', costExposure:'None', inrDepreciation1pct:-0.3, inrAppreciation1pct: 0.3, netBias:'Benefits from Strong INR', biasColor:'#EF4444', keyExplanation:'FX impacts via flows, risk premium, and rates.', examples:['HDFCBANK','ICICIBANK','SBIN'] },
+  { sector:'Banking', icon:'🏦', revenueExposure:'None', costExposure:'None', inrDepreciation1pct: null, inrAppreciation1pct: null, netBias:'No direct USD exposure — flows & rates only', biasColor:'#F59E0B', keyExplanation:'FX impacts via flows, risk premium, and rates.', examples:['HDFCBANK','ICICIBANK','SBIN'] },
 ];
 // ── E: DAILY BRIEF ───────────────────────────────────────────────────────
 export interface DailyBriefSection {
@@ -531,8 +536,10 @@ export interface DailyBriefSection {
 }
 
 export function getDailyBrief(): { date: string; headline: string; regimeLabel: string; sections: DailyBriefSection[] } {
-  const d = new Date();
-  const dateStr = d.toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  // PR-W2 (2026-12-26): this brief is undated static reference boilerplate —
+  // it must not carry the visitor's clock date (the live audit caught a
+  // Saturday stamped over text with no observation date).
+  const dateStr = 'Static reference · undated';
 
   return {
     date: dateStr,

@@ -241,7 +241,9 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
           <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
             —
           </div>
-          <div>Unavailable bps</div>
+          {/* PR-W2 (2026-12-26): a missing observation carries no unit —
+              the old copy dressed a null value as a bps figure. */}
+          <div>No spread observation disclosed</div>
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>

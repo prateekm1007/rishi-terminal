@@ -16,6 +16,7 @@ import { useLivePrices } from '@/hooks/useLivePrices';
 import { valuePosition } from '@/lib/portfolio/valuation';
 import { useLanguage } from '../../lib/language';
 import InfoTip from '@/components/lab/InfoTip';
+import { computeMacroRegimeFit } from '@/components/lab/helpers';
 
 function scoreColor(s: number): string {
   return s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444';
@@ -191,45 +192,13 @@ export default function IntelligenceTab({ rows }: Props) {
     return conflicts.sort((a, b) => b.spread - a.spread).slice(0, 6);
   }, [enriched]);
 
-  // Macro Regime Fit: cyclical vs defensive positioning
-  const macroRegimeFit = useMemo(() => {
-    const total = enriched.reduce((s, h) => s + (h.current ?? 0), 0);
-    if (total <= 0) return { cyclical: 0, defensive: 0, label: 'Neutral', color: '#94A3B8' };
-
-    const cyclicalSectors = new Set(['Energy', 'Infra', 'Metals', 'Auto', 'Realty', 'Banking', 'Capital Goods', 'Industrials']);
-    const defensiveSectors = new Set(['Pharma', 'IT', 'FMCG', 'Utilities', 'Healthcare', 'Staples']);
-
-    let cyclical = 0, defensive = 0;
-    let pricedCount = 0;
-    for (const h of enriched) {
-      const sector = h.row?.sector ?? 'Unknown';
-      // PR-O: an unpriced position has no weight — it cannot be counted as 0%
-      // cyclical/defensive either, so it is skipped, not silently zeroed.
-      if (h.current === null || total <= 0) continue;
-      pricedCount += 1;
-      const w = h.current / total;
-      if (cyclicalSectors.has(sector)) cyclical += w;
-      else if (defensiveSectors.has(sector)) defensive += w;
-    }
-
-    const cyclicalPct = Math.round(cyclical * 100);
-    const defensivePct = Math.round(defensive * 100);
-
-    // PR-W: one priced position is a position, not a regime — a lone TCS
-    // read "100% Defensive (Growth slowdown hedge)". Weights stay shown
-    // (they are arithmetically true); the regime label does not apply.
-    if (pricedCount <= 1) {
-      return { cyclical: cyclicalPct, defensive: defensivePct, label: 'Single position — regime fit n/a', color: '#94A3B8' };
-    }
-
-    let label = 'Balanced';
-    let color = '#D4AF37';
-    if (cyclicalPct > 55) { label = 'Pro-Cyclical (Rising rates risk)'; color = '#F97316'; }
-    else if (defensivePct > 55) { label = 'Defensive (Growth slowdown hedge)'; color = '#22C55E'; }
-    else if (Math.abs(cyclicalPct - defensivePct) < 15) { label = 'Balanced Macro Exposure'; color = '#38BDF8'; }
-
-    return { cyclical: cyclicalPct, defensive: defensivePct, label, color };
-  }, [enriched]);
+  // Macro Regime Fit: cyclical vs defensive vs growth positioning (W3.4a:
+  // IT is export-led growth, not defensive — the buckets live in
+  // helpers.computeMacroRegimeFit; unpriced positions carry no weight).
+  const macroRegimeFit = useMemo(
+    () => computeMacroRegimeFit(enriched.map(h => ({ sector: h.row?.sector ?? 'Unknown', value: h.current }))),
+    [enriched],
+  );
 
   // Rishi Affinity: Portfolio's philosophical DNA
   const rishiAffinity = useMemo(() => {
@@ -482,7 +451,7 @@ export default function IntelligenceTab({ rows }: Props) {
           <div style={{ fontSize: 16, fontWeight: 700, color: macroRegimeFit.color, marginBottom: 12 }}>
             {macroRegimeFit.label}
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 16 }}>
             <div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 6 }}>{t("intel.cyclicalExposure")}</div>
               <div style={{ fontSize: 24, fontFamily: 'monospace', fontWeight: 900, color: '#F97316' }}>
@@ -498,7 +467,16 @@ export default function IntelligenceTab({ rows }: Props) {
                 {macroRegimeFit.defensive}%
               </div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
-                IT, Pharma, FMCG, Healthcare, Staples
+                Pharma, FMCG, Healthcare, Staples, Utilities
+              </div>
+            </div>
+            <div>
+              <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 6 }}>Growth Exposure</div>
+              <div style={{ fontSize: 24, fontFamily: 'monospace', fontWeight: 900, color: '#38BDF8' }}>
+                {macroRegimeFit.growth}%
+              </div>
+              <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
+                IT (export-led growth)
               </div>
             </div>
           </div>

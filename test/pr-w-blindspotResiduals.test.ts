@@ -5,10 +5,19 @@
  * Each block names the user-visible defect it closes; the RED run on main
  * (pre-fix) is the evidence. Items already fixed by the queue PRs are
  * deliberately absent here (dropped after re-check, recorded in the PR body).
+ *
+ * CONVERGENCE (2026-12-26): parallel PR #540 (merged 48c2d72c) landed a
+ * sibling PR-W covering the X-Ray relabel/Gain-Loss labels, best/worst
+ * de-duplication, the TCS regime classification, and the search empty
+ * state. Those hunks were dropped from this branch on sync; the pins
+ * below were re-pointed at the shipped (#540) contracts so this suite
+ * still fails if either implementation regresses. Residual pins (pulse,
+ * safeBody, legal copy, methodology codes, Forex suffix, bonds gate,
+ * lab formatting) are unchanged PR-W scope.
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { formatCurrency, fmtPct } from "../components/lab/helpers";
+import { formatCurrency, fmtPct, computeMacroRegimeFit } from "../components/lab/helpers";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
@@ -70,16 +79,15 @@ describe("PR-W: chat body parsing never surfaces a JSON parser message (#538 sal
 describe("PR-W: Portfolio X-Ray honesty (P&L is not a margin of safety)", () => {
   const src = read("components/portfolio/PortfolioXRay.tsx");
 
-  it("the card no longer claims a margin of safety from unrealised P&L", () => {
+  it("the card no longer claims a margin of safety from unrealised P&L (#540 W3.2 canonical)", () => {
     expect(src).not.toContain("MARGIN OF SAFETY");
     expect(src).not.toContain("well below intrinsic value");
-    expect(src).toContain("UNREALISED P&L");
-    expect(src).toContain("not a margin of safety");
+    expect(src).toContain("UNREALIZED RETURN");
   });
 
   it("stress scenarios label gains as gains (positive impacts were 'Loss:')", () => {
     expect(src).not.toMatch(/Loss:\s*\{Math\.abs/);
-    expect(src).toContain("'Gain'");
+    expect(src).toContain("stressImpactLabel");
   });
 
   it("monetary values carry the rupee sign (sector + stress values were bare)", () => {
@@ -88,9 +96,11 @@ describe("PR-W: Portfolio X-Ray honesty (P&L is not a margin of safety)", () => 
 });
 
 describe("PR-W: Overview best/worst de-duplication", () => {
-  it("a single rankable holding is not shown as both best and worst", () => {
+  it("a single rankable holding is not shown as both best and worst (#540 pickBestWorst canonical)", () => {
     const src = read("components/lab/OverviewTab.tsx");
-    expect(src).toContain("rankable.length > 1");
+    expect(src).toContain("pickBestWorst");
+    const helpers = read("components/lab/helpers.ts");
+    expect(helpers).toContain("sorted.length > 1");
   });
 });
 
@@ -127,10 +137,10 @@ describe("PR-W: legal surface copy", () => {
 });
 
 describe("PR-W: global search empty state is honest (was silent)", () => {
-  it("a completed zero-hit search shows 'No matches for …' instead of nothing", () => {
+  it("a settled zero-hit search shows 'No results found for …' instead of nothing (#540 W4.4 canonical)", () => {
     const src = read("components/ui/GlobalSearchBar.tsx");
-    expect(src).toContain("searchedQuery");
-    expect(src).toContain("No matches for");
+    expect(src).toContain("showEmpty");
+    expect(src).toContain("No results found for");
   });
 });
 
@@ -141,10 +151,12 @@ describe("PR-W: internal tracking codes never render on /methodology", () => {
   });
 });
 
-describe("PR-W: single-position portfolios get no regime label", () => {
-  it("IntelligenceTab guards the macro regime fit for one priced holding ('TCS 100% Defensive')", () => {
-    const src = read("components/lab/IntelligenceTab.tsx");
-    expect(src).toContain("Single position");
+describe("PR-W: a pure-TCS book is not '100% Defensive' (#540 W3.4a canonical)", () => {
+  it("IT files under Growth, so a TCS-only book's defensive share is 0", () => {
+    const fit = computeMacroRegimeFit([{ sector: "IT", value: 1000 }]);
+    expect(fit.defensive).toBe(0);
+    expect(fit.growth).toBe(100);
+    expect(fit.label).toContain("Growth");
   });
 });
 

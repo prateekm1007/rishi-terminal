@@ -50,7 +50,23 @@ const NEWS_ITEM_SCHEMA = z.object({
   pubDate: z.string(),
   impact: z.enum(["POSITIVE", "NEGATIVE", "NEUTRAL"]),
   tags: z.array(z.string()),
+  // W4.1.4: carried so sports can be excluded below; optional because
+  // older cached payloads predate the fields (absence = cannot prove
+  // sports, item passes as before).
+  region: z.enum(["INDIA", "GLOBAL", "CRYPTO", "SPORTS"]).optional(),
+  category: z.string().optional(),
 });
+
+/** W4.1.4: sports/cricket/IPL items are excluded from Market
+ *  Intelligence evidence — a match report mentioning a sponsor is not
+ *  evidence about the listed company (the server also emits NEUTRAL
+ *  impact for these; exclusion here keeps them out of the match set). */
+export function isSportsNewsItem(item: {
+  region?: string | null;
+  category?: string | null;
+}): boolean {
+  return item.region === "SPORTS" || item.category === "Cricket" || item.category === "IPL";
+}
 
 const NEWS_PAYLOAD_SCHEMA = z.object({ news: z.array(z.unknown()) });
 
@@ -99,7 +115,9 @@ export async function buildNewsEvidenceDeps(
     const items: MatchableNewsItem[] = [];
     for (const raw of payload.data.news) {
       const parsed = NEWS_ITEM_SCHEMA.safeParse(raw);
-      if (parsed.success) items.push(parsed.data as MatchableNewsItem);
+      if (!parsed.success) continue;
+      if (isSportsNewsItem(parsed.data)) continue; // W4.1.4
+      items.push(parsed.data as MatchableNewsItem);
     }
     wireItems = items;
   } catch {

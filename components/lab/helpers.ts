@@ -56,6 +56,74 @@ export const scoreColor = (s: number): string =>
 export const scoreLabel = (s: number): string =>
   s >= 75 ? 'High Conviction' : s >= 55 ? 'Balanced' : s >= 35 ? 'Conflict' : 'Low Conviction';
 
+// W3.4a (master brief PR-W3): macro-regime fit buckets. IT was filed
+// under DEFENSIVE, so a pure-TCS book read "100% Defensive (Growth
+// slowdown hedge)" — IT services are export-led GROWTH exposure, not
+// staples. Three honest buckets; unpriced positions (value null) carry
+// no weight anywhere (PR-O semantics), and sectors in no bucket are
+// simply unclassified shares of a priced total that still sums to 100.
+export interface RegimePosition {
+  sector: string | null | undefined;
+  /** Current market value, or null when unpriced. */
+  value: number | null;
+}
+
+export interface MacroRegimeFit {
+  cyclical: number;
+  defensive: number;
+  growth: number;
+  label: string;
+  color: string;
+}
+
+const CYCLICAL_SECTORS = new Set(['Energy', 'Infra', 'Metals', 'Auto', 'Realty', 'Banking', 'Capital Goods', 'Industrials']);
+const DEFENSIVE_SECTORS = new Set(['Pharma', 'FMCG', 'Utilities', 'Healthcare', 'Staples']);
+const GROWTH_SECTORS = new Set(['IT']);
+
+export function computeMacroRegimeFit(positions: readonly RegimePosition[]): MacroRegimeFit {
+  let total = 0;
+  let cyclical = 0;
+  let defensive = 0;
+  let growth = 0;
+  for (const p of positions) {
+    if (p.value === null || !Number.isFinite(p.value) || p.value <= 0) continue;
+    total += p.value;
+    const sector = (p.sector ?? '').trim();
+    if (CYCLICAL_SECTORS.has(sector)) cyclical += p.value;
+    else if (DEFENSIVE_SECTORS.has(sector)) defensive += p.value;
+    else if (GROWTH_SECTORS.has(sector)) growth += p.value;
+  }
+  if (total <= 0) return { cyclical: 0, defensive: 0, growth: 0, label: 'Neutral', color: '#94A3B8' };
+  const cyclicalPct = Math.round((cyclical / total) * 100);
+  const defensivePct = Math.round((defensive / total) * 100);
+  const growthPct = Math.round((growth / total) * 100);
+
+  let label = 'Balanced';
+  let color = '#D4AF37';
+  if (cyclicalPct > 55) { label = 'Pro-Cyclical (Rising rates risk)'; color = '#F97316'; }
+  else if (defensivePct > 55) { label = 'Defensive (Growth slowdown hedge)'; color = '#22C55E'; }
+  else if (growthPct > 55) { label = 'Growth-led (export/tech exposure)'; color = '#38BDF8'; }
+  else if (Math.abs(cyclicalPct - defensivePct) < 15) { label = 'Balanced Macro Exposure'; color = '#38BDF8'; }
+
+  return { cyclical: cyclicalPct, defensive: defensivePct, growth: growthPct, label, color };
+}
+
+/** W3.4b: best/worst by return % — with fewer than two rankable rows a
+ *  single holding is the best AND the worst; rendering both (▲ TCS /
+ *  ▼ TCS) presented one position as two opposing facts. Worst is
+ *  undefined unless at least two distinct rows are rankable. */
+export function pickBestWorst<T extends { plPct: number | null }>(
+  rows: readonly T[],
+): { best: T | undefined; worst: T | undefined } {
+  const rankable = rows.filter((r) => r.plPct !== null && Number.isFinite(r.plPct));
+  if (rankable.length === 0) return { best: undefined, worst: undefined };
+  const sorted = [...rankable].sort((a, b) => (b.plPct as number) - (a.plPct as number));
+  return {
+    best: sorted[0],
+    worst: sorted.length > 1 ? sorted[sorted.length - 1] : undefined,
+  };
+}
+
 function dateOnlyFromAny(x: any): string | null {
   if (typeof x === 'string') {
     // already YYYY-MM-DD

@@ -30,9 +30,14 @@ function dataSourceLine(pathname: string): string {
     return 'Macro indicators: static reference — as-of dates shown per row; live FX where labelled.';
   // G4 (founder round 23): Screener.in is removed from the public source
   // line (the provider registry marks it RESEARCH_ONLY and price routing
-  // is structurally barred from it), and the NSE/Yahoo path is described
-  // by its actual behavior: unofficial endpoints, delayed quotes.
-  return 'Equity data: unofficial, delayed quotes from NSE India / Yahoo Finance endpoints where labelled LIVE; fundamentals seeded illustratively where marked.';
+  // is structurally barred from it).
+  // PR-U2 (consultant deep-pass): the line now follows lib/licensing.ts
+  // truth — NSE website quote-API data is LICENSED (letter
+  // NSE/MD/DATA/PERM/2026/0847, attribution "Source: NSE"); only the
+  // Yahoo Finance transport is unofficial/delayed. The old line called
+  // the licensed NSE path "unofficial ... under no data contract",
+  // contradicting the movers panel's licensed-use line on the same page.
+  return 'Equity data: Source: NSE — NSE website quote-API data is licensed (NSE/MD/DATA/PERM/2026/0847) where labelled; Yahoo Finance (unofficial, delayed) quotes where labelled; fundamentals seeded illustratively where marked.';
 }
 
 /**

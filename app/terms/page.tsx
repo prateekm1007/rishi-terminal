@@ -49,9 +49,12 @@ export default function TermsPage() {
           <section>
             <h2 style={{ fontSize: 16, color: 'var(--accent-gold)', marginBottom: 8 }}>3. Data accuracy</h2>
             <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-              Live data, where shown, comes from unofficial, delayed public sources — NSE India
-              and Yahoo Finance endpoints for equities and indexes, CoinGecko for crypto — under
-              no data contract, and may be delayed or incomplete. Analytical values derived from
+              Live data, where shown, comes from labelled sources: NSE website quote-API data
+              for equities and indexes is licensed under NSE permission letter
+              NSE/MD/DATA/PERM/2026/0847 (displayed with its &ldquo;Source: NSE&rdquo;
+              attribution); Yahoo Finance transport is unofficial and delayed, and crypto
+              quotes come via CoinGecko — those unofficial transports are under no data
+              contract and may be delayed or incomplete. Analytical values derived from
               our static reference datasets are illustrative placeholders. We label the provenance
               of displayed values, and where data is unavailable we show that state rather than a
               substitute number.

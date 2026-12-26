@@ -11,6 +11,8 @@ import { adaptForex } from '../../lib/adapters/forexAdapter';
 import { dataQualityFromAssetInputs, verdictsAllowed } from '../../lib/dataQuality';
 import { presentationState, priceChartHeading } from '../../lib/pricePresentation';
 import { ProvenanceChip, chipStateForPresentation } from '../shared/ProvenanceChip';
+import { MACRO_RISHIS } from '../../lib/forex/macroRishis'; // PR-U4: the ONE canonical Forex roster (scorer roster)
+import { forexEdgeRating } from '../../lib/forex/edgeFace'; // PR-T3: missing value → UNAVAILABLE, never NEGATIVE
 
 const TABS = [
   { id: 'overview',   label: 'Overview',       desc: 'Rates & Fundamentals'        },
@@ -19,29 +21,8 @@ const TABS = [
   { id: 'knowledge',  label: 'Knowledge Graph', desc: 'Bulls vs Bears & Edge'      },
 ];
 
-const MACRO_RISHIS = [
-  {
-    name: 'George Soros',
-    initials: 'GS',
-    lens: 'Reflexivity',
-    philosophy: 'Markets are always biased in one direction or another. The key is to find the bias.',
-    bio: 'Co-founder of Quantum Fund. Broke the Bank of England. Father of reflexivity theory.',
-  },
-  {
-    name: 'Ray Dalio',
-    initials: 'RD',
-    lens: 'Debt Cycles',
-    philosophy: 'Understand the machine — interest rates and debt cycles drive all major currency moves.',
-    bio: 'Founder of Bridgewater. Creator of the economic machine framework. All-weather portfolio pioneer.',
-  },
-  {
-    name: 'Stanley Druckenmiller',
-    initials: 'SD',
-    lens: 'Macro Momentum',
-    philosophy: 'Earnings dont move the overall market; the Federal Reserve does.',
-    bio: 'Managed the Quantum Fund alongside Soros (public record). Macro, currency and rate specialist.',
-  },
-];
+// PR-U4: MACRO_RISHIS is imported from lib/forex/macroRishis — the single
+// canonical roster (the runForexScorers roster), shared with /forex/rishis.
 
 function trendColor(val: number | null) { return val === null ? 'var(--text-muted)' : val >= 0 ? '#22C55E' : '#EF4444'; }
 function volColor(vol: number | null) { return vol === null ? 'var(--text-muted)' : vol < 5 ? '#22C55E' : vol < 7 ? '#D4AF37' : '#EF4444'; }
@@ -188,12 +169,13 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
             </div>
             <div style={{ fontSize: 11, fontWeight: 700, color: '#D4AF37', marginBottom: 12 }}>MACRO EDGE</div>
             {technicalEdge.map((te, i) => {
-              const good = te.stockVal !== null && te.sectorAvg !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
+              const rating = forexEdgeRating(te.stockVal, te.sectorAvg, te.higherIsBetter);
+              const edgeTone = rating === 'POSITIVE' ? '#22C55E' : rating === 'NEGATIVE' ? '#EF4444' : 'var(--text-muted)';
               return (
-                <div key={i} style={{ marginBottom: 10, padding: 12, background: 'rgba(17,24,39,0.8)', border: `1px solid ${good ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}`, borderRadius: 8 }}>
+                <div key={i} style={{ marginBottom: 10, padding: 12, background: 'rgba(17,24,39,0.8)', border: `1px solid ${rating === 'POSITIVE' ? 'rgba(34,197,94,0.3)' : rating === 'NEGATIVE' ? 'rgba(239,68,68,0.3)' : 'rgba(100,116,139,0.3)'}`, borderRadius: 8 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
                     <span style={{ fontSize: 11, fontWeight: 700, color: '#F8FAFC' }}>{te.metric}</span>
-                    <span style={{ fontSize: 11, color: good ? '#22C55E' : '#EF4444', fontWeight: 700 }}>{te.stockVal === null ? 'Unavailable' : te.stockVal.toFixed(2)}{te.unit}</span>
+                    <span style={{ fontSize: 11, color: edgeTone, fontWeight: 700 }}>{te.stockVal === null ? 'Unavailable' : te.stockVal.toFixed(2)}{te.unit}</span>
                   </div>
                   <div style={{ fontSize: 10, color: '#D4AF37' }}>{te.insight}</div>
                 </div>
@@ -274,8 +256,8 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
             {/* Macro Consensus Hero */}
             <div className="card-sacred" style={{ padding: 32, textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: 'linear-gradient(90deg, transparent, var(--accent-gold), transparent)' }} />
-              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginBottom: 12 }}>3 MACRO RISHI CONSENSUS · HEURISTIC REFERENCE</div>
-              <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring). Rishi names mark simulated lenses on public frameworks — Soros, Dalio and Druckenmiller are real analysts, and these scores are NOT their views.</div>
+              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginBottom: 12 }}>{MACRO_RISHIS.length} MACRO RISHI CONSENSUS · HEURISTIC REFERENCE</div>
+              <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring). Rishi names mark simulated lenses on public frameworks — Soros, Dalio, Druckenmiller and Paul Tudor Jones are real analysts, and these scores are NOT their views.</div>
               <div style={{ fontSize: 80, fontWeight: 900, fontFamily: 'monospace', color: verdictsAllowedHere ? scoreColor(avgScore) : 'var(--text-muted)', lineHeight: 1 }}>{verdictsAllowedHere ? avgScore : '—'}</div>
               <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8 }}>
                 {verdictsAllowedHere
@@ -440,15 +422,16 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>MACRO EDGE ANALYSIS</div>
               {technicalEdge.map((te, i) => {
-                const good = te.stockVal !== null && te.sectorAvg !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
+                const rating = forexEdgeRating(te.stockVal, te.sectorAvg, te.higherIsBetter);
+                const edgeTone = rating === 'POSITIVE' ? '#22C55E' : rating === 'NEGATIVE' ? '#EF4444' : 'var(--text-muted)';
                 return (
-                  <div key={i} style={{ marginBottom: 14, padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: `1px solid ${good ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}` }}>
+                  <div key={i} style={{ marginBottom: 14, padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: `1px solid ${rating === 'POSITIVE' ? 'rgba(34,197,94,0.3)' : rating === 'NEGATIVE' ? 'rgba(239,68,68,0.3)' : 'rgba(100,116,139,0.3)'}` }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                       <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>{te.metric}</span>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: good ? '#22C55E' : '#EF4444' }}>{te.stockVal === null ? 'Unavailable' : te.stockVal.toFixed(2)}{te.unit}</span>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: edgeTone }}>{te.stockVal === null ? 'Unavailable' : te.stockVal.toFixed(2)}{te.unit}</span>
                     </div>
                     <div style={{ height: 6, background: 'rgba(51,65,85,0.5)', borderRadius: 3, marginBottom: 8, overflow: 'hidden' }}>
-                      <div style={{ height: '100%', width: (te.stockVal === null ? 0 : Math.min(100, Math.abs(te.stockVal) * 10)) + '%', background: good ? '#22C55E' : '#EF4444', borderRadius: 3 }} />
+                      <div style={{ height: '100%', width: (te.stockVal === null ? 0 : Math.min(100, Math.abs(te.stockVal) * 10)) + '%', background: edgeTone, borderRadius: 3 }} />
                     </div>
                     <div style={{ fontSize: 10, color: '#D4AF37' }}>{te.insight}</div>
                   </div>
@@ -624,16 +607,17 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>MACRO EDGE</div>
               {technicalEdge.map((te, i) => {
-                const good = te.stockVal !== null && te.sectorAvg !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
+                const rating = forexEdgeRating(te.stockVal, te.sectorAvg, te.higherIsBetter);
+                const edgeTone = rating === 'POSITIVE' ? '#22C55E' : rating === 'NEGATIVE' ? '#EF4444' : 'var(--text-muted)';
                 return (
-                  <div key={i} style={{ marginBottom: 14, padding: 16, background: 'rgba(17,24,39,0.8)', border: `1px solid ${good ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)'}`, borderRadius: 12 }}>
+                  <div key={i} style={{ marginBottom: 14, padding: 16, background: 'rgba(17,24,39,0.8)', border: `1px solid ${rating === 'POSITIVE' ? 'rgba(34,197,94,0.4)' : rating === 'NEGATIVE' ? 'rgba(239,68,68,0.4)' : 'rgba(100,116,139,0.4)'}`, borderRadius: 12 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
                       <span style={{ fontSize: 13, fontWeight: 700, color: '#F1F5F9' }}>{te.metric}</span>
-                      <div style={{ padding: '4px 12px', background: good ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)', color: good ? '#22C55E' : '#EF4444', borderRadius: 6, fontSize: 11, fontWeight: 700 }}>
-                        {good ? 'POSITIVE' : 'NEGATIVE'}
+                      <div style={{ padding: '4px 12px', background: rating === 'POSITIVE' ? 'rgba(34,197,94,0.15)' : rating === 'NEGATIVE' ? 'rgba(239,68,68,0.15)' : 'rgba(100,116,139,0.15)', color: edgeTone, borderRadius: 6, fontSize: 11, fontWeight: 700 }}>
+                        {rating}
                       </div>
                     </div>
-                    <div style={{ padding: 10, background: good ? 'rgba(34,197,94,0.08)' : 'rgba(239,68,68,0.08)', borderRadius: 6, fontSize: 11, color: '#E2E8F0', lineHeight: 1.5 }}>
+                    <div style={{ padding: 10, background: rating === 'POSITIVE' ? 'rgba(34,197,94,0.08)' : rating === 'NEGATIVE' ? 'rgba(239,68,68,0.08)' : 'rgba(100,116,139,0.08)', borderRadius: 6, fontSize: 11, color: '#E2E8F0', lineHeight: 1.5 }}>
                       {te.insight}
                     </div>
                   </div>

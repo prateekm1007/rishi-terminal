@@ -48,11 +48,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="theme-blue" suppressHydrationWarning style={{ margin: 0, padding: 0, overflowX: "hidden" }}>
         <script dangerouslySetInnerHTML={{__html: `
           (function() {
-            try {
-              var theme = localStorage.getItem('rishi.theme') || 'blue';
-              document.documentElement.classList.add('theme-' + theme);
-              document.body.classList.add('theme-' + theme);
-            } catch {}
+            // PR-U1: there is no light theme to restore. The old
+            // Light/Dark toggle labelled a second DARK theme "Light";
+            // the toggle is removed, so any stored rishi.theme is
+            // cleared and the one dark-blue theme always applies.
+            try { localStorage.removeItem('rishi.theme'); } catch {}
+            document.documentElement.classList.add('theme-blue');
+            document.body.classList.add('theme-blue');
           })();
         `}} />
         <AuthProvider>

@@ -1,31 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import { LanguageSelector } from './LanguageSelector';
 
+// PR-U1 (consultant deep-pass): the Light/Dark toggle is REMOVED. There is
+// no light palette in this product — the two "themes" were a dark-blue
+// gradient (`theme-blue`) and pure black (`theme-dark`), and the button
+// literally labelled the dark-blue theme "Light". Shipping a real light
+// mode means reworking every hardcoded dark inline style; until that
+// exists the shell offers no theme claim at all. The stored preference is
+// ignored/cleared by the layout boot script so nobody is stranded on the
+// old black theme with no way back.
 export default function TopBar() {
-  const [theme, setTheme] = useState<'blue' | 'dark'>('blue');
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('rishi.theme');
-      setTheme(saved === 'dark' ? 'dark' : 'blue');
-    } catch {}
-  }, []);
-
-  const toggleTheme = () => {
-    const root = document.documentElement;
-    const body = document.body;
-    const current = body.classList.contains('theme-dark') ? 'dark' : 'blue';
-    const next = current === 'dark' ? 'blue' : 'dark';
-    root.classList.remove('theme-blue', 'theme-dark');
-    body.classList.remove('theme-blue', 'theme-dark');
-    root.classList.add('theme-' + next);
-    body.classList.add('theme-' + next);
-    try { localStorage.setItem('rishi.theme', next); } catch {}
-    setTheme(next as 'blue' | 'dark');
-  };
-
   return (
     <div
       className="shell-topbar"
@@ -50,34 +35,6 @@ export default function TopBar() {
           page actually renders (several surfaces are static reference data).
           Per-page data states are labelled by <ProvenanceChip>; the shell
           makes no data claim of its own. */}
-
-      <div style={{ width: 1, height: 18, background: 'rgba(255,255,255,0.08)' }} />
-
-      {/* Theme toggle */}
-      <button
-        onClick={toggleTheme}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 7,
-          padding: '5px 12px',
-          borderRadius: 7,
-          border: '1px solid rgba(255,255,255,0.09)',
-          background: 'rgba(255,255,255,0.03)',
-          color: '#e4e4e7',
-          fontSize: 12,
-          cursor: 'pointer',
-          fontFamily: 'Inter, sans-serif',
-          whiteSpace: 'nowrap',
-        }}
-        onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(255,215,0,0.30)')}
-        onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.09)')}
-      >
-        <span>{theme === 'dark' ? '☀️' : '🌙'}</span>
-        <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
-      </button>
-
-      <div style={{ width: 1, height: 18, background: 'rgba(255,255,255,0.08)' }} />
 
       {/* Language selector — fixed width, no overflow clipping */}
       <div style={{ width: 168, flexShrink: 0 }}>

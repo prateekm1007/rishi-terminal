@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { routeMetadata } from "@/lib/seo/routeMetadata";
+import { MACRO_RISHIS } from "@/lib/forex/macroRishis"; // PR-U4: ONE canonical roster — the scorer roster, shared with USD/INR
 
 export const metadata = routeMetadata({
   path: "/forex/rishis",
@@ -7,44 +8,10 @@ export const metadata = routeMetadata({
   description: "Currency trading wisdom from legendary macro investors",
 });
 
-const FOREX_RISHIS = [
-  {
-    name: 'George Soros',
-    title: 'The Man Who Broke the Bank of England',
-    philosophy: 'Reflexivity Theory',
-    origin: 'Global',
-    icon: '🦅',
-    color: 'var(--accent-gold)',
-    expertise: 'Central bank psychology, currency crises, macro trends',
-  },
-  {
-    name: 'Stanley Druckenmiller',
-    title: 'Macro Master',
-    philosophy: 'Top-Down Analysis',
-    origin: 'Global',
-    icon: '🎯',
-    color: '#60a5fa',
-    expertise: 'Regime change detection, position sizing, trend following',
-  },
-  {
-    name: 'Paul Tudor Jones',
-    title: 'Defensive Trader',
-    philosophy: 'Risk-First Approach',
-    origin: 'Global',
-    icon: '🛡️',
-    color: 'var(--accent-green)',
-    expertise: 'Technical analysis, macro overlays, volatility trading',
-  },
-  {
-    name: 'Raghuram Rajan',
-    title: 'The Institutional Thinker',
-    philosophy: 'Policy-Aware Macro',
-    origin: 'India',
-    icon: '🏛️',
-    color: '#c084fc',
-    expertise: 'Emerging markets, central bank actions, capital flows',
-  },
-];
+// PR-U4: the canonical roster (lib/forex/macroRishis). The old local list
+// named a fifth Rishi with no scorer and omitted Dalio, contradicting the
+// USD/INR cards — both surfaces now read the one roster.
+const FOREX_RISHIS = MACRO_RISHIS;
 
 export default function ForexRishisPage() {
   return (
@@ -112,7 +79,7 @@ export default function ForexRishisPage() {
                   PHILOSOPHY
                 </div>
                 <div style={{ fontSize: 14, color: 'var(--text-primary)', fontWeight: 600 }}>
-                  {rishi.philosophy}
+                  {rishi.philosophyLabel}
                 </div>
               </div>
 
@@ -156,7 +123,7 @@ export default function ForexRishisPage() {
             Forex Rishi Scoring Engine
           </h3>
           <p style={{ fontSize: 13, color: 'var(--text-muted)', maxWidth: 480, margin: '0 auto' }}>
-            Full currency analysis through these Rishi perspectives coming soon. Each will analyze pairs based on their unique macro philosophy.
+            Each perspective is applied on the pair pages (for example USD/INR) as a deterministic heuristic reference over carry, PPP deviation, volatility and momentum — not the canonical Rishi consensus engine, and not these investors&apos; views.
           </p>
         </div>
       </div>

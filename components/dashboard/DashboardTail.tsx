@@ -139,10 +139,13 @@ const serif = 'Cinzel, serif';
 const sans  = 'Inter, sans-serif';
 const mono  = 'JetBrains Mono, monospace';
 
+// PR-U3: Commodities/Bonds tiles are REMOVED from the homepage promotion.
+// The sidebar nav hides /commodities and /bonds until their prices/yields
+// render from live sources (AUDIT P0, 24 Dec 2026; direct URLs keep their
+// honest unavailable states). Promoting them here while hiding them in
+// every menu contradicted that gate — homepage and nav now agree.
 const MARKETS = [
   { href: '/forex',            icon: '💱', label: 'Forex',        desc: '10 currency pairs' },
-  { href: '/commodities',      icon: '🥇', label: 'Commodities',  desc: 'Gold, Oil, Metals' },
-  { href: '/bonds',            icon: '📜', label: 'Bonds',        desc: 'G-Secs & Corporate' },
   { href: '/pulse?tab=macro',  icon: '📡', label: 'Economy Plus', desc: 'Macro regime & rotation' },
   // Commit O (#18): /compare never existed — the real compare surface is the Lab's Compare tab.
   { href: '/lab',              icon: '⚖️', label: 'Compare',      desc: 'Side-by-side analysis' },

@@ -5,7 +5,7 @@
 // dynamically imported so the library stays out of the first-load bundle
 // (the bundle-ratchet baseline is untouched — C9 paired guard). The shell
 // keeps every existing affordance: timeframes, fetched-series header,
-// source line, honest loading/error/no-data states, "AO · Not investment
+// source line, honest loading/error/no-data states, "Not investment
 // advice". NEW per the adoption condition: the TradingView attribution
 // (NOTICE text + link) renders in the card footer on every render —
 // wherever the chart renders — pinned by
@@ -17,6 +17,7 @@ import dynamic from 'next/dynamic';
 import { useLanguage } from '../../lib/language';
 import { Stock } from '../../lib/types';
 import { usePriceHistory, type Timeframe } from '../../hooks/usePriceHistory';
+import { seriesSummary, formatIstDateTime } from '../../lib/priceChartContract';
 
 // The lightweight-charts adapter loads as an async chunk after hydration —
 // never in the first-load script tags.
@@ -37,12 +38,13 @@ export function PriceChart({ stock }: Props) {
   const { t } = useLanguage();
   const [tf, setTf] = useState<Timeframe>('1M');
   const { points, loading, error, source } = usePriceHistory(stock?.symbol ?? '', tf);
-  if (!stock || !stock.price) return null;
+  if (!stock) return null;
 
-  const first  = points[0]?.v ?? stock.price;
-  const last   = points[points.length-1]?.v ?? stock.price;
-  const change = first > 0 ? ((last-first)/first)*100 : 0;
-  const pos    = change >= 0;
+  // PR-W5: header price/%/as-of all come from the fetched series. The
+  // seed stock.price is never a fallback (it flashed 985/3600 for
+  // 360ONE/TCS while loading); no series -> null -> em dash.
+  const summary = seriesSummary(points);
+  const pos = summary.positive;
 
   return (
     <div className="card-sacred p-6">
@@ -50,10 +52,10 @@ export function PriceChart({ stock }: Props) {
         <div>
           <div style={{ fontSize:10, color:'var(--text-muted)', letterSpacing:'0.1em', fontFamily:'Cinzel,serif', marginBottom:8 }}>{t("chart.priceChart")}</div>
           <div style={{ fontSize:36, fontWeight:700, fontFamily:'JetBrains Mono,monospace', color:'var(--text-primary)' }}>
-            {loading ? stock.price.toLocaleString('en-IN') : last.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+            {loading || summary.last == null ? '—' : '₹' + summary.last.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </div>
           <div style={{ fontSize:13, fontFamily:'monospace', marginTop:6, color: pos ? 'var(--accent-green)' : 'var(--accent-red)' }}>
-            {loading ? 'Loading…' : `${pos?'▲':'▼'} ${Math.abs(change).toFixed(2)}% (${TF_LABEL[tf]})`}
+            {loading ? 'Loading…' : summary.changePct == null ? '—' : `${pos?'▲':'▼'} ${Math.abs(summary.changePct).toFixed(2)}% (${TF_LABEL[tf]})`}
           </div>
         </div>
         <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
@@ -77,8 +79,8 @@ export function PriceChart({ stock }: Props) {
       </div>
 
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginTop:8, flexWrap:'wrap', gap:4 }}>
-        <span style={{ fontSize:10, color:'var(--text-muted)', fontFamily:'monospace' }}>Source: {source??'—'} · {points.length} pts · Hover to inspect</span>
-        <span style={{ fontSize:10, color:'var(--text-muted)', fontFamily:'monospace' }}>AO · Not investment advice</span>
+        <span style={{ fontSize:10, color:'var(--text-muted)', fontFamily:'monospace' }}>Source: {source??'—'} · {points.length} pts · {summary.lastT != null ? `As of ${formatIstDateTime(summary.lastT)} · ` : ''}Hover to inspect</span>
+        <span style={{ fontSize:10, color:'var(--text-muted)', fontFamily:'monospace' }}>Not investment advice</span>
       </div>
       <div style={{ marginTop:4 }}>
         <a

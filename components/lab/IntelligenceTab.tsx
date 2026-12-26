@@ -13,6 +13,7 @@ import type { SlimStockRow } from '@/lib/scoring/slimIndex';
 import type { RishiScore } from '@/lib/types';
 import { loadPortfolio, type PortfolioHolding } from '@/lib/portfolio/index';
 import { useLivePrices } from '@/hooks/useLivePrices';
+import { valuePosition } from '@/lib/portfolio/valuation';
 import { useLanguage } from '../../lib/language';
 import InfoTip from '@/components/lab/InfoTip';
 
@@ -80,10 +81,10 @@ export default function IntelligenceTab({ rows }: Props) {
   const enriched = useMemo(() => {
     return holdings.map(h => {
       const row = rowMap.get(h.symbol) ?? null;
-      // T14/N1: live price or cost basis — the seed price is never
-      // rendered as a current value.
-      const livePrice = prices[h.symbol]?.price ?? h.avgPrice;
-      const current = h.shares * livePrice;
+      // T14/N1 + PR-O: a genuine quote or nothing. The old `?? h.avgPrice`
+      // turned the buy price into a current value (0.00% return by construction).
+      const v = valuePosition({ shares: h.shares, avgPrice: h.avgPrice, quotePrice: prices[h.symbol]?.price ?? null });
+      const current = v.marketValue;
       return {
         ...h,
         row,
@@ -192,7 +193,7 @@ export default function IntelligenceTab({ rows }: Props) {
 
   // Macro Regime Fit: cyclical vs defensive positioning
   const macroRegimeFit = useMemo(() => {
-    const total = enriched.reduce((s, h) => s + h.current, 0);
+    const total = enriched.reduce((s, h) => s + (h.current ?? 0), 0);
     if (total <= 0) return { cyclical: 0, defensive: 0, label: 'Neutral', color: '#94A3B8' };
 
     const cyclicalSectors = new Set(['Energy', 'Infra', 'Metals', 'Auto', 'Realty', 'Banking', 'Capital Goods', 'Industrials']);
@@ -201,6 +202,9 @@ export default function IntelligenceTab({ rows }: Props) {
     let cyclical = 0, defensive = 0;
     for (const h of enriched) {
       const sector = h.row?.sector ?? 'Unknown';
+      // PR-O: an unpriced position has no weight — it cannot be counted as 0%
+      // cyclical/defensive either, so it is skipped, not silently zeroed.
+      if (h.current === null || total <= 0) continue;
       const w = h.current / total;
       if (cyclicalSectors.has(sector)) cyclical += w;
       else if (defensiveSectors.has(sector)) defensive += w;

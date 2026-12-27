@@ -28,6 +28,7 @@
  *      summaries still ship (the live path is untouched).
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { freezeLiveClock, restoreLiveClock, LIVE_AS_OF } from "./fixtures/liveClock";
 import type { NextRequest } from "next/server";
 import { GET as getFundamentals, POST as postFundamentals } from "@/app/api/fundamentals/route";
 import { fetchFullFundamentals } from "@/lib/liveFundamentals";
@@ -40,7 +41,12 @@ vi.mock("@/lib/liveFundamentals", async (importOriginal) => {
   return { ...real, fetchFullFundamentals: vi.fn(real.fetchFullFundamentals) };
 });
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  // FROZEN-CLOCK: the positive control below freezes `Date`; every other
+  // test in this file runs on the real clock.
+  restoreLiveClock();
+});
 
 function getReq(path: string): NextRequest {
   return { nextUrl: new URL(`https://x${path}`), headers: new Headers() } as unknown as NextRequest;
@@ -172,31 +178,36 @@ describe("D1: topBull/topBear are suppressed ENTIRELY with the consensus", () =>
   });
 
   it("positive control: verdict-allowed data still ships the summaries", () => {
+    // FROZEN-CLOCK (2026-12-27): this control pins what the gate does with
+    // a FRESH, fully-live observation. A hardcoded fixture date ages out of
+    // lib/dataQuality's 7-day budget against the real wall clock, which is
+    // exactly how this test turned into `expected 'delayed' to be 'live'`.
+    // Freeze the clock at the fixture's own day and keep the assertion
+    // strict — "delayed" is NOT an accepted outcome here.
+    freezeLiveClock();
     // A resolved-metrics input whose fields are live-sourced with fresh
     // asOf (verdicts allowed) must still carry the full summary set —
-    // the fix must not break the live path. asOf is relative to now so
-    // the fixture stays inside LIVE_FRESHNESS_DAYS regardless of calendar date.
-    const freshAsOf = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    // the fix must not break the live path.
     const live = {
       symbol: "TCS",
       seed: STOCKS["TCS"],
       fields: {
-        pe:        { value: 25,   source: "live", asOf: freshAsOf },
-        roe:       { value: 25,   source: "live", asOf: freshAsOf },
-        roce:      { value: 30,   source: "live", asOf: freshAsOf },
-        de:        { value: 0.5,  source: "live", asOf: freshAsOf },
-        opm:       { value: 24,   source: "live", asOf: freshAsOf },
-        revcagr:   { value: 10,   source: "live", asOf: freshAsOf },
-        epscagr:   { value: 12,   source: "live", asOf: freshAsOf },
-        mktcap:    { value: 1200000, source: "live", asOf: freshAsOf },
-        bvps:      { value: 100,  source: "live", asOf: freshAsOf },
-        promo:     { value: 71,   source: "live", asOf: freshAsOf },
-        pb:        { value: 3.5,  source: "live", asOf: freshAsOf },
-        fcfMargin: { value: 18,   source: "live", asOf: freshAsOf },
+        pe:        { value: 25,   source: "live", asOf: LIVE_AS_OF },
+        roe:       { value: 25,   source: "live", asOf: LIVE_AS_OF },
+        roce:      { value: 30,   source: "live", asOf: LIVE_AS_OF },
+        de:        { value: 0.5,  source: "live", asOf: LIVE_AS_OF },
+        opm:       { value: 24,   source: "live", asOf: LIVE_AS_OF },
+        revcagr:   { value: 10,   source: "live", asOf: LIVE_AS_OF },
+        epscagr:   { value: 12,   source: "live", asOf: LIVE_AS_OF },
+        mktcap:    { value: 1200000, source: "live", asOf: LIVE_AS_OF },
+        bvps:      { value: 100,  source: "live", asOf: LIVE_AS_OF },
+        promo:     { value: 71,   source: "live", asOf: LIVE_AS_OF },
+        pb:        { value: 3.5,  source: "live", asOf: LIVE_AS_OF },
+        fcfMargin: { value: 18,   source: "live", asOf: LIVE_AS_OF },
       },
       stock: STOCKS["TCS"],
       seedStatus: "live",
-      seedCapturedAt: freshAsOf,
+      seedCapturedAt: LIVE_AS_OF,
       pbPriceBasis: "displayed",
     } as unknown as Parameters<typeof getStockScore>[0];
     const report = getStockScore(live);

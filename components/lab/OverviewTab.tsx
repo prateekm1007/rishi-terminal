@@ -19,6 +19,8 @@ import {
   type HistoryPoint
 } from './helpers';
 import InfoTip from '@/components/lab/InfoTip';
+import { CouncilVerdictCard } from '@/components/lab/CouncilVerdictCard';
+import { computePortfolioCouncil } from '@/lib/lab/portfolioCouncil';
 import { MACRO_REGIME } from '@/data/economyPlus/macroData';
 
 // W3.4d: the count-up animation on CURRENT VALUE was removed — it
@@ -193,9 +195,13 @@ export default function OverviewTab({ rows }: Props) {
         plPct,
         score,
         sector,
-        tensionSpread: row?.tensionSpread ?? 0,
-        topBull: row?.topBull?.full ?? '—',
-        topBear: row?.topBear?.full ?? '—',
+        // Task 3 (2026-12-27): `?? 0` here turned "not observed" into a
+        // measured zero, which defeated the no-verdict guard below and made
+        // unscored holdings render "Strong Consensus". An unobserved spread
+        // stays null; lib/lab/portfolioCouncil owns the reading.
+        tensionSpread: typeof row?.tensionSpread === 'number' ? row.tensionSpread : null,
+        topBull: row?.topBull?.full ?? null,
+        topBear: row?.topBear?.full ?? null,
         prevValue,
         volume24h: prices[sym]?.volume24h ?? 0,
       };
@@ -293,45 +299,7 @@ const avgHoldingPeriodDays = useMemo(() => {
     return Math.round(ds.reduce((a, b) => a + b, 0) / ds.length);
   }, [holdings]);
 
-  const rishiCouncil = useMemo(() => {
-    if (enriched.length === 0) return null;
-    const bullCount: Record<string, number> = {};
-    const bearCount: Record<string, number> = {};
-    let spreadSum = 0;
-    let spreadObserved = 0;
-
-    for (const h of enriched) {
-      if (h.topBull && h.topBull !== '—') bullCount[h.topBull] = (bullCount[h.topBull] ?? 0) + 1;
-      if (h.topBear && h.topBear !== '—') bearCount[h.topBear] = (bearCount[h.topBear] ?? 0) + 1;
-      // PR-T: a null spread (verdict-less holding) is not 0 agreement —
-      // only observed spreads enter the average.
-      if (typeof h.tensionSpread === 'number') { spreadSum += h.tensionSpread; spreadObserved += 1; }
-    }
-
-    const portfolioBull = Object.entries(bullCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—';
-    const portfolioBear = Object.entries(bearCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—';
-    // PR-T: with no observed spread there is NO council reading — render
-    // the honest no-verdict state, never "Strong Consensus … consistent
-    // conviction" over holdings the council never scored.
-    if (spreadObserved === 0) return null;
-    const avgSpread = spreadSum / spreadObserved;
-
-    const spreadLabel = avgSpread < 15 ? 'Strong Consensus'
-      : avgSpread < 30 ? 'Moderate Divergence'
-      : avgSpread < 50 ? 'Philosophical Tension'
-      : 'Deep Conflict';
-
-    const verdict =
-      avgSpread < 15
-        ? 'The Council largely agrees. Your portfolio has coherent philosophy and consistent conviction.'
-        : avgSpread < 30
-        ? 'The Council is mildly divided. Conviction exists, but a few holdings spark philosophical disagreement.'
-        : avgSpread < 50
-        ? 'The Council debates intensely. Expect mixed signals across holdings and higher uncertainty.'
-        : 'Deep conflict detected. The Council is split sharply—revisit thesis, sizing, and risk limits.';
-
-    return { portfolioBull, portfolioBear, avgSpread: Math.round(avgSpread), spreadLabel, verdict };
-  }, [enriched]);
+  const rishiCouncil = useMemo(() => computePortfolioCouncil(enriched), [enriched]);
 
   const styleFit = useMemo(() => {
     const total = totals.totalCurrent;
@@ -692,31 +660,9 @@ const [beta, setBeta] = useState<number | null>(null);
       </div>
 
       {/* Rishi Council Verdict */}
-      {rishiCouncil && (
-        <div style={{ ...card, background: 'linear-gradient(135deg, rgba(212,175,55,0.08), rgba(15,23,42,0.6))' }}>
-          <div style={label}>◌ Rishi Council Verdict</div>
-          <div style={{ fontSize: 18, fontWeight: 700, color: '#D4AF37', marginTop: 8, marginBottom: 8 }}>
-            {rishiCouncil.spreadLabel}
-          </div>
-          <div style={{ fontSize: 13, color: '#CBD5E1', lineHeight: 1.7, marginBottom: 12 }}>
-            {rishiCouncil.verdict}
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, fontSize: 11 }}>
-            <div>
-              <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}>{t("overview.portfolioBull")}</div>
-              <div style={{ color: '#22C55E', fontWeight: 600 }}>{rishiCouncil.portfolioBull}</div>
-            </div>
-            <div>
-              <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}>{t("overview.portfolioBear")}</div>
-              <div style={{ color: '#EF4444', fontWeight: 600 }}>{rishiCouncil.portfolioBear}</div>
-            </div>
-            <div>
-              <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}><InfoTip term="Disagreement Index" icon={false}>{t("overview.disagreementIndex")}</InfoTip></div>
-              <div style={{ color: '#F97316', fontWeight: 700 }}>{rishiCouncil.avgSpread}/100</div>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Task 3: the card renders BOTH states — a suppressed council is
+          stated ("No Council Verdict"), never hidden and never a verdict. */}
+      <CouncilVerdictCard reading={rishiCouncil} />
 
       {/* What-If Simulator */}
       <div style={{ ...card, background: 'linear-gradient(135deg, rgba(56,189,248,0.08), rgba(15,23,42,0.6))' }}>

@@ -18,11 +18,20 @@ import { useLanguage } from '../../lib/language';
 import InfoTip from '@/components/lab/InfoTip';
 import { computeMacroRegimeFit } from '@/components/lab/helpers';
 
-function scoreColor(s: number): string {
+/** Task 3: an absent score/spread is "not observed" — muted, never the red bucket. */
+function scoreColor(s: number | null | undefined): string {
+  if (typeof s !== 'number' || !Number.isFinite(s)) return 'var(--text-muted)';
   return s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444';
 }
 
-function spreadLabel(spread: number): string {
+/** An absent number renders "—", never "null"/"NaN" (C1, rule 16). */
+function displayScore(s: number | null | undefined): string {
+  return typeof s === 'number' && Number.isFinite(s) ? String(s) : '—';
+}
+
+function spreadLabel(spread: number | null): string {
+  // No observation is not "Strong Consensus": a suppressed spread says so.
+  if (typeof spread !== 'number' || !Number.isFinite(spread)) return 'No spread observed';
   return spread < 20 ? 'Strong Consensus'
     : spread < 40 ? 'Mild Disagreement'
     : spread < 60 ? 'Moderate Disagreement'
@@ -30,7 +39,8 @@ function spreadLabel(spread: number): string {
     : 'Sharp Division';
 }
 
-function spreadColor(spread: number): string {
+function spreadColor(spread: number | null | undefined): string {
+  if (typeof spread !== 'number' || !Number.isFinite(spread)) return 'var(--text-muted)';
   return spread < 20 ? '#22C55E' : spread < 40 ? '#A3E635' : spread < 60 ? '#F59E0B' : spread < 80 ? '#F97316' : '#EF4444';
 }
 
@@ -90,11 +100,15 @@ export default function IntelligenceTab({ rows }: Props) {
         ...h,
         row,
         current,
-        score: row?.consensus ?? 0, // same display semantics as before (null -> 0 on this surface)
+        // Task 3: a suppressed consensus is UNKNOWN, not a 0 score. The old
+        // `?? 0` scored unscored holdings as "low conviction" and dragged
+        // every portfolio average toward zero.
+        score: typeof row?.consensus === 'number' ? row.consensus : null,
         scores: verdictUpgrades[h.symbol] ?? row?.summaryScores ?? [],
         topBull: row?.topBull ?? undefined,
         topBear: row?.topBear ?? undefined,
-        tensionSpread: row?.tensionSpread ?? 0,
+        // Task 3: a suppressed spread is not 0 agreement.
+        tensionSpread: typeof row?.tensionSpread === 'number' ? row.tensionSpread : null,
         tension: row?.tension ?? '—',
         category: row?.category ?? '—',
       };
@@ -145,24 +159,43 @@ export default function IntelligenceTab({ rows }: Props) {
   }, [rishiAverages]);
 
   // Portfolio-wide disagreement
-  const avgSpread = useMemo(() => {
-    if (enriched.length === 0) return 0;
-    return Math.round(enriched.reduce((s, h) => s + h.tensionSpread, 0) / enriched.length);
+  const avgSpread = useMemo<{ value: number; observed: number } | null>(() => {
+    if (enriched.length === 0) return null;
+    const observed = enriched.filter((h): h is typeof h & { tensionSpread: number } => typeof h.tensionSpread === 'number');
+    // Task 3: with no observed spread there is NO disagreement reading —
+    // never 0 (which reads as "Strong Consensus") over unscored holdings.
+    if (observed.length === 0) return null;
+    return {
+      value: Math.round(observed.reduce((s, h) => s + h.tensionSpread, 0) / observed.length),
+      observed: observed.length,
+    };
   }, [enriched]);
 
   // Knowledge gaps: holdings where ANY metric flags an issue
   const knowledgeGaps = useMemo(() => {
-    return enriched.filter(h => h.score < 55 || h.tensionSpread > 40).map(h => ({
-      symbol: h.symbol,
-      name: h.row?.name ?? h.symbol,
-      score: h.score,
-      spread: h.tensionSpread,
-      issue: h.score < 55 && h.tensionSpread > 40
-        ? 'Low score + High conflict'
-        : h.score < 55
-        ? 'Low Rishi conviction'
-        : 'High philosophical conflict',
-    }));
+    // Task 3: only OBSERVED readings can open a gap. A suppressed verdict is
+    // unknown, not "low conviction" and not "no conflict".
+    return enriched
+      .filter(h => {
+        const lowScore = typeof h.score === 'number' && h.score < 55;
+        const highSpread = typeof h.tensionSpread === 'number' && h.tensionSpread > 40;
+        return lowScore || highSpread;
+      })
+      .map(h => {
+        const lowScore = typeof h.score === 'number' && h.score < 55;
+        const highSpread = typeof h.tensionSpread === 'number' && h.tensionSpread > 40;
+        return {
+          symbol: h.symbol,
+          name: h.row?.name ?? h.symbol,
+          score: h.score,
+          spread: h.tensionSpread,
+          issue: lowScore && highSpread
+            ? 'Low score + High conflict'
+            : lowScore
+            ? 'Low Rishi conviction'
+            : 'High philosophical conflict',
+        };
+      });
   }, [enriched]);
 
   // Conviction heatmap: top 6 Rishis vs all holdings
@@ -282,9 +315,13 @@ export default function IntelligenceTab({ rows }: Props) {
 
           <div style={{ padding: 16, background: 'rgba(212,175,55,0.05)', border: '1px solid rgba(212,175,55,0.2)', borderRadius: 8 }}>
             <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 8 }}><InfoTip term="Disagreement Index" icon={true}>{t("intel.disagreementIndex")}</InfoTip></div>
-            <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 28, color: spreadColor(avgSpread) }}>{avgSpread}</div>
-            <div style={{ fontSize: 12, color: spreadColor(avgSpread), marginTop: 6 }}>{spreadLabel(avgSpread)}</div>
-            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>Avg spread across {enriched.length} holding{enriched.length !== 1 ? 's' : ''}</div>
+            <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 28, color: spreadColor(avgSpread?.value) }}>{displayScore(avgSpread?.value)}</div>
+            <div style={{ fontSize: 12, color: spreadColor(avgSpread?.value), marginTop: 6 }}>{spreadLabel(avgSpread?.value ?? null)}</div>
+            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
+              {avgSpread === null
+                ? 'No holding carries an observed spread'
+                : `Avg spread across ${avgSpread.observed} scored holding${avgSpread.observed !== 1 ? 's' : ''}`}
+            </div>
           </div>
 
           <div style={{ padding: 16, background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 8 }}>
@@ -371,7 +408,7 @@ export default function IntelligenceTab({ rows }: Props) {
                         );
                       })}
                       <td style={{ padding: '8px 10px', textAlign: 'center', fontFamily: 'monospace', fontSize: 11, color: spreadColor(h.tensionSpread) }}>
-                        {h.tensionSpread}
+                        {displayScore(h.tensionSpread)}
                       </td>
                     </tr>
                   );
@@ -402,7 +439,7 @@ export default function IntelligenceTab({ rows }: Props) {
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontSize: 11, color: '#EF4444' }}>{g.issue}</div>
                   <div style={{ fontFamily: 'monospace', fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
-                    Score: {g.score} | Spread: {g.spread}
+                    Score: {displayScore(g.score)} | Spread: {displayScore(g.spread)}
                   </div>
                 </div>
               </div>

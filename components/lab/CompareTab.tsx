@@ -316,9 +316,14 @@ export default function CompareTab({ rows }: Props) {
     // PR-S: verdict-less rows carry tensionSpread null. A null spread is
     // not 0 — only observed spreads enter the average, and none observed
     // means the metric itself is unavailable (null), never a fake 0/100.
-    const observed = enriched.filter((e: any) => typeof e.tensionSpread === 'number');
+    const observed = enriched.filter(
+      (e: any): e is { tensionSpread: number } => typeof e.tensionSpread === 'number',
+    );
     if (observed.length === 0) return null;
-    return Math.round(observed.reduce((s: number, e: any) => s + (e.tensionSpread ?? 0), 0) / observed.length);
+    // Task 3: the `?? 0` that used to sit in this reduce was dead only
+    // because the filter above already proved the type — with the filter
+    // typed, no coalesce can creep back in and re-introduce a fake zero.
+    return Math.round(observed.reduce((s: number, e: { tensionSpread: number }) => s + e.tensionSpread, 0) / observed.length);
   }, [enriched]);
 
   // Build dynamic Rishi list from actual scores

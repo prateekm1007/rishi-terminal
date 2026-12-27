@@ -18,6 +18,7 @@ import {
 // bytes load with the dashboard chunk — pricePresentation is shared with
 // /stocks, and the bundle ratchet caught the first version there).
 import { tickerRowFace } from "@/lib/markets/sourcedRow";
+import { applyIndexSnapshotToTicker, type IndexStripSnapshot } from "@/lib/markets/indexStrip"; // T6: the ticker reads the Today panel's index snapshot
 
 import { useFundamentals, useBulkFundamentals } from "@/hooks/useFundamentals";
 import { useLanguage } from "@/lib/language";
@@ -134,13 +135,17 @@ interface DashboardProps {
    *  resolves its symbol's price from the snapshot row, not the poll
    *  map (one price per symbol per page). */
   moversSnapshot?: MoversSnapshot | null;
+  /** T6 (one price everywhere): the SAME index-strip snapshot the Today
+   *  panel renders — its NIFTY 50 / SENSEX legs overwrite the ticker
+   *  entries verbatim, so Nifty 50 shows ONE value on this page. */
+  indices?: IndexStripSnapshot | null;
 }
 
 /* ENG-6 (round 54): the RankingsDisabledPanel that used to live here was
  * dead in this file since Z5 moved the ranked sections to DashboardTail
  * (which defines and renders its own); deleted with its last caller. */
 
-export default function DashboardClient({ rotatingStocks, rotatingShorts, stockOfDay, sodCommentary, verdictBuy, verdictShorts, rankingsEnabled, initialPrices, moversSnapshot }: DashboardProps) {
+export default function DashboardClient({ rotatingStocks, rotatingShorts, stockOfDay, sodCommentary, verdictBuy, verdictShorts, rankingsEnabled, initialPrices, moversSnapshot, indices }: DashboardProps) {
   const { t } = useLanguage();
 
   const allSyms = useMemo(() => [
@@ -156,12 +161,22 @@ export default function DashboardClient({ rotatingStocks, rotatingShorts, stockO
 
   const { prices, loading, observedAt } = useLivePrices(allSyms, 60000, initialPrices);
 
+  // T6: ONE Nifty value — the ticker's NIFTY50/SENSEX entries are
+  // overwritten by the Today panel's index snapshot legs (verbatim
+  // value/change/as-of/source); every other symbol reads as polled.
+  const displayPrices = useMemo(() => {
+    if (!indices) return prices;
+    const map = new Map(Object.entries(prices));
+    applyIndexSnapshotToTicker(map, indices);
+    return Object.fromEntries(map);
+  }, [prices, indices]);
+
   // Round 9 (directive 14 — dashboard provenance): the badge is DERIVED from
   // the actual entry statuses via the shared presentation contract. The old
   // behavior — a green "Live Market Data" badge whenever a fetch had
   // happened (keyed off the browser fetch time) — is exactly the defect this
   // replaces: a fetch is not a freshness claim.
-  const tickerEntries = Object.values(prices);
+  const tickerEntries = Object.values(displayPrices);
   const marketState = aggregatePresentationState(tickerEntries);
   const marketLabel = tickerEntries.length > 0 ? aggregateMarketLabel(tickerEntries) : null;
   // U4: no pick when rankings are off — the empty symbol skips the fetch.
@@ -207,7 +222,7 @@ export default function DashboardClient({ rotatingStocks, rotatingShorts, stockO
             // the value is gated on the SOURCE, so an unlabelled number
             // can never render; a source that disclosed no time keeps its
             // name with an em-dash as-of (Rule 3).
-            const face = tickerRowFace(prices[sym], {
+            const face = tickerRowFace(displayPrices[sym], {
               usd: ["BTC","ETH","SOL","BNB","GOLD","SILVER","WTI"].includes(sym),
             });
             return (
@@ -357,7 +372,7 @@ export default function DashboardClient({ rotatingStocks, rotatingShorts, stockO
               // FD-15: the overview tiles follow the ticker's sourced-rows
               // contract — same builder, same gate (value requires a
               // source; attribution rides every tile).
-              const face = tickerRowFace(prices[sym], { usd });
+              const face = tickerRowFace(displayPrices[sym], { usd });
               return (
                 <Link href="/pulse/markets" key={sym} style={{ textDecoration:"none" }}>
                   <div style={{ ...card(), padding:"18px", cursor:"pointer" }}>
@@ -398,7 +413,7 @@ export default function DashboardClient({ rotatingStocks, rotatingShorts, stockO
               // FD-15: same sourced-rows contract as the ticker. The unit is
               // the ROW's (index points carry no currency symbol) — the
               // hard-coded `usd: true` here printed "$7,430.93" for the S&P.
-              const face = tickerRowFace(prices[sym], { usd });
+              const face = tickerRowFace(displayPrices[sym], { usd });
               return (
                 <Link href="/pulse?tab=markets" key={sym} style={{ textDecoration:"none" }}><div style={{ ...card(), padding:"18px", cursor:"pointer" }}>
                   <div style={{ fontSize:"10px",fontWeight:700,color:C.textMuted,textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:"12px",fontFamily:sans }}>

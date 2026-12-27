@@ -90,19 +90,37 @@ export function moverRowFace(row: MoverRow): MoverRowFace {
  * (scope disclosure) and the licensed-use note — the permission
  * letter (NSE/MD/DATA/PERM/2026/0847) is the licensing record; the
  * line stays plain-language for the panel reader. */
+/** True when any row's source is a Yahoo transport — the ONLY case in
+ *  which the derivation footnote may cite Yahoo (T6: show the Yahoo
+ *  footnote only when the list really came from Yahoo). */
+export function rowsComeFromYahoo(rowSources: readonly (string | null)[] | null | undefined): boolean {
+  if (!rowSources) return false;
+  return rowSources.some(
+    (s) => typeof s === "string" && (s === "yahoo" || s.startsWith("yahoo-") || s.startsWith("yahoo_")),
+  );
+}
+
 export function moversDerivationLine(
   derivation: "nse" | "computed",
   universeObserved: number | null,
   nseUniverse: string | null = null,
+  rowSources?: readonly (string | null)[] | null,
 ): string {
   if (derivation === "nse") {
     const scope = nseUniverseLabel(nseUniverse);
     return `List: NSE's own movers ranking — ${scope} (licensed use, NSE/MD/DATA/PERM/2026/0847).`;
   }
+  // T6: with row sources known, cite Yahoo ONLY when a row really came
+  // from Yahoo; legacy callers that pass none keep the computed-line
+  // wording byte-identical.
+  const yahooNote =
+    rowSources == null || rowsComeFromYahoo(rowSources)
+      ? " (Yahoo Finance (unofficial) transport)"
+      : "";
   const n = typeof universeObserved === "number" ? universeObserved : null;
   return n === null
-    ? "List: computed from the freshest cached observations (Yahoo Finance (unofficial) transport)."
-    : `List: computed from this session's cached observations — ${n} tracked symbols observed (Yahoo Finance (unofficial) transport).`;
+    ? `List: computed from the freshest cached observations${yahooNote}.`
+    : `List: computed from this session's cached observations — ${n} tracked symbols observed${yahooNote}.`;
 }
 
 /** The NSE universe key as a reader-facing scope label (pure). */
@@ -217,14 +235,28 @@ export function moversProvenanceLines(snap: {
 /** TODAY-MOVERS: the movers list's own derivation line — the list is
  *  ALWAYS the computed path (NSE's endpoint ranks only its own gainers
  *  and losers), so the disclosure says exactly that, with the observed
- *  count when the cache read produced one. Pure. */
+ *  count when the cache read produced one. Pure.
+ *
+ *  T6: `hasYahooSource` (the list rows' real sources, when known)
+ *  gates the Yahoo transport note — cited only when the list really
+ *  came from Yahoo. Legacy callers pass only the count and keep the
+ *  byte-identical wording; a boolean first argument is accepted as
+ *  the hasYahoo flag itself (count unknown). */
 export function moversListDerivationLine(
-  moversUniverseObserved: number | null,
+  moversUniverseObserved: number | boolean | null,
+  hasYahooSource?: boolean,
 ): string {
-  const n = typeof moversUniverseObserved === "number" ? moversUniverseObserved : null;
+  let n: number | null = null;
+  let yahoo = hasYahooSource;
+  if (typeof moversUniverseObserved === "boolean") {
+    yahoo = moversUniverseObserved;
+  } else if (typeof moversUniverseObserved === "number") {
+    n = moversUniverseObserved;
+  }
+  const yahooNote = yahoo === false ? "" : " (Yahoo Finance (unofficial) transport)";
   return n === null
-    ? "Movers list: computed from the freshest cached observations (Yahoo Finance (unofficial) transport)."
-    : `Movers list: computed from this session's cached observations — ${n} tracked symbols observed (Yahoo Finance (unofficial) transport).`;
+    ? `Movers list: computed from the freshest cached observations${yahooNote}.`
+    : `Movers list: computed from this session's cached observations — ${n} tracked symbols observed${yahooNote}.`;
 }
 
 // NOTE (C5, auditor 2026-12-25): snapshotPriceFace lives in

@@ -55,6 +55,16 @@ describe("T12 — ticker alias resolution", () => {
 describe("T12 — validateStocks gates (in-process)", () => {
   it("no all-zero fundamental rows and all prices positive", () => {
     for (const [sym, s] of Object.entries(STOCKS)) {
+      // T8 identity-only class (coder direction: newly listed symbols
+      // enter with unknown fundamentals null, NO invented seed
+      // numbers): pe/roe/opm/de null + zero operating numbers. The
+      // class is closed — exactly the two T8 listings may sit in it.
+      const identityOnly =
+        s.pe === null && s.roe === null && s.opm === null && s.de === null && s.rev === 0;
+      if (identityOnly) {
+        expect(["ETERNAL", "JIOFIN"], `${sym} identity-only outside T8 listings`).toContain(sym);
+        continue;
+      }
       expect(s.price, sym).toBeGreaterThan(0);
       const zeroFund = (["rev", "ocf", "fcf", "bvps", "roce", "promo"] as const)
         .every(k => (s[k] as number) === 0);
@@ -73,10 +83,17 @@ describe("T12 — validateStocks gates (in-process)", () => {
       "capex", "bvps",
     ] as const;
     const nullable = new Set(["pe", "roe", "opm", "de"]);
+    // B4: price is null ONLY on identity-only records (missing ≠ 0) —
+    // every other record must carry a finite positive price (above).
     for (const [sym, s] of Object.entries(STOCKS)) {
+      const identityOnly =
+        s.pe === null && s.roe === null && s.opm === null && s.de === null && s.rev === 0;
       for (const f of fields) {
         const v = s[f] as number | null;
-        const ok = v === null ? nullable.has(f) : Number.isFinite(v);
+        const ok =
+          v === null
+            ? nullable.has(f) || (f === "price" && identityOnly)
+            : Number.isFinite(v);
         expect(ok, `${sym}.${f} = ${String(v)}`).toBe(true);
       }
     }

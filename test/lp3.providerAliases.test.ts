@@ -55,13 +55,16 @@ beforeEach(() => {
 
 describe("LP3 — provider-identifier aliases at the bulk refresher", () => {
   it("queries the provider under the CURRENT symbol and re-keys the row to the registry symbol", async () => {
-    fetchBulkPricesForSymbols.mockResolvedValue({ "BAJAJ-AUTO": entry(10017) });
+    // T8: BAJAJAUTO became the registry key BAJAJ-AUTO itself (identity
+    // provider mapping, alias entry retired) — BALAJI -> BALAMINES is a
+    // still-aliased pair exercising the same re-key contract.
+    fetchBulkPricesForSymbols.mockResolvedValue({ BALAMINES: entry(10017) });
 
-    const out = await bulkRefreshQuotes(["BAJAJAUTO"]);
+    const out = await bulkRefreshQuotes(["BALAJI"]);
 
-    expect(fetchBulkPricesForSymbols).toHaveBeenCalledWith(["BAJAJ-AUTO"]);
-    expect(out["BAJAJAUTO"]).not.toBeNull();
-    expect(out["BAJAJAUTO"]?.price).toBe(10017);
+    expect(fetchBulkPricesForSymbols).toHaveBeenCalledWith(["BALAMINES"]);
+    expect(out["BALAJI"]).not.toBeNull();
+    expect(out["BALAJI"]?.price).toBe(10017);
   });
 
   it("passes unaliased symbols through unchanged", async () => {
@@ -119,7 +122,6 @@ describe("LP3 — the alias map is sane", () => {
   // through lib/registry/tickerAliases.json.
   it("carries the provider-verified renames from the round-21 and round-24 artifacts", () => {
     const must: Array<[string, string]> = [
-      ["BAJAJAUTO", "BAJAJ-AUTO"],
       ["AMARAJABAT", "ARE&M"],
       ["NARAYANA", "NH"],
       ["MEGH", "MOL"],
@@ -141,7 +143,9 @@ describe("LP3 — the alias map is sane", () => {
     for (const [from, to] of must) {
       expect(STOCK_ALIASES[from]).toBe(to);
     }
-    // 53 verified renames + the pre-existing BGV01 hand entry. Deliberately
+    // T8: BAJAJAUTO/SRTRANSFIN entries retired — their registry keys
+    // became the canonical provider symbols (BAJAJ-AUTO/SHRIRAMFIN).
+    // 51 verified renames + the pre-existing BGV01 hand entry. Deliberately
     // NOT here: demerger/identity ambiguity (TATAMOTORS, COSMOFILMS,
     // MAHINDCIE), un-establishable identity (KWALITY), and duplicate seed
     // rows whose CURRENT ticker is itself a STOCKS key (MCXINDIA->MCX,
@@ -150,9 +154,7 @@ describe("LP3 — the alias map is sane", () => {
     // IIFLWAM->360ONE, TV18BRDCST->NETWORK18, JSWISPL->JSWSTEEL — registry
     // merge work, and WELSPUNIND->WELCORP is a rejected false match) — see
     // scripts/generateYahooAliases.ts EXCLUDED and the round-24 artifact.
-    // AUDIT 2026-12-27: 53 entries — the SRTRANSFIN -> SHRIRAMFIN transport
-    // alias retired with the registry rename (its value is now a STOCKS key).
-    expect(Object.keys(STOCK_ALIASES).length).toBe(53);
+    expect(Object.keys(STOCK_ALIASES).length).toBe(52);
   });
 
   it("never maps a symbol to itself", () => {

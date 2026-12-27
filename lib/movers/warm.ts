@@ -22,6 +22,7 @@
 import { fetchNseMovers } from "./nse";
 import { computeMoversFromCache } from "./compute";
 import { writeMoversSnapshot } from "./store";
+import { moversRowsToCacheRows } from "@/lib/quotes/observation";
 import { STOCKS } from "@/data/stocks";
 import type { MoverRow, MoversSnapshot } from "./types";
 
@@ -40,6 +41,26 @@ export interface MoversWarmOutcome {
 }
 
 const msg = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+
+/**
+ * T6 write-through: the rows the homepage just showed (gainers,
+ * losers, movers, and the live pick) land in the ONE observation
+ * store verbatim, so the stock page's quote reads the identical
+ * price/source/observed_at. Dynamic import keeps the quote-cache
+ * client out of this module's static graph (the warmer's test
+ * doubles mock ./store only); a write-through failure is disclosed
+ * in the outcome's error and never fails the movers step.
+ */
+async function writeMoversToQuoteCache(snap: MoversSnapshot): Promise<void> {
+  const sourceRows = [...snap.gainers, ...snap.losers, ...snap.movers, ...(snap.pick ? [snap.pick] : [])];
+  const rows = moversRowsToCacheRows(sourceRows, snap.writtenAt);
+  if (rows.length === 0) return;
+  // changePct rides along as the cache's `change` column (the percent
+  // change the homepage row shows) — written verbatim, never recomputed.
+  const changeBySymbol = new Map(sourceRows.map((r) => [r.symbol, r.changePct] as const));
+  const { upsertCachedQuotes } = await import("@/lib/quoteCache");
+  await upsertCachedQuotes(rows.map((r) => ({ ...r, changePct: changeBySymbol.get(r.symbol) ?? null })));
+}
 
 /** Join registry names onto NSE rows (tracked symbols only; the panel
  * links exactly those). */
@@ -79,12 +100,17 @@ export async function refreshMovers(nowMs: number = Date.now()): Promise<MoversW
     };
     try {
       await writeMoversSnapshot(snap);
+      await writeMoversToQuoteCache(snap).catch((e) => {
+        priorErrors.push(`nse write-through failed: ${msg(e)}`);
+      });
       return {
         path: "nse",
         gainers: snap.gainers.length,
         losers: snap.losers.length,
         universeObserved: null,
-        error: null,
+        // T6: a write-through failure rides the disclosure, but the
+        // panel already served — `error` here is operator disclosure.
+        error: priorErrors.length > 0 ? priorErrors.join(" | ") : null,
       };
     } catch (e) {
       // A store failure on the NSE rows does not justify skipping the
@@ -112,6 +138,9 @@ export async function refreshMovers(nowMs: number = Date.now()): Promise<MoversW
     };
     try {
       await writeMoversSnapshot(snap);
+      await writeMoversToQuoteCache(snap).catch((e) => {
+        priorErrors.push(`computed write-through failed: ${msg(e)}`);
+      });
       return {
         path: "computed",
         gainers: snap.gainers.length,

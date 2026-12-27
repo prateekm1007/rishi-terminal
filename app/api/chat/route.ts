@@ -303,7 +303,25 @@ function filingsVerificationsInScope(): Map<string, VerifiedFilingQuote> {
   return byId;
 }
 
+/**
+ * T4 (coder directions): EVERY failure path of this route returns
+ * JSON. An unexpected throw anywhere in the handler (session lookup,
+ * registry resolution, ...) must surface as a JSON 500 the client can
+ * parse — never Next's HTML error page, which the Rishis page used to
+ * feed to res.json() and show as a parser error. The handler's own
+ * refund/protection regions below are unchanged; this wrapper is the
+ * last-resort guard, and the generic body never leaks internals.
+ */
 export async function POST(req: NextRequest) {
+  try {
+    return await postChat(req);
+  } catch (e) {
+    console.error('[chat] unhandled failure (JSON 500):', e instanceof Error ? e.message : e);
+    return NextResponse.json({ error: 'Chat service error' }, { status: 500 });
+  }
+}
+
+async function postChat(req: NextRequest) {
   // §11 latency attribution: route-level wall clock (set once, at the very
   // end, on the successful wire; error paths return without it — the
   // router timings are the attribution surface that matters there).
@@ -369,7 +387,10 @@ export async function POST(req: NextRequest) {
   // founder decision 2026-10-02: no sign-in gate either).
   // resolveCanonicalPersona re-reads the SAME registry the roster route
   // serves, so the two surfaces cannot drift.
-  const persona = resolveCanonicalPersona(personaId)!;
+  const persona = resolveCanonicalPersona(personaId);
+  if (!persona) {
+    return NextResponse.json({ error: 'Unknown persona' }, { status: 400 });
+  }
 
   const message = typeof body.message === 'string' ? body.message.trim() : '';
   if (!message) {

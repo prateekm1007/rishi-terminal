@@ -100,7 +100,9 @@ describe("FD-15 — the dashboard ticker's sourced-rows contract (round 54)", ()
   it("the component renders the builder's attribution on every ticker row (Rule 14: the builder is used)", () => {
     // positive control: the ticker map routes through tickerRowFace and
     // renders face.attribution inline
-    expect(client).toContain("tickerRowFace(prices[sym]");
+    // T6: rows read displayPrices (prices with the Today-panel index
+    // snapshot legs applied) — still the ONE builder, Rule 14.
+    expect(client).toContain("tickerRowFace(displayPrices[sym]");
     expect(client).toContain("{face.attribution}");
     // the value renders through the face too (the source-gate reaches the
     // screen, not just the unit tests)

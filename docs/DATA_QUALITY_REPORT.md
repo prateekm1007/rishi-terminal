@@ -14,8 +14,8 @@ duplicate when its whole six-value tuple is identical to another row's.
 | Metric | Value |
 |---|---|
 | Rows in the dataset | 898 |
-| Rows sharing their whole six-ratio tuple | 377 (42.0 %) |
-| Distinct duplicated tuples | 90 |
+| Rows sharing their whole six-ratio tuple | 379 (42.2 %) |
+| Distinct duplicated tuples | 91 |
 | Largest single group | 47 rows |
 
 1. `null|null|14|0.5|15|10` — 47 rows: CARTRADE, CHALET, DELTACORP, DFL, DISH, DRONEAERO, EASEMYTRIP, ESAFSFB, …
@@ -33,6 +33,6 @@ duplicate when its whole six-value tuple is identical to another row's.
   `test/dataQuality.ratioDuplicates.test.ts` recomputes it on every run so the
   number cannot drift away from the dataset.
 - **Not fixed by nulling the values here.** Replacing them with `null` would
-  blank the `/stocks` table for 377 rows without adding a
+  blank the `/stocks` table for 379 rows without adding a
   single real observation. Real values arrive only from an authorised
   fundamentals feed (blocked on the filing/licence lane).

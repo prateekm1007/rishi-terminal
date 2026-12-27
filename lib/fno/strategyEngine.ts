@@ -68,7 +68,7 @@ export const LOT_SIZES: Record<string, number> = {
   HDFCBANK: 550,
   ICICIBANK: 700,
   SBIN:     1500,
-  TATAMOTORS: 1100,
+  TMPV: 1100,
   DEFAULT:  100,
 };
 

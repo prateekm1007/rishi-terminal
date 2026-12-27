@@ -11,6 +11,8 @@ import {
 
 /**
  * Consultant audit 2026-12-27 (Lane B): "377 of 896 duplicate 6-ratio rows"
+ * — 379 of 898 after the T8 listings (ETERNAL/JIOFIN identity-only rows
+ * carry null tuples and legitimately join the duplicate census).
  * — placeholder records whose whole six-ratio tuple is identical to another
  * record's, presented beside real company data (C1/C29).
  *
@@ -81,16 +83,18 @@ describe('ratio-duplicate audit', () => {
 
 describe('Nifty 50 universe coverage (audit 2026-12-27, Lane B)', () => {
   it('tracks the constituents the audit found missing', () => {
-    for (const symbol of ['ETERNAL', 'JIOFIN', 'SHRIRAMFIN', 'TATAMOTORS', 'BAJAJAUTO']) {
+    for (const symbol of ['ETERNAL', 'JIOFIN', 'SHRIRAMFIN', 'TMPV', 'BAJAJ-AUTO']) {
       expect(STOCKS[symbol], `${symbol} must be a registry row`).toBeTruthy();
     }
   });
 
   it('carries the current names, not the pre-rename ones', () => {
-    expect(STOCKS.TATAMOTORS.name).toBe('Tata Motors Passenger Vehicles');
+    expect(STOCKS.TMPV.name).toBe('Tata Motors Passenger Vehicles');
     expect(STOCKS.SHRIRAMFIN.name).toBe('Shriram Finance');
-    // the retired NSE symbol still resolves to the live row
+    // the retired NSE symbols still resolve to the live rows
     const aliases = JSON.parse(readFileSync(resolve(process.cwd(), 'lib/registry/tickerAliases.json'), 'utf8'));
+    expect(aliases.TATAMOTORS).toBe('TMPV');
+    expect(aliases.BAJAJAUTO).toBe('BAJAJ-AUTO');
     expect(aliases.SRTRANSFIN).toBe('SHRIRAMFIN');
     expect(aliases.ZOMATO).toBe('ETERNAL');
   });

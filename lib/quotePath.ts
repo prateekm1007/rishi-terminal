@@ -24,7 +24,8 @@
 //   symbols this request claimed (its 60 s instance cache + measurement
 //   ledger keep working unchanged).
 
-import { cachedQuote, cachedQuoteBatch, peekCachedQuote, peekCachedQuotes, type CachedQuote, type QuoteCacheBatchResult } from "@/lib/quoteCache";
+import { cachedQuote, cachedQuoteBatch, peekCachedQuote, peekCachedQuotes, readMergedQuote, type CachedQuote, type QuoteCacheBatchResult } from "@/lib/quoteCache";
+import { mergeObservations } from "@/lib/quotes/observation"; // T6: newest observation wins
 import type { MarketState } from "@/lib/marketHours";
 import { TOP_CRYPTO, WORLD_MARKETS } from "@/lib/dashboardSymbols";
 import { CRYPTO_SYMBOL_SET } from "@/lib/registry/cryptoSymbols"; // PR-1

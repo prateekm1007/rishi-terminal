@@ -83,9 +83,9 @@ for (const s of universe) {
   if (ncav <= 0) {
     ncavLE0++;
     // the OLD pre-W4 Soros code path: ptn = price / max(1, ncav) = price
-    const ptn = s.price / Math.max(1, ncav);
+    const ptn = (s.price ?? 0) / Math.max(1, ncav);
     const oldReflex = clamp(ptn < 1 ? 100 : ptn < 2 ? 75 : ptn < 3 ? 50 : Math.max(0, 100 - ptn * 15));
-    ncavRows.push({ sym: s.symbol, oldSorosReflex: oldReflex, price: s.price });
+    ncavRows.push({ sym: s.symbol, oldSorosReflex: oldReflex, price: s.price ?? 0 });
   }
 }
 console.log(`\nDegenerate-denominator incidence (claimed: bvps<=0: 0, tl<=0: 0, ncav<=0: 37):`);

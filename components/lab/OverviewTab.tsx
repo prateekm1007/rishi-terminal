@@ -18,6 +18,7 @@ import {
   maxDrawdownPct, computeBeta, calcXIRR, pickBestWorst,
   type HistoryPoint
 } from './helpers';
+import { councilReadingForSpreads } from '@/lib/lab/councilSpread';
 import InfoTip from '@/components/lab/InfoTip';
 import { CouncilVerdictCard } from '@/components/lab/CouncilVerdictCard';
 import { computePortfolioCouncil } from '@/lib/lab/portfolioCouncil';

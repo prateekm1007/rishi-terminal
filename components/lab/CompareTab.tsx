@@ -95,21 +95,24 @@ function fmt(v: number | null, dec = 1, suffix = ''): string {
   return v.toFixed(dec) + suffix;
 }
 
-function fmtCr(v: number): string {
-  if (v <= 0) return '—';
+function fmtCr(v: number | null): string {
+  if (v === null || !Number.isFinite(v) || v <= 0) return '—';
   if (v >= 100000) return (v / 100000).toFixed(1) + 'L Cr';
   return (v / 100).toFixed(0) + ' Cr';
 }
 
 interface Props {
   rows: SlimStockRow[];
+  // Optional initial selection (SSR/tests + deep links). Production callers
+  // omit it and the localStorage restore below remains authoritative.
+  initialSymbols?: string[];
 }
 
-export default function CompareTab({ rows }: Props) {
+export default function CompareTab({ rows, initialSymbols }: Props) {
   const { t } = useLanguage();
   const rowMap = useMemo(() => new Map(rows.map(r => [r.symbol, r])), [rows]);
   const [verdictUpgrades, setVerdictUpgrades] = useState<Record<string, RishiScore[]>>({});
-  const [symbols, setSymbols] = useState<string[]>([]);
+  const [symbols, setSymbols] = useState<string[]>(initialSymbols ?? []);
   const [viewMode, setViewMode] = useState<ViewMode>('matrix');
   const [addSymbol, setAddSymbol] = useState('');
   const [error, setError] = useState('');
@@ -283,15 +286,24 @@ export default function CompareTab({ rows }: Props) {
         const live = prices[sym]?.price ?? null; // T14: no seed fallback
         // PR-O: no observation is null (rendered "—"), never 0.
         const chg = prices[sym]?.changePercent24h ?? null;
-        // Rule 16: live marketCap may be null (unreported) — fall back to
-        // the seed baseline, never divide a coerced 0.
+        // B5/C34: bulkFund marketCap is ALREADY ₹ Cr (the
+        // useFundamentals contract) and the seed baseline row.mktcap is
+        // crore too — never divide by 10^7 again. Unknown stays null.
         const fundMktcapRaw = bulkFund[row.symbol]?.marketCap;
-        const liveMktcap = fundMktcapRaw != null && fundMktcapRaw > 0 ? fundMktcapRaw / 10000000 : row.mktcap;
-        const fcfYield = liveMktcap > 0 && row.fcf ? (row.fcf / liveMktcap) * 100 : 0;
+        const liveMktcap =
+          fundMktcapRaw != null && fundMktcapRaw > 0
+            ? fundMktcapRaw
+            : row.mktcap != null && row.mktcap > 0
+              ? row.mktcap
+              : null;
+        const fcfYield =
+          liveMktcap !== null && typeof row.fcf === 'number' && Number.isFinite(row.fcf)
+            ? (row.fcf / liveMktcap) * 100
+            : null;
         // T14/N1: P/B from the live quote and book value only — the seed
         // price is never presented as current.
         const bookValue = bulkFund[row.symbol]?.bookValue;
-        const pb = live && bookValue && bookValue > 0 ? live / bookValue : 0;
+        const pb = live && bookValue && bookValue > 0 ? live / bookValue : null;
 
         // Extract pillar scores by matching full names
         const pillarScores: Record<string, number | null> = {};
@@ -306,13 +318,13 @@ export default function CompareTab({ rows }: Props) {
           sector: row.sector ?? '—',
           live,
           changePct: chg,
-          pe: bulkFund[row.symbol]?.pe ?? row.pe ?? 0,
+          pe: bulkFund[row.symbol]?.pe ?? row.pe ?? null,
           pb,
-          roe: bulkFund[row.symbol]?.roe ?? row.roe ?? 0,
-          roce: bulkFund[row.symbol]?.roce ?? 0,
-          de: row.de ?? 0,
+          roe: bulkFund[row.symbol]?.roe ?? row.roe ?? null,
+          roce: bulkFund[row.symbol]?.roce ?? null,
+          de: row.de ?? null,
           fcfYield,
-          mktcap: liveMktcap ?? row.mktcap ?? 0,
+          mktcap: liveMktcap,
           consensus: row.consensus,
           category: row.category,
           tension: row.tension,

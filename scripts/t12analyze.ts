@@ -14,7 +14,7 @@ for (const s of Object.values(STOCKS)) {
   const key = normalize(s.name);
   (groups[key] ??= []).push({
     symbol: s.symbol, name: s.name, sector: s.sector,
-    price: s.price, mktcap: s.mktcap, rev: s.rev,
+    price: s.price ?? 0, mktcap: s.mktcap, rev: s.rev,
     pe: s.pe, roe: s.roe, promo: s.promo, bvps: s.bvps,
   });
 }

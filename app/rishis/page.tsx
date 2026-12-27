@@ -91,15 +91,25 @@ export default function ChatWithRishisPage() {
     setIsLoading(true);
 
     try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          personaId: selectedRishi.id,
-          history: currentMessages,
-          message: trimmed,
-        }),
-      });
+      // T4: bounded wait — a hung upstream must fail into the clean
+      // notice below, never spin forever.
+      const abort = new AbortController();
+      const timer = setTimeout(() => abort.abort(), 30_000);
+      let res: Response;
+      try {
+        res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            personaId: selectedRishi.id,
+            history: currentMessages,
+            message: trimmed,
+          }),
+          signal: abort.signal,
+        });
+      } finally {
+        clearTimeout(timer);
+      }
 
       // P0 (audit 2026-12-27): a failed round trip used to reach the user as
       // the parser's own words — `res.json()` on an empty/HTML/truncated

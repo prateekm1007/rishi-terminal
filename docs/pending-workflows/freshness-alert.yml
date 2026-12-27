@@ -1,0 +1,78 @@
+# Freshness alarm (audit 2026-12-27, item 2).
+#
+# The gap this closes: on 2026-12-27T11:46Z the licence-safe status endpoint
+# reported `cmc-crypto` STALE — BTC observed 06:56Z against a 2h budget — and
+# NOTHING failed. A stale feed is not a cosmetic issue: the panel above it
+# renders an old number inside a page that looks current, which is precisely
+# the class of lie this product refuses to tell. The status page already knew;
+# nobody was listening, because a page only speaks when a human opens it.
+#
+# So the same public endpoint the audit read is polled on a schedule, and a
+# feed outside its register budget turns this workflow red. Red is the alarm:
+# GitHub notifies the owner, and the run's job summary names the offender with
+# its age and budget. No new secret, no new service — the endpoint is public
+# and read-only.
+#
+# What this workflow deliberately does NOT do: fail on UNLICENSED or
+# NOT_CONFIGURED. Those are licence and founder-key states (four keys are
+# still absent from the host — see docs/PROVIDERS-LIVE-WIRING-2026-12-27.md),
+# not outages. A build that goes red for a key nobody has added yet trains
+# people to ignore red builds, which is worse than no alarm at all.
+#
+# Cadence: every 30 minutes, offset from the ingest lanes (which run at
+# :00/:30 every third hour and :19 daily) so this reads the RESULT of a run
+# rather than landing in the same minute as one. The check costs one HTTP GET.
+
+name: freshness-alert
+
+on:
+  schedule:
+    - cron: "12,42 * * * *"
+  workflow_dispatch:
+    inputs:
+      warn_only:
+        description: "Report offenders without failing the run"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: freshness-alert
+  cancel-in-progress: false
+
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Same host variable the quote warmer uses; falls back to the Vercel
+      # deployment the audit actually measured.
+      RISHI_BASE_URL: ${{ vars.RISHI_BASE_URL || 'https://rishi-terminal.vercel.app' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      # No `npm ci`: this script is dependency-free on purpose, so the alarm
+      # cannot be silenced by a broken lockfile or a registry outage.
+      - name: Check every required feed against its register budget
+        env:
+          WARN_ONLY: ${{ inputs.warn_only }}
+        run: |
+          set -uo pipefail
+          ARGS=()
+          if [ "$WARN_ONLY" = "true" ]; then ARGS+=(--warn-only); fi
+          node scripts/ci/checkFeedFreshness.mjs "${ARGS[@]}" | tee /tmp/freshness.txt
+          code=${PIPESTATUS[0]}
+          {
+            echo "### Feed freshness"
+            echo ""
+            echo '```'
+            cat /tmp/freshness.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"

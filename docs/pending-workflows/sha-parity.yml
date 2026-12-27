@@ -1,0 +1,84 @@
+# One deployment, one SHA (audit 2026-12-27, item 1).
+#
+# Evidence: Vercel served `ad448c9f` (node v24.24.0) while the AWS ECS host
+# served `fb26217c` (node v22.24.0), one merge behind. The same URL path
+# answered with 896 rows on one host and 898 on the other; a reviewer reading
+# either page could not tell which build they were auditing, and a founder
+# clicking through "the site" was clicking through two products. `/api/version`
+# existed all along — nothing compared it to anything.
+#
+# This gate compares it every hour, on every push to main, and on demand.
+# It fails when:
+#   - two hosts serve different commits (the original defect);
+#   - a host answers with no 40-hex sha (a build that cannot name itself);
+#   - the SHA is not the one under review (`--expect`), i.e. a lagging deploy
+#     after a merge — the "merged ≠ deployed" trap C6 names;
+#   - no host answers at all.
+#
+# Hosts come from the `PROD_BASE_URLS` repository variable (comma-separated),
+# falling back to the two known hosts. Set the variable once the ECS URL
+# changes; until then the fallback keeps the original pair compared.
+#
+# This gate is READ-ONLY and needs no secret: `/api/version` is public.
+
+name: sha-parity
+
+on:
+  schedule:
+    - cron: "23 * * * *" # hourly, off the :00 boundary every other lane uses
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      expect_sha:
+        description: "Require every host to serve this 40-hex sha (blank = require agreement only)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sha-parity
+  cancel-in-progress: false
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PROD_BASE_URLS: ${{ vars.PROD_BASE_URLS }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      # No `npm ci`: the gate is dependency-free, so a broken lockfile cannot
+      # make "one SHA" unverifiable.
+      - name: Compare /api/version across every host
+        env:
+          EXPECT_INPUT: ${{ github.event.inputs.expect_sha || '' }}
+        run: |
+          set -uo pipefail
+          # On a push to main, the commit that SHOULD be everywhere is the one
+          # just pushed: a lagging host is then a real finding, not noise.
+          EXPECT="${EXPECT_INPUT}"
+          if [ -z "$EXPECT" ] && [ "${{ github.event_name }}" = "push" ]; then
+            EXPECT="${{ github.sha }}"
+          fi
+          ARGS=()
+          if [ -n "${PROD_BASE_URLS:-}" ]; then ARGS+=(--bases "$PROD_BASE_URLS"); fi
+          if [ -n "$EXPECT" ]; then ARGS+=(--expect "$EXPECT"); fi
+          echo "expecting: ${EXPECT:-agreement only}"
+          node scripts/ci/checkShaParity.mjs "${ARGS[@]}" | tee /tmp/parity.txt
+          code=${PIPESTATUS[0]}
+          {
+            echo "### SHA parity"
+            echo ""
+            echo '```'
+            cat /tmp/parity.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"

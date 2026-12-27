@@ -56,26 +56,29 @@ describe("F007: derived judgements die with the suppressed consensus", () => {
   it("positive control: verdict-allowed data still computes tension and spread", () => {
     // A resolved-metrics input whose fields are live-sourced with fresh
     // asOf (verdicts allowed) must still carry the full judgement set.
+    // asOf is relative to now so the fixture stays inside
+    // LIVE_FRESHNESS_DAYS regardless of calendar date.
+    const freshAsOf = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const live = {
       symbol: "TCS",
       seed: STOCKS["TCS"],
       fields: {
-        pe:        { value: 25,   source: "live", asOf: "2026-12-20" },
-        roe:       { value: 25,   source: "live", asOf: "2026-12-20" },
-        roce:      { value: 30,   source: "live", asOf: "2026-12-20" },
-        de:        { value: 0.5,  source: "live", asOf: "2026-12-20" },
-        opm:       { value: 24,   source: "live", asOf: "2026-12-20" },
-        revcagr:   { value: 10,   source: "live", asOf: "2026-12-20" },
-        epscagr:   { value: 12,   source: "live", asOf: "2026-12-20" },
-        mktcap:    { value: 1200000, source: "live", asOf: "2026-12-20" },
-        bvps:      { value: 100,  source: "live", asOf: "2026-12-20" },
-        promo:     { value: 71,   source: "live", asOf: "2026-12-20" },
-        pb:        { value: 3.5,  source: "live", asOf: "2026-12-20" },
-        fcfMargin: { value: 18,   source: "live", asOf: "2026-12-20" },
+        pe:        { value: 25,   source: "live", asOf: freshAsOf },
+        roe:       { value: 25,   source: "live", asOf: freshAsOf },
+        roce:      { value: 30,   source: "live", asOf: freshAsOf },
+        de:        { value: 0.5,  source: "live", asOf: freshAsOf },
+        opm:       { value: 24,   source: "live", asOf: freshAsOf },
+        revcagr:   { value: 10,   source: "live", asOf: freshAsOf },
+        epscagr:   { value: 12,   source: "live", asOf: freshAsOf },
+        mktcap:    { value: 1200000, source: "live", asOf: freshAsOf },
+        bvps:      { value: 100,  source: "live", asOf: freshAsOf },
+        promo:     { value: 71,   source: "live", asOf: freshAsOf },
+        pb:        { value: 3.5,  source: "live", asOf: freshAsOf },
+        fcfMargin: { value: 18,   source: "live", asOf: freshAsOf },
       },
       stock: STOCKS["TCS"],
       seedStatus: "live",
-      seedCapturedAt: "2026-12-20",
+      seedCapturedAt: freshAsOf,
       pbPriceBasis: "displayed",
     } as unknown as Parameters<typeof getStockScore>[0];
     const report = getStockScore(live);

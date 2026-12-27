@@ -97,18 +97,21 @@ describe("R3/M3 — sanitizeConsensus carries every verdict", () => {
     // D1 (Round 61): seed data suppresses topBull/topBear to null, so the
     // trimming assertions need verdict-ALLOWED input — a live-resolved
     // record (the shape /api/rishis serves for live-overlay symbols).
+    // asOf is relative to now so the fixture stays inside
+    // LIVE_FRESHNESS_DAYS regardless of calendar date.
+    const freshAsOf = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const live = {
       symbol: "RELIANCE",
       seed: STOCKS.RELIANCE,
       fields: Object.fromEntries(
         ["pe", "roe", "roce", "de", "opm", "revcagr", "epscagr", "mktcap", "bvps", "promo", "pb", "fcfMargin"].map((k) => [
           k,
-          { value: 10, source: "live", asOf: "2026-12-20" },
+          { value: 10, source: "live", asOf: freshAsOf },
         ]),
       ),
       stock: STOCKS.RELIANCE,
       seedStatus: "live",
-      seedCapturedAt: "2026-12-20",
+      seedCapturedAt: freshAsOf,
       pbPriceBasis: "displayed",
     } as unknown as Parameters<typeof getStockScore>[0];
     const consensus = getStockScore(live);

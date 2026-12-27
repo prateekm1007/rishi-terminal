@@ -100,14 +100,31 @@ export default function ChatWithRishisPage() {
         }),
       });
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || `API error: ${res.status}`);
+      // Audit 2026-12-27: a failed or non-JSON AI response must never
+      // surface a raw "Unexpected end of JSON input" (or any upstream parse
+      // text) to the user. Read the body once as text and parse it
+      // defensively, mapping every failure to a clean, actionable message.
+      const raw = await res.text();
+      let data: { error?: string; text?: string; provenance?: Message['provenance'] } | null = null;
+      if (raw.trim()) {
+        try {
+          data = JSON.parse(raw);
+        } catch {
+          data = null; // unparseable body — handled below
+        }
       }
 
-      if (!data.text) {
-        throw new Error('Empty response from API');
+      if (!res.ok) {
+        const clean =
+          data?.error ||
+          (raw.trim()
+            ? 'The assistant returned an unreadable response. Please try again.'
+            : 'The assistant is temporarily unavailable. Please try again.');
+        throw new Error(clean);
+      }
+
+      if (!data || typeof data.text !== 'string' || !data.text) {
+        throw new Error('The assistant returned an empty response. Please try again.');
       }
 
       const assistantMsg: Message = {
@@ -121,10 +138,18 @@ export default function ChatWithRishisPage() {
         [selectedRishi.id]: [...updatedHistory, assistantMsg],
       }));
     } catch (err: unknown) {
-      console.error('Chat error:', err);
-      const errorMessage = err instanceof Error ? err.message : 'Something went wrong. Please try again.';
+      console.error('[rishis] chat request failed:', err);
+      // Never show a raw JSON parse / upstream error string. Map to a clean,
+      // human-readable state, and keep the user's draft in the textarea so
+      // they can retry without retyping.
+      const rawMessage = err instanceof Error ? err.message : '';
+      const errorMessage =
+        rawMessage === 'Failed to fetch'
+          ? 'Network error — please check your connection and try again.'
+          : rawMessage || 'Something went wrong. Please try again.';
       setError(errorMessage);
-      // Remove the user message if API failed
+      setInput(trimmed); // keep the draft intact for a retry
+      // Remove the speculative user message if the API failed.
       setChatHistories(prev => ({ ...prev, [selectedRishi.id]: currentMessages }));
     } finally {
       setIsLoading(false);

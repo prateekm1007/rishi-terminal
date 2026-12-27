@@ -48,9 +48,6 @@ function scoreMacroRishi(pair: Omit<ForexPair, 'change24h'> & { change24h: numbe
   if (rishiName === 'George Soros') {
     totalScore = Math.round(carryScore * 0.35 + trendScore * 0.35 + volScore * 0.30);
     reasoning = `Reflexivity lens: ${pair.baseCurrency}/${pair.quoteCurrency} shows ${pair.interestDiff.diff > 0 ? 'positive' : 'negative'} carry of ${pair.interestDiff.diff.toFixed(2)}%. Market bias ${pair.change24h == null ? 'unobserved' : pair.change24h > 0 ? 'bullish' : 'bearish'} on 24h trend.`;
-  } else if (rishiName === 'Ray Dalio') {
-    totalScore = Math.round(pppScore * 0.40 + carryScore * 0.35 + volScore * 0.25);
-    reasoning = `Debt cycle lens: PPP deviation of ${pppDev.toFixed(1)}% signals ${pair.spotRate > pair.pppValue ? 'overvaluation' : 'undervaluation'}. Interest differential ${pair.interestDiff.diff > 0 ? 'favors' : 'disfavors'} ${pair.baseCurrency}.`;
   } else {
     totalScore = Math.round(trendScore * 0.40 + carryScore * 0.35 + volScore * 0.25);
     reasoning = `Macro momentum lens: ${pair.volatility.toFixed(1)}% volatility is ${pair.volatility < 5 ? 'low — trend continuation likely' : 'elevated — caution on sizing'}. Rate differential drives directional bias.`;
@@ -255,7 +252,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
             <div className="card-sacred" style={{ padding: 32, textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: 'linear-gradient(90deg, transparent, var(--accent-gold), transparent)' }} />
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginBottom: 12 }}>3 MACRO RISHI CONSENSUS · HEURISTIC REFERENCE</div>
-              <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring). Rishi names mark simulated lenses on public frameworks — Soros, Dalio and Druckenmiller are real analysts, and these scores are NOT their views.</div>
+              <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring). Rishi names mark simulated lenses on public frameworks — Soros, Druckenmiller, Paul Tudor Jones and Raghuram Rajan are real analysts, and these scores are NOT their views.</div>
               <div style={{ fontSize: 80, fontWeight: 900, fontFamily: 'monospace', color: verdictsAllowedHere ? scoreColor(avgScore) : 'var(--text-muted)', lineHeight: 1 }}>{verdictsAllowedHere ? avgScore : '—'}</div>
               <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8 }}>
                 {verdictsAllowedHere
@@ -410,7 +407,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
                   {pppDeviation === null
                     ? 'PPP deviation unavailable — no spot observation.'
                     : isOvervalued
-                    ? `${livePair.baseCurrency} is overvalued by ${Math.abs(pppDeviation).toFixed(1)}% vs ${livePair.quoteCurrency} based on PPP. Ray Dalio's debt cycle model suggests mean reversion risk.`
+                    ? `${livePair.baseCurrency} is overvalued by ${Math.abs(pppDeviation).toFixed(1)}% vs ${livePair.quoteCurrency} based on PPP. Mean-reversion risk is the key PPP-gap consideration.`
                     : `${livePair.baseCurrency} is undervalued by ${Math.abs(pppDeviation).toFixed(1)}% vs ${livePair.quoteCurrency} based on PPP. Druckenmiller sees potential upside catalyst if macro turns.`}
                 </p>
               </div>
@@ -548,7 +545,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
                     ? 'Carry unavailable — policy-rate differential not observed.'
                     : livePair.interestDiff.diff >= 0 && livePair.interestDiff.quote !== null && livePair.interestDiff.base !== null
                     ? `Borrowing ${livePair.quoteCurrency} at ${livePair.interestDiff.quote.toFixed(2)}% to invest in ${livePair.baseCurrency} at ${livePair.interestDiff.base.toFixed(2)}% yields +${livePair.interestDiff.diff.toFixed(2)}% annually (excluding FX risk). Soros would size this based on trend confirmation.`
-                    : `Negative carry of ${livePair.interestDiff.diff.toFixed(2)}%. ${livePair.baseCurrency} yields less than ${livePair.quoteCurrency}. Dalio suggests this pair needs strong trend momentum to overcome carry drag.`}
+                    : `Negative carry of ${livePair.interestDiff.diff.toFixed(2)}%. ${livePair.baseCurrency} yields less than ${livePair.quoteCurrency}. Negative carry needs strong trend momentum to overcome carry drag.`}
                 </p>
               </div>
             </div>

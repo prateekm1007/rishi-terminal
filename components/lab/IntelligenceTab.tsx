@@ -17,20 +17,16 @@ import { valuePosition } from '@/lib/portfolio/valuation';
 import { useLanguage } from '../../lib/language';
 import InfoTip from '@/components/lab/InfoTip';
 import { computeMacroRegimeFit } from '@/components/lab/helpers';
+import { portfolioSpreadReading, spreadLabelFor } from '@/components/lab/portfolioSpread';
 
 function scoreColor(s: number): string {
   return s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444';
 }
 
-function spreadLabel(spread: number): string {
-  return spread < 20 ? 'Strong Consensus'
-    : spread < 40 ? 'Mild Disagreement'
-    : spread < 60 ? 'Moderate Disagreement'
-    : spread < 80 ? 'Significant Disagreement'
-    : 'Sharp Division';
-}
-
-function spreadColor(spread: number): string {
+// Audit 2026-12-27 (Task 2): null = unobserved -> neutral, never a green
+// "consensus" colour. Label text comes from the shared pure helper.
+function spreadColor(spread: number | null): string {
+  if (spread === null) return '#64748B';
   return spread < 20 ? '#22C55E' : spread < 40 ? '#A3E635' : spread < 60 ? '#F59E0B' : spread < 80 ? '#F97316' : '#EF4444';
 }
 
@@ -94,7 +90,7 @@ export default function IntelligenceTab({ rows }: Props) {
         scores: verdictUpgrades[h.symbol] ?? row?.summaryScores ?? [],
         topBull: row?.topBull ?? undefined,
         topBear: row?.topBear ?? undefined,
-        tensionSpread: row?.tensionSpread ?? 0,
+        tensionSpread: row?.tensionSpread ?? null, // unobserved stays null — never averaged as 0
         tension: row?.tension ?? '—',
         category: row?.category ?? '—',
       };
@@ -145,19 +141,22 @@ export default function IntelligenceTab({ rows }: Props) {
   }, [rishiAverages]);
 
   // Portfolio-wide disagreement
-  const avgSpread = useMemo(() => {
-    if (enriched.length === 0) return 0;
-    return Math.round(enriched.reduce((s, h) => s + h.tensionSpread, 0) / enriched.length);
-  }, [enriched]);
+  // Audit 2026-12-27 Task 2: observed spreads only — unobserved holdings are
+  // excluded, never averaged as 0, and an empty set yields no consensus label.
+  const spreadReading = useMemo(
+    () => portfolioSpreadReading(enriched.map(h => h.tensionSpread)),
+    [enriched],
+  );
+  const avgSpread = spreadReading.avg;
 
   // Knowledge gaps: holdings where ANY metric flags an issue
   const knowledgeGaps = useMemo(() => {
-    return enriched.filter(h => h.score < 55 || h.tensionSpread > 40).map(h => ({
+    return enriched.filter(h => h.score < 55 || (h.tensionSpread !== null && h.tensionSpread > 40)).map(h => ({
       symbol: h.symbol,
       name: h.row?.name ?? h.symbol,
       score: h.score,
       spread: h.tensionSpread,
-      issue: h.score < 55 && h.tensionSpread > 40
+      issue: h.score < 55 && h.tensionSpread !== null && h.tensionSpread > 40
         ? 'Low score + High conflict'
         : h.score < 55
         ? 'Low Rishi conviction'
@@ -282,8 +281,8 @@ export default function IntelligenceTab({ rows }: Props) {
 
           <div style={{ padding: 16, background: 'rgba(212,175,55,0.05)', border: '1px solid rgba(212,175,55,0.2)', borderRadius: 8 }}>
             <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 8 }}><InfoTip term="Disagreement Index" icon={true}>{t("intel.disagreementIndex")}</InfoTip></div>
-            <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 28, color: spreadColor(avgSpread) }}>{avgSpread}</div>
-            <div style={{ fontSize: 12, color: spreadColor(avgSpread), marginTop: 6 }}>{spreadLabel(avgSpread)}</div>
+            <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 28, color: spreadColor(avgSpread) }}>{avgSpread ?? '—'}</div>
+            <div style={{ fontSize: 12, color: spreadColor(avgSpread), marginTop: 6 }}>{avgSpread === null ? 'Unavailable — no council scores yet' : spreadLabelFor(avgSpread)}</div>
             <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>Avg spread across {enriched.length} holding{enriched.length !== 1 ? 's' : ''}</div>
           </div>
 
@@ -371,7 +370,7 @@ export default function IntelligenceTab({ rows }: Props) {
                         );
                       })}
                       <td style={{ padding: '8px 10px', textAlign: 'center', fontFamily: 'monospace', fontSize: 11, color: spreadColor(h.tensionSpread) }}>
-                        {h.tensionSpread}
+                        {h.tensionSpread ?? '—'}
                       </td>
                     </tr>
                   );

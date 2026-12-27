@@ -115,6 +115,8 @@ export function canonicalPriceRegistrySymbol(token: string): string | null {
   const s = token.trim().toUpperCase();
   const alias = BOND_TENOR_ALIASES.get(s);
   if (alias) return alias;
+  const idx = INDEX_DISPLAY_MAP.get(s);
+  if (idx) return idx;
   if (PRICE_REGISTRY_TOKENS.has(s)) return s;
   return null;
 }
@@ -122,6 +124,15 @@ export function canonicalPriceRegistrySymbol(token: string): string | null {
 /** The price layer (lib/livePrice) and history expect forex pairs in the
  * slashed "BASE/QUOTE" spelling; data/forex.ts stores them unslashed. Map
  * every accepted spelling to the slashed canonical form. */
+export const INDEX_DISPLAY_ALIASES: Readonly<Record<string, string>> = {
+  SP500: "SPX",
+  NASDAQ: "IXIC",
+  NIKKEI: "N225",
+  NIFTYBANK: "BANK_NIFTY",
+  NIFTYIT: "NIFTYIT",
+};
+const INDEX_DISPLAY_MAP = new Map(Object.entries(INDEX_DISPLAY_ALIASES));
+
 const FOREX_CANONICAL = new Map<string, string>(
   FOREX_PAIRS.map((f) => [f.symbol.toUpperCase(), (f.pair ?? f.symbol).toUpperCase()]),
 );
@@ -137,6 +148,12 @@ function canonicalise(raw: string): string {
   // R11-05: derived bare-tenor bond aliases ("10Y" -> IN10YS).
   const tenor = BOND_TENOR_ALIASES.get(noSlash);
   if (tenor) return tenor;
+  // PR-3: index DISPLAY ids (data/indexes.ts: SP500/NASDAQ/NIKKEI/
+  // NIFTYBANK/NIFTYIT) canonicalise to the wire vocabulary /api/prices
+  // and YAHOO_INDEX_SYMBOLS speak — without this they 400'd or resolved
+  // to nothing. Targets are pinned to YAHOO_INDEX_SYMBOLS keys by test.
+  const idx = INDEX_DISPLAY_MAP.get(noSlash);
+  if (idx) return idx;
   return s;
 }
 

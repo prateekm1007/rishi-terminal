@@ -331,6 +331,9 @@ export const YAHOO_INDEX_SYMBOLS: Record<string, string> = {
   NIFTY50:    '^NSEI',
   SENSEX:     '^BSESN',
   BANK_NIFTY: '^NSEBANK',
+  // PR-3: Nifty IT display id (data/indexes) gets its wire symbol —
+  // previously it normalized but resolved to no Yahoo quote at all.
+  NIFTYIT:     '^CNXIT',
   SPX:        '^GSPC',
   DJI:        '^DJI',
   IXIC:       '^IXIC',

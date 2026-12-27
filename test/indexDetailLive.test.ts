@@ -52,8 +52,10 @@ describe("C3 — index detail page consumes the live feed", () => {
     const all = [...INDIAN_INDEXES, ...GLOBAL_INDEXES];
     const syms = feedSymbolsForIndexes(all);
     expect(new Set(syms)).toEqual(new Set(Object.values(INDEX_FEED_SYMBOLS)));
-    // No feed exists for these — they must stay honestly unavailable.
-    for (const s of ["NIFTYMIDCAP", "NIFTYSMALL", "NIFTYIT"]) {
+    // PR-3: NIFTYIT gained a verified wire symbol (^CNXIT) and left
+    // this list. No feed exists for the remaining two — they must stay
+    // honestly unavailable until a mapping is probe-verified.
+    for (const s of ["NIFTYMIDCAP", "NIFTYSMALL"]) {
       expect(INDEX_FEED_SYMBOLS[s]).toBeUndefined();
     }
   });

@@ -22,6 +22,7 @@ The confirmations above do not invent storage, quotation, attribution, term, or 
 | D1 | Isolate only unique D1 work absent from main; #466 is already cleared. |
 | Merge order | #464/C17 `f7d3b4e` → #467/D2 `e01ed8e` → D3 `5764331`; 5/5 and at least 60 minutes between production merges. |
 | Security and ownership | D0 / #450 / #451 / Constitution v3 / D1 #466 are cleared; never echo credentials; use isolated worktrees and disjoint scopes. |
+| Provider keys + research tiers (2026-12-27) | Founder delegated all owner actions for the live-keys loop (`I delegate all owners actions to you`) and supplied six provider keys in-session. Decision recorded: free/research-only tiers (FMP, Finnhub, Alpha Vantage, Twelve Data, CoinGecko Demo) are wired ONLY behind `DATA_MODE=prototype` / `ALLOW_RESEARCH_ONLY_FEEDS=true`, tagged research-only/PROTOTYPE, fail-closed unavailable otherwise; their `FEED_LICENCE_REGISTER` rows stay `unlicensed` and `publicSurface: false` until a commercial instrument is archived in its own PR (`letterRef` unchanged). A working key is not a licence. |
 
 These are recorded directives, not claims that owner actions or remote merges have occurred. Recheck live `main` and PRs before reporting current status (C24).
 
@@ -43,11 +44,13 @@ The GitHub Actions → Supabase lane (`FEED_LICENCE_REGISTER` in `lib/licensing.
 | # | Action | Why it blocks | Exact step |
 |---|---|---|---|
 | OA-1 | Clear Vercel 402 `DEPLOYMENT_DISABLED` | Production deploys + the legacy Vercel-cron ingest routes cannot run; the new lane is deliberately independent of this | Vercel dashboard → billing/usage for the project (no CLI/API equivalent) |
-| OA-2 | Issue a free CoinMarketCap Basic key | `cmc-crypto` stays mechanically NOT_CONFIGURED until `CMC_API_KEY` exists (no keyless substitute is wired) | Register at coinmarketcap.com → set repo/environment secret `CMC_API_KEY` |
-| OA-3 | Decide CoinGecko: paid plan ($29/mo) vs CMC Basic switch | CoinGecko public/Demo terms do not grant commercial use; the register blocks it for public surfaces meanwhile | Founder picks one; register row updates in the same PR either way |
+| OA-2 | Issue a free CoinMarketCap Basic key | `cmc-crypto` stays mechanically NOT_CONFIGURED until `CMC_API_KEY` exists (no keyless substitute is wired) | Register at coinmarketcap.com → set repo/environment secret `CMC_API_KEY` | **Status 2026-12-27: key present server-side, verified live** — `cmc-crypto` FRESH on Vercel `/api/ingest/licence-safe/status` (BTC/ETH observed 2026-12-27T06:56Z, publicEligible true). Presence by name only; the value's origin is not recorded here. |
+| OA-3 | Decide CoinGecko: paid plan ($29/mo) vs CMC Basic switch | CoinGecko public/Demo terms do not grant commercial use; the register blocks it for public surfaces meanwhile | Founder picks one; register row updates in the same PR either way | **Status 2026-12-27: founder supplied a Demo key and ordered the prototype-only fallback** (`coingecko-demo-crypto` register row, `DATA_MODE=prototype` gate). The commercial paid-vs-CMC decision remains open; Demo data never becomes a licensed/LIVE public surface under this row. |
 | OA-4 | Verify RBI DBIE reuse terms | `rbi-dbie-macro` stays NOT WIRED (unlicensed) until terms are recorded | Founder/counsel confirms reuse in writing; row flips in that PR |
 
 Not required: a FRED API key (the lane reads keyless fredgraph.csv DGS series). FD-33 above is unchanged by this lane and remains awaiting the founder's accept/decline.
+
+| OA-5 | Set repo secret `VERCEL_TOKEN` and dispatch the one-time sync: `gh workflow run licence-safe-ingest.yml -f mode=sync-secrets -f report_issue=<issue>` (PAT with Actions write; sandbox tokens are integration-scoped and cannot dispatch — verified 403, 2026-12-27) | `VERCEL_TOKEN` is the only store the sandbox cannot reach: Vercel env presence is otherwise verified live via `/api/ingest/licence-safe/status` `configuredEnv`. The sync job probe-verifies each key HTTP 200, then creates only MISSING Vercel (production+preview) and AWS `rishi-terminal/runtime` entries — existing values never overwritten. The weekly `probe-keys` schedule needs no dispatch. The workflow-file changes ship as `docs/evidence/round-live-loop/provider-probe-workflows.patch` in the integration PR because the agent sandbox's GitHub-App token cannot push `.github/workflows/**` (verified 403 `workflows` permission, 2026-12-27); apply + push them with a PAT carrying workflow write, then dispatch. | Set the six provider keys as repo secrets too (same names), then run the command above once; read the report comment. |
 
 ## Supersessions
 

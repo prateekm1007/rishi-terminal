@@ -128,7 +128,9 @@ async function fetchCoinGeckoSeries(symbol: string, tf: Timeframe) {
 
   // Optional CoinGecko Demo key: header-only (never in the URL), absent key
   // keeps the keyless public path unchanged.
-  const demoKey = (process.env.COINGECKO_API_KEY ?? "").trim();
+  const demoKey =
+    (process.env.COINGECKO_DEMO_API_KEY ?? "").trim() ||
+    (process.env.COINGECKO_API_KEY ?? "").trim();
   const res = await fetch(url, {
     headers: {
       "Accept": "application/json",

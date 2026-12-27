@@ -11,6 +11,11 @@
  *   change = null (unless a 24h comparison was actually disclosed — e.g. the
  *                   Yahoo forex path, which MUST keep its real change)
  *
+ * 2026-12-27 (P2 contract change): the hardcoded static US yields were
+ * DELETED. US2Y now resolves FRED-live -> stored CACHED -> null; with
+ * both unavailable the honest answer is null (Unavailable), never a
+ * STATIC invented yield — and never a fabricated change 0.
+ *
  * Rule 21: written first, watched FAIL on main (change === 0 from all three
  * ExchangeRate return sites and the static-yields-us fallback).
  */
@@ -70,17 +75,31 @@ describe("R9 §16 — ExchangeRate-API fallback: rate observed, change null", ()
   });
 });
 
-describe("R9 §16 — static US reference yields carry no change observation", () => {
-  it("US2Y with FRED unavailable → STATIC with change null, never 0", async () => {
-    // FRED's CSV parse fails against this JSON body → the static reference
-    // serves, honestly labelled STATIC — and with NO change observation.
+describe("R9 §16 — US yields: stored-or-null, never a static invented yield (2026-12-27)", () => {
+  it("US2Y with FRED unavailable and nothing stored → null, never STATIC, never change 0", async () => {
+    // FRED's CSV parse fails against this JSON body and no stored
+    // observation exists in this environment → fail closed to null.
+    // (Runs first in this file: the bond-yield cache starts cold.)
     mockFetchWith(() => new Response(ER_API_TABLE, { status: 200 }));
     const r = await fetchLivePrice("US2Y");
+    expect(r).toBeNull();
+  });
+
+  it("US2Y via FRED CSV: price observed, change is the disclosed pp delta, percent stays null (C36)", async () => {
+    mockFetchWith(
+      () =>
+        new Response("DATE,DGS2\n2026-12-22,4.20\n2026-12-23,4.10\n", {
+          status: 200,
+          headers: { "Content-Type": "text/csv" },
+        }),
+    );
+    const r = await fetchLivePrice("US2Y");
     expect(r).not.toBeNull();
-    expect(r?.source).toBe("static-yields-us");
-    expect(r?.status).toBe("STATIC");
-    expect(r?.price).toBeGreaterThan(0);
-    expect(r?.change).toBeNull(); // RED on main: 0
+    expect(r?.source).toBe("fred-csv");
+    expect(r?.status).toBe("LIVE");
+    expect(r?.price).toBeCloseTo(4.1, 6);
+    expect(r?.change).toBeCloseTo(-0.1, 6);
+    expect(r?.changePercent24h).toBeNull();
   });
 });
 

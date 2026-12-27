@@ -135,6 +135,7 @@ if (exampleNames.length === 0) {
 // so a missing key degrades a feed instead of failing the env gate.
 const OPTIONAL_IN_PRODUCTION = [
   "COINGECKO_API_KEY",
+  "COINGECKO_DEMO_API_KEY",
   "FINNHUB_API_KEY",
   "ALPHA_VANTAGE_API_KEY",
   "TWELVE_DATA_API_KEY",

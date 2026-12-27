@@ -42,6 +42,7 @@ describe("configuredEnvNames", () => {
       "ALPHA_VANTAGE_API_KEY",
       "TWELVE_DATA_API_KEY",
       "COINGECKO_API_KEY",
+      "COINGECKO_DEMO_API_KEY",
     ]);
   });
 });

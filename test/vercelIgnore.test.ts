@@ -98,6 +98,13 @@ describe("vercel-ignore.sh (X1 ignored-build-step gate)", () => {
     expect(runScript(cwd)).toBe(0);
   });
 
+  it("skips (exit 0) when only .github/workflows/** changed (2026-12-27: workflow-only merges owe no Vercel build; the deployed bundle is unchanged)", () => {
+    const cwd = makeRepo();
+    write(cwd, ".github/workflows/quotes-warm.yml", "name: quotes-warm\n");
+    commitAll(cwd, "workflow only");
+    expect(runScript(cwd)).toBe(0);
+  });
+
   it("builds (exit non-zero) when app code changed", () => {
     const cwd = makeRepo();
     write(cwd, "app/api/chat/route.ts", "export {};\n");

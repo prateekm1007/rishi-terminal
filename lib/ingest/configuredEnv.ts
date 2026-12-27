@@ -13,6 +13,7 @@ export const PROVIDER_ENV_NAMES = [
   "ALPHA_VANTAGE_API_KEY",
   "TWELVE_DATA_API_KEY",
   "COINGECKO_API_KEY",
+  "COINGECKO_DEMO_API_KEY",
 ] as const;
 
 /** Names from `names` whose env value is non-empty and not a template placeholder. */

@@ -341,6 +341,87 @@ export const FEED_LICENCE_REGISTER: readonly FeedLicenceRow[] = [
     publicSurface: false,
     note: "CoinGecko Demo/public terms require attribution and do not grant commercial use; commercial plans start at $29/mo (audit). FOUNDER DECISION: paid CoinGecko vs the CMC Basic switch above. The pre-existing runtime CoinGecko path in lib/livePrice.ts is grandfathered code, not a rights claim; this lane never persists or newly serves CoinGecko data.",
   },
+  // Research-only free tiers (founder order 2026-12-27): wired ONLY
+  // behind the DATA_MODE=prototype gate in lib/ingest/researchFeeds,
+  // tagged research-only/PROTOTYPE, never stored or publicly served by
+  // this lane. display stays "unlicensed" until/unless a commercial
+  // instrument is recorded here in its own PR (C26) — a working key is
+  // not a licence.
+  {
+    id: "fmp-quotes",
+    providerId: "fmp",
+    dataset: "quotes",
+    display: "unlicensed",
+    derived: "unlicensed",
+    storage: false,
+    redistribution: false,
+    attribution: "Financial Modeling Prep (research-only)",
+    freshnessBudgetMs: 1 * H,
+    cadence: "n/a — prototype-gated adapter only (DATA_MODE=prototype)",
+    publicSurface: false,
+    requiresKey: "FMP_API_KEY",
+    note: "FMP free tier is research-only under its terms. Prototype gate only (DATA_MODE=prototype via lib/ingest/researchFeeds): tagged research-only/PROTOTYPE, fail-closed unavailable on 403/429/empty; never licensed, never LIVE, never stored by this lane.",
+  },
+  {
+    id: "finnhub-quotes",
+    providerId: "finnhub",
+    dataset: "quotes",
+    display: "unlicensed",
+    derived: "unlicensed",
+    storage: false,
+    redistribution: false,
+    attribution: "Finnhub (research-only)",
+    freshnessBudgetMs: 1 * H,
+    cadence: "n/a — prototype-gated adapter only (DATA_MODE=prototype)",
+    publicSurface: false,
+    requiresKey: "FINNHUB_API_KEY",
+    note: "Finnhub free tier is research-only. Prototype gate only (DATA_MODE=prototype via lib/ingest/researchFeeds): tagged research-only/PROTOTYPE, fail-closed unavailable on 403/429/empty; never licensed, never LIVE, never stored by this lane.",
+  },
+  {
+    id: "alphavantage-quotes",
+    providerId: "alphavantage",
+    dataset: "quotes",
+    display: "unlicensed",
+    derived: "unlicensed",
+    storage: false,
+    redistribution: false,
+    attribution: "Alpha Vantage (research-only)",
+    freshnessBudgetMs: 1 * H,
+    cadence: "n/a — prototype-gated adapter only (DATA_MODE=prototype)",
+    publicSurface: false,
+    requiresKey: "ALPHA_VANTAGE_API_KEY",
+    note: "Alpha Vantage free tier (25 calls/day) is research-only. Prototype gate only (DATA_MODE=prototype via lib/ingest/researchFeeds) with a 6h success cache: tagged research-only/PROTOTYPE, fail-closed unavailable on 403/429/empty; never licensed, never LIVE, never stored by this lane.",
+  },
+  {
+    id: "twelvedata-quotes",
+    providerId: "twelvedata",
+    dataset: "quotes",
+    display: "unlicensed",
+    derived: "unlicensed",
+    storage: false,
+    redistribution: false,
+    attribution: "Twelve Data (research-only)",
+    freshnessBudgetMs: 1 * H,
+    cadence: "n/a — prototype-gated adapter only (DATA_MODE=prototype)",
+    publicSurface: false,
+    requiresKey: "TWELVE_DATA_API_KEY",
+    note: "Twelve Data free tier is research-only. Prototype gate only (DATA_MODE=prototype via lib/ingest/researchFeeds): tagged research-only/PROTOTYPE, fail-closed unavailable on 403/429/empty; never licensed, never LIVE, never stored by this lane.",
+  },
+  {
+    id: "coingecko-demo-crypto",
+    providerId: "coingecko",
+    dataset: "crypto-prices",
+    display: "unlicensed",
+    derived: "unlicensed",
+    storage: false,
+    redistribution: false,
+    attribution: "CoinGecko Demo (research-only)",
+    freshnessBudgetMs: 1 * H,
+    cadence: "n/a — prototype-gated fallback only (DATA_MODE=prototype)",
+    publicSurface: false,
+    requiresKey: "COINGECKO_DEMO_API_KEY",
+    note: "CoinGecko Demo terms are attribution-only and grant no commercial use (see coingecko-crypto-public). The demo key may backfill a missing CMC coin ONLY behind the prototype gate (DATA_MODE=prototype via lib/ingest/researchFeeds), tagged research-only/PROTOTYPE — never a licensed or LIVE public surface, never stored by this lane.",
+  },
   {
     id: "gleif-lei",
     providerId: "gleif",
@@ -418,4 +499,23 @@ export function feedPublicEligible(id: string, presentEnv: ReadonlySet<string>):
 export function feedStorageEligible(id: string, presentEnv: ReadonlySet<string>): boolean {
   const row = feedLicenceRow(id);
   return !!row && row.storage && row.display === "licensed" && keySatisfied(row, presentEnv);
+}
+
+/**
+ * The prototype gate for research-only tiers (founder order 2026-12-27;
+ * single source of truth — lib/ingest/researchFeeds delegates here).
+ * Enabled iff DATA_MODE is exactly "prototype" or
+ * ALLOW_RESEARCH_ONLY_FEEDS is exactly "true" (trimmed, case-insensitive).
+ * Anything else — unset, "production", a typo — is OFF: a typo must fail
+ * toward not serving unlicensed data. Pure and client-safe: the server
+ * passes its own env values in; the client can never widen this.
+ */
+export function researchFeedGateEnabled(
+  dataMode: string | undefined,
+  allowResearchOnlyFeeds: string | undefined,
+): boolean {
+  return (
+    (dataMode ?? "").trim().toLowerCase() === "prototype" ||
+    (allowResearchOnlyFeeds ?? "").trim().toLowerCase() === "true"
+  );
 }

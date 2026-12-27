@@ -417,13 +417,13 @@ results below are verbatim from the live site, not estimates.
   Ray Dalio removed from the USD/INR detail (canonical forex roster); Intelligence
   tab Disagreement Index averages observed spreads only (empty → "Unavailable",
   never "Strong Consensus"); `docs/PROVENANCE.md` regenerated (U5 drift gate).
-- Live `/api/version` after the #569 merge: `32faece` (= `main` HEAD, contains `eea519e`).
+- Live `/api/version` at 09:04 UTC: `eea519e` (= `main` HEAD). #569 (`32faece`) landed just before it.
 
 **Closed as superseded**
 - #558 — closed, superseded by #561 (its diff did not replace the inline
   `e.tension.split` render). #559 was already merged.
 
-**Live probe, 2026-12-27 09:0x UTC (`32faece`)**
+**Live probe, 2026-12-27 ~09:00 UTC (served build `32faece`, i.e. before #561's deploy; the homepage and stock-page contradictions listed are unaffected by #561)**
 - `/`: NIFTY 50 `25,280.40` appears in both the index strip and the market tile
   (tile says "Yahoo Finance (unofficial)"); the strip slot says "as-of not disclosed".
   **Still open.**

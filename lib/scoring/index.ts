@@ -219,11 +219,15 @@ export function resolveStockMetrics(
     typeof quotePrice === "number" &&
     Number.isFinite(quotePrice) &&
     quotePrice > 0;
+  // B4: an unobserved seed price (identity-only listing) yields no P/B.
   const pbPriceOperand = quoteAdmissible ? (quotePrice as number) : seed.price;
   const pb: ResolvedField = {
     // P0-2: no book value observed (null) -> no P/B derived (null), never
     // a fabricated 0 (rule 16).
-    value: bvps.value !== null && bvps.value > 0 ? Number((pbPriceOperand / bvps.value).toFixed(4)) : null,
+    value:
+      pbPriceOperand !== null && bvps.value !== null && bvps.value > 0
+        ? Number((pbPriceOperand / bvps.value).toFixed(4))
+        : null,
     source: "derived",
     asOf: null,
   };

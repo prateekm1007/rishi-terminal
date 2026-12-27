@@ -103,13 +103,16 @@ function fmtCr(v: number | null | undefined): string {
 
 interface Props {
   rows: SlimStockRow[];
+  // Optional initial selection (SSR/tests + deep links). Production callers
+  // omit it and the localStorage restore below remains authoritative.
+  initialSymbols?: string[];
 }
 
-export default function CompareTab({ rows }: Props) {
+export default function CompareTab({ rows, initialSymbols }: Props) {
   const { t } = useLanguage();
   const rowMap = useMemo(() => new Map(rows.map(r => [r.symbol, r])), [rows]);
   const [verdictUpgrades, setVerdictUpgrades] = useState<Record<string, RishiScore[]>>({});
-  const [symbols, setSymbols] = useState<string[]>([]);
+  const [symbols, setSymbols] = useState<string[]>(initialSymbols ?? []);
   const [viewMode, setViewMode] = useState<ViewMode>('matrix');
   const [addSymbol, setAddSymbol] = useState('');
   const [error, setError] = useState('');
@@ -283,8 +286,9 @@ export default function CompareTab({ rows }: Props) {
         const live = prices[sym]?.price ?? null; // T14: no seed fallback
         // PR-O: no observation is null (rendered "—"), never 0.
         const chg = prices[sym]?.changePercent24h ?? null;
-        // Rule 16: live marketCap may be null (unreported) — fall back to
-        // the seed baseline, never divide a coerced 0.
+        // B5/C34: bulkFund marketCap is ALREADY ₹ Cr (the
+        // useFundamentals contract) and the seed baseline row.mktcap is
+        // crore too — never divide by 10^7 again. Unknown stays null.
         const fundMktcapRaw = bulkFund[row.symbol]?.marketCap;
         // Fundamentals marketCap is already ₹ Cr (hooks/useFundamentals) —
         // both sides are crore, so compareMarketCapCr never divides by 1e7 again
@@ -294,7 +298,7 @@ export default function CompareTab({ rows }: Props) {
         // T14/N1: P/B from the live quote and book value only — the seed
         // price is never presented as current.
         const bookValue = bulkFund[row.symbol]?.bookValue;
-        const pb = live && bookValue && bookValue > 0 ? live / bookValue : 0;
+        const pb = live && bookValue && bookValue > 0 ? live / bookValue : null;
 
         // Extract pillar scores by matching full names
         const pillarScores: Record<string, number | null> = {};
@@ -309,11 +313,11 @@ export default function CompareTab({ rows }: Props) {
           sector: row.sector ?? '—',
           live,
           changePct: chg,
-          pe: bulkFund[row.symbol]?.pe ?? row.pe ?? 0,
+          pe: bulkFund[row.symbol]?.pe ?? row.pe ?? null,
           pb,
-          roe: bulkFund[row.symbol]?.roe ?? row.roe ?? 0,
-          roce: bulkFund[row.symbol]?.roce ?? 0,
-          de: row.de ?? 0,
+          roe: bulkFund[row.symbol]?.roe ?? row.roe ?? null,
+          roce: bulkFund[row.symbol]?.roce ?? null,
+          de: row.de ?? null,
           fcfYield,
           mktcap: liveMktcap,
           consensus: row.consensus,

@@ -182,7 +182,7 @@ describe("X6 — engine-level contract (every entry path agrees)", () => {
     }
   });
 
-  it("the seed universe pins the honest null count: 296 of 896 stocks refuse a Nemish verdict", () => {
+  it("the seed universe pins the honest null count: 293 of 898 stocks refuse a Nemish verdict", () => {
     // Pinning the exact count: it may only change when the SEED changes
     // (a deliberate, reviewed act), the pillar set changes, or a refusal
     // contract changes — never silently. Measured on main @ 0a56ad1:
@@ -211,8 +211,8 @@ describe("X6 — engine-level contract (every entry path agrees)", () => {
     // does not exist for its balance sheet). 291 -> 293.
     const all = Object.values(STOCKS);
     const nulls = all.filter((s) => scoreNemish(s).score === null).length;
+    // T8: +2 identity-only listings (ETERNAL/JIOFIN, null pillars) refuse too.
     expect(nulls).toBe(293);
-    // AUDIT 2026-12-27: 898 rows (ETERNAL + JIOFIN joined the registry).
     expect(all.length).toBe(898);
   });
 

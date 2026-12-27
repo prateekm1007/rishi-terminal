@@ -162,16 +162,16 @@ describe("TODAY-NIFTY — candidateSetFromNifty (the licensed universe, registry
     expect(set.symbols).toEqual([...set.symbols].sort());
     expect(new Set(set.symbols).size).toBe(set.symbols.length);
     expect(set.symbols).not.toContain("UNTRACKED-XYZ");
-    // AUDIT 2026-12-27 (Nifty 50 coverage): JIOFIN and SHRIRAMFIN ARE tracked
-    // now — the audit found them missing and the registry gained them, so this
-    // payload's genuinely-untracked example is UNTRACKED-XYZ alone.
+    // T8: JIOFIN/SHRIRAMFIN are tracked now (identity-only / renamed);
+    // the stale TATAMOTORS fixture symbol alias-resolves to TMPV.
     expect(set.symbols).toContain("JIOFIN");
     expect(set.symbols).toContain("SHRIRAMFIN");
+    expect(set.symbols).toContain("TMPV");
+    expect(set.symbols).not.toContain("TATAMOTORS");
     expect(set.symbols).toContain("AXISBANK");
-    // The hyphen convention: NSE's BAJAJ-AUTO is the registry's BAJAJAUTO
-    // — the REGISTRY key is the candidate (the producer looks up by it).
-    expect(set.symbols).toContain("BAJAJAUTO");
-    expect(set.symbols).not.toContain("BAJAJ-AUTO");
+    // T8: the registry key IS NSE's BAJAJ-AUTO now (canonical rename).
+    expect(set.symbols).toContain("BAJAJ-AUTO");
+    expect(set.symbols).not.toContain("BAJAJAUTO");
     expect(set.symbols.length).toBeLessThan(niftySymbols.length);
     // The universe size is the NSE count (pre-filter), disclosed as-is.
     expect(set.universeSize).toBe(51);
@@ -221,12 +221,10 @@ describe("TODAY-NIFTY — the warm step consults the licensed universe (once per
     expect(outcome.candidateSource).toBe("nifty50-nse");
     expect(outcome.candidateUniverseSize).toBe(32);
     expect(outcome.candidates).toEqual([...outcome.candidates].sort());
-    // Registry-truth-driven: BAJAJ-AUTO maps to the registry key
-    // BAJAJAUTO; every candidate is a real registry key.
-    expect(outcome.candidates).toContain("BAJAJAUTO");
-    expect(outcome.candidates.length).toBe(
-      new Set(niftySymbols.map((s) => (s === "BAJAJ-AUTO" ? "BAJAJAUTO" : s))).size,
-    );
+    // Registry-truth-driven (T8): BAJAJ-AUTO is itself the registry
+    // key; every candidate is a real registry key.
+    expect(outcome.candidates).toContain("BAJAJ-AUTO");
+    expect(outcome.candidates.length).toBe(new Set(niftySymbols).size);
     expect(outcome.candidates).not.toEqual([...VERDICT_CANDIDATES]);
     // The bank refused honestly; the screener-transport budget reached it.
     expect(outcome.refused.map((r) => r.symbol)).toContain("HDFCBANK");

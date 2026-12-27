@@ -24,7 +24,7 @@ const STOCKS_SOURCE = readFileSync(
 );
 
 describe("extractUniverseKeys", () => {
-  it("extracts the full registry (898 keys at the 898-universe state)", () => {
+  it("extracts the full registry (898 keys: 896 + T8 listings ETERNAL/JIOFIN)", () => {
     const keys = extractUniverseKeys(STOCKS_SOURCE);
     expect(keys.length).toBe(898);
   });

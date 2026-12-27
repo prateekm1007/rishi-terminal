@@ -31,6 +31,11 @@ const TABS = [
 // PR-U: ONE canonical forex macro roster (lib/forex/roster) — this list
 // and /forex/rishis used to ship different hand-written rosters.
 const MACRO_RISHIS = FOREX_MACRO_RISHIS;
+// T5: prose names derive from the roster (never a hand-written list) —
+// a roster change updates every mention on this page automatically.
+const rosterShortName = (full: string) => full.split(' ').pop() ?? full;
+const rosterName = (full: string) =>
+  MACRO_RISHIS.find(r => r.name === full)?.name ?? MACRO_RISHIS[0]?.name ?? full;
 function trendColor(val: number | null) { return val === null ? 'var(--text-muted)' : val >= 0 ? '#22C55E' : '#EF4444'; }
 function volColor(vol: number | null) { return vol === null ? 'var(--text-muted)' : vol < 5 ? '#22C55E' : vol < 7 ? '#D4AF37' : '#EF4444'; }
 function scoreColor(s: number | null) { return s === null ? 'var(--text-muted)' : s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444'; }

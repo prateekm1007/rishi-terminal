@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Deeper defect reproduction — round 2. Fixes: first() helper (capture-group bug),
 // redirect detection, row-level ticker analysis, escaped-payload search.
-const BASE = "https://rishi-terminal.vercel.app";
+const BASE = (process.env.RISHI_BASE_URL || "https://rishi-terminal.vercel.app").replace(/\/+$/, "");
 
 async function get(r, opts = {}) {
   const res = await fetch(BASE + r, { headers: { "cache-control": "no-cache" }, redirect: opts.noFollow ? "manual" : "follow" });

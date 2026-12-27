@@ -58,7 +58,7 @@ import { fileURLToPath } from "node:url";
 // disagree with its own artifact.
 import { computeCanonical } from "./g7CanonicalStats.mjs";
 
-const BASE = process.argv[2] || "https://rishi-terminal.vercel.app";
+const BASE = (process.argv[2] || process.env.RISHI_BASE_URL || "https://rishi-terminal.vercel.app").replace(/\/+$/, "");
 const OUT =
   process.argv[3] ||
   join(dirname(fileURLToPath(import.meta.url)), "..", "docs", "evidence", "round15", "ai-latency-battery-r15-baseline.json");

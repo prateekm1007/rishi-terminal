@@ -23,7 +23,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const BASE = process.argv[2] || "https://rishi-terminal.vercel.app";
+const BASE = (process.argv[2] || process.env.RISHI_BASE_URL || "https://rishi-terminal.vercel.app").replace(/\/+$/, "");
 const OUT = process.argv[3] || join(dirname(fileURLToPath(import.meta.url)), "..", "docs", "evidence", "commit-o", "price-latency-baseline.json");
 const WITH_CHAT = process.argv.includes("--chat");
 const CRON_SECRET = (process.env.CRON_SECRET || "").trim();

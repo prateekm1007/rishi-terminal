@@ -1,0 +1,92 @@
+# Auto-deploy rishi-terminal to Amazon ECS Express Mode (ap-southeast-2) on push to main.
+# Requires:
+#   - AWS IAM OIDC provider for token.actions.githubusercontent.com + role in repo secret AWS_ECS_DEPLOY_ROLE_ARN
+#   - Repository variables for public build args (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY)
+name: deploy-aws-ecs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: ap-southeast-2
+  ECR_REPOSITORY: rishi-terminal
+  ECS_SERVICE_ARN: arn:aws:ecs:ap-southeast-2:182056672179:service/rishi-terminal/rishi-terminal
+  NEXT_PUBLIC_BASE_URL: https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ECS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push Docker image to ECR
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL="${{ vars.NEXT_PUBLIC_SUPABASE_URL }}" \
+            --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}" \
+            --build-arg NEXT_PUBLIC_BASE_URL="${{ env.NEXT_PUBLIC_BASE_URL }}" \
+            -t "$ECR_REGISTRY/$ECR_REPOSITORY:ecs-${IMAGE_TAG:0:12}" \
+            -t "$ECR_REGISTRY/$ECR_REPOSITORY:latest" .
+          docker push "$ECR_REGISTRY/$ECR_REPOSITORY:ecs-${IMAGE_TAG:0:12}"
+          docker push "$ECR_REGISTRY/$ECR_REPOSITORY:latest"
+
+      - name: Update ECS Express Mode service (preserve env & Secrets Manager refs)
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          python3 - << 'PYEOF'
+          import json, os, subprocess, tempfile
+
+          service_arn = os.environ["ECS_SERVICE_ARN"]
+          region = os.environ["AWS_REGION"]
+          sha = os.environ["IMAGE_TAG"]
+          image = f"{os.environ['ECR_REGISTRY']}/{os.environ['ECR_REPOSITORY']}:ecs-{sha[:12]}"
+
+          out = subprocess.check_output([
+              "aws", "ecs", "describe-express-gateway-service",
+              "--service-arn", service_arn,
+              "--region", region,
+              "--output", "json",
+          ])
+          pc = json.loads(out)["service"]["activeConfigurations"][0]["primaryContainer"]
+          pc["image"] = image
+
+          env_list = [e for e in pc.get("environment", []) if e.get("name") != "VERCEL_GIT_COMMIT_SHA"]
+          env_list.append({"name": "VERCEL_GIT_COMMIT_SHA", "value": sha})
+          pc["environment"] = env_list
+
+          with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as tf:
+              json.dump(pc, tf)
+              pc_path = tf.name
+
+          try:
+              subprocess.check_call([
+                  "aws", "ecs", "update-express-gateway-service",
+                  "--service-arn", service_arn,
+                  "--primary-container", f"file://{pc_path}",
+                  "--region", region,
+              ], stdout=subprocess.DEVNULL)
+              print(f"Updated ECS Express Mode service to {image} (SHA {sha})")
+          finally:
+              os.remove(pc_path)
+          PYEOF

@@ -16,7 +16,7 @@
  *
  * Writes docs/evidence/anonymous-chat-prod-<date>.json
  */
-const BASE = process.argv[2] || "https://rishi-terminal.vercel.app";
+const BASE = (process.argv[2] || process.env.RISHI_BASE_URL || "https://rishi-terminal.vercel.app").replace(/\/+$/, "");
 const { writeFileSync } = await import("node:fs");
 const rows = [];
 

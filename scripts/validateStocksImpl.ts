@@ -141,6 +141,12 @@ for (const [sym, s] of Object.entries(STOCKS)) {
     // placeholder-unknown class as null — allowed, counted below. Any
     // other non-number or non-finite value still fails.
     if (v === null) {
+      // B4: price null is allowed ONLY on identity-only records.
+      const identityOnlyRec =
+        s.pe === null && s.roe === null && s.opm === null && s.de === null && s.rev === 0;
+      if (f === "price" && identityOnlyRec) {
+        continue;
+      }
       if (NULLABLE_FIELDS.has(f)) {
         nullFieldCount[f as NullableField]++;
         continue;
@@ -163,10 +169,11 @@ for (const [sym, s] of Object.entries(STOCKS)) {
     fail(`${sym}: unexpected identity-only record outside the T8 listings`);
   }
   if (!identityOnly) {
-    if (!(s.price > 0) && badPriceCount < 10) {
+    // B4: price is number|null — non-identity records must be > 0.
+    if (!(s.price !== null && s.price > 0) && badPriceCount < 10) {
       fail(`${sym}.price must be > 0, got ${s.price}`);
       badPriceCount++;
-    } else if (!(s.price > 0)) {
+    } else if (!(s.price !== null && s.price > 0)) {
       badPriceCount++;
     }
     // all-zero fundamentals = dead ticker (T11/T12)

@@ -86,7 +86,7 @@ export const SCORER_LEVERS: ReadonlyArray<{ name: string; levers: Lever[] }> = [
   {
     name: 'Graham',
     levers: [
-      { pillar: 'NCAV Discount', describe: () => `current assets → NCAV ≥ 1.3× price (ca → tl + 1.3·price·shares)`, apply: s => withField(s, 'ca', s.tl + 1.3 * s.price * s.sh) },
+      { pillar: 'NCAV Discount', describe: () => `current assets → NCAV ≥ 1.3× price (ca → tl + 1.3·price·shares)`, apply: s => withField(s, 'ca', s.tl + 1.3 * (s.price ?? 0) * s.sh) },
       { pillar: 'P/E Value', describe: s => `P/E ${show(s.pe)} → ≤15 (positive earnings)`, apply: s => withField(s, 'pe', 15) },
       { pillar: 'Current Ratio Safety', describe: () => `current ratio → ≥2 (ca → 2·tl)`, apply: s => withField(s, 'ca', 2 * Math.max(1, s.tl)) },
       { pillar: 'Debt Safety', describe: s => `D/E ${show(s.de)} → ≤0.5`, apply: s => withField(s, 'de', 0.5) },
@@ -147,7 +147,7 @@ export const SCORER_LEVERS: ReadonlyArray<{ name: string; levers: Lever[] }> = [
   {
     name: 'Soros',
     levers: [
-      { pillar: 'Reflexivity Signal', describe: () => `price → ≤1.5× NCAV (positive net current assets)`, apply: s => withField(s, 'ca', s.tl + (s.price * s.sh) / 1.5) },
+      { pillar: 'Reflexivity Signal', describe: () => `price → ≤1.5× NCAV (positive net current assets)`, apply: s => withField(s, 'ca', s.tl + ((s.price ?? 0) * s.sh) / 1.5) },
       { pillar: 'Macro Tailwind', describe: s => `revenue CAGR ${s.revcagr}% → ≥20%`, apply: s => withField(s, 'revcagr', 20) },
       { pillar: 'Momentum Confirm', describe: s => `EPS CAGR ${s.epscagr}% → ≥25%`, apply: s => withField(s, 'epscagr', 25) },
       { pillar: 'Leverage Tolerance', describe: s => `D/E ${show(s.de)} → ≤0.5`, apply: s => withField(s, 'de', 0.5) },

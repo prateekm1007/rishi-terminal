@@ -150,7 +150,8 @@ export function calculatePortfolioMetrics(holdings: PortfolioHolding[], stocks: 
     if (!stock) continue;
 
     totalInvested += h.shares * h.avgPrice;
-    totalCurrent += h.shares * stock.price;
+    // B4: identity-only listings have no price — hold at cost, never 0.
+    totalCurrent += h.shares * (stock.price ?? h.avgPrice);
   }
 
   const totalGainLoss = totalCurrent - totalInvested;

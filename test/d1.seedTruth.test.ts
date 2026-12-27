@@ -95,10 +95,11 @@ describe("D1/C20: the whole seed dataset — no EPS may be derived from irreconc
     let complete = 0;
     let reconcilable = 0;
     for (const s of Object.values(STOCKS)) {
-      if (!(s.np > 0) || !(s.sh > 0) || !s.pe || !(s.price > 0)) continue;
+      // B4: s.price is number|null — null fails the >0 test and is skipped.
+      if (!(s.np > 0) || !(s.sh > 0) || !s.pe || !(s.price !== null && s.price > 0)) continue;
       complete += 1;
       const derived = s.np / s.sh;
-      const implied = s.price / s.pe;
+      const implied = (s.price as number) / s.pe; // guarded >0 above
       const ratio = Math.max(derived, implied) / Math.min(derived, implied);
       if (ratio <= 1.5) reconcilable += 1;
     }

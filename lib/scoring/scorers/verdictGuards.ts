@@ -126,6 +126,10 @@ export function unknownAmong(
  * guard.
  */
 export type ObservedStock = Stock & {
+  // B4: price is number|null on Stock (identity-only listings) — the
+  // P0-2 guard above proves every required field observed, price
+  // included, so the lift covers it.
+  price: number;
   pe: number;
   roe: number;
   opm: number;

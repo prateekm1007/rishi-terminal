@@ -12,7 +12,7 @@ import {
  * E4 observer (round 24) — pins for the two pure functions the acceptance
  * battery depends on. Fail-first lesson embedded: the FIRST universe regex
  * used `[A-Z0-9\-]+` and silently dropped J&KBANK, M&M and M&MFIN (893 vs
- * 896) — a mis-denominatored freshness gate. The pins below fail on exactly
+ * 898) — a mis-denominatored freshness gate. The pins below fail on exactly
  * that regression (verified RED before the character-class fix by running
  * the extraction with the old pattern).
  */
@@ -24,9 +24,9 @@ const STOCKS_SOURCE = readFileSync(
 );
 
 describe("extractUniverseKeys", () => {
-  it("extracts the full registry (896 keys at the 896-universe state)", () => {
+  it("extracts the full registry (898 keys: 896 + T8 listings ETERNAL/JIOFIN)", () => {
     const keys = extractUniverseKeys(STOCKS_SOURCE);
-    expect(keys.length).toBe(896);
+    expect(keys.length).toBe(898);
   });
 
   it("keeps keys with non [A-Z0-9-] characters (the 893-key regression)", () => {
@@ -73,7 +73,7 @@ describe("batchPricesRequestBody (the U2 /api/prices/batch contract)", () => {
   // Fail-first lesson embedded (2026-10-08 04:29 early battery): the
   // instrument still sent the PRE-U2 bare-array body; every batch POST
   // got HTTP 400 "symbols array required" and the sweep recorded ALL
-  // 896 symbols as 'unavailable' - an instrument failure masquerading
+  // 898 symbols as 'unavailable' - an instrument failure masquerading
   // as a data state. The U2 route (6b02dd3) requires {"symbols": [...]}.
   it("sends the OBJECT form {symbols: [...]}, never a bare array", () => {
     const parsed = JSON.parse(batchPricesRequestBody(["BANKBARODA", "TCS"]));

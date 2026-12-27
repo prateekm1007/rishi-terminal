@@ -91,7 +91,7 @@ describe("T8 — newly listed symbols are identity-only (no invented seed number
       expect(s.de).toBeNull();
       // identity-only marker: no invented operating numbers either
       expect(s.rev).toBe(0);
-      expect(s.price).toBe(0);
+      expect(s.price).toBeNull(); // B4: missing price is null, never 0
     });
   }
 

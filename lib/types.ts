@@ -3,7 +3,9 @@ export interface Stock {
   name: string;
   sector: string;        // CRITICAL - used by scorers and WisdomSidebar
   exchange: string;
-  price: number;
+  /** B4: null = never observed (identity-only listings) — a missing
+   *  price must never be encoded as 0. */
+  price: number | null;
   /**
    * P0-2 (founder audit 2026-10-11): null = the value was never observed
    * (placeholder unknown). A P/E of exactly 0 is impossible for

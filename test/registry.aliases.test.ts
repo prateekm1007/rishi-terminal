@@ -83,10 +83,17 @@ describe("T12 — validateStocks gates (in-process)", () => {
       "capex", "bvps",
     ] as const;
     const nullable = new Set(["pe", "roe", "opm", "de"]);
+    // B4: price is null ONLY on identity-only records (missing ≠ 0) —
+    // every other record must carry a finite positive price (above).
     for (const [sym, s] of Object.entries(STOCKS)) {
+      const identityOnly =
+        s.pe === null && s.roe === null && s.opm === null && s.de === null && s.rev === 0;
       for (const f of fields) {
         const v = s[f] as number | null;
-        const ok = v === null ? nullable.has(f) : Number.isFinite(v);
+        const ok =
+          v === null
+            ? nullable.has(f) || (f === "price" && identityOnly)
+            : Number.isFinite(v);
         expect(ok, `${sym}.${f} = ${String(v)}`).toBe(true);
       }
     }

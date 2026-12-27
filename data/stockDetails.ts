@@ -76,6 +76,20 @@ export function toPeerRow(s: {
   };
 }
 
+/** Same-sector peers ordered by market-cap closeness (|ln a − ln b|). Pure. */
+export function rankPeersByMarketCap<T extends { mktcap?: number | null }>(
+  candidates: T[],
+  selfMktcap: number | null | undefined,
+): T[] {
+  const usable = typeof selfMktcap === 'number' && selfMktcap > 0;
+  const distance = (c: T): number => {
+    const m = c.mktcap;
+    if (!usable || typeof m !== 'number' || !(m > 0)) return Number.POSITIVE_INFINITY;
+    return Math.abs(Math.log(m) - Math.log(selfMktcap as number));
+  };
+  return [...candidates].sort((a, b) => distance(a) - distance(b));
+}
+
 export function generateStockDetail(stock: Stock): StockDetail {
   if (STOCK_DETAILS_CACHE[stock.symbol]) {
     return STOCK_DETAILS_CACHE[stock.symbol];
@@ -102,7 +116,13 @@ export function generateStockDetail(stock: Stock): StockDetail {
           .filter((s: any) => s.sector === stock.sector && s.symbol !== stock.symbol)
           .sort((a: any, b: any) => (b.mktcap ?? 0) - (a.mktcap ?? 0));
 
-  const peers: PeerStock[] = sectorPeers.slice(0, 5).map((s: any) => toPeerRow(s));
+  // AUDIT 2026-12-27: peers were the first five names in list order. They are
+  // now the five same-sector names closest in market cap (log scale), so a
+  // large-cap is not compared with micro-caps. Unknown caps rank last.
+  const selfCap = (stock as any).mktcap;
+  const peers: PeerStock[] = rankPeersByMarketCap(sectorPeers, selfCap)
+    .slice(0, 5)
+    .map((s: any) => toPeerRow(s));
 
   const detail: StockDetail = { peers };
 

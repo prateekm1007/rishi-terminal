@@ -1,3 +1,5 @@
+import type { MacroIndicator } from "@/data/economyPlus/macroData";
+
 /**
  * lib/macro/freshness.ts — a macro figure is only current inside its release
  * cycle; outside it, the figure is stale and any commentary built on it is
@@ -149,4 +151,58 @@ export function freshnessLabel(status: MacroFreshness): string {
     default:
       return "not sourced";
   }
+}
+
+// --- PR #578 (60f58923): list-level freshness helpers retained alongside the landed assessFreshness above ---
+const DAY_MS = 86_400_000;
+const MONTH_INDEX_578: Record<string, number> = {
+  Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
+  Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11,
+};
+
+/** The next MPC decision date after the repo figure in this file. */
+export const REPO_VALID_UNTIL_MS = Date.UTC(2027, 1, 6); // decision 5 Feb 2027, valid through it
+
+/** Milliseconds at which a figure with this `asOf` label becomes stale, or null if unparseable. */
+export function macroStaleAfterMs(asOf: string): number | null {
+  const monthly = /^([A-Z][a-z]{2}) (\d{4})$/.exec(asOf.trim());
+  if (monthly) {
+    const m = MONTH_INDEX_578[monthly[1]];
+    if (m === undefined) return null;
+    const y = Number(monthly[2]);
+    const monthEnd = Date.UTC(y, m + 1, 1); // first ms of next month
+    return monthEnd + 45 * DAY_MS;
+  }
+  const quarterly = /^Q([1-4]) FY(\d{2})$/.exec(asOf.trim());
+  if (quarterly) {
+    const q = Number(quarterly[1]);
+    const fyStartYear = 2000 + Number(quarterly[2]) - 1; // FY27 starts Apr 2026
+    const quarterEnd = Date.UTC(fyStartYear, 3 + 3 * q, 1); // first ms after the quarter
+    return quarterEnd + 135 * DAY_MS;
+  }
+  return null;
+}
+
+/** True only while the figure is inside its release cycle. */
+export function macroIndicatorIsFresh(ind: MacroIndicator, nowMs: number): boolean {
+  if (ind.value.trim() === "—" || ind.asOf.trim() === "—") return false;
+  if (ind.label === "RBI Repo Rate") return nowMs < REPO_VALID_UNTIL_MS;
+  const staleAt = macroStaleAfterMs(ind.asOf);
+  return staleAt !== null && nowMs < staleAt;
+}
+
+/** Hide each figure that is no longer inside its release cycle. Pure. */
+export function applyMacroFreshness(list: MacroIndicator[], nowMs: number): MacroIndicator[] {
+  return list.map((ind) =>
+    macroIndicatorIsFresh(ind, nowMs)
+      ? ind
+      : {
+          ...ind,
+          value: "—",
+          trend: "flat" as const,
+          trendValue: "older than its release cycle — hidden",
+          signal: "neutral" as const,
+          description: "Not shown: this figure is older than its release cycle, so it is withdrawn until a newer one is held.",
+        },
+  );
 }

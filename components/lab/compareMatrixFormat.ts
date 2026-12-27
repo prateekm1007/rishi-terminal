@@ -31,3 +31,33 @@ export function rishiShortName(name: string | null | undefined): string {
 export function spreadLabel(spread: number | null | undefined): string {
   return typeof spread === 'number' && Number.isFinite(spread) ? String(spread) : '—';
 }
+
+/**
+ * AUDIT 2026-12-27 (Compare): market cap is carried in CRORE end to end.
+ * Screener reports Cr directly and the Yahoo path divides to Cr, so the live
+ * value must NOT be divided again. The old code divided by 1e7 a second time,
+ * so TCS (1,300,000 Cr) read ~0.13 Cr and FCF yield read 30,769,230.8%.
+ * Returns crore; the seed baseline is also crore. Null when neither exists.
+ */
+export function compareMarketCapCr(
+  liveMarketCapCr: number | null | undefined,
+  seedMarketCapCr: number | null | undefined,
+): number | null {
+  if (typeof liveMarketCapCr === 'number' && Number.isFinite(liveMarketCapCr) && liveMarketCapCr > 0) {
+    return liveMarketCapCr;
+  }
+  if (typeof seedMarketCapCr === 'number' && Number.isFinite(seedMarketCapCr) && seedMarketCapCr > 0) {
+    return seedMarketCapCr;
+  }
+  return null;
+}
+
+/** FCF yield in percent, both inputs in crore. Null when not computable. */
+export function compareFcfYieldPct(
+  fcfCr: number | null | undefined,
+  marketCapCr: number | null,
+): number | null {
+  if (marketCapCr === null || marketCapCr <= 0) return null;
+  if (typeof fcfCr !== 'number' || !Number.isFinite(fcfCr)) return null;
+  return (fcfCr / marketCapCr) * 100;
+}

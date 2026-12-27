@@ -113,14 +113,22 @@ describe("PR-1: stored CMC crypto read (no CoinGecko anywhere)", () => {
     expect(r!.volume24h ?? null).toBeNull();
   });
 
-  it("a genuine observed 0% change stays 0 (flat day is real data)", async () => {
+  it("a genuine observed 0% change stays 0 on the PERCENT channel (flat day is real data)", async () => {
     rowsBySymbol = { BTC: [storedRow("BTC", { attributes: { percentChange24h: 0 } })] };
     const r = await fetchLivePrice("BTC");
     expect(r!.changePercent24h).toBe(0);
-    expect(r!.change).toBe(0);
+    // C36 / live QA 2026-12-27: CMC discloses a percent only. The absolute
+    // channel is null — copying the percent into it printed "BTC +$0.78" on a
+    // $49,279 asset. A flat day is real data on the percent channel, not on
+    // the absolute one.
+    expect(r!.change).toBeNull();
   });
 
-  it("no stored row → null (Unavailable downstream), never a fabricated price", async () => {
+  it("no stored row → no number without a usable licensed read-through", async () => {
+    // No CMC_API_KEY in this suite's env and no upstream mock: the bounded
+    // read-through cannot answer, so the result stays null (Unavailable),
+    // never a fabricated price.
+    delete process.env.CMC_API_KEY;
     const r = await fetchLivePrice("BTC");
     expect(r).toBeNull();
   });

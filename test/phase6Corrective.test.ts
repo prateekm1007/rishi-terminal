@@ -181,7 +181,8 @@ describe("corrective — observedAt is null when the upstream discloses no obser
     });
 
     const first = await fetchLivePrice("US5Y");
-    expect(first?.status).toBe("LIVE");
+    // A daily close dated before today is a CACHED replay, never LIVE.
+    expect(first?.status).toBe("CACHED");
     expect(first?.source).toBe("fred-csv");
     expect(first?.price).toBe(4.25);
     expect(first?.observedAt).toBe("2026-09-30"); // date-only, exactly as FRED discloses it

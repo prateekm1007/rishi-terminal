@@ -91,6 +91,55 @@ export function liveMacroFromRows(rows: LiveMacroRow[]): LiveMacro {
   };
 }
 
+/**
+ * Live-read fallback for the two World Bank series.
+ *
+ * The overlay normally reads stored observations. When the ingest pipeline has
+ * not written a row (live QA 2026-12-27: pipeline idle since 2026-12-26T02:19Z
+ * while `/api/macro/worldbank` answered 700.07 / −0.52 from the same licensed
+ * lane on the same server), the cards read "—" for data the feed can supply.
+ * This merge fills ONLY the empty World Bank fields from a fresh licensed read;
+ * a stored observation always wins, unusable input stays null, and nothing
+ * else is touched (the retired static editorial numbers never come back).
+ */
+export function mergeWorldBankFallback(
+  live: LiveMacro,
+  rows: Array<{ symbol: string; period: string; value: number | string | null }>,
+): LiveMacro {
+  const latestForCode = (code: string) => {
+    let best: { period: string; value: number } | null = null;
+    for (const row of rows) {
+      if (row.symbol !== code) continue;
+      const value = finiteValue(row.value);
+      if (value === null || value <= 0) continue;
+      if (!best || row.period > best.period) best = { period: row.period, value };
+    }
+    return best;
+  };
+
+  let reservesUsdBn = live.reservesUsdBn;
+  if (reservesUsdBn === null) {
+    const reserves = latestForCode("IN.FI.RES.TOTL.CD");
+    if (reserves) reservesUsdBn = { value: reserves.value / 1e9, asOf: reserves.period };
+  }
+
+  let currentAccountPctGdp = live.currentAccountPctGdp;
+  if (currentAccountPctGdp === null) {
+    // The current-account series is legitimately negative (deficit) — read it
+    // without the positivity filter the reserves series needs.
+    let best: { period: string; value: number } | null = null;
+    for (const row of rows) {
+      if (row.symbol !== "IN.BN.CAB.XOKA.GD.ZS") continue;
+      const value = finiteValue(row.value);
+      if (value === null) continue;
+      if (!best || row.period > best.period) best = { period: row.period, value };
+    }
+    if (best) currentAccountPctGdp = { value: best.value, asOf: best.period };
+  }
+
+  return { ...live, reservesUsdBn, currentAccountPctGdp };
+}
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** "2026-11-01" → "Nov 2026"; anything else passes through verbatim. */

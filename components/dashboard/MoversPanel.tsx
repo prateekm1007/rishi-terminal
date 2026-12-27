@@ -3,7 +3,7 @@ import 'server-only';
 import Link from 'next/link';
 import type { MoverRow } from '@/lib/movers/types';
 import type { GatedMovers } from '@/lib/movers/sessionGate'; // P0: read-time session gate
-import { moverRowFace, moversDerivationLine, moversListDerivationLine } from '@/lib/movers/presentation';
+import { moverRowFace, moversDerivationLine, moversListDerivationLine, rowsComeFromYahoo } from '@/lib/movers/presentation';
 
 /**
  * LIVE-TODAY (founder order, 2026-10-13): the dashboard's Top Winners /
@@ -167,8 +167,8 @@ export function MoversPanel({ movers }: { movers: GatedMovers }) {
             <MoversList rows={snap.movers} kind="mover" label={movers.labelText ?? 'Last session'} />
           </div>
           <div style={{ marginTop: 8, fontSize: 10.5, color: 'var(--text-muted)', lineHeight: 1.6 }}>
-            <span data-movers-derivation>{moversDerivationLine(snap.derivation, snap.universeObserved, snap.nseUniverse)}</span>{' '}
-            {moversListDerivationLine(snap.moversUniverseObserved)}{' '}
+            <span data-movers-derivation>{moversDerivationLine(snap.derivation, snap.universeObserved, snap.nseUniverse, [...snap.gainers, ...snap.losers, ...snap.movers].map(r => r.source))}</span>{' '}
+            {moversListDerivationLine(snap.moversUniverseObserved, rowsComeFromYahoo(snap.movers.map(r => r.source)))}{' '}
             Market data — may be delayed, incomplete, or wrong; each row carries its own source and observation
             time. Not investment advice.
           </div>

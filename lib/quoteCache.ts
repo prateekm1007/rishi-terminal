@@ -26,6 +26,7 @@
 
 import { getAdminSupabase } from "@/lib/services/supabaseAdmin";
 import { marketState, type MarketState } from "@/lib/marketHours";
+import { mergeObservations } from "@/lib/quotes/observation";
 import {
   appendStateTransitions,
   buildQuoteTransitions,
@@ -170,6 +171,69 @@ async function writeRows(
       })),
     );
   if (error) throw new Error(error.message);
+}
+
+/**
+ * T6 (one price everywhere): upsert observation rows written by OTHER
+ * writers — the movers warmer's write-through (lib/movers/warm).
+ * Rows arrive verbatim (price/source/observed_at); refreshed_at is
+ * the WRITE time (now), never a fabricated observation time. The
+ * change column is preserved as-is where the writer supplied one
+ * (movers rows carry their percent change in `changePct`).
+ * Returns the number of rows written.
+ */
+export async function upsertCachedQuotes(
+  rows: Array<{
+    symbol: string;
+    price: number;
+    source: string | null;
+    observed_at: string | null;
+    changePct?: number | null;
+    currency?: string;
+    volume24h?: number | null;
+  }>,
+): Promise<number> {
+  const clean = rows.filter(
+    (r) => Number.isFinite(r.price) && r.price > 0 && typeof r.symbol === "string" && r.symbol.length > 0,
+  );
+  if (clean.length === 0) return 0;
+  const nowIso = new Date().toISOString();
+  const { error } = await getAdminSupabase()
+    .from("quote_cache")
+    .upsert(
+      clean.map((r) => ({
+        symbol: r.symbol,
+        price: r.price,
+        change: r.changePct ?? null,
+        currency: r.currency ?? "INR",
+        source: r.source ?? "unknown",
+        observed_at: r.observed_at,
+        refreshed_at: nowIso,
+        ttl_seconds: 60,
+        volume24h: r.volume24h ?? null,
+      })),
+    );
+  if (error) throw new Error(error.message);
+  return clean.length;
+}
+
+/**
+ * T6 (one price everywhere): read the ONE observation for a symbol —
+ * the fresh cache row primary, the last-observed peek as fallback,
+ * merged by observed_at so the newest genuine observation always
+ * wins (the peek is the same store, so in practice the cache row is
+ * the newest; the merge is the belt-and-braces guarantee that no
+ * older copy can shadow a newer one). No upstream fetch, no claim —
+ * readers (the stock page) compose this with their own fetch path.
+ */
+export async function readMergedQuote(symbol: string): Promise<CachedQuote | null> {
+  const [freshRow, peek] = await Promise.all([
+    readRow(symbol).catch(() => null),
+    peekCachedQuote(symbol).catch(() => null),
+  ]);
+  const a = isRealQuote(freshRow) ? freshRow : null;
+  const b = peek && isRealQuote(peek.quote) ? peek.quote : null;
+  return mergeObservations(a, b);
 }
 
 const REFRESH_CLAIM_SECONDS = 30;

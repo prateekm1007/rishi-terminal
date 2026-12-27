@@ -210,6 +210,52 @@ export async function fetchSensexFromBse(): Promise<IndexLeg | null> {
   }
 }
 
+// ── T6: the ticker reads the SAME snapshot (one Nifty value) ────────
+
+/** The minimum a ticker entry must carry for the override. */
+export interface TickerIndexEntry {
+  price: number | null;
+  changePercent24h: number | null;
+  source: string | null;
+  lastUpdated: string | null;
+}
+
+/**
+ * T6 (one price everywhere): overwrite the ticker's NIFTY50 (and
+ * SENSEX) entries with the Today panel's index-strip snapshot legs,
+ * verbatim — value, change, observed_at, and source — so the ticker
+ * can never show a second Nifty number. Mutates and returns the map
+ * (or a copy when the snapshot is null / the leg is absent: the
+ * ticker keeps its existing entry, never a fabricated one).
+ */
+export function applyIndexSnapshotToTicker<T extends TickerIndexEntry>(
+  ticker: Map<string, T>,
+  snapshot: IndexStripSnapshot | null | undefined,
+): Map<string, T> {
+  if (!snapshot) return ticker;
+  const nifty = snapshot.rows.find((r) => r.symbol === "NIFTY 50");
+  if (nifty && nifty.value !== null && nifty.value > 0) {
+    ticker.set("NIFTY50", {
+      ...(ticker.get("NIFTY50") as T),
+      price: nifty.value,
+      changePercent24h: nifty.changePct,
+      source: nifty.source,
+      lastUpdated: nifty.observedAt,
+    });
+  }
+  const sensex = snapshot.rows.find((r) => r.symbol === "SENSEX");
+  if (sensex && sensex.value !== null && sensex.value > 0) {
+    ticker.set("SENSEX", {
+      ...(ticker.get("SENSEX") as T),
+      price: sensex.value,
+      changePercent24h: sensex.changePct,
+      source: sensex.source,
+      lastUpdated: sensex.observedAt,
+    });
+  }
+  return ticker;
+}
+
 // ── Presentation (the face the panel renders) ────────────────────────
 
 export interface IndexStripRowFace {

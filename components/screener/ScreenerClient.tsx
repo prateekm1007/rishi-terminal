@@ -65,13 +65,15 @@ interface Props {
    *  FULL universe (see statPillCounts in app/stocks/page.tsx) — the client
    *  never recounts them over the 50-row slice. */
   pillCounts: StatPillCounts;
+  /** Why the pills read zero, in words (null when every row is eligible). */
+  pillNote: string | null;
   /** Full-dataset sector vocabulary for the table's sector select. */
   sectors: string[];
   /** The validated server query (URL state) + pagination position. */
   query: StocksPageQuery;
 }
 
-export function ScreenerClient({ rows, totalCount, universeCount, pillCounts, sectors, query }: Props) {
+export function ScreenerClient({ rows, totalCount, universeCount, pillCounts, pillNote, sectors, query }: Props) {
   const { t } = useLanguage();
   const router = useRouter();
   // X3-05: custom-expression results (server-evaluated). Null = the
@@ -286,13 +288,28 @@ export function ScreenerClient({ rows, totalCount, universeCount, pillCounts, se
                     </div>
                   </div>
                 ) : (
-                  <div style={{ fontSize: 28, fontFamily: 'monospace', fontWeight: 700, color: stat.color }}>
-                    {stat.count}
-                  </div>
+                  <>
+                    <div style={{ fontSize: 28, fontFamily: 'monospace', fontWeight: 700, color: stat.color }}>
+                      {stat.count}
+                    </div>
+                    {pillCounts.total > 0 && (
+                      <div style={{ fontSize: 9, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 2 }}>
+                        of {pillCounts.eligible.toLocaleString('en-IN')} screenable
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             ))}
           </div>
+          {pillNote && (
+            <p
+              data-screener-pill-note
+              style={{ margin: '10px 2px 0', fontSize: 11, lineHeight: 1.5, color: 'var(--text-muted)' }}
+            >
+              {pillNote}
+            </p>
+          )}
         </div>
       </div>
 

@@ -59,6 +59,34 @@ export interface StatPillCounts {
   largeCap: number;
   highROE: number;
   debtFree: number;
+  /** Rows whose data quality allows a verdict — the only rows a pill counts. */
+  eligible: number;
+  /** Every row in the universe (eligible + seed/placeholder/missing). */
+  total: number;
+}
+
+/**
+ * Why the pills say zero — in words, next to the zeros (audit 2026-12-27).
+ *
+ * The pills count only `verdictsAllowed(dataQuality)` rows, which is correct:
+ * a seed row must never be screened as if it were observed. But the page
+ * renders the raw count, so a reader sees `LOW P/E 0` directly beneath rows
+ * showing `P/E 32.0x` and concludes the screen is broken. The count was
+ * honest; the explanation was missing.
+ *
+ * Returns null when there is nothing to explain (every row is eligible).
+ */
+export function pillExplanation(counts: StatPillCounts): string | null {
+  const { eligible, total } = counts;
+  if (total === 0) return null;
+  if (eligible === 0) {
+    return `0 of ${total.toLocaleString('en-IN')} rows can be screened — no live-fundamentals row yet (all ${total.toLocaleString('en-IN')} carry illustrative seed data, and a seed row never qualifies for a screen)`;
+  }
+  if (eligible < total) {
+    const rest = total - eligible;
+    return `${eligible.toLocaleString('en-IN')} of ${total.toLocaleString('en-IN')} rows are screenable — the other ${rest.toLocaleString('en-IN')} carry seed data or no live observation`;
+  }
+  return null;
 }
 
 export function statPillCounts(
@@ -75,6 +103,8 @@ export function statPillCounts(
     largeCap: largeCapCount,
     highROE: okRows.filter(s => s.roe !== null && s.roe > 25).length,
     debtFree: okRows.filter(s => s.de !== null && s.de < 0.3).length,
+    eligible: okRows.length,
+    total: rows.length,
   };
 }
 
@@ -130,6 +160,7 @@ export default async function StocksPage({ searchParams }: PageProps) {
         totalCount={filtered.length}
         universeCount={all.length}
         pillCounts={pills}
+        pillNote={pillExplanation(pills)}
         sectors={sectors}
         query={{ ...query, page: current, totalPages }}
       />

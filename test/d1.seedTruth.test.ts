@@ -132,7 +132,7 @@ describe("D1/C20: the whole seed dataset — no EPS may be derived from irreconc
       url.searchParams.set("symbol", sym);
       const res = await getFundamentals({ nextUrl: url, headers: new Headers() } as unknown as NextRequest);
       // Registry-gated route: every seed symbol passes (verified —
-      // normalizeSymbolInput resolves all 896 keys to themselves).
+      // normalizeSymbolInput resolves all 898 keys to themselves).
       expect(res.status).toBeLessThan(400);
       if (res.status !== 200) continue;
       const raw = await res.text();

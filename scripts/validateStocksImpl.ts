@@ -154,17 +154,27 @@ for (const [sym, s] of Object.entries(STOCKS)) {
       nonFiniteCount++;
     }
   }
-  if (!(s.price > 0) && badPriceCount < 10) {
-    fail(`${sym}.price must be > 0, got ${s.price}`);
-    badPriceCount++;
-  } else if (!(s.price > 0)) {
-    badPriceCount++;
+  // T8 identity-only listings (ETERNAL/JIOFIN): newly listed symbols
+  // with unknown fundamentals carried as null/0 — no invented seed
+  // numbers. This closed class mirrors test/registry.aliases.test.ts.
+  const identityOnly =
+    s.pe === null && s.roe === null && s.opm === null && s.de === null && s.rev === 0;
+  if (identityOnly && !["ETERNAL", "JIOFIN"].includes(sym)) {
+    fail(`${sym}: unexpected identity-only record outside the T8 listings`);
   }
-  // all-zero fundamentals = dead ticker (T11/T12)
-  const zeroFund = ["rev", "ocf", "fcf", "bvps", "roce", "promo"] as const;
-  if (zeroFund.every(k => (s[k] as number) === 0)) {
-    if (allZeroCount < 10) fail(`${sym}: all-zero fundamentals (dead/placeholder ticker)`);
-    allZeroCount++;
+  if (!identityOnly) {
+    if (!(s.price > 0) && badPriceCount < 10) {
+      fail(`${sym}.price must be > 0, got ${s.price}`);
+      badPriceCount++;
+    } else if (!(s.price > 0)) {
+      badPriceCount++;
+    }
+    // all-zero fundamentals = dead ticker (T11/T12)
+    const zeroFund = ["rev", "ocf", "fcf", "bvps", "roce", "promo"] as const;
+    if (zeroFund.every(k => (s[k] as number) === 0)) {
+      if (allZeroCount < 10) fail(`${sym}: all-zero fundamentals (dead/placeholder ticker)`);
+      allZeroCount++;
+    }
   }
   const roe = s.roe === null ? 0 : Math.abs(s.roe);
   if (roe > 150 && ROE_WHITELIST[sym] !== s.roe) {

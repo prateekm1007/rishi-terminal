@@ -64,7 +64,7 @@ describe("G5 round-24 — relic instruments merged out of the registry", () => {
     }
   });
 
-  it("the universe is 896 rows after the ten relic removals", () => {
-    expect(Object.keys(STOCKS).length).toBe(896);
+  it("the universe is 898 rows after the ten relic removals + two T8 listings", () => {
+    expect(Object.keys(STOCKS).length).toBe(898);
   });
 });

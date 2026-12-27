@@ -23,7 +23,7 @@ const SECTOR_MAP: Record<string, string> = {
   HDFCBANK:"Banking", ICICIBANK:"Banking", SBIN:"Banking", KOTAKBANK:"Banking", AXISBANK:"Banking",
   INDUSINDBK:"Banking", BANDHANBNK:"Banking", FEDERALBNK:"Banking",
   TITAN:"Consumer", HINDUNILVR:"FMCG", ITC:"FMCG", NESTLEIND:"FMCG", BRITANNIA:"FMCG", DABUR:"FMCG",
-  MARUTI:"Auto", TATAMOTORS:"Auto", BAJAJ_AUTO:"Auto", EICHERMOT:"Auto", HEROMOTOCO:"Auto",
+  MARUTI:"Auto", TMPV:"Auto", "BAJAJ-AUTO":"Auto", EICHERMOT:"Auto", HEROMOTOCO:"Auto",
   SUNPHARMA:"Pharma", DRREDDY:"Pharma", CIPLA:"Pharma", DIVISLAB:"Pharma", AUROPHARMA:"Pharma",
   LT:"Infra", ADANIPORTS:"Infra", ULTRACEMCO:"Cement", GRASIM:"Cement", AMBUJACEM:"Cement",
   TATASTEEL:"Metals", JSWSTEEL:"Metals", HINDALCO:"Metals", SAIL:"Metals",

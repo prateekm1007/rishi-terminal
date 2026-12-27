@@ -23,6 +23,7 @@
 
 import { STOCKS } from "@/data/stocks";
 import { VERDICT_CANDIDATES } from "./produce";
+import { resolveTickerSymbolAgainst } from "@/lib/registry/tickerRegistry"; // T8: renamed-symbol aliases
 
 /** Where the candidate set came from — the disclosure's backbone. */
 export type CandidateSetSource = "nifty50-nse" | "founder-five";
@@ -50,13 +51,13 @@ export const MIN_NIFTY_CONSTITUENTS = 30;
 
 /**
  * The REGISTRY KEY for an NSE constituent symbol, or null when the
- * registry does not track it. NSE spells some tickers with hyphens
- * (BAJAJ-AUTO) while the registry's own convention omits them
- * (BAJAJAUTO) — the hyphen-stripped variant is tried second, and the
- * REGISTRY key is what returns (the producer looks candidates up by
- * it). A genuinely untracked constituent (e.g. a recent index entrant
- * the registry has not onboarded) is null — skipped once, disclosed
- * via the universe-vs-tracked counts, never a per-tick refusal.
+ * registry does not track it. Exact key first (the registry is now
+ * NSE-canonical — BAJAJ-AUTO, T8), then the hyphen-stripped variant
+ * (legacy payloads), then the ticker-alias resolution (a stale NSE
+ * payload naming a renamed symbol — TATAMOTORS → TMPV, SRTRANSFIN →
+ * SHRIRAMFIN — resolves to the current key). A genuinely untracked
+ * constituent is null — skipped once, disclosed via the
+ * universe-vs-tracked counts, never a per-tick refusal.
  */
 export function registryKeyForNseSymbol(raw: string): string | null {
   const sym = raw.trim().toUpperCase();
@@ -64,7 +65,7 @@ export function registryKeyForNseSymbol(raw: string): string | null {
   if (sym in STOCKS) return sym;
   const stripped = sym.replace(/-/g, "");
   if (stripped !== sym && stripped in STOCKS) return stripped;
-  return null;
+  return resolveTickerSymbolAgainst(Object.keys(STOCKS), sym);
 }
 
 /**

@@ -52,7 +52,7 @@ vi.mock("@/lib/services/supabaseAdmin", () => ({
 
 import { snapshotAllStocks } from "@/lib/services/rishiMemory";
 
-const UNIVERSE = 896; // data/stocks registry size (the E4 universe)
+const UNIVERSE = 898; // data/stocks registry size (896 + T8 listings ETERNAL/JIOFIN)
 const BATCH = 100;
 
 describe("NS1 — nightly_snapshot under the P0-1 verdict gate", () => {

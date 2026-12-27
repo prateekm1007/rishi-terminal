@@ -78,3 +78,14 @@ Re-run against BOTH hosts after deploy; expected changes vs baseline:
 5. `/api/ingest/licence-safe/status` carries `configuredEnv` (names only); after the next licence-safe store run, `cmc-crypto` latest covers the full 15-symbol served set.
 6. `/api/prices?symbol=BTC` is stored-CoinMarketCap CACHED or unavailable — never `source:coingecko` LIVE.
 7. `gh workflow run quotes-warm.yml -f force=true` (owner PAT) warms slices off-hours; scheduled runs remain market-gated.
+
+## CI cadence root cause (2026-12-27T08:31Z, run 52081870079)
+
+PR #569's first CI run failed in 11 s at the **Deploy cadence gate**
+step only — Branch hygiene and Duplicate-PR gate both PASS (job steps
+API). This is the same failure mode as #563–#566 (opened <60 min
+after #557 merged 07:48:54Z): the C8 PR-time gate intentionally reds
+every production-relevant PR inside the one-merge-per-hour window,
+before any test step runs. Earliest cadence-safe merge:
+2026-12-27T08:48:54Z. Rerun API is integration-403 from the sandbox,
+so the re-run is triggered by a branch push after the window.

@@ -90,7 +90,7 @@ export default function IntelligenceTab({ rows }: Props) {
         scores: verdictUpgrades[h.symbol] ?? row?.summaryScores ?? [],
         topBull: row?.topBull ?? undefined,
         topBear: row?.topBear ?? undefined,
-        tensionSpread: row?.tensionSpread ?? null, // unobserved stays null — never averaged as 0
+        tensionSpread: row?.tensionSpread ?? null, // unobserved stays null — never counted as a measured flat
         tension: row?.tension ?? '—',
         category: row?.category ?? '—',
       };

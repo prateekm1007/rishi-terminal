@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { trackingStatusFor, trackingLineFor } from '@/lib/demoState';
 import { MoversPanel } from '@/components/dashboard/MoversPanel'; // LIVE-TODAY: the live Top Winners / Losers / Movers view
 import { IndexStripPanel } from '@/components/dashboard/IndexStripPanel'; // INDEXSTRIP: the NIFTY 50 / SENSEX strip (FD-32)
+import type { IndexStripRowFace } from '@/lib/markets/indexStrip';
 import { livePickFace } from '@/lib/movers/presentation'; // TODAY-FULL: the live Stock of the Day's rendered face
 import { verdictsRowText } from '@/lib/verdicts/presentation'; // TODAY-VERDICTS: the verdicts row's ONE face owner
 import type { GatedMovers } from '@/lib/movers/sessionGate'; // P0: the read-time session gate's face
@@ -73,12 +74,15 @@ export function TodayPanel({
   verdicts,
   tracking,
   indices,
+  indexStripFallback = [],
 }: {
   movers: GatedMovers;
   latestNews: TodayLatestNews | null;
   verdicts: VerdictsTodayFace | null;
   tracking: TrackingState | null;
   indices: IndexStripSnapshot | null;
+  /** AUDIT 2026-12-27: slots filled from the same quote the tiles render. */
+  indexStripFallback?: IndexStripRowFace[];
 }) {
   const istDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   const pick = movers.snapshot?.pick ? livePickFace(movers.snapshot.pick) : null;
@@ -107,7 +111,7 @@ export function TodayPanel({
       {/* INDEXSTRIP: the NIFTY 50 / SENSEX strip — per-row source
           and as-of stamped (the founder's "Source: BSE" requirement), the
           honest empty slot when a leg has no observation. */}
-      <IndexStripPanel indices={indices} />
+      <IndexStripPanel indices={indices} fallback={indexStripFallback} />
 
       <MoversPanel movers={movers} />
 

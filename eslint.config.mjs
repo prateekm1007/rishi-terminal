@@ -122,6 +122,20 @@ const eslintConfig = defineConfig([
     // N9 (round 3) cleared: hooks/**, scripts/** (now in the ERROR block).
     // Clearing a directory means fixing its sites and moving its glob
     // into the ERROR block below — never by editing the ratchet baseline.
+    //
+    // FILE-SCOPED (round: 2026-12-27). Both rule sets name a plugin that
+    // eslint-config-next registers only for JS/TS files. Applied unscoped,
+    // ESLint threw `A configuration object specifies rule
+    // "react-hooks/purity", but could not find plugin "react-hooks"` the
+    // moment ANY `.cjs` file existed in the tree — `npx eslint .` aborted
+    // with exit 2, so the whole lint gate (and the ratchet) failed on a
+    // test-only PR whose only sin was adding scripts/ci/clockShift.cjs.
+    // Scoping keeps every rule exactly as strict on the file types it can
+    // apply to; it does not downgrade any rule (C5).
+    // Exactly the extensions eslint-config-next registers its plugins for.
+    // `.cjs` is deliberately absent: no plugin exists for it, so neither
+    // rule could ever apply there.
+    files: ["**/*.{js,jsx,mjs,ts,tsx,mts,cts}"],
     rules: {
       "@typescript-eslint/no-explicit-any": "warn",
       "react-hooks/purity": "warn",

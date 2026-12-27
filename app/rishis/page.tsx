@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { ALL_RISHIS } from '../../lib/chat/personas';
+import { CHAT_NOTICES, readChatReply } from '../../lib/chat/failureNotice';
 
 
 interface Message {
@@ -100,56 +101,37 @@ export default function ChatWithRishisPage() {
         }),
       });
 
-      // Audit 2026-12-27: a failed or non-JSON AI response must never
-      // surface a raw "Unexpected end of JSON input" (or any upstream parse
-      // text) to the user. Read the body once as text and parse it
-      // defensively, mapping every failure to a clean, actionable message.
-      const raw = await res.text();
-      let data: { error?: string; text?: string; provenance?: Message['provenance'] } | null = null;
-      if (raw.trim()) {
-        try {
-          data = JSON.parse(raw);
-        } catch {
-          data = null; // unparseable body — handled below
-        }
-      }
+      // P0 (audit 2026-12-27): a failed round trip used to reach the user as
+      // the parser's own words — `res.json()` on an empty/HTML/truncated
+      // body threw `SyntaxError: Unexpected end of JSON input`, and the catch
+      // block printed `err.message` verbatim. readChatReply reads the body as
+      // TEXT first and returns either the reply or one human notice; it can
+      // never throw parser output at the UI.
+      const reply = await readChatReply(res);
 
-      if (!res.ok) {
-        const clean =
-          data?.error ||
-          (raw.trim()
-            ? 'The assistant returned an unreadable response. Please try again.'
-            : 'The assistant is temporarily unavailable. Please try again.');
-        throw new Error(clean);
-      }
-
-      if (!data || typeof data.text !== 'string' || !data.text) {
-        throw new Error('The assistant returned an empty response. Please try again.');
+      if (!reply.ok) {
+        setError(reply.notice);
+        // Keep the draft intact: the text the user typed goes back into the
+        // box, and the failed turn leaves no half-written history behind.
+        setInput(trimmed);
+        setChatHistories(prev => ({ ...prev, [selectedRishi.id]: currentMessages }));
+        return;
       }
 
       const assistantMsg: Message = {
         role: 'assistant',
-        content: data.text,
+        content: reply.text,
         timestamp: new Date(),
-        provenance: data.provenance ?? undefined,
+        provenance: reply.provenance,
       };
       setChatHistories(prev => ({
         ...prev,
         [selectedRishi.id]: [...updatedHistory, assistantMsg],
       }));
-    } catch (err: unknown) {
-      console.error('[rishis] chat request failed:', err);
-      // Never show a raw JSON parse / upstream error string. Map to a clean,
-      // human-readable state, and keep the user's draft in the textarea so
-      // they can retry without retyping.
-      const rawMessage = err instanceof Error ? err.message : '';
-      const errorMessage =
-        rawMessage === 'Failed to fetch'
-          ? 'Network error — please check your connection and try again.'
-          : rawMessage || 'Something went wrong. Please try again.';
-      setError(errorMessage);
-      setInput(trimmed); // keep the draft intact for a retry
-      // Remove the speculative user message if the API failed.
+    } catch {
+      // Only a fetch-level failure gets here (no response object at all).
+      setError(CHAT_NOTICES.network);
+      setInput(trimmed);
       setChatHistories(prev => ({ ...prev, [selectedRishi.id]: currentMessages }));
     } finally {
       setIsLoading(false);

@@ -1,0 +1,845 @@
+{
+  "generatedAt": "2026-12-27T07:04:57.898Z",
+  "datasetStatus": "placeholder",
+  "coreSix": [
+    "pe",
+    "roe",
+    "roce",
+    "de",
+    "opm",
+    "revcagr"
+  ],
+  "totalRows": 898,
+  "duplicateRows": 377,
+  "duplicateGroups": 90,
+  "largestGroup": 47,
+  "groups": [
+    {
+      "tuple": "null|null|14|0.5|15|10",
+      "symbols": [
+        "CARTRADE",
+        "CHALET",
+        "DELTACORP",
+        "DFL",
+        "DISH",
+        "DRONEAERO",
+        "EASEMYTRIP",
+        "ESAFSFB",
+        "EXICOM",
+        "GATI",
+        "GODIGIT",
+        "HCC",
+        "HEMIPROP",
+        "HINDCOPPER",
+        "IFCI",
+        "INDIACEM",
+        "INDIGRID",
+        "JSWHL",
+        "KWALITY",
+        "LEMONTREE",
+        "LINGFORGER",
+        "MAHLOG",
+        "NETWORK18",
+        "NSLNISP",
+        "ORIENTCEM",
+        "PRISMJOHNSN",
+        "RAIN",
+        "RAMCOSYS",
+        "RENUKA",
+        "SAMMAANCAP",
+        "SAPPHIRE",
+        "SCI",
+        "SEQUENT",
+        "SIGNATURE",
+        "SPENCERS",
+        "STARHEALTH",
+        "SWSOLAR",
+        "TATAINVEST",
+        "TCNSBRANDS",
+        "TEJASNET",
+        "UFO",
+        "UTKARSHBNK",
+        "WATERBASE",
+        "WOCKPHARMA",
+        "YATRA",
+        "ZAGGLE",
+        "ZEEL"
+      ]
+    },
+    {
+      "tuple": "18|14|14|0.5|15|10",
+      "symbols": [
+        "ALLCARGO",
+        "APEX",
+        "APOLLOTYRE",
+        "BOMDYEING",
+        "CAPACITE",
+        "CREDITACC",
+        "EIDPARRY",
+        "GAEL",
+        "GPIL",
+        "IRCON",
+        "KNRCON",
+        "KSCL",
+        "M&MFIN",
+        "MAHSEAMLES",
+        "PDSL",
+        "PNCINFRA",
+        "SHYAMMETL"
+      ]
+    },
+    {
+      "tuple": "22|14|14|0.5|15|10",
+      "symbols": [
+        "AJMERA",
+        "APTUS",
+        "BIRLACORPN",
+        "BLISSGVS",
+        "CHOLAHLDNG",
+        "GSPL",
+        "HFCL",
+        "ITDCEM",
+        "JINDALSTEL",
+        "KIRLOSIND",
+        "MANINDS",
+        "MANINFRA",
+        "MENON",
+        "MOIL",
+        "MUKAND",
+        "PARAGMILK",
+        "RICOAUTO"
+      ]
+    },
+    {
+      "tuple": "18|12|14|0.5|15|10",
+      "symbols": [
+        "ESTER",
+        "GPPL",
+        "GREAVESCOT",
+        "GUJALKALI",
+        "JINDALALKM",
+        "JMCPROJECT",
+        "MSTCLTD",
+        "MUNJALAU",
+        "NAVKARCORP",
+        "PATELENG",
+        "RVNL",
+        "SBFC",
+        "SMSPHARMA",
+        "UNITEDTEA",
+        "UPL"
+      ]
+    },
+    {
+      "tuple": "25|12|14|0.5|15|10",
+      "symbols": [
+        "BOOKMYSHOW",
+        "BRAINBEES",
+        "INDHOTEL",
+        "INDIGO",
+        "INFIBEAM",
+        "KALYANAJW",
+        "KNESL",
+        "LENSKART",
+        "MEESHO",
+        "OLAELEC",
+        "POLICYBZR",
+        "RELINFRA",
+        "SPICEJET",
+        "SUVIDHAFIN"
+      ]
+    },
+    {
+      "tuple": "28|14|14|0.5|15|10",
+      "symbols": [
+        "BHARATGEAR",
+        "EMAMILTD",
+        "EMCURE",
+        "EPL",
+        "FLAIR",
+        "GRANULES",
+        "ISGEC",
+        "KALPATPOWR",
+        "KOPRAN",
+        "MIDHANI",
+        "NBCC",
+        "POONAWALLA",
+        "TAJGVK",
+        "UPDATER"
+      ]
+    },
+    {
+      "tuple": "32|16|14|0.5|15|10",
+      "symbols": [
+        "APLLTD",
+        "ATUL",
+        "CCL",
+        "CENTURYTEX",
+        "GMMPFAUDLR",
+        "HLE",
+        "MAZDOCK",
+        "MOLDTKPAC",
+        "MRF",
+        "RPGLIFE",
+        "SANSERA",
+        "SASKEN",
+        "TECHNO"
+      ]
+    },
+    {
+      "tuple": "22|16|14|0.5|15|10",
+      "symbols": [
+        "ASHOKLEY",
+        "DALBHARAT",
+        "FIVESTAR",
+        "GABRIEL",
+        "HUHTAMAKI",
+        "RITES",
+        "SANGAM",
+        "TIMKEN",
+        "UTIAMC"
+      ]
+    },
+    {
+      "tuple": "28|16|14|0.5|15|10",
+      "symbols": [
+        "BEML",
+        "GRSE",
+        "HERITGFOOD",
+        "KIRLOSBROS",
+        "LAXMIMACH",
+        "LUXIND",
+        "RADICON",
+        "SBCL",
+        "TORNTPOWER"
+      ]
+    },
+    {
+      "tuple": "12|14|14|0.5|15|10",
+      "symbols": [
+        "CHAMBLFERT",
+        "CUB",
+        "DHAMPURSUG",
+        "GNFC",
+        "HUDCO",
+        "NLCINDIA",
+        "PRAKASH",
+        "REPCOHOME"
+      ]
+    },
+    {
+      "tuple": "35|18|14|0.5|15|10",
+      "symbols": [
+        "BHARATFORG",
+        "DODLA",
+        "ELGIEQUIP",
+        "ESABINDIA",
+        "FLUOROCHEM",
+        "MOREPENLAB",
+        "SANOFI"
+      ]
+    },
+    {
+      "tuple": "38|18|14|0.5|15|10",
+      "symbols": [
+        "CERA",
+        "GARWARE",
+        "ICICIGI",
+        "KEI",
+        "ROUTE",
+        "RRKABEL"
+      ]
+    },
+    {
+      "tuple": "32|18|14|0.5|15|10",
+      "symbols": [
+        "ALKEM",
+        "BDL",
+        "LANDMARK",
+        "OFSS",
+        "SUPREMEIND"
+      ]
+    },
+    {
+      "tuple": "38|16|14|0.5|15|10",
+      "symbols": [
+        "BASF",
+        "EIHOTEL",
+        "GOKEX",
+        "PRINCEPIPE",
+        "ZOTA"
+      ]
+    },
+    {
+      "tuple": "45|18|14|0.5|15|10",
+      "symbols": [
+        "AETHER",
+        "CARBORUNIV",
+        "SULA",
+        "TITAGARH",
+        "VIJAYA"
+      ]
+    },
+    {
+      "tuple": "15|14|14|0.5|15|10",
+      "symbols": [
+        "EXCELCROP",
+        "GRAPHITE",
+        "IOLCP",
+        "LICI"
+      ]
+    },
+    {
+      "tuple": "22|12|14|0.5|15|10",
+      "symbols": [
+        "ALEMBICLTD",
+        "ALKALI",
+        "ARVIND",
+        "BALRAMCHIN"
+      ]
+    },
+    {
+      "tuple": "24|18|14|0.5|15|10",
+      "symbols": [
+        "DHANUKA",
+        "FIEMIND",
+        "PENNAR",
+        "WELSPUNLIV"
+      ]
+    },
+    {
+      "tuple": "28|18|14|0.5|15|10",
+      "symbols": [
+        "AHLUCONT",
+        "DOLLAR",
+        "RAJRATAN",
+        "SIKKO"
+      ]
+    },
+    {
+      "tuple": "32|14|14|0.5|15|10",
+      "symbols": [
+        "ELECON",
+        "KANSAINER",
+        "SOMANYCERA",
+        "SYNGENE"
+      ]
+    },
+    {
+      "tuple": "45|16|14|0.5|15|10",
+      "symbols": [
+        "APOLLOPIPE",
+        "INTELLECT",
+        "PATANJALI",
+        "VRLOG"
+      ]
+    },
+    {
+      "tuple": "48|16|14|0.5|15|10",
+      "symbols": [
+        "BAJAJELEC",
+        "CAMPUS",
+        "HDFCLIFE",
+        "SAREGAMA"
+      ]
+    },
+    {
+      "tuple": "8|12|14|0.5|15|10",
+      "symbols": [
+        "GESHIP",
+        "IREDA",
+        "SOUTHBANK",
+        "UJJIVANSFB"
+      ]
+    },
+    {
+      "tuple": "14|12|14|0.2|10|10",
+      "symbols": [
+        "JMTAUTOLTD",
+        "PTON",
+        "WINDMACHIN"
+      ]
+    },
+    {
+      "tuple": "15|18|14|0.5|15|10",
+      "symbols": [
+        "DEEPAKFERT",
+        "DWARKESH",
+        "SSWL"
+      ]
+    },
+    {
+      "tuple": "18|10|14|0.5|15|10",
+      "symbols": [
+        "MEGH",
+        "NECTARLIF",
+        "UCOBANK"
+      ]
+    },
+    {
+      "tuple": "18|12|14|0|14|12",
+      "symbols": [
+        "HOVS",
+        "TRIGYN",
+        "WORTH"
+      ]
+    },
+    {
+      "tuple": "18|16|14|0.5|15|10",
+      "symbols": [
+        "IIFL",
+        "INSECTICID",
+        "TRIVENI"
+      ]
+    },
+    {
+      "tuple": "22|14|0|0.4|0|12",
+      "symbols": [
+        "5PAISA",
+        "ELID",
+        "GEPIL"
+      ]
+    },
+    {
+      "tuple": "22|18|14|0.5|15|10",
+      "symbols": [
+        "FSL",
+        "INDUSTOWER",
+        "TCI"
+      ]
+    },
+    {
+      "tuple": "24|16|14|0.5|15|10",
+      "symbols": [
+        "JKLAKSHMI",
+        "RAMCOCEM",
+        "SOMDISTILL"
+      ]
+    },
+    {
+      "tuple": "25|14|14|0.5|15|10",
+      "symbols": [
+        "GATEWAY",
+        "GLOBUSSPR",
+        "LUMAXIND"
+      ]
+    },
+    {
+      "tuple": "32|20|14|0.5|15|10",
+      "symbols": [
+        "360ONE",
+        "BSOFT",
+        "PRICOL"
+      ]
+    },
+    {
+      "tuple": "35|14|14|0.5|15|10",
+      "symbols": [
+        "ARTEMISMED",
+        "BAJAJFINSV",
+        "YATHARTH"
+      ]
+    },
+    {
+      "tuple": "35|16|14|0.5|15|10",
+      "symbols": [
+        "IPCALAB",
+        "KITEX",
+        "STRIDES"
+      ]
+    },
+    {
+      "tuple": "45|14|14|0.5|15|10",
+      "symbols": [
+        "AARTIIND",
+        "ARVINDFASN",
+        "DRONE"
+      ]
+    },
+    {
+      "tuple": "45|20|14|0.5|15|10",
+      "symbols": [
+        "KAJARIACER",
+        "KFINTECH",
+        "POLYMED"
+      ]
+    },
+    {
+      "tuple": "48|14|14|0.5|15|10",
+      "symbols": [
+        "LAURUSLABS",
+        "MEDANTA",
+        "VBL"
+      ]
+    },
+    {
+      "tuple": "48|18|14|0.5|15|10",
+      "symbols": [
+        "ASTRAMICRO",
+        "SAFARI",
+        "TATACONSUM"
+      ]
+    },
+    {
+      "tuple": "52|20|14|0.5|15|10",
+      "symbols": [
+        "BLUESTARCO",
+        "LALPATHLAB",
+        "VGUARD"
+      ]
+    },
+    {
+      "tuple": "65|18|14|0.5|15|10",
+      "symbols": [
+        "BIKAJI",
+        "ETHOS",
+        "LATENTVIEW"
+      ]
+    },
+    {
+      "tuple": "65|22|14|0.5|15|10",
+      "symbols": [
+        "CLEAN",
+        "DATAPATTNS",
+        "SOLARINDS"
+      ]
+    },
+    {
+      "tuple": "85|14|14|0.5|15|10",
+      "symbols": [
+        "HONASA",
+        "KALYANKJIL",
+        "OLECTRA"
+      ]
+    },
+    {
+      "tuple": "10|12|14|0.5|15|10",
+      "symbols": [
+        "NFL",
+        "SPIC"
+      ]
+    },
+    {
+      "tuple": "12|10|14|0.5|15|10",
+      "symbols": [
+        "IBULHSGFIN",
+        "NIACL"
+      ]
+    },
+    {
+      "tuple": "12|16|14|0.5|15|10",
+      "symbols": [
+        "AVADHSUGAR",
+        "CSBBANK"
+      ]
+    },
+    {
+      "tuple": "12|18|14|0.5|15|10",
+      "symbols": [
+        "BANSWARA",
+        "PUDUMJEE"
+      ]
+    },
+    {
+      "tuple": "14|10|10|0.2|8|8",
+      "symbols": [
+        "EASTSILK",
+        "VIPCLOTHNG"
+      ]
+    },
+    {
+      "tuple": "14|12|14|0.2|12|10",
+      "symbols": [
+        "TAINWALCHM",
+        "TTL"
+      ]
+    },
+    {
+      "tuple": "14|12|14|0.3|10|10",
+      "symbols": [
+        "TRF",
+        "ZUARIGLOB"
+      ]
+    },
+    {
+      "tuple": "14|12|14|0.4|14|10",
+      "symbols": [
+        "KCP",
+        "SADHAV"
+      ]
+    },
+    {
+      "tuple": "14|12|14|0.5|15|10",
+      "symbols": [
+        "EMAMIPAP",
+        "RSWM"
+      ]
+    },
+    {
+      "tuple": "14|15|14|0.5|15|10",
+      "symbols": [
+        "DALMIASUG",
+        "MANGCHEFER"
+      ]
+    },
+    {
+      "tuple": "15|12|14|0.5|15|10",
+      "symbols": [
+        "GICRE",
+        "IOB"
+      ]
+    },
+    {
+      "tuple": "15|16|14|0.5|15|10",
+      "symbols": [
+        "SHRIRAMFIN",
+        "SUNFLAG"
+      ]
+    },
+    {
+      "tuple": "18|10|0|0|0|12",
+      "symbols": [
+        "ONMOBILE",
+        "XCHANGING"
+      ]
+    },
+    {
+      "tuple": "18|14|0|0.3|0|12",
+      "symbols": [
+        "NOCIL",
+        "SIGACHI"
+      ]
+    },
+    {
+      "tuple": "18|14|16|0.2|14|12",
+      "symbols": [
+        "AVTNPL",
+        "POKARNA"
+      ]
+    },
+    {
+      "tuple": "18|14|16|0.2|16|14",
+      "symbols": [
+        "BHAGERIA",
+        "RMCL"
+      ]
+    },
+    {
+      "tuple": "18|14|16|0.3|10|14",
+      "symbols": [
+        "REFEX",
+        "SPAL"
+      ]
+    },
+    {
+      "tuple": "18|16|18|0|14|10",
+      "symbols": [
+        "VESUVIUS",
+        "ZENSAR"
+      ]
+    },
+    {
+      "tuple": "18|18|14|0.5|15|10",
+      "symbols": [
+        "KPRMILL",
+        "SUNTV"
+      ]
+    },
+    {
+      "tuple": "18|20|14|0.5|15|10",
+      "symbols": [
+        "GMDC",
+        "HINDZINC"
+      ]
+    },
+    {
+      "tuple": "22|12|14|0.2|10|14",
+      "symbols": [
+        "BCONCEPTS",
+        "KHOOBSURAT"
+      ]
+    },
+    {
+      "tuple": "22|14|14|0.5|28|18",
+      "symbols": [
+        "GANESHHOUC",
+        "MARATHON"
+      ]
+    },
+    {
+      "tuple": "22|15|14|0.5|15|10",
+      "symbols": [
+        "NCC",
+        "SIYARAM"
+      ]
+    },
+    {
+      "tuple": "25|16|14|0.5|15|10",
+      "symbols": [
+        "MOTILALOFS",
+        "RUPA"
+      ]
+    },
+    {
+      "tuple": "28|12|14|0.5|15|10",
+      "symbols": [
+        "ASHIANA",
+        "SHALBY"
+      ]
+    },
+    {
+      "tuple": "28|14|16|0|22|10",
+      "symbols": [
+        "CONCOR",
+        "ENIL"
+      ]
+    },
+    {
+      "tuple": "28|15|14|0.5|15|10",
+      "symbols": [
+        "FDC",
+        "KOKUYOCMLN"
+      ]
+    },
+    {
+      "tuple": "28|16|18|0.2|18|18",
+      "symbols": [
+        "HERANBA",
+        "WINDLAS"
+      ]
+    },
+    {
+      "tuple": "28|18|20|0.1|14|14",
+      "symbols": [
+        "HIL",
+        "LGBBROSLTD"
+      ]
+    },
+    {
+      "tuple": "28|18|20|0.1|14|18",
+      "symbols": [
+        "MASTEK",
+        "SALZERELEC"
+      ]
+    },
+    {
+      "tuple": "28|18|20|0.2|10|12",
+      "symbols": [
+        "AEGISLOG",
+        "NILKAMAL"
+      ]
+    },
+    {
+      "tuple": "28|18|20|0.2|18|18",
+      "symbols": [
+        "FCL",
+        "SHARDACROP"
+      ]
+    },
+    {
+      "tuple": "28|18|20|0|12|12",
+      "symbols": [
+        "KSB",
+        "RANEENGINE"
+      ]
+    },
+    {
+      "tuple": "28|20|14|0.5|15|10",
+      "symbols": [
+        "TCPLPACK",
+        "USHAMART"
+      ]
+    },
+    {
+      "tuple": "28|22|14|0.5|15|10",
+      "symbols": [
+        "BHARATRAS",
+        "JAMNAAUTO"
+      ]
+    },
+    {
+      "tuple": "32|12|14|0.5|15|10",
+      "symbols": [
+        "INDOCO",
+        "SCHAND"
+      ]
+    },
+    {
+      "tuple": "32|15|14|0.5|15|10",
+      "symbols": [
+        "KOVAI",
+        "TILAKNAGAR"
+      ]
+    },
+    {
+      "tuple": "35|10|14|0.5|15|10",
+      "symbols": [
+        "ITDC",
+        "KOLTEPATIL"
+      ]
+    },
+    {
+      "tuple": "35|15|14|0.5|15|10",
+      "symbols": [
+        "KEC",
+        "LODHA"
+      ]
+    },
+    {
+      "tuple": "35|20|14|0.5|15|10",
+      "symbols": [
+        "AIAENG",
+        "ALKYLAMINE"
+      ]
+    },
+    {
+      "tuple": "42|16|14|0.5|15|10",
+      "symbols": [
+        "CRISIL",
+        "DCXINDIA"
+      ]
+    },
+    {
+      "tuple": "52|18|14|0.5|15|10",
+      "symbols": [
+        "AKZOINDIA",
+        "TASTYBITE"
+      ]
+    },
+    {
+      "tuple": "58|16|14|0.5|15|10",
+      "symbols": [
+        "DATAMATICS",
+        "MTARTECH"
+      ]
+    },
+    {
+      "tuple": "65|12|14|0.5|15|10",
+      "symbols": [
+        "BRIGADE",
+        "MEDPLUS"
+      ]
+    },
+    {
+      "tuple": "75|28|14|0.5|15|10",
+      "symbols": [
+        "DOMS",
+        "PREMIERENE"
+      ]
+    },
+    {
+      "tuple": "8|10|14|0.5|15|10",
+      "symbols": [
+        "MAHABANK",
+        "RCF"
+      ]
+    },
+    {
+      "tuple": "85|18|14|0.5|15|10",
+      "symbols": [
+        "INDIGOPNTS",
+        "METROBRAND"
+      ]
+    }
+  ]
+}

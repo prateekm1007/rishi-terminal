@@ -24,7 +24,8 @@ const bySector = (label: string) =>
 
 describe('DELIV-5 — the three duplicate sector pairs are merged', () => {
   it('post-merge census on the 896-row universe', () => {
-    expect(sectors.length).toBe(896);
+    // AUDIT 2026-12-27: 898 rows after the Nifty-50 coverage additions.
+    expect(sectors.length).toBe(898);
     expect(count('Realty')).toBe(26);
     expect(count('IT')).toBe(57);
     expect(count('Fintech')).toBe(33);

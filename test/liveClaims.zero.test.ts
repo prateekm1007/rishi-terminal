@@ -223,8 +223,14 @@ describe("P0-8 — unbacked live claims removed; News stays in the nav (RESP-2)"
     expect(fx).not.toContain("Best macro track record in history");
     expect(roster).not.toContain("Best macro track record in history");
     expect(roster).toContain("Managed the Quantum Fund alongside Soros (public record)");
-    expect(fx).toContain("simulated lenses on public frameworks");
-    expect(fx).toContain("NOT their views");
+    // AUDIT 2026-12-27: the disclosure is GENERATED from the roster in
+    // lib/forex/macroLens.ts (so it can never name a Rishi the page does not
+    // show), and the client renders that function. The wording gate follows
+    // the string to its new home; it does not stop biting.
+    const lens = read("lib/forex/macroLens.ts");
+    expect(lens).toContain("simulated lenses on public frameworks");
+    expect(lens).toContain("NOT their views");
+    expect(fx).toContain("forexLensDisclosure()");
   });
 
   it("the follow-up patterns bite (embedded pre-fix strings must match — C5)", () => {

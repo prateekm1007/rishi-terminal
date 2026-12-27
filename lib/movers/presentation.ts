@@ -175,6 +175,45 @@ export function livePickFace(pick: LivePick): {
   };
 }
 
+/**
+ * AUDIT 2026-12-27 (P0): the panel's provenance lines, rendered STRICTLY
+ * from the feed object that produced the snapshot.
+ *
+ * The defect: `MoversPanel` always rendered BOTH lines, so an NSE-credited
+ * card sat above "…0 tracked symbols observed (Yahoo Finance (unofficial)
+ * transport)". Two sources named for one list, and the Yahoo line reported
+ * ZERO observations — a false provenance statement about rows the reader
+ * can see (C1/C35).
+ *
+ * Rules:
+ *  - The panel's own derivation line always renders, worded for the path
+ *    that actually won (`derivation`).
+ *  - The movers list line renders only when the list WAS computed and the
+ *    session observed at least one symbol. Zero/unknown observations say so
+ *    plainly, without naming a transport that supplied nothing.
+ */
+export function moversProvenanceLines(snap: {
+  derivation: "nse" | "computed";
+  universeObserved: number | null;
+  nseUniverse: string | null;
+  moversDerivation: "computed" | null;
+  moversUniverseObserved: number | null;
+}): string[] {
+  const lines = [moversDerivationLine(snap.derivation, snap.universeObserved, snap.nseUniverse)];
+  const observed =
+    typeof snap.moversUniverseObserved === "number" && Number.isFinite(snap.moversUniverseObserved)
+      ? snap.moversUniverseObserved
+      : null;
+  if (snap.moversDerivation === "computed" && observed !== null && observed > 0) {
+    lines.push(moversListDerivationLine(observed));
+  } else {
+    lines.push(
+      "Movers list: no tracked symbols were observed this session, so that list is empty — nothing is estimated.",
+    );
+  }
+  return lines;
+}
+
 /** TODAY-MOVERS: the movers list's own derivation line — the list is
  *  ALWAYS the computed path (NSE's endpoint ranks only its own gainers
  *  and losers), so the disclosure says exactly that, with the observed

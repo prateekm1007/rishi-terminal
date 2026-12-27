@@ -162,7 +162,11 @@ describe("TODAY-NIFTY — candidateSetFromNifty (the licensed universe, registry
     expect(set.symbols).toEqual([...set.symbols].sort());
     expect(new Set(set.symbols).size).toBe(set.symbols.length);
     expect(set.symbols).not.toContain("UNTRACKED-XYZ");
-    expect(set.symbols).not.toContain("JIOFIN"); // a genuinely untracked constituent
+    // AUDIT 2026-12-27 (Nifty 50 coverage): JIOFIN and SHRIRAMFIN ARE tracked
+    // now — the audit found them missing and the registry gained them, so this
+    // payload's genuinely-untracked example is UNTRACKED-XYZ alone.
+    expect(set.symbols).toContain("JIOFIN");
+    expect(set.symbols).toContain("SHRIRAMFIN");
     expect(set.symbols).toContain("AXISBANK");
     // The hyphen convention: NSE's BAJAJ-AUTO is the registry's BAJAJAUTO
     // — the REGISTRY key is the candidate (the producer looks up by it).

@@ -9,15 +9,29 @@
 import "server-only";
 
 import type { IndexStripSnapshot } from "@/lib/markets/indexStrip";
-import { indexStripRowsFace } from "@/lib/markets/indexStrip";
+import { indexStripRowsFace, type IndexStripRowFace } from "@/lib/markets/indexStrip";
 
 const SLOTS: Array<{ symbol: string; source: "nse" | "bse"; sourceName: string }> = [
   { symbol: "NIFTY 50", source: "nse", sourceName: "NSE" },
   { symbol: "SENSEX", source: "bse", sourceName: "BSE" },
 ];
 
-export function IndexStripPanel({ indices }: { indices: IndexStripSnapshot | null }) {
+/**
+ * AUDIT 2026-12-27 (P0): `fallback` carries the strip slots filled from the
+ * SAME quote cache the stats tiles read, so the homepage can never print
+ * 25,280.40 in one slot and "no observation yet" in another. A slot filled
+ * this way says which transport served it (the label comes from the quote's
+ * own source id) — it never claims the slot's nominal owner.
+ */
+export function IndexStripPanel({
+  indices,
+  fallback = [],
+}: {
+  indices: IndexStripSnapshot | null;
+  fallback?: IndexStripRowFace[];
+}) {
   const faces = new Map(indexStripRowsFace(indices?.rows ?? []).map(f => [f.symbol, f]));
+  const fallbackFaces = new Map(fallback.map(f => [f.symbol, f]));
   return (
     <div
       data-index-strip
@@ -37,7 +51,10 @@ export function IndexStripPanel({ indices }: { indices: IndexStripSnapshot | nul
         Indices
       </span>
       {SLOTS.map(slot => {
-        const face = faces.get(slot.symbol);
+        const fromSnapshot = faces.get(slot.symbol);
+        const fromQuote = fallbackFaces.get(slot.symbol);
+        const face = fromSnapshot ?? fromQuote ?? null;
+        const isFallback = !fromSnapshot && !!fromQuote;
         if (!face) {
           return (
             <span
@@ -52,7 +69,12 @@ export function IndexStripPanel({ indices }: { indices: IndexStripSnapshot | nul
         }
         const up = face.changeText.startsWith("+");
         return (
-          <span key={slot.symbol} data-index-row={slot.symbol} style={{ fontSize: 13 }}>
+          <span
+            key={slot.symbol}
+            data-index-row={slot.symbol}
+            data-index-fallback={isFallback ? slot.symbol : undefined}
+            style={{ fontSize: 13 }}
+          >
             <strong style={{ color: "var(--text-secondary)" }}>{face.symbol}</strong>{" "}
             <span data-index-value style={{ fontVariantNumeric: "tabular-nums", color: "var(--text-primary)" }}>
               {face.valueText}

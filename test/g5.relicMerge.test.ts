@@ -65,6 +65,8 @@ describe("G5 round-24 — relic instruments merged out of the registry", () => {
   });
 
   it("the universe is 896 rows after the ten relic removals", () => {
-    expect(Object.keys(STOCKS).length).toBe(896);
+    // AUDIT 2026-12-27: 898 after the Nifty-50 coverage additions
+    // (ETERNAL, JIOFIN) — the ten relic removals still hold.
+    expect(Object.keys(STOCKS).length).toBe(898);
   });
 });

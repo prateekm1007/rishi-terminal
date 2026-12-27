@@ -13,15 +13,20 @@ import { RishiCouncil } from '@/components/stock/RishiCouncil';
 import { buildEliteKnowledgeGraph } from '@/lib/consensus/eliteGraph';
 import { resolveTickerSymbol } from '@/lib/registry/registryAudit'; // T12: ticker aliases (seed-validated server path)
 import { generateStockDetail } from '../../../data/stockDetails';
-import { isQuoteFresh, serveCachedQuotes } from '@/lib/quotePath'; // X3+Y1+Y2: SSR peek — the last cached quotes, read-only
+import { isQuoteFresh, serveCachedQuotes, QUOTE_FRESH_WINDOW_S } from '@/lib/quotePath'; // X3+Y1+Y2: SSR peek — the last cached quotes, read-only
+import { readMoversSnapshot } from '@/lib/movers/store'; // AUDIT 2026-12-27: the NSE session observation
+import { gateSnapshotToSession } from '@/lib/movers/sessionGate';
+import { resolveSymbolQuote, sessionCandidateFor } from '@/lib/quoteResolution'; // AUDIT 2026-12-27: ONE price per symbol
 // P0 (Round 52): the observation label derives market state from IST
 // trading hours at display time (lib/pricePresentation) — the page no
 // longer freezes a regen-time market state into the HTML.
 import { isBuildPhase, toPriceData, type InitialPriceEntry } from '@/lib/dashboardSnapshot'; // Y1: builds fetch nothing, hermetically; Y2: peer entries
 import { StockPageClient } from '../../../components/stock/StockPageClient';
 import { InsufficientDataRecord } from '../../../components/stock/InsufficientDataRecord';
+import { LedgerVerdictCard } from '../../../components/stock/LedgerVerdictCard'; // AUDIT 2026-12-27: the page shows the verdict the ledger counted
 import { verdictsAllowed } from '@/lib/dataQuality';
 import { priceScoresPublic } from '@/lib/licensing'; // P0-8: the exchange-data license state
+import { readVerdictForSymbol } from '@/lib/verdicts/store'; // AUDIT 2026-12-27: the permanent record, per symbol
 import { NamespaceProvider } from '../../../components/shared/NamespaceProvider';
 // `stock as stockNs`: this page's OWN `stock` binding (the resolved Stock
 // record) shadows the namespace identifier inside the component scope —
@@ -194,6 +199,38 @@ export default async function StockPage({ params }: StockPageProps) {
     if (mapped) initialPeerPrices[sym] = mapped;
   }
 
+  // AUDIT 2026-12-27 (P0): production served TWO prices for one stock. The
+  // homepage rendered ADANIENT ₹2,286.8 from the NSE session snapshot while
+  // this page served ₹2,674.5 from a Yahoo observation a month older; GRASIM
+  // read ₹3,123.4 there and ₹3,076.4 here. lib/quoteResolution is now the ONE
+  // rule: the NEWEST timestamped observation wins, ties go to the licensed NSE
+  // transport, and the winner keeps its own source and as-of.
+  const moversRaw = isBuildPhase() ? null : await readMoversSnapshot();
+  const moversGated = gateSnapshotToSession(moversRaw, isrRenderClock());
+  const resolution = resolveSymbolQuote(
+    {
+      session: sessionCandidateFor(key, moversGated.snapshot),
+      cache: initialQuote
+        ? { value: initialQuote.price, asOf: initialQuote.observedAt, source: initialQuote.source }
+        : null,
+    },
+    { nowMs: isrRenderClock(), freshWindowS: QUOTE_FRESH_WINDOW_S },
+  );
+  // The resolved observation REPLACES the cache peek for the hero/peer row —
+  // same input the homepage uses, same value, same dated label. A resolution
+  // with no value leaves the honest unavailable state (nothing injected).
+  if (resolution.value !== null && resolution.source !== null) {
+    initialPeerPrices[key] = {
+      price: resolution.value,
+      change: initialPeerPrices[key]?.change ?? null,
+      changePercent24h: initialPeerPrices[key]?.changePercent24h ?? null,
+      volume24h: initialPeerPrices[key]?.volume24h ?? null,
+      lastUpdated: resolution.asOf,
+      status: resolution.status === 'fresh' ? 'LIVE' : 'CACHED',
+      source: resolution.source,
+    };
+  }
+
   // N1 (round 3): every engine call happens here, on the server. The
   // client components below receive RESULTS — the resolved seed-baseline
   // metrics (MetricsPanel overlays live fundamentals with overlaySourced),
@@ -212,8 +249,8 @@ export default async function StockPage({ params }: StockPageProps) {
   const resolved = resolveStockMetrics(
     key,
     null,
-    initialQuote?.price ?? null,
-    initialQuote ? isQuoteFresh(initialQuote.observedAt, Date.now()) : false,
+    resolution.value,
+    isQuoteFresh(resolution.asOf, Date.now()),
   );
   // Round-47 P0-8: the QVPS pillars read P/E, P/B and market cap —
   // price-derived inputs. While the exchange-data license is pending the
@@ -239,6 +276,16 @@ export default async function StockPage({ params }: StockPageProps) {
   // pattern this exact line used via marketState() for months.)
   const renderedAtMs = isrRenderClock();
 
+  // AUDIT 2026-12-27 (P0): the homepage counts the verdicts the production
+  // run recorded today ("3 verdicts produced today on live fundamentals"),
+  // while this page — whose own inputs are seed data — said only "no verdict".
+  // The reader could not see the record that was counted. When the page's own
+  // verdicts are suppressed AND the permanent ledger holds a verdict for this
+  // symbol, render that record verbatim (never recomputed from the seed
+  // metrics on this page). Build phase reads nothing, as everywhere else.
+  const ledgerVerdict = isBuildPhase() ? null : await readVerdictForSymbol(key);
+  const showLedgerVerdict = ledgerVerdict !== null && !verdictsAllowed(consensus.dataQuality);
+
   return (
     <NamespaceProvider ns={{ stock: stockNs, chart, kg, rishiGrid }}>
       <StockPageClient
@@ -253,6 +300,9 @@ export default async function StockPage({ params }: StockPageProps) {
         renderedAtMs={renderedAtMs}
         parallel={parallel}
       />
+      {/* AUDIT 2026-12-27: the ledger's own record for this symbol, shown
+          only when this page cannot produce one itself. */}
+      {showLedgerVerdict && ledgerVerdict !== null && <LedgerVerdictCard verdict={ledgerVerdict} />}
       {/* P0-1: the council is verdict content — suppressed on seed data. */}
       {verdictsAllowed(consensus.dataQuality) && <RishiCouncil council={council} />}
     </NamespaceProvider>

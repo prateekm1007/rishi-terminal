@@ -71,10 +71,21 @@ describe("R13 — the Today view and the tracking line", () => {
     // TODAY-VERDICTS (founder order, 2026-10-14): the mount gains the
     // verdicts-ledger pair — the panel's verdicts row and tracking row
     // render from the ledger (one read each, the movers read's class).
-    expect(page).toContain(
-      // P0 (2026-12-25): the movers prop is the GATED face; INDEXSTRIP added `indices`.
-      "<TodayPanel movers={moversGate} latestNews={latestNews} verdicts={verdicts} tracking={tracking} indices={indices} />",
-    );
+    // AUDIT 2026-12-27: the mount gained `indexStripFallback` (the strip's
+    // quote-backed slots) and is now formatted across lines. The pin asserts
+    // every prop individually so formatting cannot break it, and it still
+    // bites on a missing/renamed prop.
+    const todayMount = page.slice(page.indexOf("<TodayPanel"), page.indexOf("/>", page.indexOf("<TodayPanel")) + 2);
+    for (const required of [
+      "movers={moversGate}",
+      "latestNews={latestNews}",
+      "verdicts={verdicts}",
+      "tracking={tracking}",
+      "indices={indices}",
+      "indexStripFallback={indexStripFallback}",
+    ]) {
+      expect(todayMount).toContain(required);
+    }
     expect(page).toContain("readMoversSnapshot");
     expect(page).toContain("readVerdictsToday");
     expect(page).toContain("readTrackingState");

@@ -146,3 +146,44 @@ and a key in a repo is a leaked key.
    time rendered next to the number.
 4. Only then does replacing the Screener.in fundamentals scrape with FMP make
    sense — and that is still a Lane C decision about filed data, not a key.
+
+---
+
+## 7. What actually shipped on 2026-12-27 (branch `arena/3d4c432a-rishi-terminal`)
+
+The gap between "a key is configured" and "a pixel changes" was never the key.
+It was dispatch. `lib/ingest/researchFeeds.ts` — the prototype-gated adapter set
+— has exactly one caller in the whole repo (`scripts/probeProviderKeys.ts`), so
+`DATA_MODE=prototype` would have changed nothing at runtime. The one keyed path
+that *did* exist was Twelve Data, inline in `app/api/prices/route.ts`, and it was
+invisible to `/api/prices/batch` — the route the client hook actually polls. Net
+effect on production: `FMP_API_KEY` configured, `fmp-quotes` `UNLICENSED` with
+`latest: []`, and every cached equity miss still `UNAVAILABLE`.
+
+Shipped:
+
+- `lib/ingest/keyedGapFill.ts` — one implementation of the keyed gap-fill, used
+  by BOTH price routes (Rule 14). Two legs, in order: Twelve Data, then FMP
+  offered only the symbols Twelve Data did not fill. A symbol with a finite
+  positive price is never asked about and never overwritten; no key means no
+  network call; a throw / non-LIVE / empty row set leaves the row honestly
+  `UNAVAILABLE` with `lastUpdated: null`.
+- A filled row is written with `status: LIVE` (it briefly kept the
+  `UNAVAILABLE` status it was given a moment earlier, which published a real
+  observation that the presentation layer then reported as "no data"), its own
+  `source` id and the provider's own observation instant.
+- `twelvedata` and `fmp` are in `DELAYED_SOURCES`: a free/demo tier snapshot is
+  not a realtime tick and must never upgrade the badge to "LIVE MARKET DATA".
+- `lib/licensing.ts` `fmp-quotes` row: **no licence claim was raised.** It stays
+  `display: unlicensed`, `derived: unlicensed`, `storage: false`,
+  `publicSurface: false` — so `lib/ingest/freshness.ts` still excludes it from
+  the licensed panel, and no score, verdict, ranking or filter may read it. Only
+  `cadence` and `note` changed, to say what now reaches the adapter and where the
+  founder's declaration is recorded (here, not as a vendor letter — C34).
+
+Still owner-gated and unchanged: `TWELVE_DATA_API_KEY`, `FINNHUB_API_KEY`,
+`ALPHA_VANTAGE_API_KEY`, `COINGECKO_DEMO_API_KEY` are not on the surviving host,
+so on production these legs stay "not-run" until they are added (§5). Finnhub
+news and Alpha Vantage FX are *still* unrouted: they need their own honest
+surfaces (`/news` attribution, FX lane with observation stamps), not a slot in
+the quote gap-fill.

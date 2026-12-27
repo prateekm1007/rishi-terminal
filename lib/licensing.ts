@@ -357,10 +357,10 @@ export const FEED_LICENCE_REGISTER: readonly FeedLicenceRow[] = [
     redistribution: false,
     attribution: "Financial Modeling Prep (research-only)",
     freshnessBudgetMs: 1 * H,
-    cadence: "n/a — prototype-gated adapter only (DATA_MODE=prototype)",
+    cadence: "per-request gap-fill in /api/prices (after Twelve Data) — only for a symbol with no price at all",
     publicSurface: false,
     requiresKey: "FMP_API_KEY",
-    note: "FMP free tier is research-only under its terms. Prototype gate only (DATA_MODE=prototype via lib/ingest/researchFeeds): tagged research-only/PROTOTYPE, fail-closed unavailable on 403/429/empty; never licensed, never LIVE, never stored by this lane.",
+    note: "FMP free tier is research-only under its terms — no licence claim is made here and none was raised on 2026-12-27. What changed is REACH: until this audit the adapter had no production caller at all, so a configured FMP_API_KEY served nothing while the status surface still listed the key as present. It is now wired as a display-only GAP-FILL behind Twelve Data in /api/prices (a separate keyed adapter, lib/ingest/keyedGapFill.ts — the research-only lane in lib/ingest/researchFeeds.ts stays prototype-gated and still has no production caller): applyKeyedGapFills refuses to touch a symbol that already has a finite positive price, the row keeps FMP's own attribution and observation instant, `derived` stays unlicensed so no score, verdict, ranking or filter may be computed from it, nothing is stored, and freshness.ts excludes it from the licensed-only panel because publicSurface is false. Letter-grade terms are still unarchived (C34) — the founder's declaration that the product may use this key is recorded in docs/PROVIDERS-LIVE-WIRING-2026-12-27.md, not in this row.",
   },
   {
     id: "finnhub-quotes",

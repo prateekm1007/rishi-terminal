@@ -266,12 +266,31 @@ async function fetchCoinHistoryAnalytics(symbol: string, now: number): Promise<C
 
 export async function fetchCryptoCoinAnalytics(symbols: readonly string[]): Promise<Record<string, CryptoCoinAnalytics>> {
   const now = Date.now();
+  // Pre-warm the SHARED markets snapshot before the fan-out: without this,
+  // 15 parallel coin fetches would each see a cold marketsCache and fire
+  // their own duplicate /coins/markets call (the cache fills only after
+  // the first response lands).
+  await fetchMarkets().catch(() => null);
+  // Parallel on purpose: CoinGecko Demo allows ~30 calls/min and this
+  // fires ~15 once per cold in-process window (6h TTL) — a single burst,
+  // not a sustained rate. Cold fills previously ran the calls SEQUENTIALLY
+  // (15 × ~1-2s upstream latency ≈ 30s+ per cold task — past the ALB
+  // window, so the first caller after each deploy saw an empty response
+  // and the CDN edge never warmed). Parallel keeps the burst inside the
+  // demo budget while cutting the cold path to one upstream round-trip.
+  const entries = await Promise.all(
+    symbols.map(async (sym) => {
+      try {
+        const analytics = await fetchCoinHistoryAnalytics(sym, now);
+        return analytics ? ([sym, analytics] as const) : null;
+      } catch {
+        return null;
+      }
+    }),
+  );
   const out: Record<string, CryptoCoinAnalytics> = {};
-  // Sequential on purpose: CoinGecko Demo allows ~30 calls/min; 15 coins
-  // finish well inside the window without tripping it.
-  for (const sym of symbols) {
-    const analytics = await fetchCoinHistoryAnalytics(sym, now);
-    if (analytics) out[sym] = analytics;
+  for (const entry of entries) {
+    if (entry) out[entry[0]] = entry[1];
   }
   return out;
 }

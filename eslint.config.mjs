@@ -122,6 +122,14 @@ const eslintConfig = defineConfig([
     // N9 (round 3) cleared: hooks/**, scripts/** (now in the ERROR block).
     // Clearing a directory means fixing its sites and moving its glob
     // into the ERROR block below — never by editing the ratchet baseline.
+    // Task 1 (2026-12-27): the React rule set is registered by
+    // eslint-config-next for the js/jsx/ts/tsx/mjs surface only. The
+    // CommonJS exception is the Node-side harness (`scripts/ci/`,
+    // `node --require`), and applying a React rule to a `.cjs` file made
+    // `npx eslint .` abort with "rule react-hooks/purity … could not find
+    // plugin react-hooks" — CI's errors-only ESLint gate went red on it.
+    // A config-scoped ignores list keeps these rules off CommonJS files.
+    ignores: ["**/*.cjs"],
     rules: {
       "@typescript-eslint/no-explicit-any": "warn",
       "react-hooks/purity": "warn",

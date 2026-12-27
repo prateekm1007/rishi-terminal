@@ -23,6 +23,11 @@ const TABS = [
 // PR-U: ONE canonical forex macro roster (lib/forex/roster) — this list
 // and /forex/rishis used to ship different hand-written rosters.
 const MACRO_RISHIS = FOREX_MACRO_RISHIS;
+// T5: prose names derive from the roster (never a hand-written list) —
+// a roster change updates every mention on this page automatically.
+const rosterShortName = (full: string) => full.split(' ').pop() ?? full;
+const rosterName = (full: string) =>
+  MACRO_RISHIS.find(r => r.name === full)?.name ?? MACRO_RISHIS[0]?.name ?? full;
 function trendColor(val: number | null) { return val === null ? 'var(--text-muted)' : val >= 0 ? '#22C55E' : '#EF4444'; }
 function volColor(vol: number | null) { return vol === null ? 'var(--text-muted)' : vol < 5 ? '#22C55E' : vol < 7 ? '#D4AF37' : '#EF4444'; }
 function scoreColor(s: number | null) { return s === null ? 'var(--text-muted)' : s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444'; }
@@ -48,9 +53,14 @@ function scoreMacroRishi(pair: Omit<ForexPair, 'change24h'> & { change24h: numbe
   if (rishiName === 'George Soros') {
     totalScore = Math.round(carryScore * 0.35 + trendScore * 0.35 + volScore * 0.30);
     reasoning = `Reflexivity lens: ${pair.baseCurrency}/${pair.quoteCurrency} shows ${pair.interestDiff.diff > 0 ? 'positive' : 'negative'} carry of ${pair.interestDiff.diff.toFixed(2)}%. Market bias ${pair.change24h == null ? 'unobserved' : pair.change24h > 0 ? 'bullish' : 'bearish'} on 24h trend.`;
-  } else if (rishiName === 'Ray Dalio') {
-    totalScore = Math.round(pppScore * 0.40 + carryScore * 0.35 + volScore * 0.25);
-    reasoning = `Debt cycle lens: PPP deviation of ${pppDev.toFixed(1)}% signals ${pair.spotRate > pair.pppValue ? 'overvaluation' : 'undervaluation'}. Interest differential ${pair.interestDiff.diff > 0 ? 'favors' : 'disfavors'} ${pair.baseCurrency}.`;
+  } else if (rishiName === 'Paul Tudor Jones') {
+    // T5: this branch replaces an old unreachable non-roster branch —
+    // every scoring branch now names a FOREX_MACRO_RISHIS member.
+    totalScore = Math.round(pppScore * 0.40 + volScore * 0.35 + carryScore * 0.25);
+    reasoning = `Risk-first lens: PPP deviation of ${pppDev.toFixed(1)}% signals ${pair.spotRate > pair.pppValue ? 'overvaluation' : 'undervaluation'}; ${pair.volatility.toFixed(1)}% volatility sets the defensive size first. Interest differential ${pair.interestDiff.diff > 0 ? 'favors' : 'disfavors'} ${pair.baseCurrency}.`;
+  } else if (rishiName === 'Raghuram Rajan') {
+    totalScore = Math.round(carryScore * 0.40 + pppScore * 0.35 + volScore * 0.25);
+    reasoning = `Policy-aware lens: a ${pair.interestDiff.diff > 0 ? 'positive' : 'negative'} rate differential of ${pair.interestDiff.diff.toFixed(2)}% must be read against central-bank credibility and PPP deviation of ${pppDev.toFixed(1)}%.`;
   } else {
     totalScore = Math.round(trendScore * 0.40 + carryScore * 0.35 + volScore * 0.25);
     reasoning = `Macro momentum lens: ${pair.volatility.toFixed(1)}% volatility is ${pair.volatility < 5 ? 'low — trend continuation likely' : 'elevated — caution on sizing'}. Rate differential drives directional bias.`;
@@ -254,8 +264,8 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
             {/* Macro Consensus Hero */}
             <div className="card-sacred" style={{ padding: 32, textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: 'linear-gradient(90deg, transparent, var(--accent-gold), transparent)' }} />
-              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginBottom: 12 }}>3 MACRO RISHI CONSENSUS · HEURISTIC REFERENCE</div>
-              <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring). Rishi names mark simulated lenses on public frameworks — Soros, Dalio and Druckenmiller are real analysts, and these scores are NOT their views.</div>
+              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginBottom: 12 }}>{MACRO_RISHIS.length} MACRO RISHI CONSENSUS · HEURISTIC REFERENCE</div>
+              <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring). Rishi names mark simulated lenses on public frameworks — {MACRO_RISHIS.map(r => rosterShortName(r.name)).join(', ')} are real analysts, and these scores are NOT their views.</div>
               <div style={{ fontSize: 80, fontWeight: 900, fontFamily: 'monospace', color: verdictsAllowedHere ? scoreColor(avgScore) : 'var(--text-muted)', lineHeight: 1 }}>{verdictsAllowedHere ? avgScore : '—'}</div>
               <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8 }}>
                 {verdictsAllowedHere
@@ -410,8 +420,8 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
                   {pppDeviation === null
                     ? 'PPP deviation unavailable — no spot observation.'
                     : isOvervalued
-                    ? `${livePair.baseCurrency} is overvalued by ${Math.abs(pppDeviation).toFixed(1)}% vs ${livePair.quoteCurrency} based on PPP. Ray Dalio's debt cycle model suggests mean reversion risk.`
-                    : `${livePair.baseCurrency} is undervalued by ${Math.abs(pppDeviation).toFixed(1)}% vs ${livePair.quoteCurrency} based on PPP. Druckenmiller sees potential upside catalyst if macro turns.`}
+                    ? `${livePair.baseCurrency} is overvalued by ${Math.abs(pppDeviation).toFixed(1)}% vs ${livePair.quoteCurrency} based on PPP. ${rosterShortName(rosterName('Paul Tudor Jones'))}'s risk-first lens flags mean-reversion risk at this stretch.`
+                    : `${livePair.baseCurrency} is undervalued by ${Math.abs(pppDeviation).toFixed(1)}% vs ${livePair.quoteCurrency} based on PPP. ${rosterShortName(rosterName('Stanley Druckenmiller'))} sees potential upside catalyst if macro turns.`}
                 </p>
               </div>
             </div>
@@ -547,8 +557,8 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
                   {livePair.interestDiff.diff === null
                     ? 'Carry unavailable — policy-rate differential not observed.'
                     : livePair.interestDiff.diff >= 0 && livePair.interestDiff.quote !== null && livePair.interestDiff.base !== null
-                    ? `Borrowing ${livePair.quoteCurrency} at ${livePair.interestDiff.quote.toFixed(2)}% to invest in ${livePair.baseCurrency} at ${livePair.interestDiff.base.toFixed(2)}% yields +${livePair.interestDiff.diff.toFixed(2)}% annually (excluding FX risk). Soros would size this based on trend confirmation.`
-                    : `Negative carry of ${livePair.interestDiff.diff.toFixed(2)}%. ${livePair.baseCurrency} yields less than ${livePair.quoteCurrency}. Dalio suggests this pair needs strong trend momentum to overcome carry drag.`}
+                    ? `Borrowing ${livePair.quoteCurrency} at ${livePair.interestDiff.quote.toFixed(2)}% to invest in ${livePair.baseCurrency} at ${livePair.interestDiff.base.toFixed(2)}% yields +${livePair.interestDiff.diff.toFixed(2)}% annually (excluding FX risk). ${rosterShortName(rosterName('George Soros'))} would size this based on trend confirmation.`
+                    : `Negative carry of ${livePair.interestDiff.diff.toFixed(2)}%. ${livePair.baseCurrency} yields less than ${livePair.quoteCurrency}. ${rosterShortName(rosterName('Raghuram Rajan'))}'s policy lens suggests this pair needs strong trend momentum to overcome carry drag.`}
                 </p>
               </div>
             </div>

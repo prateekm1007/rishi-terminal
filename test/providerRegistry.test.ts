@@ -45,11 +45,28 @@ describe("providerRegistry", () => {
     expect(getProviderDefinition(PROVIDER_IDS.SCREENER)?.status).toBe("RESEARCH_ONLY");
     // Finnhub: removed with its dead client.
     expect(getProviderDefinition(PROVIDER_IDS.FINNHUB)?.status).toBe("REJECTED");
-    // Keyed candidates stay research-only until founder verifies terms.
-    expect(isProviderApproved(PROVIDER_IDS.ALPHAVANTAGE)).toBe(false);
-    expect(isProviderApproved(PROVIDER_IDS.TWELVEDATA)).toBe(false);
     expect(isProviderApproved(PROVIDER_IDS.FRED_API)).toBe(false);
     expect(isProviderApproved(PROVIDER_IDS.HUGGINGFACE)).toBe(false);
+  });
+
+  it("serves founder-authorized keyed lanes (audit 2026-12-27)", () => {
+    // The T36 gate above stayed closed "until founder verifies terms".
+    // The founder issued the keys and authorized the transports on
+    // 2026-12-27 (audit loop): AlphaVantage GLOBAL_QUOTE for India equity
+    // quotes (BSE symbols, 25 req/day budget enforced in lib/livePrice)
+    // and TwelveData /quote for FX redundancy (keyedFeeds). The approval
+    // is dataset-scoped in the registry; this test pins that scope so a
+    // future dataset expansion needs a conscious registry edit.
+    const av = getProviderDefinition(PROVIDER_IDS.ALPHAVANTAGE);
+    expect(av?.status).toBe("APPROVED");
+    expect(av?.assetClasses).toContain("equity-in");
+    expect(av?.datasets).toContain("equity-quotes-in");
+    expect(av?.maxRequestsPerDay).toBe(25);
+    const td = getProviderDefinition(PROVIDER_IDS.TWELVEDATA);
+    expect(td?.status).toBe("APPROVED");
+    expect(td?.datasets).toContain("fx-quotes-in");
+    expect(isProviderApproved(PROVIDER_IDS.ALPHAVANTAGE)).toBe(true);
+    expect(isProviderApproved(PROVIDER_IDS.TWELVEDATA)).toBe(true);
   });
 
   it("approvedProviders returns only APPROVED entries", () => {

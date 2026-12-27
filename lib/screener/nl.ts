@@ -328,6 +328,9 @@ export function nlToQuery(input: string): NlResult {
   let pos = 0;
 
   const peek = (): string | null => (pos < tokens.length ? tokens[pos] : null);
+  // Look-ahead at an absolute offset (sector-clause copula skip). Out of
+  // range reads as null, same as peek().
+  const peekAt = (i: number): string | null => (i >= 0 && i < tokens.length ? tokens[i] : null);
 
   function parseNumber(minPos = pos): NlResult {
     const tok = peek();
@@ -385,7 +388,11 @@ export function nlToQuery(input: string): NlResult {
     // Sector clauses: "sector <name>" (every stored name, incl. "it")
     // or a bare sector phrase (variants + stored names minus "it").
     if (tok === 'sector') {
-      const after = pos + 1;
+      // AUDIT 2026-12-27 (M1): "sector is banking" / "sector in pharma" —
+      // the copula/preposition before the name is consumed, never reported
+      // as an unknown sector.
+      let after = pos + 1;
+      while (peekAt(after) === 'is' || peekAt(after) === 'are' || peekAt(after) === 'in') after++;
       const entry = matchPhrase(SECTOR_NAME_TABLE_WITH_IT, tokens, after);
       if (entry && entry.sector) {
         pos = after + entry.tokens.length;
@@ -478,7 +485,12 @@ export function nlToQuery(input: string): NlResult {
     const first = parseClause();
     if (!first.ok) return first;
     const parts: string[] = [first.query];
-    while (peek() === 'and' || peek() === 'also' || peek() === ',') {
+    // AUDIT 2026-12-27 (M1): ordinary English joins — "banks with roe
+    // above 15", "…having return on equity above 15" — previously died on
+    // "unexpected trailing input". "with"/"having" are and-aliases here;
+    // the has-clause ("has no data") is unaffected (it consumes before
+    // this loop ever runs).
+    while (peek() === 'and' || peek() === 'also' || peek() === ',' || peek() === 'with' || peek() === 'having') {
       pos++;
       const next = parseClause();
       if (!next.ok) return next;

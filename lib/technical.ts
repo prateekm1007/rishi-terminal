@@ -44,7 +44,7 @@ function emaSeries(data: number[], period: number): number[] {
 }
 
 /** Wilder RSI (default 14). Requires period+1 points; null otherwise. */
-function computeRSI(closes: number[], period = 14): number | null {
+export function computeRSI(closes: number[], period = 14): number | null {
   if (closes.length < period + 1) return null;
   let avgGain = 0;
   let avgLoss = 0;
@@ -65,7 +65,7 @@ function computeRSI(closes: number[], period = 14): number | null {
 }
 
 /** MACD (12,26,9) — signal is a 9-EMA over the full MACD series. */
-function computeMACD(closes: number[]): { macd: number | null; signal: number | null; histogram: number | null } {
+export function computeMACD(closes: number[]): { macd: number | null; signal: number | null; histogram: number | null } {
   if (closes.length < 35) return { macd: null, signal: null, histogram: null };
   const ema12 = emaSeries(closes, 12);
   const ema26 = emaSeries(closes, 26);
@@ -86,7 +86,7 @@ function computeMACD(closes: number[]): { macd: number | null; signal: number | 
 }
 
 /** Bollinger Bands (20, 2). Requires 20 points; null otherwise. */
-function computeBollinger(closes: number[]): { upper: number | null; middle: number | null; lower: number | null } {
+export function computeBollinger(closes: number[]): { upper: number | null; middle: number | null; lower: number | null } {
   if (closes.length < 20) return { upper: null, middle: null, lower: null };
   const period = 20;
   const slice = closes.slice(-period);

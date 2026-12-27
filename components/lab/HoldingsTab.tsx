@@ -44,6 +44,20 @@ export default function HoldingsTab({ rows }: Props) {
   const [formSymbol, setFormSymbol] = useState('');
   const [formShares, setFormShares] = useState('');
   const [formAvgPrice, setFormAvgPrice] = useState('');
+
+  // AUDIT 2026-12-27 (M2): the form's "10"/"3500" were PLACEHOLDERS — the
+  // state behind them was empty, so clicking Add with the visually-prefilled
+  // form failed "Enter valid quantity" (the error named the wrong problem:
+  // the quantity the user could SEE was fine; the state was just unset).
+  // Opening the form now seeds the visible defaults as real state — what
+  // the user sees is what Add submits — and the error message names the
+  // actual field when a value is still missing.
+  function openAddForm() {
+    setFormError('');
+    if (formShares.trim() === '') setFormShares('10');
+    if (formAvgPrice.trim() === '') setFormAvgPrice('3500');
+    setShowAdd(true);
+  }
   const [formError, setFormError] = useState('');
   const [formDate, setFormDate] = useState(new Date().toISOString().slice(0,10));
 
@@ -106,8 +120,8 @@ export default function HoldingsTab({ rows }: Props) {
     const avgPrice = parseFloat(formAvgPrice);
 
     if (!rowMap.has(sym)) { setFormError('Symbol not found in database'); return; }
-    if (!shares || shares <= 0) { setFormError('Enter valid quantity'); return; }
-    if (!avgPrice || avgPrice <= 0) { setFormError('Enter valid avg price'); return; }
+    if (!shares || shares <= 0) { setFormError('Enter a share quantity (shares must be a positive number)'); return; }
+    if (!avgPrice || avgPrice <= 0) { setFormError('Enter an average buy price (price must be a positive number)'); return; }
 
     addHolding({ symbol: sym, shares, avgPrice, addedDate: formDate ? new Date(formDate).toISOString() : new Date().toISOString() });
     setHoldings(loadPortfolio().holdings);
@@ -215,7 +229,7 @@ export default function HoldingsTab({ rows }: Props) {
             <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
               {loading ? 'Fetching prices…' : `${holdings.length} position${holdings.length !== 1 ? 's' : ''}`}
             </div>
-            <button onClick={() => setShowAdd(!showAdd)} style={btnGold}>
+            <button onClick={() => (showAdd ? setShowAdd(false) : openAddForm())} style={btnGold}>
               {showAdd ? '✕ Cancel' : '+ Add Position'}
             </button>
           </div>
@@ -256,7 +270,7 @@ export default function HoldingsTab({ rows }: Props) {
             <div style={{ padding: 48, textAlign: 'center', border: '1px dashed rgba(212,175,55,0.2)', borderRadius: 8 }}>
               <div style={{ fontSize: 32, marginBottom: 12 }}>▣</div>
               <div style={{ color: 'var(--text-muted)', marginBottom: 16 }}>No positions yet. Add your first holding.</div>
-              <button onClick={() => setShowAdd(true)} style={btnGold}>+ Add First Position</button>
+              <button onClick={openAddForm} style={btnGold}>+ Add First Position</button>
             </div>
           )}
 

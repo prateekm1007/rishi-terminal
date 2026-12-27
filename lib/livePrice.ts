@@ -136,6 +136,70 @@ async function getYahooNSEPriceV7(symbol: string): Promise<{ price: number; chan
 }
 
 // =============================================================================
+// ALPHAVANTAGE — BSE quote lane (founder-issued key, audit 2026-12-27 C1/H9)
+//
+// A DATED, licensed-key source of India equity prices that carries its own
+// observation date ("07. latest trading day") — the property the stale-Yahoo
+// layer lacked. Registered APPROVED for equity-quotes-in with the upstream
+// free budget (25 req/day) enforced HERE, not by hope:
+//   - one module-level UTC-day counter (in-memory, per server instance);
+//   - the lane sits at the TAIL of the stock chain, so it only fires when
+//     NSE/BSE/Yahoo all missed;
+//   - results ride the same persistent quote cache as every other lane.
+// A symbol the free tier cannot serve returns null — never a guess.
+// =============================================================================
+const AV_BSE_DAILY_BUDGET = 25;
+let avBudgetDay = "";
+let avBudgetUsed = 0;
+
+function avBudgetAvailable(now: Date): boolean {
+  const day = now.toISOString().slice(0, 10);
+  if (day !== avBudgetDay) {
+    avBudgetDay = day;
+    avBudgetUsed = 0;
+  }
+  return avBudgetUsed < AV_BSE_DAILY_BUDGET;
+}
+
+async function getAlphaVantageBSEPrice(symbol: string): Promise<{ price: number; change: number | null; changePercent24h: number | null; observedAt: string | null } | null> {
+  const apiKey = (process.env.ALPHA_VANTAGE_API_KEY ?? process.env.ALPHAVANTAGE_API_KEY ?? "").trim();
+  if (!apiKey) return null;
+  const now = new Date();
+  if (!avBudgetAvailable(now)) return null;
+  avBudgetUsed += 1;
+  try {
+    const url = `https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${encodeURIComponent(`${symbol}.BSE`)}&apikey=${apiKey}`;
+    const res = await fetch(url, {
+      headers: { Accept: 'application/json' },
+      signal: (() => { const ac = new AbortController(); setTimeout(() => ac.abort(), 8000); return ac.signal; })(),
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    // AV error payloads arrive as { Information | Error Message } with no
+    // Global Quote — treat as a miss, never a 0.
+    const quote = json?.['Global Quote'];
+    if (!quote || typeof quote !== 'object') return null;
+    const price = Number(quote['05. price']);
+    if (!Number.isFinite(price) || price <= 0) return null;
+    const pctRaw = Number(String(quote['10. change percent'] ?? '').replace('%', ''));
+    const absRaw = Number(quote['09. change']);
+    const pct = Number.isFinite(pctRaw) ? pctRaw : null;
+    const change = Number.isFinite(absRaw) ? absRaw : pct;
+    const day = typeof quote['07. latest trading day'] === 'string' ? quote['07. latest trading day'] : null;
+    // The provider discloses an observation DATE only — carry exactly that
+    // (date-only ISO, midnight UTC). No intraday time is invented: a
+    // fabricated "session close" stamp would dress provider provenance up
+    // end-to-end (the same defect class the fundamentals path removed).
+    const observedAt = day && !Number.isNaN(Date.parse(day))
+      ? new Date(Date.parse(day)).toISOString()
+      : null;
+    return { price, change, changePercent24h: pct, observedAt };
+  } catch {
+    return null;
+  }
+}
+
+// =============================================================================
 // SCREENER.IN — REMOVED from the price routing layer (Phase 5.1).
 //
 // The registry marks Screener RESEARCH_ONLY (display/redistribution rights
@@ -1166,6 +1230,16 @@ async function fetchLivePriceInner(
   if (!point && Date.now() < deadlineAt) {
     point = await within(
       attempt(PROVIDER_IDS.BSE, () => getBSEPrice(symbol)),
+      deadlineAt - Date.now(),
+    );
+  }
+  // AUDIT 2026-12-27 (C1/H9): AlphaVantage GLOBAL_QUOTE (BSE) as the
+  // dated tail lane — the free budget (25/day) is enforced inside the
+  // fetcher, and the provider's own "latest trading day" stamp rides the
+  // observation so the freshness gate can classify it honestly.
+  if (!point && Date.now() < deadlineAt) {
+    point = await within(
+      attempt(PROVIDER_IDS.ALPHAVANTAGE, () => getAlphaVantageBSEPrice(symbol)),
       deadlineAt - Date.now(),
     );
   }

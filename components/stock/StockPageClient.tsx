@@ -490,7 +490,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
 </>
             )}
 
-            {activeTab === 'peers' && (
+            {(activeTab === 'overview' || activeTab === 'peers') && (
               <div className="wisdom-reveal-delay-2">
                 <PeerComparison stock={stock} peers={detail.peers} initialPrices={initialPeerPrices} />
               </div>

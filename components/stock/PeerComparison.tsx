@@ -69,8 +69,8 @@ export function PeerComparison({ stock, peers, initialPrices }: Props) {
 
   return (
     <div style={{
-      background: 'rgba(17,24,39,0.85)',
-      border: '1px solid rgba(30,41,59,0.8)',
+      background: 'var(--bg-surface)',
+      border: '1px solid var(--border-subtle)',
       borderRadius: 16,
       padding: 24,
     }}>
@@ -91,7 +91,7 @@ export function PeerComparison({ stock, peers, initialPrices }: Props) {
                 <th key={h} style={{
                   fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',
                   textTransform: 'uppercase' as const, letterSpacing: '0.08em',
-                  padding: '8px 12px', textAlign: 'left', borderBottom: '1px solid rgba(30,41,59,0.8)',
+                  padding: '8px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-subtle)',
                 }}>{h}</th>
               ))}
             </tr>

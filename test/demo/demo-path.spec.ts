@@ -65,7 +65,7 @@ test.describe("demo path — the honest walk (DEMO-6)", () => {
   test("dissent expand: the wisdom tab opens to the honest no-verdict record", async ({ page }) => {
     await page.goto("/stock/RELIANCE");
     const main = page.locator("main");
-    await main.getByText(/Rishi Wisdom/i).first().click({ timeout: 20_000 });
+    await page.getByRole("navigation", { name: "Section tabs" }).getByRole("link", { name: "Rishi Wisdom" }).click({ timeout: 20_000 });
     // HONEST CONTRACT (P0-1): on seed data the wisdom tab body IS the
     // NoVerdictRecord — StockPageClient renders the grid (and its
     // expandable cards) only when verdictsAllowed(dataQuality). There is
@@ -86,7 +86,7 @@ test.describe("demo path — the honest walk (DEMO-6)", () => {
   test("flip expand: the honest state on seed data is the no-verdict record", async ({ page }) => {
     await page.goto("/stock/RELIANCE");
     const main = page.locator("main");
-    await main.getByText(/Rishi Wisdom/i).first().click({ timeout: 20_000 });
+    await page.getByRole("navigation", { name: "Section tabs" }).getByRole("link", { name: "Rishi Wisdom" }).click({ timeout: 20_000 });
     // KNOWN SHAPE (DEMO-5 finding): the flip-conditions VIEW is the dead
     // RishiCouncil component (zero importers) — and on seed data there is
     // no verdict AT ALL, so there is NOTHING to flip: the honest state is

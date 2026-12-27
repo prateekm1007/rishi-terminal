@@ -101,7 +101,7 @@ const NSE_HOLIDAYS = new Set(HOLIDAY_FILE.holidays); // legacy 2026 fixtures; li
 //
 // Exit codes: 0 = smoke green, 1 = smoke FAILED, 2 = usage/transport error.
 
-const DEFAULT_BASE = "https://rishi-terminal.vercel.app";
+const DEFAULT_BASE = (process.env.RISHI_BASE_URL || "https://rishi-terminal.vercel.app").replace(/\/+$/, "");
 
 // A1 first-byte anchors that render on EVERY stock page regardless of
 // the P0-1 data-quality class (the seed record keeps the provenance-

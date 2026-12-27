@@ -59,7 +59,7 @@ const RUN_HOURS = Number(argOf("--hours", 21)); // runtime cap; covers launch ->
 const ONCE = argv.includes("--once"); // one poll cycle then exit (smoke/CI)
 const PAT = process.env.SUPABASE_MGMT_PAT;
 const REF = process.env.SUPABASE_PROJECT_REF;
-const BASE = "https://rishi-terminal.vercel.app";
+const BASE = (process.env.RISHI_BASE_URL || "https://rishi-terminal.vercel.app").replace(/\/+$/, "");
 if (!IS_MAIN) {
   // imported as a module (tests) — nothing to do; exports below.
 } else if (!PAT || !REF) {

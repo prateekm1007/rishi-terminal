@@ -18,7 +18,7 @@
  *      honest NO VERDICT record (P0-1 intact); /stocks 200.
  */
 const EXPECTED_SHA = process.argv[2] || '';
-const BASE = 'https://rishi-terminal.vercel.app';
+const BASE = (process.env.RISHI_BASE_URL || "https://rishi-terminal.vercel.app").replace(/\/+$/, "");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function main() {

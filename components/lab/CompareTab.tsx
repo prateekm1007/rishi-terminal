@@ -15,6 +15,16 @@ import { useLivePrices } from '@/hooks/useLivePrices';
 import { formatChangePct } from '@/lib/portfolio/valuation';
 import { useLanguage } from '../../lib/language';
 import { fetchHistoryPoints } from '@/components/lab/helpers';
+import {
+  CompareMatrixRow,
+  STOCK_COLORS,
+  tdStyle,
+  scoreColor,
+  displayScore,
+  changeColor,
+  fmt,
+  type CompareMatrixRowModel,
+} from '@/components/lab/CompareMatrixRow';
 import type { HistoryPoint } from '@/components/lab/helpers';
 import {
   RadarChart,
@@ -61,25 +71,6 @@ const PILLAR_MAP: Record<string, string> = {
   'Philip Fisher': 'Quality',
 };
 
-function scoreColor(s: number | null | undefined): string {
-  // PR-S: no score is not a bad score — muted, never the 0-red bucket.
-  if (typeof s !== 'number' || !Number.isFinite(s)) return 'var(--text-muted)';
-  return s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444';
-}
-
-/** PR-S: an absent verdict/consensus renders "—", never null/NaN text. */
-function displayScore(s: number | null | undefined): string {
-  return typeof s === 'number' && Number.isFinite(s) ? String(s) : '—';
-}
-
-function changeColor(v: number): string {
-  return v > 0 ? '#22C55E' : v < 0 ? '#EF4444' : 'var(--text-muted)';
-}
-
-function metricColor(val: number, lo: number, hi: number): string {
-  return val >= hi ? '#22C55E' : val >= lo ? '#D4AF37' : '#EF4444';
-}
-
 function heatBg(val: number, lo: number, hi: number): string {
   if (val <= 0) return 'rgba(100,116,139,0.08)';
   const ratio = Math.min(1, Math.max(0, (val - lo) / Math.max(hi - lo, 1)));
@@ -87,17 +78,6 @@ function heatBg(val: number, lo: number, hi: number): string {
   const g = Math.round(68 + ratio * (197 - 68));
   const b = Math.round(68 + ratio * (94 - 68));
   return `rgba(${r},${g},${b},0.22)`;
-}
-
-function fmt(v: number | null, dec = 1, suffix = ''): string {
-  if (v === null || !Number.isFinite(v)) return '—';
-  return v.toFixed(dec) + suffix;
-}
-
-function fmtCr(v: number): string {
-  if (v <= 0) return '—';
-  if (v >= 100000) return (v / 100000).toFixed(1) + 'L Cr';
-  return (v / 100).toFixed(0) + ' Cr';
 }
 
 interface Props {
@@ -316,8 +296,9 @@ export default function CompareTab({ rows }: Props) {
           category: row.category,
           tension: row.tension,
           tensionSpread: row.tensionSpread,
-          topBull: row.topBull?.full ?? '—',
-          topBear: row.topBear?.full ?? '—',
+          // Task 2: "not observed" stays null (the row renders "—").
+          topBull: row.topBull?.full ?? null,
+          topBear: row.topBear?.full ?? null,
           scores,
           moatScore: scores.find((r: any) => r.full === 'Warren Buffett')?.score ?? null,
           valuationScore: scores.find((r: any) => r.full === 'Benjamin Graham')?.score ?? null,
@@ -497,13 +478,6 @@ export default function CompareTab({ rows }: Props) {
     whiteSpace: 'nowrap',
   };
 
-  const tdStyle: React.CSSProperties = {
-    padding: '10px 8px',
-    textAlign: 'right' as const,
-    fontFamily: 'monospace',
-    fontSize: 11,
-  };
-
   const viewModes: Array<{ id: ViewMode; label: string; icon: string }> = [
     { id: 'matrix', label: 'Matrix', icon: '⊞' },
     { id: 'philosophy', label: 'Philosophy', icon: '⚔️' },
@@ -511,8 +485,6 @@ export default function CompareTab({ rows }: Props) {
     { id: 'radar', label: 'Radar', icon: '📡' },
     { id: 'historical', label: 'Historical', icon: '📈' },
   ];
-
-  const STOCK_COLORS = ['#D4AF37', '#22C55E', '#3B82F6', '#F97316', '#A855F7', '#EF4444', '#14B8A6', '#F59E0B', '#6366F1', '#EC4899'];
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -772,52 +744,12 @@ export default function CompareTab({ rows }: Props) {
               </thead>
               <tbody>
                 {enriched.map((e: any, i: number) => (
-                  <tr
+                  <CompareMatrixRow
                     key={e.symbol}
-                    style={{ borderBottom: '1px solid rgba(30,41,59,0.4)' }}
-                    onMouseEnter={ev => {
-                      (ev.currentTarget as HTMLTableRowElement).style.background = 'rgba(212,175,55,0.04)';
-                    }}
-                    onMouseLeave={ev => {
-                      (ev.currentTarget as HTMLTableRowElement).style.background = 'transparent';
-                    }}
-                  >
-                    <td style={{ ...tdStyle, textAlign: 'left', position: 'sticky', left: 0, background: '#0B1221', zIndex: 9 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <div style={{ width: 6, height: 6, borderRadius: '50%', background: STOCK_COLORS[i % STOCK_COLORS.length], flexShrink: 0 }} />
-                        <div>
-                          <Link href={`/stock/${e.symbol}`} style={{ color: '#D4AF37', textDecoration: 'none', fontWeight: 800, fontSize: 12 }}>
-                            {e.symbol}
-                          </Link>
-                          <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 1 }}>{e.sector}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td style={{ ...tdStyle, color: '#E2E8F0' }}>{e.live !== null ? e.live.toLocaleString('en-IN') : '\u2014'}</td>
-                    <td style={{ ...tdStyle, color: e.changePct === null ? 'var(--text-muted)' : changeColor(e.changePct), fontWeight: 700 }}>
-                      {formatChangePct(e.changePct, 1)}
-                    </td>
-                    <td style={{ ...tdStyle, color: '#94A3B8', fontSize: 10 }}>{fmtCr(e.mktcap)}</td>
-                    <td style={{ ...tdStyle, textAlign: 'center' }}>
-                      <span style={{ fontWeight: 900, fontSize: 14, color: scoreColor(e.consensus) }}>{displayScore(e.consensus)}</span>
-                    </td>
-                    <td style={{ ...tdStyle, color: e.pe > 0 ? metricColor(e.pe, 15, 30) : 'var(--text-muted)' }}>{fmt(e.pe, 1)}</td>
-                    <td style={{ ...tdStyle, color: e.pb > 0 ? metricColor(e.pb, 1.5, 4) : 'var(--text-muted)' }}>{fmt(e.pb, 1)}</td>
-                    <td style={{ ...tdStyle, color: metricColor(e.roe, 12, 20) }}>{fmt(e.roe, 1)}</td>
-                    <td style={{ ...tdStyle, color: metricColor(e.roce, 15, 25) }}>{fmt(e.roce, 1)}</td>
-                    <td style={{ ...tdStyle, color: e.de > 1 ? '#EF4444' : e.de > 0 ? '#D4AF37' : '#22C55E' }}>{fmt(e.de, 2)}</td>
-                    <td style={{ ...tdStyle, color: metricColor(e.fcfYield, 2, 5) }}>{fmt(e.fcfYield, 1)}</td>
-                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 10, color: e.tensionSpread > 40 ? '#EF4444' : 'var(--text-muted)' }}>
-                      {e.tension.split(' ')[0]} <span style={{ color: 'var(--text-ghost)' }}>({e.tensionSpread})</span>
-                    </td>
-                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 9, color: '#22C55E' }}>{e.topBull.split(' ')[0]}</td>
-                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 9, color: '#EF4444' }}>{e.topBear.split(' ')[0]}</td>
-                    <td style={{ ...tdStyle, textAlign: 'center' }}>
-                      <button onClick={() => removeStock(e.symbol)} style={{ background: 'none', border: 'none', color: 'var(--text-ghost)', cursor: 'pointer', fontSize: 14 }}>
-                        ✕
-                      </button>
-                    </td>
-                  </tr>
+                    row={e as CompareMatrixRowModel}
+                    index={i}
+                    onRemove={removeStock}
+                  />
                 ))}
               </tbody>
             </table>
@@ -1163,7 +1095,7 @@ export default function CompareTab({ rows }: Props) {
                             <td style={{ ...tdStyle, textAlign: 'left', fontWeight: 700, color: STOCK_COLORS[enriched.indexOf(e) % STOCK_COLORS.length] }}>{e.symbol}</td>
                             <td style={{ ...tdStyle, textAlign: 'left', color: 'var(--text-muted)', fontSize: 11 }}>{e.sector}</td>
                             <td style={{ ...tdStyle, textAlign: 'right', fontWeight: 700, color: changeColor(e.ret) }}>{e.ret >= 0 ? '+' : ''}{e.ret.toFixed(1)}%</td>
-                            <td style={{ ...tdStyle, textAlign: 'right', color: scoreColor(e.consensus) }}>{e.consensus}</td>
+                            <td style={{ ...tdStyle, textAlign: 'right', color: scoreColor(e.consensus) }}>{displayScore(e.consensus)}</td>
                             <td style={{ ...tdStyle, textAlign: 'center', fontSize: 10, color: '#94A3B8' }}>{e.category}</td>
                           </tr>
                         ))}

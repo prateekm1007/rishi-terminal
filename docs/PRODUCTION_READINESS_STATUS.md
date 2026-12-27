@@ -403,3 +403,48 @@ for deployment identity, but price freshness (item 8) remains failed until the
 #527 lane is dispatched with founder-held environment secrets. FD-33 has no
 recorded ACCEPT/DECLINE; FD-23 remains in effect. C40/C41 remain NOT SATISFIED.
 This refresh is docs-only and owes no deployment (C6/C8 exemption).
+
+## 2026-12-27 — Audit remediation status (Lane A, partial)
+
+Recorded by the coder loop for the 2026-12-27 external audit (3.15/10). Probe
+results below are verbatim from the live site, not estimates.
+
+**Merged to `main`**
+- #559 — stale `2026-12-20` fixtures made freshness-safe (CI test gate).
+- #561 (merge `eea519e`) — TCS `/compare` null-tension crash guard
+  (`components/lab/compareMatrixFormat.ts`); `/rishis` raw
+  "Unexpected end of JSON input" replaced by clean messages with the draft kept;
+  Ray Dalio removed from the USD/INR detail (canonical forex roster); Intelligence
+  tab Disagreement Index averages observed spreads only (empty → "Unavailable",
+  never "Strong Consensus"); `docs/PROVENANCE.md` regenerated (U5 drift gate).
+- Live `/api/version` at 09:04 UTC: `eea519e` (= `main` HEAD). #569 (`32faece`) landed just before it.
+
+**Closed as superseded**
+- #558 — closed, superseded by #561 (its diff did not replace the inline
+  `e.tension.split` render). #559 was already merged.
+
+**Live probe, 2026-12-27 ~09:00 UTC (served build `32faece`, i.e. before #561's deploy; the homepage and stock-page contradictions listed are unaffected by #561)**
+- `/`: NIFTY 50 `25,280.40` appears in both the index strip and the market tile
+  (tile says "Yahoo Finance (unofficial)"); the strip slot says "as-of not disclosed".
+  **Still open.**
+- `/`: movers header says NSE; footnote says "0 tracked symbols observed (Yahoo
+  Finance (unofficial) transport)". **Still open** (`lib/movers/presentation.ts`).
+- `/`: ADANIENT ₹2,286.8 and GRASIM ₹3,123.4 (24 Dec, NSE) vs stock pages ₹2,674.50 /
+  ₹3,076.40 (stale, Yahoo). **Still open** — needs the single quote resolver.
+- `/`: "Verdicts produced today: 3" vs stock pages `/stock/ADANIENT` and
+  `/stock/GRASIM` showing "no verdict — seed data". **Still open** (verdict parity).
+- `/rishis`: renders; no forced-error probe was run in this pass.
+- `/compare` with TCS and USD/INR (post-#561) not browser-verified from the sandbox.
+
+**Deferred to PR #560 (canonical coder-directions PR, earlier than #561)**
+- #560 covers the one-price cache (T6), Nifty 50 registry coverage to 898 (T8),
+  and overlapping null-honesty and chat fixes. Its own branch fails the C7
+  branch-hygiene gate (commit subjects lack the `type(TOKEN)` token), so it is
+  not merged here. The quote resolver, movers footnote, and verdict parity above
+  belong in #560's lane and should not be rebuilt in parallel (C14/C27).
+
+**Lane C (unchanged, externally gated):** no Screener.in backfill, no invented
+filing citations or tripwires, no public scorecard before the written SEBI position.
+
+**Reminder:** `docs/PROVENANCE.md` carries a date stamp that goes stale daily; the
+U5 drift gate will fail on any day the file is not regenerated.

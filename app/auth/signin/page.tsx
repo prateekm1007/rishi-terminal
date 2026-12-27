@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { safeNextPath } from '@/lib/auth/safeRedirect';
+import { StatusBadge } from '@/components/StatusBadge';
 
 /**
  * Sign-in via Supabase Auth (remediation T5).
@@ -73,15 +74,18 @@ export default function SignInPage() {
     }}>
       <div style={{
         width: '100%', maxWidth: 400,
-        background: 'rgba(17,24,39,0.95)', border: '1px solid rgba(212,175,55,0.2)',
-        borderRadius: 20, padding: 40,
+        background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)',
+        borderRadius: 16, padding: 40, color: 'var(--text-primary)',
       }}>
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <div style={{ fontSize: 40, marginBottom: 12 }}>🧘</div>
-          <h1 style={{ fontFamily: 'Cinzel, serif', fontSize: 24, color: '#D4AF37', marginBottom: 8 }}>
+          <h1 style={{ fontFamily: 'Cinzel, serif', fontSize: 24, color: 'var(--accent)', marginBottom: 8 }}>
             Rishi Terminal
           </h1>
-          <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+          <div style={{ marginBottom: 8 }}>
+            <StatusBadge axis="readiness" state={{ kind: "BLOCKED", gate: "Auth Required" }} />
+          </div>
+          <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
             Sign in to access your portfolio, watchlist &amp; alerts
           </p>
         </div>
@@ -105,8 +109,8 @@ export default function SignInPage() {
               style={{
                 padding: '13px 20px', borderRadius: 10, fontWeight: 700, fontSize: 14,
                 cursor: loading ? 'not-allowed' : 'pointer',
-                background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.15)',
-                color: '#F8FAFC', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
+                background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
+                color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
                 transition: 'all 0.2s',
               }}
             >
@@ -134,8 +138,8 @@ export default function SignInPage() {
               onKeyDown={e => e.key === 'Enter' && handleEmailSignIn()}
               style={{
                 padding: '13px 16px', borderRadius: 10,
-                background: 'rgba(5,8,16,0.8)', border: '1px solid rgba(51,65,85,0.6)',
-                color: '#F8FAFC', fontSize: 14,
+                background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
+                color: 'var(--text-primary)', fontSize: 14,
               }}
             />
             <button

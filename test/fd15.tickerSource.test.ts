@@ -100,17 +100,18 @@ describe("FD-15 — the dashboard ticker's sourced-rows contract (round 54)", ()
   it("the component renders the builder's attribution on every ticker row (Rule 14: the builder is used)", () => {
     // positive control: the ticker map routes through tickerRowFace and
     // renders face.attribution inline
-    expect(client).toContain("tickerRowFace(prices[sym]");
-    expect(client).toContain("{face.attribution}");
-    // the value renders through the face too (the source-gate reaches the
-    // screen, not just the unit tests)
-    expect(client).toContain("{face.value}");
+    const ticker = readFileSync("components/shell/TickerStrip.tsx", "utf8");
+    expect(ticker).toContain("tickerRowFace(prices[sym]");
+    expect(ticker).toContain("{face.attribution}");
+    expect(ticker).toContain("{face.value}");
   });
 
   it("'Observation time not disclosed' is gone from the dashboard (the founder's removal order)", () => {
     // the component no longer references the removed key or its wording
+    const ticker = read("components/shell/TickerStrip.tsx");
+    expect(ticker).not.toContain("observationTimeNotDisclosed");
+    expect(ticker).not.toContain("Observation time not disclosed");
     expect(client).not.toContain("observationTimeNotDisclosed");
-    expect(client).not.toContain("Observation time not disclosed");
     // the key is deleted from the catalogs that carried it (en, hi) and
     // from the generated pseudo locale
     for (const f of ["messages/en.json", "messages/hi.json", "messages/pseudo.json"]) {

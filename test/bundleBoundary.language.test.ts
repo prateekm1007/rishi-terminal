@@ -121,7 +121,8 @@ describe("X4 — the root layout ships the shell and the lazy search bar", () =>
     expect(layout).not.toMatch(
       /import\s+[^;]*GlobalSearchBar[^;]*from\s+['"]@\/components\/ui\/GlobalSearchBar['"]/,
     );
-    expect(layout).toMatch(/LazyGlobalSearchBar/);
+    const shell = read(path.join("components", "shell", "AppShell.tsx"));
+    expect(shell).toMatch(/LazyGlobalSearchBar/);
   });
 });
 

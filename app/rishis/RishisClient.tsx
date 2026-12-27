@@ -36,7 +36,24 @@ const RANK_COLORS: Record<string, string> = {
   Master: 'var(--info-cyan)',
 };
 
-export default function ChatWithRishisPage({ providerOnline = false }: { providerOnline?: boolean }) {
+export default function ChatWithRishisPage({ providerOnline: initialOnline = false }: { providerOnline?: boolean }) {
+  const [providerOnline, setProviderOnline] = useState(initialOnline);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/runtime/status", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!cancelled && d && typeof d.chatConfigured === "boolean") {
+          setProviderOnline(d.chatConfigured);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setProviderOnline(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const [selectedRishi, setSelectedRishi] = useState(ALL_RISHIS[0]);
   const [chatHistories, setChatHistories]   = useState<ChatHistory>({});
   const [input, setInput]                   = useState('');

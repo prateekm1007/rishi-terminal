@@ -91,15 +91,13 @@ describe("G4 — the aggregate badge describes the data actually present", () =>
 
 describe("G4 — the aggregate not-disclosed badge is removed (founder round-54, FD-15)", () => {
   it("no dashboard renderer references the removed aggregate wording", () => {
-    const src = read("components/dashboard/DashboardClient.tsx");
+    const src = read("components/shell/TickerStrip.tsx");
     // Founder round-54: "Remove 'Observation time not disclosed' next to
     // values." The aggregate slot and its key are deleted — each row now
     // carries its own source and as-of (test/fd15.tickerSource.test.ts).
     expect(src).not.toContain("observationTimeNotDisclosed");
-    // B-18 positive control: the top bar's disclosed-observation label
-    // still renders (proves the file parsed and the arm is the one we
-    // mean, not a missing component).
-    expect(src).toContain("dashboard.updatedPrefix");
+    // B-18 positive control: the ticker still renders sourced values.
+    expect(src).toContain("tickerRowFace");
     // The pre-fix arm rendered a bare em dash when a label existed but
     // no observation time was disclosed — that arm stays dead.
     expect(src).not.toMatch(/marketLabel \? "—"/);
@@ -156,9 +154,9 @@ describe("G4 — market pages never present a fetch time as an observation", () 
 
 describe("G4 — BTC/ETH/SILVER/WTI/SOL stay on the canonical quote path (positive control)", () => {
   it("the founder-named tiles are fetched through useLivePrices, not hard-coded values", () => {
-    const dash = read("components/dashboard/DashboardClient.tsx");
+    const dash = read("components/shell/TickerStrip.tsx");
     expect(dash).toContain("useLivePrices");
-    expect(dash).toContain('["BTC","ETH","SOL","BNB","GOLD","SILVER","WTI"]');
+    expect(dash).toContain('["BTC", "ETH", "SOL", "BNB", "GOLD", "SILVER", "WTI"]');
     const commodities = read("app/commodities/page.tsx");
     expect(commodities).toContain("useLivePrices");
     const crypto = read("app/crypto/page.tsx");

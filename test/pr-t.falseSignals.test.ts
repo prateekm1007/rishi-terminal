@@ -93,7 +93,7 @@ describe("PR-T: Saturday session copy + P0-1 leak", () => {
   });
 
   it("the fix's session-state wording exists (weekend/closed aware)", () => {
-    expect(panel).toMatch(/marketState/);
+    expect(panel).toMatch(/movers\.currentSession/);
     expect(panel).toMatch(/market is closed/);
   });
 

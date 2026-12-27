@@ -39,6 +39,32 @@ export function subTabsForPath(pathname: string): ShellSubTab[] {
       { href: "/lab?tab=intelligence", label: "Rishi Intelligence" },
     ];
   }
+  if (pathname === "/stocks") {
+    return [
+      { href: "/stocks", label: "Screener" },
+      { href: "/lab?tab=compare", label: "Compare" },
+    ];
+  }
+  if (pathname === "/crypto" || pathname.startsWith("/crypto/")) {
+    return [
+      { href: "/crypto", label: "Markets" },
+    ];
+  }
+  if (pathname === "/forex") {
+    return [
+      { href: "/forex", label: "Pairs" },
+      { href: "/forex/rishis", label: "Macro Rishis" },
+    ];
+  }
+  if (pathname === "/commodities" || pathname.startsWith("/commodities/")) {
+    return [{ href: "/commodities", label: "Instruments" }];
+  }
+  if (pathname === "/bonds" || pathname.startsWith("/bonds/")) {
+    return [
+      { href: "/bonds", label: "Instruments" },
+      { href: "/bonds/screener", label: "Screener" },
+    ];
+  }
   if (pathname.startsWith("/forex/") && pathname !== "/forex/pairs" && pathname !== "/forex/rishis") {
     const base = pathname.split("?")[0];
     return [

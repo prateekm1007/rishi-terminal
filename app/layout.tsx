@@ -3,14 +3,12 @@ import "./globals.css";
 import { AppShell } from "@/components/shell/AppShell";
 import { LanguageProvider } from "@/lib/language";
 import AuthProvider from "@/components/auth/AuthProvider";
-import LazyGlobalSearchBar from "@/components/ui/LazyGlobalSearchBar";
 import { LegalDisclaimer } from "@/components/ui/LegalDisclaimer";
 import { SITE_URL, SITE_NAME } from "@/lib/seo/site";
 import { ServiceWorkerRegister } from "@/components/shared/ServiceWorkerRegister";
 import enDictionary from "@/messages/en.json";
 import { pickShell } from "@/lib/languageShell";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme";
-import { researchFeedGateEnabled } from "@/lib/licensing";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -44,15 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
         <AuthProvider>
           <LanguageProvider shell={pickShell(enDictionary as Record<string, object>)}>
-            <AppShell
-              researchFeedsEnabled={researchFeedGateEnabled(
-                process.env.DATA_MODE,
-                process.env.ALLOW_RESEARCH_ONLY_FEEDS,
-              )}
-            >
-              <div style={{ padding: "0 0 12px", position: "relative", zIndex: 50 }}>
-                <LazyGlobalSearchBar />
-              </div>
+            <AppShell>
               {children}
               <LegalDisclaimer />
             </AppShell>

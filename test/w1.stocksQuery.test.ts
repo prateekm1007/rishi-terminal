@@ -175,10 +175,14 @@ describe("W1.3 — PE/ROE sort is numeric over the displayed metric, nulls last"
 describe("W1.1/W1.4/W1.5 — table structure pins (source contract)", () => {
   const table = readFileSync("components/screener/StockTable.tsx", "utf8");
 
-  it("header row has 8 cells matching the 8 body cells (RISHI badge column headed)", () => {
+  it("header row has 5 Slide 07 cells matching the 5 body cells", () => {
     const headerCells = (table.match(/<th[\s>]/g) ?? []).length;
-    expect(headerCells).toBe(8);
-    expect(table).toContain("RISHI");
+    expect(headerCells).toBe(5);
+    expect(table).toContain("Symbol");
+    expect(table).toContain("Price");
+    expect(table).toContain("P/E");
+    expect(table).toContain("Source");
+    expect(table).toContain("Verdict");
   });
 
   it("PE/ROE cells render the canonical row value — no async fundamentals overlay (no flip)", () => {
@@ -188,7 +192,6 @@ describe("W1.1/W1.4/W1.5 — table structure pins (source contract)", () => {
     expect(table).not.toContain("useBulkFundamentals");
     expect(table).not.toContain("bulkFund");
     expect(table).toContain("sourced={{ value: stock.pe");
-    expect(table).toContain("sourced={{ value: stock.roe");
   });
 
   it("search + sector controls carry explicit dark inline styles (no dead utility classes)", () => {

@@ -8,7 +8,8 @@ import { useLanguage } from "@/lib/language";
 import { PRIMARY_ROUTES } from "@/lib/shell/nav";
 import { ThemeToggle } from "./ThemeToggle";
 import { SubTabStrip } from "./SubTabStrip";
-import { ProvenanceStrip } from "./ProvenanceStrip";
+import { TickerStrip } from "./TickerStrip";
+import LazyGlobalSearchBar from "@/components/ui/LazyGlobalSearchBar";
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -17,7 +18,6 @@ function isActive(pathname: string, href: string): boolean {
 
 export function AppShell({
   children,
-  researchFeedsEnabled = false,
 }: {
   children: React.ReactNode;
   researchFeedsEnabled?: boolean;
@@ -25,15 +25,18 @@ export function AppShell({
   const pathname = usePathname() ?? "/";
   const { t } = useLanguage();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
-  const routeLabel = (route: (typeof PRIMARY_ROUTES)[number]) => t(route.labelKey) || route.label;
-
-  const tabletPrimary = PRIMARY_ROUTES.filter((r) => r.tabletPrimary);
-  const tabletMore = PRIMARY_ROUTES.filter((r) => !r.tabletPrimary);
+  const routeLabel = (route: (typeof PRIMARY_ROUTES)[number]) => {
+    const translated = t(route.labelKey);
+    if (!translated || translated === route.labelKey) return route.label;
+    if (translated === translated.toUpperCase() && /[A-Z]/.test(translated) && translated.length > 2) {
+      return route.label;
+    }
+    return translated;
+  };
 
   return (
     <div className="v3-shell" style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <header className="shell-header">
+      <header className="shell-header" data-shell-chrome>
         <div className="shell-row1">
           <button
             type="button"
@@ -48,46 +51,30 @@ export function AppShell({
             <span className="shell-brand-mark">R</span>
             <span>Rishi Terminal</span>
           </Link>
+          <div className="shell-search">
+            <LazyGlobalSearchBar />
+          </div>
+          <LanguageSelector />
+          <ThemeToggle />
+          <Link href="/auth/signin" className="shell-cta">
+            Sign in
+          </Link>
+        </div>
+        <TickerStrip />
+        <div className="shell-row3">
           <nav className="shell-nav" aria-label="Primary">
             {PRIMARY_ROUTES.map((route) => (
               <Link
                 key={route.href}
                 href={route.href}
                 aria-current={isActive(pathname, route.href) ? "page" : undefined}
-                className={route.tabletPrimary ? undefined : "nav-desktop-only"}
               >
                 {routeLabel(route)}
               </Link>
             ))}
           </nav>
-          <div className="shell-tablet-nav" style={{ display: "none" }} />
-          <button
-            type="button"
-            className="shell-more-btn"
-            aria-expanded={moreOpen}
-            onClick={() => setMoreOpen((v) => !v)}
-          >
-            More
-          </button>
-          <div style={{ width: 140, flexShrink: 0 }} className="shell-lang">
-            <LanguageSelector />
-          </div>
-          <ThemeToggle />
-          <Link href="/auth/signin" className="shell-cta">
-            Sign in
-          </Link>
         </div>
-        {moreOpen ? (
-          <nav className="subtab-strip" aria-label="More routes" style={{ padding: "0 16px 8px" }}>
-            {tabletMore.map((route) => (
-              <Link key={route.href} href={route.href} onClick={() => setMoreOpen(false)}>
-                {routeLabel(route)}
-              </Link>
-            ))}
-          </nav>
-        ) : null}
         <SubTabStrip />
-        <ProvenanceStrip researchFeedsEnabled={researchFeedsEnabled} />
       </header>
 
       {drawerOpen ? (

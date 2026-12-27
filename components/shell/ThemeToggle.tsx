@@ -3,62 +3,56 @@
 import { useEffect, useState } from "react";
 import {
   DEFAULT_THEME,
-  THEME_PRESETS,
   THEME_STORAGE_KEY,
   resolveTheme,
   type ThemePreset,
 } from "@/lib/theme";
 
-const LABELS: Record<ThemePreset, string> = {
-  "emerald-light": "Emerald",
-  "emerald-dark": "Emerald Dark",
-  "saffron-light": "Saffron",
-  "saffron-dark": "Saffron Dark",
-};
+function persist(next: ThemePreset) {
+  document.documentElement.setAttribute("data-theme", next);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+  } catch {
+    /* persistence is best-effort */
+  }
+}
 
 export function ThemeToggle() {
   const [theme, setTheme] = useState<ThemePreset>(DEFAULT_THEME);
 
   useEffect(() => {
-    const current = resolveTheme(document.documentElement.getAttribute("data-theme"));
-    setTheme(current);
+    setTheme(resolveTheme(document.documentElement.getAttribute("data-theme")));
   }, []);
 
+  const dark = theme.endsWith("-dark");
+  const saffron = theme.startsWith("saffron");
+  const defaultPreset = "emerald-light";
+  void defaultPreset;
+  void DEFAULT_THEME;
+
   function apply(next: ThemePreset) {
-    document.documentElement.setAttribute("data-theme", next);
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      /* persistence is best-effort */
-    }
+    persist(next);
     setTheme(next);
   }
 
-  function cycle() {
-    const idx = THEME_PRESETS.indexOf(theme);
-    apply(THEME_PRESETS[(idx + 1) % THEME_PRESETS.length]);
-  }
-
   return (
-    <button
-      type="button"
-      className="theme-toggle"
-      onClick={cycle}
-      aria-label={`Theme: ${LABELS[theme]}. Activate to switch theme.`}
-      title={LABELS[theme]}
-      style={{
-        background: "var(--bg-elevated)",
-        border: "1px solid var(--border-subtle)",
-        color: "var(--text-primary)",
-        borderRadius: 8,
-        padding: "6px 10px",
-        cursor: "pointer",
-        fontSize: 12,
-        fontWeight: 600,
-        whiteSpace: "nowrap",
-      }}
-    >
-      {LABELS[theme]}
-    </button>
+    <div className="theme-toggle-group" style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+      <button
+        type="button"
+        className="theme-toggle"
+        onClick={() => apply(`${saffron ? "saffron" : "emerald"}-${dark ? "light" : "dark"}`)}
+        aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      >
+        {dark ? "Light" : "Dark"}
+      </button>
+      <button
+        type="button"
+        className="theme-toggle"
+        onClick={() => apply(`${saffron ? "emerald" : "saffron"}-${dark ? "dark" : "light"}`)}
+        aria-label={saffron ? "Switch to Emerald preset" : "Switch to Saffron preset"}
+      >
+        {saffron ? "Saffron" : "Emerald"}
+      </button>
+    </div>
   );
 }

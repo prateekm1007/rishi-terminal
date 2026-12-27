@@ -114,8 +114,9 @@ describe("PR-W2b: LanguageSelector Indic fallback", () => {
     const sel = text("components/LanguageSelector.tsx");
     expect(sel).toContain("Nirmala UI");
     expect(sel).toContain("Noto Sans Devanagari");
-    // the trigger button also shows the Latin name, not only native script
-    const trigger = sel.slice(sel.indexOf("Trigger button"), sel.indexOf("Dropdown —"));
-    expect(trigger).toContain(".name");
+    // compact trigger is EN ▼; native + Latin names remain in the dropdown
+    expect(sel).toContain("cur.short");
+    expect(sel).toContain("lang.nativeName");
+    expect(sel).toContain("lang.name");
   });
 });

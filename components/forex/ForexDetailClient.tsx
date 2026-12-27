@@ -39,8 +39,13 @@ export function ForexDetailClient({ pair }: { pair: ForexPair }) {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState('overview');
   useEffect(() => {
-    const tab = new URLSearchParams(window.location.search).get('tab');
-    if (tab) setActiveTab(tab === 'technicals' ? 'technical' : tab);
+    const read = () => {
+      const tab = new URLSearchParams(window.location.search).get('tab');
+      if (tab) setActiveTab(tab === 'technicals' ? 'technical' : tab);
+    };
+    read();
+    window.addEventListener('popstate', read);
+    return () => window.removeEventListener('popstate', read);
   }, []);
   const [showGraph, setShowGraph] = useState(false);
   const forexSymbol = `${pair.baseCurrency}/${pair.quoteCurrency}`;
@@ -210,21 +215,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
         </div>
       </div>
 
-      {/* Tab Bar */}
-      <div style={{ borderBottom: '1px solid var(--border-primary)', background: 'var(--bg-secondary)', position: 'sticky', top: 0, zIndex: 30 }}>
-        <div className="content-wrapper">
-          <div style={{ display: 'flex', gap: 0 }}>
-            {TABS.map(tab => (
-              <button key={tab.id} onClick={() => setActiveTab(tab.id)} style={{ padding: '16px 28px', fontSize: 12, fontFamily: 'monospace', fontWeight: activeTab === tab.id ? 700 : 400, background: 'transparent', border: 'none', borderBottom: activeTab === tab.id ? '2px solid var(--accent-gold)' : '2px solid transparent', color: activeTab === tab.id ? 'var(--accent-gold)' : 'var(--text-muted)', cursor: 'pointer', transition: 'all 0.2s', display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <span>{tab.label}</span>
-                <span style={{ fontSize: 9, opacity: 0.6, fontWeight: 400 }}>{tab.desc}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Content */}
+      {/* Content — Row 2 shell sub-tabs own the strip (no duplicate). */}
       <div className="content-wrapper" style={{ padding: '28px 24px' }}>
 
         {/* OVERVIEW TAB */}

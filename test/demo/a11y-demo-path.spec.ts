@@ -73,7 +73,7 @@ test.describe("ENG-4 — axe on the demo-path states", () => {
   test("axe: wisdom tab OPEN — the honest no-verdict record (the demo's dissent stop)", async ({ page }) => {
     await page.goto("/stock/RELIANCE", { waitUntil: "load", timeout: 45_000 });
     const main = page.locator("main");
-    await main.getByText(/Rishi Wisdom/i).first().click({ timeout: 20_000 });
+    await page.getByRole("navigation", { name: "Section tabs" }).getByRole("link", { name: "Rishi Wisdom" }).click({ timeout: 20_000 });
     // the demo lands on the honest record (P0-1); scan THAT state
     await expect(main.getByText(/NO VERDICT — ILLUSTRATIVE SEED DATA/i).first()).toBeVisible({ timeout: 15_000 });
     assertClean("/stock/RELIANCE", "wisdom tab open", (await scan(page)).violations);

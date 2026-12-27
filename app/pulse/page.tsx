@@ -2,7 +2,8 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { WorldMarketsGrid } from '../../components/markets/WorldMarketsGrid';
 import Link from 'next/link';
 import { useLanguage } from '../../lib/language';
@@ -162,6 +163,16 @@ function clamp(n: number, lo: number, hi: number) {
 interface WbPanelIndicator { code: string; label: string; unit: string; value: number; year: number }
 interface WbPanelData { country: string; source: string; feedId: string; attribution: string; fetchedAt: string; indicators: WbPanelIndicator[] }
 
+/** Isolated so useSearchParams cannot deopt /pulse prerender (same pattern as StockTabSync). */
+function PulseTabSync({ onTab }: { onTab: (tab: string) => void }) {
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const t = searchParams.get('tab');
+    if (t) onTab(t);
+  }, [searchParams, onTab]);
+  return null;
+}
+
 export default function MarketPulsePage() {
   const { t, locale } = useLanguage();
 
@@ -242,19 +253,10 @@ export default function MarketPulsePage() {
     pricedIn?: boolean;
   } | null>(null);
 
-  // Deep-link tabs via ?tab=
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const t = new URLSearchParams(window.location.search).get('tab');
-    if (isValidPulseTab(t)) setTab(t);
+  const syncTab = useCallback((raw: string) => {
+    if (isValidPulseTab(raw)) setTab(raw);
   }, []);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const url = new URL(window.location.href);
-    url.searchParams.set('tab', tab);
-    window.history.replaceState(null, '', url.toString());
-  }, [tab]);
+  // Deep-link tabs via ?tab= (shell Row 2 owns the strip).
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -518,6 +520,9 @@ export default function MarketPulsePage() {
 
   return (
     <div className="page-bg">
+      <Suspense fallback={null}>
+        <PulseTabSync onTab={syncTab} />
+      </Suspense>
       {/* HEADER */}
       <div className="page-content" style={{ paddingBottom: 0 }}>
         <Link href="/" className="back-link">← {t('pulse.backToDashboard')}</Link>
@@ -598,18 +603,7 @@ export default function MarketPulsePage() {
           ))}
         </div>
 
-        {/* TAB BAR */}
-        <div style={{ display: 'flex', gap: 8, marginBottom: 28, flexWrap: 'wrap', overflowX: 'auto' }}>
-          {tabs.map((t: any) => (
-            <button
-              key={t.key}
-              onClick={() => setTab(t.key)}
-              className={tab === t.key ? 'tab-btn active' : 'tab-btn'}
-            >
-              {t.emoji} {t.label}
-            </button>
-          ))}
-        </div>
+        {/* TAB BAR lives in the shell Row 2 sub-tabs — no duplicate strip. */}
       </div>
 
       {/* TAB CONTENT */}

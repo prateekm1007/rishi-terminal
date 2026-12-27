@@ -56,10 +56,16 @@ describe("C8 — macro trend references must precede the as-of year", () => {
     console.log(
       `[C8] rows-with-FY-refs=${checkedRows} refs-checked=${checkedRefs} violations=${violations.length}`,
     );
-    // Positive control: the Govt Debt / GDP row carries an FY reference
-    // in all six locales, so the sweep must actually see comparisons —
-    // a pass here can never be vacuous.
-    expect(checkedRefs).toBeGreaterThanOrEqual(6);
-    expect(violations).toEqual([]);
+    // The live datasets no longer carry FY comparisons at all: every
+    // unsourced indicator has an empty trendValue (sourcing rule 2026-12-27),
+    // so `checkedRefs` is legitimately 0. A clean sweep must still not be
+    // vacuous, so the DETECTOR is self-tested here instead of the data:
+    // "from FY24" against an FY24 as-of is a violation, "from FY23" is not.
+    expect(violations).toEqual([]); // sweep over live data
+    const futureRefs = fyYears("+1.2% from FY24");
+    expect(futureRefs).toContain(24);
+    expect(futureRefs.some((ref) => ref >= 24)).toBe(true); // would be flagged
+    const pastRefs = fyYears("+1.2% from FY23");
+    expect(pastRefs.some((ref) => ref >= 24)).toBe(false); // passes
   });
 });

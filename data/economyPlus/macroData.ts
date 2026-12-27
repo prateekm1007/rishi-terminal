@@ -1,6 +1,17 @@
 // data/economyPlus/macroData.ts
-// Macro data — updated as of June 2026
-// All values are realistic approximations of Indian macro conditions
+//
+// MACRO SOURCING RULE (founder directive, 2026-12-27)
+// ---------------------------------------------------
+// This file used to carry "realistic approximations" of Indian macro
+// conditions (repo 6.25 %, CPI 4.85 %, WPI 2.68 %, GDP 6.7 %, "updated as of
+// June 2026"). They were wrong on the live site: the RBI had raised to 6.00 %
+// on 4 December and November CPI printed 6.17 %. Approximations are not
+// allowed to stand in for a statistic, so every figure below is now
+// UNSOURCED ("—") until a licensed, datable source is wired for it.
+//
+// Three cards (10Y G-Sec, Current Account, Forex Reserves) are overlaid with
+// live World Bank / FRED stored observations by lib/macro/liveMacro — and only
+// while the observation is inside its release cycle (lib/macro/freshness).
 
 export interface MacroIndicator {
   label: string;
@@ -54,18 +65,22 @@ export interface CurrencyData {
 
 // ── CURRENT MACRO REGIME ────────────────────────────────────────────────
 export const MACRO_REGIME: MacroRegime = {
-  label: 'Late-Cycle Credit Expansion',
-  sublabel: 'Inflationary Undercurrents · Fiscal Pressure · Selective Growth',
-  color: '#F59E0B',
-  description: 'India is navigating a late-cycle expansion phase — GDP growth remains robust but is increasingly driven by government capex rather than private credit. Inflation has moderated from peaks but remains sticky in food and services. The RBI holds rates while global central banks diverge.',
-  historicalAnalog: '2007 India Pre-GFC Expansion',
-  analogPeriod: '2006–2008',
+  // The previous label ("Late-Cycle Credit Expansion") was a conclusion drawn
+  // from rates the RBI had already changed. With every input unsourced the
+  // regime is not knowable, and saying so is the only accurate label.
+  label: 'Regime not established — macro inputs unsourced',
+  sublabel: 'Policy rate · CPI · WPI · GDP all awaiting a datable source',
+  color: '#6B7280',
+  description:
+    'No regime call is made. The inputs this view needs — policy rate, CPI, WPI and GDP — have no licensed, datable source wired yet, and the retired static figures were wrong (the RBI raised to 6.00 % on 4 December; November CPI printed 6.17 %). Sector implications and regime-fit scores that depended on the old view are withheld until the inputs are sourced.',
+  historicalAnalog: 'None — no live regime to anchor',
+  analogPeriod: '—',
   implications: [
-    'Quality and capital-light businesses outperform cyclicals',
-    'Rate-sensitive sectors face headwinds from prolonged high rates',
-    'INR faces depreciation pressure from global dollar strength',
-    'Infrastructure and domestic consumption remain resilient',
-    'Export-oriented IT faces currency and demand uncertainty',
+    'Sector implications are withheld until the policy rate and inflation inputs are sourced',
+    'Regime-fit scores will be recomputed from sourced inputs, not from the retired static view',
+    'Quality-vs-cyclical calls require a current growth print',
+    'Currency and rate-spread commentary require a current policy rate',
+    'This panel will repopulate automatically once the ingest lanes carry these series',
   ],
 };
 
@@ -73,103 +88,103 @@ export const MACRO_REGIME: MacroRegime = {
 export const MACRO_INDICATORS: MacroIndicator[] = [
   {
     label: 'CPI Inflation',
-    value: '4.85',
+    value: '—',
     unit: '%',
-    trend: 'down',
-    trendValue: '-0.22% from last month',
+    trend: 'flat',
+    trendValue: '',
     signal: 'neutral',
-    description: 'Consumer Price Index — headline inflation trending down from 7.4% peak but food inflation remains elevated at 8.7%.',
-    asOf: 'May 2026',
+    description: 'No licensed CPI lane is wired yet. The card stays empty rather than showing an unverified figure; commentary appears only while a datable print is inside its release cycle.',
+    asOf: 'not sourced',
   },
   {
     label: 'Core CPI',
-    value: '3.42',
+    value: '—',
     unit: '%',
-    trend: 'down',
-    trendValue: '-0.08% MoM',
-    signal: 'bullish',
-    description: 'Excludes food and fuel. Core inflation near RBI comfort zone — signals underlying demand not overheating.',
-    asOf: 'May 2026',
+    trend: 'flat',
+    trendValue: '',
+    signal: 'neutral',
+    description: 'Core CPI is not sourced. An empty card is the honest state — a stale number read as current is a false statement about the economy.',
+    asOf: 'not sourced',
   },
   {
     label: 'WPI Inflation',
-    value: '2.68',
+    value: '—',
     unit: '%',
-    trend: 'up',
-    trendValue: '+0.18% from last month',
+    trend: 'flat',
+    trendValue: '',
     signal: 'neutral',
-    description: 'Wholesale Price Index — rising due to manufactured goods. Early signal of potential CPI pressure in 2-3 months.',
-    asOf: 'May 2026',
+    description: 'Wholesale price inflation is not sourced. Nothing here is inferred from the CPI card.',
+    asOf: 'not sourced',
   },
   {
     label: 'RBI Repo Rate',
-    value: '6.25',
+    value: '—',
     unit: '%',
     trend: 'flat',
-    trendValue: 'Cut by 25bps — data-driven normalization',
+    trendValue: '',
     signal: 'neutral',
-    description: 'RBI on extended pause. RBI delivered 25bps cut in Q1 2026 — further easing possible if CPI falls below 4.5% sustainably.',
-    asOf: 'Jun 2026',
+    description: 'The policy rate is not sourced from an RBI feed yet. The card will show the rate and the MPC decision date once one is wired.',
+    asOf: 'not sourced',
   },
   {
     label: '10Y G-Sec Yield',
-    value: '7.08',
+    value: '—',
     unit: '%',
-    trend: 'up',
-    trendValue: '+8bps in 30 days',
+    trend: 'flat',
+    trendValue: '',
     signal: 'neutral',
-    description: 'Yields have firmed ~8bps over 30 days even as the market builds rate-cut expectations. Spread over repo at 83bps — historically tight.',
-    asOf: 'Jun 2026',
+    description: 'Overlaid live from the stored FRED monthly series (INDIRLTLT01STM) when a datable observation exists; otherwise empty.',
+    asOf: 'not sourced',
   },
   {
     label: 'GDP Growth',
-    value: '6.7',
+    value: '—',
     unit: '% YoY',
-    trend: 'down',
-    trendValue: 'vs 6.4% prior year',
+    trend: 'flat',
+    trendValue: '',
     signal: 'neutral',
-    description: 'Growth moderating but remains among highest globally. Moderation driven by slower private capex and export weakness. Govt capex offsetting.',
-    asOf: 'Q2 FY25',
+    description: 'Quarterly GDP is not sourced. Growth commentary is withheld until a datable print is available.',
+    asOf: 'not sourced',
   },
   {
     label: 'M3 Money Supply',
-    value: '10.8',
+    value: '—',
     unit: '% YoY',
-    trend: 'up',
-    trendValue: '+0.6% from Q1',
+    trend: 'flat',
+    trendValue: '',
     signal: 'neutral',
-    description: 'Broad money growth re-accelerating. Above nominal GDP growth — mild monetization signal. Friedman would flag this.',
-    asOf: 'May 2026',
+    description: 'Broad money growth is not sourced.',
+    asOf: 'not sourced',
   },
   {
     label: 'Govt Debt / GDP',
-    value: '85.2',
+    value: '—',
     unit: '%',
-    trend: 'up',
-    trendValue: '+1.2% from FY23',
-    signal: 'bearish',
-    description: 'Combined centre + state debt rising. Interest burden consuming 25%+ of govt revenue. Fiscal consolidation progress slowing.',
-    asOf: 'FY24',
+    trend: 'flat',
+    trendValue: '',
+    signal: 'neutral',
+    description: 'Debt-to-GDP is not sourced. No combined centre-and-state figure is asserted here.',
+    asOf: 'not sourced',
   },
   {
     label: 'Current Account',
-    value: '-0.9',
+    value: '—',
     unit: '% of GDP',
-    trend: 'up',
-    trendValue: 'Improving from -1.2%',
-    signal: 'bullish',
-    description: 'CAD narrowing sharply on software exports and remittances. Comfortable range — reduces INR vulnerability.',
-    asOf: 'Q2 FY25',
+    trend: 'flat',
+    trendValue: '',
+    signal: 'neutral',
+    description: 'Overlaid live from the stored World Bank annual series (BN.CAB.XOKA.GD.ZS) when a datable observation exists; otherwise empty.',
+    asOf: 'not sourced',
   },
   {
     label: 'Forex Reserves',
-    value: '658',
+    value: '—',
     unit: 'USD Bn',
-    trend: 'down',
-    trendValue: '-$18Bn from peak',
+    trend: 'flat',
+    trendValue: '',
     signal: 'neutral',
-    description: 'RBI deploying reserves to smooth INR volatility. Still covers ~11 months of imports — comfortable buffer.',
-    asOf: 'Jun 2026',
+    description: 'Overlaid live from the stored World Bank annual series (FI.RES.TOTL.CD) when a datable observation exists; otherwise empty.',
+    asOf: 'not sourced',
   },
 ];
 
@@ -232,8 +247,8 @@ export const PHILOSOPHER_STANCES: PhilosopherStance[] = [
     shortBio: 'Cambridge School · Aggregate Demand · Fiscal Stimulus',
     currentStance: 'BULLISH',
     stanceColor: 'bullish',
-    regimeView: 'Government capex is exactly the right medicine. Animal spirits need nurturing — private sector will follow public investment. RBI should cut rates NOW to boost consumption and crowd in private capex.',
-    keyWarning: 'The risk is doing too little, not too much. GDP deceleration from 7.6% to 6.4% is early warning. Pre-emptive rate cut of 50bps + continued fiscal spending will re-ignite private investment.',
+    regimeView: 'Government capex is exactly the right medicine. Animal spirits need nurturing — private sector will follow public investment, and easing would support consumption if the inflation print allows it.',
+    keyWarning: 'The risk is doing too little, not too much. Demand support before a slowdown hardens is cheaper than rescuing one — but this view needs a current growth and inflation print, which is not sourced yet.',
     keyConcernTag: 'Demand Support',
     sectorImplications: [
       'Overweight domestic demand proxies (banks, consumer, infra)',
@@ -327,7 +342,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     keynes:   { score: 80, stance: 'Strongly Supportive', rationale: 'Anchor of demand stimulus. Rate cut will boost credit and margins.' },
     consensus: 71, spread: 18,
     regimeOutlook: '6M', forwardBias: 'Supportive', biasColor: '#10B981',
-    keyMacroDriver: 'Repo rate trajectory + credit growth',
+    keyMacroDriver: 'Policy-rate path (unverified) + credit growth',
   },
   {
     sector: 'IT',
@@ -357,7 +372,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     keynes:   { score: 82, stance: 'Strongly Supportive', rationale: 'Animal spirits driver. Rate cut + rural demand revival = re-rating.' },
     consensus: 65, spread: 30,
     regimeOutlook: '6M', forwardBias: 'Supportive', biasColor: '#10B981',
-    keyMacroDriver: 'Rate cuts + rural income + EV policy',
+    keyMacroDriver: 'Policy-rate path (unverified) + rural income + EV policy',
   },
   {
     sector: 'FMCG',
@@ -387,7 +402,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     keynes:   { score: 75, stance: 'Supportive', rationale: 'Housing demand is real. Rate cut catalyst is powerful for realty.' },
     consensus: 48, spread: 53,
     regimeOutlook: '6M', forwardBias: 'Critical', biasColor: '#F97316',
-    keyMacroDriver: 'Repo rate cuts + affordable housing demand',
+    keyMacroDriver: 'Policy-rate path (unverified) + affordable housing demand',
   },
   {
     sector: 'Metal',
@@ -417,7 +432,7 @@ export const SECTOR_ROTATION: SectorRotationEntry[] = [
     keynes:   { score: 78, stance: 'Supportive', rationale: 'Animal spirits and confidence are rising. Discretionary re-rates on cuts.' },
     consensus: 69, spread: 15,
     regimeOutlook: '6M', forwardBias: 'Supportive', biasColor: '#10B981',
-    keyMacroDriver: 'Real wage growth + rate cut sentiment + urban confidence',
+    keyMacroDriver: 'Real wage growth + easing expectations + urban confidence',
   },
 ];
 // ── B: HISTORICAL CORRELATIONS ──────────────────────────────────────────
@@ -485,8 +500,8 @@ export const HISTORICAL_CORRELATIONS: HistoricalCorrelation[] = [
   },
   {
     id: 'late-cycle-quality',
-    title: 'Late-Cycle Regime → Quality Factor Dominates',
-    condition: 'GDP decelerates with sticky inflation',
+    title: 'Sticky-inflation, decelerating-growth regimes → quality factor',
+    condition: 'Pattern library entry — not a statement about the current regime (inputs unsourced)',
     outcome: '',
     winRate: null,
     avgReturn: null,
@@ -535,14 +550,14 @@ export function getDailyBrief(): { date: string; headline: string; regimeLabel: 
 
   return {
     date: dateStr,
-    headline: 'Late-Cycle Expansion Persists — Quality Over Momentum',
-    regimeLabel: 'Late-Cycle Credit Expansion · Moderate Philosopher Division',
+    headline: 'Daily brief withheld — macro inputs unsourced',
+    regimeLabel: 'No regime call · inputs awaiting a datable source',
     sections: [
-      { title:'Macro Pulse', icon:'🌐', content:'CPI trends lower but sticky components remain. RBI is paused. M3 is re-accelerating — a lagged risk signal.' },
+      { title:'Macro Pulse', icon:'🌐', content:'No macro commentary: policy rate, CPI, WPI and growth have no datable source yet.' },
       { title:'Hayek Warns', icon:'🏛️', philosopher:'Hayek', philosopherColor:'#818CF8', content:'Fiscal dominance can distort capital allocation. Watch leverage and credit quality.' },
       { title:'Friedman Watches', icon:'📊', philosopher:'Friedman', philosopherColor:'#34D399', content:'Money supply > nominal GDP matters. Policy lags are long and variable.' },
-      { title:'Keynes Urges Action', icon:'⚙️', philosopher:'Keynes', philosopherColor:'#FB923C', content:'Demand support sustains animal spirits. Multipliers matter.' },
-      { title:'Sector Spotlight', icon:'🔭', content:'Banking/Consumer strong. Infrastructure most divided. Quality dominates late-cycle regimes.' },
+      { title:'Keynes Urges Action', icon:'⚙️', philosopher:'Keynes', philosopherColor:'#FB923C', content:'Demand support sustains animal spirits. Multipliers matter — the size of the gap is not sourced.' },
+      { title:'Sector Spotlight', icon:'🔭', content:'Sector calls are withheld until the macro inputs behind them are sourced.' },
       { title:'Risk Radar', icon:'⚠️', content:'Food inflation rebound, USD strength, and fiscal slippage are top watchpoints.' },
     ],
   };

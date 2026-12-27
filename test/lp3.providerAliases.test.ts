@@ -111,6 +111,12 @@ describe("LP3 — the alias map is sane", () => {
     }
   });
 
+  // AUDIT 2026-12-27: SRTRANSFIN is no longer a REGISTRY key — the row was
+  // renamed to the current NSE symbol SHRIRAMFIN (which the Nifty 50 uses), so
+  // the transport map no longer needs SRTRANSFIN -> SHRIRAMFIN: an alias whose
+  // value is itself a STOCKS key would collapse two seed rows, which the first
+  // test in this block forbids. User input of the old symbol still resolves
+  // through lib/registry/tickerAliases.json.
   it("carries the provider-verified renames from the round-21 and round-24 artifacts", () => {
     const must: Array<[string, string]> = [
       ["BAJAJAUTO", "BAJAJ-AUTO"],
@@ -118,7 +124,6 @@ describe("LP3 — the alias map is sane", () => {
       ["NARAYANA", "NH"],
       ["MEGH", "MOL"],
       ["SONATASOFT", "SONATSOFTW"],
-      ["SRTRANSFIN", "SHRIRAMFIN"],
       ["ZEN", "ZENTEC"],
       // Round 24 (E4 residual classification): the seed symbol is dead on
       // both suffixes; the provider serves the instrument under the
@@ -145,7 +150,9 @@ describe("LP3 — the alias map is sane", () => {
     // IIFLWAM->360ONE, TV18BRDCST->NETWORK18, JSWISPL->JSWSTEEL — registry
     // merge work, and WELSPUNIND->WELCORP is a rejected false match) — see
     // scripts/generateYahooAliases.ts EXCLUDED and the round-24 artifact.
-    expect(Object.keys(STOCK_ALIASES).length).toBe(54);
+    // AUDIT 2026-12-27: 53 entries — the SRTRANSFIN -> SHRIRAMFIN transport
+    // alias retired with the registry rename (its value is now a STOCKS key).
+    expect(Object.keys(STOCK_ALIASES).length).toBe(53);
   });
 
   it("never maps a symbol to itself", () => {

@@ -113,9 +113,10 @@ describe("P0-3 — the sector gate", () => {
     const rows = (Object.values(STOCKS) as Stock[]).filter(isLender);
     // DELIV-5 (founder order 2026-10-12): the Finance-10 dataset rows merged
     // into Fintech, so the lender census is Banking 36 + NBFC 38 = 74 (was 84).
+    // AUDIT 2026-12-27: 75 — Jio Financial Services (NBFC) joined the registry.
     // The LENDER_SECTORS vocabulary itself is UNCHANGED (still closed on
     // Banking | NBFC | Finance) — the data moved, not the gate.
-    expect(rows.length).toBe(74); // Banking 36 + NBFC 38 (census)
+    expect(rows.length).toBe(75); // Banking 36 + NBFC 39 (JIOFIN)
     const offenders: string[] = [];
     for (const row of rows) {
       for (const r of panel(row)) {

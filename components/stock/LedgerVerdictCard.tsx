@@ -24,6 +24,8 @@
 
 import "server-only";
 
+import Link from "next/link";
+
 import type { ProducedVerdict } from "@/lib/verdicts/types";
 
 const IST = "Asia/Kolkata";
@@ -84,9 +86,9 @@ export function LedgerVerdictCard({ verdict }: { verdict: ProducedVerdict }) {
         This page&apos;s own metrics are illustrative seed data, so the page does not recompute a verdict from
         them. The number above is what the day&apos;s production run recorded, against the inputs it recorded —
         it is not derived from the placeholder fundamentals shown here, and it is not investment advice. See{" "}
-        <a href="/methodology" style={{ color: "#D4AF37" }}>
+        <Link href="/methodology" style={{ color: "#D4AF37" }}>
           methodology
-        </a>
+        </Link>
         .
       </p>
     </section>

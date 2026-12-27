@@ -77,7 +77,10 @@ describe("G5 — duplicate instruments merged out of the registry", () => {
     // Round 23 merged ten duplicate rows (916 -> 906); round 24 merged ten
     // relic rows of renamed/merged entities (906 -> 896,
     // test/g5.relicMerge.test.ts pins those pairs individually).
-    expect(Object.keys(STOCKS)).toHaveLength(896);
+    // AUDIT 2026-12-27 (Nifty 50 coverage): +ETERNAL and +JIOFIN are the two
+    // genuinely absent constituents; SHRIRAMFIN replaced the SRTRANSFIN key
+    // one-for-one. 896 -> 898.
+    expect(Object.keys(STOCKS)).toHaveLength(898);
   });
 });
 

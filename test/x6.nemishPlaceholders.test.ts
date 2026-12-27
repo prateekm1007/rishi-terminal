@@ -205,10 +205,15 @@ describe("X6 — engine-level contract (every entry path agrees)", () => {
     // pillars (ANGELONE, CHOLAHLDNG, CRISIL, KNESL, SUVIDHAFIN) score, five
     // with placeholder zeros (BAJAJHLDNG, BSE, CDSL, HDFCAMC de=0; MCX
     // de=0/promo=0) still refuse on the placeholder guard.
+    // AUDIT 2026-12-27 (Nifty 50 coverage): the two added constituents join
+    // the refusal set — ETERNAL carries placeholder zeros in a Nemish pillar
+    // (epscagr=0, promo=0) and JIOFIN refuses on the sector gate (NBFC D/E
+    // does not exist for its balance sheet). 291 -> 293.
     const all = Object.values(STOCKS);
     const nulls = all.filter((s) => scoreNemish(s).score === null).length;
-    expect(nulls).toBe(291);
-    expect(all.length).toBe(896);
+    expect(nulls).toBe(293);
+    // AUDIT 2026-12-27: 898 rows (ETERNAL + JIOFIN joined the registry).
+    expect(all.length).toBe(898);
   });
 
   it("the consensus stays finite for every stock (quorum 12 holds with 19 valid scorers)", () => {

@@ -72,6 +72,15 @@ justification (CoinGecko transport deleted in #569).
   Re-probe after the ECS task rolls past the deploy-lag (the deploy run
   reported success at ~10:40Z while `/api/version` still read `fb26217`
   at 10:45Z — task replacement lag, to re-verify live post-merge).
+  **Update 11:20Z:** ECS still served `fb26217` 40 min after the deploy
+  run went green (the workflow submits the Express Mode update and does
+  not wait for stability — all steps success). The same probe on Vercel
+  (`ad448c9` code) returned `UNAVAILABLE` for IN10YS — the #573 fix is
+  live and honest (stored-or-null; the FRED row lands with the OA-6
+  store run). The ECS roll lag beyond ~40 min is unexplained from the
+  sandbox (no AWS API access; runner logs unreachable) — owner check:
+  ECS Express service → Deployments for a stuck/failed rollout of
+  revision `ecs-ad448c9f5b03`. Re-verified again post-merge.
 - `/crypto` shows 2/12 coins: CMC store holds BTC/ETH only until the
   OA-6 `mode=store` run expands it to the 15-symbol universe. SOL
   correctly UNAVAILABLE (never fabricated).

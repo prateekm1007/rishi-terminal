@@ -149,7 +149,9 @@ describe("LIVE-TODAY — MoversPanel render (B-18 positive control)", () => {
       }),
     );
     expect(html).toContain("412 tracked symbols observed");
-    expect(html).toContain("Yahoo Finance (unofficial) transport");
+    // Audit 2026-12-27: the credit follows the rows shown (NSE + Yahoo here),
+    // never a hardcoded provider name.
+    expect(html).toContain("via NSE and Yahoo Finance (unofficial)");
   });
 
   it("a null snapshot renders the honest not-generated state with ZERO fabricated numbers", () => {

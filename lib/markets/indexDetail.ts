@@ -49,6 +49,7 @@ export const INDEX_FEED_SYMBOLS: Record<string, string> = {
   FTSE: "FTSE",
   NIKKEI: "N225",
   HSI: "HSI",
+  NIFTYIT: "NIFTYIT",
 };
 
 /** A seed row after the live overlay; `liveAttribution` rides along when

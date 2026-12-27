@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { ALL_RISHIS } from '../../lib/chat/personas';
+import { chatErrorMessage, parseChatResponseBody } from '../../lib/chat/parseChatResponse';
 
 
 interface Message {
@@ -90,31 +91,41 @@ export default function ChatWithRishisPage() {
     setIsLoading(true);
 
     try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          personaId: selectedRishi.id,
-          history: currentMessages,
-          message: trimmed,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || `API error: ${res.status}`);
+      // T4: bounded wait + body-text parsing — an empty 500, an HTML
+      // 502 from the platform, or a timeout must show a plain message,
+      // never a JSON parser error (lib/chat/parseChatResponse).
+      const abort = new AbortController();
+      const timer = setTimeout(() => abort.abort(), 30_000);
+      let res: Response;
+      try {
+        res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            personaId: selectedRishi.id,
+            history: currentMessages,
+            message: trimmed,
+          }),
+          signal: abort.signal,
+        });
+      } finally {
+        clearTimeout(timer);
       }
 
-      if (!data.text) {
-        throw new Error('Empty response from API');
+      const parsed = parseChatResponseBody(await res.text(), res.status);
+      if (!parsed.ok) {
+        // Deliberate plain message from the parser — render it as-is
+        // and roll back the optimistic user turn (same as the catch).
+        setError(parsed.error);
+        setChatHistories(prev => ({ ...prev, [selectedRishi.id]: currentMessages }));
+        return;
       }
 
       const assistantMsg: Message = {
         role: 'assistant',
-        content: data.text,
+        content: parsed.text,
         timestamp: new Date(),
-        provenance: data.provenance ?? undefined,
+        provenance: parsed.provenance ?? undefined,
       };
       setChatHistories(prev => ({
         ...prev,
@@ -122,8 +133,7 @@ export default function ChatWithRishisPage() {
       }));
     } catch (err: unknown) {
       console.error('Chat error:', err);
-      const errorMessage = err instanceof Error ? err.message : 'Something went wrong. Please try again.';
-      setError(errorMessage);
+      setError(chatErrorMessage(err));
       // Remove the user message if API failed
       setChatHistories(prev => ({ ...prev, [selectedRishi.id]: currentMessages }));
     } finally {

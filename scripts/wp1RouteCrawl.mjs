@@ -8,7 +8,7 @@
 // with a per-route canonical and og tags. Acceptance: a route-crawl
 // script shows identical nav and unique titles."
 
-const BASE = process.env.WP1_BASE ?? "https://rishi-terminal.vercel.app";
+const BASE = (process.env.WP1_BASE ?? process.env.RISHI_BASE_URL ?? "https://rishi-terminal.vercel.app").replace(/\/+$/, "");
 
 // Every top-level public route (dynamically parameterized sub-routes are
 // represented by one representative each).

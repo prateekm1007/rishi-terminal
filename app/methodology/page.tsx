@@ -51,18 +51,18 @@ export default async function MethodologyPage() {
           forward-return measurements begin after the next session close.
         </div>
 
-        <div className="card-unified" style={{ padding: 20, marginTop: 24 }}>
+        <div className="bento-grid" style={{ marginTop: 24 }}>
           {docs.map((doc) => (
             <Link
               key={doc.slug}
               href={`/methodology/${doc.slug}`}
+              className="bento-card"
               style={{
+                gridColumn: 'span 4',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'baseline',
                 gap: 12,
-                padding: '10px 8px',
-                borderBottom: '1px solid rgba(255,255,255,0.06)',
                 textDecoration: 'none',
               }}
             >

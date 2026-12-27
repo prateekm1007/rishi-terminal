@@ -38,7 +38,7 @@ export default function WorldMarketsPage() {
             color: 'var(--text-muted)',
             maxWidth: 600
           }}>
-            Real-time global market intelligence — capital flows, regime detection, and cross-market signals
+            World Markets Command Center — capital flows, regime detection, and cross-market signals. Missing observations stay unavailable.
           </p>
         </div>
 

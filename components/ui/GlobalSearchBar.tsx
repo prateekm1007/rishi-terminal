@@ -163,8 +163,8 @@ export function GlobalSearchBar() {
       <div style={{
         display: "flex",
         alignItems: "center",
-        background: "#0B1020",
-        border: `1px solid ${focused ? "rgba(212,175,55,0.55)" : "rgba(255,255,255,0.10)"}`,
+        background: "var(--bg-surface)",
+        border: `1px solid ${focused ? "var(--accent)" : "var(--border-subtle)"}`,
         borderRadius: 12,
         padding: "0 14px",
         gap: 10,
@@ -196,7 +196,7 @@ export function GlobalSearchBar() {
             background: "transparent",
             border: "none",
             outline: "none",
-            color: "#F8FAFC",
+            color: "var(--text-primary)",
             fontSize: 13,
             fontFamily: "monospace",
             padding: "10px 0",
@@ -227,7 +227,7 @@ export function GlobalSearchBar() {
             style={{
               background: "none",
               border: "none",
-              color: "#94A3B8",
+              color: "var(--text-secondary)",
               cursor: "pointer",
               padding: 0,
               fontSize: 16,
@@ -252,7 +252,7 @@ export function GlobalSearchBar() {
             top: "calc(100% + 6px)",
             left: 0,
             right: 0,
-            background: "#070B14",
+            background: "var(--bg-surface)",
             border: "1px solid rgba(212,175,55,0.18)",
             borderRadius: 12,
             overflow: "hidden",
@@ -268,7 +268,7 @@ export function GlobalSearchBar() {
               style={{
                 padding: "12px 16px",
                 fontSize: 12,
-                color: "#94A3B8",
+                color: "var(--text-secondary)",
                 fontFamily: "monospace",
               }}
             >
@@ -314,7 +314,7 @@ export function GlobalSearchBar() {
                 fontSize: 13,
                 fontWeight: 700,
                 fontFamily: "monospace",
-                color: "#F8FAFC",
+                color: "var(--text-primary)",
                 minWidth: 80,
                 flexShrink: 0,
               }}>
@@ -323,7 +323,7 @@ export function GlobalSearchBar() {
 
               <span style={{
                 fontSize: 12,
-                color: "#94A3B8",
+                color: "var(--text-secondary)",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: "nowrap",
@@ -351,7 +351,7 @@ export function GlobalSearchBar() {
               fontSize: 10,
               color: "var(--text-ghost)",
               fontFamily: "monospace",
-              background: "#050812",
+              background: "var(--bg-elevated)",
               borderTop: "1px solid rgba(255,255,255,0.04)",
             }}>
               Enter to open - Arrows to select - Esc to close

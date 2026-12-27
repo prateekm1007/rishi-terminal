@@ -43,21 +43,21 @@ import { TICKER_SYMS, TOP_CRYPTO, WORLD_MARKETS, STATS } from "@/lib/dashboardSy
 /* ── Style Helpers ─────────────────────────────────────────── */
 
 const C = {
-  bgVoid:   "#020408",
-  bgPage:   "#0A0F1C",
-  bgCard:   "rgba(17,24,39,0.85)",
-  bgElevated:"rgba(31,41,59,0.6)",
-  gold:     "#D4AF37",
-  goldLight:"#E8CB6A",
-  purple:   "#8B5CF6",
-  green:    "#22C55E",
-  red:      "#EF4444",
-  amber:    "#F59E0B",
-  text:     "#F8FAFC",
-  textSec:  "#94A3B8",
+  bgVoid:   "var(--bg-canvas)",
+  bgPage:   "var(--bg-canvas)",
+  bgCard:   "var(--bg-surface)",
+  bgElevated:"var(--bg-elevated)",
+  gold:     "var(--accent)",
+  goldLight:"var(--accent)",
+  purple:   "var(--info-cyan)",
+  green:    "var(--accent)",
+  red:      "var(--neg-fg)",
+  amber:    "var(--warn-fg)",
+  text:     "var(--text-primary)",
+  textSec:  "var(--text-secondary)",
   textMuted:"var(--text-muted)",
-  border:   "rgba(30,41,59,0.8)",
-  borderGold:"rgba(212,175,55,0.2)",
+  border:   "var(--border-subtle)",
+  borderGold:"var(--border-subtle)",
 };
 
 const serif = '"Cinzel","Playfair Display",Georgia,serif';
@@ -194,8 +194,8 @@ export default function DashboardClient({ rotatingStocks, rotatingShorts, stockO
 
       {/* ── LIVE TICKER ────────────────────────────────────── */}
       <div style={{
-        background:"rgba(2,4,8,0.97)",
-        borderBottom:"1px solid rgba(212,175,55,0.12)",
+        background:"var(--bg-surface)",
+        borderBottom:"1px solid var(--border-subtle)",
         overflow:"hidden", padding:"10px 0",
         boxShadow:"0 4px 20px rgba(0,0,0,0.4)",
       }}>

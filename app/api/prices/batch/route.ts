@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchLivePrice, unavailablePriceEntry } from '@/lib/livePrice';
+import { fillMissingQuotes } from '@/lib/ingest/liveQuoteFill';
 import { marketState } from '@/lib/marketHours';
 import { cachedQuoteBatchForEquities, classifyPriceSymbols } from '@/lib/quotePath';
 import { parseSymbolsBody } from '@/lib/registry/validateInput';
@@ -115,6 +116,18 @@ export async function POST(req: NextRequest) {
       if (!prices[s]) {
         prices[s] = unavailablePriceEntry();
         recordServe('/api/prices/batch', 'unavailable', 1);
+      }
+    }
+
+    // Founder override 2026-12-28: the batch path every asset page uses
+    // fills remaining holes from the same keyed chain as /api/prices.
+    {
+      const filled = await fillMissingQuotes(
+        prices as Record<string, { price?: number | null }>,
+        symbols,
+      );
+      for (const [symbol, entry] of Object.entries(filled)) {
+        prices[symbol] = { ...(prices[symbol] ?? {}), ...entry };
       }
     }
 

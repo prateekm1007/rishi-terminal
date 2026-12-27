@@ -337,19 +337,19 @@ describe("D3 — reachable and scheduled (C21)", () => {
   });
 
   it("the page calls the server API and the browser-only engine is gone", () => {
-    const page = readFileSync("app/alerts/page.tsx", "utf8");
+    const page = readFileSync("app/alerts/AlertsClient.tsx", "utf8");
     expect(page).toContain("/api/alerts");
     expect(page).not.toContain("alertEngine");
     expect(() => readFileSync("lib/alerts/alertEngine.ts")).toThrow();
   });
 
   it("the page names the price's source in the wording the NSE letter prescribes (section 4)", () => {
-    const page = readFileSync("app/alerts/page.tsx", "utf8");
+    const page = readFileSync("app/alerts/AlertsClient.tsx", "utf8");
     expect(page).toContain("sourceDisplayName(event.observed_source)");
     expect(sourceDisplayName("nse")).toBe("Source: NSE");
   });
 
   it("the navigation links to /alerts", () => {
-    expect(readFileSync("components/Sidebar.tsx", "utf8")).toContain('href: "/alerts"');
+    expect(readFileSync("lib/shell/nav.ts", "utf8")).toContain('href: "/alerts"');
   });
 });

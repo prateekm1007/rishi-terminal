@@ -7,11 +7,7 @@ import { isEquitySymbol, serveQuote, QUOTE_FRESH_WINDOW_S } from "@/lib/quotePat
 import { readMoversSnapshot } from "@/lib/movers/store";
 import { gateSnapshotToSession } from "@/lib/movers/sessionGate";
 import { resolveSymbolQuote, sessionCandidateFor } from "@/lib/quoteResolution";
-import {
-  applyKeyedGapFills,
-  fetchTwelveDataQuotes,
-  keyedQuoteFills,
-} from "@/lib/ingest/keyedFeeds";
+import { fillMissingQuotes } from "@/lib/ingest/liveQuoteFill";
 import { normalizeSymbolInput, parseSymbolsList } from "@/lib/registry/validateInput";
 import { checkRateLimit } from "@/lib/rateLimit";
 import {
@@ -148,36 +144,12 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // ── KEYED GAP FILL (2026-12-27): redundancy, never authority. ────────
-    // When a symbol has NO usable price from the licensed transport or the
-    // cache, a founder-keyed provider may supply one — with its own source id
-    // and its own observation time. A symbol that already has a price is
-    // never touched (applyKeyedGapFills refuses), so this can only turn an
-    // "unavailable" row into a labelled observation, never relabel a good one.
-    // No key configured → zero extra network calls.
+    // Founder override 2026-12-28: fill remaining holes from the six
+    // runtime provider keys. Research-only tiers stay behind
+    // ALLOW_RESEARCH_ONLY_FEEDS / DATA_MODE=prototype. Failures leave —.
     {
-      const missing = list.filter((s) => {
-        const p = prices[s];
-        return isEquitySymbol(s) && !(p && typeof p.price === "number" && Number.isFinite(p.price) && p.price > 0);
-      });
-      const twelveKey = (process.env.TWELVE_DATA_API_KEY ?? "").trim();
-      if (missing.length > 0 && twelveKey) {
-        try {
-          const res = await fetchTwelveDataQuotes(fetch, {
-            apiKey: twelveKey,
-            symbols: missing.map((s) => ({ symbol: s, exchange: "NSE" })),
-            timeoutMs: 6000,
-          });
-          if (res.status === "LIVE") {
-            const { prices: filledPrices } = applyKeyedGapFills(prices, keyedQuoteFills(res.rows, missing));
-            Object.assign(prices, filledPrices);
-            recordServe('/api/prices', 'live', 0); // keyed provider = a live upstream observation
-          }
-        } catch {
-          // Redundancy that fails is invisible by design: the row stays
-          // unavailable rather than becoming a guess.
-        }
-      }
+      const filled = await fillMissingQuotes(prices, list);
+      Object.assign(prices, filled);
     }
 
     const wallMs = Date.now() - t0;

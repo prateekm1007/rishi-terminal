@@ -1,0 +1,8 @@
+{
+  "label": "ILLUSTRATIVE DESIGN FIXTURE — DEMONSTRATION VALUES ONLY — NOT OBSERVED LIVE MARKET DATA",
+  "points": [
+    { "tenor": "2Y", "yield": 6.1 },
+    { "tenor": "5Y", "yield": 6.4 },
+    { "tenor": "10Y", "yield": 6.7 }
+  ]
+}

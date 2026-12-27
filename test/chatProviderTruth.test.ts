@@ -43,13 +43,14 @@ describe("C6 — one AI-provider truth (provenance or nothing)", () => {
     expect(src).not.toContain('t("chat.poweredBy")');
     expect(src).not.toContain("t('chat.poweredBy')");
     // the honest fallback (mirrors rishis/page.tsx M7 §4)
-    expect(src).toMatch(/not yet reported/i);
+    expect(src).toMatch(/Awaiting first reply provenance/);
     expect(src).toContain("provenance");
   });
 
   it("/rishis empty state asserts no unconditional unavailability", () => {
-    const src = readFileSync("app/rishis/page.tsx", "utf8");
+    const src = readFileSync("app/rishis/RishisClient.tsx", "utf8");
     expect(src).not.toContain("unavailable until an approved provider");
+    expect(src).toContain("BLOCKED: Provider Offline");
   });
 
   it("positive control: the Gemini FALLBACK capability itself is retained", () => {

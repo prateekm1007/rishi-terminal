@@ -52,7 +52,7 @@ export default function RishiChat({ stock }: Props) {
   const lastProvenance = [...messages].reverse().find(m => m.role === 'rishi')?.provenance;
   const modelLabel = lastProvenance
     ? `Powered by ${lastProvenance.provider} ${lastProvenance.model}`
-    : 'Model: not yet reported';
+    : 'Awaiting first reply provenance';
 
   const quickPrompts = [
     t('chat.quickPrompts.view'),

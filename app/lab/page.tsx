@@ -32,8 +32,13 @@ export default function PortfolioLabPage() {
     <NamespaceProvider ns={{ compare, holdings, intel, overview, watchlist }}>
       <Suspense
         fallback={
-          <div className="page-bg" style={{ padding: 48, textAlign: 'center' }}>
-            <p style={{ color: '#D4AF37' }}>Loading Lab...</p>
+          <div className="lab-skeleton" role="status" aria-live="polite">
+            <div className="sk" />
+            <div className="sk" />
+            <div className="sk" />
+            <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>
+              Loading Portfolio Lab. If this does not resolve, the lab data request timed out — nothing is estimated.
+            </p>
           </div>
         }
       >

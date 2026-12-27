@@ -101,7 +101,7 @@ describe("G10 — the client projection carries no authority fields", () => {
       .replace(/\/\*[\s\S]*?\*\//g, "")
       .replace(/(^|\s)\/\/[^\n]*/g, "$1");
     expect(code.includes("tier"), "personas.ts code must not name a field 'tier'").toBe(false);
-    const rishisPage = readFileSync(join(ROOT, "app/rishis/page.tsx"), "utf8");
+    const rishisPage = readFileSync(join(ROOT, "app/rishis/RishisClient.tsx"), "utf8");
     expect(rishisPage.includes("TIER_COLORS"), "the /rishis page must use RANK_COLORS").toBe(false);
     expect(rishisPage.includes(".tier"), "the /rishis page must read .rank, not .tier").toBe(false);
   });

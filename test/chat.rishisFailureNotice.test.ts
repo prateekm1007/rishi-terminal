@@ -121,7 +121,7 @@ describe('readChatReply — a failed round trip never shows parser output', () =
 });
 
 describe('/rishis page — the parser is never called on the wire body again', () => {
-  const source = readFileSync(resolve(process.cwd(), 'app/rishis/page.tsx'), 'utf8');
+  const source = readFileSync(resolve(process.cwd(), 'app/rishis/RishisClient.tsx'), 'utf8');
 
   it('has no bare `res.json()` on the chat response (positive control included)', () => {
     // Positive control: the page IS the chat page and still POSTs to /api/chat

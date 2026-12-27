@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { Stock, RishiScore } from '../../lib/types';
@@ -102,7 +103,12 @@ interface Props {
 }
 
 export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, eliteGraph, initialQuote, initialPeerPrices, renderedAtMs, parallel }: Props) {
-  const [activeTab, setActiveTab] = useState('overview');
+  const searchParams = useSearchParams();
+  const tabFromUrl = (searchParams.get('tab') ?? 'overview').toLowerCase();
+  const [activeTab, setActiveTab] = useState(tabFromUrl);
+  useEffect(() => {
+    setActiveTab(tabFromUrl);
+  }, [tabFromUrl]);
   const [showGraph, setShowGraph] = useState(false);
   const { t } = useLanguage();
   const { track } = useActivationEvents(); // DEMO-5: the stock_viewed activation event (consent-gated, fail-closed)
@@ -131,12 +137,17 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
 
   const TABS = [
     { id: 'overview',  label: t('stock.overview'),   desc: t('stock.overviewDesc')   },
+    { id: 'fundamentals', label: 'Fundamentals & Consensus', desc: 'Seed metrics' },
     { id: 'technical', label: t('stock.technicals'),  desc: t('stock.technicalsDesc') },
+    { id: 'price-action', label: 'Price Action & Indicators', desc: 'Chart and indicators' },
     { id: 'wisdom',    label: t('stock.rishiWisdom'), desc: t('stock.wisdomDesc')     },
+    { id: 'chat', label: 'Chat', desc: 'Ask a Rishi' },
+    { id: 'evidence', label: 'Evidence', desc: 'Provenance' },
+    { id: 'peers', label: 'Peers', desc: 'Peer comparison' },
   ];
 
   const scoreColor = (s: number) =>
-    s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : s >= 35 ? '#f59e0b' : '#EF4444';
+    s >= 75 ? '#22C55E' : s >= 55 ? 'var(--accent)' : s >= 35 ? '#f59e0b' : '#EF4444';
 
   const scoreBg = (s: number) =>
     s >= 75 ? 'rgba(0,186,124,0.1)' : s >= 55 ? 'rgba(255,215,0,0.1)' : s >= 35 ? 'rgba(245,158,11,0.1)' : 'rgba(244,33,46,0.1)';
@@ -162,7 +173,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
           width: 64,
           height: 64,
           borderRadius: '50%',
-          background: 'linear-gradient(135deg, #D4AF37, #FFA500)',
+          background: 'linear-gradient(135deg, var(--accent), #FFA500)',
           border: 'none',
           boxShadow: '0 8px 24px rgba(255,215,0,0.4)',
           cursor: 'pointer',
@@ -230,7 +241,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
               background: 'var(--bg-secondary)',
             }}>
               <div>
-                <h2 className="philosophy-heading" style={{ fontSize: 20, color: '#D4AF37', marginBottom: 4 }}>
+                <h2 className="philosophy-heading" style={{ fontSize: 20, color: 'var(--accent)', marginBottom: 4 }}>
                   {t('stock.knowledgeGraph')}
                 </h2>
                 <p style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: 1 }}>
@@ -284,7 +295,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 24 }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
-                <h1 className="philosophy-heading" style={{ fontSize: 28, color: '#D4AF37', letterSpacing: 2 }}>
+                <h1 className="philosophy-heading" style={{ fontSize: 28, color: 'var(--accent)', letterSpacing: 2 }}>
                   {stock.name}
                 </h1>
                 <span style={{
@@ -293,7 +304,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                   background: 'rgba(255,215,0,0.1)',
                   border: '1px solid rgba(255,215,0,0.3)',
                   borderRadius: 4,
-                  color: '#D4AF37',
+                  color: 'var(--accent)',
                   letterSpacing: 1,
                 }}>
                   {stock.symbol}
@@ -351,8 +362,8 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                   fontWeight: activeTab === tab.id ? 700 : 400,
                   background: 'transparent',
                   border: 'none',
-                  borderBottom: activeTab === tab.id ? '2px solid #D4AF37' : '2px solid transparent',
-                  color: activeTab === tab.id ? '#D4AF37' : 'var(--text-muted)',
+                  borderBottom: activeTab === tab.id ? '2px solid var(--accent)' : '2px solid transparent',
+                  color: activeTab === tab.id ? 'var(--accent)' : 'var(--text-secondary)',
                   cursor: 'pointer',
                   letterSpacing: activeTab === tab.id ? '1px' : '0.5px',
                   transition: 'all 0.2s ease',
@@ -363,7 +374,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                 }}
               >
                 <span>{tab.label}</span>
-                <span style={{ fontSize: 9, letterSpacing: 0.5, opacity: 0.6, fontWeight: 400 }}>
+                <span style={{ fontSize: 9, letterSpacing: 0.5, opacity: 1, fontWeight: 400, color: 'var(--text-secondary)' }}>
                   {tab.desc}
                 </span>
               </button>
@@ -374,16 +385,21 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
 
       {/* Tab Content */}
       <div className="content-wrapper" style={{ padding: '28px 24px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: 24, alignItems: 'start' }}>
+        <div className="stock-detail-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 300px', gap: 24, alignItems: 'start' }}>
 
           {/* Main Column */}
           <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
 
-            {activeTab === 'overview' && (
+            {(activeTab === 'overview' || activeTab === 'fundamentals') && (
               <>
                 <div className="wisdom-reveal">
                   {allowed ? <ConsensusHero consensus={consensus} /> : <NoVerdictRecord />}
                 </div>
+                {!allowed && (
+                  <div className="bento-card" style={{ borderColor: 'var(--warn-border)' }}>
+                    Suppressed: No Consensus Score · No per-Rishi Verdicts · No Council · No QVPS (illustrative seed inputs only).
+                  </div>
+                )}
 
                 <div className="wisdom-reveal-delay-1">
                   {allowed && qvpsDual ? <RishiScoreDual dual={qvpsDual} sector={stock.sector} dataQuality={consensus.dataQuality} /> : null}
@@ -402,7 +418,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                   <>
                   <div style={{
                     position: 'absolute', top: 0, left: 0, right: 0, height: 2,
-                    background: 'linear-gradient(90deg, transparent, #D4AF37, transparent)',
+                    background: 'linear-gradient(90deg, transparent, var(--accent), transparent)',
                     borderRadius: '12px 12px 0 0',
                   }} />
 
@@ -420,7 +436,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                       style={{
                         background: 'rgba(255,215,0,0.08)',
                         border: '1px solid rgba(255,215,0,0.25)',
-                        color: '#D4AF37',
+                        color: 'var(--accent)',
                         cursor: 'pointer',
                         fontSize: 11,
                         fontFamily: 'monospace',
@@ -494,13 +510,16 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                   ) : null}
                 </div>
 
-                <div className="wisdom-reveal-delay-2">
-                  <PeerComparison stock={stock} peers={detail.peers} initialPrices={initialPeerPrices} />
-                </div>
 </>
             )}
 
-            {activeTab === 'technical' && (
+            {activeTab === 'peers' && (
+              <div className="wisdom-reveal-delay-2">
+                <PeerComparison stock={stock} peers={detail.peers} initialPrices={initialPeerPrices} />
+              </div>
+            )}
+
+            {(activeTab === 'technical' || activeTab === 'price-action') && (
               <>
                 <div className="wisdom-reveal">
                   <PriceChart stock={stock} quote={initialQuote ? { price: initialQuote.price, observedAt: initialQuote.observedAt, source: initialQuote.source, status: initialQuote.status } : null} />
@@ -518,6 +537,22 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                   <ShareholdingChart symbol={stock.symbol} />
                 </div>
               </>
+            )}
+
+            {activeTab === 'chat' && (
+              <div className="bento-card">
+                <p>Ask a Rishi about {stock.symbol}. Chat uses the existing /api/chat path.</p>
+                <Link href="/rishis">Open Rishi Chat</Link>
+              </div>
+            )}
+
+            {activeTab === 'evidence' && (
+              <div className="bento-card">
+                <h2 style={{ fontSize: 16, marginBottom: 8 }}>Evidence & Provenance</h2>
+                <p>Source ID: {consensus.dataQuality}</p>
+                <p>Methodology: <Link href="/methodology">/methodology</Link></p>
+                <p>Missing fields render as — and never as a fabricated quote.</p>
+              </div>
             )}
 
             {activeTab === 'wisdom' && (
@@ -577,7 +612,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
             href="/methodology"
             style={{
               fontSize: 11, fontFamily: 'monospace', letterSpacing: 1,
-              color: '#D4AF37', textDecoration: 'none',
+              color: 'var(--accent)', textDecoration: 'none',
               border: '1px solid rgba(255,215,0,0.25)', borderRadius: 6,
               padding: '5px 12px', background: 'rgba(255,215,0,0.06)',
             }}

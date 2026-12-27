@@ -24,6 +24,22 @@ function changeColor(change: number): string {
   return 'var(--text-muted)';
 }
 
+/** Slide 12: exact display units. Seed units stay the identity source. */
+function displayUnit(unit: string): string {
+  switch (unit) {
+    case '$/oz': return 'USD / troy oz';
+    case '$/bbl': return 'USD / bbl';
+    case '$/MMBtu': return 'USD / MMBtu';
+    case '$/ton': return 'USD / ton';
+    case '$/bu': return 'USD / bu';
+    case '$/lb': return 'USD / lb';
+    case '/10g': return 'INR / 10g';
+    case '/kg': return 'INR / kg';
+    case '/bbl': return 'INR / bbl';
+    default: return unit;
+  }
+}
+
 export default function CommoditiesPage() {
   const { t } = useLanguage();
   const router = useRouter();
@@ -195,7 +211,7 @@ export default function CommoditiesPage() {
                 </div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                   <div style={{ fontSize: 20, fontFamily: 'monospace', fontWeight: 700, color: stat.color }}>
-                    {loading ? '...' : stat.data?.price === null || stat.data?.price === undefined ? 'Unavailable' : stat.data ? stat.prefix + stat.data.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}
+                    {loading ? '—' : stat.data?.price === null || stat.data?.price === undefined ? 'Unavailable' : stat.data ? stat.prefix + stat.data.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}
                   </div>
                   {!loading && stat.data && (
                     <div style={{ fontSize: 11, fontFamily: 'monospace', color: stat.data.change24h === null || stat.data.change24h === undefined ? 'var(--text-muted)' : changeColor(stat.data.change24h) }}>
@@ -302,7 +318,7 @@ export default function CommoditiesPage() {
                         {commodity.name}
                       </div>
                       <div style={{ fontSize: 10, color: 'var(--text-muted)', fontFamily: 'monospace', letterSpacing: 1 }}>
-                        {commodity.symbol} • {commodity.category}
+                        {commodity.symbol} • {commodity.category} • {displayUnit(commodity.unit)}
                         {cardState === 'live' && (
                           <span style={{ color: 'var(--accent-green)', marginLeft: 6 }}>⚡ LIVE</span>
                         )}
@@ -332,7 +348,7 @@ export default function CommoditiesPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}>
                   <div style={{ fontSize: 28, fontFamily: 'monospace', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'baseline', gap: 6 }}>
                     {loading && !prices[commodity.symbol]
-                      ? '...'
+                      ? '—'
                       : hasObservation
                         ? <>{'$' + (liveEntry!.price as number).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state={chipStateForPresentation(cardState)} title={cardState === 'cached' ? 'Cached observation — a replay, not a fresh quote' : 'Live quote'} /></>
                         : <>{'—'}<ProvenanceChip state="reference" title="Live quote unavailable — static reference price withheld (AUDIT P0)" /></>}

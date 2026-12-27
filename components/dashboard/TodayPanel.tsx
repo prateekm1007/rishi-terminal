@@ -86,6 +86,7 @@ export function TodayPanel({
 }) {
   const istDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   const pick = movers.snapshot?.pick ? livePickFace(movers.snapshot.pick) : null;
+  const observationAsOf = movers.labelText ?? "—";
 
   return (
     <section
@@ -98,9 +99,43 @@ export function TodayPanel({
       }}
       aria-label="Today"
     >
+      <div className="bento-grid" style={{ marginBottom: 16 }}>
+        <div className="bento-card" style={{ gridColumn: "span 6" }}>
+          <div className="kpi-label">Market date</div>
+          <div className="kpi-value" data-today-date>{istDate}</div>
+        </div>
+        <div className="bento-card" style={{ gridColumn: "span 6" }}>
+          <div className="kpi-label">Latest observation as-of</div>
+          <div className="kpi-value" style={{ fontSize: 18 }}>{observationAsOf}</div>
+          {movers.stale ? (
+            <span className="status-badge status-badge--dashed status-badge--stale" data-badge-kind="STALE">
+              <span aria-hidden="true">▲</span>
+              <span>STALE</span>
+            </span>
+          ) : null}
+        </div>
+      </div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
-        <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--accent-gold)", margin: 0 }}>Today</h2>
-        <span data-today-date style={{ fontSize: 12, color: "var(--text-muted)" }}>{istDate} IST</span>
+        <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--accent)", margin: 0 }}>Today</h2>
+        <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{istDate} IST</span>
+      </div>
+      <div className="bento-grid" style={{ margin: "12px 0" }}>
+        {[
+          ["/", "Today"],
+          ["/stocks", "Stocks"],
+          ["/lab", "Portfolio Lab"],
+          ["/pulse", "Economy Plus"],
+          ["/pulse/markets", "World Markets"],
+          ["/forex", "Forex"],
+          ["/commodities", "Commodities"],
+          ["/bonds", "Bonds"],
+          ["/crypto", "Crypto"],
+          ["/rishis", "Rishi Chat"],
+        ].map(([href, label]) => (
+          <Link key={href} href={href} className="bento-card" style={{ gridColumn: "span 3", color: "var(--text-primary)" }}>
+            {label}
+          </Link>
+        ))}
       </div>
 
       {/* LIVE-TODAY: the live market view — Top 5 Winners / Top 5 Losers /
@@ -175,7 +210,7 @@ export function TodayPanel({
             — {verdictsRowText(verdicts)}
           </div>
         ) : (
-          <div data-today-verdicts-empty style={{ color: "var(--text-muted)" }}>
+          <div data-today-verdicts-empty className="bento-card bento-card--dashed" style={{ color: "var(--text-muted)" }}>
             Verdicts produced today: <strong style={{ color: "var(--text-secondary)" }}>none</strong> — the record set is
             illustrative seed data, so no Rishi verdicts are produced; the honest record renders on every stock page.
           </div>

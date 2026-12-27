@@ -18,6 +18,7 @@ import {
   getDailyBrief as getDailyBrief_EN,
   deriveDynamicAgreement,
 } from '../../data/economyPlus/macroData';
+import { applyMacroOverlay, EMPTY_LIVE_MACRO, type LiveMacro } from '../../lib/macro/liveMacro'; // PR-2 live overlay
 
 import {
   MACRO_REGIME as MACRO_REGIME_HI,
@@ -183,7 +184,10 @@ export default function MarketPulsePage() {
   // showing figures captured months earlier — an impossible freshness
   // claim). The real per-indicator asOf dates ship with the data and render
   // per row; the header now labels the dataset as reference, honestly.
-  const MACRO_INDICATORS_LIVE = MACRO_INDICATORS;
+  // PR-2: MACRO_INDICATORS_LIVE is computed below from stored
+  // World Bank/FRED observations (see liveMacro state) — the three
+  // formerly-hardcoded cards (reserves/CAD/10Y) overlay live values,
+  // "—" while unavailable, never the stale static number.
   const PHILOSOPHER_STANCES = localeData.PHILOSOPHER_STANCES;
   const SECTOR_ROTATION = localeData.SECTOR_ROTATION;
   const HISTORICAL_CORRELATIONS = localeData.HISTORICAL_CORRELATIONS;
@@ -212,6 +216,15 @@ export default function MarketPulsePage() {
   // honest unavailable line in the macro tab.
   const [wbMacro, setWbMacro] = useState<WbPanelData | null>(null);
   const [wbDone, setWbDone] = useState(false);
+  // PR-2: stored licence-safe macro observations (/api/macro/live).
+  // null = not yet resolved → EMPTY overlay (honest "—", no stale flash
+  // of editing as current); fetch failure resolves to EMPTY too.
+  const [liveMacro, setLiveMacro] = useState<LiveMacro | null>(null);
+  const MACRO_INDICATORS_LIVE = applyMacroOverlay(
+    MACRO_INDICATORS,
+    MACRO_INDICATORS_EN,
+    liveMacro ?? EMPTY_LIVE_MACRO,
+  );
   const [blocks, setBlocks] = useState<any | null>(null);
 
   const [hist30d, setHist30d] = useState<number | null>(null);
@@ -333,6 +346,24 @@ export default function MarketPulsePage() {
         if (!cancelled) { setWbMacro(data); setWbDone(true); }
       } catch {
         if (!cancelled) setWbDone(true);
+      }
+    };
+    run();
+    return () => { cancelled = true; };
+  }, []);
+
+  // PR-2: stored live macro overlay (reserves/CAD/IN-10Y from
+  // licence_safe_observations via /api/macro/live; fail-closed EMPTY).
+  useEffect(() => {
+    let cancelled = false;
+    const run = async () => {
+      try {
+        const res = await fetch('/api/macro/live', { cache: 'no-store' });
+        if (!res.ok) { if (!cancelled) setLiveMacro(EMPTY_LIVE_MACRO); return; }
+        const data = await res.json();
+        if (!cancelled) setLiveMacro(data as LiveMacro);
+      } catch {
+        if (!cancelled) setLiveMacro(EMPTY_LIVE_MACRO);
       }
     };
     run();
@@ -495,7 +526,7 @@ export default function MarketPulsePage() {
           <div>
             <h1 className="page-title" style={{ color: 'var(--accent-gold)' }}>
               🌐 {t('pulse.title')}
-              <span style={{ fontSize: 10, color: 'var(--text-muted)', marginLeft: 12, fontFamily: 'var(--font-mono)' }}>· Macro indicators: static reference — as-of shown per row</span>
+              <span style={{ fontSize: 10, color: 'var(--text-muted)', marginLeft: 12, fontFamily: 'var(--font-mono)' }}>· Macro indicators: editorial reference; reserves / current account / 10Y G-Sec overlay live World Bank + FRED stored observations (— until stored) — as-of shown per row</span>
             </h1>
             <p className="page-subtitle">
               {t('pulse.subtitle')}
@@ -658,7 +689,7 @@ export default function MarketPulsePage() {
                       fontFamily: 'var(--font-mono)',
                       color: ind.signal === 'bullish' ? 'var(--green)' : ind.signal === 'bearish' ? 'var(--red)' : 'var(--amber)'
                     }}>
-                      {ind.value}{ind.unit}
+                      {ind.value === '—' ? '—' : `${ind.value}${ind.unit}`}
                     </div>
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1.6 }}>{ind.description}</div>

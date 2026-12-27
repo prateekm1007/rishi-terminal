@@ -13,6 +13,7 @@ import { PROVIDER_IDS, isProviderApproved } from './registry/providerRegistry';
 import { persistentCacheGet, persistentCacheSet } from './cache/persistentCache';
 import { isPersistableSource } from './cache/storageRights';
 import { recordUpstreamAttempt } from './health/measurement';
+import { fetchStoredFredYield } from './macro/liveMacroServer'; // PR-2 stored FRED fallback
 import yahooAliasesJson from "./registry/yahooAliases.json";
 
 // Corrective gate: the storage-rights allow-list moved to
@@ -727,11 +728,9 @@ const BOND_YIELDS_STATIC: Record<string, number> = {
   RELIANCE_CORP:   8.35,
   HDFC_CORP:       8.05,
   INFOSYS_CORP:    7.60,
-  US3MTB:  5.25,
-  US2Y:    4.42,
-  US5Y:    4.28,
-  US10Y:   4.42,
-  US30Y:   4.68,
+  // PR-2: US3MTB/US2Y/US5Y/US10Y/US30Y static entries REMOVED — the US
+  // path is FRED-live → stored licence-safe observation → unavailable.
+  // No hardcoded static yield is ever served for US tenors again.
 };
 
 // Bond yield cache — `observedAt` is the ORIGINAL upstream observation
@@ -806,17 +805,18 @@ async function fetchUSBondYield(symbol: string): Promise<{ price: number; change
     }
   }
 
-  // Fallback: static reference yield — served but honestly labelled STATIC
-  // (T47: a static reference must never present itself as a live observation).
-  // Round 9 §16: a static reference carries NO change observation — null,
-  // never 0 (matches the India/corporate static fallbacks' semantics).
-  // Corrective gate 5 (documented precedence): this STATIC reference
-  // resolves BEFORE fetchLivePrice ever reaches lastKnownObservation, so
-  // T62's persisted last-known observation is unreachable for symbols with
-  // a static entry. Measured design gap — recorded, not changed here.
-  const staticYield = BOND_YIELDS_STATIC[symbol];
-  if (staticYield) {
-    return { price: staticYield, change: null, changePercent24h: null, source: "static-yields-us", status: "STATIC" };
+  // PR-2 fallback: latest licence-safe STORED FRED observation
+  // (Actions ingest → licence_safe_observations), served as CACHED with
+  // its original observation date. Supersedes the retired static map
+  // (US2Y 4.42 / US5Y 4.28 / US10Y 4.42 / US30Y 4.68): when FRED-live and
+  // the store both miss, the caller renders Unavailable — never a
+  // hardcoded yield wearing a STATIC label.
+  if (fredSeries) {
+    const stored = await fetchStoredFredYield(fredSeries);
+    if (stored) {
+      bondYieldCache[symbol] = { yield: stored.value, change: null, changePercent24h: null, observedAt: stored.observedAt, fetchedAt: now };
+      return { price: stored.value, change: null, changePercent24h: null, source: "fred-csv", status: "CACHED", observedAt: stored.observedAt };
+    }
   }
   return null;
 }

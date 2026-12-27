@@ -284,21 +284,22 @@ describe("corrective — persistentCacheGet re-validates storage rights on the r
 
 // ── Corrective 5: T62 last-known fallback precedence (documented, not changed) ──
 
-describe("corrective — T62 last-known precedence: STATIC reference wins before lastKnownObservation", () => {
-  it("US bond: FRED fails + a valid persisted fred-csv observation exists → STATIC is served, T62 last-known is NOT consulted", async () => {
-    // The persistent store HOLDS a legitimate, entitled, fresh observation —
-    // and the result is still STATIC because the in-chain static reference
-    // resolves first. This is the measured design gap: lastKnownObservation
-    // is unreachable for bond symbols that have a static entry.
+describe("corrective — T62 last-known precedence (PR-2: no US static reference remains)", () => {
+  it("US bond: FRED fails + a valid persisted fred-csv observation exists → the STORED observation is served as CACHED (PR-2)", async () => {
+    // PR-2 supersedes the old measured design gap ("STATIC resolves first,
+    // lastKnownObservation unreachable", Corrective 5): the US static
+    // yield map is deleted, so the chain reaches the stored observation.
+    // FRED-live → stored licence-safe observation → T62 last-known →
+    // UNAVAILABLE. The hardcoded 4.42 must never appear again.
     putCacheRow("quote:US10Y", "fred-csv", new Date(Date.now() - 3600_000).toISOString(), { price: 4.55, change: 0.03 });
     mockFetchAlways(() => new Response("denied", { status: 403 }));
 
     const r = await fetchLivePrice("US10Y");
     expect(r).not.toBeNull();
-    expect(r?.status).toBe("STATIC");
-    expect(r?.source).toBe("static-yields-us");
-    expect(r?.price).toBe(4.42); // the static reference, not the stored 4.55
-    expect(r?.status).not.toBe("CACHED");
+    expect(r?.status).toBe("CACHED");
+    expect(r?.source).toBe("fred-csv");
+    expect(r?.price).toBe(4.55); // the stored observation, not static 4.42
+    expect(r?.status).not.toBe("STATIC");
   });
 
   it("FX pair with no static entry: upstream total failure + valid persisted observation → T62 last-known IS served as CACHED with original provenance", async () => {

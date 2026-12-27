@@ -242,7 +242,8 @@ export async function fetchFredYields(
   const feedId = "fred-csv-yields";
   const now = opts.now ?? new Date();
   const fetchedAt = now.toISOString();
-  const seriesIds = opts.series ?? ["DGS1", "DGS2", "DGS5", "DGS10", "DGS30"];
+  // PR-2: + FEDFUNDS / CPIAUCSL / India 10Y (monthly, FRED INDIRLTLT01STM).
+  const seriesIds = opts.series ?? ["DGS1", "DGS2", "DGS5", "DGS10", "DGS30", "FEDFUNDS", "CPIAUCSL", "INDIRLTLT01STM"];
   const keep = opts.pointsPerSeries ?? 5;
   const cosd = new Date(now.getTime() - 11 * 24 * 3600 * 1000).toISOString().slice(0, 10);
   const rows: LicenceSafeObservation[] = [];
@@ -295,6 +296,9 @@ export async function fetchWorldBankMacro(
     "FP.CPI.TOTL.ZG",
     "SL.UEM.TOTL.ZG.NE",
     "FR.INR.RSIN",
+    // PR-2: Economy Plus live cards (reserves USD, CAD % GDP).
+    "FI.RES.TOTL.CD",
+    "BN.CAB.XOKA.GD.ZS",
   ];
   const rows: LicenceSafeObservation[] = [];
   const warnings: string[] = [];

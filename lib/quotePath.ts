@@ -5,7 +5,7 @@
 //
 //   classifyPriceSymbols() — which symbols belong to the shared NSE-equity
 //   cache path. It reads livePrice's OWN routing sets (YAHOO_INDEX_SYMBOLS,
-//   COINGECKO_IDS, the commodity tables, isBondSymbol) instead of a second
+//   CRYPTO_SYMBOLS, the commodity tables, isBondSymbol) instead of a second
 //   hand-written exclusion list — any symbol fetchLivePrice would route to a
 //   non-equity branch stays on the direct path; everything else is an NSE
 //   equity and serves from the shared cache. The batch route's previous
@@ -27,10 +27,10 @@
 import { cachedQuote, cachedQuoteBatch, peekCachedQuote, peekCachedQuotes, type CachedQuote, type QuoteCacheBatchResult } from "@/lib/quoteCache";
 import type { MarketState } from "@/lib/marketHours";
 import { TOP_CRYPTO, WORLD_MARKETS } from "@/lib/dashboardSymbols";
+import { CRYPTO_SYMBOL_SET } from "@/lib/registry/cryptoSymbols"; // PR-1
 import {
   fetchLivePrice,
   isBondSymbol,
-  COINGECKO_IDS,
   YAHOO_INDEX_SYMBOLS,
   YAHOO_COMMODITY_SYMBOLS,
   COMMODITY_NSE_SYMBOLS,
@@ -45,7 +45,7 @@ export function isEquitySymbol(symbol: string): boolean {
   return (
     !symbol.includes("/") &&
     !YAHOO_INDEX_SYMBOLS[symbol] &&
-    !COINGECKO_IDS[symbol] &&
+    !CRYPTO_SYMBOL_SET.has(symbol) &&
     !YAHOO_COMMODITY_SYMBOLS[symbol] &&
     !COMMODITY_NSE_SYMBOLS[symbol] &&
     !COMMODITY_STATIC_USD[symbol] &&

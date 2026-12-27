@@ -346,6 +346,67 @@ export async function peekCachedQuotes(
   return out;
 }
 
+/** Task 6 (P0, founder order 2026-12-27): ONE observation source — the
+ *  WRITE-THROUGH seam. A producer that already holds a real observation for
+ *  a symbol (the movers warmer's NSE-path rows) records it HERE instead of
+ *  keeping it in its own table, so `/stock/<symbol>` serves the same number
+ *  the panel printed. The caller has already applied the strictly-newer
+ *  guard (lib/movers/observations), so a fresh observation is never
+ *  regressed; this function only writes and reports.
+ *
+ *  Semantics: refreshed_at is this write's decision time (the cache's TTL
+ *  clock), observed_at stays the UPSTREAM's own time (never the fetch time
+ *  — the T60.1 contract), and a null change/volume stays null (Rule 16).
+ *  A write failure is returned as an error string rather than thrown: the
+ *  warmer discloses it and must never fail its equity coverage because of a
+ *  display-side observation. */
+export interface RecordedObservation {
+  symbol: string;
+  price: number;
+  change?: number | null;
+  source: string;
+  observedAt: string;
+  volume24h?: number | null;
+}
+
+export async function recordQuoteObservations(
+  entries: RecordedObservation[],
+  nowMs: () => number = Date.now,
+): Promise<{ written: number; error: string | null }> {
+  const usable = entries.filter(
+    (e) =>
+      typeof e.symbol === "string" && e.symbol &&
+      typeof e.price === "number" && Number.isFinite(e.price) && e.price > 0 &&
+      typeof e.source === "string" && e.source &&
+      typeof e.observedAt === "string" && Number.isFinite(Date.parse(e.observedAt)),
+  );
+  if (usable.length === 0) return { written: 0, error: null };
+  const ttl = marketState(nowMs()).ttlSeconds ?? 0;
+  try {
+    await writeRows(
+      usable.map((e) => ({
+        symbol: e.symbol,
+        quote: {
+          symbol: e.symbol,
+          price: e.price,
+          change: typeof e.change === "number" && Number.isFinite(e.change) ? e.change : null,
+          currency: "INR",
+          source: e.source,
+          observedAt: e.observedAt,
+          refreshedAt: new Date(nowMs()).toISOString(),
+          volume24h:
+            typeof e.volume24h === "number" && Number.isFinite(e.volume24h) ? e.volume24h : null,
+        },
+      })),
+      ttl,
+      new Date(nowMs()).toISOString(),
+    );
+    return { written: usable.length, error: null };
+  } catch (e) {
+    return { written: 0, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
 export interface QuoteCacheBatchResult {
   /** Per-symbol result for EVERY requested symbol (never silently absent). */
   quotes: Record<string, QuoteCacheResult>;

@@ -44,6 +44,8 @@ import { gateSnapshotToSession, type GatedMovers } from '@/lib/movers/sessionGat
 import { readVerdictsToday, readTrackingState } from '@/lib/verdicts/store'; // TODAY-VERDICTS: the verdicts ledger + the tracking state (one read each, the same cache-read class)
 import { rankVerdictTopBuy, rankVerdictShortRadar } from '@/lib/verdicts/rank'; // TODAY-NIFTY: the ledger-sourced panel rankings
 import { readIndexStripSnapshot } from '@/lib/markets/indexStripStore'; // INDEXSTRIP: the index strip's snapshot (the same cache-read class, Y1-safe)
+import { applyIndexObservations } from '@/lib/markets/indexObservation'; // Task 6: ONE index observation for the ticker, the stats and the Today strip
+import { overlayMoverObservations, snapshotSymbols } from '@/lib/movers/observations'; // Task 6: ONE equity observation for the panel and the stock pages
 import { aggregateLiveNews } from '@/lib/news/server'; // TODAY-MOVERS: the ONE live-news source (the /api/news route shares it)
 import { TodayPanel, type TodayLatestNews } from '@/components/dashboard/TodayPanel'; // DEMO-4 + LIVE-TODAY + TODAY-MOVERS: the honest Today view (server component, zero JS)
 import { TICKER_SYMS, TOP_CRYPTO, WORLD_MARKETS } from '@/lib/dashboardSymbols';
@@ -97,13 +99,23 @@ export default async function Page() {
   // U2: the SSR snapshot covers exactly the symbols the dashboard renders —
   // the list lives in lib/dashboardSymbols (one source of truth with the
   // client component), plus the rotating rankings symbols below.
-  const initialPrices = await initialPriceSnapshot([
+  // Task 6 (P0, founder order 2026-12-27: "one price everywhere"): the movers
+  // rows ride THIS SAME cache read — the panel is re-priced from the very
+  // observation `/stock/<symbol>` peeks, so the two surfaces cannot print two
+  // numbers for one instrument (the Adani Enterprises / Grasim defect). ONE
+  // read for the whole page: no second query, no vendor fetch in the render
+  // path (the Y1 contract).
+  const moversRaw = isBuildPhase() ? null : await readMoversSnapshot();
+  const moverRows = snapshotSymbols(moversRaw);
+
+  const pricedSnapshot = await initialPriceSnapshot([
     ...TICKER_SYMS,
     ...rotatingStocks.map(s => s.symbol),
     ...rotatingShorts.map(s => s.symbol),
     ...WORLD_MARKETS.map(m => m.sym),
     ...TOP_CRYPTO.map(c => c.symbol),
     ...(stockOfDay ? [stockOfDay.symbol] : []),
+    ...moverRows,
   ]);
 
   // LIVE-TODAY: the movers snapshot — ONE cheap read of market_movers
@@ -112,12 +124,17 @@ export default async function Page() {
   // build phase fetches NOTHING (prerender stays hermetic — the panel
   // renders its honest not-generated state until the first ISR
   // regeneration after a warmer tick).
-  const movers = isBuildPhase() ? null : await readMoversSnapshot();
+  const movers = moversRaw;
   // P0 (auditor 2026-12-25): gate the snapshot to the expected NSE session
   // at READ time. The warmer failed for a month (HTTP 402) and the frozen
   // 23-Nov snapshot rendered as "Today's" — a month-old session must never
   // carry today wording again, whatever the warmer does or fails to do.
-  const moversGate: GatedMovers = gateSnapshotToSession(movers, isrRenderClock());
+  // Task 6: the OVERLAY runs first — the rows carry the shared-cache
+  // observation (price, source, timestamp) the stock pages serve.
+  const moversGate: GatedMovers = gateSnapshotToSession(
+    overlayMoverObservations(movers, pricedSnapshot),
+    isrRenderClock(),
+  );
 
   // TODAY-VERDICTS: the verdicts ledger's today slice + the calibration
   // track's state — ONE cheap read each (migration 036), the same
@@ -142,6 +159,11 @@ export default async function Page() {
   // fetches NOTHING (hermetic prerender — the strip renders its honest
   // empty state until the first ISR regeneration after a warmer tick).
   const indices = isBuildPhase() ? null : await readIndexStripSnapshot();
+  // Task 6 (founder order: "feed Nifty 50 ticker and Market Overview from the
+  // same index snapshot as the Today panel"): the ticker and the market-stats
+  // widget serve the strip snapshot's level — the quote cache's index rows are
+  // replaced (or removed when the strip has no row), never shown beside it.
+  const initialPrices = applyIndexObservations(pricedSnapshot, indices);
 
   // TODAY-MOVERS (founder order, 2026-10-13): the Today panel's news row
   // renders the live aggregation's ACTUAL state (the same ONE source the
@@ -158,7 +180,7 @@ export default async function Page() {
 
   return (
     <NamespaceProvider ns={{ dashboard, dashboard2 }}>
-      <TodayPanel movers={moversGate} latestNews={latestNews} verdicts={verdicts} tracking={tracking} indices={indices} />
+      <TodayPanel movers={moversGate} latestNews={latestNews} verdicts={verdicts} tracking={tracking} indices={indices} nowMs={isrRenderClock()} />
       <DashboardClient
         rankingsEnabled={rankings}
         rotatingStocks={rotatingStocks}

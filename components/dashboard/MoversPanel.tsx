@@ -3,7 +3,12 @@ import 'server-only';
 import Link from 'next/link';
 import type { MoverRow } from '@/lib/movers/types';
 import type { GatedMovers } from '@/lib/movers/sessionGate'; // P0: read-time session gate
-import { moverRowFace, moversDerivationLine, moversListDerivationLine } from '@/lib/movers/presentation';
+import {
+  moverRowFace,
+  moversDerivationLine,
+  moversListDerivationLine,
+  snapshotSources,
+} from '@/lib/movers/presentation';
 
 /**
  * LIVE-TODAY (founder order, 2026-10-13): the dashboard's Top Winners /
@@ -43,7 +48,7 @@ const TITLE_BY_KIND = {
   loser: "Top 5 Losers",
 } as const;
 
-function MoversList({ rows, kind, label }: { rows: MoverRow[]; kind: 'gainer' | 'loser' | 'mover'; label: string }) {
+function MoversList({ rows, kind, label, nowMs }: { rows: MoverRow[]; kind: 'gainer' | 'loser' | 'mover'; label: string; nowMs?: number }) {
   const accent = kind === 'gainer' ? GREEN : kind === 'mover' ? GOLD : RED;
   return (
     <div
@@ -67,7 +72,10 @@ function MoversList({ rows, kind, label }: { rows: MoverRow[]; kind: 'gainer' | 
       ) : (
         <div style={{ display: 'grid', gap: 8 }}>
           {rows.map((row) => {
-            const face = moverRowFace(row);
+            // Task 6: the row's face carries the SESSION note too — outside
+            // market hours the number is the last close, said in words
+            // (its date and source ride the attribution line).
+            const face = moverRowFace(row, { nowMs });
             const symEl = face.href ? (
               <Link
                 href={face.href}
@@ -107,6 +115,14 @@ function MoversList({ rows, kind, label }: { rows: MoverRow[]; kind: 'gainer' | 
                   >
                     {face.attribution}
                   </span>
+                  {face.sessionNote ? (
+                    <span
+                      data-movers-session
+                      style={{ display: 'block', fontSize: 10.5, color: 'var(--text-muted)' }}
+                    >
+                      {face.sessionNote}
+                    </span>
+                  ) : null}
                 </span>
                 <span style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                   <span style={{ color: 'var(--text-secondary)', display: 'block' }}>{face.priceText}</span>
@@ -134,8 +150,11 @@ function MoversList({ rows, kind, label }: { rows: MoverRow[]; kind: 'gainer' | 
   );
 }
 
-export function MoversPanel({ movers }: { movers: GatedMovers }) {
+export function MoversPanel({ movers, nowMs }: { movers: GatedMovers; nowMs?: number }) {
   const snap = movers.snapshot;
+  // Task 6: the derivation lines name the transports these rows ACTUALLY came
+  // from (never a hard-coded Yahoo footnote).
+  const sources = snap ? snapshotSources(snap) : [];
   return (
     <section data-movers-panel aria-label="Top movers" style={{ marginTop: 14 }}>
       {snap === null ? (
@@ -162,13 +181,13 @@ export function MoversPanel({ movers }: { movers: GatedMovers }) {
             </div>
           )}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-            <MoversList rows={snap.gainers} kind="gainer" label={movers.labelText ?? 'Last session'} />
-            <MoversList rows={snap.losers} kind="loser" label={movers.labelText ?? 'Last session'} />
-            <MoversList rows={snap.movers} kind="mover" label={movers.labelText ?? 'Last session'} />
+            <MoversList rows={snap.gainers} kind="gainer" label={movers.labelText ?? 'Last session'} nowMs={nowMs} />
+            <MoversList rows={snap.losers} kind="loser" label={movers.labelText ?? 'Last session'} nowMs={nowMs} />
+            <MoversList rows={snap.movers} kind="mover" label={movers.labelText ?? 'Last session'} nowMs={nowMs} />
           </div>
           <div style={{ marginTop: 8, fontSize: 10.5, color: 'var(--text-muted)', lineHeight: 1.6 }}>
-            <span data-movers-derivation>{moversDerivationLine(snap.derivation, snap.universeObserved, snap.nseUniverse)}</span>{' '}
-            {moversListDerivationLine(snap.moversUniverseObserved)}{' '}
+            <span data-movers-derivation>{moversDerivationLine(snap.derivation, snap.universeObserved, snap.nseUniverse, sources)}</span>{' '}
+            {moversListDerivationLine(snap.moversUniverseObserved, sources)}{' '}
             Market data — may be delayed, incomplete, or wrong; each row carries its own source and observation
             time. Not investment advice.
           </div>

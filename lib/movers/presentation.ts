@@ -10,6 +10,7 @@
 // never a fabricated time).
 
 import { STOCKS } from "@/data/stocks";
+import { istParts, marketState } from "@/lib/marketHours";
 import {
   absChangeFromPercent,
   formatChangePair,
@@ -35,12 +36,21 @@ export interface MoverRowFace {
   attribution: string;
   /** Direction for colouring; null = neutral. */
   positive: boolean | null;
+  /** Task 6: outside market hours the row IS the last close — said in words
+   *  beside the number (with its date and source, which `attribution`
+   *  already carries). Null when the row makes no session claim (market
+   *  open and the observation is from today). */
+  sessionNote: string | null;
 }
 
 /** Pure: a movers row's full rendered face. */
-export function moverRowFace(row: MoverRow): MoverRowFace {
+export function moverRowFace(
+  row: MoverRow,
+  opts: { nowMs?: number } = {},
+): MoverRowFace {
   const tracked = STOCKS[row.symbol] !== undefined;
   const href = tracked ? `/stock/${encodeURIComponent(row.symbol)}` : null;
+  const sessionNote = moverSessionNote(row.observedAt, opts.nowMs);
 
   // FD-15 gate: no source → no numbers, the founder's words.
   if (typeof row.source !== "string" || !row.source) {
@@ -52,6 +62,7 @@ export function moverRowFace(row: MoverRow): MoverRowFace {
       changeText: "—",
       attribution: "no source yet",
       positive: null,
+      sessionNote,
     };
   }
 
@@ -63,13 +74,13 @@ export function moverRowFace(row: MoverRow): MoverRowFace {
   const attribution = `${sourceDisplayName(row.source)} · ${asOf}`;
 
   if (!(row.price > 0) || !Number.isFinite(row.price)) {
-    return { symbol: row.symbol, name: row.name, href, priceText: "—", changeText: "—", attribution, positive: null };
+    return { symbol: row.symbol, name: row.name, href, priceText: "—", changeText: "—", attribution, positive: null, sessionNote };
   }
 
   const priceText = "₹" + row.price.toLocaleString("en-IN", { maximumFractionDigits: 2 });
   const pct = row.changePct;
   if (pct === null || !Number.isFinite(pct)) {
-    return { symbol: row.symbol, name: row.name, href, priceText, changeText: "—", attribution, positive: null };
+    return { symbol: row.symbol, name: row.name, href, priceText, changeText: "—", attribution, positive: null, sessionNote };
   }
   const pair = formatChangePair(pct, absChangeFromPercent(row.price, pct));
   return {
@@ -80,7 +91,36 @@ export function moverRowFace(row: MoverRow): MoverRowFace {
     changeText: `${pair.pctText} ${pair.absText}`,
     attribution,
     positive: pct >= 0,
+    sessionNote,
   };
+}
+
+/**
+ * Task 6 (P0): the session qualifier a row carries beside its number.
+ *
+ * The founder's order: "outside market hours show last close with date and
+ * source". The date and source already ride `attribution`; this says WHAT
+ * the number is — the last close, not a tick. An observation from an earlier
+ * session is never dressed as the current one (Rules 3/16). PURE, and null
+ * when the caller supplies no clock (a surface that cannot know the session
+ * makes no claim).
+ */
+export function moverSessionNote(
+  observedIso: string | null | undefined,
+  nowMs: number | undefined,
+): string | null {
+  if (typeof nowMs !== "number" || !Number.isFinite(nowMs)) return null;
+  if (typeof observedIso !== "string" || !observedIso) return null;
+  const ms = Date.parse(observedIso);
+  if (!Number.isFinite(ms)) return null;
+  const market = marketState(nowMs);
+  const obsDate = istParts(ms).isoDate;
+  if (!market.open) {
+    return obsDate === market.sessionDate
+      ? "last close (market closed)"
+      : "last close — an earlier session";
+  }
+  return obsDate === market.sessionDate ? null : "not from today's session";
 }
 
 /** The panel-level derivation line — how the list was produced (Rule 3:
@@ -94,15 +134,44 @@ export function moversDerivationLine(
   derivation: "nse" | "computed",
   universeObserved: number | null,
   nseUniverse: string | null = null,
+  sources: string[] = [],
 ): string {
   if (derivation === "nse") {
     const scope = nseUniverseLabel(nseUniverse);
     return `List: NSE's own movers ranking — ${scope} (licensed use, NSE/MD/DATA/PERM/2026/0847).`;
   }
   const n = typeof universeObserved === "number" ? universeObserved : null;
+  const transport = transportClause(sources);
   return n === null
-    ? "List: computed from the freshest cached observations (Yahoo Finance (unofficial) transport)."
-    : `List: computed from this session's cached observations — ${n} tracked symbols observed (Yahoo Finance (unofficial) transport).`;
+    ? `List: computed from the freshest cached observations${transport}.`
+    : `List: computed from this session's cached observations — ${n} tracked symbols observed${transport}.`;
+}
+
+/**
+ * Task 6 (P0, founder order 2026-12-27): the transport clause is derived from
+ * the rows' OWN transports.
+ *
+ * The defect: the computed-path line hard-coded "(Yahoo Finance (unofficial)
+ * transport)" whatever the list had actually been built from — so an
+ * NSE-sourced list credited Yahoo, and a mixed list credited one of its two
+ * transports. A footnote that names the wrong source is a provenance defect,
+ * not a wording preference (Rules 3/16).
+ *
+ * PURE: distinct display names of the provided sources, in row order.
+ *   []                        → "" (no transport claim at all)
+ *   ["yahoo-bulk","yahoo"]    → " (Yahoo Finance (unofficial) transport)"
+ *   ["nse"]                   → " (Source: NSE transport)"
+ *   ["nse","yahoo-bulk"]      → " (Source: NSE + Yahoo Finance (unofficial) transports)"
+ */
+export function transportClause(sources: string[]): string {
+  const names: string[] = [];
+  for (const source of sources) {
+    if (typeof source !== "string" || !source) continue;
+    const name = sourceDisplayName(source);
+    if (!names.includes(name)) names.push(name);
+  }
+  if (names.length === 0) return "";
+  return names.length === 1 ? ` (${names[0]} transport)` : ` (${names.join(" + ")} transports)`;
 }
 
 /** The NSE universe key as a reader-facing scope label (pure). */
@@ -181,11 +250,31 @@ export function livePickFace(pick: LivePick): {
  *  count when the cache read produced one. Pure. */
 export function moversListDerivationLine(
   moversUniverseObserved: number | null,
+  sources: string[] = [],
 ): string {
   const n = typeof moversUniverseObserved === "number" ? moversUniverseObserved : null;
+  const transport = transportClause(sources);
   return n === null
-    ? "Movers list: computed from the freshest cached observations (Yahoo Finance (unofficial) transport)."
-    : `Movers list: computed from this session's cached observations — ${n} tracked symbols observed (Yahoo Finance (unofficial) transport).`;
+    ? `Movers list: computed from the freshest cached observations${transport}.`
+    : `Movers list: computed from this session's cached observations — ${n} tracked symbols observed${transport}.`;
+}
+
+/**
+ * Task 6: the distinct transports behind a snapshot's rows — the input the
+ * derivation lines disclose. PURE.
+ */
+export function snapshotSources(snap: {
+  gainers: MoverRow[];
+  losers: MoverRow[];
+  movers: MoverRow[];
+}): string[] {
+  const out: string[] = [];
+  for (const row of [...snap.gainers, ...snap.losers, ...snap.movers]) {
+    const source = row.source;
+    if (typeof source !== "string" || !source || out.includes(source)) continue;
+    out.push(source);
+  }
+  return out;
 }
 
 // NOTE (C5, auditor 2026-12-25): snapshotPriceFace lives in

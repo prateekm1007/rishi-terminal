@@ -22,6 +22,8 @@
 import { fetchNseMovers } from "./nse";
 import { computeMoversFromCache } from "./compute";
 import { writeMoversSnapshot } from "./store";
+import { moverObservationEntries, strictlyNewerObservations } from "./observations";
+import { peekCachedQuotes, recordQuoteObservations } from "@/lib/quoteCache";
 import { STOCKS } from "@/data/stocks";
 import type { MoverRow, MoversSnapshot } from "./types";
 
@@ -40,6 +42,37 @@ export interface MoversWarmOutcome {
 }
 
 const msg = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+
+/**
+ * Task 6 (P0, founder order 2026-12-27): "one price everywhere".
+ *
+ * The NSE path's rows are real observations, but they used to live ONLY in
+ * market_movers — so the panel priced a symbol whose stock page had never
+ * heard of it (the Adani Enterprises / Grasim disagreement). Write each
+ * priceable row THROUGH to the shared quote cache, the ONE equity
+ * observation source every other surface serves from. A strictly-newer
+ * guard keeps a fresher cached observation from being regressed by a row the
+ * upstream stamped earlier.
+ *
+ * Best-effort by contract: a cache write failure is DISCLOSED in the
+ * warmer's outcome and never fails the tick (the equity coverage is the
+ * critical path, and the panel's own rows remain honest — each carries its
+ * own source and stamp).
+ */
+async function writeRowsThrough(rows: MoverRow[]): Promise<{ written: number; error: string | null }> {
+  const entries = moverObservationEntries(rows);
+  if (entries.length === 0) return { written: 0, error: null };
+  try {
+    const existing = await peekCachedQuotes(entries.map((e) => e.symbol));
+    const observed: Record<string, string | null> = {};
+    for (const [symbol, peeked] of Object.entries(existing)) {
+      observed[symbol] = peeked.quote.observedAt;
+    }
+    return await recordQuoteObservations(strictlyNewerObservations(entries, observed));
+  } catch (e) {
+    return { written: 0, error: msg(e) };
+  }
+}
 
 /** Join registry names onto NSE rows (tracked symbols only; the panel
  * links exactly those). */
@@ -79,12 +112,15 @@ export async function refreshMovers(nowMs: number = Date.now()): Promise<MoversW
     };
     try {
       await writeMoversSnapshot(snap);
+      // Task 6: the rows become shared-cache observations, so every stock
+      // page agrees with the panel it was clicked from.
+      const through = await writeRowsThrough([...snap.gainers, ...snap.losers]);
       return {
         path: "nse",
         gainers: snap.gainers.length,
         losers: snap.losers.length,
         universeObserved: null,
-        error: null,
+        error: through.error ? `quote-cache write-through failed: ${through.error}` : null,
       };
     } catch (e) {
       // A store failure on the NSE rows does not justify skipping the

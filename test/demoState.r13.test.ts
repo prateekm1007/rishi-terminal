@@ -72,8 +72,10 @@ describe("R13 — the Today view and the tracking line", () => {
     // verdicts-ledger pair — the panel's verdicts row and tracking row
     // render from the ledger (one read each, the movers read's class).
     expect(page).toContain(
-      // P0 (2026-12-25): the movers prop is the GATED face; INDEXSTRIP added `indices`.
-      "<TodayPanel movers={moversGate} latestNews={latestNews} verdicts={verdicts} tracking={tracking} indices={indices} />",
+      // P0 (2026-12-25): the movers prop is the GATED face; INDEXSTRIP added
+      // `indices`. Task 6 (2026-12-27): the mount also passes the ISR clock so
+      // a movers row can say "last close" outside market hours.
+      "<TodayPanel movers={moversGate} latestNews={latestNews} verdicts={verdicts} tracking={tracking} indices={indices} nowMs={isrRenderClock()} />",
     );
     expect(page).toContain("readMoversSnapshot");
     expect(page).toContain("readVerdictsToday");

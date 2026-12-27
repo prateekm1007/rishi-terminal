@@ -5,6 +5,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { fetchLivePrice, unavailablePriceEntry } from "@/lib/livePrice";
 import { isEquitySymbol, serveQuote } from "@/lib/quotePath";
 import { normalizeSymbolInput, parseSymbolsList } from "@/lib/registry/validateInput";
+import { applyIndexObservations, isIndexQuoteSymbol } from "@/lib/markets/indexObservation";
+import { readIndexStripSnapshot } from "@/lib/markets/indexStripStore";
 import { checkRateLimit } from "@/lib/rateLimit";
 import {
   recordAppRequest,
@@ -73,8 +75,17 @@ export async function GET(req: NextRequest) {
     // quote cache (lib/quotePath.serveQuote — state mapped to status
     // honestly; NSE market state rides additively so clients can see the
     // session). Non-equity classes keep the direct multi-source path.
+    // Task 6 (P0): an index legend is NEVER fetched here — it is served from
+    // the index strip snapshot (migration 041), the same observation the
+    // Today panel renders, applied below. One index source, everywhere.
     const t0Results = await Promise.allSettled(
-      list.map(s => (isEquitySymbol(s) ? serveQuote(s) : fetchLivePrice(s)))
+      list.map(s =>
+        isIndexQuoteSymbol(s)
+          ? Promise.resolve(null)
+          : isEquitySymbol(s)
+            ? serveQuote(s)
+            : fetchLivePrice(s),
+      )
     );
     const prices: Record<string, { price?: number; change?: number | null; source?: string; status?: string; lastUpdated?: string | null; checkedAt?: string }> = {};
     t0Results.forEach((r, i) => {
@@ -91,6 +102,16 @@ export async function GET(req: NextRequest) {
         recordServe('/api/prices', 'unavailable', 1);
       }
     });
+
+    // Task 6: replace every index legend with the strip snapshot's level (and
+    // remove the ones the snapshot cannot back — an honest absence, never a
+    // second number from another transport).
+    if (list.some(isIndexQuoteSymbol)) {
+      const indices = await readIndexStripSnapshot();
+      const served = applyIndexObservations(prices, indices);
+      for (const key of Object.keys(prices)) delete prices[key];
+      Object.assign(prices, served);
+    }
 
     const wallMs = Date.now() - t0;
     recordAppRequestDone(appReqId, wallMs);

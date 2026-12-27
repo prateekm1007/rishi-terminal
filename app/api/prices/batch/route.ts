@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { fetchLivePrice, unavailablePriceEntry } from '@/lib/livePrice';
 import { marketState } from '@/lib/marketHours';
 import { cachedQuoteBatchForEquities, classifyPriceSymbols } from '@/lib/quotePath';
+import { applyIndexObservations, isIndexQuoteSymbol } from '@/lib/markets/indexObservation';
+import { readIndexStripSnapshot } from '@/lib/markets/indexStripStore';
 import { parseSymbolsBody } from '@/lib/registry/validateInput';
 import { checkRateLimit } from '@/lib/rateLimit';
 import {
@@ -86,25 +88,45 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Non-equity classes (crypto/forex/bonds/commodities/indices) keep the
-    // direct multi-source path — the shared cache is NSE-session scoped.
+    // Non-equity classes (crypto/forex/bonds/commodities) keep the direct
+    // multi-source path — the shared cache is NSE-session scoped.
+    //
+    // Task 6 (P0, founder order 2026-12-27: "Nifty 50 shows one value
+    // everywhere"): the INDEX legends are the exception. They are NOT fetched
+    // here at all — they are served from the index strip snapshot (migration
+    // 041), the same observation the Today panel's strip renders, so the
+    // ticker and the stats widget can never disagree with it. A requested
+    // index the strip has no row for stays UNAVAILABLE (the final pass fills
+    // it) rather than being answered from a second transport.
+    const direct = others.filter(s => !isIndexQuoteSymbol(s));
     if (others.length > 0) {
       const results = await Promise.allSettled(
-        others.map(s => fetchLivePrice(s))
+        direct.map(s => fetchLivePrice(s))
       );
 
       results.forEach((r, i) => {
         if (r.status === 'fulfilled' && r.value) {
-          prices[others[i]] = r.value as unknown as Record<string, unknown>;
+          prices[direct[i]] = r.value as unknown as Record<string, unknown>;
           recordServe('/api/prices/batch', serveKind(r.value.status), 1);
         } else {
           // T57: explicit honest unavailability per symbol. Phase 5.1: the
           // entry carries NO observation timestamp — lastUpdated is null
           // (there is no observation) and checkedAt is the decision time.
-          prices[others[i]] = unavailablePriceEntry();
+          prices[direct[i]] = unavailablePriceEntry();
           recordServe('/api/prices/batch', 'unavailable', 1);
         }
       });
+    }
+
+    // Task 6: the index legends come from the ONE index snapshot.
+    if (symbols.some(isIndexQuoteSymbol)) {
+      const indices = await readIndexStripSnapshot();
+      const served = applyIndexObservations(prices, indices);
+      for (const key of Object.keys(prices)) delete prices[key];
+      Object.assign(prices, served);
+      for (const symbol of symbols.filter(isIndexQuoteSymbol)) {
+        if (prices[symbol]) recordServe('/api/prices/batch', serveKind(prices[symbol].status), 1);
+      }
     }
 
     // Phase 5.1 (T57): EXACTLY ONE normalized entry per requested symbol.

@@ -73,12 +73,17 @@ export function TodayPanel({
   verdicts,
   tracking,
   indices,
+  nowMs,
 }: {
   movers: GatedMovers;
   latestNews: TodayLatestNews | null;
   verdicts: VerdictsTodayFace | null;
   tracking: TrackingState | null;
   indices: IndexStripSnapshot | null;
+  /** Task 6: the ISR regeneration clock — the movers rows use it to say
+   *  "last close" outside market hours. Absent → the rows make no session
+   *  claim (a caller that cannot know the session states nothing). */
+  nowMs?: number;
 }) {
   const istDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   const pick = movers.snapshot?.pick ? livePickFace(movers.snapshot.pick) : null;
@@ -109,7 +114,7 @@ export function TodayPanel({
           honest empty slot when a leg has no observation. */}
       <IndexStripPanel indices={indices} />
 
-      <MoversPanel movers={movers} />
+      <MoversPanel movers={movers} nowMs={nowMs} />
 
       <div style={{ display: "grid", gap: 8, marginTop: 14, fontSize: 13, lineHeight: 1.6 }}>
         {/* TODAY-FULL: the LIVE Stock of the Day — the session's

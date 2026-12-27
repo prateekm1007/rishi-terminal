@@ -3,6 +3,7 @@
 export const dynamic = 'force-dynamic';
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { WorldMarketsGrid } from '../../components/markets/WorldMarketsGrid';
 import Link from 'next/link';
 import { useLanguage } from '../../lib/language';
@@ -242,19 +243,12 @@ export default function MarketPulsePage() {
     pricedIn?: boolean;
   } | null>(null);
 
-  // Deep-link tabs via ?tab=
+  const searchParams = useSearchParams();
+  // Deep-link tabs via ?tab= (shell Row 2 owns the strip).
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const t = new URLSearchParams(window.location.search).get('tab');
+    const t = searchParams.get('tab');
     if (isValidPulseTab(t)) setTab(t);
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const url = new URL(window.location.href);
-    url.searchParams.set('tab', tab);
-    window.history.replaceState(null, '', url.toString());
-  }, [tab]);
+  }, [searchParams]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -598,18 +592,7 @@ export default function MarketPulsePage() {
           ))}
         </div>
 
-        {/* TAB BAR */}
-        <div style={{ display: 'flex', gap: 8, marginBottom: 28, flexWrap: 'wrap', overflowX: 'auto' }}>
-          {tabs.map((t: any) => (
-            <button
-              key={t.key}
-              onClick={() => setTab(t.key)}
-              className={tab === t.key ? 'tab-btn active' : 'tab-btn'}
-            >
-              {t.emoji} {t.label}
-            </button>
-          ))}
-        </div>
+        {/* TAB BAR lives in the shell Row 2 sub-tabs — no duplicate strip. */}
       </div>
 
       {/* TAB CONTENT */}

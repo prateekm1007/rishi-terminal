@@ -220,7 +220,7 @@ describe("INT-C1 dashboard brief REMOVED per founder order (2026-10-11) — the 
     expect(s).not.toContain("/api/intelligence");
     // positive control (B-18): the tail still carries the SURVIVING
     // sections — the removal removed one mount, not the tail
-    expect(s).toContain("TOP BUY SIGNALS");
+    expect(s).toContain("dashboard2.sections.cryptocurrency");
     expect(s).toContain("<SectionHeader");
   });
 });

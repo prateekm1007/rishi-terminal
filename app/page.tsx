@@ -48,6 +48,7 @@ import { indexStripFallbackFace } from '@/lib/markets/indexStrip'; // AUDIT 2026
 import { aggregateLiveNews } from '@/lib/news/server'; // TODAY-MOVERS: the ONE live-news source (the /api/news route shares it)
 import { TodayPanel, type TodayLatestNews } from '@/components/dashboard/TodayPanel'; // DEMO-4 + LIVE-TODAY + TODAY-MOVERS: the honest Today view (server component, zero JS)
 import { TICKER_SYMS, TOP_CRYPTO, WORLD_MARKETS } from '@/lib/dashboardSymbols';
+import { STOCKS } from '@/data/stocks';
 import DashboardClient from '@/components/dashboard/DashboardClient';
 import { NamespaceProvider } from '@/components/shared/NamespaceProvider';
 import { dashboard, dashboard2 } from '@/messages/en.json';
@@ -142,7 +143,14 @@ export default async function Page() {
   // the same cache-read class as the movers read; the build phase
   // fetches NOTHING (hermetic prerender — the strip renders its honest
   // empty state until the first ISR regeneration after a warmer tick).
-  const indices = isBuildPhase() ? null : await readIndexStripSnapshot();
+  let indices = null;
+  if (!isBuildPhase()) {
+    try {
+      indices = await readIndexStripSnapshot();
+    } catch {
+      indices = null; // missing DB → honest empty strip, never a 500
+    }
+  }
 
   // AUDIT 2026-12-27 (P0, "Nifty 50 reads 25,280.40 in one slot and 'no source
   // yet' in another on the same render"): the strip's slots fall back to the
@@ -177,6 +185,8 @@ export default async function Page() {
         tracking={tracking}
         indices={indices}
         indexStripFallback={indexStripFallback}
+        initialPrices={initialPrices}
+        universeCount={Object.keys(STOCKS).length}
       />
       <DashboardClient
         rankingsEnabled={rankings}

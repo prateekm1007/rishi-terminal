@@ -25,7 +25,6 @@ import { snapshotPriceFace } from '@/lib/movers/snapshotFace'; // C5: one price 
 import {
   verdictTopBuyBasis,
   verdictShortRadarBasis,
-  verdictCoverageLine,
 } from '@/lib/verdicts/rank';
 import { verdictRowProvenance } from '@/lib/verdicts/presentation'; // TODAY-NIFTY: the row provenance line (one wording owner)
 
@@ -48,19 +47,6 @@ function scoreColor(s: number) {
 
 function fmtINR(n?: number | null): string {
   return typeof n === 'number' && Number.isFinite(n) ? '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 0 }) : '—';
-}
-
-function RankingsDisabledPanel({ title, note }: { title: string; note: string }) {
-  return (
-    <div style={{
-      background: 'rgba(17,24,39,0.5)', border: '1px dashed rgba(100,116,139,0.4)',
-      borderRadius: '16px', padding: '48px 24px', textAlign: 'center', marginBottom: '48px',
-    }}>
-      <div style={{ fontSize: '28px', marginBottom: '12px' }}>📊</div>
-      <div style={{ fontFamily: 'Cinzel, serif', fontSize: '16px', fontWeight: 700, color: C.text, marginBottom: '8px' }}>{title}</div>
-      <div style={{ fontSize: '12px', color: C.textMuted, maxWidth: '420px', margin: '0 auto', lineHeight: 1.7 }}>{note}</div>
-    </div>
-  );
 }
 
 /* TODAY-NIFTY (founder order, 2026-10-14: "eventually rank 'Top Buy
@@ -161,15 +147,6 @@ function card(): React.CSSProperties {
     padding: '22px',
     transition: 'all 0.25s ease',
   };
-}
-
-function Divider() {
-  return (
-    <div style={{
-      height: '1px', margin: '40px 0',
-      background: 'linear-gradient(90deg,transparent,rgba(212,175,55,0.3),transparent)',
-    }} />
-  );
 }
 
 function SectionHeader({ title, link, linkLabel }: { title: string; link?: string; linkLabel?: string }) {
@@ -350,8 +327,11 @@ export function DashboardTail({ prices, rankingsEnabled, stockOfDay, sodCommenta
       </div>
       </>)}
 
-      {/* ── TOP BUY SIGNALS ───────────────────────────────── */}
-      <div style={{ marginBottom:"48px" }}>
+      {/* Founder order 2026-12-27: empty ranking blocks never render on
+          the public opening page. Top Buy / Short Radar appear only when
+          >= VERDICT_RANKINGS_MIN_COVERAGE live-fundamentals verdicts qualify. */}
+      {(rotatingStocks.length > 0 || (verdictBuy.eligible && verdictBuy.rows.length > 0)) ? (
+      <div style={{ marginBottom:"48px" }} data-home-rankings-buy>
         <SectionHeader title={"🟢 " + t("dashboard2.sections.topBuySignals")} link="/stocks" linkLabel={t("dashboard2.fullScreener")} />
         {rotatingStocks.length > 0 ? (<>
         <SeedDataBanner suffix="ranked by Rishi consensus among data-quality-OK stocks" />
@@ -420,23 +400,12 @@ export function DashboardTail({ prices, rankingsEnabled, stockOfDay, sodCommenta
             ))}
           </div>
         </div>
-        ) : (<>
-        {/* FD-22 (founder order 2026-10-12): the flag is ON but nothing
-            qualifies — the honest state, PLUS TODAY-NIFTY's live coverage
-            count (the awaiting copy is now explained by data, not by a
-            claim: N verdicts produced today against the coverage gate). */}
-        <RankingsDisabledPanel
-        title={t("dashboard2.rankingsAwaiting")}
-        note={t("dashboard2.rankingsAwaitingNote")}
-        />
-        <VerdictRankingsNote line={verdictCoverageLine(verdictBuy.coverage)} negative />
-        </>)}
+        ) : null}
       </div>
+      ) : null}
 
-      <Divider />
-
-      {/* ── SHORT OF THE DAY ──────────────────────────────── */}
-      <div style={{ marginBottom:"48px" }}>
+      {(rotatingShorts.length > 0 || (verdictShorts.eligible && verdictShorts.rows.length > 0)) ? (
+      <div style={{ marginBottom:"48px" }} data-home-rankings-short>
         <SectionHeader title={"🔴 " + t("dashboard2.sections.shortRadar")} />
         {rotatingShorts.length > 0 ? (<>
         <SeedDataBanner suffix={shortRadarStatusLine()} />
@@ -492,20 +461,10 @@ export function DashboardTail({ prices, rankingsEnabled, stockOfDay, sodCommenta
             ))}
           </div>
         </div>
-        ) : (<>
-        <RankingsDisabledPanel
-        title={t("dashboard2.rankingsAwaiting")}
-        note={t("dashboard2.rankingsAwaitingNote")}
-        />
-        <VerdictRankingsNote line={verdictCoverageLine(verdictShorts.coverage)} negative />
-        </>)}
+        ) : null}
       </div>
-      </>) : (
-        <RankingsDisabledPanel
-        title={t("dashboard2.rankingsDisabled")}
-        note={t("dashboard2.rankingsDisabledNote")}
-        />
-      )}
+      ) : null}
+      </>) : null}
 
             {/* ── CRYPTO ────────────────────────────────────────── */}
       <div style={{ marginBottom: '48px' }}>

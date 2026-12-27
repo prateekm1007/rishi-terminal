@@ -360,47 +360,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
         </div>
       </div>
 
-      {/* Tab Bar */}
-      <div style={{
-        borderBottom: '1px solid rgba(30,41,59,0.8)',
-        background: 'var(--bg-secondary)',
-        position: 'sticky', top: 0, zIndex: 30,
-      }}>
-        <div className="content-wrapper">
-          <div style={{ display: 'flex', gap: 0 }}>
-            {TABS.map(tab => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                style={{
-                  padding: '16px 32px',
-                  fontSize: 13,
-                  fontFamily: 'monospace',
-                  fontWeight: activeTab === tab.id ? 700 : 400,
-                  background: 'transparent',
-                  border: 'none',
-                  borderBottom: activeTab === tab.id ? '2px solid var(--accent)' : '2px solid transparent',
-                  color: activeTab === tab.id ? 'var(--accent)' : 'var(--text-secondary)',
-                  cursor: 'pointer',
-                  letterSpacing: activeTab === tab.id ? '1px' : '0.5px',
-                  transition: 'all 0.2s ease',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'flex-start',
-                  gap: 2,
-                }}
-              >
-                <span>{tab.label}</span>
-                <span style={{ fontSize: 9, letterSpacing: 0.5, opacity: 1, fontWeight: 400, color: 'var(--text-secondary)' }}>
-                  {tab.desc}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Tab Content */}
+      {/* Tab Content — Row 2 shell sub-tabs own the strip (no duplicate). */}
       <div className="content-wrapper" style={{ padding: '28px 24px' }}>
         <div className="stock-detail-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 300px', gap: 24, alignItems: 'start' }}>
 

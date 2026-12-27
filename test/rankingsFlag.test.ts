@@ -86,6 +86,7 @@ describe("U4 — source pins (the gate must sit on the server page)", () => {
       "utf8",
     );
     expect(tail).toMatch(/stockOfDay:\s*StockOfTheDay\s*\|\s*null/);
-    expect(tail).toContain("rankingsDisabled");
+    expect(tail).toContain("rankingsEnabled");
+    expect(tail).not.toContain("rankingsDisabled");
   });
 });

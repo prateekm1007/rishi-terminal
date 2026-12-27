@@ -129,16 +129,15 @@ describe("P0-8 — unbacked live claims removed; News stays in the nav (RESP-2)"
   it("News stays in the sidebar nav and the dashboard mobile nav (RESP-2, founder words 2026-10-12)", () => {
     const sidebar = read("components/Sidebar.tsx");
     const nav = read("lib/shell/nav.ts");
-    const dashboard = read("components/dashboard/DashboardClient.tsx");
+    const shell = read("components/shell/AppShell.tsx");
     // RESP-2: "News stays in the nav" — the 11 Oct hide is reversed.
     expect(nav).toMatch(/href:\s*"\/news"/);
-    expect(dashboard).toMatch(/href:\s*"\/news"/);
+    expect(shell).toMatch(/PRIMARY_ROUTES/);
     // positive controls (B-18): the nav keeps its other destinations
     expect(nav).toMatch(/href:\s*"\/stocks"/);
     expect(nav).toMatch(/href:\s*"\/rishis"/);
     expect(nav).toMatch(/href:\s*"\/pricing"/);
     expect(sidebar).toMatch(/PRIMARY_ROUTES/);
-    expect(dashboard).toMatch(/href:\s*"\/stocks"/);
   });
 
   it("the News empty state renders the founder's honest copy: 'No headlines yet' (RESP-2)", () => {

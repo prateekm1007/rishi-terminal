@@ -51,10 +51,10 @@ function MoversList({ rows, kind, label }: { rows: MoverRow[]; kind: 'gainer' | 
       style={{
         flex: '1 1 300px',
         minWidth: 260,
-        border: `1px solid ${kind === 'gainer' ? 'rgba(34,197,94,0.25)' : 'rgba(239,68,68,0.25)'}`,
-        borderRadius: 12,
+        border: `1px solid ${kind === 'gainer' ? 'var(--accent)' : kind === 'loser' ? 'var(--neg-fg)' : 'var(--border-subtle)'}`,
+        borderRadius: 16,
         padding: '14px 16px',
-        background: 'rgba(15,23,42,0.45)',
+        background: 'var(--bg-surface)',
       }}
     >
       <h3 data-movers-title style={{ fontSize: 14, fontWeight: 700, color: accent, margin: '0 0 10px', letterSpacing: '0.02em' }}>

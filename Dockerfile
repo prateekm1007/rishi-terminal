@@ -66,6 +66,10 @@ RUN npm ci --omit=dev
 COPY --from=builder --chown=node:node /app/.next ./.next
 COPY --from=builder --chown=node:node /app/public ./public
 COPY --from=builder /app/next.config.ts ./next.config.ts
+# /methodology and /methodology/[framework] re-read these markdown files at
+# runtime (ISR). Without this COPY the runner fails with ENOENT on
+# /app/docs/methodology after a route-cache miss.
+COPY --from=builder --chown=node:node /app/docs/methodology ./docs/methodology
 USER node
 EXPOSE 7860
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \

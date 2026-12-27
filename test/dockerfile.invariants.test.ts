@@ -82,6 +82,7 @@ describe("Dockerfile invariants (E1, HF staging Space contract)", () => {
     const stage = runtimeStage();
     expect(stage).toMatch(/COPY --from=builder --chown=node:node \/app\/\.next \.\/\.next/);
     expect(stage).toMatch(/COPY --from=builder --chown=node:node \/app\/public \.\/public/);
+    expect(stage).toMatch(/COPY --from=builder --chown=node:node \/app\/docs\/methodology \.\/docs\/methodology/);
   });
 
   it("builds with npm ci and npm run build in separate stages", () => {

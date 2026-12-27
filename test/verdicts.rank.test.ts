@@ -187,16 +187,15 @@ describe("TODAY-NIFTY — the DashboardTail panels render the ledger ranking", (
     expect(html).not.toContain("rankingsAwaiting");
   });
 
-  it("below the coverage gate, the awaiting copy renders WITH the live coverage line (the gate bites, the count disclosed)", () => {
+  it("below the coverage gate, empty ranking blocks are omitted from the opening page", () => {
     const html = renderTail(
       rankVerdictTopBuy(face(VERDICT_RANKINGS_MIN_COVERAGE - 2), 6),
       rankVerdictShortRadar(face(VERDICT_RANKINGS_MIN_COVERAGE - 2), 3),
     );
     expect(html).not.toContain("data-verdict-buy-panel");
     expect(html).not.toContain("data-verdict-short-panel");
-    expect(html).toContain("Rankings are on");
-    expect((html.match(/data-verdict-rankings-note/g) ?? []).length).toBe(2);
-    expect(html).toContain(`${VERDICT_RANKINGS_MIN_COVERAGE - 2} live-fundamentals verdicts produced today`);
-    expect(html).toContain(`daily pool reaches ${VERDICT_RANKINGS_MIN_COVERAGE}`);
+    expect(html).not.toContain("Rankings are on");
+    expect(html).not.toContain("P0-1");
+    expect(html).not.toContain("NSE permission letter");
   });
 });

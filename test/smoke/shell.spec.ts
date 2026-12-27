@@ -68,7 +68,7 @@ for (const vp of VIEWPORTS) {
         await page.goto("/", { waitUntil: "domcontentloaded" });
         await expect(page.locator("nav.shell-nav")).toBeVisible();
         await expect(page.locator("button.hamburger-btn")).toBeHidden();
-        await expect(page.locator("[data-provenance-strip]")).toBeVisible();
+        await expect(page.locator("[data-ticker-strip]")).toBeVisible();
       });
     }
   });

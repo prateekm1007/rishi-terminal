@@ -664,9 +664,9 @@
   },
   "nav": {
     "terminal": "RISHI TERMINAL",
-    "bonds": "BONDS",
-    "forex": "FOREX",
-    "rishis": "RISHIS",
+    "bonds": "Bonds",
+    "forex": "Forex",
+    "rishis": "Rishis",
     "pairs": "PAIRS",
     "core": "CORE",
     "dashboard": "Dashboard",

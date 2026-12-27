@@ -3,6 +3,11 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { ALL_RISHIS } from '../../lib/chat/personas';
+import {
+  readChatOutcome,
+  describeChatTransportFailure,
+  CHAT_CLIENT_TIMEOUT_MS,
+} from '@/lib/chat/clientOutcome';
 
 
 interface Message {
@@ -90,40 +95,52 @@ export default function ChatWithRishisPage() {
     setIsLoading(true);
 
     try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          personaId: selectedRishi.id,
-          history: currentMessages,
-          message: trimmed,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || `API error: ${res.status}`);
+      // Task 4: the request is bounded, and the body is parsed defensively.
+      // The old code called `res.json()` BEFORE checking `res.ok`, so an
+      // empty 500 or an HTML 502 surfaced a JSON parser error to the user.
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), CHAT_CLIENT_TIMEOUT_MS);
+      let res: Response;
+      try {
+        res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            personaId: selectedRishi.id,
+            history: currentMessages,
+            message: trimmed,
+          }),
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timer);
       }
 
-      if (!data.text) {
-        throw new Error('Empty response from API');
+      const outcome = await readChatOutcome(res);
+      if (outcome.kind === 'error') {
+        // Already a plain sentence (server message, status message, or the
+        // unreadable-body message) — never a parser error.
+        console.error('Chat request failed:', outcome.status, outcome.message);
+        setError(outcome.message);
+        setChatHistories(prev => ({ ...prev, [selectedRishi.id]: currentMessages }));
+        return;
       }
 
       const assistantMsg: Message = {
         role: 'assistant',
-        content: data.text,
+        content: outcome.text,
         timestamp: new Date(),
-        provenance: data.provenance ?? undefined,
+        provenance: (outcome.provenance as Message['provenance']) ?? undefined,
       };
       setChatHistories(prev => ({
         ...prev,
         [selectedRishi.id]: [...updatedHistory, assistantMsg],
       }));
     } catch (err: unknown) {
-      console.error('Chat error:', err);
-      const errorMessage = err instanceof Error ? err.message : 'Something went wrong. Please try again.';
-      setError(errorMessage);
+      // A rejected fetch (offline, abort/timeout) — plain sentence, never
+      // the raw DOMException/TypeError text.
+      console.error('Chat transport error:', err);
+      setError(describeChatTransportFailure(err));
       // Remove the user message if API failed
       setChatHistories(prev => ({ ...prev, [selectedRishi.id]: currentMessages }));
     } finally {

@@ -303,7 +303,26 @@ function filingsVerificationsInScope(): Map<string, VerifiedFilingQuote> {
   return byId;
 }
 
-export async function POST(req: NextRequest) {
+/**
+ * Task 4 (coder directions, 2026-12-27): EVERY failure leaves this route as
+ * JSON. The handler below already returns `NextResponse.json` on each
+ * modelled failure, but an UNMODELLED throw (identity, quota or platform
+ * failure outside a local try) escaped to the framework, which answers with
+ * an HTML/empty 500 — the client then failed in `res.json()` and showed the
+ * user a parser error. The wrapper converts that class into a generic JSON
+ * 500 (details logged server-side only, C2: generic outward, detailed
+ * inward).
+ */
+export async function POST(req: NextRequest): Promise<NextResponse> {
+  try {
+    return await handleChatPost(req);
+  } catch (e) {
+    console.error('[chat] unhandled route failure:', e instanceof Error ? e.message : e);
+    return NextResponse.json({ error: 'Chat service error' }, { status: 500 });
+  }
+}
+
+async function handleChatPost(req: NextRequest): Promise<NextResponse> {
   // §11 latency attribution: route-level wall clock (set once, at the very
   // end, on the successful wire; error paths return without it — the
   // router timings are the attribution surface that matters there).

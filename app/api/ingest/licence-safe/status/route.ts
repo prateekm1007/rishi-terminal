@@ -7,6 +7,7 @@
 import { NextResponse } from "next/server";
 import { getAdminSupabase } from "@/lib/services/supabaseAdmin";
 import { buildFreshnessReport } from "@/lib/ingest/freshness";
+import { configuredEnvNames } from "@/lib/ingest/configuredEnv";
 import { feedPublicEligible } from "@/lib/licensing";
 
 export const runtime = "nodejs";
@@ -28,6 +29,8 @@ export async function GET() {
   const presentEnv = new Set<string>(
     (process.env.CMC_API_KEY ?? "").trim() ? ["CMC_API_KEY"] : [],
   );
+  // Names-only provider-key presence for operator verification (no values).
+  const configuredEnv = configuredEnvNames(process.env);
   try {
     const db = getAdminSupabase();
     const { data, error } = await db
@@ -70,14 +73,14 @@ export async function GET() {
     }));
 
     return NextResponse.json(
-      { status: "OK", db: true, asOf, feeds },
+      { status: "OK", db: true, asOf, configuredEnv, feeds },
       { headers: { "Cache-Control": "no-store, max-age=0" } },
     );
   } catch (e) {
     console.error("[licence-safe/status] failed:", e instanceof Error ? e.message : e);
     const report = buildFreshnessReport([], new Date(), presentEnv);
     return NextResponse.json(
-      { status: "UNAVAILABLE", db: false, asOf, feeds: report.map((v) => ({ ...v, latest: [] })) },
+      { status: "UNAVAILABLE", db: false, asOf, configuredEnv, feeds: report.map((v) => ({ ...v, latest: [] })) },
       { status: 503, headers: { "Cache-Control": "no-store, max-age=0" } },
     );
   }

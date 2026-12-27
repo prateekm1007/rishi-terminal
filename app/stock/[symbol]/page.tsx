@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { STOCKS } from '../../../data/stocks';
@@ -289,20 +288,18 @@ export default async function StockPage({ params }: StockPageProps) {
 
   return (
     <NamespaceProvider ns={{ stock: stockNs, chart, kg, rishiGrid }}>
-      <Suspense fallback={<div className="lab-skeleton"><div className="sk" /></div>}>
-        <StockPageClient
-          stock={stock}
-          consensus={sanitized}
-          detail={stockDetail}
-          resolved={resolved}
-          qvpsDual={qvpsDual}
-          eliteGraph={eliteGraph}
-          initialQuote={initialQuote}
-          initialPeerPrices={initialPeerPrices}
-          renderedAtMs={renderedAtMs}
-          parallel={parallel}
-        />
-      </Suspense>
+      <StockPageClient
+        stock={stock}
+        consensus={sanitized}
+        detail={stockDetail}
+        resolved={resolved}
+        qvpsDual={qvpsDual}
+        eliteGraph={eliteGraph}
+        initialQuote={initialQuote}
+        initialPeerPrices={initialPeerPrices}
+        renderedAtMs={renderedAtMs}
+        parallel={parallel}
+      />
       {/* AUDIT 2026-12-27: the ledger's own record for this symbol, shown
           only when this page cannot produce one itself. */}
       {showLedgerVerdict && ledgerVerdict !== null && <LedgerVerdictCard verdict={ledgerVerdict} />}

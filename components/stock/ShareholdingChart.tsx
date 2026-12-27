@@ -23,13 +23,13 @@ type Availability = "loading" | "unavailable" | "live";
 
 const COLORS = {
   promoter: "#10B981",
-  fii: "#3B82F6",
-  dii: "#F59E0B",
+  fii: "var(--info-cyan)",
+  dii: "var(--warn-fg)",
   public: "#71717A",
   cardBg: "rgba(15,23,42,0.6)",
   border: "rgba(255,255,255,0.06)",
-  textPrimary: "#F8FAFC",
-  textMuted: "#94A3B8",
+  textPrimary: "var(--text-primary)",
+  textMuted: "var(--text-secondary)",
 };
 
 export function ShareholdingChart({ symbol, refreshMs = 3_600_000 }: Props) {
@@ -78,10 +78,10 @@ export function ShareholdingChart({ symbol, refreshMs = 3_600_000 }: Props) {
   if (!symbol) return null;
 
   const badge =
-    status === "loading" ? { text: "LOADING…", bg: "rgba(245,158,11,0.15)", fg: "#F59E0B", border: "rgba(245,158,11,0.3)" } :
-    status === "unavailable" ? { text: "UNAVAILABLE", bg: "rgba(148,163,184,0.12)", fg: "#94A3B8", border: "rgba(148,163,184,0.3)" } :
-    error ? { text: "OFFLINE", bg: "rgba(239,68,68,0.15)", fg: "#EF4444", border: "rgba(239,68,68,0.3)" } :
-    { text: "LIVE", bg: "rgba(34,197,94,0.12)", fg: "#22C55E", border: "rgba(34,197,94,0.25)" };
+    status === "loading" ? { text: "LOADING…", bg: "rgba(245,158,11,0.15)", fg: "var(--warn-fg)", border: "rgba(245,158,11,0.3)" } :
+    status === "unavailable" ? { text: "UNAVAILABLE", bg: "rgba(148,163,184,0.12)", fg: "var(--text-secondary)", border: "rgba(148,163,184,0.3)" } :
+    error ? { text: "OFFLINE", bg: "rgba(239,68,68,0.15)", fg: "var(--neg-fg)", border: "rgba(239,68,68,0.3)" } :
+    { text: "LIVE", bg: "rgba(34,197,94,0.12)", fg: "var(--accent)", border: "rgba(34,197,94,0.25)" };
 
   return (
     <div className="card-sacred p-6" style={{ borderRadius: 16, background: COLORS.cardBg, border: `1px solid ${COLORS.border}`, position: "relative", overflow: "hidden" }}>

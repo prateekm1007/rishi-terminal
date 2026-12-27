@@ -192,7 +192,7 @@ export function ScreenerQueryBar({ onQueryResult }: Props) {
             style={{
               padding: '7px 14px', border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 700,
               background: mode === m ? 'rgba(212,175,55,0.15)' : 'rgba(15,23,42,0.6)',
-              color: mode === m ? '#D4AF37' : 'var(--text-muted)',
+              color: mode === m ? 'var(--accent)' : 'var(--text-muted)',
             }}
           >
             {m === 'expression' ? 'Expression' : 'Natural language'}
@@ -225,7 +225,7 @@ export function ScreenerQueryBar({ onQueryResult }: Props) {
           style={{
             padding: '10px 20px', borderRadius: 10, border: 'none', cursor: 'pointer',
             background: 'rgba(212,175,55,0.15)', outline: '1px solid rgba(212,175,55,0.4)',
-            color: '#D4AF37', fontSize: 12, fontWeight: 700,
+            color: 'var(--accent)', fontSize: 12, fontWeight: 700,
             opacity: running || !q.trim() ? 0.5 : 1,
           }}
         >
@@ -237,8 +237,8 @@ export function ScreenerQueryBar({ onQueryResult }: Props) {
               href={`/api/screener/export?q=${encodeURIComponent(active)}`}
               style={{
                 padding: '10px 16px', borderRadius: 10, textDecoration: 'none',
-                background: 'rgba(31,41,59,0.6)', outline: '1px solid rgba(51,65,85,0.4)',
-                color: '#94A3B8', fontSize: 12, fontWeight: 700,
+                background: 'var(--bg-elevated)', outline: '1px solid var(--border-subtle)',
+                color: 'var(--text-secondary)', fontSize: 12, fontWeight: 700,
               }}
             >
               EXPORT CSV
@@ -247,7 +247,7 @@ export function ScreenerQueryBar({ onQueryResult }: Props) {
               onClick={clearQuery}
               style={{
                 padding: '10px 16px', borderRadius: 10, border: 'none', cursor: 'pointer',
-                background: 'rgba(31,41,59,0.6)', color: 'var(--text-muted)', fontSize: 12, fontWeight: 700,
+                background: 'var(--bg-elevated)', color: 'var(--text-muted)', fontSize: 12, fontWeight: 700,
               }}
             >
               CLEAR
@@ -279,7 +279,7 @@ export function ScreenerQueryBar({ onQueryResult }: Props) {
                 e.preventDefault();
                 setQ(ex);
               }}
-              style={{ color: 'var(--accent-gold)', textDecoration: 'none' }}
+              style={{ color: 'var(--accent)', textDecoration: 'underline' }}
             >
               {ex}
             </a>
@@ -291,7 +291,7 @@ export function ScreenerQueryBar({ onQueryResult }: Props) {
         <div style={{
           marginTop: 10, padding: '10px 14px', borderRadius: 10, fontSize: 12,
           background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.3)',
-          color: '#F87171', fontFamily: 'monospace',
+          color: 'var(--neg-fg)', fontFamily: 'monospace',
         }}>
           QUERY ERROR — {error}
         </div>
@@ -336,7 +336,7 @@ export function ScreenerQueryBar({ onQueryResult }: Props) {
                 disabled={!saveName.trim()}
                 style={{
                   padding: '5px 10px', borderRadius: 6, border: 'none', cursor: 'pointer',
-                  background: 'rgba(212,175,55,0.15)', color: '#D4AF37',
+                  background: 'rgba(212,175,55,0.15)', color: 'var(--accent)',
                   fontSize: 11, fontWeight: 700, opacity: saveName.trim() ? 1 : 0.5,
                 }}
               >
@@ -364,7 +364,7 @@ export function ScreenerQueryBar({ onQueryResult }: Props) {
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: 6,
                   padding: '6px 6px 6px 12px', borderRadius: 10,
-                  background: 'rgba(31,41,59,0.6)', outline: '1px solid rgba(51,65,85,0.4)',
+                  background: 'var(--bg-elevated)', outline: '1px solid var(--border-subtle)',
                 }}
               >
                 <button
@@ -377,7 +377,7 @@ export function ScreenerQueryBar({ onQueryResult }: Props) {
                     runQuery(s.query, 'expression');
                   }}
                   style={{
-                    border: 'none', background: 'none', cursor: 'pointer', color: '#D4AF37',
+                    border: 'none', background: 'none', cursor: 'pointer', color: 'var(--accent)',
                     fontSize: 12, fontWeight: 700, fontFamily: 'monospace',
                   }}
                 >

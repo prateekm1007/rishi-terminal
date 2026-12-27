@@ -38,8 +38,8 @@ function SearchBarPlaceholder() {
       <div style={{
         display: 'flex',
         alignItems: 'center',
-        background: '#0B1020',
-        border: '1px solid rgba(255,255,255,0.10)',
+        background: 'var(--bg-surface)',
+        border: '1px solid var(--border-subtle)',
         borderRadius: 12,
         padding: '0 14px',
         gap: 10,
@@ -62,7 +62,7 @@ function SearchBarPlaceholder() {
             background: 'transparent',
             border: 'none',
             outline: 'none',
-            color: '#F8FAFC',
+            color: 'var(--text-primary)',
             fontSize: 13,
             fontFamily: 'monospace',
             padding: '10px 0',
@@ -73,9 +73,9 @@ function SearchBarPlaceholder() {
         />
         <span style={{
           fontSize: 10,
-          color: '#374151',
+          color: 'var(--text-secondary)',
           fontFamily: 'monospace',
-          background: '#111827',
+          background: 'var(--bg-elevated)',
           padding: '2px 6px',
           borderRadius: 6,
           border: '1px solid rgba(255,255,255,0.06)',

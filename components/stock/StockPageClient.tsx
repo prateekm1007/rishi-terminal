@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { Suspense, useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -102,13 +102,27 @@ interface Props {
   parallel: HistoricalParallel | null;
 }
 
-export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, eliteGraph, initialQuote, initialPeerPrices, renderedAtMs, parallel }: Props) {
+function normalizeStockTab(raw: string | null): string {
+  const tab = (raw ?? 'overview').toLowerCase();
+  if (tab === 'technicals') return 'technical';
+  return tab;
+}
+
+/** Isolated so useSearchParams cannot deopt the stock page's first-byte HTML. */
+function StockTabSync({ onTab }: { onTab: (tab: string) => void }) {
   const searchParams = useSearchParams();
-  const tabFromUrl = (searchParams.get('tab') ?? 'overview').toLowerCase();
-  const [activeTab, setActiveTab] = useState(tabFromUrl);
+  const tabFromUrl = normalizeStockTab(searchParams.get('tab'));
   useEffect(() => {
-    setActiveTab(tabFromUrl);
-  }, [tabFromUrl]);
+    onTab(tabFromUrl);
+  }, [tabFromUrl, onTab]);
+  return null;
+}
+
+export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, eliteGraph, initialQuote, initialPeerPrices, renderedAtMs, parallel }: Props) {
+  const [activeTab, setActiveTab] = useState('overview');
+  const syncTab = useCallback((tab: string) => {
+    setActiveTab(tab);
+  }, []);
   const [showGraph, setShowGraph] = useState(false);
   const { t } = useLanguage();
   const { track } = useActivationEvents(); // DEMO-5: the stock_viewed activation event (consent-gated, fail-closed)
@@ -147,13 +161,16 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
   ];
 
   const scoreColor = (s: number) =>
-    s >= 75 ? '#22C55E' : s >= 55 ? 'var(--accent)' : s >= 35 ? '#f59e0b' : '#EF4444';
+    s >= 75 ? 'var(--accent)' : s >= 55 ? 'var(--accent)' : s >= 35 ? 'var(--warn-fg)' : 'var(--neg-fg)';
 
   const scoreBg = (s: number) =>
     s >= 75 ? 'rgba(0,186,124,0.1)' : s >= 55 ? 'rgba(255,215,0,0.1)' : s >= 35 ? 'rgba(245,158,11,0.1)' : 'rgba(244,33,46,0.1)';
 
   return (
     <div className="rishi-page" data-rendered-at={new Date(renderedAtMs).toISOString()}>
+      <Suspense fallback={null}>
+        <StockTabSync onTab={syncTab} />
+      </Suspense>
 
       {/* N3 (round 3): every number on this page (consensus, QVPS, metrics,
           verdicts, graph) is seed-derived while SEED_STATUS === 'placeholder'. */}
@@ -226,7 +243,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
             width: '100%',
             maxWidth: 1400,
             maxHeight: '90vh',
-            background: '#0A0F1C',
+            background: 'var(--bg-surface)',
             borderRadius: 16,
             overflow: 'hidden',
             boxShadow: '0 24px 64px rgba(0,0,0,0.8)',
@@ -253,7 +270,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                 style={{
                   background: 'transparent',
                   border: '1px solid rgba(30,41,59,0.8)',
-                  color: '#F8FAFC',
+                  color: 'var(--text-primary)',
                   width: 36,
                   height: 36,
                   borderRadius: 8,
@@ -265,8 +282,8 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                   transition: 'all 0.2s',
                 }}
                 onMouseEnter={e => {
-                  (e.currentTarget as HTMLElement).style.background = '#EF4444';
-                  (e.currentTarget as HTMLElement).style.borderColor = '#EF4444';
+                  (e.currentTarget as HTMLElement).style.background = 'var(--neg-fg)';
+                  (e.currentTarget as HTMLElement).style.borderColor = 'var(--neg-fg)';
                 }}
                 onMouseLeave={e => {
                   (e.currentTarget as HTMLElement).style.background = 'transparent';
@@ -427,7 +444,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                       <div className="philosophy-heading" style={{ fontSize: 13, color: 'var(--text-muted)', letterSpacing: 2 }}>
                         {t('stock.topRishiScores')}
                       </div>
-                      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, opacity: 0.7 }}>
+                      <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 4, opacity: 1 }}>
                         {t('stock.topRishiSubtitle')}
                       </div>
                     </div>
@@ -457,7 +474,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                         gap: 14,
                         padding: '14px 16px',
                         background: r.score === null ? 'rgba(100,116,139,0.08)' : scoreBg(r.score),
-                        border: '1px solid ' + (r.score === null ? '#64748B' : scoreColor(r.score)) + '22',
+                        border: '1px solid ' + (r.score === null ? 'var(--text-muted)' : scoreColor(r.score)) + '22',
                         borderRadius: 10,
                         transition: 'all 0.2s ease',
                       }}>
@@ -472,7 +489,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                         </div>
 
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: 13, fontWeight: 700, color: '#F8FAFC' }}>
+                          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
                             {r.full}
                           </div>
                           <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>
@@ -485,7 +502,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                             <div style={{
                               width: (r.score === null ? 0 : r.score) + '%',
                               height: '100%',
-                              background: r.score === null ? '#64748B' : scoreColor(r.score),
+                              background: r.score === null ? 'var(--text-muted)' : scoreColor(r.score),
                               borderRadius: 3,
                               transition: 'width 0.8s ease',
                             }} />

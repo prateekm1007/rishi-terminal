@@ -152,12 +152,12 @@ export function StockTable({ stocks, sectors, query, onQueryChange, onOpenIntell
   // categorize) — inline tints replace the dead utility classes (W1.5).
   const categoryBadgeStyle = (cat: string): CSSProperties => {
     if (cat === "Legendary Compounder" || cat === "High Conviction Quality") {
-      return { background: 'rgba(34,197,94,0.12)', color: '#4ADE80', border: '1px solid rgba(34,197,94,0.35)' };
+      return { background: 'var(--accent-bg)', color: 'var(--accent)', border: '1px solid var(--accent)' };
     }
     if (cat === "Value-Aligned Consensus" || cat === "Balanced Risk-Reward") {
-      return { background: 'rgba(245,158,11,0.12)', color: '#FCD34D', border: '1px solid rgba(245,158,11,0.35)' };
+      return { background: 'var(--bg-elevated)', color: 'var(--warn-fg)', border: '1px solid var(--warn-border)' };
     }
-    return { background: 'rgba(239,68,68,0.12)', color: '#FCA5A5', border: '1px solid rgba(239,68,68,0.35)' };
+    return { background: 'var(--neg-bg)', color: 'var(--neg-fg)', border: '1px solid var(--neg-fg)' };
   };
 
   return (

@@ -67,7 +67,7 @@ export default function InfoTip(props: Props) {
             fontSize: 10,
             fontWeight: 800,
             border: '1px solid rgba(148,163,184,0.35)',
-            color: '#94A3B8',
+            color: 'var(--text-secondary)',
             background: 'rgba(15,23,42,0.6)',
           }}
         >
@@ -88,7 +88,7 @@ export default function InfoTip(props: Props) {
             background: '#0B1220',
             border: '1px solid rgba(51,65,85,0.8)',
             boxShadow: '0 10px 30px rgba(0,0,0,0.4)',
-            color: '#CBD5E1',
+            color: 'var(--text-secondary)',
             fontSize: 12,
             fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
             lineHeight: 1.5,
@@ -96,7 +96,7 @@ export default function InfoTip(props: Props) {
             whiteSpace: 'normal',
           }}
         >
-          <span style={{ display: 'block', fontWeight: 800, color: '#D4AF37', marginBottom: 6 }}>{term}</span>
+          <span style={{ display: 'block', fontWeight: 800, color: 'var(--accent)', marginBottom: 6 }}>{term}</span>
           {body}
         </span>
       )}

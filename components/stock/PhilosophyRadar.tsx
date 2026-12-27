@@ -69,7 +69,7 @@ export function PhilosophyRadar({ scores }: Props) {
     .join(' ');
 
   const getColor = (score: number) =>
-    score >= 75 ? '#22C55E' : score >= 55 ? '#D4AF37' : '#EF4444';
+    score >= 75 ? 'var(--accent)' : score >= 55 ? 'var(--accent)' : 'var(--neg-fg)';
 
   return (
     <div style={{
@@ -80,7 +80,7 @@ export function PhilosophyRadar({ scores }: Props) {
     }}>
       <div style={{
         fontFamily: 'Cinzel, serif', fontSize: 18, fontWeight: 700,
-        marginBottom: 20, color: '#F8FAFC',
+        marginBottom: 20, color: 'var(--text-primary)',
       }}>
         Philosophy Radar
       </div>
@@ -95,8 +95,8 @@ export function PhilosophyRadar({ scores }: Props) {
         >
           <defs>
             <radialGradient id="radar-fill" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#D4AF37" stopOpacity="0.3" />
-              <stop offset="100%" stopColor="#D4AF37" stopOpacity="0.05" />
+              <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.05" />
             </radialGradient>
           </defs>
 
@@ -129,7 +129,7 @@ export function PhilosophyRadar({ scores }: Props) {
           <polygon
             points={dataPoints}
             fill="url(#radar-fill)"
-            stroke="#D4AF37"
+            stroke="var(--accent)"
             strokeWidth={2}
             strokeLinejoin="round"
           />
@@ -161,7 +161,7 @@ export function PhilosophyRadar({ scores }: Props) {
                   textAnchor={anchor}
                   fontSize={10}
                   fontWeight={700}
-                  fill="#94A3B8"
+                  fill="var(--text-secondary)"
                   fontFamily="JetBrains Mono, monospace"
                 >
                   {d.name}
@@ -185,7 +185,7 @@ export function PhilosophyRadar({ scores }: Props) {
           {mounted && (
             <>
               <circle cx={cx} cy={cy} r={28} fill="rgba(212,175,55,0.08)" stroke="rgba(212,175,55,0.2)" strokeWidth={1} />
-              <text x={cx} y={cy - 4} textAnchor="middle" fontSize={16} fontWeight={900} fill="#D4AF37" fontFamily="JetBrains Mono, monospace">
+              <text x={cx} y={cy - 4} textAnchor="middle" fontSize={16} fontWeight={900} fill="var(--accent)" fontFamily="JetBrains Mono, monospace">
                 {Math.round(data.reduce((s, d) => s + d.value, 0) / data.length)}
               </text>
               <text x={cx} y={cy + 10} textAnchor="middle" fontSize={8} fill="var(--text-muted)" fontFamily="JetBrains Mono, monospace">
@@ -209,7 +209,7 @@ export function PhilosophyRadar({ scores }: Props) {
               width: 8, height: 8, borderRadius: '50%',
               background: getColor(d.value), flexShrink: 0,
             }} />
-            <span style={{ fontSize: 11, color: '#94A3B8', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <span style={{ fontSize: 11, color: 'var(--text-secondary)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {d.full}
             </span>
             <span style={{ fontSize: 11, fontWeight: 800, color: getColor(d.value), fontFamily: 'JetBrains Mono, monospace' }}>

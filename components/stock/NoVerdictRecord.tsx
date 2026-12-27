@@ -15,7 +15,7 @@ import Link from 'next/link';
  */
 export function NoVerdictRecord() {
   return (
-    <div className="card-unified" style={{ padding: 24, borderLeft: '3px solid #D4AF37' }}>
+    <div className="card-unified" style={{ padding: 24, borderLeft: '3px solid var(--accent)' }}>
       <div style={{ fontSize: 11, letterSpacing: 2, fontFamily: 'var(--font-mono)', color: 'var(--accent-gold)', marginBottom: 10 }}>
         NO VERDICT — ILLUSTRATIVE SEED DATA
       </div>
@@ -36,7 +36,7 @@ export function NoVerdictRecord() {
       <div style={{ display: 'flex', gap: 12, marginTop: 18, flexWrap: 'wrap' }}>
         <Link
           href="/methodology"
-          style={{ fontSize: 11, fontFamily: 'var(--font-mono)', letterSpacing: 1, color: '#D4AF37', textDecoration: 'none', border: '1px solid rgba(255,215,0,0.25)', borderRadius: 6, padding: '5px 12px', background: 'rgba(255,215,0,0.06)' }}
+          style={{ fontSize: 11, fontFamily: 'var(--font-mono)', letterSpacing: 1, color: 'var(--accent)', textDecoration: 'none', border: '1px solid rgba(255,215,0,0.25)', borderRadius: 6, padding: '5px 12px', background: 'rgba(255,215,0,0.06)' }}
         >
           How verdicts are produced →
         </Link>

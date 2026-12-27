@@ -43,27 +43,27 @@ export function CouncilVerdictCard({ reading }: { reading: CouncilReading | null
           <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-muted)', marginTop: 8, marginBottom: 8 }}>
             No Council Verdict
           </div>
-          <div style={{ fontSize: 13, color: '#CBD5E1', lineHeight: 1.7 }}>
+          <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
             No holding in this portfolio carries an observed council spread, so there is no verdict to report.
             A suppressed verdict is not unanimity.
           </div>
         </div>
       ) : (
         <div data-testid="council-reading">
-          <div style={{ fontSize: 18, fontWeight: 700, color: '#D4AF37', marginTop: 8, marginBottom: 8 }}>
+          <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--accent)', marginTop: 8, marginBottom: 8 }}>
             {reading.spreadLabel}
           </div>
-          <div style={{ fontSize: 13, color: '#CBD5E1', lineHeight: 1.7, marginBottom: 12 }}>
+          <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: 12 }}>
             {reading.verdict}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, fontSize: 11 }}>
             <div>
               <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}>{t('overview.portfolioBull')}</div>
-              <div style={{ color: '#22C55E', fontWeight: 600 }}>{reading.portfolioBull}</div>
+              <div style={{ color: 'var(--accent)', fontWeight: 600 }}>{reading.portfolioBull}</div>
             </div>
             <div>
               <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}>{t('overview.portfolioBear')}</div>
-              <div style={{ color: '#EF4444', fontWeight: 600 }}>{reading.portfolioBear}</div>
+              <div style={{ color: 'var(--neg-fg)', fontWeight: 600 }}>{reading.portfolioBear}</div>
             </div>
             <div>
               <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}>

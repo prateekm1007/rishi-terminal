@@ -119,7 +119,7 @@ export function WisdomChat({ stock, scores }: Props) {
           style={{
             width: "100%", background: "rgba(5,8,16,0.8)",
             border: "1px solid rgba(51,65,85,0.6)", borderRadius: "8px",
-            color: "#F8FAFC", padding: "8px 12px", fontSize: "12px", fontWeight: 700,
+            color: "var(--text-primary)", padding: "8px 12px", fontSize: "12px", fontWeight: 700,
           }}
         >
           {scores.slice(0, 7).map(s => (
@@ -156,7 +156,7 @@ export function WisdomChat({ stock, scores }: Props) {
               background: msg.role === "user" ? "rgba(212,175,55,0.15)" : "rgba(17,24,39,0.8)",
               border: "1px solid " + (msg.role === "user" ? "rgba(212,175,55,0.3)" : "rgba(51,65,85,0.4)"),
               borderRadius: "10px", padding: "10px 12px",
-              fontSize: "12px", color: "#E2E8F0", lineHeight: 1.6,
+              fontSize: "12px", color: "var(--text-primary)", lineHeight: 1.6,
               whiteSpace: "pre-wrap",
             }}>
               {msg.text}
@@ -192,7 +192,7 @@ export function WisdomChat({ stock, scores }: Props) {
             }}>
               {[0, 1, 2].map(i => (
                 <div key={i} style={{
-                  width: "6px", height: "6px", borderRadius: "50%", background: "#D4AF37",
+                  width: "6px", height: "6px", borderRadius: "50%", background: "var(--accent)",
                   animation: `pulse 1.4s ease-in-out ${i * 0.2}s infinite`,
                 }} />
               ))}
@@ -247,7 +247,7 @@ export function WisdomChat({ stock, scores }: Props) {
             style={{
               flex: 1, background: "rgba(17,24,39,0.8)",
               border: "1px solid rgba(51,65,85,0.6)", borderRadius: "8px",
-              padding: "8px 12px", color: "#F8FAFC", fontSize: "12px",
+              padding: "8px 12px", color: "var(--text-primary)", fontSize: "12px",
               outline: "none", opacity: isLoading ? 0.5 : 1,
             }}
           />

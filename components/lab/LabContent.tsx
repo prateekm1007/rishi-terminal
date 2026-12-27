@@ -49,7 +49,7 @@ export function LabContent({ wire }: Props) {
         <div className="content-wrapper">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
             <div>
-              <h1 className="philosophy-heading" style={{ fontSize: 32, color: '#D4AF37', letterSpacing: 2 }}>
+              <h1 className="philosophy-heading" style={{ fontSize: 32, color: 'var(--accent)', letterSpacing: 2 }}>
                 Rishi Portfolio Lab
               </h1>
               <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8, letterSpacing: 0.5 }}>
@@ -63,7 +63,7 @@ export function LabContent({ wire }: Props) {
                 background: 'rgba(212,175,55,0.1)',
                 border: '1px solid rgba(212,175,55,0.3)',
                 borderRadius: 6,
-                color: '#D4AF37',
+                color: 'var(--accent)',
                 fontSize: 12,
                 fontFamily: 'monospace',
                 cursor: 'pointer',
@@ -102,8 +102,8 @@ export function LabContent({ wire }: Props) {
                     fontFamily: 'monospace',
                     fontWeight: active ? 700 : 400,
                     background: 'transparent',
-                    borderBottom: active ? '2px solid #D4AF37' : '2px solid transparent',
-                    color: active ? '#D4AF37' : 'var(--text-muted)',
+                    borderBottom: active ? '2px solid var(--accent)' : '2px solid transparent',
+                    color: active ? 'var(--accent)' : 'var(--text-muted)',
                     cursor: 'pointer',
                     letterSpacing: active ? '1px' : '0.5px',
                     transition: 'all 0.2s ease',
@@ -119,7 +119,7 @@ export function LabContent({ wire }: Props) {
                     <span style={{ fontSize: 16 }}>{tab.icon}</span>
                     {tab.label}
                   </span>
-                  <span style={{ fontSize: 9, letterSpacing: 0.5, opacity: 0.6, fontWeight: 400 }}>
+                  <span style={{ fontSize: 9, letterSpacing: 0.5, opacity: 1, fontWeight: 400, color: 'var(--text-secondary)' }}>
                     {tab.desc}
                   </span>
                 </a>

@@ -48,7 +48,7 @@ function DebateCard({
           <span style={{ fontSize: 20 }}>{icon}</span>
           <div>
             <div style={{ fontSize: 10, fontWeight: 700, color, letterSpacing: '0.1em' }}>{label}</div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: '#F8FAFC', marginTop: 2 }}>{rishi}</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', marginTop: 2 }}>{rishi}</div>
           </div>
         </div>
         <div style={{
@@ -56,7 +56,7 @@ function DebateCard({
           fontFamily: 'JetBrains Mono, monospace',
         }}>{score}</div>
       </div>
-      <div style={{ fontSize: 13, color: '#94A3B8', lineHeight: 1.7, fontStyle: 'italic' }}>
+      <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7, fontStyle: 'italic' }}>
         &quot;{argument}&quot;
       </div>
     </div>
@@ -82,7 +82,7 @@ function PlayCard({ play, relevanceNote }: {
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
         <div>
-          <div style={{ fontSize: 13, fontWeight: 700, color: '#F8FAFC' }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
             {play.rishi} → {play.stock}
           </div>
           <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
@@ -92,18 +92,18 @@ function PlayCard({ play, relevanceNote }: {
         {play.return && (
           <div style={{
             fontSize: 15, fontWeight: 800,
-            color: up ? '#22C55E' : '#EF4444',
+            color: up ? 'var(--accent)' : 'var(--neg-fg)',
             fontFamily: 'JetBrains Mono, monospace',
           }}>
             {play.return}
           </div>
         )}
       </div>
-      <div style={{ fontSize: 12, color: '#94A3B8', lineHeight: 1.6, marginBottom: 8 }}>
+      <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 8 }}>
         {play.thesis}
       </div>
       <div style={{
-        fontSize: 11, color: '#D4AF37',
+        fontSize: 11, color: 'var(--accent)',
         padding: '6px 10px',
         background: 'rgba(212,175,55,0.06)',
         borderRadius: 6,
@@ -129,19 +129,19 @@ function TechnicalBar({ comp, stockName }: { comp: TechnicalEdgeEntry; stockName
   const percentile = comp.percentile ?? 65;
 
   let signal = "BALANCED";
-  let color = "#D4AF37";
+  let color = "var(--accent)";
 
   const strength = Math.abs(delta) * (percentile / 100);
 
   if (outperforming && strength > 25) {
     signal = "STRONGLY FAVORABLE";
-    color = "#22C55E";
+    color = "var(--accent)";
   } else if (outperforming && strength > 12) {
     signal = "FAVORABLE";
-    color = "#22C55E";
+    color = "var(--accent)";
   } else if (!outperforming && strength > 20) {
     signal = "UNFAVORABLE";
-    color = "#EF4444";
+    color = "var(--neg-fg)";
   }
 
   const impliedUpside = Math.round(Math.abs(delta) * 0.6);
@@ -161,14 +161,14 @@ function TechnicalBar({ comp, stockName }: { comp: TechnicalEdgeEntry; stockName
           <div style={{ fontSize: 14, fontWeight: 700, color: "#F1F5F9" }}>
             {comp.metric}
           </div>
-          <div style={{ fontSize: 11, color: "#94A3B8", marginTop: 2 }}>
+          <div style={{ fontSize: 11, color: "var(--text-secondary)", marginTop: 2 }}>
             {comp.description}
           </div>
         </div>
         <div style={{ textAlign: "right" }}>
           <div style={{
             padding: "6px 14px",
-            background: color === "#22C55E" ? "rgba(34,197,94,0.15)" : "rgba(239,68,68,0.15)",
+            background: color === "var(--accent)" ? "rgba(34,197,94,0.15)" : "rgba(239,68,68,0.15)",
             color: color,
             borderRadius: 6,
             fontSize: 11,
@@ -177,7 +177,7 @@ function TechnicalBar({ comp, stockName }: { comp: TechnicalEdgeEntry; stockName
           }}>
             {signal}
           </div>
-          <div style={{ marginTop: 6, fontSize: 10, color: "#D4AF37" }}>
+          <div style={{ marginTop: 6, fontSize: 10, color: "var(--accent)" }}>
             {percentile}th percentile
           </div>
         </div>
@@ -187,21 +187,21 @@ function TechnicalBar({ comp, stockName }: { comp: TechnicalEdgeEntry; stockName
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 16 }}>
         <div style={{ textAlign: "center" }}>
           <div style={{ fontSize: 10, color: "var(--text-muted)" }}>STOCK</div>
-          <div style={{ fontSize: 15, fontWeight: 700, color: outperforming ? "#22C55E" : "#EF4444" }}>
+          <div style={{ fontSize: 15, fontWeight: 700, color: outperforming ? "var(--accent)" : "var(--neg-fg)" }}>
             {stockVal.toFixed(2)}{comp.unit}
           </div>
         </div>
 
         <div style={{ textAlign: "center" }}>
           <div style={{ fontSize: 10, color: "var(--text-muted)" }}>SECTOR</div>
-          <div style={{ fontSize: 15, fontWeight: 700, color: "#94A3B8" }}>
+          <div style={{ fontSize: 15, fontWeight: 700, color: "var(--text-secondary)" }}>
             {sectorVal.toFixed(2)}{comp.unit}
           </div>
         </div>
 
         <div style={{ textAlign: "center" }}>
           <div style={{ fontSize: 10, color: "var(--text-muted)" }}>IMPLIED UPSIDE</div>
-          <div style={{ fontSize: 15, fontWeight: 700, color: "#D4AF37" }}>
+          <div style={{ fontSize: 15, fontWeight: 700, color: "var(--accent)" }}>
             +{impliedUpside}%
           </div>
         </div>
@@ -217,7 +217,7 @@ function TechnicalBar({ comp, stockName }: { comp: TechnicalEdgeEntry; stockName
         <div style={{
           height: "100%",
           width: Math.min(100, (stockVal / maxVal) * 100) + "%",
-          background: outperforming ? "#22C55E" : "#EF4444"
+          background: outperforming ? "var(--accent)" : "var(--neg-fg)"
         }} />
       </div>
 
@@ -229,8 +229,8 @@ function TechnicalBar({ comp, stockName }: { comp: TechnicalEdgeEntry; stockName
         fontSize: 11,
         lineHeight: 1.5,
         background: outperforming ? "rgba(34,197,94,0.1)" : "rgba(239,68,68,0.1)",
-        border: "1px solid " + (outperforming ? "#22C55E" : "#EF4444"),
-        color: "#E2E8F0"
+        border: "1px solid " + (outperforming ? "var(--accent)" : "var(--neg-fg)"),
+        color: "var(--text-primary)"
       }}>
         {outperforming
           ? stockName + " demonstrates strong technical edge in " + comp.metric + "."
@@ -372,7 +372,7 @@ export function KnowledgeGraphView({ stock, topBull, topBear, graph }: Props) {
               background: activeView === v.id
                 ? 'linear-gradient(135deg, rgba(212,175,55,0.15), rgba(139,92,246,0.1))'
                 : 'transparent',
-              color: activeView === v.id ? '#D4AF37' : 'var(--text-muted)',
+              color: activeView === v.id ? 'var(--accent)' : 'var(--text-muted)',
               borderBottom: activeView === v.id ? '2px solid #D4AF37' : '2px solid transparent',
             }}
           >
@@ -397,14 +397,14 @@ export function KnowledgeGraphView({ stock, topBull, topBear, graph }: Props) {
                 rishi={topBull?.full ?? 'Buffett'}
                 argument={'Strong fundamentals support long-term value.'}
                 score={topBull?.score ?? 80}
-                color="#22C55E"
+                color="var(--accent)"
               />
               <DebateCard
                 side="bear"
                 rishi={topBear?.full ?? 'Chanos'}
                 argument={'Elevated valuation creates downside risk.'}
                 score={topBear?.score ?? 35}
-                color="#EF4444"
+                color="var(--neg-fg)"
               />
             </div>
 
@@ -414,16 +414,16 @@ export function KnowledgeGraphView({ stock, topBull, topBear, graph }: Props) {
                 {/* BULLS */}
                 {graphData.debate.bulls.length > 0 && (
                   <div>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: "#22C55E", letterSpacing: "0.1em", marginBottom: 12 }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: "var(--accent)", letterSpacing: "0.1em", marginBottom: 12 }}>
                       🐂 BULL ARGUMENTS ({graphData.debate.bulls.length})
                     </div>
                     {graphData.debate.bulls.map((debate: DebateEntry, i: number) => (
                       <div key={`bull-${i}`} style={{ background: "rgba(34,197,94,0.05)", border: "1px solid rgba(34,197,94,0.3)", borderRadius: 10, padding: "12px 14px", marginBottom: 10 }}>
                         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                          <span style={{ fontSize: 13, fontWeight: 700, color: "#F8FAFC" }}>{debate.rishi}</span>
-                          <span style={{ fontSize: 14, color: "#22C55E", fontWeight: 700, fontFamily: "monospace" }}>{debate.score}</span>
+                          <span style={{ fontSize: 13, fontWeight: 700, color: "var(--text-primary)" }}>{debate.rishi}</span>
+                          <span style={{ fontSize: 14, color: "var(--accent)", fontWeight: 700, fontFamily: "monospace" }}>{debate.score}</span>
                         </div>
-                        <div style={{ fontSize: 12, color: "#94A3B8", lineHeight: 1.65, marginBottom: 8 }}>{debate.reasoning}</div>
+                        <div style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.65, marginBottom: 8 }}>{debate.reasoning}</div>
                         <div style={{ fontSize: 11, color: "var(--text-muted)", fontStyle: "italic", borderLeft: "2px solid #22C55E", paddingLeft: 10 }}>{debate.philosophy}</div>
                       </div>
                     ))}
@@ -433,16 +433,16 @@ export function KnowledgeGraphView({ stock, topBull, topBear, graph }: Props) {
                 {/* BEARS */}
                 {graphData.debate.bears.length > 0 && (
                   <div>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: "#EF4444", letterSpacing: "0.1em", marginBottom: 12 }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: "var(--neg-fg)", letterSpacing: "0.1em", marginBottom: 12 }}>
                       🐻 BEAR ARGUMENTS ({graphData.debate.bears.length})
                     </div>
                     {graphData.debate.bears.map((debate: DebateEntry, i: number) => (
                       <div key={`bear-${i}`} style={{ background: "rgba(239,68,68,0.05)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 10, padding: "12px 14px", marginBottom: 10 }}>
                         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                          <span style={{ fontSize: 13, fontWeight: 700, color: "#F8FAFC" }}>{debate.rishi}</span>
-                          <span style={{ fontSize: 14, color: "#EF4444", fontWeight: 700, fontFamily: "monospace" }}>{debate.score}</span>
+                          <span style={{ fontSize: 13, fontWeight: 700, color: "var(--text-primary)" }}>{debate.rishi}</span>
+                          <span style={{ fontSize: 14, color: "var(--neg-fg)", fontWeight: 700, fontFamily: "monospace" }}>{debate.score}</span>
                         </div>
-                        <div style={{ fontSize: 12, color: "#94A3B8", lineHeight: 1.65, marginBottom: 8 }}>{debate.reasoning}</div>
+                        <div style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.65, marginBottom: 8 }}>{debate.reasoning}</div>
                         <div style={{ fontSize: 11, color: "var(--text-muted)", fontStyle: "italic", borderLeft: "2px solid #EF4444", paddingLeft: 10 }}>{debate.philosophy}</div>
                       </div>
                     ))}
@@ -452,16 +452,16 @@ export function KnowledgeGraphView({ stock, topBull, topBear, graph }: Props) {
                 {/* NEUTRALS */}
                 {graphData.debate.neutrals.length > 0 && (
                   <div>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: "#D4AF37", letterSpacing: "0.1em", marginBottom: 12 }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: "var(--accent)", letterSpacing: "0.1em", marginBottom: 12 }}>
                       ⚖️ NEUTRAL POSITIONS ({graphData.debate.neutrals.length})
                     </div>
                     {graphData.debate.neutrals.map((debate: DebateEntry, i: number) => (
                       <div key={`neutral-${i}`} style={{ background: "rgba(212,175,55,0.05)", border: "1px solid rgba(212,175,55,0.3)", borderRadius: 10, padding: "12px 14px", marginBottom: 10 }}>
                         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                          <span style={{ fontSize: 13, fontWeight: 700, color: "#F8FAFC" }}>{debate.rishi}</span>
-                          <span style={{ fontSize: 14, color: "#D4AF37", fontWeight: 700, fontFamily: "monospace" }}>{debate.score}</span>
+                          <span style={{ fontSize: 13, fontWeight: 700, color: "var(--text-primary)" }}>{debate.rishi}</span>
+                          <span style={{ fontSize: 14, color: "var(--accent)", fontWeight: 700, fontFamily: "monospace" }}>{debate.score}</span>
                         </div>
-                        <div style={{ fontSize: 12, color: "#94A3B8", lineHeight: 1.65, marginBottom: 8 }}>{debate.reasoning}</div>
+                        <div style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.65, marginBottom: 8 }}>{debate.reasoning}</div>
                         <div style={{ fontSize: 11, color: "var(--text-muted)", fontStyle: "italic", borderLeft: "2px solid #D4AF37", paddingLeft: 10 }}>{debate.philosophy}</div>
                       </div>
                     ))}
@@ -477,7 +477,7 @@ export function KnowledgeGraphView({ stock, topBull, topBear, graph }: Props) {
           <div>
             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 16, lineHeight: 1.6 }}>
               Historical plays by legendary investors relevant to{' '}
-              <strong style={{ color: '#F8FAFC' }}>{stock.name}</strong>.
+              <strong style={{ color: 'var(--text-primary)' }}>{stock.name}</strong>.
               Study these to understand how the Rishis think.
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>

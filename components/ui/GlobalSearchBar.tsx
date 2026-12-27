@@ -15,11 +15,11 @@ interface SearchResult {
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
-  stock: "#22C55E",
-  crypto: "#F59E0B",
-  commodity: "#D4AF37",
-  forex: "#60A5FA",
-  bond: "#A78BFA",
+  stock: "var(--accent)",
+  crypto: "var(--warn-fg)",
+  commodity: "var(--accent)",
+  forex: "var(--info-cyan)",
+  bond: "var(--info-cyan)",
 };
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -172,7 +172,7 @@ export function GlobalSearchBar() {
         boxShadow: focused ? "0 0 0 2px rgba(212,175,55,0.08)" : "none",
       }}>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
-          stroke={focused ? "#D4AF37" : "#64748B"} strokeWidth="2"
+          stroke={focused ? "var(--accent)" : "var(--text-muted)"} strokeWidth="2"
           style={{ flexShrink: 0, transition: "stroke 0.2s" }}>
           <circle cx="11" cy="11" r="8"/>
           <line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -209,9 +209,9 @@ export function GlobalSearchBar() {
         {!focused && (
           <span style={{
             fontSize: 10,
-            color: "#374151",
+            color: "var(--text-secondary)",
             fontFamily: "monospace",
-            background: "#111827",
+            background: "var(--bg-elevated)",
             padding: "2px 6px",
             borderRadius: 6,
             border: "1px solid rgba(255,255,255,0.06)",

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import { LanguageSelector } from "@/components/LanguageSelector";
+import { useLanguage } from "@/lib/language";
 import { PRIMARY_ROUTES } from "@/lib/shell/nav";
 import { ThemeToggle } from "./ThemeToggle";
 import { SubTabStrip } from "./SubTabStrip";
@@ -22,8 +23,10 @@ export function AppShell({
   researchFeedsEnabled?: boolean;
 }) {
   const pathname = usePathname() ?? "/";
+  const { t } = useLanguage();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const routeLabel = (route: (typeof PRIMARY_ROUTES)[number]) => t(route.labelKey) || route.label;
 
   const tabletPrimary = PRIMARY_ROUTES.filter((r) => r.tabletPrimary);
   const tabletMore = PRIMARY_ROUTES.filter((r) => !r.tabletPrimary);
@@ -53,7 +56,7 @@ export function AppShell({
                 aria-current={isActive(pathname, route.href) ? "page" : undefined}
                 className={route.tabletPrimary ? undefined : "nav-desktop-only"}
               >
-                {route.label}
+                {routeLabel(route)}
               </Link>
             ))}
           </nav>
@@ -78,14 +81,12 @@ export function AppShell({
           <nav className="subtab-strip" aria-label="More routes" style={{ padding: "0 16px 8px" }}>
             {tabletMore.map((route) => (
               <Link key={route.href} href={route.href} onClick={() => setMoreOpen(false)}>
-                {route.label}
+                {routeLabel(route)}
               </Link>
             ))}
           </nav>
         ) : null}
-        <Suspense fallback={null}>
-          <SubTabStrip />
-        </Suspense>
+        <SubTabStrip />
         <ProvenanceStrip researchFeedsEnabled={researchFeedsEnabled} />
       </header>
 
@@ -118,7 +119,7 @@ export function AppShell({
                 onClick={() => setDrawerOpen(false)}
                 style={{ display: "block", padding: "10px 8px", color: "var(--text-primary)" }}
               >
-                {route.label}
+                {routeLabel(route)}
               </Link>
             ))}
           </nav>

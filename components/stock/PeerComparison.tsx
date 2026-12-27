@@ -77,7 +77,7 @@ export function PeerComparison({ stock, peers, initialPrices }: Props) {
       <div style={{
         fontFamily: 'Cinzel, serif',
         fontWeight: 700,
-        color: '#F8FAFC',
+        color: 'var(--text-primary)',
         fontSize: 18,
         marginBottom: 24,
       }}>
@@ -102,36 +102,36 @@ export function PeerComparison({ stock, peers, initialPrices }: Props) {
                 key={idx}
                 style={{
                   background: s.isCurrent ? 'rgba(212,175,55,0.06)' : 'transparent',
-                  borderLeft: s.isCurrent ? '3px solid #D4AF37' : '3px solid transparent',
+                  borderLeft: s.isCurrent ? '3px solid var(--accent)' : '3px solid transparent',
                 }}
               >
                 <td style={{ padding: '10px 12px' }}>
                   <Link href={`/stock/${s.symbol}`} style={{ textDecoration: 'none' }}>
                     <div style={{
-                      fontWeight: 600, color: '#F8FAFC', fontSize: 13,
+                      fontWeight: 600, color: 'var(--text-primary)', fontSize: 13,
                       transition: 'color 0.15s',
                     }}
-                      onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.color = '#D4AF37'}
-                      onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.color = '#F8FAFC'}
+                      onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.color = 'var(--accent)'}
+                      onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.color = 'var(--text-primary)'}
                     >
                       {s.name}
                     </div>
                     <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{s.symbol}</div>
                   </Link>
                 </td>
-                <td style={{ padding: '10px 12px', color: '#F8FAFC', fontSize: 13, fontWeight: 500 }}>
+                <td style={{ padding: '10px 12px', color: 'var(--text-primary)', fontSize: 13, fontWeight: 500 }}>
                   <span title={s.price == null ? "Live price unavailable \u2014 seed prices are never shown as current" : "Live price"}>
                     {s.price == null ? "\u2014" : safeFixed(s.price)}
                   </span>
                 </td>
-                <td style={{ padding: '10px 12px', color: '#94A3B8', fontSize: 13 }}>
+                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)', fontSize: 13 }}>
                   {s.marketCap != null && s.marketCap > 0 ? `${safeFixed(s.marketCap / 1000)}K Cr` : '—'}
                 </td>
-                <td style={{ padding: '10px 12px', color: '#94A3B8', fontSize: 13 }}>
+                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)', fontSize: 13 }}>
                   {/* R15-E: missing/placeholder P/E renders "—" (rule 3/16) */}
                   {s.pe == null ? '—' : `${safeFixed(s.pe)}x`}
                 </td>
-                <td style={{ padding: '10px 12px', color: '#94A3B8', fontSize: 13 }}>
+                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)', fontSize: 13 }}>
                   {s.roe == null ? '—' : `${safeFixed(s.roe)}%`}
                 </td>
               </tr>

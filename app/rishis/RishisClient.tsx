@@ -32,8 +32,8 @@ interface ChatHistory {
 
 
 const RANK_COLORS: Record<string, string> = {
-  Legend: '#FFD700',
-  Master: '#3B82F6',
+  Legend: 'var(--warn-fg)',
+  Master: 'var(--info-cyan)',
 };
 
 export default function ChatWithRishisPage({ providerOnline = false }: { providerOnline?: boolean }) {
@@ -154,7 +154,7 @@ export default function ChatWithRishisPage({ providerOnline = false }: { provide
     setError(null);
   };
 
-  const rankColor = RANK_COLORS[selectedRishi.rank] || '#888';
+  const rankColor = RANK_COLORS[selectedRishi.rank] || 'var(--text-secondary)';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 160px)', background: 'var(--bg-canvas)', color: 'var(--text-primary)', overflow: 'hidden' }}>
@@ -198,7 +198,7 @@ export default function ChatWithRishisPage({ providerOnline = false }: { provide
           {filteredRishis.map(rishi => {
             const isActive  = selectedRishi.id === rishi.id;
             const hasChat   = (chatHistories[rishi.id] || []).length > 0;
-            const tColor    = RANK_COLORS[rishi.rank] || '#888';
+            const tColor    = RANK_COLORS[rishi.rank] || 'var(--text-secondary)';
             return (
               <div
                 key={rishi.id}
@@ -232,7 +232,7 @@ export default function ChatWithRishisPage({ providerOnline = false }: { provide
                     </span>
                   )}
                   {hasChat && (
-                    <span style={{ fontSize: 8, color: '#00BA7C' }}>● active</span>
+                    <span style={{ fontSize: 8, color: 'var(--accent)' }}>● active</span>
                   )}
                 </div>
               </div>
@@ -291,7 +291,7 @@ export default function ChatWithRishisPage({ providerOnline = false }: { provide
         </div>
 
         {/* Messages */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div role="region" aria-label="Rishi chat messages" tabIndex={0} style={{ flex: 1, overflowY: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
 
           {/* Empty state */}
           {currentMessages.length === 0 && (
@@ -368,8 +368,8 @@ export default function ChatWithRishisPage({ providerOnline = false }: { provide
           )}
           {error && (
             <div style={{
-              padding: '12px 16px', borderRadius: 8, background: '#1a0000',
-              border: '1px solid #ff4444', color: '#ff6666', fontSize: 12, fontFamily: 'monospace',
+              padding: '12px 16px', borderRadius: 8, background: 'var(--neg-bg)',
+              border: '1px solid var(--neg-fg)', color: 'var(--neg-fg)', fontSize: 12, fontFamily: 'monospace',
             }}>
               ⚠️ {error}
             </div>

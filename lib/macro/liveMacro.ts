@@ -14,6 +14,7 @@
  * are gone from the US path entirely.
  */
 import type { MacroIndicator } from "@/data/economyPlus/macroData";
+import { assessFreshness, commentaryVisible, type ReleaseCycleKey } from "./freshness";
 
 // NOTE: this module is imported by the client /pulse page — it must stay
 // free of server-only code (the `server-only` guard in supabaseAdmin breaks
@@ -153,6 +154,37 @@ function formatAsOf(period: string): string {
 /** The three cards PR-2 moved from hardcoded to live (EN labels). */
 export const LIVE_MACRO_LABELS = ["Forex Reserves", "Current Account", "10Y G-Sec Yield"] as const;
 
+/** Release cadence per card — the freshness rule keys off the series kind. */
+const CYCLE_BY_LABEL: Record<string, ReleaseCycleKey> = {
+  "Forex Reserves": "annual",
+  "Current Account": "annual",
+  "10Y G-Sec Yield": "monthlySeries",
+};
+
+/**
+ * Apply one live observation to a card under the freshness rule: a value
+ * outside its release cycle is labelled stale and its commentary is hidden;
+ * a missing observation is "—" with NO commentary (never text that describes a
+ * number the card is not showing — live audit 2026-12-27).
+ */
+function liveCard(
+  ind: MacroIndicator,
+  asOfLabel: string,
+  value: string,
+  rawAsOf: string,
+): MacroIndicator {
+  const status = assessFreshness(rawAsOf, CYCLE_BY_LABEL[ind.label] ?? "monthlySeries");
+  const visible = commentaryVisible(status);
+  return {
+    ...ind,
+    value,
+    asOf: visible ? asOfLabel : `${asOfLabel} · stale`,
+    trendValue: "",
+    description: visible ? ind.description : "",
+    signal: "neutral",
+  };
+}
+
 /**
  * Pure overlay: replace the three live-wired cards' values with the
  * stored observations. Unavailable → "—"/"unavailable": the stale
@@ -164,18 +196,23 @@ export function overlayMacroIndicators(indicators: MacroIndicator[], live: LiveM
     // delta text ("-$18Bn from peak") would contradict the live value.
     if (ind.label === "Forex Reserves") {
       return live.reservesUsdBn
-        ? { ...ind, value: live.reservesUsdBn.value.toFixed(1), asOf: live.reservesUsdBn.asOf, trendValue: "" }
-        : { ...ind, value: "—", asOf: "unavailable", trendValue: "" };
+        ? liveCard(ind, live.reservesUsdBn.asOf, live.reservesUsdBn.value.toFixed(1), live.reservesUsdBn.asOf)
+        : { ...ind, value: "—", asOf: "not sourced", trendValue: "", description: "" };
     }
     if (ind.label === "Current Account") {
       return live.currentAccountPctGdp
-        ? { ...ind, value: live.currentAccountPctGdp.value.toFixed(2), asOf: live.currentAccountPctGdp.asOf, trendValue: "" }
-        : { ...ind, value: "—", asOf: "unavailable", trendValue: "" };
+        ? liveCard(ind, live.currentAccountPctGdp.asOf, live.currentAccountPctGdp.value.toFixed(2), live.currentAccountPctGdp.asOf)
+        : { ...ind, value: "—", asOf: "not sourced", trendValue: "", description: "" };
     }
     if (ind.label === "10Y G-Sec Yield") {
       return live.india10yPct
-        ? { ...ind, value: live.india10yPct.value.toFixed(2), asOf: `${formatAsOf(live.india10yPct.asOf)} · monthly`, trendValue: "" }
-        : { ...ind, value: "—", asOf: "unavailable", trendValue: "" };
+        ? liveCard(
+            ind,
+            `${formatAsOf(live.india10yPct.asOf)} · monthly`,
+            live.india10yPct.value.toFixed(2),
+            live.india10yPct.asOf,
+          )
+        : { ...ind, value: "—", asOf: "not sourced", trendValue: "", description: "" };
     }
     return ind;
   });
@@ -195,7 +232,13 @@ export function applyMacroOverlay(
   return localized.map((ind, i) => {
     const en = enReference[i];
     if (!en || !(LIVE_MACRO_LABELS as readonly string[]).includes(en.label)) return ind;
-    return { ...ind, value: overlaidEn[i].value, asOf: overlaidEn[i].asOf, trendValue: "" };
+    return {
+      ...ind,
+      value: overlaidEn[i].value,
+      asOf: overlaidEn[i].asOf,
+      trendValue: "",
+      description: overlaidEn[i].description,
+    };
   });
 }
 

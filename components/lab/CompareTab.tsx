@@ -102,13 +102,17 @@ function fmtCr(v: number): string {
 
 interface Props {
   rows: SlimStockRow[];
+  /** T2: SSR/test seam — seed the arena without localStorage (the
+   *  production Lab passes nothing and the localStorage effect below
+   *  remains the only loader). */
+  initialSymbols?: string[];
 }
 
-export default function CompareTab({ rows }: Props) {
+export default function CompareTab({ rows, initialSymbols }: Props) {
   const { t } = useLanguage();
   const rowMap = useMemo(() => new Map(rows.map(r => [r.symbol, r])), [rows]);
   const [verdictUpgrades, setVerdictUpgrades] = useState<Record<string, RishiScore[]>>({});
-  const [symbols, setSymbols] = useState<string[]>([]);
+  const [symbols, setSymbols] = useState<string[]>(initialSymbols ?? []);
   const [viewMode, setViewMode] = useState<ViewMode>('matrix');
   const [addSymbol, setAddSymbol] = useState('');
   const [error, setError] = useState('');
@@ -807,11 +811,15 @@ export default function CompareTab({ rows }: Props) {
                     <td style={{ ...tdStyle, color: metricColor(e.roce, 15, 25) }}>{fmt(e.roce, 1)}</td>
                     <td style={{ ...tdStyle, color: e.de > 1 ? '#EF4444' : e.de > 0 ? '#D4AF37' : '#22C55E' }}>{fmt(e.de, 2)}</td>
                     <td style={{ ...tdStyle, color: metricColor(e.fcfYield, 2, 5) }}>{fmt(e.fcfYield, 1)}</td>
-                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 10, color: e.tensionSpread > 40 ? '#EF4444' : 'var(--text-muted)' }}>
-                      {e.tension.split(' ')[0]} <span style={{ color: 'var(--text-ghost)' }}>({e.tensionSpread})</span>
+                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 10, color: typeof e.tensionSpread === 'number' && e.tensionSpread > 40 ? '#EF4444' : 'var(--text-muted)' }}>
+                      {/* T2: a verdict-less row carries tension/tensionSpread
+                          null (F007) — render "—", never .split() a null. */}
+                      {typeof e.tension === 'string' && e.tension ? (
+                        <>{e.tension.split(' ')[0]} <span style={{ color: 'var(--text-ghost)' }}>({typeof e.tensionSpread === 'number' ? e.tensionSpread : '—'})</span></>
+                      ) : '—'}
                     </td>
-                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 9, color: '#22C55E' }}>{e.topBull.split(' ')[0]}</td>
-                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 9, color: '#EF4444' }}>{e.topBear.split(' ')[0]}</td>
+                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 9, color: '#22C55E' }}>{typeof e.topBull === 'string' && e.topBull ? e.topBull.split(' ')[0] : '—'}</td>
+                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 9, color: '#EF4444' }}>{typeof e.topBear === 'string' && e.topBear ? e.topBear.split(' ')[0] : '—'}</td>
                     <td style={{ ...tdStyle, textAlign: 'center' }}>
                       <button onClick={() => removeStock(e.symbol)} style={{ background: 'none', border: 'none', color: 'var(--text-ghost)', cursor: 'pointer', fontSize: 14 }}>
                         ✕

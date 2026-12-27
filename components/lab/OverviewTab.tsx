@@ -18,6 +18,7 @@ import {
   maxDrawdownPct, computeBeta, calcXIRR, pickBestWorst,
   type HistoryPoint
 } from './helpers';
+import { councilReadingForSpreads } from '@/lib/lab/councilSpread';
 import InfoTip from '@/components/lab/InfoTip';
 import { MACRO_REGIME } from '@/data/economyPlus/macroData';
 
@@ -193,7 +194,9 @@ export default function OverviewTab({ rows }: Props) {
         plPct,
         score,
         sector,
-        tensionSpread: row?.tensionSpread ?? 0,
+        // T3: keep null when unobserved — coercing to 0 manufactured a
+        // false "Strong Consensus" over holdings the council never scored.
+        tensionSpread: row?.tensionSpread ?? null,
         topBull: row?.topBull?.full ?? '—',
         topBear: row?.topBear?.full ?? '—',
         prevValue,
@@ -297,40 +300,21 @@ const avgHoldingPeriodDays = useMemo(() => {
     if (enriched.length === 0) return null;
     const bullCount: Record<string, number> = {};
     const bearCount: Record<string, number> = {};
-    let spreadSum = 0;
-    let spreadObserved = 0;
 
     for (const h of enriched) {
       if (h.topBull && h.topBull !== '—') bullCount[h.topBull] = (bullCount[h.topBull] ?? 0) + 1;
       if (h.topBear && h.topBear !== '—') bearCount[h.topBear] = (bearCount[h.topBear] ?? 0) + 1;
-      // PR-T: a null spread (verdict-less holding) is not 0 agreement —
-      // only observed spreads enter the average.
-      if (typeof h.tensionSpread === 'number') { spreadSum += h.tensionSpread; spreadObserved += 1; }
     }
 
     const portfolioBull = Object.entries(bullCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—';
     const portfolioBear = Object.entries(bearCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—';
-    // PR-T: with no observed spread there is NO council reading — render
-    // the honest no-verdict state, never "Strong Consensus … consistent
-    // conviction" over holdings the council never scored.
-    if (spreadObserved === 0) return null;
-    const avgSpread = spreadSum / spreadObserved;
+    // T3: the ONE council-reading derivation (lib/lab/councilSpread) —
+    // null spreads are skipped; none observed means NO council reading,
+    // never "Strong Consensus" over unscored holdings.
+    const reading = councilReadingForSpreads(enriched.map(h => h.tensionSpread));
+    if (!reading) return null;
 
-    const spreadLabel = avgSpread < 15 ? 'Strong Consensus'
-      : avgSpread < 30 ? 'Moderate Divergence'
-      : avgSpread < 50 ? 'Philosophical Tension'
-      : 'Deep Conflict';
-
-    const verdict =
-      avgSpread < 15
-        ? 'The Council largely agrees. Your portfolio has coherent philosophy and consistent conviction.'
-        : avgSpread < 30
-        ? 'The Council is mildly divided. Conviction exists, but a few holdings spark philosophical disagreement.'
-        : avgSpread < 50
-        ? 'The Council debates intensely. Expect mixed signals across holdings and higher uncertainty.'
-        : 'Deep conflict detected. The Council is split sharply—revisit thesis, sizing, and risk limits.';
-
-    return { portfolioBull, portfolioBear, avgSpread: Math.round(avgSpread), spreadLabel, verdict };
+    return { portfolioBull, portfolioBear, ...reading };
   }, [enriched]);
 
   const styleFit = useMemo(() => {

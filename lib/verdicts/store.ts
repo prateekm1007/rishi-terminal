@@ -369,6 +369,66 @@ export async function readVerdictsToday(nowMs: number): Promise<VerdictsTodayFac
 }
 
 /**
+ * AUDIT 2026-12-27 (P0): the homepage reports N verdicts "produced today on
+ * live fundamentals" while the stock page for that very symbol says "no
+ * verdict — illustrative seed data". Both statements were true about
+ * different sources: the ledger (verdicts_produced, live data) and the page's
+ * own seed-gate. The reader saw a contradiction and, worse, could not see the
+ * verdicts the home page counted.
+ *
+ * This is the ONE per-symbol read of the permanent record: the newest
+ * produced row for a symbol, whatever its date (the track record is
+ * append-only, C22). Null when the symbol has never produced a verdict, when
+ * the row fails validation, or when the store is unreachable — the caller
+ * renders its existing honest state either way.
+ */
+export async function readVerdictForSymbol(symbol: string): Promise<ProducedVerdict | null> {
+  try {
+    const db = getAdminSupabase();
+    const res = await db
+      .from("verdicts_produced")
+      .select(
+        "symbol, ist_date, name, consensus, category, data_quality, field_sources, field_values, engine_version, fundamentals_source, baseline_price, baseline_source, baseline_observed_at, produced_at",
+      )
+      .eq("symbol", symbol)
+      .order("produced_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (res.error) throw new Error(res.error.message);
+    if (!res.data) return null;
+    const row = parseVerdictRow(res.data as VerdictDbRow);
+    if (!row) return null;
+    return {
+      symbol: row.symbol,
+      name: row.name,
+      consensus: row.consensus,
+      category: row.category,
+      dataQuality: row.data_quality,
+      fieldSources: row.field_sources,
+      fieldValues: row.field_values ?? {},
+      engineVersion: row.engine_version ?? "unrecorded",
+      fundamentalsSource: row.fundamentals_source,
+      baseline:
+        row.baseline_price == null
+          ? null
+          : {
+              price: row.baseline_price,
+              source: row.baseline_source,
+              observedAt: row.baseline_observed_at,
+            },
+      producedAt: row.produced_at,
+      istDate: row.ist_date,
+    };
+  } catch (e) {
+    console.error(
+      "[verdicts/store] readVerdictForSymbol failed:",
+      e instanceof Error ? e.message : e,
+    );
+    return null;
+  }
+}
+
+/**
  * The tracking state — the forward-return calibration track's day-0
  * record. ONE read, shared by the Today row and the methodology page.
  * Null-safe (the honest "not started" renders on failure).

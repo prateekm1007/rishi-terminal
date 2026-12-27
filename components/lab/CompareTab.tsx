@@ -15,6 +15,7 @@ import { useLivePrices } from '@/hooks/useLivePrices';
 import { formatChangePct } from '@/lib/portfolio/valuation';
 import { useLanguage } from '../../lib/language';
 import { fetchHistoryPoints } from '@/components/lab/helpers';
+import { tensionWord, rishiShortName, spreadLabel } from '@/components/lab/compareMatrixFormat';
 import type { HistoryPoint } from '@/components/lab/helpers';
 import {
   RadarChart,
@@ -316,8 +317,11 @@ export default function CompareTab({ rows }: Props) {
           category: row.category,
           tension: row.tension,
           tensionSpread: row.tensionSpread,
-          topBull: row.topBull?.full ?? '—',
-          topBear: row.topBear?.full ?? '—',
+          // Task 2 (audit 2026-12-27): an unobserved top-bull/top-bear is
+          // null (rendered "—"), never the literal placeholder string or a
+          // thrown `.split` on null when the verdict gate suppresses it.
+          topBull: row.topBull?.full ?? null,
+          topBear: row.topBear?.full ?? null,
           scores,
           moatScore: scores.find((r: any) => r.full === 'Warren Buffett')?.score ?? null,
           valuationScore: scores.find((r: any) => r.full === 'Benjamin Graham')?.score ?? null,
@@ -807,11 +811,11 @@ export default function CompareTab({ rows }: Props) {
                     <td style={{ ...tdStyle, color: metricColor(e.roce, 15, 25) }}>{fmt(e.roce, 1)}</td>
                     <td style={{ ...tdStyle, color: e.de > 1 ? '#EF4444' : e.de > 0 ? '#D4AF37' : '#22C55E' }}>{fmt(e.de, 2)}</td>
                     <td style={{ ...tdStyle, color: metricColor(e.fcfYield, 2, 5) }}>{fmt(e.fcfYield, 1)}</td>
-                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 10, color: e.tensionSpread > 40 ? '#EF4444' : 'var(--text-muted)' }}>
-                      {e.tension.split(' ')[0]} <span style={{ color: 'var(--text-ghost)' }}>({e.tensionSpread})</span>
+                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 10, color: e.tensionSpread != null && e.tensionSpread > 40 ? '#EF4444' : 'var(--text-muted)' }}>
+                      {tensionWord(e.tension)} <span style={{ color: 'var(--text-ghost)' }}>({spreadLabel(e.tensionSpread)})</span>
                     </td>
-                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 9, color: '#22C55E' }}>{e.topBull.split(' ')[0]}</td>
-                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 9, color: '#EF4444' }}>{e.topBear.split(' ')[0]}</td>
+                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 9, color: '#22C55E' }}>{rishiShortName(e.topBull)}</td>
+                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 9, color: '#EF4444' }}>{rishiShortName(e.topBear)}</td>
                     <td style={{ ...tdStyle, textAlign: 'center' }}>
                       <button onClick={() => removeStock(e.symbol)} style={{ background: 'none', border: 'none', color: 'var(--text-ghost)', cursor: 'pointer', fontSize: 14 }}>
                         ✕

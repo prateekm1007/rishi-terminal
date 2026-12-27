@@ -1,17 +1,24 @@
-# OPS-QUOTES-WARM — the quote-cache warmer does not run, and this is the fix
+# OPS-QUOTES-WARM — the quote-cache warmer that was not running
 
-**Status (2026-12-27): broken on `main`, not fixable from an agent branch.**
-Every scheduled `quotes-warm` run fails within seconds. The file carries a
-step fragment — a `- name: / run:` list — between `on:` and `concurrency:`,
-i.e. a step list with **no `jobs:` parent**. GitHub cannot parse the
-workflow, so the warmer has not warmed the quote cache, and the price panel
-has been serving whatever the cache last held.
+**Status (2026-12-27): FIXED on `main` by #557 at 07:48:54Z.** This document is
+the incident record: what was wrong, how it was found, and the gate that stops
+the next one.
 
-The repair below is verified by `test/workflows.shape.test.ts`: it extracts
-the YAML block from this document and runs the same linter CI runs on the
-real directory, so this file cannot rot into an unverifiable claim.
+Every scheduled `quotes-warm` run failed within seconds for days. The file
+carried a step fragment — a `- name: / run:` list — between `on:` and
+`concurrency:`, i.e. a step list with **no `jobs:` parent**. GitHub could not
+parse the workflow, so the warmer never warmed the quote cache and the price
+panel served whatever the cache last held ('the data warmer has not succeeded
+recently' was live on `/` at 08:00Z today). #557 landed the same structural
+repair independently (the index-strip leg moved inside `jobs.warm.steps`, plus
+a `RISHI_BASE_URL` variable); the copy below is the version verified in this
+branch before that merge.
 
-**Why it is not already applied:** the agent's GitHub App installation has
+The block below is verified by `test/workflows.shape.test.ts`: it extracts the
+YAML and runs the same linter CI runs on the real directory, so this record
+cannot rot into unverifiable prose.
+
+**Why this branch could not push it:** the agent's GitHub App installation has
 `contents: write` but not the `workflows` permission, so a push touching
 `.github/workflows/**` is rejected by GitHub itself:
 
@@ -20,18 +27,14 @@ real directory, so this file cannot rot into an unverifiable claim.
   workflow `.github/workflows/quotes-warm.yml` without `workflows` permission)
 ```
 
-Two ways to close it, both owner-side:
-1. Grant the app the `workflows` scope (Settings → GitHub Apps → Permissions →
-   Workflows: Read and write), then the patch can be replayed by an agent; or
-2. Paste the file below over `.github/workflows/quotes-warm.yml` on `main`
-   and delete the `quotes-warm.yml` entry from
-   `scripts/ci/workflowShapeBaseline.json` in the same commit (the shape gate
-   fails on that entry only while the file is still broken, and tells you to).
+Granting the installation `workflows: write` would let an agent land workflow
+edits directly; until then a workflow fix has to come from a branch whose owner
+can push workflows (as #557 did).
 
-The only structural change from the broken version is that the Index strip
-step moves **inside** `jobs.warm.steps`, and to the **front** so it still runs
-when a warm slice exits non-zero (it is non-fatal by design and prints a
-`::warning::`). Cron, concurrency, pacing and both secrets are unchanged.
+The only structural change from the broken version: the Index strip step moves
+**inside** `jobs.warm.steps`, and to the **front** so it still runs when a warm
+slice exits non-zero (it is non-fatal by design and prints a `::warning::`).
+Cron, concurrency, pacing and both secrets are unchanged.
 
 ```yaml
 # Y2 (Round 12): the quote-cache warmer schedule.
@@ -123,9 +126,10 @@ jobs:
 ## Where the gate runs
 
 `scripts/ci/workflowLint.mjs` is enforced by `test/workflows.shape.test.ts`,
-which the unit suite runs on every PR — no CI-file edit needed. Adding it as a
-named CI step (`npm run check:workflows`) is a follow-up that needs the same
-`workflows` permission the repair does.
+which the unit suite runs on every PR — no CI-file edit needed, and no
+allowlist: every checked-in workflow must parse and be shaped correctly.
+Adding it as a named CI step (`npm run check:workflows`) is a follow-up that
+needs the same `workflows` permission the repair did.
 
 ## How to verify after applying
 

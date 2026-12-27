@@ -13,15 +13,11 @@
  * that cannot fail is not a gate (C5).
  */
 import { describe, expect, it } from "vitest";
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import {
-  BASELINE_PATH,
-  lintWorkflow,
-  lintWorkflowDir,
-  readBaseline,
-} from "../scripts/ci/workflowLint.mjs";
+import { lintWorkflow, lintWorkflowDir } from "../scripts/ci/workflowLint.mjs";
 
 const BROKEN_QUOTES_WARM = `name: quotes-warm
 
@@ -58,42 +54,28 @@ describe("workflow shape gate", () => {
     const res = lintWorkflowDir(join(process.cwd(), ".github", "workflows"));
     expect(res.files.length).toBeGreaterThan(0);
     expect(res.errors).toEqual([]);
+    // No allowlist: every checked-in workflow must pass, unconditionally.
     expect(res.ok).toBe(true);
-    // Any file that is allowed to be broken must be listed WITH a reason and
-    // an owner action — an unexplained allowlist entry is how a gate dies.
-    for (const a of res.allowed) {
-      const entry = readBaseline().knownBroken.find(
-        (e: { file: string; reason: string; ownerAction: string }) => e.file === a.file,
-      );
-      expect(entry, `${a.file} is allowlisted without a baseline entry`).toBeTruthy();
-      expect(entry.reason.length).toBeGreaterThan(40);
-      expect(entry.ownerAction.length).toBeGreaterThan(40);
-    }
   });
 
-  it("allowlists only files that are actually broken, and says so when one is fixed", () => {
-    const baseline = readBaseline();
-    for (const entry of baseline.knownBroken) {
-      // A baselined file that passes must surface as STALE (so the entry gets
-      // deleted) — never as a silent no-op.
-      const res = lintWorkflowDir(join(process.cwd(), ".github", "workflows"));
-      const stale = res.stale.join("\n");
-      if (res.allowed.some((a) => a.file === entry.file)) return; // still broken: fine
-      expect(stale).toContain(entry.file);
+  it("fails on a NEW broken workflow written into a directory", () => {
+    // The gate must bite on a directory it has never seen. Building the
+    // fixture here (rather than relying on a real file being broken) is what
+    // makes this a permanent negative control: the repo is healthy today, and
+    // the gate still has to fail on a bad file tomorrow.
+    const dir = mkdtempSync(join(tmpdir(), "wf-"));
+    try {
+      writeFileSync(join(dir, "good.yml"), GOOD);
+      expect(lintWorkflowDir(dir).ok).toBe(true);
+      writeFileSync(join(dir, "broken.yml"), BROKEN_QUOTES_WARM);
+      const res = lintWorkflowDir(dir);
+      expect(res.ok).toBe(false);
+      expect(res.errors.join("\n")).toContain("broken.yml");
+      rmSync(join(dir, "good.yml"));
+      expect(lintWorkflowDir(dir).errors.join("\n")).toContain("broken.yml");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
-  });
-
-  it("fails on a NEW broken workflow that is not in the allowlist", () => {
-    const baseline = readBaseline();
-    // Simulate the real directory: the allowlisted file is forgiven, a new
-    // one is not. Driven through lintWorkflowDir with an empty allowlist.
-    const res = lintWorkflowDir(join(process.cwd(), ".github", "workflows"), {
-      baseline: { knownBroken: [] },
-    });
-    expect(baseline.knownBroken.length).toBeGreaterThan(0); // the premise
-    expect(res.ok).toBe(false);
-    expect(res.allowed).toEqual([]);
-    expect(res.errors.join("\n")).toContain("quotes-warm.yml");
   });
 
   it("the repair published in docs/OPS_QUOTES_WARM_REPAIR.md actually passes", () => {
@@ -151,13 +133,6 @@ describe("workflow shape gate", () => {
 
   it("fails on a file that is not YAML at all", () => {
     expect(lintWorkflow("name: [unclosed\n", "d.yml").ok).toBe(false);
-  });
-
-  it("the baseline file itself is valid JSON with the documented shape", () => {
-    const raw = readFileSync(join(process.cwd(), BASELINE_PATH), "utf8");
-    const parsed = JSON.parse(raw);
-    expect(typeof parsed.note).toBe("string");
-    expect(Array.isArray(parsed.knownBroken)).toBe(true);
   });
 
   it("every checked-in workflow is a real file with a name and a trigger", () => {

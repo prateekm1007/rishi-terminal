@@ -8,6 +8,8 @@
 // file still looked like a workflow (`name:`, `on:`, `jobs:` all present).
 // The warmer had not been warming the quote cache, which is the difference
 // between the quote panel showing today's price and showing a stale one.
+// (The repair itself landed in #557, 2026-12-27T07:48:54Z; see
+// docs/OPS_QUOTES_WARM_REPAIR.md. This gate is what stops the next one.)
 //
 // Nothing in CI looked at the workflow directory at all. This does:
 //
@@ -27,7 +29,7 @@
 //   node scripts/ci/workflowLint.mjs [dir]
 //   npm run check:workflows
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import yaml from "js-yaml";
 
@@ -126,63 +128,23 @@ export function lintWorkflow(text, label) {
   return { ok: errors.length === 0, errors };
 }
 
-/**
- * The allowlist of workflows that are ALREADY broken on `main`, with the
- * reason and the owner action. A file listed here may fail the shape checks;
- * anything else failing is a NEW breakage and fails the gate. The list only
- * ever shrinks — when a listed file starts passing, the entry is stale and
- * the gate says so (it does not fail, so applying the repair cannot be
- * blocked by forgetting to edit this file).
- */
-export const BASELINE_PATH = "scripts/ci/workflowShapeBaseline.json";
-
-/** Read the allowlist; a missing file is an empty allowlist. */
-export function readBaseline(path = BASELINE_PATH) {
-  if (!existsSync(path)) return { knownBroken: [] };
-  const parsed = JSON.parse(readFileSync(path, "utf8"));
-  const knownBroken = Array.isArray(parsed.knownBroken) ? parsed.knownBroken : [];
-  return { knownBroken, note: parsed.note };
-}
-
-/**
- * Lint every workflow file in a directory.
- * @param {string} dir workflow directory
- * @param {{baseline?: {knownBroken: Array<{file: string}>}}} [opts]
- */
-export function lintWorkflowDir(dir, opts = {}) {
-  const baseline = opts.baseline ?? readBaseline();
-  const allowedFiles = new Set(baseline.knownBroken.map((e) => e.file));
+/** Lint every workflow file in a directory. */
+export function lintWorkflowDir(dir) {
   const errors = [];
-  const allowed = [];
-  const stale = [];
   let files = [];
   try {
     files = readdirSync(dir)
       .filter((f) => f.endsWith(".yml") || f.endsWith(".yaml"))
       .sort();
   } catch {
-    return { ok: false, files: [], errors: [`${dir}: cannot read workflow directory`], allowed, stale };
+    return { ok: false, files: [], errors: [`${dir}: cannot read workflow directory`] };
   }
   if (files.length === 0) errors.push(`${dir}: contains no workflow files`);
   for (const f of files) {
-    const label = relative(process.cwd(), join(dir, f));
-    const res = lintWorkflow(readFileSync(join(dir, f), "utf8"), label);
-    if (res.ok) {
-      if (allowedFiles.has(label)) stale.push(`${label} passes now — remove its entry from ${BASELINE_PATH}`);
-      continue;
-    }
-    if (allowedFiles.has(label)) {
-      allowed.push({ file: label, errors: res.errors });
-    } else {
-      errors.push(...res.errors);
-    }
+    const res = lintWorkflow(readFileSync(join(dir, f), "utf8"), relative(process.cwd(), join(dir, f)));
+    errors.push(...res.errors);
   }
-  for (const entry of baseline.knownBroken) {
-    if (!files.includes(entry.file.split("/").pop())) {
-      errors.push(`${BASELINE_PATH} lists ${entry.file}, which does not exist — remove the stale entry`);
-    }
-  }
-  return { ok: errors.length === 0, files, errors, allowed, stale };
+  return { ok: errors.length === 0, files, errors };
 }
 
 const invokedDirectly =
@@ -190,16 +152,11 @@ const invokedDirectly =
 
 if (invokedDirectly) {
   const dir = process.argv[2] ?? ".github/workflows";
-  const { ok, files, errors, allowed, stale } = lintWorkflowDir(dir);
-  for (const a of allowed) {
-    console.warn(`workflow-lint: KNOWN-BROKEN ${a.file} — allowlisted in ${BASELINE_PATH} (${a.errors.length} problem(s)); see the entry for the owner action`);
-  }
-  for (const s of stale) console.warn(`workflow-lint: STALE ${s}`);
+  const { ok, files, errors } = lintWorkflowDir(dir);
   if (!ok) {
     for (const e of errors) console.error(`workflow-lint: ${e}`);
     console.error(`workflow-lint: FAIL (${errors.length} problem(s))`);
     process.exit(1);
   }
-  const suffix = allowed.length > 0 ? `, ${allowed.length} allowlisted` : "";
-  console.log(`workflow-lint: PASS — ${files.length} workflow(s) checked${suffix}`);
+  console.log(`workflow-lint: PASS — ${files.length} workflow(s) checked`);
 }

@@ -13,7 +13,10 @@ import { RishiCouncil } from '@/components/stock/RishiCouncil';
 import { buildEliteKnowledgeGraph } from '@/lib/consensus/eliteGraph';
 import { resolveTickerSymbol } from '@/lib/registry/registryAudit'; // T12: ticker aliases (seed-validated server path)
 import { generateStockDetail } from '../../../data/stockDetails';
-import { isQuoteFresh, serveCachedQuotes } from '@/lib/quotePath'; // X3+Y1+Y2: SSR peek — the last cached quotes, read-only
+import { isQuoteFresh, serveCachedQuotes, QUOTE_FRESH_WINDOW_S } from '@/lib/quotePath'; // X3+Y1+Y2: SSR peek — the last cached quotes, read-only
+import { readMoversSnapshot } from '@/lib/movers/store'; // AUDIT 2026-12-27: the NSE session observation
+import { gateSnapshotToSession } from '@/lib/movers/sessionGate';
+import { resolveSymbolQuote, sessionCandidateFor } from '@/lib/quoteResolution'; // AUDIT 2026-12-27: ONE price per symbol
 // P0 (Round 52): the observation label derives market state from IST
 // trading hours at display time (lib/pricePresentation) — the page no
 // longer freezes a regen-time market state into the HTML.
@@ -194,6 +197,38 @@ export default async function StockPage({ params }: StockPageProps) {
     if (mapped) initialPeerPrices[sym] = mapped;
   }
 
+  // AUDIT 2026-12-27 (P0): production served TWO prices for one stock. The
+  // homepage rendered ADANIENT ₹2,286.8 from the NSE session snapshot while
+  // this page served ₹2,674.5 from a Yahoo observation a month older; GRASIM
+  // read ₹3,123.4 there and ₹3,076.4 here. lib/quoteResolution is now the ONE
+  // rule: the NEWEST timestamped observation wins, ties go to the licensed NSE
+  // transport, and the winner keeps its own source and as-of.
+  const moversRaw = isBuildPhase() ? null : await readMoversSnapshot();
+  const moversGated = gateSnapshotToSession(moversRaw, isrRenderClock());
+  const resolution = resolveSymbolQuote(
+    {
+      session: sessionCandidateFor(key, moversGated.snapshot),
+      cache: initialQuote
+        ? { value: initialQuote.price, asOf: initialQuote.observedAt, source: initialQuote.source }
+        : null,
+    },
+    { nowMs: isrRenderClock(), freshWindowS: QUOTE_FRESH_WINDOW_S },
+  );
+  // The resolved observation REPLACES the cache peek for the hero/peer row —
+  // same input the homepage uses, same value, same dated label. A resolution
+  // with no value leaves the honest unavailable state (nothing injected).
+  if (resolution.value !== null && resolution.source !== null) {
+    initialPeerPrices[key] = {
+      price: resolution.value,
+      change: initialPeerPrices[key]?.change ?? null,
+      changePercent24h: initialPeerPrices[key]?.changePercent24h ?? null,
+      volume24h: initialPeerPrices[key]?.volume24h ?? null,
+      lastUpdated: resolution.asOf,
+      status: resolution.status === 'fresh' ? 'LIVE' : 'CACHED',
+      source: resolution.source,
+    };
+  }
+
   // N1 (round 3): every engine call happens here, on the server. The
   // client components below receive RESULTS — the resolved seed-baseline
   // metrics (MetricsPanel overlays live fundamentals with overlaySourced),
@@ -212,8 +247,8 @@ export default async function StockPage({ params }: StockPageProps) {
   const resolved = resolveStockMetrics(
     key,
     null,
-    initialQuote?.price ?? null,
-    initialQuote ? isQuoteFresh(initialQuote.observedAt, Date.now()) : false,
+    resolution.value,
+    isQuoteFresh(resolution.asOf, Date.now()),
   );
   // Round-47 P0-8: the QVPS pillars read P/E, P/B and market cap —
   // price-derived inputs. While the exchange-data license is pending the

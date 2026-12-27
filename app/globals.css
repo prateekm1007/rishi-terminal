@@ -67,15 +67,138 @@
   --blur-xl:        32px;
 }
 
+
+/* ============================================================
+   V3 EMERALD — SEMANTIC THEME TOKENS (Slide 04)
+   Default: emerald-light. Theme switching changes color only;
+   layout geometry is identical across all four presets.
+   Hard rule: --accent is never used for stale/warn/neutral;
+   --warn-fg is never used for positive gains.
+   ============================================================ */
+
+:root,
+[data-theme="emerald-light"] {
+  color-scheme: light;
+  --bg-canvas: #F4F6F9;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F8FAFC;
+  --border-subtle: #CBD5E1;
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #556478;
+  --accent: #047857;
+  --accent-bg: #ECFDF5;
+  --btn-bg: #047857;
+  --btn-fg: #FFFFFF;
+  --warn-fg: #92400E;
+  --warn-border: #D97706;
+  --neg-fg: #B91C1C;
+  --neg-bg: #FEF2F2;
+  --info-cyan: #0E7490;
+  --radius-card: 16px;
+  --shadow-card: 0 1px 2px rgba(15,23,42,.04);
+}
+
+[data-theme="emerald-dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0B1220;
+  --bg-surface: #111A2C;
+  --bg-elevated: #172338;
+  --border-subtle: #324461;
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --accent: #34D399;
+  --accent-bg: #059669;
+  --btn-bg: #34D399;
+  --btn-fg: #04130E;
+  --warn-fg: #FCD34D;
+  --warn-border: #FBBF24;
+  --neg-fg: #FCA5A5;
+  --neg-bg: #3B0A0A;
+  --info-cyan: #67E8F9;
+  --radius-card: 16px;
+  --shadow-card: 0 1px 2px rgba(0,0,0,.35);
+}
+
+[data-theme="saffron-light"] {
+  color-scheme: light;
+  --bg-canvas: #FBF8F3;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F3EDE4;
+  --border-subtle: #D6C7B2;
+  --text-primary: #1C140E;
+  --text-secondary: #5C4B3B;
+  --text-muted: #6E5C4A;
+  --accent: #9A4A00;
+  --accent-bg: #F3E6D4;
+  --btn-bg: #9A4A00;
+  --btn-fg: #FFFFFF;
+  --warn-fg: #92400E;
+  --warn-border: #D97706;
+  --neg-fg: #B91C1C;
+  --neg-bg: #FEF2F2;
+  --info-cyan: #0E7490;
+  --radius-card: 16px;
+  --shadow-card: 0 1px 2px rgba(28,20,14,.06);
+}
+
+[data-theme="saffron-dark"] {
+  color-scheme: dark;
+  --bg-canvas: #14110E;
+  --bg-surface: #1D1814;
+  --bg-elevated: #2A231C;
+  --border-subtle: #4A3E33;
+  --text-primary: #FAF6F0;
+  --text-secondary: #D6C9BA;
+  --text-muted: #A89A8A;
+  --accent: #FBB15B;
+  --accent-bg: #3A2A18;
+  --btn-bg: #F08A24;
+  --btn-fg: #14110E;
+  --warn-fg: #FBBF24;
+  --warn-border: #F59E0B;
+  --neg-fg: #FCA5A5;
+  --neg-bg: #3F1D1D;
+  --info-cyan: #67E8F9;
+  --radius-card: 16px;
+  --shadow-card: 0 1px 2px rgba(0,0,0,.4);
+}
+
+/* Legacy aliases so existing var(--*) consumers follow the active theme. */
+:root,
+[data-theme] {
+  --bg-void: var(--bg-canvas);
+  --bg-primary: var(--bg-canvas);
+  --bg-card: var(--bg-surface);
+  --bg-secondary: var(--bg-elevated);
+  --bg-overlay: color-mix(in srgb, var(--bg-canvas) 95%, transparent);
+  --gold: var(--accent);
+  --gold-light: var(--accent);
+  --gold-dark: var(--accent);
+  --gold-glow: color-mix(in srgb, var(--accent) 35%, transparent);
+  --gold-subtle: var(--accent-bg);
+  --green: var(--accent);
+  --green-dark: var(--accent);
+  --red: var(--neg-fg);
+  --amber: var(--warn-fg);
+  --border: var(--border-subtle);
+  --border-primary: var(--border-subtle);
+  --border-gold: color-mix(in srgb, var(--accent) 35%, transparent);
+  --border-active: var(--accent);
+  --accent-gold: var(--accent);
+  --accent-green: var(--accent);
+  --accent-red: var(--neg-fg);
+  --text-ghost: var(--text-muted);
+  --radius-lg: var(--radius-card);
+}
+
+
 html { scroll-behavior:smooth; font-size:16px; -webkit-text-size-adjust:100%; }
 
 body {
-  background-color: var(--bg-void);
-  background-image:
-    repeating-conic-gradient(from 0deg at 50% 50%, transparent 0deg 5.625deg, rgba(212,175,55,0.012) 5.625deg 5.75deg),
-    radial-gradient(ellipse 100% 60% at 50% -30%, rgba(139,92,246,0.08) 0%, transparent 70%),
-    radial-gradient(ellipse 80% 50% at 85% 90%, rgba(212,175,55,0.06) 0%, transparent 60%),
-    linear-gradient(180deg, #020408 0%, #0A0F1C 40%, #0D1220 100%);
+  background-color: var(--bg-canvas);
+  background-image: none;
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 15px;
@@ -88,18 +211,7 @@ body {
   overflow-x: hidden;
 }
 
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background-image: 
-    repeating-linear-gradient(0deg, transparent 0px, transparent 1px, rgba(255,255,255,0.008) 1px, rgba(255,255,255,0.008) 2px),
-    repeating-linear-gradient(90deg, transparent 0px, transparent 1px, rgba(255,255,255,0.008) 1px, rgba(255,255,255,0.008) 2px);
-  pointer-events: none;
-  z-index: 9999;
-  opacity: 0.5;
-  mix-blend-mode: overlay;
-}
+body::before { content: none; }
 
 a { text-decoration:none; color:inherit; transition:color var(--duration-fast) var(--ease-smooth); }
 
@@ -759,7 +871,7 @@ a { text-decoration:none; color:inherit; transition:color var(--duration-fast) v
 .tab-active {
   background: linear-gradient(135deg, rgba(212,175,55,0.15), rgba(139,92,246,0.1)) !important;
   border-color: rgba(212,175,55,0.4) !important;
-  color: #D4AF37 !important;
+  color: var(--accent) !important;
 }
 
 /* ── Responsive Overflow Fixes ──────────────────────────────── */
@@ -953,15 +1065,15 @@ th {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   padding: 10px 12px;
-  border-bottom: 1px solid rgba(51,65,85,0.5);
+  border-bottom: 1px solid var(--border-subtle);
   text-align: left;
-  background: rgba(17,24,39,0.5);
+  background: var(--bg-elevated);
 }
 td {
   padding: 12px;
   font-size: 13px;
-  color: #F8FAFC;
-  border-bottom: 1px solid rgba(30,41,59,0.5);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
 }
 tr:last-child td { border-bottom: none; }
 tr:hover td { background: rgba(31,41,59,0.4); }
@@ -1259,8 +1371,8 @@ tr:hover td { background: rgba(31,41,59,0.4); }
 }
 
 .page-breadcrumb a {
-  color: var(--accent-gold);
-  text-decoration: none;
+  color: var(--accent);
+  text-decoration: underline;
 }
 
 .page-breadcrumb a:hover {
@@ -1269,8 +1381,8 @@ tr:hover td { background: rgba(31,41,59,0.4); }
 
 /* -- Universal card (matches Dashboard card() function exactly) -- */
 .card-unified {
-  background: rgba(17, 24, 39, 0.85);
-  border: 1px solid rgba(30, 41, 59, 0.8);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 16px;
   padding: 20px;
   backdrop-filter: blur(16px);
@@ -1286,8 +1398,8 @@ tr:hover td { background: rgba(31,41,59,0.4); }
 
 /* -- Universal stat box (matches Dashboard market stat cards) -- */
 .stat-unified {
-  background: rgba(17, 24, 39, 0.85);
-  border: 1px solid rgba(30, 41, 59, 0.8);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 16px;
   padding: 18px;
   backdrop-filter: blur(16px);
@@ -1386,8 +1498,8 @@ tr:hover td { background: rgba(31,41,59,0.4); }
   gap: 6px;
   font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--accent-gold);
-  text-decoration: none;
+  color: var(--accent);
+  text-decoration: underline;
   letter-spacing: 0.05em;
   margin-bottom: 12px;
   transition: color 0.15s ease;
@@ -1422,19 +1534,11 @@ tr:hover td { background: rgba(31,41,59,0.4); }
    Applies site-wide to html + body
    ══════════════════════════════════════════════════════════════ */
 
-/* Default: Dashboard Blue Gradient Theme */
-html.theme-blue,
-body.theme-blue,
-html:not(.theme-dark) body:not(.theme-dark) {
-  background: linear-gradient(160deg, #020408 0%, #0A0F1C 40%, #0D1220 100%) !important;
-  background-image: linear-gradient(160deg, #020408 0%, #0A0F1C 40%, #0D1220 100%) !important;
-}
-
-/* Optional: Pure Black Theme */
-html.theme-dark,
-body.theme-dark {
-  background: #09090b !important;
+/* V3: theme is data-theme on <html>. Color only — no layout shift. */
+html, body {
+  background: var(--bg-canvas) !important;
   background-image: none !important;
+  color: var(--text-primary);
 }
 
 /* Every page wrapper must inherit from the global theme */
@@ -1464,47 +1568,294 @@ body.theme-dark {
  * unusable. These classes move the layout-critical properties into CSS so
  * the media query can win (inline styles always beat classes).
  * The mobile drawer is <HamburgerMenu> (components/HamburgerMenu.tsx). */
-.shell-sidebar {
-  /* display/position stay inline on the component; this class only marks
-     the element for the mobile breakpoint below. */
+/* V3 3-row horizontal shell (Slide 03). Replaces the 220px sidebar. */
+.shell-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.shell-row1 {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+.shell-row2 {
+  max-height: 52px;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  max-width: 1440px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.shell-row2:empty { display: none; }
+.shell-row3 {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border-subtle);
+  font-size: 11px;
+  color: var(--text-secondary);
+  max-width: 1440px;
+  margin: 0 auto;
 }
 .shell-main {
-  margin-left: 220px;
-  margin-top: 52px;
+  margin: 0;
   flex: 1;
-  min-height: calc(100vh - 52px);
+  min-height: calc(100vh - 140px);
   overflow-x: hidden;
   overflow-y: auto;
   position: relative;
-  width: calc(100vw - 220px);
-  max-width: calc(100vw - 220px);
+  width: 100%;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 16px;
 }
-.shell-topbar {
-  left: 220px;
+.shell-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.shell-nav::-webkit-scrollbar { display: none; }
+.shell-nav a {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.shell-nav a[aria-current="page"] {
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 600;
+}
+.shell-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--text-primary);
+  flex-shrink: 0;
+}
+.shell-brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+.shell-cta {
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.shell-more-btn, .hamburger-btn {
+  display: none;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.subtab-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  width: 100%;
+  padding: 8px 0;
+  scrollbar-width: none;
+}
+.subtab-strip::-webkit-scrollbar { display: none; }
+.subtab-strip a, .subtab-strip button {
+  flex: 0 0 auto;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.subtab-strip a[aria-current="page"],
+.subtab-strip button[aria-current="true"],
+.subtab-strip .is-active {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
 }
 
-@media (max-width: 900px) {
-  .shell-sidebar {
-    display: none !important; /* the drawer (HamburgerMenu) serves mobile nav */
+/* Status badges — icon + border + text, never color alone. */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  line-height: 1.4;
+  white-space: nowrap;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+.status-badge--solid { border: 1px solid var(--border-subtle); }
+.status-badge--dashed { border: 1px dashed var(--border-subtle); }
+.status-badge--dotted { border: 1px dotted var(--border-subtle); }
+.status-badge--live, .status-badge--verified { color: var(--accent); border-color: var(--accent); }
+.status-badge--stale, .status-badge--delayed, .status-badge--cached, .status-badge--incomplete, .status-badge--matured {
+  color: var(--warn-fg); border-color: var(--warn-border);
+}
+.status-badge--unavailable, .status-badge--no_verdict { color: var(--text-muted); }
+.status-badge--blocked { color: var(--neg-fg); border-color: var(--neg-fg); }
+.status-badge--seeded, .status-badge--reference { color: var(--text-secondary); }
+
+.kbox-dot > span { color: inherit; }
+
+.bento-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 16px 20px;
+  box-shadow: var(--shadow-card);
+}
+.bento-card--dashed { border-style: dashed; }
+.bento-card--dotted { border-style: dotted; }
+.bento-card--cyan { border-color: var(--info-cyan); }
+.kpi-tile { font-variant-numeric: tabular-nums; }
+.kpi-tile .kpi-value {
+  font-size: 28px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.kpi-tile .kpi-label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+.data-table-wrap { overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-card); }
+.data-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.data-table thead th {
+  position: sticky;
+  top: 0;
+  background: #0F172A;
+  color: #FFFFFF;
+  font-size: 12px;
+  text-align: left;
+  padding: 10px 12px;
+}
+.data-table td { padding: 10px 12px; border-top: 1px solid var(--border-subtle); color: var(--text-primary); }
+.data-table tbody tr:hover { background: var(--bg-elevated); cursor: pointer; }
+.evidence-drawer-backdrop {
+  position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 200;
+}
+.evidence-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw);
+  background: var(--bg-surface); color: var(--text-primary);
+  border-left: 1px solid var(--border-subtle); z-index: 201;
+  padding: 20px; overflow-y: auto;
+  box-shadow: var(--shadow-card);
+}
+.lab-skeleton {
+  display: grid; gap: 12px; padding: 24px;
+}
+.lab-skeleton .sk {
+  height: 72px; border-radius: var(--radius-card);
+  background: var(--bg-elevated); border: 1px dashed var(--border-subtle);
+}
+.yield-curve-placeholder {
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-card);
+  min-height: 160px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted); background: var(--bg-elevated);
+  margin-bottom: 16px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1279px) {
+  .bento-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .shell-nav .nav-desktop-only { display: none; }
+  .shell-more-btn { display: inline-flex; }
+  .hamburger-btn { display: inline-flex !important; }
+}
+@media (min-width: 1280px) {
+  .shell-more-btn { display: none; }
+  .hamburger-btn { display: none !important; }
+}
+@media (max-width: 767px) {
+  .shell-row1 { height: 52px; padding: 0 12px; }
+  .shell-nav { display: none; }
+  .shell-more-btn { display: none; }
+  .hamburger-btn { display: inline-flex !important; }
+  .bento-grid { grid-template-columns: 1fr; }
+  .shell-main { padding: 12px; }
+  .subtab-strip {
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
   }
-  /* ...but the drawer's own copy of the Sidebar stays visible (it lives
-     inside .mobile-sidebar — more specific rule wins over the hide). */
-  .mobile-sidebar .shell-sidebar {
-    display: flex !important;
+  .data-table thead { display: none; }
+  .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
+  .data-table tr {
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    margin: 8px;
+    background: var(--bg-surface);
   }
-  .shell-main {
-    margin-left: 0 !important;
-    margin-top: 52px;
-    width: 100vw !important;
-    max-width: 100vw !important;
-  }
-  .shell-topbar {
-    left: 0 !important;
-  }
-  .hamburger-btn {
-    display: block !important;
+  .data-table td { border: none; display: flex; justify-content: space-between; gap: 12px; }
+  .data-table td::before {
+    content: attr(data-label);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
   }
 }
+
+/* Compatibility: old sidebar class is unused in the V3 shell. */
+.shell-sidebar { display: none !important; }
+.shell-topbar { display: none !important; }
+
 
 /* Mobile drawer animation (moved out of HamburgerMenu's styled-jsx so the
    styled-jsx runtime stays out of the shared layout chunk). */
@@ -1653,3 +2004,167 @@ body.theme-dark {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
+
+/* V3 contrast + overflow remediation: leftover dark surfaces inherit theme tokens. */
+.card, .card-sacred, .card-glass, .card-unified, .stat-unified, .rishi-page, .page-content {
+  background: var(--bg-surface) !important;
+  color: var(--text-primary);
+  border-color: var(--border-subtle) !important;
+}
+.card-sacred h1, .card-sacred h2, .philosophy-heading, .page-title {
+  color: var(--accent) !important;
+}
+input, select, textarea {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+.shell-row3 {
+  height: auto;
+  min-height: 32px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+@media (max-width: 767px) {
+  .shell-lang { display: none !important; }
+  .shell-row1 { gap: 8px; }
+  .shell-brand span:last-child { font-size: 13px; }
+  .theme-toggle { padding: 6px 8px !important; font-size: 11px !important; }
+  .shell-cta { padding: 6px 8px; font-size: 12px; }
+  .stock-detail-grid { grid-template-columns: 1fr !important; }
+  .shell-row2, .subtab-strip { max-width: 100%; }
+}
+
+/* Re-assert V3 tokens last so later legacy :root blocks cannot override them. */
+html[data-theme="emerald-light"], html:not([data-theme]) {
+  color-scheme: light;
+  --bg-canvas: #F4F6F9; --bg-surface: #FFFFFF; --bg-elevated: #F8FAFC;
+  --border-subtle: #CBD5E1; --text-primary: #0F172A; --text-secondary: #334155;
+  --text-muted: #556478; --accent: #047857; --accent-bg: #ECFDF5;
+  --btn-bg: #047857; --btn-fg: #FFFFFF; --warn-fg: #92400E; --warn-border: #D97706;
+  --neg-fg: #B91C1C; --neg-bg: #FEF2F2; --info-cyan: #0E7490;
+}
+html[data-theme="emerald-dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0B1220; --bg-surface: #111A2C; --bg-elevated: #172338;
+  --border-subtle: #324461; --text-primary: #F1F5F9; --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8; --accent: #34D399; --accent-bg: #059669;
+  --btn-bg: #34D399; --btn-fg: #04130E; --warn-fg: #FCD34D; --warn-border: #FBBF24;
+  --neg-fg: #FCA5A5; --neg-bg: #3B0A0A; --info-cyan: #67E8F9;
+}
+html[data-theme="saffron-light"] {
+  color-scheme: light;
+  --bg-canvas: #FBF8F3; --bg-surface: #FFFFFF; --bg-elevated: #F3EDE4;
+  --border-subtle: #D6C7B2; --text-primary: #1C140E; --text-secondary: #5C4B3B;
+  --text-muted: #6E5C4A; --accent: #9A4A00; --accent-bg: #F3E6D4;
+  --btn-bg: #9A4A00; --btn-fg: #FFFFFF; --warn-fg: #92400E; --warn-border: #D97706;
+  --neg-fg: #B91C1C; --neg-bg: #FEF2F2; --info-cyan: #0E7490;
+}
+html[data-theme="saffron-dark"] {
+  color-scheme: dark;
+  --bg-canvas: #14110E; --bg-surface: #1D1814; --bg-elevated: #2A231C;
+  --border-subtle: #4A3E33; --text-primary: #FAF6F0; --text-secondary: #D6C9BA;
+  --text-muted: #A89A8A; --accent: #FBB15B; --accent-bg: #3A2A18;
+  --btn-bg: #F08A24; --btn-fg: #14110E; --warn-fg: #FBBF24; --warn-border: #F59E0B;
+  --neg-fg: #FCA5A5; --neg-bg: #3F1D1D; --info-cyan: #67E8F9;
+}
+html[data-theme] {
+  --bg-void: var(--bg-canvas);
+  --bg-primary: var(--bg-canvas);
+  --bg-card: var(--bg-surface);
+  --bg-secondary: var(--bg-elevated);
+  --gold: var(--accent);
+  --gold-light: var(--accent);
+  --accent-gold: var(--accent);
+  --accent-green: var(--accent);
+  --accent-red: var(--neg-fg);
+  --text-ghost: var(--text-muted);
+  --border: var(--border-subtle);
+  --border-primary: var(--border-subtle);
+}
+.bento-card, [data-today-panel] {
+  background: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-subtle) !important;
+}
+.status-badge { background: var(--bg-elevated); }
+[style*="#D4AF37"], [style*="#d4af37"] {
+  color: var(--accent) !important;
+}
+[style*="#94A3B8"], [style*="#94a3b8"] { color: var(--text-secondary) !important; }
+[style*="#F8FAFC"], [style*="#f8fafc"] { color: var(--text-primary) !important; }
+[style*="#0B1020"], [style*="#070B14"], [style*="#050812"], [style*="#090b0f"] {
+  background: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+}
+[style*="#f59e0b"], [style*="#F59E0B"] { color: var(--warn-fg) !important; }
+.shell-nav a[aria-current="page"] {
+  background: var(--bg-elevated);
+  color: var(--accent);
+  font-weight: 700;
+}
+.lang-selector, .lang-selector * {
+  color: var(--text-primary) !important;
+}
+.rishi-page button span {
+  opacity: 1 !important;
+  color: var(--text-secondary) !important;
+}
+
+/* Light themes: leftover dark-theme class paint must resolve to tokens.
+   Browser style serialization turns inline hex into rgb(), so attribute
+   selectors on #F8FAFC are not enough. */
+html[data-theme="emerald-light"] .rishi-page,
+html[data-theme="saffron-light"] .rishi-page,
+html:not([data-theme]) .rishi-page {
+  background: var(--bg-canvas) !important;
+  color: var(--text-primary) !important;
+}
+html[data-theme="emerald-light"] .tab-btn,
+html[data-theme="saffron-light"] .tab-btn,
+html:not([data-theme]) .tab-btn,
+html[data-theme="emerald-light"] .filter-pill,
+html[data-theme="saffron-light"] .filter-pill,
+html:not([data-theme]) .filter-pill {
+  background: var(--bg-elevated) !important;
+  color: var(--text-secondary) !important;
+  border-color: var(--border-subtle) !important;
+}
+html[data-theme="emerald-light"] .tab-btn.active,
+html[data-theme="saffron-light"] .tab-btn.active,
+html:not([data-theme]) .tab-btn.active,
+html[data-theme="emerald-light"] .filter-pill.active,
+html[data-theme="saffron-light"] .filter-pill.active,
+html:not([data-theme]) .filter-pill.active {
+  background: var(--accent-bg) !important;
+  color: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+html[data-theme="emerald-light"] .page-breadcrumb a,
+html[data-theme="saffron-light"] .page-breadcrumb a,
+html:not([data-theme]) .page-breadcrumb a {
+  color: var(--accent) !important;
+  text-decoration: underline !important;
+}
+html[data-theme="emerald-light"] a[href="/"],
+html[data-theme="saffron-light"] a[href="/"] {
+  text-underline-offset: 2px;
+}
+html[data-theme="emerald-light"] [style*="rgba(31, 41, 59"],
+html[data-theme="saffron-light"] [style*="rgba(31, 41, 59"],
+html:not([data-theme]) [style*="rgba(31, 41, 59"],
+html[data-theme="emerald-light"] [style*="rgba(15, 23, 42"],
+html[data-theme="saffron-light"] [style*="rgba(15, 23, 42"],
+html:not([data-theme]) [style*="rgba(15, 23, 42"],
+html[data-theme="emerald-light"] [style*="rgba(17, 24, 39"],
+html[data-theme="saffron-light"] [style*="rgba(17, 24, 39"],
+html:not([data-theme]) [style*="rgba(17, 24, 39"],
+html[data-theme="emerald-light"] [style*="rgba(10, 15, 28"],
+html[data-theme="saffron-light"] [style*="rgba(10, 15, 28"],
+html:not([data-theme]) [style*="rgba(10, 15, 28"] {
+  background: var(--bg-elevated) !important;
+  color: var(--text-primary);
+}
+
+

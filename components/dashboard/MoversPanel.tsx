@@ -31,9 +31,9 @@ import { moverRowFace, moversProvenanceLines } from '@/lib/movers/presentation';
  *     lib/licensing.ts is untouched: nothing here computes a score).
  */
 
-const GOLD = 'var(--accent-gold, #D4AF37)';
-const GREEN = '#22C55E';
-const RED = '#EF4444';
+const GOLD = 'var(--accent)';
+const GREEN = 'var(--accent)';
+const RED = 'var(--neg-fg)';
 
 // P0 (auditor 2026-12-25): the title obeys the session gate — the label
 // ("Today" | "Last session: <date>") comes from the gate, never hardcoded.

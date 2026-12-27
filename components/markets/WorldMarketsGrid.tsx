@@ -595,7 +595,7 @@ export function WorldMarketsGrid({ activeLens = 'None' }: WorldMarketsGridProps)
               padding: '8px 0',
               fontSize: 12
             }}>
-              <span style={{ color: 'var(--text-muted)' }}>No data</span>
+              <span style={{ color: 'var(--text-muted)' }}>No observed markets — {missing} markets without data</span>
               <span style={{ fontWeight: 600, color: 'var(--text-muted)' }}>{missing}</span>
             </div>
           )}

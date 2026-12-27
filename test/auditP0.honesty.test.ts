@@ -67,10 +67,14 @@ describe("AUDIT P0 — wording, routing and menu honesty (source pins)", () => {
     expect(page).toContain("FOREX_PAIRS");
   });
 
-  it("bonds and commodities are out of the sidebar menu until they pass", () => {
-    const sidebar = text("components/Sidebar.tsx");
-    expect(sidebar).not.toContain('href: "/bonds"');
-    expect(sidebar).not.toContain('href: "/commodities"');
+  it("bonds and commodities stay reachable from the V3 primary nav with honest unavailable states", () => {
+    const nav = text("lib/shell/nav.ts");
+    expect(nav).toContain('href: "/bonds"');
+    expect(nav).toContain('href: "/commodities"');
+    const bonds = text("app/bonds/page.tsx");
+    const commodities = text("app/commodities/page.tsx");
+    expect(bonds).toMatch(/unavailable|Unavailable|—/);
+    expect(commodities).toMatch(/unavailable|Unavailable|—/);
   });
 
   it("world markets carries no static neutral commentary fallback", () => {

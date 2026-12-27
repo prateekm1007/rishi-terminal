@@ -38,14 +38,14 @@ export function WisdomSidebar({ stock, scores, parallel }: WisdomSidebarProps) {
 
   return (
     <div style={{
-      background: "rgba(17,24,39,0.85)", border: "1px solid rgba(30,41,59,0.8)",
+      background: "var(--bg-surface)", border: "1px solid var(--border-subtle)",
       borderRadius: "16px", overflow: "hidden",
       position: "sticky", top: "80px",
     }}>
       {/* Tab Switcher */}
       <div style={{
         display: "flex", borderBottom: "1px solid rgba(51,65,85,0.5)",
-        background: "rgba(5,8,16,0.6)",
+        background: "var(--bg-elevated)",
       }}>
         {[
           // Round-5 audit (finding 19): labels don't repeat the emoji — the
@@ -59,8 +59,8 @@ export function WisdomSidebar({ stock, scores, parallel }: WisdomSidebarProps) {
             style={{
               flex: 1, padding: "10px", border: "none",
               background: activeMode === tab.id ? "rgba(212,175,55,0.1)" : "transparent",
-              borderBottom: activeMode === tab.id ? "2px solid #D4AF37" : "2px solid transparent",
-              color: activeMode === tab.id ? "#D4AF37" : "var(--text-muted)",
+              borderBottom: activeMode === tab.id ? "2px solid var(--accent)" : "2px solid transparent",
+              color: activeMode === tab.id ? "var(--accent)" : "var(--text-muted)",
               fontSize: "12px", fontWeight: 700, cursor: "pointer",
               transition: "all 0.15s ease",
             }}
@@ -80,13 +80,13 @@ export function WisdomSidebar({ stock, scores, parallel }: WisdomSidebarProps) {
           ) : (
             <>
               <div style={{ marginBottom: "16px" }}>
-                <div style={{ fontSize: "10px", color: "#D4AF37", fontWeight: 700, letterSpacing: "0.1em", marginBottom: "6px" }}>
+                <div style={{ fontSize: "10px", color: "var(--accent)", fontWeight: 700, letterSpacing: "0.1em", marginBottom: "6px" }}>
                   HISTORICAL WISDOM
                 </div>
-                <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#F8FAFC", marginBottom: "12px" }}>
+                <h3 style={{ fontSize: "14px", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
                   {parallel.era}
                 </h3>
-                <div style={{ fontSize: "12px", color: "#94A3B8", lineHeight: 1.7 }}>
+                <div style={{ fontSize: "12px", color: "var(--text-secondary)", lineHeight: 1.7 }}>
                   {parallel.lesson}
                 </div>
               </div>
@@ -97,8 +97,8 @@ export function WisdomSidebar({ stock, scores, parallel }: WisdomSidebarProps) {
                 </div>
                 {parallel.companies.filter(c => !c.toLowerCase().includes(stock.symbol.toLowerCase()) && !stock.name.toLowerCase().includes(c.toLowerCase())).map((c, i) => (
                   <div key={i} style={{
-                    fontSize: "11px", color: "#94A3B8",
-                    borderLeft: "2px solid rgba(212,175,55,0.3)",
+                    fontSize: "11px", color: "var(--text-secondary)",
+                    borderLeft: "2px solid var(--border-subtle)",
                     paddingLeft: "10px", marginBottom: "6px",
                   }}>{c}</div>
                 ))}
@@ -113,8 +113,8 @@ export function WisdomSidebar({ stock, scores, parallel }: WisdomSidebarProps) {
                     {relevantScores.map(s => (
                       <div key={s.name} style={{
                         padding: "4px 10px", borderRadius: "6px",
-                        background: "rgba(31,41,59,0.6)", border: "1px solid rgba(51,65,85,0.4)",
-                        fontSize: "11px", color: "#94A3B8",
+                        background: "var(--bg-elevated)", border: "1px solid var(--border-subtle)",
+                        fontSize: "11px", color: "var(--text-secondary)",
                       }}>
                         {s.name} ({s.score})
                       </div>

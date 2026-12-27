@@ -180,14 +180,14 @@ export function MetricsPanel({ resolved }: Props) {
               border: `1px solid ${chip === 'LIVE' ? 'rgba(34,197,94,0.4)' : chip === 'SEED' ? 'rgba(148,163,184,0.4)' : 'rgba(245,158,11,0.4)'}`,
               borderRadius: 6,
               fontSize: 10,
-              color: chip === 'LIVE' ? '#22C55E' : chip === 'SEED' ? '#94A3B8' : '#F59E0B',
+              color: chip === 'LIVE' ? 'var(--accent)' : chip === 'SEED' ? 'var(--text-secondary)' : 'var(--warn-fg)',
               fontWeight: 700,
               letterSpacing: 1,
               display: 'flex',
               alignItems: 'center',
               gap: 6,
             }}>
-            <div style={{ width: 6, height: 6, borderRadius: '50%', background: chip === 'LIVE' ? '#22C55E' : chip === 'SEED' ? '#94A3B8' : '#F59E0B' }} />
+            <div style={{ width: 6, height: 6, borderRadius: '50%', background: chip === 'LIVE' ? 'var(--accent)' : chip === 'SEED' ? 'var(--text-secondary)' : 'var(--warn-fg)' }} />
             {chip === 'UNSTAMPED' ? 'VENDOR · NO AS-OF' : chip}
           </div>
         )}
@@ -220,7 +220,7 @@ export function MetricsPanel({ resolved }: Props) {
             // renders, or the seed registry price when no quote was
             // observed. One basis, stated, never silently mixed.
             { label: 'Basis', value: (
-              <span style={{ fontSize: 11, color: '#94A3B8' }}>
+              <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
                 {resolved.pbPriceBasis === 'displayed' ? 'on displayed price' : 'seed-price basis'}
               </span>
             ) },
@@ -230,7 +230,7 @@ export function MetricsPanel({ resolved }: Props) {
           ]} />
           {isBank ? (
             <StatGroup title="Banking note" stats={[
-              { label: 'D/E · OPM · FCF yield', value: <span style={{ fontSize: 12, color: '#94A3B8' }}>hidden for banks — leverage accounting makes them misleading; NIM / GNPA arrive with the banking data feed (FD-16)</span> }
+              { label: 'D/E · OPM · FCF yield', value: <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>hidden for banks — leverage accounting makes them misleading; NIM / GNPA arrive with the banking data feed (FD-16)</span> }
             ]} />
           ) : (
             <StatGroup title="FCF Yield" stats={[

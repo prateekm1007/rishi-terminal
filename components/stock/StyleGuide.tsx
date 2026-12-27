@@ -18,7 +18,7 @@ export function MetricCard({ label, value, unit, color = 'gold', size = 'md', tr
     yellow: 'text-yellow-400',
     red: 'text-red-400',
     blue: 'text-blue-400',
-    gold: '#FFD700',
+    gold: 'var(--warn-fg)',
   };
 
   const sizeMap = { sm: 'text-lg', md: 'text-2xl', lg: 'text-4xl' };
@@ -35,12 +35,12 @@ export function MetricCard({ label, value, unit, color = 'gold', size = 'md', tr
         {label}
       </div>
       <div className={`${sizeMap[size]} font-bold font-mono ${color !== 'gold' ? colorMap[color] : ''}`}
-        style={color === 'gold' ? { color: '#FFD700' } : {}}>
+        style={color === 'gold' ? { color: 'var(--warn-fg)' } : {}}>
         {value}
         {unit && <span style={{ fontSize: '11px', marginLeft: '4px' }}>{unit}</span>}
       </div>
       {trend !== undefined && (
-        <div style={{ fontSize: '11px', marginTop: '6px', color: trend > 0 ? '#00BA7C' : '#F4212E' }}>
+        <div style={{ fontSize: '11px', marginTop: '6px', color: trend > 0 ? 'var(--accent)' : 'var(--neg-fg)' }}>
           {trend > 0 ? '▲' : '▼'} {Math.abs(trend).toFixed(1)}%
         </div>
       )}
@@ -60,10 +60,10 @@ interface ProgressBarProps {
 export function ProgressBar({ value, max = 100, color = 'gold', showLabel = true, animated = true }: ProgressBarProps) {
   const pct = Math.min((value / max) * 100, 100);
   const colorMap = {
-    green: '#00BA7C',
-    yellow: '#FFD700',
-    red: '#F4212E',
-    gold: '#FFD700',
+    green: 'var(--accent)',
+    yellow: 'var(--warn-fg)',
+    red: 'var(--neg-fg)',
+    gold: 'var(--warn-fg)',
   };
 
   return (

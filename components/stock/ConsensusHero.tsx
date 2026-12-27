@@ -13,7 +13,7 @@ export function ConsensusHero({ consensus }: Props) {
   // and an empty bar — never 0, never NaN.
   const hasScore = score !== null;
 
-  const scoreColor = !hasScore ? 'var(--text-muted)' : score >= 75 ? '#00BA7C' : score >= 55 ? '#FFD700' : score >= 35 ? '#f59e0b' : '#F4212E';
+  const scoreColor = !hasScore ? 'var(--text-muted)' : score >= 75 ? 'var(--accent)' : score >= 55 ? 'var(--accent)' : score >= 35 ? 'var(--warn-fg)' : 'var(--neg-fg)';
   const barColor   = scoreColor;
 
   return (
@@ -24,16 +24,16 @@ export function ConsensusHero({ consensus }: Props) {
           <div style={{ fontSize: '10px', color: 'var(--text-muted)', letterSpacing: '0.15em', fontFamily: 'Cinzel, serif', marginBottom: '8px' }}>
             RISHI CONSENSUS
           </div>
-          <div style={{ fontSize: '22px', fontFamily: 'Cinzel, serif', fontWeight: 700, color: '#F8FAFC', marginBottom: '10px' }}>
+          <div style={{ fontSize: '22px', fontFamily: 'Cinzel, serif', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '10px' }}>
             {consensus.category}
           </div>
           <div style={{ display: 'flex', gap: '16px', fontSize: '13px' }}>
             <span style={{ color: 'var(--text-muted)' }}>
-              Tension: <span style={{ color: hasScore && score >= 55 ? '#00BA7C' : '#f59e0b' }}>{consensus.tension ?? '—'}</span>
+              Tension: <span style={{ color: hasScore && score >= 55 ? 'var(--accent)' : 'var(--warn-fg)' }}>{consensus.tension ?? '—'}</span>
             </span>
             <span style={{ color: 'rgba(51,65,85,0.5)' }}>•</span>
             <span style={{ color: 'var(--text-muted)' }}>
-              Spread: <span style={{ color: '#F8FAFC', fontFamily: 'monospace' }}><DataValue sourced={{ value: consensus.tensionSpread, source: 'seed', asOf: null }} digits={0} /> pts</span>
+              Spread: <span style={{ color: 'var(--text-primary)', fontFamily: 'monospace' }}><DataValue sourced={{ value: consensus.tensionSpread, source: 'seed', asOf: null }} digits={0} /> pts</span>
             </span>
             <span style={{ color: 'rgba(51,65,85,0.5)' }}>•</span>
             {/* S2-06: the whole-panel disagreement metric (docs/methodology/dispersion.md).
@@ -41,11 +41,11 @@ export function ConsensusHero({ consensus }: Props) {
                 showing σ 0 would pretend it is. */}
             <span style={{ color: 'var(--text-muted)' }}>
               Disagreement σ:{' '}
-              <span style={{ color: '#F8FAFC', fontFamily: 'monospace' }}>
+              <span style={{ color: 'var(--text-primary)', fontFamily: 'monospace' }}>
                 {consensus.dispersion === null ? '\u2014' : consensus.dispersion.toFixed(1)}
               </span>
               {consensus.dispersion !== null && (
-                <span style={{ color: consensus.dispersion < 8 ? '#00BA7C' : consensus.dispersion < 18 ? '#f59e0b' : '#F4212E' }}>
+                <span style={{ color: consensus.dispersion < 8 ? 'var(--accent)' : consensus.dispersion < 18 ? 'var(--warn-fg)' : 'var(--neg-fg)' }}>
                   {consensus.dispersion < 8 ? ' · aligned' : consensus.dispersion < 18 ? ' · split' : ' · divided'}
                 </span>
               )}
@@ -71,12 +71,12 @@ export function ConsensusHero({ consensus }: Props) {
       {/* Stats Row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
         {[
-          { label: 'Rishis Analyzed', value: consensus.scoresCount.toString(), color: '#F8FAFC' },
+          { label: 'Rishis Analyzed', value: consensus.scoresCount.toString(), color: 'var(--text-primary)' },
           // D1 (Round 61): topBull/topBear are null when the verdicts are
           // suppressed — render "—" with no attribution, never a suppressed
           // bull/bear name (Rule 3/16: unknown renders "—").
-          { label: 'Top Bull', value: consensus.topBull === null || consensus.topBull.score === null ? '\u2014' : String(consensus.topBull.score), color: '#00BA7C' },
-          { label: 'Top Bear', value: consensus.topBear === null || consensus.topBear.score === null ? '\u2014' : String(consensus.topBear.score), color: '#F4212E' },
+          { label: 'Top Bull', value: consensus.topBull === null || consensus.topBull.score === null ? '\u2014' : String(consensus.topBull.score), color: 'var(--accent)' },
+          { label: 'Top Bear', value: consensus.topBear === null || consensus.topBear.score === null ? '\u2014' : String(consensus.topBear.score), color: 'var(--neg-fg)' },
         ].map((stat, idx) => (
           <div key={idx} style={{ textAlign: 'center', padding: '12px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(51,65,85,0.5)' }}>
             <div style={{ fontSize: '24px', fontWeight: 700, fontFamily: 'monospace', color: stat.color }}>

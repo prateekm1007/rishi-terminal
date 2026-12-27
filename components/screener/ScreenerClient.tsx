@@ -158,19 +158,19 @@ export function ScreenerClient({ rows, totalCount, universeCount, pillCounts, se
   // pool only — seed/missing rows count in none of the pills) are
   // unchanged, just computed at the honest scope.
   const STAT_PILLS = [
-    { label: t('screener.highConviction'),  count: pillCounts.highConviction, color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)',  border: 'rgba(16,185,129,0.2)',  title: 'Consensus >= 75 (High Conviction / Legendary bands)' },
-    { label: t('screener.lowPE'), count: pillCounts.lowPE,  color: 'var(--accent-gold)',  bg: 'rgba(245,158,11,0.08)', border: 'rgba(245,158,11,0.2)', title: 'P/E below 20 with positive earnings' },
-    { label: t('screener.largeCap'),   count: pillCounts.largeCap,     color: '#c084fc',             bg: 'rgba(192,132,252,0.08)', border: 'rgba(192,132,252,0.2)', title: 'Top 100 by market cap (AMFI definition)' },
-    { label: t('screener.highROE'),    count: pillCounts.highROE,      color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)',  border: 'rgba(16,185,129,0.2)', title: 'ROE above 25%' },
-    { label: t('screener.debtFree'),   count: pillCounts.debtFree,     color: '#f472b6',             bg: 'rgba(244,114,182,0.08)', border: 'rgba(244,114,182,0.2)', title: 'Debt-to-equity below 0.3' },
+    { label: t('screener.highConviction'),  count: pillCounts.highConviction, color: 'var(--accent)', bg: 'var(--accent-bg)',  border: 'var(--accent)',  title: 'Consensus >= 75 (High Conviction / Legendary bands)' },
+    { label: t('screener.lowPE'), count: pillCounts.lowPE,  color: 'var(--warn-fg)',  bg: 'var(--bg-elevated)', border: 'var(--warn-border)', title: 'P/E below 20 with positive earnings' },
+    { label: t('screener.largeCap'),   count: pillCounts.largeCap,     color: 'var(--info-cyan)',             bg: 'var(--bg-elevated)', border: 'var(--border-subtle)', title: 'Top 100 by market cap (AMFI definition)' },
+    { label: t('screener.highROE'),    count: pillCounts.highROE,      color: 'var(--accent)', bg: 'var(--accent-bg)',  border: 'var(--accent)', title: 'ROE above 25%' },
+    { label: t('screener.debtFree'),   count: pillCounts.debtFree,     color: 'var(--neg-fg)',             bg: 'var(--neg-bg)', border: 'var(--neg-fg)', title: 'Debt-to-equity below 0.3' },
   ];
 
   const pageLinkStyle = (active: boolean): CSSProperties => ({
     padding: '6px 12px', borderRadius: 8, textDecoration: 'none', cursor: 'pointer',
     fontSize: 12, fontWeight: 700, fontFamily: 'monospace',
-    background: active ? 'rgba(212,175,55,0.12)' : 'rgba(31,41,59,0.6)',
-    border: active ? '1px solid rgba(212,175,55,0.4)' : '1px solid rgba(51,65,85,0.4)',
-    color: active ? '#D4AF37' : 'var(--text-muted)',
+    background: active ? 'var(--accent-bg)' : 'var(--bg-elevated)',
+    border: active ? '1px solid var(--accent)' : '1px solid var(--border-subtle)',
+    color: active ? 'var(--accent)' : 'var(--text-muted)',
   });
 
   return (
@@ -180,7 +180,7 @@ export function ScreenerClient({ rows, totalCount, universeCount, pillCounts, se
         <div style={{ maxWidth: 1400, margin: '0 auto' }}>
 
           <p className="page-breadcrumb">
-            <Link href="/" style={{ color: 'var(--accent-gold)', textDecoration: 'none' }}>RISHI</Link>
+            <Link href="/" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>RISHI</Link>
             <span style={{ margin: '0 8px' }}>&rsaquo;</span>
             {/* BCRUMB (founder direction 3, 2026-10-10): the canonical
                 route's breadcrumb names the canonical page — /screener
@@ -197,7 +197,7 @@ export function ScreenerClient({ rows, totalCount, universeCount, pillCounts, se
               </h1>
               <p className="page-subtitle" style={{ maxWidth: 520 }}>
                 {activePresetData ? (
-                  <><strong style={{ color: '#D4AF37' }}>{activePresetData.emoji} {activePresetData.name}:</strong> {activePresetData.description}</>
+                  <><strong style={{ color: 'var(--accent)' }}>{activePresetData.emoji} {activePresetData.name}:</strong> {activePresetData.description}</>
                 ) : (
                   `Filter ${universeCount} Indian stocks by Rishi wisdom — Buffett Mode, Damani Mode, Graham Mode, Deterioration Mode & more`
                 )}
@@ -229,9 +229,9 @@ export function ScreenerClient({ rows, totalCount, universeCount, pillCounts, se
                 onClick={() => { setQueryRows(null); navigate({ ...query, preset: null }, 1); }}
                 style={{
                   padding: '9px 16px', borderRadius: 10, border: 'none', cursor: 'pointer',
-                  background: !activePreset ? 'rgba(212,175,55,0.12)' : 'rgba(31,41,59,0.6)',
+                  background: !activePreset ? 'var(--accent-bg)' : 'var(--bg-elevated)',
                   outline: !activePreset ? '1px solid rgba(212,175,55,0.4)' : '1px solid rgba(51,65,85,0.4)',
-                  color: !activePreset ? '#D4AF37' : 'var(--text-muted)',
+                  color: !activePreset ? 'var(--accent)' : 'var(--text-muted)',
                   fontSize: 12, fontWeight: 700, transition: 'all 0.15s',
                 }}
               >
@@ -243,9 +243,9 @@ export function ScreenerClient({ rows, totalCount, universeCount, pillCounts, se
                   onClick={() => handlePresetClick(preset.id)}
                   style={{
                     padding: '9px 16px', borderRadius: 10, border: 'none', cursor: 'pointer',
-                    background: activePreset === preset.id ? 'rgba(212,175,55,0.12)' : 'rgba(31,41,59,0.6)',
+                    background: activePreset === preset.id ? 'var(--accent-bg)' : 'var(--bg-elevated)',
                     outline: activePreset === preset.id ? '1px solid rgba(212,175,55,0.4)' : '1px solid rgba(51,65,85,0.4)',
-                    color: activePreset === preset.id ? '#D4AF37' : 'var(--text-muted)',
+                    color: activePreset === preset.id ? 'var(--accent)' : 'var(--text-muted)',
                     fontSize: 12, fontWeight: 700, transition: 'all 0.15s',
                     display: 'flex', alignItems: 'center', gap: 5,
                   }}

@@ -20,14 +20,14 @@ import { computeMacroRegimeFit } from '@/components/lab/helpers';
 import { portfolioSpreadReading, spreadLabelFor } from '@/components/lab/portfolioSpread';
 
 function scoreColor(s: number): string {
-  return s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444';
+  return s >= 75 ? 'var(--accent)' : s >= 55 ? 'var(--accent)' : 'var(--neg-fg)';
 }
 
 // Audit 2026-12-27 (Task 2): null = unobserved -> neutral, never a green
 // "consensus" colour. Label text comes from the shared pure helper.
 function spreadColor(spread: number | null): string {
-  if (spread === null) return '#64748B';
-  return spread < 20 ? '#22C55E' : spread < 40 ? '#A3E635' : spread < 60 ? '#F59E0B' : spread < 80 ? '#F97316' : '#EF4444';
+  if (spread === null) return 'var(--text-muted)';
+  return spread < 20 ? 'var(--accent)' : spread < 40 ? '#A3E635' : spread < 60 ? 'var(--warn-fg)' : spread < 80 ? '#F97316' : 'var(--neg-fg)';
 }
 
 interface Props {
@@ -239,7 +239,7 @@ export default function IntelligenceTab({ rows }: Props) {
     return (
       <div style={{ padding: 64, textAlign: 'center' }}>
         <div style={{ fontSize: 48, marginBottom: 16 }}>◌</div>
-        <h2 style={{ color: '#D4AF37', fontFamily: 'monospace', fontSize: 20, marginBottom: 12 }}>
+        <h2 style={{ color: 'var(--accent)', fontFamily: 'monospace', fontSize: 20, marginBottom: 12 }}>
           No Portfolio to Analyse
         </h2>
         <p style={{ color: 'var(--text-muted)', marginBottom: 24, lineHeight: 1.6 }}>
@@ -252,7 +252,7 @@ export default function IntelligenceTab({ rows }: Props) {
             background: 'rgba(212,175,55,0.15)',
             border: '1px solid rgba(212,175,55,0.4)',
             borderRadius: 6,
-            color: '#D4AF37',
+            color: 'var(--accent)',
             textDecoration: 'none',
             fontFamily: 'monospace',
             fontSize: 13,
@@ -274,8 +274,8 @@ export default function IntelligenceTab({ rows }: Props) {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 16 }}>
           <div style={{ padding: 16, background: 'rgba(34,197,94,0.06)', border: '1px solid rgba(34,197,94,0.2)', borderRadius: 8 }}>
             <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 8 }}>{t("intel.mostBullish")}</div>
-            <div style={{ color: '#22C55E', fontWeight: 900, fontSize: 15 }}>{portfolioBull?.full ?? '—'}</div>
-            <div style={{ fontFamily: 'monospace', color: '#22C55E', marginTop: 6 }}>Avg: {portfolioBull?.avg ?? 0}</div>
+            <div style={{ color: 'var(--accent)', fontWeight: 900, fontSize: 15 }}>{portfolioBull?.full ?? '—'}</div>
+            <div style={{ fontFamily: 'monospace', color: 'var(--accent)', marginTop: 6 }}>Avg: {portfolioBull?.avg ?? 0}</div>
             <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>{portfolioBull?.origin ?? ''}</div>
           </div>
 
@@ -288,8 +288,8 @@ export default function IntelligenceTab({ rows }: Props) {
 
           <div style={{ padding: 16, background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 8 }}>
             <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 8 }}>{t("intel.mostBearish")}</div>
-            <div style={{ color: '#EF4444', fontWeight: 900, fontSize: 15 }}>{portfolioBear?.full ?? '—'}</div>
-            <div style={{ fontFamily: 'monospace', color: '#EF4444', marginTop: 6 }}>Avg: {portfolioBear?.avg ?? 0}</div>
+            <div style={{ color: 'var(--neg-fg)', fontWeight: 900, fontSize: 15 }}>{portfolioBear?.full ?? '—'}</div>
+            <div style={{ fontFamily: 'monospace', color: 'var(--neg-fg)', marginTop: 6 }}>Avg: {portfolioBear?.avg ?? 0}</div>
             <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>{portfolioBear?.origin ?? ''}</div>
           </div>
         </div>
@@ -308,7 +308,7 @@ export default function IntelligenceTab({ rows }: Props) {
                 #{idx + 1}
               </div>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 12, color: '#E2E8F0', fontWeight: 700 }}>{r.full}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-primary)', fontWeight: 700 }}>{r.full}</div>
                 <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{r.origin}</div>
               </div>
               <div style={{ width: 100 }}>
@@ -346,7 +346,7 @@ export default function IntelligenceTab({ rows }: Props) {
                   return (
                     <tr key={h.symbol} style={{ borderTop: '1px solid rgba(30,41,59,0.4)' }}>
                       <td style={{ padding: '8px 10px' }}>
-                        <Link href={`/stock/${h.symbol}`} style={{ color: '#D4AF37', fontFamily: 'monospace', fontWeight: 800, textDecoration: 'none' }}>
+                        <Link href={`/stock/${h.symbol}`} style={{ color: 'var(--accent)', fontFamily: 'monospace', fontWeight: 800, textDecoration: 'none' }}>
                           {h.symbol}
                         </Link>
                       </td>
@@ -385,7 +385,7 @@ export default function IntelligenceTab({ rows }: Props) {
       <div style={card}>
         <div style={sectionLabel}>Knowledge Gaps & Blind Spots</div>
         {knowledgeGaps.length === 0 ? (
-          <div style={{ padding: 16, textAlign: 'center', color: '#22C55E', fontSize: 13 }}>
+          <div style={{ padding: 16, textAlign: 'center', color: 'var(--accent)', fontSize: 13 }}>
             ✅ All holdings have strong Rishi conviction and low philosophical conflict
           </div>
         ) : (
@@ -393,13 +393,13 @@ export default function IntelligenceTab({ rows }: Props) {
             {knowledgeGaps.map(g => (
               <div key={g.symbol} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 8 }}>
                 <div>
-                  <Link href={`/stock/${g.symbol}`} style={{ color: '#D4AF37', fontFamily: 'monospace', fontWeight: 800, textDecoration: 'none' }}>
+                  <Link href={`/stock/${g.symbol}`} style={{ color: 'var(--accent)', fontFamily: 'monospace', fontWeight: 800, textDecoration: 'none' }}>
                     {g.symbol}
                   </Link>
-                  <span style={{ marginLeft: 10, fontSize: 12, color: '#94A3B8' }}>{g.name}</span>
+                  <span style={{ marginLeft: 10, fontSize: 12, color: 'var(--text-secondary)' }}>{g.name}</span>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: 11, color: '#EF4444' }}>{g.issue}</div>
+                  <div style={{ fontSize: 11, color: 'var(--neg-fg)' }}>{g.issue}</div>
                   <div style={{ fontFamily: 'monospace', fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
                     Score: {g.score} | Spread: {g.spread}
                   </div>
@@ -418,20 +418,20 @@ export default function IntelligenceTab({ rows }: Props) {
             {topConflicts.map(c => (
               <div key={c.symbol} style={{ padding: 14, background: 'rgba(239,68,68,0.05)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 8 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
-                  <Link href={`/stock/${c.symbol}`} style={{ color: '#D4AF37', fontFamily: 'monospace', fontWeight: 900, fontSize: 14, textDecoration: 'none' }}>
+                  <Link href={`/stock/${c.symbol}`} style={{ color: 'var(--accent)', fontFamily: 'monospace', fontWeight: 900, fontSize: 14, textDecoration: 'none' }}>
                     {c.symbol}
                   </Link>
                   <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{c.name}</span>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: 12, alignItems: 'center' }}>
                   <div style={{ textAlign: 'left' }}>
-                    <div style={{ fontSize: 11, color: '#22C55E', fontWeight: 700 }}>{c.bullRishi}</div>
-                    <div style={{ fontSize: 18, fontFamily: 'monospace', fontWeight: 900, color: '#22C55E' }}>{c.bullScore}</div>
+                    <div style={{ fontSize: 11, color: 'var(--accent)', fontWeight: 700 }}>{c.bullRishi}</div>
+                    <div style={{ fontSize: 18, fontFamily: 'monospace', fontWeight: 900, color: 'var(--accent)' }}>{c.bullScore}</div>
                   </div>
-                  <div style={{ fontSize: 20, color: '#EF4444', fontWeight: 900 }}>⚔</div>
+                  <div style={{ fontSize: 20, color: 'var(--neg-fg)', fontWeight: 900 }}>⚔</div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: 11, color: '#EF4444', fontWeight: 700 }}>{c.bearRishi}</div>
-                    <div style={{ fontSize: 18, fontFamily: 'monospace', fontWeight: 900, color: '#EF4444' }}>{c.bearScore}</div>
+                    <div style={{ fontSize: 11, color: 'var(--neg-fg)', fontWeight: 700 }}>{c.bearRishi}</div>
+                    <div style={{ fontSize: 18, fontFamily: 'monospace', fontWeight: 900, color: 'var(--neg-fg)' }}>{c.bearScore}</div>
                   </div>
                 </div>
                 <div style={{ marginTop: 8, fontSize: 10, color: '#F97316', textAlign: 'center' }}>
@@ -462,7 +462,7 @@ export default function IntelligenceTab({ rows }: Props) {
             </div>
             <div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 6 }}>{t("intel.defensiveExposure")}</div>
-              <div style={{ fontSize: 24, fontFamily: 'monospace', fontWeight: 900, color: '#22C55E' }}>
+              <div style={{ fontSize: 24, fontFamily: 'monospace', fontWeight: 900, color: 'var(--accent)' }}>
                 {macroRegimeFit.defensive}%
               </div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
@@ -488,11 +488,11 @@ export default function IntelligenceTab({ rows }: Props) {
           <div style={sectionLabel}>◌ Your Portfolio&apos;s Rishi Affinity</div>
           <div style={{ padding: 16 }}>
             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 6 }}>THIS PORTFOLIO MATCHES:</div>
-            <div style={{ fontSize: 22, fontWeight: 900, color: '#D4AF37', marginBottom: 10 }}>
+            <div style={{ fontSize: 22, fontWeight: 900, color: 'var(--accent)', marginBottom: 10 }}>
               {rishiAffinity.rishi}
             </div>
-            <div style={{ fontSize: 14, color: '#CBD5E1', lineHeight: 1.7, marginBottom: 12 }}>
-              Philosophy: <span style={{ color: '#E2E8F0', fontWeight: 600 }}>{rishiAffinity.philosophy}</span>
+            <div style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: 12 }}>
+              Philosophy: <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{rishiAffinity.philosophy}</span>
             </div>
             <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
               Alignment Score: <span style={{ fontFamily: 'monospace', fontWeight: 900, color: scoreColor(rishiAffinity.score) }}>{rishiAffinity.score}/100</span>

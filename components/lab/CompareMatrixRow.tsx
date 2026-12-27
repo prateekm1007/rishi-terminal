@@ -51,8 +51,8 @@ export interface CompareMatrixRowModel {
 }
 
 export const STOCK_COLORS = [
-  '#D4AF37', '#22C55E', '#3B82F6', '#F97316', '#A855F7',
-  '#EF4444', '#14B8A6', '#F59E0B', '#6366F1', '#EC4899',
+  'var(--accent)', 'var(--accent)', 'var(--info-cyan)', '#F97316', '#A855F7',
+  'var(--neg-fg)', '#14B8A6', 'var(--warn-fg)', '#6366F1', '#EC4899',
 ];
 
 export const tdStyle: React.CSSProperties = {
@@ -65,7 +65,7 @@ export const tdStyle: React.CSSProperties = {
 function scoreColor(s: number | null | undefined): string {
   // PR-S: no score is not a bad score — muted, never the 0-red bucket.
   if (typeof s !== 'number' || !Number.isFinite(s)) return 'var(--text-muted)';
-  return s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444';
+  return s >= 75 ? 'var(--accent)' : s >= 55 ? 'var(--accent)' : 'var(--neg-fg)';
 }
 
 /** PR-S: an absent verdict/consensus renders "—", never null/NaN text. */
@@ -74,11 +74,11 @@ function displayScore(s: number | null | undefined): string {
 }
 
 function changeColor(v: number): string {
-  return v > 0 ? '#22C55E' : v < 0 ? '#EF4444' : 'var(--text-muted)';
+  return v > 0 ? 'var(--accent)' : v < 0 ? 'var(--neg-fg)' : 'var(--text-muted)';
 }
 
 function metricColor(val: number, lo: number, hi: number): string {
-  return val >= hi ? '#22C55E' : val >= lo ? '#D4AF37' : '#EF4444';
+  return val >= hi ? 'var(--accent)' : val >= lo ? 'var(--accent)' : 'var(--neg-fg)';
 }
 
 function fmt(v: number | null, dec = 1, suffix = ''): string {
@@ -134,18 +134,18 @@ export function CompareMatrixRow({
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <div style={{ width: 6, height: 6, borderRadius: '50%', background: STOCK_COLORS[index % STOCK_COLORS.length], flexShrink: 0 }} />
           <div>
-            <Link href={`/stock/${e.symbol}`} style={{ color: '#D4AF37', textDecoration: 'none', fontWeight: 800, fontSize: 12 }}>
+            <Link href={`/stock/${e.symbol}`} style={{ color: 'var(--accent)', textDecoration: 'none', fontWeight: 800, fontSize: 12 }}>
               {e.symbol}
             </Link>
             <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 1 }}>{e.sector}</div>
           </div>
         </div>
       </td>
-      <td style={{ ...tdStyle, color: '#E2E8F0' }}>{e.live !== null ? e.live.toLocaleString('en-IN') : '\u2014'}</td>
+      <td style={{ ...tdStyle, color: 'var(--text-primary)' }}>{e.live !== null ? e.live.toLocaleString('en-IN') : '\u2014'}</td>
       <td style={{ ...tdStyle, color: e.changePct === null ? 'var(--text-muted)' : changeColor(e.changePct), fontWeight: 700 }}>
         {formatChangePct(e.changePct, 1)}
       </td>
-      <td style={{ ...tdStyle, color: '#94A3B8', fontSize: 10 }}>{fmtCr(e.mktcap)}</td>
+      <td style={{ ...tdStyle, color: 'var(--text-secondary)', fontSize: 10 }}>{fmtCr(e.mktcap)}</td>
       <td style={{ ...tdStyle, textAlign: 'center' }}>
         <span style={{ fontWeight: 900, fontSize: 14, color: scoreColor(e.consensus) }}>{displayScore(e.consensus)}</span>
       </td>
@@ -153,13 +153,13 @@ export function CompareMatrixRow({
       <td style={{ ...tdStyle, color: typeof e.pb === 'number' && e.pb > 0 ? metricColor(e.pb, 1.5, 4) : 'var(--text-muted)' }}>{fmt(e.pb, 1)}</td>
       <td style={{ ...tdStyle, color: typeof e.roe === 'number' ? metricColor(e.roe, 12, 20) : 'var(--text-muted)' }}>{fmt(e.roe, 1)}</td>
       <td style={{ ...tdStyle, color: typeof e.roce === 'number' ? metricColor(e.roce, 15, 25) : 'var(--text-muted)' }}>{fmt(e.roce, 1)}</td>
-      <td style={{ ...tdStyle, color: typeof e.de !== 'number' ? 'var(--text-muted)' : e.de > 1 ? '#EF4444' : e.de > 0 ? '#D4AF37' : '#22C55E' }}>{fmt(e.de, 2)}</td>
+      <td style={{ ...tdStyle, color: typeof e.de !== 'number' ? 'var(--text-muted)' : e.de > 1 ? 'var(--neg-fg)' : e.de > 0 ? 'var(--accent)' : 'var(--accent)' }}>{fmt(e.de, 2)}</td>
       <td style={{ ...tdStyle, color: typeof e.fcfYield === 'number' ? metricColor(e.fcfYield, 2, 5) : 'var(--text-muted)' }}>{fmt(e.fcfYield, 1)}</td>
-      <td style={{ ...tdStyle, textAlign: 'center', fontSize: 10, color: typeof e.tensionSpread === 'number' && e.tensionSpread > 40 ? '#EF4444' : 'var(--text-muted)' }}>
+      <td style={{ ...tdStyle, textAlign: 'center', fontSize: 10, color: typeof e.tensionSpread === 'number' && e.tensionSpread > 40 ? 'var(--neg-fg)' : 'var(--text-muted)' }}>
         {tensionWord(e.tension)} <span style={{ color: 'var(--text-ghost)' }}>({spreadLabel(e.tensionSpread)})</span>
       </td>
-      <td style={{ ...tdStyle, textAlign: 'center', fontSize: 9, color: '#22C55E' }}>{rishiShortName(e.topBull)}</td>
-      <td style={{ ...tdStyle, textAlign: 'center', fontSize: 9, color: '#EF4444' }}>{rishiShortName(e.topBear)}</td>
+      <td style={{ ...tdStyle, textAlign: 'center', fontSize: 9, color: 'var(--accent)' }}>{rishiShortName(e.topBull)}</td>
+      <td style={{ ...tdStyle, textAlign: 'center', fontSize: 9, color: 'var(--neg-fg)' }}>{rishiShortName(e.topBear)}</td>
       <td style={{ ...tdStyle, textAlign: 'center' }}>
         <button
           type="button"

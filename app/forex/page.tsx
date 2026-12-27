@@ -161,6 +161,7 @@ export default function ForexPage() {
 
   const usdInrPair = enrichedPairs.find(p => p.symbol === 'USDINR');
   const eurInrPair = enrichedPairs.find(p => p.symbol === 'EURINR');
+  const gbpInrPair = enrichedPairs.find(p => p.symbol === 'GBPINR');
 
   const volColor = (vol: number) =>
     vol < 5 ? 'var(--accent-green)' : vol < 7 ? 'var(--accent-gold)' : 'var(--accent-red)';
@@ -238,6 +239,16 @@ export default function ForexPage() {
                 border: 'rgba(192,132,252,0.2)',
                 chipState: eurInrPair ? chipStateForPresentation(eurInrPair.spotState) : ('reference' as const),
                 chipTitle: eurInrPair?.spotState === 'live' ? 'Live spot observation' : eurInrPair?.spotState === 'cached' ? 'Cached spot observation — a replay, not a fresh quote' : 'Static reference rate — live quote unavailable',
+              },
+              {
+                label: 'GBP/INR spot',
+                value: gbpInrPair?.spotIsLive && gbpInrPair.spotRate !== null ? gbpInrPair.spotRate.toFixed(2) : '—',
+                changePct24h: gbpInrPair?.change24h ?? undefined,
+                color: 'var(--text-primary)',
+                bg: 'var(--bg-elevated)',
+                border: 'var(--border-subtle)',
+                chipState: gbpInrPair ? chipStateForPresentation(gbpInrPair.spotState) : ('reference' as const),
+                chipTitle: gbpInrPair?.spotState === 'live' ? 'Live spot observation' : gbpInrPair?.spotState === 'cached' ? 'Cached spot observation — a replay, not a fresh quote' : 'Static reference rate — live quote unavailable',
               },
             ].map(stat => (
               <div

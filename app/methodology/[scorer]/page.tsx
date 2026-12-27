@@ -66,7 +66,17 @@ export default async function MethodologyDocPage({ params }: Props) {
     <main className="page-bg">
       <div className="page-content page-header" style={{ maxWidth: 860, margin: '0 auto', paddingBottom: 64 }}>
         <Link href="/methodology" className="back-link">← All methodology</Link>
-        <div className="card-unified" style={{ padding: 28, marginTop: 20 }}>
+        <div className="bento-card" style={{ marginTop: 20 }}>
+          <div className="kpi-label">Investor framework</div>
+          <h1 style={{ fontSize: 22, color: "var(--accent)", margin: "8px 0" }}>{doc.title}</h1>
+          <p style={{ fontSize: 13, color: "var(--text-secondary)" }}>
+            Scoring formula, quantitative thresholds, known limitations, and the evidence link below.
+          </p>
+          <p style={{ marginTop: 8 }}>
+            <Link href="/methodology">Evidence: methodology index</Link>
+          </p>
+        </div>
+        <div className="bento-card" style={{ padding: 28, marginTop: 20 }}>
           {doc.blocks.map((block, i) => {
             if (block.type === 'h1') {
               return (

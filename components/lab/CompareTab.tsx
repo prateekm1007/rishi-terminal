@@ -65,7 +65,7 @@ const PILLAR_MAP: Record<string, string> = {
 function scoreColor(s: number | null | undefined): string {
   // PR-S: no score is not a bad score — muted, never the 0-red bucket.
   if (typeof s !== 'number' || !Number.isFinite(s)) return 'var(--text-muted)';
-  return s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444';
+  return s >= 75 ? 'var(--accent)' : s >= 55 ? 'var(--accent)' : 'var(--neg-fg)';
 }
 
 /** PR-S: an absent verdict/consensus renders "—", never null/NaN text. */
@@ -74,11 +74,11 @@ function displayScore(s: number | null | undefined): string {
 }
 
 function changeColor(v: number): string {
-  return v > 0 ? '#22C55E' : v < 0 ? '#EF4444' : 'var(--text-muted)';
+  return v > 0 ? 'var(--accent)' : v < 0 ? 'var(--neg-fg)' : 'var(--text-muted)';
 }
 
 function metricColor(val: number, lo: number, hi: number): string {
-  return val >= hi ? '#22C55E' : val >= lo ? '#D4AF37' : '#EF4444';
+  return val >= hi ? 'var(--accent)' : val >= lo ? 'var(--accent)' : 'var(--neg-fg)';
 }
 
 function heatBg(val: number, lo: number, hi: number): string {
@@ -467,7 +467,7 @@ export default function CompareTab({ rows }: Props) {
     background: 'rgba(212,175,55,0.15)',
     border: '1px solid rgba(212,175,55,0.4)',
     borderRadius: 6,
-    color: '#D4AF37',
+    color: 'var(--accent)',
     fontSize: 12,
     fontFamily: 'monospace',
     cursor: 'pointer',
@@ -490,7 +490,7 @@ export default function CompareTab({ rows }: Props) {
     background: 'rgba(15,23,42,0.8)',
     border: '1px solid rgba(212,175,55,0.3)',
     borderRadius: 6,
-    color: '#E2E8F0',
+    color: 'var(--text-primary)',
     fontSize: 13,
     fontFamily: 'monospace',
     width: '100%',
@@ -521,7 +521,7 @@ export default function CompareTab({ rows }: Props) {
     { id: 'historical', label: 'Historical', icon: '📈' },
   ];
 
-  const STOCK_COLORS = ['#D4AF37', '#22C55E', '#3B82F6', '#F97316', '#A855F7', '#EF4444', '#14B8A6', '#F59E0B', '#6366F1', '#EC4899'];
+  const STOCK_COLORS = ['var(--accent)', 'var(--accent)', 'var(--info-cyan)', '#F97316', '#A855F7', 'var(--neg-fg)', '#14B8A6', 'var(--warn-fg)', '#6366F1', '#EC4899'];
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -537,7 +537,7 @@ export default function CompareTab({ rows }: Props) {
             border: '1px solid rgba(212,175,55,0.5)',
             borderRadius: 8,
             padding: '12px 20px',
-            color: '#D4AF37',
+            color: 'var(--accent)',
             fontSize: 13,
             fontFamily: 'monospace',
             boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
@@ -590,7 +590,7 @@ export default function CompareTab({ rows }: Props) {
                           cursor: 'pointer',
                           fontSize: 12,
                           fontFamily: 'monospace',
-                          color: '#E2E8F0',
+                          color: 'var(--text-primary)',
                           borderBottom: '1px solid rgba(30,41,59,0.5)',
                         }}
                         onMouseEnter={e => {
@@ -600,7 +600,7 @@ export default function CompareTab({ rows }: Props) {
                           (e.currentTarget as HTMLDivElement).style.background = 'transparent';
                         }}
                       >
-                        <span style={{ color: '#D4AF37', fontWeight: 700 }}>{sym}</span>
+                        <span style={{ color: 'var(--accent)', fontWeight: 700 }}>{sym}</span>
                         <span style={{ color: 'var(--text-muted)', marginLeft: 8 }}>{rowMap.get(sym)?.name}</span>
                       </div>
                     ))}
@@ -611,7 +611,7 @@ export default function CompareTab({ rows }: Props) {
                 + Add
               </button>
             </div>
-            {error && <div style={{ marginTop: 6, fontSize: 11, color: '#EF4444' }}>{error}</div>}
+            {error && <div style={{ marginTop: 6, fontSize: 11, color: 'var(--neg-fg)' }}>{error}</div>}
           </div>
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -624,7 +624,7 @@ export default function CompareTab({ rows }: Props) {
                 <button onClick={copyThesis} style={btnGhost}>
                   📋 Thesis
                 </button>
-                <button onClick={clearAll} style={{ ...btnGhost, color: '#EF4444', borderColor: 'rgba(239,68,68,0.3)' }}>
+                <button onClick={clearAll} style={{ ...btnGhost, color: 'var(--neg-fg)', borderColor: 'rgba(239,68,68,0.3)' }}>
                   Clear
                 </button>
               </>
@@ -674,7 +674,7 @@ export default function CompareTab({ rows }: Props) {
                   padding: '6px 10px',
                 }}
               >
-                <button onClick={() => loadRivalry(r)} style={{ background: 'none', border: 'none', color: '#D4AF37', cursor: 'pointer', fontSize: 12, fontFamily: 'monospace', padding: 0 }}>
+                <button onClick={() => loadRivalry(r)} style={{ background: 'none', border: 'none', color: 'var(--accent)', cursor: 'pointer', fontSize: 12, fontFamily: 'monospace', padding: 0 }}>
                   {r.name}
                 </button>
                 <button onClick={() => deleteRivalry(r.id)} style={{ background: 'none', border: 'none', color: 'var(--text-ghost)', cursor: 'pointer', fontSize: 11, padding: 0 }}>
@@ -703,7 +703,7 @@ export default function CompareTab({ rows }: Props) {
               }}
             >
               <div style={{ width: 8, height: 8, borderRadius: '50%', background: STOCK_COLORS[i % STOCK_COLORS.length] }} />
-              <Link href={`/stock/${e.symbol}`} style={{ color: '#E2E8F0', textDecoration: 'none', fontSize: 13, fontWeight: 700, fontFamily: 'monospace' }}>
+              <Link href={`/stock/${e.symbol}`} style={{ color: 'var(--text-primary)', textDecoration: 'none', fontSize: 13, fontWeight: 700, fontFamily: 'monospace' }}>
                 {e.symbol}
               </Link>
               <span style={{ fontSize: 11, color: scoreColor(e.consensus), fontFamily: 'monospace' }}>{displayScore(e.consensus)}</span>
@@ -737,7 +737,7 @@ export default function CompareTab({ rows }: Props) {
                 fontWeight: viewMode === vm.id ? 700 : 400,
                 background: viewMode === vm.id ? 'rgba(212,175,55,0.15)' : 'transparent',
                 border: viewMode === vm.id ? '1px solid rgba(212,175,55,0.4)' : '1px solid rgba(30,41,59,0.6)',
-                color: viewMode === vm.id ? '#D4AF37' : 'var(--text-muted)',
+                color: viewMode === vm.id ? 'var(--accent)' : 'var(--text-muted)',
               }}
             >
               {vm.icon} {vm.label}
@@ -750,7 +750,7 @@ export default function CompareTab({ rows }: Props) {
       {symbols.length === 0 && (
         <div style={{ ...cardStyle, padding: 64, textAlign: 'center' }}>
           <div style={{ fontSize: 48, marginBottom: 16 }}>⚔️</div>
-          <div style={{ fontSize: 20, fontWeight: 700, color: '#D4AF37', marginBottom: 8 }}>{t("compare.arenaEmpty")}</div>
+          <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--accent)', marginBottom: 8 }}>{t("compare.arenaEmpty")}</div>
           <div style={{ color: 'var(--text-muted)', marginBottom: 20, fontSize: 14 }}>Add 2–10 stocks to begin the battle.</div>
         </div>
       )}
@@ -795,18 +795,18 @@ export default function CompareTab({ rows }: Props) {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         <div style={{ width: 6, height: 6, borderRadius: '50%', background: STOCK_COLORS[i % STOCK_COLORS.length], flexShrink: 0 }} />
                         <div>
-                          <Link href={`/stock/${e.symbol}`} style={{ color: '#D4AF37', textDecoration: 'none', fontWeight: 800, fontSize: 12 }}>
+                          <Link href={`/stock/${e.symbol}`} style={{ color: 'var(--accent)', textDecoration: 'none', fontWeight: 800, fontSize: 12 }}>
                             {e.symbol}
                           </Link>
                           <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 1 }}>{e.sector}</div>
                         </div>
                       </div>
                     </td>
-                    <td style={{ ...tdStyle, color: '#E2E8F0' }}>{e.live !== null ? e.live.toLocaleString('en-IN') : '\u2014'}</td>
+                    <td style={{ ...tdStyle, color: 'var(--text-primary)' }}>{e.live !== null ? e.live.toLocaleString('en-IN') : '\u2014'}</td>
                     <td style={{ ...tdStyle, color: e.changePct === null ? 'var(--text-muted)' : changeColor(e.changePct), fontWeight: 700 }}>
                       {formatChangePct(e.changePct, 1)}
                     </td>
-                    <td style={{ ...tdStyle, color: '#94A3B8', fontSize: 10 }}>{fmtCr(e.mktcap)}</td>
+                    <td style={{ ...tdStyle, color: 'var(--text-secondary)', fontSize: 10 }}>{fmtCr(e.mktcap)}</td>
                     <td style={{ ...tdStyle, textAlign: 'center' }}>
                       <span style={{ fontWeight: 900, fontSize: 14, color: scoreColor(e.consensus) }}>{displayScore(e.consensus)}</span>
                     </td>
@@ -814,13 +814,13 @@ export default function CompareTab({ rows }: Props) {
                     <td style={{ ...tdStyle, color: e.pb > 0 ? metricColor(e.pb, 1.5, 4) : 'var(--text-muted)' }}>{fmt(e.pb, 1)}</td>
                     <td style={{ ...tdStyle, color: metricColor(e.roe, 12, 20) }}>{fmt(e.roe, 1)}</td>
                     <td style={{ ...tdStyle, color: metricColor(e.roce, 15, 25) }}>{fmt(e.roce, 1)}</td>
-                    <td style={{ ...tdStyle, color: e.de > 1 ? '#EF4444' : e.de > 0 ? '#D4AF37' : '#22C55E' }}>{fmt(e.de, 2)}</td>
+                    <td style={{ ...tdStyle, color: e.de > 1 ? 'var(--neg-fg)' : e.de > 0 ? 'var(--accent)' : 'var(--accent)' }}>{fmt(e.de, 2)}</td>
                     <td style={{ ...tdStyle, color: metricColor(e.fcfYield, 2, 5) }}>{fmt(e.fcfYield, 1)}</td>
-                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 10, color: e.tensionSpread != null && e.tensionSpread > 40 ? '#EF4444' : 'var(--text-muted)' }}>
+                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 10, color: e.tensionSpread != null && e.tensionSpread > 40 ? 'var(--neg-fg)' : 'var(--text-muted)' }}>
                       {tensionWord(e.tension)} <span style={{ color: 'var(--text-ghost)' }}>({spreadLabel(e.tensionSpread)})</span>
                     </td>
-                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 9, color: '#22C55E' }}>{rishiShortName(e.topBull)}</td>
-                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 9, color: '#EF4444' }}>{rishiShortName(e.topBear)}</td>
+                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 9, color: 'var(--accent)' }}>{rishiShortName(e.topBull)}</td>
+                    <td style={{ ...tdStyle, textAlign: 'center', fontSize: 9, color: 'var(--neg-fg)' }}>{rishiShortName(e.topBear)}</td>
                     <td style={{ ...tdStyle, textAlign: 'center' }}>
                       <button onClick={() => removeStock(e.symbol)} style={{ background: 'none', border: 'none', color: 'var(--text-ghost)', cursor: 'pointer', fontSize: 14 }}>
                         ✕
@@ -853,7 +853,7 @@ export default function CompareTab({ rows }: Props) {
                   }}
                 >
                   <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 4 }}>{rishi.toUpperCase()}</div>
-                  <div style={{ fontSize: 14, fontWeight: 800, color: '#D4AF37', fontFamily: 'monospace' }}>👑 {sym}</div>
+                  <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--accent)', fontFamily: 'monospace' }}>👑 {sym}</div>
                 </div>
               ))}
             </div>
@@ -895,7 +895,7 @@ export default function CompareTab({ rows }: Props) {
                           (ev.currentTarget as HTMLTableRowElement).style.background = 'transparent';
                         }}
                       >
-                        <td style={{ ...tdStyle, textAlign: 'left', color: '#94A3B8', fontSize: 10, fontFamily: 'sans-serif' }}>{rishi}</td>
+                        <td style={{ ...tdStyle, textAlign: 'left', color: 'var(--text-secondary)', fontSize: 10, fontFamily: 'sans-serif' }}>{rishi}</td>
                         {row.map((r, i) => (
                           <td key={r.sym} style={{ ...tdStyle, textAlign: 'center' }}>
                             <span
@@ -916,14 +916,14 @@ export default function CompareTab({ rows }: Props) {
                             </span>
                           </td>
                         ))}
-                        <td style={{ ...tdStyle, textAlign: 'center', color: '#D4AF37', fontWeight: 700, fontFamily: 'monospace', fontSize: 11 }}>{winner?.sym ?? '—'}</td>
+                        <td style={{ ...tdStyle, textAlign: 'center', color: 'var(--accent)', fontWeight: 700, fontFamily: 'monospace', fontSize: 11 }}>{winner?.sym ?? '—'}</td>
                       </tr>
                     );
                   })}
 
                   {/* CONSENSUS ROW */}
                   <tr style={{ borderTop: '2px solid rgba(212,175,55,0.3)', background: 'rgba(212,175,55,0.05)' }}>
-                    <td style={{ ...tdStyle, textAlign: 'left', color: '#D4AF37', fontWeight: 700, fontSize: 10 }}>{t("compare.rishiConsensus")}</td>
+                    <td style={{ ...tdStyle, textAlign: 'left', color: 'var(--accent)', fontWeight: 700, fontSize: 10 }}>{t("compare.rishiConsensus")}</td>
                     {enriched.map((e: any, i: number) => {
                       const observedC = enriched.map((x: any) => x.consensus).filter((c: number | null): c is number => typeof c === 'number');
                       const maxC = observedC.length ? Math.max(...observedC) : null;
@@ -936,7 +936,7 @@ export default function CompareTab({ rows }: Props) {
                         </td>
                       );
                     })}
-                    <td style={{ ...tdStyle, textAlign: 'center', color: '#D4AF37', fontWeight: 800, fontSize: 11 }}>
+                    <td style={{ ...tdStyle, textAlign: 'center', color: 'var(--accent)', fontWeight: 800, fontSize: 11 }}>
                       {[...enriched].sort((a: any, b: any) => (typeof b.consensus === 'number' ? b.consensus : -1) - (typeof a.consensus === 'number' ? a.consensus : -1))[0]?.symbol ?? '—'}
                     </td>
                   </tr>
@@ -963,7 +963,7 @@ export default function CompareTab({ rows }: Props) {
                     border: `1px solid ${typeof e.tensionSpread !== 'number' ? 'rgba(100,116,139,0.2)' : e.tensionSpread < 20 ? 'rgba(34,197,94,0.2)' : e.tensionSpread > 60 ? 'rgba(239,68,68,0.2)' : 'rgba(212,175,55,0.15)'}`,
                   }}
                 >
-                  <span style={{ fontFamily: 'monospace', fontWeight: 800, color: '#D4AF37', minWidth: 80 }}>{e.symbol}</span>
+                  <span style={{ fontFamily: 'monospace', fontWeight: 800, color: 'var(--accent)', minWidth: 80 }}>{e.symbol}</span>
                   <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{e.tension ?? '— spread not observed'}</span>
                   <div style={{ flex: 1, height: 6, background: 'rgba(30,41,59,0.6)', borderRadius: 3, minWidth: 80 }}>
                     <div
@@ -971,11 +971,11 @@ export default function CompareTab({ rows }: Props) {
                         width: `${typeof e.tensionSpread === 'number' ? Math.min(100, e.tensionSpread) : 0}%`,
                         height: '100%',
                         borderRadius: 3,
-                        background: typeof e.tensionSpread !== 'number' ? 'rgba(100,116,139,0.4)' : e.tensionSpread < 20 ? '#22C55E' : e.tensionSpread < 50 ? '#D4AF37' : '#EF4444',
+                        background: typeof e.tensionSpread !== 'number' ? 'rgba(100,116,139,0.4)' : e.tensionSpread < 20 ? 'var(--accent)' : e.tensionSpread < 50 ? 'var(--accent)' : 'var(--neg-fg)',
                       }}
                     />
                   </div>
-                  <span style={{ fontSize: 11, color: e.tensionSpread > 60 ? '#EF4444' : 'var(--text-muted)', fontFamily: 'monospace' }}>Spread: {typeof e.tensionSpread === 'number' ? e.tensionSpread : '—'}</span>
+                  <span style={{ fontSize: 11, color: e.tensionSpread > 60 ? 'var(--neg-fg)' : 'var(--text-muted)', fontFamily: 'monospace' }}>Spread: {typeof e.tensionSpread === 'number' ? e.tensionSpread : '—'}</span>
                   <span style={{ fontSize: 10, color: 'var(--text-ghost)' }}>
                     {typeof e.tensionSpread !== 'number' ? '— not observed' : e.tensionSpread < 20 ? '✅ Unanimous' : e.tensionSpread < 40 ? '🟡 Minor' : e.tensionSpread < 60 ? '🟠 Notable' : '🔴 Sharp'}
                   </span>
@@ -1040,7 +1040,7 @@ export default function CompareTab({ rows }: Props) {
                               background: heatBg(c.inv ? Math.max(0, c.hi - c.val + c.lo) : c.val, c.lo, c.hi),
                               fontFamily: 'monospace',
                               fontWeight: 600,
-                              color: '#E2E8F0',
+                              color: 'var(--text-primary)',
                             }}
                           >
                             {c.val > 0 ? c.val.toFixed(c.val > 10 ? 0 : 1) : '—'}
@@ -1115,7 +1115,7 @@ export default function CompareTab({ rows }: Props) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <div>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: 1 }}>{t("compare.historicalPerformanceAnalysis")}</div>
-                <div style={{ fontSize: 13, color: '#D4AF37' }}>Normalized Total Return — {histTF} Period</div>
+                <div style={{ fontSize: 13, color: 'var(--accent)' }}>Normalized Total Return — {histTF} Period</div>
               </div>
               <div style={{ display: 'flex', gap: 6 }}>
                 {(['1Y','3Y','5Y'] as const).map(tf => (
@@ -1129,7 +1129,7 @@ export default function CompareTab({ rows }: Props) {
                       fontWeight: histTF === tf ? 700 : 400,
                       background: histTF === tf ? 'rgba(212,175,55,0.15)' : 'transparent',
                       border: histTF === tf ? '1px solid rgba(212,175,55,0.4)' : '1px solid rgba(30,41,59,0.6)',
-                      color: histTF === tf ? '#D4AF37' : 'var(--text-muted)',
+                      color: histTF === tf ? 'var(--accent)' : 'var(--text-muted)',
                       cursor: 'pointer'
                     }}
                   >{tf}</button>
@@ -1168,12 +1168,12 @@ export default function CompareTab({ rows }: Props) {
                         .sort((a: any, b: any) => b.ret - a.ret)
                         .map((e: any, idx: number) => (
                           <tr key={e.symbol} style={{ borderBottom: '1px solid rgba(30,41,59,0.4)' }}>
-                            <td style={{ ...tdStyle, textAlign: 'center', fontWeight: 700, color: '#D4AF37' }}>{idx + 1}</td>
+                            <td style={{ ...tdStyle, textAlign: 'center', fontWeight: 700, color: 'var(--accent)' }}>{idx + 1}</td>
                             <td style={{ ...tdStyle, textAlign: 'left', fontWeight: 700, color: STOCK_COLORS[enriched.indexOf(e) % STOCK_COLORS.length] }}>{e.symbol}</td>
                             <td style={{ ...tdStyle, textAlign: 'left', color: 'var(--text-muted)', fontSize: 11 }}>{e.sector}</td>
                             <td style={{ ...tdStyle, textAlign: 'right', fontWeight: 700, color: changeColor(e.ret) }}>{e.ret >= 0 ? '+' : ''}{e.ret.toFixed(1)}%</td>
                             <td style={{ ...tdStyle, textAlign: 'right', color: scoreColor(e.consensus) }}>{e.consensus}</td>
-                            <td style={{ ...tdStyle, textAlign: 'center', fontSize: 10, color: '#94A3B8' }}>{e.category}</td>
+                            <td style={{ ...tdStyle, textAlign: 'center', fontSize: 10, color: 'var(--text-secondary)' }}>{e.category}</td>
                           </tr>
                         ))}
                     </tbody>
@@ -1188,13 +1188,13 @@ export default function CompareTab({ rows }: Props) {
         <div style={{ ...cardStyle, display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
           <div>
             <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 1 }}>{t("compare.disagreementIndex")}</div>
-            <div style={{ fontSize: 22, fontWeight: 900, fontFamily: 'monospace', color: typeof disagreementIndex !== 'number' ? 'var(--text-muted)' : disagreementIndex > 60 ? '#EF4444' : disagreementIndex > 30 ? '#D4AF37' : '#22C55E' }}>
+            <div style={{ fontSize: 22, fontWeight: 900, fontFamily: 'monospace', color: typeof disagreementIndex !== 'number' ? 'var(--text-muted)' : disagreementIndex > 60 ? 'var(--neg-fg)' : disagreementIndex > 30 ? 'var(--accent)' : 'var(--accent)' }}>
               {typeof disagreementIndex === 'number' ? disagreementIndex : '—'}
               <span style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 4 }}>{typeof disagreementIndex === 'number' ? '/100' : 'not observed'}</span>
             </div>
           </div>
           <div style={{ flex: 1, minWidth: 200 }}>
-            <div style={{ fontSize: 11, color: '#94A3B8' }}>
+            <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
               {typeof disagreementIndex !== 'number'
                 ? 'No observed verdict spread — the disagreement metric is unavailable for this set.'
                 : disagreementIndex < 20

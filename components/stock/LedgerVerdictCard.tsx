@@ -44,7 +44,7 @@ function istStamp(iso: string): string {
 }
 
 function scoreColor(score: number): string {
-  return score >= 75 ? "#22C55E" : score >= 55 ? "#D4AF37" : "#EF4444";
+  return score >= 75 ? "var(--accent)" : score >= 55 ? "var(--accent)" : "var(--neg-fg)";
 }
 
 export function LedgerVerdictCard({ verdict }: { verdict: ProducedVerdict }) {
@@ -86,7 +86,7 @@ export function LedgerVerdictCard({ verdict }: { verdict: ProducedVerdict }) {
         This page&apos;s own metrics are illustrative seed data, so the page does not recompute a verdict from
         them. The number above is what the day&apos;s production run recorded, against the inputs it recorded —
         it is not derived from the placeholder fundamentals shown here, and it is not investment advice. See{" "}
-        <Link href="/methodology" style={{ color: "#D4AF37" }}>
+        <Link href="/methodology" style={{ color: "var(--accent)" }}>
           methodology
         </Link>
         .

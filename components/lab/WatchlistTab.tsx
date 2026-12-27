@@ -40,11 +40,11 @@ const STORAGE_KEY = 'rishi_watchlist_v3';
 
 function scoreColor(s: number | null): string {
   if (typeof s !== 'number' || !Number.isFinite(s)) return 'var(--text-muted)';
-  return s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444';
+  return s >= 75 ? 'var(--accent)' : s >= 55 ? 'var(--accent)' : 'var(--neg-fg)';
 }
 
 function changeColor(v: number): string {
-  return v > 0 ? '#22C55E' : v < 0 ? '#EF4444' : 'var(--text-muted)';
+  return v > 0 ? 'var(--accent)' : v < 0 ? 'var(--neg-fg)' : 'var(--text-muted)';
 }
 
 function convictionLabel(c: number | null): string {
@@ -54,7 +54,7 @@ function convictionLabel(c: number | null): string {
 
 function convictionColor(c: number | null): string {
   if (c === null) return 'var(--text-muted)';
-  return c >= 9 ? '#22C55E' : c >= 7 ? '#D4AF37' : c >= 5 ? '#94A3B8' : '#EF4444';
+  return c >= 9 ? 'var(--accent)' : c >= 7 ? 'var(--accent)' : c >= 5 ? 'var(--text-secondary)' : 'var(--neg-fg)';
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -192,10 +192,10 @@ export default function WatchlistTab({ rows }: Props) {
 
   const inputStyle: React.CSSProperties = {
     padding: '8px 12px',
-    background: 'rgba(15,23,42,0.8)',
-    border: '1px solid rgba(212,175,55,0.3)',
+    background: 'var(--bg-elevated)',
+    border: '1px solid var(--border-subtle)',
     borderRadius: 6,
-    color: '#E2E8F0',
+    color: 'var(--text-primary)',
     fontSize: 13,
     fontFamily: 'monospace',
     width: '100%',
@@ -206,7 +206,7 @@ export default function WatchlistTab({ rows }: Props) {
     background: 'rgba(212,175,55,0.15)',
     border: '1px solid rgba(212,175,55,0.4)',
     borderRadius: 6,
-    color: '#D4AF37',
+    color: 'var(--accent)',
     fontSize: 12,
     fontFamily: 'monospace',
     cursor: 'pointer',
@@ -219,7 +219,7 @@ export default function WatchlistTab({ rows }: Props) {
 
       {/* Toast */}
       {toast && (
-        <div style={{ position: 'fixed', top: 24, right: 24, zIndex: 9999, padding: '14px 20px', background: 'rgba(15,23,42,0.97)', border: '1px solid rgba(34,197,94,0.4)', borderRadius: 10, color: '#22C55E', fontSize: 13, fontFamily: 'monospace', boxShadow: '0 4px 24px rgba(0,0,0,0.4)', maxWidth: 400 }}>
+        <div style={{ position: 'fixed', top: 24, right: 24, zIndex: 9999, padding: '14px 20px', background: 'var(--bg-surface)', border: '1px solid var(--accent)', borderRadius: 10, color: 'var(--accent)', fontSize: 13, fontFamily: 'monospace', boxShadow: '0 4px 24px rgba(0,0,0,0.4)', maxWidth: 400 }}>
           {toast}
         </div>
       )}
@@ -227,19 +227,19 @@ export default function WatchlistTab({ rows }: Props) {
       {/* Promote Dialog */}
       {promoteDialog && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 9998, background: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={() => setPromoteDialog(null)}>
-          <div style={{ background: '#0F172A', border: '1px solid rgba(212,175,55,0.4)', borderRadius: 12, padding: 28, minWidth: 360, maxWidth: 440 }} onClick={e => e.stopPropagation()}>
-            <div style={{ fontSize: 16, fontWeight: 900, color: '#D4AF37', marginBottom: 4, fontFamily: 'monospace' }}>
+          <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: 12, padding: 28, minWidth: 360, maxWidth: 440 }} onClick={e => e.stopPropagation()}>
+            <div style={{ fontSize: 16, fontWeight: 900, color: 'var(--accent)', marginBottom: 4, fontFamily: 'monospace' }}>
               {t('watchlist.promotePromote')} {promoteDialog.symbol} → {t('watchlist.promoteHoldings')}
             </div>
             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 20 }}>{rowMap.get(promoteDialog.symbol)?.name ?? ''}</div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
               <div style={{ padding: 12, background: 'rgba(30,41,59,0.6)', borderRadius: 8 }}>
                 <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>LTP</div>
-                <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 18, color: '#E2E8F0' }}>{promoteDialog.avgPrice.toLocaleString('en-IN')}</div>
+                <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 18, color: 'var(--text-primary)' }}>{promoteDialog.avgPrice.toLocaleString('en-IN')}</div>
               </div>
               <div style={{ padding: 12, background: 'rgba(30,41,59,0.6)', borderRadius: 8 }}>
                 <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>TOTAL</div>
-                <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 18, color: '#D4AF37' }}>{(promoteDialog.shares * promoteDialog.avgPrice).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</div>
+                <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 18, color: 'var(--accent)' }}>{(promoteDialog.shares * promoteDialog.avgPrice).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</div>
               </div>
             </div>
             <div style={{ marginBottom: 16 }}>
@@ -252,15 +252,15 @@ export default function WatchlistTab({ rows }: Props) {
               {[5000, 10000, 25000, 50000, 100000].map(amt => {
                 const qty = Math.max(1, Math.round(amt / promoteDialog.avgPrice));
                 return (
-                  <button key={amt} onClick={() => setPromoteDialog({ ...promoteDialog, shares: qty })} style={{ padding: '6px 10px', background: 'rgba(30,41,59,0.6)', border: '1px solid rgba(30,41,59,0.8)', borderRadius: 6, color: '#94A3B8', fontSize: 11, cursor: 'pointer', fontFamily: 'monospace' }}>
+                  <button key={amt} onClick={() => setPromoteDialog({ ...promoteDialog, shares: qty })} style={{ padding: '6px 10px', background: 'rgba(30,41,59,0.6)', border: '1px solid rgba(30,41,59,0.8)', borderRadius: 6, color: 'var(--text-secondary)', fontSize: 11, cursor: 'pointer', fontFamily: 'monospace' }}>
                     {amt >= 100000 ? '1L' : `${amt / 1000}k`} ({qty}sh)
                   </button>
                 );
               })}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
-              <input type="checkbox" id="keepInWl" checked={promoteDialog.keepInWatchlist} onChange={e => setPromoteDialog({ ...promoteDialog, keepInWatchlist: e.target.checked })} style={{ accentColor: '#D4AF37', width: 16, height: 16 }} />
-              <label htmlFor="keepInWl" style={{ fontSize: 12, color: '#94A3B8', cursor: 'pointer' }}>{t('watchlist.promoteKeepInWatchlist')}</label>
+              <input type="checkbox" id="keepInWl" checked={promoteDialog.keepInWatchlist} onChange={e => setPromoteDialog({ ...promoteDialog, keepInWatchlist: e.target.checked })} style={{ accentColor: 'var(--accent)', width: 16, height: 16 }} />
+              <label htmlFor="keepInWl" style={{ fontSize: 12, color: 'var(--text-secondary)', cursor: 'pointer' }}>{t('watchlist.promoteKeepInWatchlist')}</label>
             </div>
             <div style={{ display: 'flex', gap: 10 }}>
               <button onClick={confirmPromote} style={{ ...btnGold, flex: 1, padding: '12px 16px', fontSize: 13, fontWeight: 900, letterSpacing: 2 }}>{t('watchlist.promoteConfirm')}</button>
@@ -286,7 +286,7 @@ export default function WatchlistTab({ rows }: Props) {
                 style={inputStyle}
               />
               {showDropdown && searchQuery.trim().length > 0 && (
-                <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 4, maxHeight: 280, overflowY: 'auto', background: 'rgba(15,23,42,0.98)', border: '1px solid rgba(212,175,55,0.4)', borderRadius: 6, zIndex: 1000, boxShadow: '0 8px 24px rgba(0,0,0,0.4)' }}>
+                <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 4, maxHeight: 280, overflowY: 'auto', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: 6, zIndex: 1000, boxShadow: '0 8px 24px rgba(0,0,0,0.4)' }}>
                   {rows
                     .filter(stock => {
                       const q = searchQuery.toLowerCase();
@@ -311,7 +311,7 @@ export default function WatchlistTab({ rows }: Props) {
                         >
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <div>
-                              <div style={{ fontFamily: 'monospace', fontWeight: 800, color: alreadyAdded ? 'var(--text-muted)' : '#D4AF37', fontSize: 13 }}>{sym}</div>
+                              <div style={{ fontFamily: 'monospace', fontWeight: 800, color: alreadyAdded ? 'var(--text-muted)' : 'var(--accent)', fontSize: 13 }}>{sym}</div>
                               <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>{stock.name} · {stock.sector}</div>
                             </div>
                             {alreadyAdded && <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>Already added</div>}
@@ -330,7 +330,7 @@ export default function WatchlistTab({ rows }: Props) {
             </div>
             <button onClick={addItem} style={btnGold}>+ Add</button>
           </div>
-          {error && <div style={{ marginTop: 8, fontSize: 12, color: '#EF4444' }}>{error}</div>}
+          {error && <div style={{ marginTop: 8, fontSize: 12, color: 'var(--neg-fg)' }}>{error}</div>}
         </div>
         <div style={{ minWidth: 200 }}>
           {/* ENG-4 (round 55): the visible SORT text is the select's programmatic
@@ -379,10 +379,10 @@ export default function WatchlistTab({ rows }: Props) {
                   <Fragment key={i.symbol}>
                     <tr style={{ borderBottom: isExpanded ? 'none' : '1px solid rgba(30,41,59,0.4)', background: isExpanded ? 'rgba(212,175,55,0.04)' : 'transparent' }}>
                       <td style={{ padding: '12px 12px' }}>
-                        <Link href={`/stock/${i.symbol}`} style={{ color: '#D4AF37', textDecoration: 'none', fontWeight: 800, fontFamily: 'monospace', fontSize: 13 }}>{i.symbol}</Link>
+                        <Link href={`/stock/${i.symbol}`} style={{ color: 'var(--accent)', textDecoration: 'none', fontWeight: 800, fontFamily: 'monospace', fontSize: 13 }}>{i.symbol}</Link>
                         <div style={{ fontSize: 10, color: 'var(--text-ghost)', marginTop: 2 }}>{i.row?.name ?? '—'}</div>
                       </td>
-                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#E2E8F0', fontWeight: 700 }}>{i.live != null ? i.live.toLocaleString('en-IN') : '\u2014'}</td>
+                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-primary)', fontWeight: 700 }}>{i.live != null ? i.live.toLocaleString('en-IN') : '\u2014'}</td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: i.changePct === null ? 'var(--text-muted)' : changeColor(i.changePct), fontWeight: 700 }}>
                         {formatChangePct(i.changePct)}
                       </td>
@@ -405,13 +405,13 @@ export default function WatchlistTab({ rows }: Props) {
                           {convictionLabel(i.combinedConviction)} · You: {i.userConviction} · Rishi: {i.rishiConviction === null ? '—' : i.rishiConviction}
                         </div>
                       </td>
-                      <td style={{ padding: '12px 12px', fontSize: 11, color: '#22C55E', fontWeight: 700 }}>{i.topBull}</td>
+                      <td style={{ padding: '12px 12px', fontSize: 11, color: 'var(--accent)', fontWeight: 700 }}>{i.topBull}</td>
                       <td style={{ padding: '12px 12px' }}>
                         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                           <button onClick={() => openPromoteDialog(i.symbol)} style={btnGold}>{t('watchlist.promote')}</button>
                           <button
                             onClick={() => setExpandedSymbol(isExpanded ? null : i.symbol)}
-                            style={{ background: isExpanded ? 'rgba(212,175,55,0.12)' : 'none', border: '1px solid rgba(30,41,59,0.8)', borderRadius: 4, color: isExpanded ? '#D4AF37' : 'var(--text-muted)', cursor: 'pointer', fontSize: 11, padding: '4px 8px' }}
+                            style={{ background: isExpanded ? 'rgba(212,175,55,0.12)' : 'none', border: '1px solid rgba(30,41,59,0.8)', borderRadius: 4, color: isExpanded ? 'var(--accent)' : 'var(--text-muted)', cursor: 'pointer', fontSize: 11, padding: '4px 8px' }}
                           >
                             {isExpanded ? '▲ Hide' : '▼ Thesis'}
                           </button>
@@ -422,14 +422,14 @@ export default function WatchlistTab({ rows }: Props) {
 
                     {isExpanded && (
                       <tr key={`${i.symbol}-detail`} style={{ borderBottom: '1px solid rgba(30,41,59,0.4)' }}>
-                        <td colSpan={7} style={{ padding: '20px 16px 24px', background: 'rgba(15,23,42,0.3)' }}>
+                        <td colSpan={7} style={{ padding: '20px 16px 24px', background: 'var(--bg-elevated)' }}>
                           <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: 2, color: 'var(--text-ghost)', marginBottom: 8 }}>INVESTMENT THESIS</div>
                           <textarea
                             value={i.notes ?? ''}
                             onChange={e => updateField(i.symbol, 'notes', e.target.value)}
                             placeholder="Write your thesis — why you like this idea, key risks, timeline, target price…"
                             rows={4}
-                            style={{ width: '100%', padding: '10px 12px', background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(212,175,55,0.2)', borderRadius: 6, color: '#E2E8F0', fontSize: 12, fontFamily: 'monospace', resize: 'vertical', lineHeight: 1.6, boxSizing: 'border-box' }}
+                            style={{ width: '100%', padding: '10px 12px', background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)', borderRadius: 6, color: 'var(--text-primary)', fontSize: 12, fontFamily: 'monospace', resize: 'vertical', lineHeight: 1.6, boxSizing: 'border-box' }}
                           />
                         </td>
                       </tr>

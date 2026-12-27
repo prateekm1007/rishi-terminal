@@ -43,21 +43,21 @@ import { TICKER_SYMS, TOP_CRYPTO, WORLD_MARKETS, STATS } from "@/lib/dashboardSy
 /* ── Style Helpers ─────────────────────────────────────────── */
 
 const C = {
-  bgVoid:   "#020408",
-  bgPage:   "#0A0F1C",
-  bgCard:   "rgba(17,24,39,0.85)",
-  bgElevated:"rgba(31,41,59,0.6)",
-  gold:     "#D4AF37",
-  goldLight:"#E8CB6A",
-  purple:   "#8B5CF6",
-  green:    "#22C55E",
-  red:      "#EF4444",
-  amber:    "#F59E0B",
-  text:     "#F8FAFC",
-  textSec:  "#94A3B8",
+  bgVoid:   "var(--bg-canvas)",
+  bgPage:   "var(--bg-canvas)",
+  bgCard:   "var(--bg-surface)",
+  bgElevated:"var(--bg-elevated)",
+  gold:     "var(--accent)",
+  goldLight:"var(--accent)",
+  purple:   "var(--info-cyan)",
+  green:    "var(--accent)",
+  red:      "var(--neg-fg)",
+  amber:    "var(--warn-fg)",
+  text:     "var(--text-primary)",
+  textSec:  "var(--text-secondary)",
   textMuted:"var(--text-muted)",
-  border:   "rgba(30,41,59,0.8)",
-  borderGold:"rgba(212,175,55,0.2)",
+  border:   "var(--border-subtle)",
+  borderGold:"var(--border-subtle)",
 };
 
 const serif = '"Cinzel","Playfair Display",Georgia,serif';
@@ -194,8 +194,8 @@ export default function DashboardClient({ rotatingStocks, rotatingShorts, stockO
 
       {/* ── LIVE TICKER ────────────────────────────────────── */}
       <div style={{
-        background:"rgba(2,4,8,0.97)",
-        borderBottom:"1px solid rgba(212,175,55,0.12)",
+        background:"var(--bg-surface)",
+        borderBottom:"1px solid var(--border-subtle)",
         overflow:"hidden", padding:"10px 0",
         boxShadow:"0 4px 20px rgba(0,0,0,0.4)",
       }}>
@@ -241,8 +241,8 @@ export default function DashboardClient({ rotatingStocks, rotatingShorts, stockO
 
       {/* ── TOP BAR ────────────────────────────────────────── */}
       <div style={{
-        background:"rgba(5,8,16,0.8)",
-        borderBottom:"1px solid rgba(212,175,55,0.06)",
+        background:"var(--bg-elevated)",
+        borderBottom:"1px solid var(--border-subtle)",
         padding:"8px 32px", backdropFilter:"blur(12px)",
       }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
@@ -255,7 +255,7 @@ export default function DashboardClient({ rotatingStocks, rotatingShorts, stockO
             {marketLabel ? (
               <>
                 <div style={{ width:"7px",height:"7px",borderRadius:"50%",background:statusColor(marketState),boxShadow:`0 0 8px ${marketState === "live" ? "rgba(34,197,94,0.7)" : "rgba(100,116,139,0.5)"}` }} className={marketState === "live" ? "animate-pulse" : undefined} />
-                <span style={{ color:statusColor(marketState), fontSize:"12px", fontWeight:600, letterSpacing:"0.03em" }}>{marketLabel}</span>
+                <span style={{ color: marketState === "live" ? "var(--accent)" : marketState === "cached" ? "var(--warn-fg)" : "var(--text-secondary)", fontSize:"12px", fontWeight:600, letterSpacing:"0.03em" }}>{marketLabel}</span>
               </>
             ) : (
               /* X3 (Round 11): before any quote exists the bar says what is
@@ -295,8 +295,9 @@ export default function DashboardClient({ rotatingStocks, rotatingShorts, stockO
             <div>
               <h1 style={{
                 fontFamily:serif, fontSize:"44px", fontWeight:900, lineHeight:1.1,
-                background:"linear-gradient(135deg,#A88B20 0%,#D4AF37 40%,#A78BFA 100%)",
-                WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent",
+                background:"none",
+                WebkitBackgroundClip:"unset", WebkitTextFillColor:"unset",
+                color:"var(--text-primary)",
                 letterSpacing:"-0.01em", margin:0,
               }}>Rishi Terminal</h1>
               <div style={{ color:C.gold, fontSize:"11px", fontWeight:600, letterSpacing:"0.15em", marginTop:"4px", fontFamily:sans }}>
@@ -329,18 +330,18 @@ export default function DashboardClient({ rotatingStocks, rotatingShorts, stockO
                 fontWeight: b.primary ? 700 : 600, fontSize:"14px",
                 fontFamily:sans, textDecoration:"none",
                 background: b.primary
-                  ? "linear-gradient(135deg,#A88B20,#D4AF37)"
+                  ? "var(--btn-bg)"
                   : b.outline
                   ? "transparent"
                   : b.ghost
                   ? "transparent"
-                  : "rgba(31,41,59,0.7)",
-                color: b.primary ? "#0A0F1C" : b.outline ? C.gold : b.ghost ? C.textMuted : C.text,
+                  : "var(--bg-elevated)",
+                color: b.primary ? "var(--btn-fg)" : b.outline ? C.gold : b.ghost ? C.textMuted : C.text,
                 border: b.primary
                   ? "none"
                   : b.outline
-                  ? "1px solid rgba(212,175,55,0.4)"
-                  : "1px solid rgba(51,65,85,0.4)",
+                  ? "1px solid var(--border-subtle)"
+                  : "1px solid var(--border-subtle)",
                 boxShadow: b.primary ? "0 4px 20px rgba(212,175,55,0.3)" : "none",
               }}>
                 {b.label}

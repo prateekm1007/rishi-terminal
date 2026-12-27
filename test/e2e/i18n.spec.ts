@@ -51,13 +51,12 @@ test.describe('R4-06 i18n', () => {
     await page.locator('button', { hasText: 'हिंदी' }).last().click();
 
     // Known translated strings render (nav switches to Hindi —
-    // "डैशबोर्ड" = dashboard; the sidebar logo is brand text, not a
-    // catalog key).
-    await expect(page.getByText('डैशबोर्ड', { exact: false }).first()).toBeVisible({ timeout: 15_000 });
+    // "आज" = Today; the brand mark is not a catalog key).
+    await expect(page.getByText('आज', { exact: false }).first()).toBeVisible({ timeout: 15_000 });
 
     // Persistence: the same browser, reloaded, stays Hindi.
     await page.reload();
-    await expect(page.getByText('डैशबोर्ड', { exact: false }).first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('आज', { exact: false }).first()).toBeVisible({ timeout: 15_000 });
     expect(await page.evaluate(() => localStorage.getItem('rishi_locale'))).toBe('hi');
 
     // And back to English for hygiene.

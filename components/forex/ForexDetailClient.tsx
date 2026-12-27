@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FOREX_MACRO_RISHIS } from '../../lib/forex/roster'; // PR-U: canonical roster
 // Audit 2026-12-27: the lens formulas are pure and live beside the roster,
 // so the roster and the maths can never name different Rishis.
@@ -17,10 +17,14 @@ import { presentationState, priceChartHeading } from '../../lib/pricePresentatio
 import { ProvenanceChip, chipStateForPresentation } from '../shared/ProvenanceChip';
 
 const TABS = [
-  { id: 'overview',   label: 'Overview',       desc: 'Rates & Fundamentals'        },
-  { id: 'technical',  label: 'Technicals',     desc: 'Indicators & Signals'        },
-  { id: 'wisdom',     label: 'Macro Wisdom',   desc: 'Central Bank & Economic Analysis' },
-  { id: 'knowledge',  label: 'Knowledge Graph', desc: 'Bulls vs Bears & Edge'      },
+  { id: 'overview',     label: 'Overview',         desc: 'Pair snapshot' },
+  { id: 'fundamentals', label: 'Rates & Fund.',    desc: 'Rates and forwards' },
+  { id: 'technical',    label: 'Technicals',       desc: 'Chart' },
+  { id: 'indicators',   label: 'Indicators',       desc: 'Carry, PPP, volatility' },
+  { id: 'wisdom',       label: 'Macro Wisdom',     desc: 'Macro lenses' },
+  { id: 'central-bank', label: 'Central Bank',     desc: 'Policy stance' },
+  { id: 'knowledge',    label: 'Knowledge Graph',  desc: 'Macro graph' },
+  { id: 'bulls-bears',  label: 'Bulls vs Bears',   desc: 'Edge' },
 ];
 
 // PR-U: ONE canonical forex macro roster (lib/forex/roster) — this list
@@ -34,6 +38,10 @@ function scoreColor(s: number | null) { return s === null ? 'var(--text-muted)' 
 export function ForexDetailClient({ pair }: { pair: ForexPair }) {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState('overview');
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab) setActiveTab(tab === 'technicals' ? 'technical' : tab);
+  }, []);
   const [showGraph, setShowGraph] = useState(false);
   const forexSymbol = `${pair.baseCurrency}/${pair.quoteCurrency}`;
 const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
@@ -194,6 +202,9 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
               </div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Spread: {hasLiveSpot && livePair.spread !== null ? livePair.spread.toFixed(4) : '—'}</div>
               <div style={{ marginTop: 6 }}><ProvenanceChip state={chipStateForPresentation(spotPresentationState)} /></div>
+              <div className="bento-card" style={{ marginTop: 12, textAlign: 'left', borderColor: 'var(--warn-border)', background: 'var(--bg-elevated)' }}>
+                Heuristic-Reference Disclaimer (Required): Displayed macro-Rishi scores are deterministic heuristic references — NOT the canonical Rishi consensus engine.
+              </div>
             </div>
           </div>
         </div>
@@ -217,7 +228,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
       <div className="content-wrapper" style={{ padding: '28px 24px' }}>
 
         {/* OVERVIEW TAB */}
-        {activeTab === 'overview' && (
+        {(activeTab === 'overview' || activeTab === 'fundamentals') && (
           <div style={{ display: 'grid', gap: 20 }}>
 
             {/* Macro Consensus Hero */}
@@ -299,7 +310,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
         )}
 
         {/* TECHNICAL TAB */}
-        {activeTab === 'technical' && (
+        {(activeTab === 'technical' || activeTab === 'technicals' || activeTab === 'indicators') && (
           <div style={{ display: 'grid', gap: 20 }}>
 
             {/* Chart heading derives from the observation state (audit
@@ -431,7 +442,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
 
 
         {/* WISDOM TAB */}
-        {activeTab === 'wisdom' && (
+        {(activeTab === 'wisdom' || activeTab === 'central-bank') && (
           <div style={{ display: 'grid', gap: 20 }}>
 
             {/* Central Bank Policy */}
@@ -526,7 +537,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
         )}
 
         {/* KNOWLEDGE GRAPH TAB */}
-        {activeTab === 'knowledge' && (
+        {(activeTab === 'knowledge' || activeTab === 'bulls-bears') && (
           <div style={{ display: 'grid', gap: 20 }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
               <div className="card-sacred" style={{ padding: 24, borderTop: '2px solid #22C55E' }}>

@@ -149,7 +149,7 @@ export default function SignInPage() {
                 transition: 'all 0.2s',
               }}
             >
-              {loading ? '⏳ Sending link...' : '→ Continue with Email'}
+              {loading ? 'Sending link...' : 'Continue with Email'}
             </button>
 
             {error && (

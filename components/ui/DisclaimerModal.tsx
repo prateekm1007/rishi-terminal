@@ -27,8 +27,8 @@ export function DisclaimerModal({ onAccept, sourceLine }: Props) {
     padding: '16px',
   }}>
     <div style={{
-      background: '#0A0F1C',
-      border: '1px solid #D4AF37',
+      background: 'var(--bg-surface)',
+      border: '1px solid var(--accent)',
       borderRadius: '8px',
       maxWidth: '560px',
       width: '100%',
@@ -39,7 +39,7 @@ export function DisclaimerModal({ onAccept, sourceLine }: Props) {
         <span style={{ fontSize: '22px' }}>⚠️</span>
         <h2 style={{
           margin: 0,
-          color: '#D4AF37',
+          color: 'var(--accent)',
           fontSize: '16px',
           fontFamily: 'monospace',
           fontWeight: 700,
@@ -61,8 +61,8 @@ export function DisclaimerModal({ onAccept, sourceLine }: Props) {
           borderRadius: '6px',
           padding: '12px 16px',
         }}>
-          <p style={{ margin: 0, color: '#CBD5E1', fontSize: '13px', lineHeight: 1.6 }}>
-            <strong style={{ color: '#D4AF37' }}>NOT INVESTMENT ADVICE.</strong>{' '}
+          <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '13px', lineHeight: 1.6 }}>
+            <strong style={{ color: 'var(--accent)' }}>NOT INVESTMENT ADVICE.</strong>{' '}
             Rishi Terminal is an educational research platform. All data, scores, AI insights,
             and analysis are for <strong>informational purposes only</strong> and do not
             constitute financial, investment, legal, or tax advice.
@@ -75,8 +75,8 @@ export function DisclaimerModal({ onAccept, sourceLine }: Props) {
           borderRadius: '6px',
           padding: '12px 16px',
         }}>
-          <p style={{ margin: 0, color: '#CBD5E1', fontSize: '13px', lineHeight: 1.6 }}>
-            <strong style={{ color: '#D4AF37' }}>PAST PERFORMANCE ≠ FUTURE RESULTS.</strong>{' '}
+          <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '13px', lineHeight: 1.6 }}>
+            <strong style={{ color: 'var(--accent)' }}>PAST PERFORMANCE ≠ FUTURE RESULTS.</strong>{' '}
             All stock scores, fundamentals, and technical indicators shown are algorithmic
             opinions — not buy/sell recommendations. Markets carry risk of capital loss.
           </p>
@@ -88,8 +88,8 @@ export function DisclaimerModal({ onAccept, sourceLine }: Props) {
           borderRadius: '6px',
           padding: '12px 16px',
         }}>
-          <p style={{ margin: 0, color: '#CBD5E1', fontSize: '13px', lineHeight: 1.6 }}>
-            <strong style={{ color: '#D4AF37' }}>DATA SOURCES.</strong>{' '}
+          <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '13px', lineHeight: 1.6 }}>
+            <strong style={{ color: 'var(--accent)' }}>DATA SOURCES.</strong>{' '}
             {sourceLine}
             Data may be delayed or incomplete. Always verify from official exchange sources
             before making decisions. Consult a SEBI-registered financial advisor.
@@ -101,8 +101,8 @@ export function DisclaimerModal({ onAccept, sourceLine }: Props) {
         onClick={onAccept}
         style={{
           width: '100%',
-          background: '#D4AF37',
-          color: '#000',
+          background: 'var(--btn-bg)',
+          color: 'var(--btn-fg)',
           border: 'none',
           borderRadius: '6px',
           padding: '13px 24px',

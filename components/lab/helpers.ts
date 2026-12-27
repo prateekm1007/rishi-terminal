@@ -43,11 +43,11 @@ export const fmtPct = (n: number | null | undefined): string => {
 
 export const plColor = (n: number | null | undefined): string =>
   n === null || n === undefined || !Number.isFinite(n)
-    ? '#94A3B8'
-    : n > 0 ? '#22C55E' : n < 0 ? '#EF4444' : '#94A3B8';
+    ? 'var(--text-secondary)'
+    : n > 0 ? 'var(--accent)' : n < 0 ? 'var(--neg-fg)' : 'var(--text-secondary)';
 
 export const scoreColor = (s: number): string =>
-  s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444';
+  s >= 75 ? 'var(--accent)' : s >= 55 ? 'var(--accent)' : 'var(--neg-fg)';
 
 export const scoreLabel = (s: number): string =>
   s >= 75 ? 'High Conviction' : s >= 55 ? 'Balanced' : s >= 35 ? 'Conflict' : 'Low Conviction';
@@ -89,15 +89,15 @@ export function computeMacroRegimeFit(positions: readonly RegimePosition[]): Mac
     else if (DEFENSIVE_SECTORS.has(sector)) defensive += p.value;
     else if (GROWTH_SECTORS.has(sector)) growth += p.value;
   }
-  if (total <= 0) return { cyclical: 0, defensive: 0, growth: 0, label: 'Neutral', color: '#94A3B8' };
+  if (total <= 0) return { cyclical: 0, defensive: 0, growth: 0, label: 'Neutral', color: 'var(--text-secondary)' };
   const cyclicalPct = Math.round((cyclical / total) * 100);
   const defensivePct = Math.round((defensive / total) * 100);
   const growthPct = Math.round((growth / total) * 100);
 
   let label = 'Balanced';
-  let color = '#D4AF37';
+  let color = 'var(--accent)';
   if (cyclicalPct > 55) { label = 'Pro-Cyclical (Rising rates risk)'; color = '#F97316'; }
-  else if (defensivePct > 55) { label = 'Defensive (Growth slowdown hedge)'; color = '#22C55E'; }
+  else if (defensivePct > 55) { label = 'Defensive (Growth slowdown hedge)'; color = 'var(--accent)'; }
   else if (growthPct > 55) { label = 'Growth-led (export/tech exposure)'; color = '#38BDF8'; }
   else if (Math.abs(cyclicalPct - defensivePct) < 15) { label = 'Balanced Macro Exposure'; color = '#38BDF8'; }
 

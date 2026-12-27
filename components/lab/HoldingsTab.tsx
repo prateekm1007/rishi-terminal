@@ -22,11 +22,11 @@ function formatCurrency(n: number): string {
 }
 
 function plColor(pl: number): string {
-  return pl > 0 ? '#22C55E' : pl < 0 ? '#EF4444' : 'var(--text-muted)';
+  return pl > 0 ? 'var(--accent)' : pl < 0 ? 'var(--neg-fg)' : 'var(--text-muted)';
 }
 
 function scoreColor(s: number): string {
-  return s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444';
+  return s >= 75 ? 'var(--accent)' : s >= 55 ? 'var(--accent)' : 'var(--neg-fg)';
 }
 
 interface Props {
@@ -143,7 +143,7 @@ export default function HoldingsTab({ rows }: Props) {
     background: 'rgba(15,23,42,0.8)',
     border: '1px solid rgba(212,175,55,0.3)',
     borderRadius: 6,
-    color: '#E2E8F0',
+    color: 'var(--text-primary)',
     fontSize: 13,
     fontFamily: 'monospace',
     width: '100%',
@@ -154,7 +154,7 @@ export default function HoldingsTab({ rows }: Props) {
     background: 'rgba(212,175,55,0.15)',
     border: '1px solid rgba(212,175,55,0.4)',
     borderRadius: 6,
-    color: '#D4AF37',
+    color: 'var(--accent)',
     fontSize: 12,
     fontFamily: 'monospace',
     cursor: 'pointer',
@@ -177,7 +177,7 @@ export default function HoldingsTab({ rows }: Props) {
               background: 'transparent',
               border: 'none',
               borderBottom: innerTab === t ? '2px solid #D4AF37' : '2px solid transparent',
-              color: innerTab === t ? '#D4AF37' : 'var(--text-muted)',
+              color: innerTab === t ? 'var(--accent)' : 'var(--text-muted)',
               cursor: 'pointer',
               textTransform: 'uppercase',
               letterSpacing: 1,
@@ -216,7 +216,7 @@ export default function HoldingsTab({ rows }: Props) {
               ].map(m => (
                 <div key={m.label} style={{ padding: 16, background: 'rgba(15,23,42,0.6)', borderRadius: 8, border: '1px solid rgba(30,41,59,0.8)' }}>
                   <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 6 }}>{(m as any).tip ? <InfoTip term={(m as any).tip} icon={true}>{m.label}</InfoTip> : m.label}</div>
-                  <div style={{ fontSize: 18, fontWeight: 700, color: (m as any).color ?? '#E2E8F0', fontFamily: 'monospace' }}>
+                  <div style={{ fontSize: 18, fontWeight: 700, color: (m as any).color ?? 'var(--text-primary)', fontFamily: 'monospace' }}>
                     {m.value}
                   </div>
                 </div>
@@ -261,7 +261,7 @@ export default function HoldingsTab({ rows }: Props) {
                 </div>
                 <button onClick={handleAdd} style={{ ...btnGold, whiteSpace: 'nowrap' }}>Add</button>
               </div>
-              {formError && <div style={{ marginTop: 8, fontSize: 12, color: '#EF4444' }}>{formError}</div>}
+              {formError && <div style={{ marginTop: 8, fontSize: 12, color: 'var(--neg-fg)' }}>{formError}</div>}
             </div>
           )}
 
@@ -291,16 +291,16 @@ export default function HoldingsTab({ rows }: Props) {
                   {enriched.map(h => (
                     <tr key={h.symbol} style={{ borderBottom: '1px solid rgba(30,41,59,0.4)' }}>
                       <td style={{ padding: '12px 12px' }}>
-                        <Link href={`/stock/${h.symbol}`} style={{ color: '#D4AF37', textDecoration: 'none', fontWeight: 700, fontFamily: 'monospace' }}>
+                        <Link href={`/stock/${h.symbol}`} style={{ color: 'var(--accent)', textDecoration: 'none', fontWeight: 700, fontFamily: 'monospace' }}>
                           {h.symbol}
                         </Link>
                         <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>{h.row?.name ?? '—'}</div>
                       </td>
-                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#E2E8F0' }}>{h.shares.toLocaleString()}</td>
-                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#E2E8F0' }}>{h.avgPrice.toLocaleString('en-IN')}</td>
-                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#E2E8F0' }}>{h.livePrice === null ? '—' : h.livePrice.toLocaleString('en-IN')}</td>
-                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#94A3B8' }}>{formatCurrency(h.invested)}</td>
-                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: '#E2E8F0' }}>{h.current === null ? 'Unavailable' : formatCurrency(h.current)}</td>
+                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-primary)' }}>{h.shares.toLocaleString()}</td>
+                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-primary)' }}>{h.avgPrice.toLocaleString('en-IN')}</td>
+                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-primary)' }}>{h.livePrice === null ? '—' : h.livePrice.toLocaleString('en-IN')}</td>
+                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-secondary)' }}>{formatCurrency(h.invested)}</td>
+                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-primary)' }}>{h.current === null ? 'Unavailable' : formatCurrency(h.current)}</td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: h.pl === null ? 'var(--text-muted)' : plColor(h.pl), fontWeight: 600 }}>{h.pl === null ? '—' : formatCurrency(h.pl)}</td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: h.plPct === null ? 'var(--text-muted)' : plColor(h.plPct), fontWeight: 600 }}>{h.plPct === null ? '—' : h.plPct.toFixed(2) + '%'}</td>
                       <td style={{ padding: '12px 12px' }}>

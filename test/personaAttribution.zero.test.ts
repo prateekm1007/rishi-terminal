@@ -116,7 +116,7 @@ describe("P0-7 — real-person quotes and attributions are gone", () => {
     expect(crypto).not.toContain("r.philosophy");
     expect(commodity).not.toMatch(/&quot;\{r\./);
     // The /rishis empty state renders bio + formula, never a quotation
-    const rishis = read("app/rishis/page.tsx");
+    const rishis = read("app/rishis/RishisClient.tsx");
     expect(rishis).not.toContain("selectedRishi.quote");
   });
 
@@ -199,7 +199,7 @@ describe("P0-7 (round-47 follow-up) — every persona prompt is a SIMULATED-pers
   });
 
   it("'or life' is gone from the ask hint; the simulated-persona disclosure is present (positive controls, B-18)", () => {
-    const rishis = read("app/rishis/page.tsx");
+    const rishis = read("app/rishis/RishisClient.tsx");
     expect(rishis).not.toContain("or life");
     expect(rishis).toContain("Simulated persona");
     expect(rishis).toContain("not the real investor");

@@ -80,7 +80,7 @@ describe("PRICING-CLAIM — the free-tier chat chip describes the shipped per-re
   });
 
   it("positive control: the chat UI actually renders per-reply grounding labels (the copy must never exceed this)", () => {
-    const rishisPage = readFileSync("app/rishis/page.tsx", "utf8");
+    const rishisPage = readFileSync("app/rishis/RishisClient.tsx", "utf8");
     expect(rishisPage.includes("evidence-grounded · numbers checked")).toBe(true);
     expect(rishisPage.includes("context-only · not numerically verified")).toBe(true);
     // The provenance object the footer reads rides the wire schema.

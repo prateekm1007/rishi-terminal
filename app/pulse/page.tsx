@@ -536,9 +536,11 @@ export default function MarketPulsePage() {
           <div className="card-unified" style={{ padding: '16px 24px', minWidth: 160, textAlign: 'center' }}>
             <div className="stat-label">{t('pulse.marketMood')}</div>
             <div style={{ fontSize: 24, fontWeight: 900, color: mood.color, fontFamily: 'var(--font-serif)', lineHeight: 1 }}>
-              {mood.mood}
+              {mood.score === null ? '—' : mood.mood}
             </div>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>{t('pulse.scoreLabel')}: {mood.score === null ? '—' : `${mood.score}/100`}</div>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>
+              {mood.score === null ? '— UNAVAILABLE' : `${t('pulse.scoreLabel')}: ${mood.score}/100`}
+            </div>
           </div>
         </div>
 
@@ -556,18 +558,19 @@ export default function MarketPulsePage() {
             <div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 2, fontFamily: 'var(--font-mono)' }}>{t('pulse.currentMacroRegime')}</div>
               <div style={{ fontFamily: 'var(--font-serif)', fontSize: 18, color: 'var(--accent-gold)', letterSpacing: 2, fontWeight: 700, marginTop: 4 }}>
-                {regime.label}
+                {regime.label || 'Not established'}
               </div>
+              <div style={{ marginTop: 6, fontSize: 12, color: 'var(--text-muted)' }}>Macro Regime: Not established</div>
               <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 6 }}>{regime.sublabel}</div>
             </div>
 
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 2, fontFamily: 'var(--font-mono)' }}>{t('pulse.consensusScore')}</div>
-              <div style={{ marginTop: 4, fontSize: 16, fontWeight: 800, color: consensus.color, fontFamily: 'var(--font-mono)' }}>
-                {consensus.avgAgreement}/100 · {consensus.label}
+              <div style={{ marginTop: 4, fontSize: 16, fontWeight: 800, color: 'var(--info-cyan)', fontFamily: 'var(--font-mono)' }}>
+                {consensus.avgAgreement} / 100 · Disagreement Index: {consensus.spread}
               </div>
               <div style={{ marginTop: 6, fontSize: 11, color: 'var(--text-secondary)' }}>
-                {t('pulse.disagreementIndex')}: <span style={{ color: consensus.spread >= 55 ? 'var(--red)' : consensus.spread >= 35 ? 'var(--amber)' : 'var(--green)', fontWeight: 800 }}>{consensus.spread}</span>
+                Council Consensus · {consensus.label}
               </div>
             </div>
           </div>
@@ -1169,8 +1172,9 @@ export default function MarketPulsePage() {
           </div>
         )}
         {tab === 'markets' && (
-          <div>
-            <WorldMarketsGrid activeLens={activeLens} />
+          <div className="bento-card">
+            <p style={{ marginBottom: 12 }}>World Markets Command Center is a distinct route.</p>
+            <Link href="/pulse/markets">Open /pulse/markets</Link>
           </div>
         )}
 

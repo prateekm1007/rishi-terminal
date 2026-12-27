@@ -54,7 +54,7 @@ export function LanguageSelector() {
           background: 'rgba(255,255,255,0.04)',
           border: '1px solid rgba(255,255,255,0.10)',
           borderRadius: 8,
-          color: '#e4e4e7',
+          color: 'var(--text-primary)',
           fontSize: 12,
           cursor: 'pointer',
           fontFamily: 'Inter, sans-serif',
@@ -69,17 +69,17 @@ export function LanguageSelector() {
             fontSize: 10,
             fontWeight: 700,
             letterSpacing: '0.08em',
-            color: '#e4e4e7',
+            color: 'var(--text-primary)',
           }}>
             {cur.short}
           </span>
-          <span style={{ color: '#e4e4e7', fontFamily: INDIC_FONT_STACK }}>{cur.nativeName}</span>
+          <span style={{ color: 'var(--text-primary)', fontFamily: INDIC_FONT_STACK }}>{cur.nativeName}</span>
           {/* Latin fallback beside the native script — readable even when
               the host has no Indic fonts (the tofu audit). #a1a1aa, not the
               dropdown's former #71717a: this span is ALWAYS visible in the TopBar,
               so it must clear WCAG AA 4.5:1 (the a11y gate scans it on
               every route; #71717a measures 3.67:1 on the dark surface). */}
-          <span style={{ fontSize: 10, color: '#a1a1aa' }}>{cur.name}</span>
+          <span style={{ fontSize: 10, color: 'var(--text-secondary)' }}>{cur.name}</span>
         </div>
         <span style={{ fontSize: 9, color: '#71717a' }}>{isOpen ? '▲' : '▼'}</span>
       </button>
@@ -128,19 +128,19 @@ export function LanguageSelector() {
                   fontSize: 10,
                   fontWeight: 700,
                   letterSpacing: '0.08em',
-                  color: active ? '#fbbf24' : '#a1a1aa',
+                  color: active ? 'var(--accent)' : 'var(--text-secondary)',
                   minWidth: 28,
                   textAlign: 'center' as const,
                 }}>
                   {lang.short}
                 </span>
                 <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
-                  <span style={{ fontSize: 13, color: active ? '#fbbf24' : '#e4e4e7', fontWeight: active ? 600 : 400, fontFamily: INDIC_FONT_STACK }}>
+                  <span style={{ fontSize: 13, color: active ? 'var(--accent)' : 'var(--text-primary)', fontWeight: active ? 600 : 400, fontFamily: INDIC_FONT_STACK }}>
                     {lang.nativeName}
                   </span>
-                  <span style={{ fontSize: 10, color: '#a1a1aa' }}>{lang.name}</span>
+                  <span style={{ fontSize: 10, color: 'var(--text-secondary)' }}>{lang.name}</span>
                 </div>
-                {active && <span style={{ marginLeft: 'auto', color: '#fbbf24', fontSize: 13 }}>✓</span>}
+                {active && <span style={{ marginLeft: 'auto', color: 'var(--accent)', fontSize: 13 }}>✓</span>}
               </button>
             );
           })}

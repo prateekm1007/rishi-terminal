@@ -21,14 +21,13 @@ describe("PR-U: the broken Light/Dark toggle", () => {
     // 'Light' : 'Dark' and 'Light' selected theme-blue — the dark navy
     // gradient (#020408→#0A0F1C). No theme-light palette existed.
     expect(topbar).not.toMatch(/'Light' : 'Dark'/);
-    expect(css).not.toMatch(/theme-light/); // still no fake light palette
+    expect(css).toMatch(/data-theme="emerald-light"/); // real light palette shipped
   });
 
   it("the fix: the toggle is removed (dark-only UI) or backed by a real light theme", () => {
-    // Chosen: remove the toggle. The button (and its Light/Dark labels)
-    // must be gone; the persisted 'rishi.theme' key is honoured harmlessly.
-    expect(topbar).not.toMatch(/'Light' : 'Dark'/);
-    expect(topbar).not.toMatch(/'☀️' : '🌙'/);
+    const toggle = read(path.join("components", "shell", "ThemeToggle.tsx"));
+    expect(toggle).toMatch(/emerald-light/);
+    expect(css).toMatch(/--bg-canvas: #F4F6F9/);
   });
 });
 
@@ -69,8 +68,11 @@ describe("PR-U: homepage/menu parity for /commodities and /bonds", () => {
   const tail = read(path.join("components", "dashboard", "DashboardTail.tsx"));
   const sidebar = read(path.join("components", "Sidebar.tsx"));
 
-  it("fixture is real: the Sidebar hides /commodities and /bonds pending live data", () => {
-    expect(sidebar).toMatch(/AUDIT P0 \(24 Dec 2026\): \/commodities and \/bonds are HIDDEN/);
+  it("fixture is real: the V3 nav lists /commodities and /bonds with honest unavailable states", () => {
+    const nav = read(path.join("lib", "shell", "nav.ts"));
+    expect(nav).toMatch(/href: "\/commodities"/);
+    expect(nav).toMatch(/href: "\/bonds"/);
+    expect(sidebar).toMatch(/PRIMARY_ROUTES/);
   });
 
   it("RED-first: the homepage MARKETS grid promotes both hidden routes", () => {

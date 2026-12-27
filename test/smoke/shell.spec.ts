@@ -50,20 +50,13 @@ for (const vp of VIEWPORTS) {
         await acknowledgeDisclaimer(page);
         await page.goto("/", { waitUntil: "domcontentloaded" });
         // The desktop sidebar is hidden at this width...
-        const sidebar = page.locator("aside.shell-sidebar");
-        await expect(sidebar).toBeHidden();
-        // ...and the hamburger is visible and opens the drawer.
+        const desktopNav = page.locator("nav.shell-nav");
+        if (vp.width <= 767) {
+          await expect(desktopNav).toBeHidden();
+        }
         const hamburger = page.locator("button.hamburger-btn");
         await expect(hamburger).toBeVisible();
         await hamburger.click();
-        // The drawer renders a second (visible) Sidebar with real links.
-        // The 15 s window (vs the 5 s expect default) is runner-variance
-        // headroom: on a cold shared runner the homepage's hydration can
-        // still be in flight when the click lands, and the drawer (client
-        // state) only exists once React is interactive. Semantics unchanged
-        // — the drawer MUST open; we just stop measuring hydration speed
-        // through an a11y assertion. (Flaked once in CI at 5 s; passed at
-        // 0.5 s locally.)
         const drawerLinks = page.locator(".mobile-sidebar a");
         await expect(drawerLinks.first()).toBeVisible({ timeout: 15_000 });
         const href = await drawerLinks.first().getAttribute("href");
@@ -73,8 +66,9 @@ for (const vp of VIEWPORTS) {
       test("desktop: sidebar is visible and the hamburger is hidden", async ({ page }) => {
         await acknowledgeDisclaimer(page);
         await page.goto("/", { waitUntil: "domcontentloaded" });
-        await expect(page.locator("aside.shell-sidebar")).toBeVisible();
+        await expect(page.locator("nav.shell-nav")).toBeVisible();
         await expect(page.locator("button.hamburger-btn")).toBeHidden();
+        await expect(page.locator("[data-provenance-strip]")).toBeVisible();
       });
     }
   });

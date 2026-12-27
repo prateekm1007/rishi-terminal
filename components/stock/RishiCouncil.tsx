@@ -17,8 +17,8 @@ interface Props {
 }
 
 const STATUS: Record<CouncilReport['rows'][number]['status'], { glyph: string; color: string; word: string }> = {
-  pass: { glyph: '✓', color: '#00BA7C', word: 'pass' },
-  fail: { glyph: '✗', color: '#F4212E', word: 'fail' },
+  pass: { glyph: '✓', color: 'var(--accent)', word: 'pass' },
+  fail: { glyph: '✗', color: 'var(--neg-fg)', word: 'fail' },
   'no-verdict': { glyph: '—', color: 'var(--text-muted)', word: 'no verdict' },
 };
 
@@ -63,13 +63,13 @@ export function RishiCouncil({ council }: Props) {
               </span>
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline' }}>
-                  <span style={{ fontSize: 13, color: '#F8FAFC' }}>
+                  <span style={{ fontSize: 13, color: 'var(--text-primary)' }}>
                     {row.full}{' '}
                     <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                       {row.label} · {st.word}
                     </span>
                   </span>
-                  <span style={{ fontSize: 13, fontFamily: 'var(--font-mono)', color: row.score === null ? 'var(--text-muted)' : '#F8FAFC' }}>
+                  <span style={{ fontSize: 13, fontFamily: 'var(--font-mono)', color: row.score === null ? 'var(--text-muted)' : 'var(--text-primary)' }}>
                     {row.score === null ? '—' : row.score}
                     <span style={{ color: 'var(--text-muted)' }}> /100</span>
                   </span>
@@ -77,14 +77,14 @@ export function RishiCouncil({ council }: Props) {
 
                 <ul style={{ margin: '6px 0 0', paddingLeft: 16, listStyle: 'disc' }}>
                   {row.drivers.map((d, i) => (
-                    <li key={i} style={{ fontSize: 12, color: '#94A3B8', lineHeight: 1.6 }}>
-                      <span style={{ color: '#CBD5E1' }}>{d.pillar}</span> · {d.detail}
+                    <li key={i} style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                      <span style={{ color: 'var(--text-secondary)' }}>{d.pillar}</span> · {d.detail}
                     </li>
                   ))}
                 </ul>
 
                 {row.status === 'fail' && row.change && row.change.steps.length > 0 && (
-                  <p style={{ fontSize: 12, color: '#F59E0B', margin: '8px 0 0', lineHeight: 1.6 }}>
+                  <p style={{ fontSize: 12, color: 'var(--warn-fg)', margin: '8px 0 0', lineHeight: 1.6 }}>
                     <span style={{ color: 'var(--text-muted)' }}>to pass → </span>
                     {row.change.steps.join('; ')}
                     <span style={{ color: 'var(--text-muted)' }}> (verified by re-running the scorer)</span>

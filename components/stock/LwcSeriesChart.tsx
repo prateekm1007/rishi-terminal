@@ -75,7 +75,8 @@ export function LwcSeriesChart({ points, positive }: Props) {
     const container = containerRef.current;
     if (!container) return;
 
-    const line = positive ? '#22C55E' : '#EF4444';
+    const tokens = getComputedStyle(document.documentElement);
+    const line = (positive ? tokens.getPropertyValue('--accent') : tokens.getPropertyValue('--neg-fg')).trim() || (positive ? '#047857' : '#B91C1C');
     const chart = createChart(container, {
       width: container.clientWidth,
       height: container.clientHeight,
@@ -167,7 +168,7 @@ export function LwcSeriesChart({ points, positive }: Props) {
           }}
         >
           <div style={{ fontSize: 9, color: 'rgba(148,163,184,0.8)', fontFamily: 'monospace' }}>{dateLabel}</div>
-          <div style={{ fontSize: 13, fontWeight: 700, color: '#D4AF37', fontFamily: 'monospace' }}>{priceLabel}</div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--accent)', fontFamily: 'monospace' }}>{priceLabel}</div>
         </div>
       )}
     </div>

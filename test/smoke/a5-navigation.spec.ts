@@ -33,15 +33,15 @@ test("the shell nav does NOT link /methodology (positive control: nav rendered)"
   // the hide) — it only stops auditing main-content links the contract
   // explicitly allows. NOT a weakening: the sidebar itself is still fully
   // checked.
-  const sidebarStart = html.indexOf('class="shell-sidebar"');
-  expect(sidebarStart).toBeGreaterThanOrEqual(0);
-  const sidebarEnd = html.indexOf("</aside>", sidebarStart);
-  expect(sidebarEnd).toBeGreaterThan(sidebarStart);
-  const sidebarHtml = html.slice(sidebarStart, sidebarEnd);
-  expect(sidebarHtml).toContain('href="/stocks"');
-  expect(sidebarHtml).toContain('href="/rishis"');
-  // The hide: no methodology link inside the sidebar region.
-  expect(sidebarHtml).not.toContain('href="/methodology"');
+  const navStart = html.indexOf('aria-label="Primary"');
+  expect(navStart).toBeGreaterThanOrEqual(0);
+  const navEnd = html.indexOf("</nav>", navStart);
+  expect(navEnd).toBeGreaterThan(navStart);
+  const navHtml = html.slice(navStart, navEnd);
+  expect(navHtml).toContain('href="/stocks"');
+  expect(navHtml).toContain('href="/rishis"');
+  // The hide: no methodology link inside the primary nav region.
+  expect(navHtml).not.toContain('href="/methodology"');
 });
 
 test("/methodology remains a coherent public route (direct URL access)", async ({ request }) => {

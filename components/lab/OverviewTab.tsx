@@ -456,7 +456,7 @@ const [beta, setBeta] = useState<number | null>(null);
 
   const card: React.CSSProperties = {
     padding: 24,
-    background: 'rgba(15,23,42,0.4)',
+    background: 'var(--bg-elevated)',
     backdropFilter: 'blur(12px)',
     border: '1px solid rgba(148,163,184,0.1)',
     borderRadius: 16,
@@ -465,7 +465,7 @@ const [beta, setBeta] = useState<number | null>(null);
 
   const label: React.CSSProperties = {
     fontSize: 11,
-    color: '#94A3B8',
+    color: 'var(--text-secondary)',
     letterSpacing: 1.2,
     marginBottom: 12,
     textTransform: 'uppercase' as const,
@@ -483,7 +483,7 @@ const [beta, setBeta] = useState<number | null>(null);
       );
     }
     const pct = clamp(v, 0, 100);
-    const stroke = pct < 35 ? '#22C55E' : pct < 60 ? '#D4AF37' : pct < 80 ? '#F97316' : '#EF4444';
+    const stroke = pct < 35 ? 'var(--accent)' : pct < 60 ? 'var(--accent)' : pct < 80 ? 'var(--warn-fg)' : 'var(--neg-fg)';
     const circ = 2 * Math.PI * 36;
     const dash = (pct / 100) * circ;
     return (
@@ -494,7 +494,7 @@ const [beta, setBeta] = useState<number | null>(null);
           strokeLinecap="round"
           transform="rotate(-90 48 48)"
         />
-        <text x="48" y="52" textAnchor="middle" fontFamily="monospace" fontSize="16" fontWeight="800" fill="#E2E8F0">{Math.round(pct)}</text>
+        <text x="48" y="52" textAnchor="middle" fontFamily="monospace" fontSize="16" fontWeight="800" fill="var(--text-primary)">{Math.round(pct)}</text>
       </svg>
     );
   };
@@ -505,7 +505,7 @@ const [beta, setBeta] = useState<number | null>(null);
     return (
       <div style={{ padding: 64, textAlign: 'center' }}>
         <div style={{ fontSize: 48, marginBottom: 16 }}>◉</div>
-        <h2 style={{ color: '#D4AF37', fontFamily: 'monospace', fontSize: 20, marginBottom: 12 }}>
+        <h2 style={{ color: 'var(--accent)', fontFamily: 'monospace', fontSize: 20, marginBottom: 12 }}>
           Your Portfolio is Empty
         </h2>
         <p style={{ color: 'var(--text-muted)', marginBottom: 24, lineHeight: 1.6 }}>
@@ -518,7 +518,7 @@ const [beta, setBeta] = useState<number | null>(null);
             background: 'rgba(212,175,55,0.15)',
             border: '1px solid rgba(212,175,55,0.4)',
             borderRadius: 6,
-            color: '#D4AF37',
+            color: 'var(--accent)',
             textDecoration: 'none',
             fontFamily: 'monospace',
             fontSize: 13,
@@ -551,14 +551,14 @@ const [beta, setBeta] = useState<number | null>(null);
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
         <div style={card}>
           <div style={label}>{t("overview.totalInvested")}</div>
-          <div style={{ fontSize: 28, fontWeight: 800, color: '#E2E8F0', fontFamily: 'monospace' }}>
+          <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'monospace' }}>
             {/* W3.4d: nothing renders until the stored portfolio has loaded. */}
             {formatCurrency(portfolioLoaded ? totals.totalInvested : null)}
           </div>
         </div>
         <div style={card}>
           <div style={label}>{t("overview.currentValue")}</div>
-          <div style={{ fontSize: 28, fontWeight: 800, color: '#D4AF37', fontFamily: 'monospace' }}>
+          <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--accent)', fontFamily: 'monospace' }}>
             {/* W3.4d: exact total or '—' — no count-up, no pre-load zero. */}
             {formatCurrency(portfolioLoaded ? totals.totalCurrent : null)}
           </div>
@@ -569,8 +569,8 @@ const [beta, setBeta] = useState<number | null>(null);
             {formatCurrency(totals.totalPL)} ({fmtPct(totals.totalPLPct)})
           </div>
           <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 6, display: 'flex', gap: 12 }}>
-            {totals.best && <span style={{ color: '#22C55E' }}>▲ {totals.best.symbol} {fmtPct(totals.best.plPct)}</span>}
-            {totals.worst && <span style={{ color: '#EF4444' }}>▼ {totals.worst.symbol} {fmtPct(totals.worst.plPct)}</span>}
+            {totals.best && <span style={{ color: 'var(--accent)' }}>▲ {totals.best.symbol} {fmtPct(totals.best.plPct)}</span>}
+            {totals.worst && <span style={{ color: 'var(--neg-fg)' }}>▼ {totals.worst.symbol} {fmtPct(totals.worst.plPct)}</span>}
           </div>
         </div>
         <div style={card}>
@@ -597,25 +597,25 @@ const [beta, setBeta] = useState<number | null>(null);
         </div>
         <div style={card}>
           <div style={label}><InfoTip term="XIRR" icon={true} /></div>
-          <div style={{ fontSize: 22, fontWeight: 700, color: '#D4AF37', fontFamily: 'monospace' }}>
+          <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--accent)', fontFamily: 'monospace' }}>
             {xirrPct != null ? fmtPct(xirrPct) : '—'}
           </div>
         </div>
         <div style={card}>
           <div style={label}><InfoTip term="TWRR" icon={true}>{t("overview.twrrTotal")}</InfoTip></div>
-          <div style={{ fontSize: 22, fontWeight: 700, color: '#38BDF8', fontFamily: 'monospace' }}>
+          <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--info-cyan)', fontFamily: 'monospace' }}>
             {twrrTotalPct != null ? fmtPct(twrrTotalPct) : '—'}
           </div>
         </div>
         <div style={card}>
           <div style={label}>{t("overview.holdings")}</div>
-          <div style={{ fontSize: 22, fontWeight: 700, color: '#E2E8F0', fontFamily: 'monospace' }}>
+          <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'monospace' }}>
             {holdings.length}
           </div>
         </div>
         <div style={card}>
           <div style={label}>{t("overview.avgHoldingPeriod")}</div>
-          <div style={{ fontSize: 22, fontWeight: 700, color: '#94A3B8', fontFamily: 'monospace' }}>
+          <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
             {avgHoldingPeriodDays}d
           </div>
         </div>
@@ -637,19 +637,19 @@ const [beta, setBeta] = useState<number | null>(null);
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 16, marginTop: 12 }}>
           <div style={{ textAlign: 'center' }}>
             {gauge(concentration.top5)}
-            <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 6 }}>Top 5 Concentration</div>
+            <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 6 }}>Top 5 Concentration</div>
           </div>
           <div style={{ textAlign: 'center' }}>
             {gauge(liquidityRisk)}
-            <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 6 }}>{t("overview.liquidityRisk")}</div>
+            <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 6 }}>{t("overview.liquidityRisk")}</div>
           </div>
           <div style={{ textAlign: 'center' }}>
             {gauge(cyclicalRisk)}
-            <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 6 }}>{t("overview.cyclicalExposure")}</div>
+            <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 6 }}>{t("overview.cyclicalExposure")}</div>
           </div>
           <div style={{ textAlign: 'center' }}>
             {gauge(overallRiskScore)}
-            <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 6 }}>{t("overview.overallRisk")}</div>
+            <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 6 }}>{t("overview.overallRisk")}</div>
           </div>
         </div>
         <div style={{ marginTop: 16, fontSize: 11, color: 'var(--text-muted)', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
@@ -665,7 +665,7 @@ const [beta, setBeta] = useState<number | null>(null);
       <CouncilVerdictCard reading={rishiCouncil} />
 
       {/* What-If Simulator */}
-      <div style={{ ...card, background: 'linear-gradient(135deg, rgba(56,189,248,0.08), rgba(15,23,42,0.6))' }}>
+      <div style={{ ...card, background: 'var(--bg-surface)' }}>
         <div style={label}>🔮 What-If Simulator</div>
         <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 12 }}>
           <div>
@@ -676,7 +676,7 @@ const [beta, setBeta] = useState<number | null>(null);
               onChange={e => setWhatIfSymbol(e.target.value)}
               placeholder="e.g. TCS"
               list="stocks-list"
-              style={{ width: '100%', padding: 8, background: 'rgba(15,23,42,0.6)', border: '1px solid rgba(148,163,184,0.3)', borderRadius: 4, color: '#E2E8F0', fontSize: 12, fontFamily: 'monospace' }}
+              style={{ width: '100%', padding: 8, background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)', borderRadius: 4, color: 'var(--text-primary)', fontSize: 12, fontFamily: 'monospace' }}
             />
             <datalist id="stocks-list">
               {rows.map(r => <option key={r.symbol} value={r.symbol} />)}
@@ -688,7 +688,7 @@ const [beta, setBeta] = useState<number | null>(null);
               type="number"
               value={whatIfAmount}
               onChange={e => setWhatIfAmount(Number(e.target.value))}
-              style={{ width: '100%', padding: 8, background: 'rgba(15,23,42,0.6)', border: '1px solid rgba(148,163,184,0.3)', borderRadius: 4, color: '#E2E8F0', fontSize: 12, fontFamily: 'monospace' }}
+              style={{ width: '100%', padding: 8, background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)', borderRadius: 4, color: 'var(--text-primary)', fontSize: 12, fontFamily: 'monospace' }}
             />
           </div>
         </div>
@@ -698,7 +698,7 @@ const [beta, setBeta] = useState<number | null>(null);
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, fontSize: 11 }}>
               <div>
                 <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}>{t("overview.newPortfolioValue")}</div>
-                <div style={{ color: '#38BDF8', fontWeight: 700 }}>{formatCurrency(whatIfNewValue)}</div>
+                <div style={{ color: 'var(--info-cyan)', fontWeight: 700 }}>{formatCurrency(whatIfNewValue)}</div>
               </div>
               <div>
                 <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}>{t("overview.newRishiScore")}</div>
@@ -720,7 +720,7 @@ const [beta, setBeta] = useState<number | null>(null);
       </div>
 
       {histLoading && <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>Loading historical data...</div>}
-      {histError && <div style={{ padding: 20, textAlign: 'center', color: '#EF4444', fontSize: 12 }}>Error: {histError}</div>}
+      {histError && <div style={{ padding: 20, textAlign: 'center', color: 'var(--neg-fg)', fontSize: 12 }}>Error: {histError}</div>}
     </div>
   );
 }

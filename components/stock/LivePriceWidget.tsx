@@ -260,7 +260,7 @@ export function LivePriceWidget({ stock, initialEntry = null, renderedAtMs }: Li
           <span style={{
             fontSize:   9,
             fontFamily: 'monospace',
-            color:      statusColor(state) === '#64748B' ? 'var(--text-muted)' : statusColor(state),
+            color:      state === 'live' ? 'var(--accent)' : state === 'cached' || state === 'derived' ? 'var(--warn-fg)' : 'var(--text-muted)',
             display:    'flex',
             alignItems: 'center',
             gap:        4,
@@ -270,7 +270,7 @@ export function LivePriceWidget({ stock, initialEntry = null, renderedAtMs }: Li
                 width:        6,
                 height:       6,
                 borderRadius: '50%',
-                background:   statusColor(state),
+                background:   'var(--accent)',
                 display:      'inline-block',
                 animation:    'pulse 2s infinite',
               }} />

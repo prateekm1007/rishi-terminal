@@ -26,7 +26,7 @@ export default function SeedDataBanner({ suffix }: { suffix?: string }) {
         fontSize: 11,
         fontWeight: 700,
         letterSpacing: "0.04em",
-        color: "#f59e0b",
+        color: "var(--warn-fg)",
         background: "rgba(245,158,11,0.08)",
         border: "1px solid rgba(245,158,11,0.35)",
         borderRadius: 6,

@@ -30,20 +30,20 @@ import {
 import { verdictRowProvenance } from '@/lib/verdicts/presentation'; // TODAY-NIFTY: the row provenance line (one wording owner)
 
 const C = {
-  text:      '#F8FAFC',
-  textSec:   '#CBD5E1',
+  text:      'var(--text-primary)',
+  textSec:   'var(--text-secondary)',
   textMuted: 'var(--text-muted)',
-  gold:      '#D4AF37',
-  green:     '#22C55E',
-  red:       '#EF4444',
-  border:    'rgba(212,175,55,0.15)',
+  gold:      'var(--accent)',
+  green:     'var(--accent)',
+  red:       'var(--neg-fg)',
+  border:    'var(--border-subtle)',
 };
 
 function scoreColor(s: number) {
-  if (s >= 75) return '#22C55E';
-  if (s >= 60) return '#D4AF37';
-  if (s >= 45) return '#F59E0B';
-  return '#EF4444';
+  if (s >= 75) return 'var(--accent)';
+  if (s >= 60) return 'var(--accent)';
+  if (s >= 45) return 'var(--warn-fg)';
+  return 'var(--neg-fg)';
 }
 
 function fmtINR(n?: number | null): string {
@@ -195,7 +195,7 @@ function fmtPct(v?: number | null): string {
   return typeof v === 'number' && Number.isFinite(v) ? (v >= 0 ? '+' : '') + v.toFixed(2) + '%' : '—';
 }
 function upClr(v?: number | null): React.CSSProperties {
-  return { color: typeof v === 'number' && v >= 0 ? '#22C55E' : '#EF4444' };
+  return { color: typeof v === 'number' && v >= 0 ? 'var(--accent)' : 'var(--neg-fg)' };
 }
 
 interface TailProps {
@@ -284,7 +284,7 @@ export function DashboardTail({ prices, rankingsEnabled, stockOfDay, sodCommenta
                 { label:"OPM", value: <DataValue sourced={overlaySourced({ value: null, source: "seed", asOf: null }, sodFund?.opm, sodFund?.source, sodFund?.lastUpdated ?? null, "opm")} digits={1} unit="%" /> },
               ].map(m => (
                 <div key={m.label} style={{
-                  background:"rgba(31,41,59,0.6)", border:"1px solid rgba(51,65,85,0.5)",
+                  background:"var(--bg-elevated)", border:"1px solid var(--border-subtle)",
                   borderRadius:"8px", padding:"8px 12px", textAlign:"center",
                 }}>
                   <div style={{ fontSize:"10px", color:C.textMuted, fontFamily:sans, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.06em" }}>{m.label}</div>
@@ -337,8 +337,8 @@ export function DashboardTail({ prices, rankingsEnabled, stockOfDay, sodCommenta
 
             <Link href={"/stock/" + stockOfDay.symbol} style={{
               display:"block", textAlign:"center", padding:"12px",
-              background:"linear-gradient(135deg,#A88B20,#D4AF37)",
-              borderRadius:"12px", color:"#0A0F1C", fontWeight:700,
+              background:"var(--btn-bg)",
+              borderRadius:"12px", color:"var(--btn-fg)", fontWeight:700,
               fontSize:"14px", textDecoration:"none",
               boxShadow:"0 4px 20px rgba(212,175,55,0.3)",
             }}>
@@ -472,7 +472,7 @@ export function DashboardTail({ prices, rankingsEnabled, stockOfDay, sodCommenta
                   // as "16.05% / 15.759% / 15.75%" with an unexplained unit.
                 }}>📉 {short.shortScore.toFixed(1)}/100</div>
               </div>
-              <div style={{ fontSize:"12px", color:"#FCA5A5", lineHeight:1.6 }}>
+              <div style={{ fontSize:"12px", color:"var(--neg-fg)", lineHeight:1.6 }}>
                 ⚠️ {short.reason}
               </div>
             </div>
@@ -588,8 +588,9 @@ export function DashboardTail({ prices, rankingsEnabled, stockOfDay, sodCommenta
           <div style={{ flex: 1, minWidth: '260px' }}>
             <h2 style={{
               fontFamily: serif, fontSize: '26px', fontWeight: 900,
-              background: 'linear-gradient(135deg,#D4AF37,#A78BFA)',
-              WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
+              background: 'none',
+              WebkitBackgroundClip: 'unset', WebkitTextFillColor: 'unset',
+              color: 'var(--text-primary)',
               marginBottom: '12px',
             }}>
               🧘 {t('dashboard2.wisdom.title')}
@@ -600,8 +601,8 @@ export function DashboardTail({ prices, rankingsEnabled, stockOfDay, sodCommenta
           </div>
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
             <Link href='/rishis' style={{
-              padding: '13px 26px', background: 'linear-gradient(135deg,#A88B20,#D4AF37)',
-              color: '#0A0F1C', borderRadius: '12px', fontWeight: 700, fontSize: '14px',
+              padding: '13px 26px', background: 'var(--btn-bg)',
+              color: 'var(--btn-fg)', borderRadius: '12px', fontWeight: 700, fontSize: '14px',
               textDecoration: 'none', boxShadow: '0 4px 20px rgba(212,175,55,0.3)',
             }}>🧘 Meet the Rishis</Link>
             {/* Commit M4 (free access): the "View Plans" CTA is gone —

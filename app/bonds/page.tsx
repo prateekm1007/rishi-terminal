@@ -221,6 +221,9 @@ export default function BondsPage() {
       )}
 
       <div className="content-wrapper" style={{ padding: '28px 24px' }}>
+        <div className="yield-curve-placeholder" data-yield-curve-placeholder>
+          Yield Curve Area — Withheld in Prod State. Static reference yields withheld; render empty dashed container until live yield series connect.
+        </div>
 
         {/* Filters */}
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>

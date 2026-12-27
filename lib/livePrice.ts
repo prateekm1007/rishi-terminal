@@ -613,7 +613,18 @@ const INDIA_GSEC_ETF: Record<string, string> = {
   IN182DTB:'0P0001JM69.BO',
 };
 
-// Static fallback yields (updated to current market levels Jun 2026)
+// India 10Y is NOT in the static table. It is served from the stored FRED
+// monthly series (INDIRLTLT01STM, see INDIA_10Y_SERIES below) — the same
+// number the Economy Plus / Pulse 10Y G-Sec card renders — and reads
+// UNAVAILABLE when the store has no observation. Serving a 7.20 table entry
+// (or a "static base + invented ETF delta" derivation on top of it) would
+// print a second, hardcoded India-10Y beside the live card.
+const INDIA_10Y_SYMBOL = "IN10YS";
+const INDIA_10Y_SERIES = "INDIRLTLT01STM";
+
+// Static reference yields for the OTHER Indian tenors / SDLs / corporates
+// (editorial reference levels, Jun 2026). These feed the ETF-proxy DERIVED
+// path only and are never served as LIVE.
 const BOND_YIELDS_STATIC: Record<string, number> = {
   IN1YS:   6.80,
   IN2YS:   6.90,
@@ -624,7 +635,6 @@ const BOND_YIELDS_STATIC: Record<string, number> = {
   IN7YS:   7.18,
   IN8YS:   7.19,
   IN9YS:   7.21,
-  IN10YS:  7.20,
   IN11YS:  7.22,
   IN12YS:  7.23,
   IN14YS:  7.24,
@@ -650,6 +660,21 @@ const BOND_YIELDS_STATIC: Record<string, number> = {
 // instead of substituting the cache-fill time (corrective gate 3).
 const bondYieldCache: Record<string, { yield: number; change: number | null; changePercent24h: number | null; observedAt: string | null; fetchedAt: number }> = {};
 const BOND_CACHE_TTL = 300_000; // 5 minutes
+
+/**
+ * The base a DERIVED Indian tenor starts from. Returns null when the tenor has
+ * no declared static base, so a caller can never invent one (the old
+ * `BOND_YIELDS_STATIC[symbol] ?? 7.0` silently fabricated a 7.0% yield for any
+ * tenor that had lost its table entry — including India 10Y).
+ */
+export function derivationBaseYield(symbol: string): number | null {
+  return BOND_YIELDS_STATIC[symbol] ?? null;
+}
+
+/** Test hook: clear the 5-minute bond cache between cases. */
+export function resetBondYieldCacheForTests(): void {
+  for (const key of Object.keys(bondYieldCache)) delete bondYieldCache[key];
+}
 
 async function fetchFREDYield(fredSeries: string): Promise<number | null> {
   try {
@@ -744,6 +769,31 @@ async function fetchIndiaBondYield(symbol: string): Promise<{ price: number; cha
     return { price: cached.yield, change: cached.change, changePercent24h: null, source: "yahoo-etf-proxy", status: "CACHED", observedAt: cached.observedAt };
   }
 
+  // India 10Y: ONE value across the product. The Economy Plus / Pulse card
+  // reads INDIRLTLT01STM from the store (monthly, labelled); the tile reads the
+  // same stored observation here, replayed as CACHED with the series' own
+  // period. No static table, no ETF-proxy derivation: with nothing stored the
+  // answer is unavailable (null), never a hardcoded 7.20.
+  if (symbol === INDIA_10Y_SYMBOL) {
+    const storedYield = await fetchStoredFredYield(INDIA_10Y_SERIES);
+    if (!storedYield) return null;
+    bondYieldCache[symbol] = {
+      yield: storedYield.value,
+      change: null,
+      changePercent24h: null,
+      observedAt: storedYield.observedAt,
+      fetchedAt: now,
+    };
+    return {
+      price: storedYield.value,
+      change: null,
+      changePercent24h: null,
+      source: "fred-csv",
+      status: "CACHED",
+      observedAt: storedYield.observedAt,
+    };
+  }
+
   // Try Yahoo Finance ETF proxy to detect directional change
   const etfTicker = INDIA_GSEC_ETF[symbol];
   if (etfTicker) {
@@ -756,7 +806,10 @@ async function fetchIndiaBondYield(symbol: string): Promise<{ price: number; cha
         // serves) instead of computing "change 0" from a missing field.
         if (etfData.change == null) return null;
         // ETF price up = yield down, ETF price down = yield up (inverse)
-        const staticYield = BOND_YIELDS_STATIC[symbol] ?? 7.0;
+        // No base → no derivation: a fabricated 7.0 (or any substituted
+        // constant) would be a hardcoded yield wearing a DERIVED label.
+        const staticYield = derivationBaseYield(symbol);
+        if (staticYield == null) return null;
         const yieldChange = -(etfData.change * 0.05); // rough inverse approximation
         const liveYield = Number((staticYield + yieldChange).toFixed(3));
         // Corrective gate 3: the ETF's own observation time is NOT the

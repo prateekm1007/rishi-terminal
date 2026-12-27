@@ -16,6 +16,7 @@ import { recordUpstreamAttempt } from './health/measurement';
 import { CRYPTO_SYMBOL_SET } from './registry/cryptoSymbols'; // PR-1 served crypto set
 import { getAdminSupabase } from './services/supabaseAdmin'; // PR-1 stored CMC reads
 import { fetchStoredFredYield } from './macro/liveMacroServer'; // PR-2 stored FRED fallback
+import { fetchCmcCryptoQuotes } from './ingest/licenceSafeSources'; // bounded CMC read-through
 import yahooAliasesJson from "./registry/yahooAliases.json";
 
 // Corrective gate: the storage-rights allow-list moved to
@@ -476,7 +477,10 @@ async function getStoredCmcPrice(symbol: string): Promise<PricePoint | null> {
       typeof volRaw === "number" && Number.isFinite(volRaw) && volRaw >= 0 ? volRaw : null;
     return {
       price,
-      change: pct,
+      // C36: CMC discloses a PERCENT change only. The absolute-change channel
+      // stays null — copying the percent into it printed "BTC +$0.78" on a
+      // $49,279 asset (a 500× understatement, live QA 2026-12-27).
+      change: null,
       changePercent24h: pct,
       volume24h,
       source: "coinmarketcap",
@@ -486,6 +490,82 @@ async function getStoredCmcPrice(symbol: string): Promise<PricePoint | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * Crypto read-through (bounded, licensed).
+ *
+ * PR-1 served crypto ONLY from the licence-safe store. When the ingest has not
+ * run for a symbol yet (live QA 2026-12-27: 13 of 15 served symbols were
+ * UNAVAILABLE while CMC_API_KEY sat configured on the same server), the honest
+ * answer was "nothing" even though the licensed feed could answer. This lane
+ * asks CMC directly — the same licensed feed, attribution "CoinMarketCap" —
+ * and re-labels the answer CACHED with CMC's own `last_updated`.
+ *
+ * Bounds, because a per-request upstream call is a budget hazard:
+ *   - per symbol TTL (CRYPTO_READ_THROUGH_TTL_MS) — one call per symbol per window;
+ *   - hourly cap (CRYPTO_READ_THROUGH_MAX_PER_HOUR) — past it, Unavailable;
+ *   - single-flight via coalesce();
+ *   - no key / non-LIVE / malformed → null, never a substituted number.
+ */
+const CRYPTO_READ_THROUGH_TTL_MS = 15 * 60_000;
+export const CRYPTO_READ_THROUGH_MAX_PER_HOUR = 30;
+const cryptoReadThroughCache = new Map<string, { at: number; point: PricePoint | null }>();
+let cryptoReadThroughWindow: { startedAt: number; count: number } = { startedAt: 0, count: 0 };
+
+/** Test hook: clear the read-through TTL cache and the hourly window. */
+export function resetCryptoReadThroughForTests(): void {
+  cryptoReadThroughCache.clear();
+  cryptoReadThroughWindow = { startedAt: 0, count: 0 };
+}
+
+function percentFromAttrs(attrs: Record<string, unknown> | undefined): number | null {
+  const raw = attrs?.percentChange24h;
+  return typeof raw === "number" && Number.isFinite(raw) ? raw : null;
+}
+
+async function fetchCmcReadThrough(symbol: string): Promise<PricePoint | null> {
+  const apiKey = process.env.CMC_API_KEY?.trim();
+  if (!apiKey) return null;
+  const now = Date.now();
+  if (now - cryptoReadThroughWindow.startedAt >= 3_600_000) {
+    cryptoReadThroughWindow = { startedAt: now, count: 0 };
+  }
+  if (cryptoReadThroughWindow.count >= CRYPTO_READ_THROUGH_MAX_PER_HOUR) return null;
+  cryptoReadThroughWindow.count += 1;
+
+  const result = await fetchCmcCryptoQuotes(fetch, {
+    apiKey,
+    symbols: [symbol],
+    timeoutMs: 4_000,
+  });
+  if (result.status !== "LIVE") return null;
+  const row = result.rows.find((r) => r.symbol === symbol);
+  const price = row?.value;
+  if (!row || typeof price !== "number" || !Number.isFinite(price) || price <= 0) return null;
+  return {
+    price,
+    // C36: percent-only upstream → absolute channel null.
+    change: null,
+    changePercent24h: percentFromAttrs(row.attributes),
+    volume24h: null,
+    source: "coinmarketcap",
+    status: "CACHED",
+    observedAt: row.observedAt ?? row.period ?? null,
+  };
+}
+
+/** Store first (zero cost); on a miss, one bounded read-through. */
+async function getCryptoPrice(symbol: string): Promise<PricePoint | null> {
+  const stored = await getStoredCmcPrice(symbol);
+  if (stored) return stored;
+
+  const cached = cryptoReadThroughCache.get(symbol);
+  if (cached && Date.now() - cached.at < CRYPTO_READ_THROUGH_TTL_MS) return cached.point;
+
+  const point = await coalesce(`cmc-readthrough:${symbol}`, () => fetchCmcReadThrough(symbol));
+  cryptoReadThroughCache.set(symbol, { at: Date.now(), point });
+  return point;
 }
 
 // =============================================================================
@@ -733,7 +813,20 @@ async function fetchUSBondYield(symbol: string): Promise<{ price: number; change
             const observedAt = fredDate && /^\d{4}-\d{2}-\d{2}$/.test(fredDate) ? fredDate : null;
             bondYieldCache[symbol] = { yield: yieldVal, change, changePercent24h: null, observedAt, fetchedAt: now };
             console.log(`[FRED] ${symbol} -> ${yieldVal}%`);
-            return { price: yieldVal, change, changePercent24h: null, source: "fred-csv", status: "LIVE", observedAt };
+            // FRED's daily series publishes the previous business day's
+            // close; a row dated before today is a REPLAY of that close, not a
+            // live print. Labelling a 2026-12-22 observation "LIVE" on
+            // 2026-12-27 (live QA) is the stale-dressed-as-live failure.
+            const todayUtc = new Date(now).toISOString().slice(0, 10);
+            const isToday = observedAt === todayUtc;
+            return {
+              price: yieldVal,
+              change,
+              changePercent24h: null,
+              source: "fred-csv",
+              status: isToday ? "LIVE" : "CACHED",
+              observedAt,
+            };
           }
         }
       }
@@ -985,7 +1078,7 @@ async function fetchLivePriceInner(
   // 1. Crypto — stored CoinMarketCap observations (PR-1: CoinGecko cut;
   // direct stored read, not attempt() — see getStoredCmcPrice).
   if (CRYPTO_SYMBOL_SET.has(symbol)) {
-    return getStoredCmcPrice(symbol);
+    return getCryptoPrice(symbol);
   }
   // 2. Bonds (FRED CSV primary; Yahoo ETF proxy + static reference fallbacks)
   if (isBondSymbol(symbol)) {

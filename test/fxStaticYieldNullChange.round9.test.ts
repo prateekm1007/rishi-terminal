@@ -96,7 +96,8 @@ describe("R9 §16 — US yields: stored-or-null, never a static invented yield (
     const r = await fetchLivePrice("US2Y");
     expect(r).not.toBeNull();
     expect(r?.source).toBe("fred-csv");
-    expect(r?.status).toBe("LIVE");
+    // A daily close dated before today is a CACHED replay, never LIVE.
+    expect(r?.status).toBe("CACHED");
     expect(r?.price).toBeCloseTo(4.1, 6);
     expect(r?.change).toBeCloseTo(-0.1, 6);
     expect(r?.changePercent24h).toBeNull();

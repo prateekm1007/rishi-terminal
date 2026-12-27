@@ -8,16 +8,44 @@
 // value null — the client renders "—", never the stale static number
 // and never a fabricated 0.
 import { NextResponse } from "next/server";
-import { EMPTY_LIVE_MACRO } from "@/lib/macro/liveMacro";
+import { EMPTY_LIVE_MACRO, mergeWorldBankFallback } from "@/lib/macro/liveMacro";
 import { fetchLiveMacro } from "@/lib/macro/liveMacroServer";
+import { fetchWorldBankMacro } from "@/lib/ingest/licenceSafeSources";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+/**
+ * Live-read fallback memo: one World Bank read per WINDOW_MS, shared across
+ * requests. The lane is keyless and licensed (attribution "World Bank"), but
+ * it is still an upstream call — a page load must not become a fetch storm.
+ */
+const FALLBACK_WINDOW_MS = 10 * 60_000;
+let fallbackMemo: { at: number; rows: Array<{ symbol: string; period: string; value: number | string | null }> } | null = null;
+
+async function liveWorldBankRows(): Promise<Array<{ symbol: string; period: string; value: number | string | null }>> {
+  if (fallbackMemo && Date.now() - fallbackMemo.at < FALLBACK_WINDOW_MS) return fallbackMemo.rows;
+  try {
+    const result = await fetchWorldBankMacro(fetch, { country: "IN" });
+    const rows = result.status === "LIVE" ? result.rows : [];
+    fallbackMemo = { at: Date.now(), rows };
+    return rows;
+  } catch {
+    // Failure is not memoised: the next request may retry, and the cards stay
+    // "—" until a licensed source can answer.
+    return [];
+  }
+}
+
 export async function GET() {
   const fetchedAt = new Date().toISOString();
   try {
-    const live = await fetchLiveMacro();
+    let live = await fetchLiveMacro();
+    // Store miss on the World Bank series → ask the licensed lane directly
+    // instead of rendering "—" for data the feed can supply today.
+    if (live.reservesUsdBn === null || live.currentAccountPctGdp === null) {
+      live = mergeWorldBankFallback(live, await liveWorldBankRows());
+    }
     const anyValue =
       live.reservesUsdBn !== null ||
       live.currentAccountPctGdp !== null ||

@@ -120,6 +120,13 @@ jobs:
           echo "== warmer run complete =="
 ```
 
+## Where the gate runs
+
+`scripts/ci/workflowLint.mjs` is enforced by `test/workflows.shape.test.ts`,
+which the unit suite runs on every PR — no CI-file edit needed. Adding it as a
+named CI step (`npm run check:workflows`) is a follow-up that needs the same
+`workflows` permission the repair does.
+
 ## How to verify after applying
 
 ```bash

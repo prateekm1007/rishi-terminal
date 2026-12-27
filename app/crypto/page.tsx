@@ -14,6 +14,34 @@ import GuruHeuristicNote from '../../components/shared/GuruHeuristicNote';
 import SimulatedPersonaChip from '../../components/shared/SimulatedPersonaChip';
 import type { GuruOutputType } from '../../lib/gurus/gate';
 
+// AUDIT 2026-12-27 (H4): the /api/crypto/analytics wire shape. Kept as a
+// structural local type — the server route is the single owner; this only
+// types the client consumption (all fields nullable by contract).
+interface CryptoAnalyticsPayload {
+  global: {
+    totalMarketCapUsd: number | null;
+    totalVolume24hUsd: number | null;
+    btcDominancePct: number | null;
+    ethDominancePct: number | null;
+    asOf: string | null;
+    source: string | null;
+  };
+  fearGreed: {
+    value: number | null;
+    classification: string | null;
+    asOf: string | null;
+    yesterday: number | null;
+    lastWeek: number | null;
+    lastMonth: number | null;
+    source: string;
+  };
+  coins: Record<string, {
+    rsi14: number | null;
+    [k: string]: unknown;
+  }>;
+  servedAt: string;
+}
+
 
 function scoreColor(score: number): string {
   if (score >= 75) return 'var(--accent-green)';
@@ -54,6 +82,31 @@ export default function CryptoPage() {
   // never off a fetch/arrival time, and the LIVE word is earned by
   // actual observations (a fetch is not a freshness claim).
   const { prices, loading, observedAt } = useLivePrices(cryptoSymbols, 60000);
+
+  // AUDIT 2026-12-27 (H4): the aggregates strip previously rendered
+  // hardcoded UNAVAILABLE slots. The analytics wire now carries REAL
+  // global aggregates (CoinMarketCap), Fear & Greed (alternative.me) and
+  // per-coin indicators computed from real provider history. Every field
+  // rides its own null — absent means the strip falls back to the honest
+  // '—' states below, never a fabricated number.
+  const [analytics, setAnalytics] = useState<CryptoAnalyticsPayload | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/crypto/analytics', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (!cancelled && d && typeof d === 'object') setAnalytics(d as CryptoAnalyticsPayload); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+  const globalMetrics = analytics?.global ?? null;
+  const fearGreed = analytics?.fearGreed ?? null;
+  const coinAnalytics = analytics?.coins ?? null;
+  const avgRsi = useMemo(() => {
+    const rsis = CRYPTO_ASSETS
+      .map((a) => coinAnalytics?.[a.symbol]?.rsi14 ?? null)
+      .filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+    return rsis.length > 0 ? Math.round((rsis.reduce((s, v) => s + v, 0) / rsis.length) * 10) / 10 : null;
+  }, [coinAnalytics]);
   // Auditor HOLD (2026-12-25, C35 presentation): the header word comes
   // from the entry STATUSES via presentationState — a CACHED replay
   // (positive price, stale observation) must never light the LIVE
@@ -138,44 +191,77 @@ export default function CryptoPage() {
         {/* Market Overview — every card carries its data-state chip (P1) */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 12, marginBottom: 28 }}>
           {[
+            // AUDIT 2026-12-27 (H4): TOTAL MARKET CAP and VOLUME now come
+            // from CoinMarketCap global-metrics (real totals). The derived
+            // seed-ratio path remains ONLY as fallback when CMC is not
+            // configured, and is labelled 'derived' where it is used.
             {
               label: t('crypto.totalMarketCap'),
-              value: totalMarketCap === null ? '—' : '$' + (totalMarketCap / 1e12).toFixed(2) + 'T', color: 'var(--accent-gold)',
-              state: (totalMarketCap === null ? 'unavailable' : 'derived') as 'derived' | 'unavailable',
-              title: totalMarketCap === null
-                ? 'No live price inputs — total market cap unavailable (AUDIT P0)'
-                : `Derived from LIVE price inputs x reference market caps (${CRYPTO_ASSETS.filter(a => prices[a.symbol] && typeof prices[a.symbol]?.price === 'number' && a.marketCap !== null && a.price !== null).length} of ${CRYPTO_ASSETS.length} assets priced)`,
+              value: globalMetrics?.totalMarketCapUsd != null
+                ? '$' + (globalMetrics.totalMarketCapUsd / 1e12).toFixed(2) + 'T'
+                : totalMarketCap === null ? '—' : '$' + (totalMarketCap / 1e12).toFixed(2) + 'T',
+              color: 'var(--accent-gold)',
+              state: (globalMetrics?.totalMarketCapUsd != null ? 'live'
+                : totalMarketCap === null ? 'unavailable' : 'derived') as 'live' | 'derived' | 'unavailable',
+              title: globalMetrics?.totalMarketCapUsd != null
+                ? `Live total crypto market cap — CoinMarketCap global-metrics, observed ${globalMetrics.asOf ?? 'time not disclosed'}`
+                : totalMarketCap === null
+                  ? 'No live market-cap source configured — unavailable'
+                  : `Derived from LIVE price inputs x reference market caps (${CRYPTO_ASSETS.filter(a => prices[a.symbol] && typeof prices[a.symbol]?.price === 'number' && a.marketCap !== null && a.price !== null).length} of ${CRYPTO_ASSETS.length} assets priced)`,
             },
             {
               label: t('crypto.volume24h'),
-              value: totalVolume24h === null
-                ? (loading ? '...' : '—')
-                : '$' + (totalVolume24h / 1e9).toFixed(1) + 'B',
+              value: globalMetrics?.totalVolume24hUsd != null
+                ? '$' + (globalMetrics.totalVolume24hUsd / 1e9).toFixed(1) + 'B'
+                : totalVolume24h === null
+                  ? (loading ? '...' : '—')
+                  : '$' + (totalVolume24h / 1e9).toFixed(1) + 'B',
               color: 'var(--text-primary)',
-              state: (totalVolume24h === null ? 'unavailable' : 'live') as 'unavailable' | 'live',
-              title: totalVolume24h === null
-                ? 'No live 24h volume disclosed by the upstream'
-                : `Sum of live 24h volumes (${liveVolumes.length} of ${CRYPTO_ASSETS.length} assets)`,
+              state: (globalMetrics?.totalVolume24hUsd != null ? 'live'
+                : totalVolume24h === null ? 'unavailable' : 'live') as 'unavailable' | 'live',
+              title: globalMetrics?.totalVolume24hUsd != null
+                ? `Live total 24h volume (all crypto) — CoinMarketCap global-metrics, observed ${globalMetrics.asOf ?? 'time not disclosed'}`
+                : totalVolume24h === null
+                  ? 'No live 24h volume disclosed by the upstream'
+                  : `Sum of live 24h volumes (${liveVolumes.length} of ${CRYPTO_ASSETS.length} assets)`,
+            },
+            // AUDIT 2026-12-27 (H4): AVG RSI is the mean of per-coin RSI(14)
+            // computed from real CoinGecko daily closes (365-day series).
+            {
+              label: t('crypto.avgRsi'),
+              value: avgRsi === null ? '—' : String(avgRsi),
+              color: 'var(--accent-gold)',
+              state: (avgRsi === null ? 'unavailable' : 'live') as 'unavailable' | 'live',
+              title: avgRsi === null
+                ? 'RSI is not computed from live data — unavailable (CoinGecko history lane not configured)'
+                : `Mean RSI(14) across ${CRYPTO_ASSETS.filter(a => typeof coinAnalytics?.[a.symbol]?.rsi14 === 'number').length} priced assets — computed from live CoinGecko daily closes`,
             },
             {
-              label: t('crypto.avgRsi'), value: '—', color: 'var(--accent-gold)',
-              state: 'unavailable' as const,
-              title: 'RSI is not computed from live data — unavailable (AUDIT P0)',
+              label: t('crypto.sentiment'),
+              value: fearGreed?.classification ?? '—',
+              color: 'var(--accent-green)',
+              state: (fearGreed?.classification ? 'live' : 'unavailable') as 'unavailable' | 'live',
+              title: fearGreed?.classification
+                ? `Live Fear & Greed classification (${fearGreed.value}/100) — alternative.me, observed ${fearGreed.asOf ?? 'time not disclosed'}`
+                : 'No live sentiment source configured — unavailable',
             },
             {
-              label: t('crypto.sentiment'), value: '—', color: 'var(--accent-green)',
-              state: 'unavailable' as const,
-              title: 'No live sentiment source — unavailable (AUDIT P0)',
+              label: t('crypto.btcDominance'),
+              value: globalMetrics?.btcDominancePct == null ? '—' : globalMetrics.btcDominancePct.toFixed(2) + '%',
+              color: 'var(--accent-gold)',
+              state: (globalMetrics?.btcDominancePct != null ? 'live' : 'unavailable') as 'unavailable' | 'live',
+              title: globalMetrics?.btcDominancePct != null
+                ? `Live BTC dominance — CoinMarketCap global-metrics, observed ${globalMetrics.asOf ?? 'time not disclosed'}`
+                : 'Dominance is not fetched live — unavailable (CMC global-metrics lane not configured)',
             },
             {
-              label: t('crypto.btcDominance'), value: '—', color: 'var(--accent-gold)',
-              state: 'unavailable' as const,
-              title: 'Dominance is not fetched live — unavailable (AUDIT P0)',
-            },
-            {
-              label: t('crypto.fearGreed'), value: '—', color: fgColor,
-              state: 'unavailable' as const,
-              title: 'The Fear & Greed index is not fetched live — unavailable (AUDIT P0)',
+              label: t('crypto.fearGreed'),
+              value: fearGreed?.value == null ? '—' : `${fearGreed.value}`,
+              color: fgColor,
+              state: (fearGreed?.value != null ? 'live' : 'unavailable') as 'unavailable' | 'live',
+              title: fearGreed?.value != null
+                ? `Live Fear & Greed index — alternative.me, observed ${fearGreed.asOf ?? 'time not disclosed'}`
+                : 'The Fear & Greed index is not fetched live — unavailable',
             },
           ].map(stat => (
             <div key={stat.label} className="card-sacred" style={{ padding: 16 }}>
@@ -188,26 +274,39 @@ export default function CryptoPage() {
           ))}
         </div>
 
-        {/* Fear & Greed Gauge — reference data (P1) */}
+        {/* Fear & Greed Gauge — LIVE from alternative.me (audit 2026-12-27 H4) */}
         <div className="card-sacred" style={{ padding: 24, marginBottom: 28 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
             <div>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 6, display: 'flex', alignItems: 'center' }}>
                 <span>{t('crypto.fearGreedIndex')}</span>
-                <ProvenanceChip state="unavailable" title="The Fear & Greed index is not fetched live — unavailable (AUDIT P0)" />
+                <ProvenanceChip
+                  state={fearGreed?.value != null ? 'live' : 'unavailable'}
+                  title={fearGreed?.value != null
+                    ? `Live index — alternative.me, observed ${fearGreed.asOf ?? 'time not disclosed'}`
+                    : 'The Fear & Greed index is not fetched live — unavailable'}
+                />
               </div>
-              <div style={{ fontSize: 24, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-muted)' }}>
-                {'—'}
+              <div style={{ fontSize: 24, fontWeight: 700, fontFamily: 'monospace', color: fearGreed?.value != null ? 'var(--text-primary)' : 'var(--text-muted)' }}>
+                {fearGreed?.value != null ? `${fearGreed.value} ${fearGreed.classification ?? ''}` : '—'}
               </div>
             </div>
             <div style={{ display: 'flex', gap: 24, fontSize: 12, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
-              <span>{t('crypto.yesterday')}: <strong style={{ color: 'var(--text-primary)' }}>—</strong></span>
-              <span>{t('crypto.lastWeek')}: <strong style={{ color: 'var(--text-primary)' }}>—</strong></span>
-              <span>{t('crypto.lastMonth')}: <strong style={{ color: 'var(--text-primary)' }}>—</strong></span>
+              <span>{t('crypto.yesterday')}: <strong style={{ color: 'var(--text-primary)' }}>{fearGreed?.yesterday ?? '—'}</strong></span>
+              <span>{t('crypto.lastWeek')}: <strong style={{ color: 'var(--text-primary)' }}>{fearGreed?.lastWeek ?? '—'}</strong></span>
+              <span>{t('crypto.lastMonth')}: <strong style={{ color: 'var(--text-primary)' }}>{fearGreed?.lastMonth ?? '—'}</strong></span>
             </div>
           </div>
           <div style={{ position: 'relative', height: 20, background: 'linear-gradient(90deg, #F4212E 0%, #FFD700 50%, #00BA7C 100%)', borderRadius: 10, opacity: 0.35 }}>
-            {/* AUDIT P0: no needle — the index is not fetched live, so no position is claimed. */}
+            {/* The needle claims position ONLY for a live observation —
+                same rule the price chips follow (presence gates rendering). */}
+            {fearGreed?.value != null && (
+              <div style={{
+                position: 'absolute', top: -4, bottom: -4,
+                left: `calc(${Math.min(100, Math.max(0, fearGreed.value))}% - 2px)`,
+                width: 4, background: 'var(--text-primary)', borderRadius: 2,
+              }} />
+            )}
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: 11, color: 'var(--text-muted)' }}>
             <span>{t('crypto.extremeFear')} (0)</span>

@@ -77,7 +77,7 @@ export interface AppRequestEvent {
    *  times to the wrong request. */
   id: string;
   ts: string;
-  endpoint: "/api/prices" | "/api/prices/batch";
+  endpoint: "/api/prices" | "/api/prices/batch" | "/api/crypto/analytics";
   wallMs: number | null;   // filled on completion via recordAppRequestDone(id, …)
   symbols: number | null;
   cacheBuster: boolean | null; // battery cache-busted URL (measurement only)
@@ -86,7 +86,7 @@ export interface AppRequestEvent {
 export interface ServeEvent {
   kind: "serve";
   ts: string;
-  endpoint: "/api/prices" | "/api/prices/batch";
+  endpoint: "/api/prices" | "/api/prices/batch" | "/api/crypto/analytics";
   /** How the response entries were satisfied (T59.2 served-from split).
    *  cache-replay covers both the T60 in-process snapshot replay and the
    *  T62 persistent last-known fallback — the route cannot distinguish
@@ -188,7 +188,7 @@ function upstreamEntry(providerId: string): { single: number; bulk: number; fail
 /** Register an application request; returns the event ID that
  *  recordAppRequestDone MUST be called with (exact attribution). */
 export function recordAppRequest(
-  endpoint: "/api/prices" | "/api/prices/batch",
+  endpoint: "/api/prices" | "/api/prices/batch" | "/api/crypto/analytics",
   meta?: { symbols?: number; cacheBuster?: boolean },
 ): string {
   const s = state();
@@ -267,7 +267,7 @@ export function recordBulkRun(ev: {
  *  quantity is therefore sourced from providerReuseStats().coalesceHits
  *  deltas (see the admin snapshot), not from this counter. */
 export function recordServe(
-  endpoint: "/api/prices" | "/api/prices/batch",
+  endpoint: "/api/prices" | "/api/prices/batch" | "/api/crypto/analytics",
   servedFrom: ServeEvent["servedFrom"],
   count: number,
 ): void {

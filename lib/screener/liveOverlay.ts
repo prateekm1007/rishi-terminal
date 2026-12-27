@@ -1,0 +1,164 @@
+import 'server-only';
+
+/**
+ * lib/screener/liveOverlay — the ONE live-fundamentals overlay that feeds
+ * every LIST surface (screener table, stat pills, lab tabs, chat picker).
+ *
+ * THE DEFECT IT FIXES (audit 2026-12-27 C3): the stock detail page resolved
+ * LIVE vendor fundamentals per symbol ("VENDOR · NO AS-OF"), while every
+ * list surface rendered the SEED dataset (P/E 85.0x vs the detail's 96.3x
+ * for ADANIENT; RELIANCE 28.0x/14.0% vs 20.2x/8.9%). Two datasets, no
+ * precedence rule — the same defect class quoteResolution fixed for
+ * prices, now fixed for fundamentals.
+ *
+ * THE RULE (single source of truth): when a live fundamentals observation
+ * exists for a symbol, EVERY surface resolves through
+ * resolveStockMetrics(symbol, live) — the same resolver the detail page
+ * uses — so the table, the pills and the verdict engine all read the
+ * numbers the detail page reads. Where no live observation exists the
+ * seed row remains (honestly labelled seed, verdicts suppressed by the
+ * data-quality gate).
+ *
+ * STORAGE POLICY: scraped fundamentals (screener.in / Yahoo key-stats) are
+ * NOT persistable (lib/cache/storageRights — terms-unverified sources are
+ * never stored). The overlay is therefore an in-process, cron-refreshed
+ * cache: POST /api/ingest/fundamentals advances it by one bounded batch
+ * per call (screener.in politeness), cycling the universe. Entries age
+ * out by TTL; the data-quality gate independently downgrades stale fields
+ * to "delayed" (verdicts still allowed — the delay is disclosed).
+ */
+
+import { fetchFullFundamentals, type FullFundamentals } from '../liveFundamentals';
+import { STOCKS } from '@/data/stocks';
+import { MASTER_STOCK_LIST } from '@/data/stocks/master-list';
+
+/** How long an entry stays in the overlay before it is re-fetched. */
+const OVERLAY_TTL_MS = 6 * 60 * 60 * 1000; // 6h
+/** Minimum gap between background refresh ticks (screener.in politeness). */
+const REFRESH_MIN_GAP_MS = 60 * 1000;
+/** Symbols fetched per refresh tick (bounded — never a 944-row burst). */
+export const REFRESH_BATCH_SIZE = 12;
+
+interface OverlayEntry {
+  fund: FullFundamentals;
+  fetchedAt: number;
+}
+
+const overlay = new Map<string, OverlayEntry>();
+
+let refreshInFlight: Promise<number> | null = null;
+let lastRefreshAt = 0;
+let cursor = 0;
+
+/** Universe order: founder-curated large caps first, then the registry. */
+function universe(): string[] {
+  const ordered: string[] = [];
+  const seen = new Set<string>();
+  for (const sym of MASTER_STOCK_LIST) {
+    const up = sym.toUpperCase();
+    if (STOCKS[up] && !seen.has(up)) { seen.add(up); ordered.push(up); }
+  }
+  for (const sym of Object.keys(STOCKS)) {
+    if (!seen.has(sym)) { seen.add(sym); ordered.push(sym); }
+  }
+  return ordered;
+}
+
+async function refreshBatch(): Promise<number> {
+  const syms = universe();
+  const now = Date.now();
+  // Pick the next batch: expired entries first, then never-fetched.
+  const expired = syms.filter((s) => {
+    const e = overlay.get(s);
+    return !e || now - e.fetchedAt > OVERLAY_TTL_MS;
+  });
+  if (expired.length === 0) return 0;
+  const batch: string[] = [];
+  for (let i = 0; i < syms.length && batch.length < REFRESH_BATCH_SIZE; i++) {
+    const sym = syms[(cursor + i) % syms.length];
+    if (expired.includes(sym) && !batch.includes(sym)) batch.push(sym);
+  }
+  cursor = (cursor + batch.length) % Math.max(syms.length, 1);
+  let ok = 0;
+  for (const sym of batch) {
+    try {
+      const fund = await fetchFullFundamentals(sym);
+      if (fund && fund.source !== 'static') {
+        overlay.set(sym, { fund, fetchedAt: Date.now() });
+        ok += 1;
+      }
+    } catch {
+      // A failed scrape is a miss, not a seed downgrade — leave as-is.
+    }
+  }
+  lastRefreshAt = Date.now();
+  return ok;
+}
+
+/**
+ * Kick (and coalesce) one bounded refresh tick. Returns the in-flight
+ * promise so callers that can wait for it may; the page path races it
+ * against a short window instead of blocking the render.
+ */
+export function refreshFundamentalsOverlay(): Promise<number> {
+  const now = Date.now();
+  if (refreshInFlight) return refreshInFlight;
+  if (now - lastRefreshAt < REFRESH_MIN_GAP_MS) {
+    return Promise.resolve(0);
+  }
+  refreshInFlight = refreshBatch().finally(() => {
+    refreshInFlight = null;
+  });
+  return refreshInFlight;
+}
+
+/**
+ * Refresh SPECIFIC symbols (the ingest route's explicit mode). Bounded by
+ * the same politeness gap; each fetch is individual and failures are
+ * misses, never seed downgrades.
+ */
+export async function refreshSymbols(symbols: readonly string[]): Promise<number> {
+  let ok = 0;
+  for (const sym of symbols) {
+    try {
+      const fund = await fetchFullFundamentals(sym);
+      if (fund && fund.source !== 'static') {
+        overlay.set(sym, { fund, fetchedAt: Date.now() });
+        ok += 1;
+      }
+    } catch {
+      // A failed scrape is a miss, not a seed downgrade — leave as-is.
+    }
+  }
+  lastRefreshAt = Date.now();
+  return ok;
+}
+
+/** Current overlay size (diagnostics + ingest status). */
+export function fundamentalsOverlayStats(): { size: number; lastRefreshAt: number | null; refreshing: boolean } {
+  return {
+    size: overlay.size,
+    lastRefreshAt: lastRefreshAt || null,
+    refreshing: refreshInFlight !== null,
+  };
+}
+
+/**
+ * The overlay snapshot for list surfaces: symbol → live fundamentals.
+ * A pure view — callers feed it into slimIndexWithFundamentals.
+ */
+export function overlaySnapshot(): Map<string, FullFundamentals> {
+  const out = new Map<string, FullFundamentals>();
+  for (const [sym, e] of overlay) out.set(sym, e.fund);
+  return out;
+}
+
+/**
+ * Page-path getter: returns the current snapshot, kicking a background
+ * refresh when it is stale (never blocking the render on it — the seed
+ * path renders meanwhile and the next generation picks the data up).
+ */
+export async function getFundamentalsOverlay(): Promise<Map<string, FullFundamentals>> {
+  void refreshFundamentalsOverlay().catch(() => {});
+  return overlaySnapshot();
+}

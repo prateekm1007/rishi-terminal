@@ -102,6 +102,16 @@ export function LanguageProvider({
     }
   }, []);
 
+  // AUDIT 2026-12-27 (H6): the picker changed rishi_locale but the document
+  // lang attribute stayed "en" forever — screen readers kept announcing
+  // English. The active locale now owns <html lang> (synced both when the
+  // saved locale restores and when the user switches).
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = locale === 'pseudo' ? 'en' : locale;
+    }
+  }, [locale]);
+
   useEffect(() => {
     if (locale === 'en') {
       setMessages(shell);

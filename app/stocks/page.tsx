@@ -6,7 +6,8 @@
 // never enter the client bundle; the preset filters and stat pills run on
 // the slim rows instead. The screening/query FUNCTION is unchanged — only
 // the product surface name changed (founder directive 6, 2026-10-06).
-import { getSlimIndex } from '@/lib/scoring/slimIndex';
+import { getSlimIndex, slimIndexWithFundamentals } from '@/lib/scoring/slimIndex';
+import { getFundamentalsOverlay } from '@/lib/screener/liveOverlay';
 import { toScreenerRows, type ScreenerPickerRow } from '@/lib/transport/slimWire';
 import { verdictsAllowed } from '@/lib/dataQuality';
 import { applyStocksQuery, parseStocksParams, STOCKS_PAGE_SIZE } from '@/lib/screener/query';
@@ -99,7 +100,15 @@ export default async function StocksPage({ searchParams }: PageProps) {
   // from /api/screener/query arrive as on-demand JSON (a superset of this
   // shape) and remain assignable (API routes keep their paths — internal
   // transport, not the product surface).
-  const all = toScreenerRows(getSlimIndex());
+  // AUDIT 2026-12-27 (C3): ONE fundamentals resolver for every surface.
+  // The live overlay (lib/screener/liveOverlay — cron-refreshed, in-process
+  // per the storage policy) carries live vendor fundamentals per symbol;
+  // rows it covers are rebuilt through resolveStockMetrics + getStockScore
+  // — the SAME resolver the stock detail page uses — so the table, the
+  // stat pills and the verdict gate read identical numbers. Symbols the
+  // overlay does not cover keep the cached seed row (honestly labelled).
+  const overlay = await getFundamentalsOverlay();
+  const all = toScreenerRows(slimIndexWithFundamentals(overlay));
   // F008 + W1: the FULL universe is queried first (preset/search/sector/
   // sort over every row), THEN sliced to the requested page — the slice
   // can no longer hide rows from the controls (the live TCS defect).

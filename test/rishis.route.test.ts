@@ -6,7 +6,8 @@
  *  There is no tier slice, no locked teaser, and no `tier` field on any
  *  of these wires anymore. The route is per-IP rate-limited for
  *  compute/abuse control. */
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { freezeLiveClock, restoreLiveClock, LIVE_AS_OF } from "./fixtures/liveClock";
 
 const getSessionUserMock = vi.fn();
 
@@ -54,6 +55,12 @@ beforeEach(() => {
   getSessionUserMock.mockReset();
 });
 
+afterEach(() => {
+  // FROZEN-CLOCK: every test that freezes the clock restores it here, so
+  // the rest of this file keeps the real clock.
+  restoreLiveClock();
+});
+
 describe("R3/M3/N1 — GET /api/rishis/[symbol]", () => {
   it("serves the FULL verdict set to ANONYMOUS callers (Commit N1: Portfolio Lab needs no sign-in)", async () => {
     getSessionUserMock.mockResolvedValueOnce(null);
@@ -94,6 +101,12 @@ describe("R3/M3/N1 — GET /api/rishis/[symbol]", () => {
 
 describe("R3/M3 — sanitizeConsensus carries every verdict", () => {
   it("returns the FULL verdict set and trims topBull/topBear to attribution fields", () => {
+    // FROZEN-CLOCK: the fixture below is a fully-live, freshly-dated field
+    // set. Freezing the clock at the fixture's own day is what keeps this
+    // positive control honest — on the real clock a hardcoded date rots
+    // out of the 7-day freshness budget and the record silently becomes
+    // "delayed".
+    freezeLiveClock();
     // D1 (Round 61): seed data suppresses topBull/topBear to null, so the
     // trimming assertions need verdict-ALLOWED input — a live-resolved
     // record (the shape /api/rishis serves for live-overlay symbols).
@@ -103,12 +116,12 @@ describe("R3/M3 — sanitizeConsensus carries every verdict", () => {
       fields: Object.fromEntries(
         ["pe", "roe", "roce", "de", "opm", "revcagr", "epscagr", "mktcap", "bvps", "promo", "pb", "fcfMargin"].map((k) => [
           k,
-          { value: 10, source: "live", asOf: "2026-12-20" },
+          { value: 10, source: "live", asOf: LIVE_AS_OF },
         ]),
       ),
       stock: STOCKS.RELIANCE,
       seedStatus: "live",
-      seedCapturedAt: "2026-12-20",
+      seedCapturedAt: LIVE_AS_OF,
       pbPriceBasis: "displayed",
     } as unknown as Parameters<typeof getStockScore>[0];
     const consensus = getStockScore(live);

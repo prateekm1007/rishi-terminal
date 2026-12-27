@@ -19,10 +19,17 @@
  * Positive control: on data where verdicts are allowed, tension and
  * spread still compute (the fix must not break the live path).
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { freezeLiveClock, restoreLiveClock, LIVE_AS_OF } from "./fixtures/liveClock";
 import { getStockScore } from "@/lib/scoring";
 import { sanitizeConsensus } from "@/lib/consensus/sanitize";
 import { STOCKS } from "@/data/stocks";
+
+afterEach(() => {
+  // FROZEN-CLOCK: the positive control freezes `Date`; restore it for
+  // every other test in this file (and the next file in the worker).
+  restoreLiveClock();
+});
 
 describe("F007: derived judgements die with the suppressed consensus", () => {
   it("TCS (seed): no verdict → tension/spread/dispersion/topBull-topBear suppressed", () => {
@@ -54,28 +61,34 @@ describe("F007: derived judgements die with the suppressed consensus", () => {
   });
 
   it("positive control: verdict-allowed data still computes tension and spread", () => {
+    // FROZEN-CLOCK (2026-12-27): this control pins what the gate does with
+    // a FRESH, fully-live observation. A hardcoded fixture date ages out of
+    // lib/dataQuality's 7-day budget against the real wall clock, which is
+    // exactly how this test turned into `expected 'delayed' to be 'live'`.
+    // Freeze the clock at the fixture's own day; keep the assertion strict.
+    freezeLiveClock();
     // A resolved-metrics input whose fields are live-sourced with fresh
     // asOf (verdicts allowed) must still carry the full judgement set.
     const live = {
       symbol: "TCS",
       seed: STOCKS["TCS"],
       fields: {
-        pe:        { value: 25,   source: "live", asOf: "2026-12-20" },
-        roe:       { value: 25,   source: "live", asOf: "2026-12-20" },
-        roce:      { value: 30,   source: "live", asOf: "2026-12-20" },
-        de:        { value: 0.5,  source: "live", asOf: "2026-12-20" },
-        opm:       { value: 24,   source: "live", asOf: "2026-12-20" },
-        revcagr:   { value: 10,   source: "live", asOf: "2026-12-20" },
-        epscagr:   { value: 12,   source: "live", asOf: "2026-12-20" },
-        mktcap:    { value: 1200000, source: "live", asOf: "2026-12-20" },
-        bvps:      { value: 100,  source: "live", asOf: "2026-12-20" },
-        promo:     { value: 71,   source: "live", asOf: "2026-12-20" },
-        pb:        { value: 3.5,  source: "live", asOf: "2026-12-20" },
-        fcfMargin: { value: 18,   source: "live", asOf: "2026-12-20" },
+        pe:        { value: 25,   source: "live", asOf: LIVE_AS_OF },
+        roe:       { value: 25,   source: "live", asOf: LIVE_AS_OF },
+        roce:      { value: 30,   source: "live", asOf: LIVE_AS_OF },
+        de:        { value: 0.5,  source: "live", asOf: LIVE_AS_OF },
+        opm:       { value: 24,   source: "live", asOf: LIVE_AS_OF },
+        revcagr:   { value: 10,   source: "live", asOf: LIVE_AS_OF },
+        epscagr:   { value: 12,   source: "live", asOf: LIVE_AS_OF },
+        mktcap:    { value: 1200000, source: "live", asOf: LIVE_AS_OF },
+        bvps:      { value: 100,  source: "live", asOf: LIVE_AS_OF },
+        promo:     { value: 71,   source: "live", asOf: LIVE_AS_OF },
+        pb:        { value: 3.5,  source: "live", asOf: LIVE_AS_OF },
+        fcfMargin: { value: 18,   source: "live", asOf: LIVE_AS_OF },
       },
       stock: STOCKS["TCS"],
       seedStatus: "live",
-      seedCapturedAt: "2026-12-20",
+      seedCapturedAt: LIVE_AS_OF,
       pbPriceBasis: "displayed",
     } as unknown as Parameters<typeof getStockScore>[0];
     const report = getStockScore(live);

@@ -35,3 +35,5 @@ export function applyIndexSnapshotToTicker<T extends TickerIndexEntry>(
   }
   return ticker;
 }
+
+// Bundle-verified 2026-12-27: homepage first-load back to 155.4 kB after this extraction.

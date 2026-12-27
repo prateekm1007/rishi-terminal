@@ -229,33 +229,7 @@ export interface TickerIndexEntry {
  * (or a copy when the snapshot is null / the leg is absent: the
  * ticker keeps its existing entry, never a fabricated one).
  */
-export function applyIndexSnapshotToTicker<T extends TickerIndexEntry>(
-  ticker: Map<string, T>,
-  snapshot: IndexStripSnapshot | null | undefined,
-): Map<string, T> {
-  if (!snapshot) return ticker;
-  const nifty = snapshot.rows.find((r) => r.symbol === "NIFTY 50");
-  if (nifty && nifty.value !== null && nifty.value > 0) {
-    ticker.set("NIFTY50", {
-      ...(ticker.get("NIFTY50") as T),
-      price: nifty.value,
-      changePercent24h: nifty.changePct,
-      source: nifty.source,
-      lastUpdated: nifty.observedAt,
-    });
-  }
-  const sensex = snapshot.rows.find((r) => r.symbol === "SENSEX");
-  if (sensex && sensex.value !== null && sensex.value > 0) {
-    ticker.set("SENSEX", {
-      ...(ticker.get("SENSEX") as T),
-      price: sensex.value,
-      changePercent24h: sensex.changePct,
-      source: sensex.source,
-      lastUpdated: sensex.observedAt,
-    });
-  }
-  return ticker;
-}
+export { applyIndexSnapshotToTicker } from "./indexStripTicker";
 
 // ── Presentation (the face the panel renders) ────────────────────────
 

@@ -18,7 +18,8 @@ import {
 // bytes load with the dashboard chunk — pricePresentation is shared with
 // /stocks, and the bundle ratchet caught the first version there).
 import { tickerRowFace } from "@/lib/markets/sourcedRow";
-import { applyIndexSnapshotToTicker, type IndexStripSnapshot } from "@/lib/markets/indexStrip"; // T6: the ticker reads the Today panel's index snapshot
+import { applyIndexSnapshotToTicker } from "@/lib/markets/indexStripTicker"; // T6: ticker reads the Today panel snapshot (client-safe slice)
+import type { IndexStripSnapshot } from "@/lib/markets/indexStrip";
 
 import { useFundamentals, useBulkFundamentals } from "@/hooks/useFundamentals";
 import { useLanguage } from "@/lib/language";

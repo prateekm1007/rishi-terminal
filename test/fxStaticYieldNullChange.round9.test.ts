@@ -75,6 +75,7 @@ describe("R9 §16 — ExchangeRate-API fallback: rate observed, change null", ()
   });
 });
 
+<<<<<<< HEAD
 describe("R9 §16 — US yields: stored-or-null, never a static invented yield (2026-12-27)", () => {
   it("US2Y with FRED unavailable and nothing stored → null, never STATIC, never change 0", async () => {
     // FRED's CSV parse fails against this JSON body and no stored

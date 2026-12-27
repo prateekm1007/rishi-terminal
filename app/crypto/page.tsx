@@ -244,11 +244,17 @@ export default function CryptoPage() {
                   const liveData = prices[asset.symbol];
                   // G6: an entry whose price/change is null renders '—' —
                   // never a fabricated $0.00 or 0.00% move.
+                  // Full-tab audit 2026-12-27: an absent entry (symbol the
+                  // batch did not return) rendered literal "$..." / "..."
+                  // placeholders in production. Absent-after-load is an
+                  // honest '—' with an UNAVAILABLE chip; '…' is reserved
+                  // for the in-flight first fetch.
+                  const rowState = presentationState(liveData);
                   const displayPrice = liveData
                     ? (typeof liveData.price === 'number'
                       ? `$${liveData.price.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
                       : '—')
-                    : '$...';
+                    : (loading ? '…' : '—');
                   // Auditor HOLD (2026-12-25, C1): the % column reads ONLY
                   // the percent field. The previous code rendered the
                   // ABSOLUTE `change` with a % suffix — a unit-confused
@@ -258,7 +264,7 @@ export default function CryptoPage() {
                     ? (typeof liveData.changePercent24h === 'number'
                       ? `${liveData.changePercent24h > 0 ? '+' : ''}${liveData.changePercent24h.toFixed(2)}%`
                       : '—')
-                    : '...';
+                    : (loading ? '…' : '—');
                   
                   return (
                     <tr
@@ -280,6 +286,7 @@ export default function CryptoPage() {
                       </td>
                       <td style={{ textAlign: 'right', padding: '16px 24px', fontWeight: 700, fontSize: 16, color: 'var(--accent-gold)', fontFamily: 'monospace' }}>
                         {displayPrice}
+                        {(liveData || !loading) && <> <ProvenanceChip state={chipStateForPresentation(rowState)} /></>}
                       </td>
                       <td style={{ textAlign: 'right', padding: '16px 24px', fontSize: 14, fontFamily: 'monospace', fontWeight: 700, color: !liveData || typeof liveData.changePercent24h !== 'number' ? 'var(--text-muted)' : liveData.changePercent24h > 0 ? 'var(--accent-green)' : 'var(--accent-red)' }}>
                         {displayChange}

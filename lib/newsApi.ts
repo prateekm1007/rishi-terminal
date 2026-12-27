@@ -42,7 +42,10 @@ export function formatAbsoluteNewsTime(pubDate: string): string | null {
 
 export async function fetchAllNews(): Promise<LiveNewsItem[]> {
   try {
-    const res = await fetch('/api/news', {
+    // region=ALL: the /news page filters regions client-side (SPORTS tab
+    // included). The plain no-region aggregate is markets-only since the
+    // 2026-12-27 full-tab audit (homepage panel reads that default).
+    const res = await fetch('/api/news?region=ALL', {
       cache: 'no-store',
       signal: AbortSignal.timeout(12000),
     });

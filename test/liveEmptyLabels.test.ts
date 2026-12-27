@@ -44,13 +44,20 @@ describe("Forex header — LIVE only over genuine LIVE observations", () => {
 describe("Bonds header — LIVE only over genuine LIVE yields", () => {
   const src = read("app/bonds/page.tsx");
 
-  it("gates 'Live - Updated' on the live-yield count with an unavailable else-branch", () => {
+  it("gates the LIVE header stamp on an all-live observed pool, with stored/unavailable else-branches", () => {
+    // Full-tab audit 2026-12-27: the stamp now reads "Live yields —
+    // updated …" ONLY when every observed yield is status-LIVE
+    // (cachedYtms.length === 0); a pool containing cached stored yields
+    // reads "Stored yields as of <observation time>" instead, and zero
+    // observed yields keep the unavailable disclosure. The PR-Q contract
+    // (no LIVE claim over non-LIVE data) is preserved and tightened.
     expect(src).toContain("No live observations");
-    const stampIdx = src.indexOf("Live - Updated");
-    const gateIdx = src.indexOf("liveYtms.length > 0");
+    const stampIdx = src.indexOf("Live yields — updated");
+    const gateIdx = src.indexOf("cachedYtms.length === 0");
     expect(stampIdx).toBeGreaterThan(-1);
     expect(gateIdx).toBeGreaterThan(-1);
     expect(gateIdx).toBeLessThan(stampIdx);
+    expect(src).toContain("Stored yields as of");
   });
 });
 

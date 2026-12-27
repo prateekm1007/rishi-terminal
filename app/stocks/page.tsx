@@ -24,7 +24,7 @@ export { applyStocksQuery } from '@/lib/screener/query';
 export type { StocksQuery, StocksSortKey, StocksSortDir } from '@/lib/screener/query';
 
 // F008 (consultant P2-2, 2026-12-22): server-side pagination. The page
-// used to render ALL 896 rows (~1.9 MB HTML) into one document; it now
+// used to render the full universe rows (~1.9 MB HTML) into one document; it now
 // renders exactly one page. Deterministic: the slim index order is the
 // seed order (stable), the slice is pure — no Date.now/Math.random in
 // the render path (rule 18). The constant itself lives in

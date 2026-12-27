@@ -44,6 +44,7 @@ import { gateSnapshotToSession, type GatedMovers } from '@/lib/movers/sessionGat
 import { readVerdictsToday, readTrackingState } from '@/lib/verdicts/store'; // TODAY-VERDICTS: the verdicts ledger + the tracking state (one read each, the same cache-read class)
 import { rankVerdictTopBuy, rankVerdictShortRadar } from '@/lib/verdicts/rank'; // TODAY-NIFTY: the ledger-sourced panel rankings
 import { readIndexStripSnapshot } from '@/lib/markets/indexStripStore'; // INDEXSTRIP: the index strip's snapshot (the same cache-read class, Y1-safe)
+import { indexStripFallbackFace } from '@/lib/markets/indexStrip'; // AUDIT 2026-12-27: one NIFTY 50 level per page
 import { aggregateLiveNews } from '@/lib/news/server'; // TODAY-MOVERS: the ONE live-news source (the /api/news route shares it)
 import { TodayPanel, type TodayLatestNews } from '@/components/dashboard/TodayPanel'; // DEMO-4 + LIVE-TODAY + TODAY-MOVERS: the honest Today view (server component, zero JS)
 import { TICKER_SYMS, TOP_CRYPTO, WORLD_MARKETS } from '@/lib/dashboardSymbols';
@@ -143,6 +144,17 @@ export default async function Page() {
   // empty state until the first ISR regeneration after a warmer tick).
   const indices = isBuildPhase() ? null : await readIndexStripSnapshot();
 
+  // AUDIT 2026-12-27 (P0, "Nifty 50 reads 25,280.40 in one slot and 'no source
+  // yet' in another on the same render"): the strip's slots fall back to the
+  // SAME quote the stats tiles render, attributed to the transport that served
+  // it. A slot is filled only when the quote discloses a level AND a source;
+  // otherwise the strip keeps its honest empty state.
+  const indexStripFallback = ['NIFTY 50', 'SENSEX']
+    .map((label) =>
+      indexStripFallbackFace(label, initialPrices[label === 'NIFTY 50' ? 'NIFTY50' : 'SENSEX']),
+    )
+    .filter((f): f is NonNullable<typeof f> => f !== null);
+
   // TODAY-MOVERS (founder order, 2026-10-13): the Today panel's news row
   // renders the live aggregation's ACTUAL state (the same ONE source the
   // /api/news route serves). Build stays hermetic: no RSS fetch during
@@ -158,7 +170,14 @@ export default async function Page() {
 
   return (
     <NamespaceProvider ns={{ dashboard, dashboard2 }}>
-      <TodayPanel movers={moversGate} latestNews={latestNews} verdicts={verdicts} tracking={tracking} indices={indices} />
+      <TodayPanel
+        movers={moversGate}
+        latestNews={latestNews}
+        verdicts={verdicts}
+        tracking={tracking}
+        indices={indices}
+        indexStripFallback={indexStripFallback}
+      />
       <DashboardClient
         rankingsEnabled={rankings}
         rotatingStocks={rotatingStocks}

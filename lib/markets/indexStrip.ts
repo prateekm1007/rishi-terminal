@@ -33,6 +33,7 @@
 import { z } from "zod";
 import { nseAllIndicesSchema } from "@/lib/validation/schemas";
 import { parseNseTimestamp } from "@/lib/movers/nse";
+import { sourceDisplayName } from "@/lib/pricePresentation";
 
 export type IndexStripSource = "nse" | "bse";
 
@@ -229,6 +230,69 @@ const LEVEL_FMT = new Intl.NumberFormat("en-IN", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
+
+/**
+ * AUDIT 2026-12-27 (P0): a strip slot may be filled from the SAME quote the
+ * rest of the homepage renders, instead of splitting the page in two.
+ *
+ * The defect: on one render the homepage showed NIFTY 50 at 25,280.40 in the
+ * stats tile (from the shared quote cache) and "NIFTY 50 — no NSE observation
+ * yet" in this strip (from the index_strip snapshot, which the warmer had not
+ * written). Two answers for one number on one page.
+ *
+ * Rules (fail-closed, C35): a fallback face exists only when the quote
+ * discloses a finite positive level AND a source id. Its source label is
+ * derived from that id — never borrowed from the slot's nominal owner — and
+ * its as-of is the observation's own time. A quote with no observation time
+ * renders the FD-15 "as-of not disclosed" wording, not the serve time.
+ */
+export function indexStripFallbackFace(
+  symbol: string,
+  entry:
+    | {
+        price?: number | null;
+        changePercent24h?: number | null;
+        change?: number | null;
+        source?: string | null;
+        lastUpdated?: string | null;
+      }
+    | null
+    | undefined,
+): IndexStripRowFace | null {
+  if (!entry) return null;
+  const price = entry.price;
+  if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) return null;
+  const source = typeof entry.source === "string" && entry.source ? entry.source : null;
+  if (source === null) return null; // no source → no attribution → no number (FD-15)
+  const pct =
+    typeof entry.changePercent24h === "number" && Number.isFinite(entry.changePercent24h)
+      ? entry.changePercent24h
+      : null;
+  const lastUpdated =
+    typeof entry.lastUpdated === "string" && entry.lastUpdated ? entry.lastUpdated : null;
+  const face = indexStripRowsFace([
+    {
+      symbol,
+      source: "nse", // placeholder, replaced below from the real transport id
+      value: price,
+      changePct: pct,
+      observedAt: lastUpdated,
+    },
+  ])[0];
+  return {
+    ...face,
+    // The attribution is whatever actually served the value (Yahoo, NSE, …),
+    // rendered with the product's ONE display-name mapper.
+    sourceLabel: attributionLabel(source),
+  };
+}
+
+/** "yahoo-bulk" → "Source: Yahoo Finance (unofficial)"; already-prefixed
+ *  labels pass through unchanged. */
+function attributionLabel(source: string): string {
+  const display = sourceDisplayName(source);
+  return display.startsWith("Source:") ? display : `Source: ${display}`;
+}
 
 /** The row's rendered face: "—" for every missing number (P0-2), the
  * sign always explicit on a disclosed change, the source label derived

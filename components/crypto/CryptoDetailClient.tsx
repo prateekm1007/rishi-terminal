@@ -12,7 +12,8 @@ import { AssetPriceChart } from '../terminal/AssetPriceChart';
 import { AssetTerminal } from '../terminal/AssetTerminal';
 import { adaptCrypto } from '../../lib/adapters/cryptoAdapter';
 import { CRYPTO_GURUS } from '../../lib/gurus/crypto';
-import { ProvenanceChip } from '../shared/ProvenanceChip';
+import { ProvenanceChip, chipStateForPresentation } from '../shared/ProvenanceChip';
+import { presentationState, priceChartHeading } from '../../lib/pricePresentation';
 import GuruHeuristicNote from '../shared/GuruHeuristicNote';
 import SimulatedPersonaChip from '../shared/SimulatedPersonaChip';
 import type { GuruOutputType, } from '../../lib/gurus/gate';
@@ -54,10 +55,16 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
   const [activeTab, setActiveTab] = useState('overview');
   const [showGraph, setShowGraph] = useState(false);
 
-  const { price: livePriceData } = usePrice(asset.symbol);
+  const { price: livePriceData, loading: liveLoading } = usePrice(asset.symbol);
   // AUDIT P0: the typed registry price is never rendered as a price.
-  const hasLivePrice = typeof livePriceData?.price === 'number' && livePriceData.price > 0;
-  const displayPrice = hasLivePrice ? (livePriceData!.price as number) : asset.price;
+  // Full-tab audit 2026-12-27: liveness derived from price-presence, so a
+  // CACHED stored replay wore the LIVE chip + "LIVE PRICE CHART" heading.
+  // The state now derives from the entry status via the ONE presentation
+  // owner (mirrors ForexDetailClient); the static registry price no
+  // longer feeds the chart asset either — unobserved is null.
+  const priceSt = presentationState(livePriceData);
+  const hasObservedPrice = priceSt === 'live' || priceSt === 'cached';
+  const displayPrice = hasObservedPrice ? (livePriceData!.price as number) : null;
   // U5 (founder round 6, Rule 3): a STATIC reference value never wears a
   // "24h" figure — the seed change24h is a reference number, not an
   // observed day. Live change only; when absent the UI says so.
@@ -305,8 +312,8 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
             </div>
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1, display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: 8 }}>
-                {hasLivePrice && displayPrice !== null ? `$${displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : '—'}
-                <ProvenanceChip state={hasLivePrice ? 'live' : 'reference'} title={hasLivePrice ? 'Live price observation' : 'Live price unavailable — static reference price withheld (AUDIT P0)'} />
+                {hasObservedPrice && displayPrice !== null ? `$${displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : '—'}
+                <ProvenanceChip state={chipStateForPresentation(priceSt)} title={priceSt === 'live' ? 'Live price observation' : priceSt === 'cached' ? 'Cached observation — a replay, not a fresh quote' : 'Live price unavailable — static reference price withheld (AUDIT P0)'} />
               </div>
               <div style={{ fontSize: 14, fontWeight: 700, fontFamily: 'monospace', marginTop: 6, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
                 {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}% (24h)`}
@@ -417,8 +424,8 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
             {/* Live Price Chart */}
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16, display: 'flex', alignItems: 'center' }}>
-                <span>LIVE PRICE CHART</span>
-                <ProvenanceChip state="live" title="Chart from live price observations" />
+                <span>{priceChartHeading(priceSt, liveLoading)}</span>
+                <ProvenanceChip state={chipStateForPresentation(priceSt)} title={priceSt === 'cached' ? 'Chart from the last observed (cached) price' : priceSt === 'live' ? 'Chart from live price observations' : 'No price observation — chart unavailable'} />
               </div>
               {/* Universal asset header (Commit 4: adapters wired; the
                   AI-context disclosure shows the exact prompt block the

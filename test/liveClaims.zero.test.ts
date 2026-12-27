@@ -28,11 +28,13 @@
  *      - the footer forex line "Verify live rates before acting" — the
  *        forex surface serves a static reference dataset with live pairs
  *        where labelled; the word "live" there reads as a claim.
- *   2. BACKED claims STAY (positive controls, B-18): the crypto
- *      CoinGecko line and the LIVE-label vocabulary remain — production
- *      /api/prices/batch serves BTC/ETH status LIVE from coingecko with
- *      fresh observedAt (2026-10-11T11:02:21Z probe), so "live quotes
- *      from CoinGecko where labelled LIVE" is backed and must survive.
+ *   2. BACKED claims STAY (positive controls, B-18): the crypto footer
+ *      line and the LIVE-label vocabulary remain — BUT the transport
+ *      changed under this pin: the CoinGecko transport was deleted in
+ *      #569 (2026-12-27), and the same-day production probe serves
+ *      BTC/ETH as CACHED stored CoinMarketCap observations. The pin now
+ *      requires the CoinMarketCap line and forbids the stale CoinGecko
+ *      LIVE claim (full-tab audit 2026-12-27, ea526b21).
  *   3. News STAYS in the nav (sidebar + dashboard mobile nav) and the
  *      sitemap — the founder's 2026-10-12 RESP-2 words reverse the
  *      11 Oct hide; keep-or-remove remains the founder's. The route and
@@ -84,9 +86,13 @@ describe("P0-8 — unbacked live claims removed; News stays in the nav (RESP-2)"
     expect(en).toContain("No tiers, no subscriptions, no checkout");
   });
 
-  it("the backed claims stay — crypto CoinGecko line and LIVE vocabulary", () => {
+  it("the backed claims stay — crypto CoinMarketCap line and LIVE vocabulary", () => {
     const footer = read("components/ui/LegalDisclaimer.tsx");
-    expect(footer).toContain("live quotes from CoinGecko where labelled LIVE");
+    // #569 deleted the CoinGecko transport (2026-12-27): the footer must
+    // name the stored CoinMarketCap feed actually served, labelled
+    // LIVE/CACHED per freshness — never the dead CoinGecko LIVE claim.
+    expect(footer).toContain("CoinMarketCap quotes where labelled LIVE or CACHED");
+    expect(footer).not.toContain("live quotes from CoinGecko where labelled LIVE");
     const en = read("messages/en.json");
     // Round 53 (DELIV-4 item 5): the old "LIVE RSS" pin was STALE — the
     // news.liveRss key never had a renderer (grep of app/components/lib:
@@ -114,8 +120,10 @@ describe("P0-8 — unbacked live claims removed; News stays in the nav (RESP-2)"
       .filter((l) => !l.trim().startsWith("//") && !l.trim().startsWith("*"))
       .join("\n");
     expect(code).not.toContain("Verify live rates");
-    // positive control: the honest static-dataset disclosure stays
-    expect(code).toContain("static reference dataset — illustrative, not current");
+    // positive control: the honest reference-row disclosure stays
+    // (full-tab audit 2026-12-27: the surface now serves labelled
+    // LIVE/CACHED observations, so REFERENCE rows carry the disclosure)
+    expect(code).toContain("static dataset — illustrative, not current");
   });
 
   it("News stays in the sidebar nav and the dashboard mobile nav (RESP-2, founder words 2026-10-12)", () => {

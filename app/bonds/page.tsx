@@ -7,7 +7,8 @@ import { BONDS } from '../../data/bonds';
 import { useLanguage } from '../../lib/language';
 import { useLivePrices } from '../../hooks/useLivePrices';
 import { bondMaturityState } from '../../lib/bonds/maturity';
-import { ProvenanceChip } from '../../components/shared/ProvenanceChip';
+import { ProvenanceChip, chipStateForPresentation } from '../../components/shared/ProvenanceChip';
+import { presentationState } from '../../lib/pricePresentation';
 
 type BondType = 'All' | 'G-Sec' | 'SDL' | 'Corporate' | 'T-Bill' | 'US-Treasury';
 
@@ -35,7 +36,7 @@ export default function BondsPage() {
   
   // Extract bond symbols for live YTM fetching
   const bondSymbols = useMemo(() => bondList.map(b => b.symbol), []);
-  const { prices, loading, error, lastUpdated } = useLivePrices(bondSymbols);
+  const { prices, loading, error, lastUpdated, observedAt } = useLivePrices(bondSymbols);
 
   // Merge live yields into bonds. Audit 2026-10-02 (P1): each row tracks
   // whether its YTM is live or the static reference value, and a matured
@@ -46,16 +47,23 @@ export default function BondsPage() {
       const liveData = prices[bond.symbol];
       // G6: a live entry without a price observation is NOT a live yield —
       // the static reference yield stays and is labelled reference below.
-      if (liveData && typeof liveData.price === 'number' && liveData.price > 0) {
+      // Full-tab audit 2026-12-27: liveness keyed on price-presence, so a
+      // stored FRED yield (status CACHED) rendered as a LIVE chip and
+      // entered the "LIVE" average. The state now derives from the entry
+      // status via the ONE presentation owner; live and cached are
+      // tracked separately (ytmIsLive / ytmIsCached).
+      const ytmState = presentationState(liveData);
+      if (ytmState === 'live' || ytmState === 'cached') {
         return {
           ...bond,
-          ytm: liveData.price,
-          change24h: liveData.change,
-          ytmIsLive: true,
+          ytm: liveData!.price as number,
+          change24h: liveData!.change,
+          ytmIsLive: ytmState === 'live',
+          ytmIsCached: ytmState === 'cached',
           maturity: bondMaturityState(bond.maturityDate),
         };
       }
-      return { ...bond, change24h: null, ytmIsLive: false, maturity: bondMaturityState(bond.maturityDate) };
+      return { ...bond, change24h: null, ytmIsLive: false, ytmIsCached: false, maturity: bondMaturityState(bond.maturityDate) };
     });
   }, [prices, bondList]);
 
@@ -79,22 +87,30 @@ export default function BondsPage() {
   // counted them and the filter tabs omitted the type entirely.
   const ustreas    = enrichedBonds.filter(b => b.type === 'US-Treasury');
 
-  // Audit 2026-10-02 (P1): the average is computed over LIVE yields only —
-  // an average over mixed live/static rows presented a current-looking
-  // figure derived from stale reference data. No live yields -> em dash.
+  // Audit 2026-10-02 (P1): the average is computed over OBSERVED yields
+  // only — an average over mixed live/static rows presented a
+  // current-looking figure derived from stale reference data. No observed
+  // yields -> em dash. Full-tab audit 2026-12-27: the pool is live +
+  // cached stored yields, and the chip names the weakest state in the
+  // pool (any cached replay downgrades the aggregate label to CACHED).
   const liveYtms = enrichedBonds
     .filter(b => b.ytmIsLive)
     .map(b => b.ytm)
     .filter((y): y is number => y !== null); // G6: skip unobserved yields in the aggregate
-  const avgYTM = liveYtms.length > 0
-    ? (liveYtms.reduce((s, y) => s + y, 0) / liveYtms.length).toFixed(2)
+  const cachedYtms = enrichedBonds
+    .filter(b => b.ytmIsCached)
+    .map(b => b.ytm)
+    .filter((y): y is number => y !== null);
+  const observedYtms = [...liveYtms, ...cachedYtms];
+  const avgYTM = observedYtms.length > 0
+    ? (observedYtms.reduce((s, y) => s + y, 0) / observedYtms.length).toFixed(2)
     : null;
 
   const types: BondType[] = ['All', 'G-Sec', 'SDL', 'Corporate', 'T-Bill', 'US-Treasury'];
 
   const stats: Array<{
     label: string; count: string | number; color: string; bg: string; border: string;
-    chip?: string; chipState?: 'live' | 'reference'; title?: string;
+    chip?: string; chipState?: 'live' | 'cached' | 'reference'; title?: string;
   }> = [
     { label: t('bonds.gSecs'),        count: gSecs.length,             color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.2)' },
     { label: t('bonds.sdls'),          count: sdls.length,              color: '#60a5fa',             bg: 'rgba(96,165,250,0.08)', border: 'rgba(96,165,250,0.2)' },
@@ -105,9 +121,9 @@ export default function BondsPage() {
       label: t('bonds.avgYtm'),
       count: loading ? '...' : (avgYTM === null ? '—' : avgYTM + '%'),
       color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.2)',
-      chip: liveYtms.length > 0 ? `LIVE ${liveYtms.length}/${enrichedBonds.length}` : 'UNAVAILABLE',
-      chipState: liveYtms.length > 0 ? 'live' : 'reference',
-      title: liveYtms.length > 0 ? 'Average over LIVE yields only' : 'No live yields — static reference yields withheld (AUDIT P0)',
+      chip: observedYtms.length > 0 ? `${cachedYtms.length === 0 ? 'LIVE' : 'CACHED'} ${observedYtms.length}/${enrichedBonds.length}` : 'UNAVAILABLE',
+      chipState: observedYtms.length > 0 ? (cachedYtms.length === 0 ? 'live' : 'cached') : 'reference',
+      title: observedYtms.length > 0 ? `Average over observed yields only (${liveYtms.length} live, ${cachedYtms.length} cached stored)` : 'No observed yields — static reference yields withheld (AUDIT P0)',
     },
     {
       label: t('bonds.avgDuration'), count: '—',
@@ -137,9 +153,13 @@ export default function BondsPage() {
               <p style={{ fontSize: 13, color: 'var(--text-secondary)', maxWidth: 480, lineHeight: 1.6 }}>
                 {t('bonds.subtitle')}
               </p>
-              {lastUpdated && liveYtms.length > 0 ? (
+              {observedYtms.length > 0 ? (
                 <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
-                  Live - Updated {lastUpdated.toLocaleTimeString('en-IN')}
+                  {cachedYtms.length === 0
+                    ? `Live yields — updated ${lastUpdated?.toLocaleTimeString('en-IN') ?? ''}`
+                    : observedAt
+                      ? `Stored yields as of ${new Date(observedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`
+                      : `Cached stored yields — updated ${lastUpdated?.toLocaleTimeString('en-IN') ?? ''}`}
                 </div>
               ) : (
                 <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
@@ -179,7 +199,7 @@ export default function BondsPage() {
                 <div style={{ fontSize: 9, fontFamily: 'monospace', color: 'var(--text-muted)', marginBottom: 4, letterSpacing: 1, display: 'flex', alignItems: 'center' }}>
                   <span>{stat.label.toUpperCase()}</span>
                   {stat.chip && stat.chipState && (
-                    <ProvenanceChip state={stat.chipState} label={stat.chip} title={stat.title ?? (stat.chipState === 'live' ? 'Average over live yields only' : 'Static reference dataset — illustrative')} />
+                    <ProvenanceChip state={stat.chipState} label={stat.chip} title={stat.title ?? (stat.chipState === 'live' ? 'Average over live yields only' : stat.chipState === 'cached' ? 'Average over cached stored yields only' : 'Static reference dataset — illustrative')} />
                   )}
                 </div>
                 <div style={{ fontSize: 24, fontFamily: 'monospace', fontWeight: 700, color: stat.color }}>
@@ -299,8 +319,8 @@ export default function BondsPage() {
                       </span>
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', fontWeight: 700, fontSize: 16, color: ytmColor(bond.ytm), fontFamily: 'monospace' }}>
-                      {bond.ytmIsLive && bond.ytm !== null ? `${bond.ytm.toFixed(2)}%${bond.maturity === 'matured' ? ' (at maturity)' : ''}` : '—'}
-                      <ProvenanceChip state={bond.ytmIsLive ? 'live' : 'reference'} title={bond.ytmIsLive ? 'Live yield observation' : 'Live yield unavailable — static reference yield withheld (AUDIT P0)'} />
+                      {(bond.ytmIsLive || bond.ytmIsCached) && bond.ytm !== null ? `${bond.ytm.toFixed(2)}%${bond.maturity === 'matured' ? ' (at maturity)' : ''}` : '—'}
+                      <ProvenanceChip state={chipStateForPresentation(bond.ytmIsLive ? 'live' : bond.ytmIsCached ? 'cached' : 'static')} title={bond.ytmIsLive ? 'Live yield observation' : bond.ytmIsCached ? 'Cached stored yield — a replay, not a fresh observation' : 'Live yield unavailable — static reference yield withheld (AUDIT P0)'} />
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
                       {new Date(bond.maturityDate).toLocaleDateString('en-IN', { year: 'numeric', month: 'short' })}

@@ -7,6 +7,8 @@ import { AssetTerminal } from '../terminal/AssetTerminal';
 import { adaptBond } from '../../lib/adapters/bondAdapter';
 import type { UniversalAsset } from '../../lib/types/asset';
 import { dataQualityFromAssetInputs, verdictsAllowed } from '../../lib/dataQuality';
+import { ProvenanceChip, chipStateForPresentation } from '../shared/ProvenanceChip';
+import { presentationState } from '../../lib/pricePresentation';
 
 function scoreColor(v: number) {
   return v >= 75 ? '#22C55E' : v >= 55 ? '#D4AF37' : '#EF4444';
@@ -19,9 +21,15 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
   // registry price renders as REFERENCE — never "LIVE PRICE" over a fallback
   // value. An unobserved change renders as an em dash, never a fabricated
   // 0.00% (a zero change is a real market observation, not unavailability).
-  const hasLivePrice = typeof livePriceData?.price === 'number' && livePriceData.price > 0;
-  const displayPrice = hasLivePrice ? (livePriceData!.price as number) : bond.price;
-  const priceState: 'live' | 'reference' = hasLivePrice ? 'live' : 'reference';
+  // Full-tab audit 2026-12-27: liveness keyed on price-presence, so a
+  // CACHED stored yield wore the "LIVE PRICE" hero label. The state now
+  // derives from the entry status via the ONE presentation owner; the
+  // static registry price never feeds the hero or the chart asset.
+  const priceSt = presentationState(livePriceData);
+  const hasObservedPrice = priceSt === 'live' || priceSt === 'cached';
+  const displayPrice = hasObservedPrice ? (livePriceData!.price as number) : null;
+  const priceState: 'live' | 'cached' | 'unavailable' =
+    priceSt === 'live' ? 'live' : priceSt === 'cached' ? 'cached' : 'unavailable';
   const displayChange: number | null = livePriceData?.changePercent24h ?? null;
 
   // S0G-2: seed rows carry null numerics. Derived scores below use 0
@@ -75,7 +83,7 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
   // observation cannot make the verdict inputs live. Mixed provenance
   // rolls up to "seed" — no verdict until live-sourced inputs land.
   const bondQuality = dataQualityFromAssetInputs({
-    price: { source: hasLivePrice ? 'live' : 'reference', value: displayPrice },
+    price: { source: priceSt === 'live' ? 'live' : 'reference', value: displayPrice },
     duration: { source: 'reference', value: bond.duration },
     ytm: { source: 'reference', value: bond.ytm },
     spread: { source: 'reference', value: bond.spread ?? null },
@@ -133,7 +141,7 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
           {/* Universal asset header (Commit 4: adapters wired; the
               AI-context disclosure shows the exact prompt block the
               evidence pipeline assembles for this asset). */}
-          {hasLivePrice ? (
+          {hasObservedPrice ? (
             <>
               <div style={{ marginBottom: 12 }}>
                 <AssetTerminal asset={chartAsset} />
@@ -142,7 +150,7 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
             </>
           ) : (
             <div style={{ border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, padding: 20, color: '#888', fontSize: 13 }}>
-              Price chart unavailable — no live bond price observation (static registry prices are withheld, AUDIT P0).
+              Price chart unavailable — no observed bond price (live or cached); static registry prices are withheld (AUDIT P0).
             </div>
           )}
         </div>
@@ -170,11 +178,12 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
         borderRadius: 12
       }}>
         <div>
-          <div style={{ fontSize: 12, color: '#888', marginBottom: 4 }}>
-            {priceState === 'live' ? 'LIVE PRICE' : 'PRICE UNAVAILABLE'}
+          <div style={{ fontSize: 12, color: '#888', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span>{priceState === 'live' ? 'LIVE PRICE' : priceState === 'cached' ? 'LAST OBSERVED PRICE' : 'PRICE UNAVAILABLE'}</span>
+            <ProvenanceChip state={chipStateForPresentation(priceSt)} title={priceSt === 'live' ? 'Live price observation' : priceSt === 'cached' ? 'Cached observation — a replay, not a fresh quote' : 'No observed price — static registry price withheld (AUDIT P0)'} />
           </div>
           <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace' }}>
-            {hasLivePrice && displayPrice !== null ? displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—'}
+            {hasObservedPrice && displayPrice !== null ? displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—'}
           </div>
           <div style={{ fontSize: 13, fontFamily: 'monospace', marginTop: 4,
             color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>

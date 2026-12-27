@@ -286,8 +286,14 @@ export default function NewsPage() {
   };
 
   const allNews = liveNews;
+  // Full-tab audit 2026-12-27: "ALL" is the markets view — SPORTS items
+  // (cricket/IPL) are behind their own tab, never mixed into the default
+  // market-intelligence list. The server default aggregate excludes
+  // sports the same way (lib/news/server selectRssFeeds).
+  const inScope = (n: LiveNewsItem) =>
+    region === 'ALL' ? n.region !== 'SPORTS' : n.region === region;
   const filtered = allNews
-    .filter(n => region === 'ALL' || n.region === region)
+    .filter(inScope)
     .filter(n => category === 'All' || n.category === category);
 
   const categories: Category[] = ['All', 'Markets', 'Economy', 'Earnings', 'Cricket', 'IPL', 'Tech', 'Regulation', 'Corporate', 'Crypto'];
@@ -295,7 +301,7 @@ export default function NewsPage() {
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const n of allNews) {
-      if (region !== 'ALL' && n.region !== region) continue;
+      if (region === 'ALL' ? n.region === 'SPORTS' : n.region !== region) continue;
       counts[n.category] = (counts[n.category] || 0) + 1;
     }
     return counts;
@@ -343,11 +349,11 @@ export default function NewsPage() {
             region-aware, matching the list). */}
         <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'nowrap', overflowX: 'auto', paddingBottom: 8, WebkitOverflowScrolling: 'touch' }}>
           {(['ALL', 'INDIA', 'GLOBAL', 'CRYPTO', 'SPORTS'] as Region[]).map(r => {
-            const count = r === 'ALL' ? allNews.length : allNews.filter(n => n.region === r).length;
+            const count = r === 'ALL' ? allNews.filter(n => n.region !== 'SPORTS').length : allNews.filter(n => n.region === r).length;
             if (r !== 'ALL' && count === 0) return null;
             return (
               <button key={r} onClick={() => setRegion(r)} aria-pressed={region === r} style={{ padding: '8px 16px', borderRadius: 8, fontSize: 12, cursor: 'pointer', fontWeight: region === r ? 700 : 500, border: region === r ? '1px solid rgba(245,158,11,0.5)' : '1px solid rgba(30,41,59,0.8)', background: region === r ? 'rgba(245,158,11,0.15)' : 'rgba(17,24,39,0.85)', color: region === r ? '#F59E0B' : 'var(--text-muted)', fontFamily: 'monospace', whiteSpace: 'nowrap', flexShrink: 0 }}>
-                {r} {count > 0 && <span style={{ opacity: 0.6 }}>({count})</span>}
+                {r === 'ALL' ? 'ALL MARKETS' : r} {count > 0 && <span style={{ opacity: 0.6 }}>({count})</span>}
               </button>
             );
           })}
@@ -360,7 +366,7 @@ export default function NewsPage() {
             // previously showed whole-dataset counts while the list below
             // was region-filtered (categoryCounts was computed but unused).
             const count = c === 'All'
-              ? allNews.filter(n => region === 'ALL' || n.region === region).length
+              ? allNews.filter(inScope).length
               : (categoryCounts[c] ?? 0);
             if (c !== 'All' && count === 0) return null;
             return (

@@ -1,0 +1,156 @@
+/**
+ * Full-tab audit 2026-12-27 (ea526b21) — presentation honesty pins.
+ *
+ * Live ECS probes showed CACHED stored observations wearing LIVE labels:
+ *   - /crypto/BTC hero chip "LIVE" over a CACHED CoinMarketCap replay and a
+ *     hard-coded "LIVE PRICE CHART" heading (the forex/commodity detail
+ *     surfaces were already fixed to derive from presentationState — the
+ *     crypto detail was not);
+ *   - /commodities cards "⚡ LIVE" over CACHED stored quotes;
+ *   - /bonds US-Treasury rows "LIVE" over stored FRED yields (the bonds
+ *     enrichment keyed liveness on price-presence, not entry status);
+ *   - the footer still claimed "live quotes from CoinGecko" although the
+ *     CoinGecko transport was deleted in #569 (crypto is served from stored
+ *     CoinMarketCap observations, labelled LIVE/CACHED per freshness);
+ *   - /crypto rows rendered literal "$..." / "..." placeholders for coins
+ *     with no observation;
+ *   - the default news aggregate (homepage panel + /api/news) mixed SPORTS
+ *     (cricket/IPL) items into the market feed, and Google-News items linked
+ *     via news.google.com redirect URLs although the RSS <source url> names
+ *     the publisher.
+ *
+ * These pins fail on the pre-fix sources (C5) and pass once every label is
+ * derived from the ONE presentation owner (lib/pricePresentation).
+ */
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import {
+  articleLinkFromItemXml,
+  liveNewsFeedCount,
+  selectRssFeeds,
+} from "@/lib/news/server";
+
+const read = (p: string) => readFileSync(path.join(process.cwd(), p), "utf8");
+
+describe("footer source lines match the transports actually served", () => {
+  const footer = read("components/ui/LegalDisclaimer.tsx");
+
+  it("no longer claims live CoinGecko quotes (transport deleted in #569)", () => {
+    expect(footer).not.toContain("live quotes from CoinGecko where labelled LIVE");
+    expect(footer).toContain("CoinMarketCap");
+  });
+
+  it("forex/commodities lines no longer call the whole surface static", () => {
+    expect(footer).not.toContain(
+      "Forex: static reference dataset — illustrative, not current. Verify current rates with your broker before acting.",
+    );
+    expect(footer).not.toContain(
+      "Commodities: static reference dataset — illustrative, not current.",
+    );
+  });
+});
+
+describe("commodity cards never badge a stored replay LIVE", () => {
+  const src = read("app/commodities/page.tsx");
+
+  it("the ⚡ LIVE badge is gated on the live presentation state, not price-presence", () => {
+    expect(src).not.toContain("const isLive =");
+    expect(src).toContain("cardState === 'live'");
+    expect(src).toContain("cardState === 'cached'");
+  });
+});
+
+describe("crypto detail derives chips + chart heading from presentationState", () => {
+  const src = read("components/crypto/CryptoDetailClient.tsx");
+
+  it("no hard-coded LIVE chart heading or live chip", () => {
+    expect(src).not.toContain(">LIVE PRICE CHART<");
+    expect(src).not.toContain('state="live" title="Chart from live price observations"');
+    expect(src).not.toContain("hasLivePrice ? 'live' : 'reference'");
+  });
+
+  it("uses the shared presentation owner like the forex detail", () => {
+    expect(src).toContain("priceChartHeading");
+    expect(src).toContain("presentationState(livePriceData)");
+  });
+});
+
+describe("crypto list rows render honest empties, never $-placeholders", () => {
+  const src = read("app/crypto/page.tsx");
+
+  it("no literal $... / ... placeholders remain", () => {
+    expect(src).not.toContain("'$...'");
+    expect(src).not.toContain(": '...';");
+  });
+});
+
+describe("bonds list: stored FRED yields are CACHED, never LIVE-by-presence", () => {
+  const src = read("app/bonds/page.tsx");
+
+  it("liveness derives from entry status (live vs cached tracked separately)", () => {
+    expect(src).toContain("presentationState(liveData)");
+    expect(src).toContain("ytmIsCached");
+    expect(src).not.toContain("LIVE ${liveYtms.length}/${enrichedBonds.length}");
+    // A cached stored yield is titled a replay, never a live observation.
+    expect(src).toContain("Cached stored yield — a replay, not a fresh observation");
+  });
+
+  it("the header clock no longer claims 'Live - Updated' for stored yields", () => {
+    expect(src).not.toContain("Live - Updated");
+  });
+});
+
+describe("bond detail hero label follows the observation state", () => {
+  const src = read("components/bonds/BondDetailClient.tsx");
+
+  it("derives from presentationState; no presence-based LIVE PRICE label", () => {
+    expect(src).toContain("presentationState(livePriceData)");
+    expect(src).not.toContain("priceState === 'live' ? 'LIVE PRICE' : 'PRICE UNAVAILABLE'");
+  });
+});
+
+describe("news aggregation: markets by default, publisher links for Google items", () => {
+  it("the default (no-region) selection excludes SPORTS feeds", () => {
+    const feeds = selectRssFeeds(undefined);
+    expect(feeds.length).toBeGreaterThan(0);
+    expect(feeds.every((f) => f.region !== "SPORTS")).toBe(true);
+    expect(liveNewsFeedCount(undefined)).toBe(feeds.length);
+  });
+
+  it("explicit ALL includes SPORTS (the /news page filters client-side); SPORTS selects only SPORTS", () => {
+    expect(selectRssFeeds("ALL").some((f) => f.region === "SPORTS")).toBe(true);
+    expect(liveNewsFeedCount("ALL")).toBe(selectRssFeeds("ALL").length);
+    const sports = selectRssFeeds("SPORTS");
+    expect(sports.length).toBeGreaterThan(0);
+    expect(sports.every((f) => f.region === "SPORTS")).toBe(true);
+  });
+
+  it("a Google News item links to its publisher via the RSS <source url>", () => {
+    const xml =
+      '<title>Markets rally</title>' +
+      '<link>https://news.google.com/rss/articles/CBMi0ABC?oc=5</link>' +
+      '<source url="https://www.livemint.com/markets/story-1">Mint Markets</source>';
+    expect(articleLinkFromItemXml(xml)).toBe(
+      "https://www.livemint.com/markets/story-1",
+    );
+  });
+
+  it("a non-Google item keeps its own link; a Google item without <source> keeps the redirect", () => {
+    expect(
+      articleLinkFromItemXml(
+        '<link>https://www.livemint.com/markets/story-2</link><source url="https://other.example/x">X</source>',
+      ),
+    ).toBe("https://www.livemint.com/markets/story-2");
+    expect(
+      articleLinkFromItemXml(
+        "<link>https://news.google.com/rss/articles/XYZ?oc=5</link>",
+      ),
+    ).toBe("https://news.google.com/rss/articles/XYZ?oc=5");
+  });
+
+  it("the /news page fetches region=ALL so its SPORTS tab keeps its data", () => {
+    expect(read("lib/newsApi.ts")).toContain("/api/news?region=ALL");
+  });
+});

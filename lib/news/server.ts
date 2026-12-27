@@ -77,6 +77,49 @@ const RSS_FEEDS = [
   { url: 'https://news.google.com/rss/search?q=IPL%20cricket%20RCB%20MI%20CSK%20KKR%20when:1d&hl=en-IN&gl=IN&ceid=IN:en', source: 'Google IPL', category: 'IPL', region: 'SPORTS' },
 ];
 
+/**
+ * Feed selection per region (pure — unit-tested).
+ *
+ * Full-tab audit 2026-12-27: the no-region aggregate served SPORTS
+ * (cricket/IPL) items into the default market feed — the homepage news
+ * panel and plain `/api/news` both read it. The markets-default is now
+ * structural: no region -> every feed EXCEPT sports; region "ALL" ->
+ * every feed (the /news page filters client-side, SPORTS tab included);
+ * any other region -> that region only.
+ */
+export function selectRssFeeds(region?: string | null): typeof RSS_FEEDS {
+  if (!region) return RSS_FEEDS.filter(f => f.region !== 'SPORTS');
+  if (region === 'ALL') return RSS_FEEDS;
+  return RSS_FEEDS.filter(f => f.region === region);
+}
+
+/**
+ * The article link for one RSS item (pure — unit-tested).
+ *
+ * Google News RSS items carry a news.google.com redirect URL as <link>;
+ * the publisher is named in the item's <source url="...">. Prefer the
+ * publisher URL when present — zero extra fetches, and readers land on
+ * the article itself rather than a redirector.
+ */
+export function articleLinkFromItemXml(itemXml: string): string {
+  let link = '#';
+  const linkTagMatch = itemXml.match(/<link[^>]*>([^<]+)<\/link>/i);
+  if (linkTagMatch && linkTagMatch[1]) {
+    link = linkTagMatch[1].trim();
+  }
+  if (!link || link === '' || link === '#') {
+    const hrefMatch = itemXml.match(/href=["']([^"']+)["']/i);
+    if (hrefMatch && hrefMatch[1]) link = hrefMatch[1].trim();
+  }
+  if (!link || link === '') link = '#';
+  if (link.includes('news.google.com')) {
+    const sourceMatch = itemXml.match(/<source[^>]*\burl=["']([^"']+)["']/i);
+    const publisher = sourceMatch?.[1]?.trim();
+    if (publisher && /^https?:\/\//i.test(publisher)) return publisher;
+  }
+  return link;
+}
+
 const MAX_AGE_MINUTES = 48 * 60;
 
 function parseMinutesAgo(pubDate: string): number {
@@ -317,16 +360,9 @@ async function fetchFeed(feed: typeof RSS_FEEDS[0]): Promise<LiveNewsItem[]> {
       const pubDate = extractTag(itemXml, 'pubDate') || extractTag(itemXml, 'dc:date');
 
       // Extract link with raw regex to avoid URL stripping in extractTag
-      let link = '#';
-      const linkTagMatch = itemXml.match(/<link[^>]*>([^<]+)<\/link>/i);
-      if (linkTagMatch && linkTagMatch[1]) {
-        link = linkTagMatch[1].trim();
-      }
-      if (!link || link === '' || link === '#') {
-        const hrefMatch = itemXml.match(/href=["']([^"']+)["']/i);
-        if (hrefMatch && hrefMatch[1]) link = hrefMatch[1].trim();
-      }
-      if (!link || link === '') link = '#';
+      // (articleLinkFromItemXml also resolves Google News redirects to
+      // the publisher <source url> — full-tab audit 2026-12-27).
+      const link = articleLinkFromItemXml(itemXml);
 
             if (!title || title.length < 5) continue;
 
@@ -393,7 +429,9 @@ const aggCache = new Map<string, { at: number; items: LiveNewsItem[] }>();
 const aggInflight = new Map<string, Promise<LiveNewsItem[]>>();
 
 export async function aggregateLiveNews(region?: string | null): Promise<LiveNewsItem[]> {
-  const key = region ?? 'all';
+  // The no-region default is the MARKETS aggregate (sports excluded —
+  // selectRssFeeds); "ALL" is a distinct key serving every feed.
+  const key = region ?? 'markets';
   const hit = aggCache.get(key);
   if (hit && Date.now() - hit.at < AGG_TTL_MS) return hit.items;
   const existing = aggInflight.get(key);
@@ -413,9 +451,7 @@ export async function aggregateLiveNews(region?: string | null): Promise<LiveNew
 }
 
 async function aggregateLiveNewsUncached(region?: string | null): Promise<LiveNewsItem[]> {
-  const feedsToFetch = region
-    ? RSS_FEEDS.filter(f => f.region === region)
-    : RSS_FEEDS;
+  const feedsToFetch = selectRssFeeds(region);
 
   const results = await Promise.allSettled(feedsToFetch.map(f => fetchFeed(f)));
   const seen = new Set<string>();
@@ -445,7 +481,7 @@ export function __resetLiveNewsCacheForTests(): void {
 
 /** The feed count for a region (the route's disclosure field). */
 export function liveNewsFeedCount(region?: string | null): number {
-  return region ? RSS_FEEDS.filter(f => f.region === region).length : RSS_FEEDS.length;
+  return selectRssFeeds(region).length;
 }
 
 export { MAX_AGE_MINUTES };

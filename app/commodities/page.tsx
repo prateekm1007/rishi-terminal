@@ -259,8 +259,13 @@ export default function CommoditiesPage() {
             const rishiScores = (teaser?.gurus ?? []).map(g => ({ id: g.id, tag: g.initials, result: { score: g.score } }));
             // G6: LIVE is only claimed for a genuine price observation —
             // an entry whose price is null keeps the reference chip.
+            // Full-tab audit 2026-12-27: the card badge keyed on
+            // price-presence, so a CACHED stored replay wore "⚡ LIVE".
+            // The state now derives from the entry status via the ONE
+            // presentation owner; presence only gates VALUE rendering.
             const liveEntry = prices[commodity.symbol];
-            const isLive = typeof liveEntry?.price === 'number' && liveEntry.price > 0;
+            const cardState = presentationState(liveEntry);
+            const hasObservation = cardState === 'live' || cardState === 'cached';
             // S0G audit sweep: an unobserved change is null (muted '—'),
             // never coerced to a fabricated 0 for colour or text.
             // Auditor HOLD (2026-12-25, C1): percent comes ONLY from
@@ -298,8 +303,11 @@ export default function CommoditiesPage() {
                       </div>
                       <div style={{ fontSize: 10, color: 'var(--text-muted)', fontFamily: 'monospace', letterSpacing: 1 }}>
                         {commodity.symbol} • {commodity.category}
-                        {isLive && (
+                        {cardState === 'live' && (
                           <span style={{ color: 'var(--accent-green)', marginLeft: 6 }}>⚡ LIVE</span>
+                        )}
+                        {cardState === 'cached' && (
+                          <span style={{ color: '#FB923C', marginLeft: 6 }}>CACHED</span>
                         )}
                       </div>
                     </div>
@@ -325,8 +333,8 @@ export default function CommoditiesPage() {
                   <div style={{ fontSize: 28, fontFamily: 'monospace', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'baseline', gap: 6 }}>
                     {loading && !prices[commodity.symbol]
                       ? '...'
-                      : isLive
-                        ? <>{'$' + (liveEntry!.price as number).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state={chipStateForPresentation(presentationState(liveEntry))} title={presentationState(liveEntry) === 'cached' ? 'Cached observation — a replay, not a fresh quote' : 'Live quote'} /></>
+                      : hasObservation
+                        ? <>{'$' + (liveEntry!.price as number).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state={chipStateForPresentation(cardState)} title={cardState === 'cached' ? 'Cached observation — a replay, not a fresh quote' : 'Live quote'} /></>
                         : <>{'—'}<ProvenanceChip state="reference" title="Live quote unavailable — static reference price withheld (AUDIT P0)" /></>}
                   </div>
                   <div style={{ fontSize: 13, fontFamily: 'monospace', color: liveChange === null ? 'var(--text-muted)' : changeColor(liveChange), fontWeight: 700 }}>
@@ -337,7 +345,7 @@ export default function CommoditiesPage() {
                 </div>
 
                 {/* 52W Range Bar — static reference range withheld without a live quote (AUDIT P0) */}
-                {isLive && commodity.high52w && commodity.low52w && (
+                {hasObservation && commodity.high52w && commodity.low52w && (
                   <div style={{ marginBottom: 12 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9, color: 'var(--text-muted)', fontFamily: 'monospace', marginBottom: 4 }}>
                       <span>${commodity.low52w.toLocaleString()}</span>

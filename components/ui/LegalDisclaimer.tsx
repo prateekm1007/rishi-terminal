@@ -16,19 +16,27 @@ const DisclaimerModal = dynamic(() => import('./DisclaimerModal').then(m => m.Di
  * actually comes from. */
 function dataSourceLine(pathname: string): string {
   if (pathname.startsWith('/crypto'))
-    return 'Crypto: live quotes from CoinGecko where labelled LIVE; analytics are static reference — illustrative.';
+    // Full-tab audit 2026-12-27: the CoinGecko transport was deleted in
+    // #569; crypto quotes are stored CoinMarketCap observations labelled
+    // LIVE or CACHED per freshness (per-row chip). The previous line
+    // claimed live CoinGecko quotes the product no longer serves.
+    return 'Crypto: CoinMarketCap quotes where labelled LIVE or CACHED (the per-row chip states freshness); analytics are static reference — illustrative.';
   if (pathname.startsWith('/forex'))
-    // P0-8 (round 47): "Verify live rates" read as a live claim; the forex
-    // surface serves static reference data with live pairs where labelled.
-    return 'Forex: static reference dataset — illustrative, not current. Verify current rates with your broker before acting.';
+    // P0-8 (round 47): "Verify live rates" read as a live claim.
+    // Full-tab audit 2026-12-27: the surface now serves labelled
+    // observations (LIVE/CACHED chips per row) alongside reference rows,
+    // so the blanket "static dataset" line contradicted its own chips.
+    return 'Forex: quotes labelled LIVE or CACHED where observed; rows labelled REFERENCE are a static dataset — illustrative, not current. Verify current rates with your broker before acting.';
   if (pathname.startsWith('/bonds'))
-    return 'Bond yields: static reference dataset — live only where a LIVE label is shown.';
+    // Full-tab audit 2026-12-27: yields are stored FRED observations
+    // labelled LIVE/CACHED per row; static reference yields are withheld.
+    return 'Bond yields: stored yields labelled LIVE or CACHED where observed; static reference yields withheld where unavailable.';
   if (pathname.startsWith('/commodities'))
-    return 'Commodities: static reference dataset — illustrative, not current.';
+    return 'Commodities: quotes labelled LIVE or CACHED where observed; rows labelled REFERENCE are a static dataset — illustrative, not current.';
   if (pathname.startsWith('/fno'))
     return 'F&O: strategy definitions are educational reference; analytics require licensed NSE derivatives data (not available yet).';
   if (pathname.startsWith('/pulse'))
-    return 'Macro indicators: static reference — as-of dates shown per row; live FX where labelled.';
+    return 'Macro indicators: reference series — as-of dates shown per row; FX and World Bank figures labelled where shown.';
   // G4 (founder round 23): Screener.in is removed from the public source
   // line (the provider registry marks it RESEARCH_ONLY and price routing
   // is structurally barred from it). PR-U: the NSE line derives from the

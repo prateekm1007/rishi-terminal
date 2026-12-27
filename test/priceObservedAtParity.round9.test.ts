@@ -1,25 +1,62 @@
 /**
  * Round 9 (Coder Directions 2026-10-02, directive 20) — the single-price
- * provenance wire gap.
+ * provenance wire gap, carried to PR-1's stored transport.
  *
  * Production evidence (probe on dbc4c7b): /api/prices?symbol=BTC returned
- * `observedAt: null` while /api/prices/batch transports it. Root cause: the
- * CoinGecko fetcher never REQUESTS the upstream observation time
- * (include_last_updated_at) and never carries it through the cache — so the
- * client cannot show an observation clock for crypto at all. The single and
- * batch APIs must expose the SAME observation/provenance contract; the
- * client must never reconstruct the timestamp.
+ * `observedAt: null` while /api/prices/batch transports it. The single
+ * and batch APIs must expose the SAME observation/provenance contract;
+ * the client must never reconstruct the timestamp.
  *
- * Rule 21: written first and watched FAIL on main (observedAt absent from
- * the parser's output and both routes' BTC entries).
+ * PR-1: crypto's transport is the licence-safe stored CoinMarketCap
+ * observation — the row's ORIGINAL observed_at rides both routes
+ * verbatim (status CACHED, source coinmarketcap), never the serve time
+ * and never null-when-disclosed. The CoinGecko parser cases this file
+ * used to pin were deleted with the CoinGecko transport; the Rule-16
+ * classification contract lives in test/cryptoStoredPrice.p1.test.ts.
  */
 import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
-import { coinGeckoEntryFromPayload, fetchLivePrice } from "@/lib/livePrice";
+import { fetchLivePrice } from "@/lib/livePrice";
 import { resetProviderHealth } from "@/lib/registry/providerHealth";
 import { GET as singleGET } from "@/app/api/prices/route";
 import { POST as batchPOST } from "@/app/api/prices/batch/route";
 
 vi.mock("@/lib/rateLimit", () => ({ checkRateLimit: vi.fn(async () => ({ allowed: true })) }));
+
+const CG_TIME = 1759310400;
+const CG_TIME_ISO = new Date(CG_TIME * 1000).toISOString();
+
+const ROWS: Record<string, unknown[]> = {
+  BTC: [{
+    feed_id: "cmc-crypto", symbol: "BTC", period: CG_TIME_ISO,
+    value: 85272, unit: "USD", currency: "USD",
+    observed_at: CG_TIME_ISO, fetched_at: CG_TIME_ISO,
+    attributes: { percentChange24h: 1.4015, volume24h: 42_468_332_261 },
+  }],
+  ETH: [{
+    feed_id: "cmc-crypto", symbol: "ETH", period: CG_TIME_ISO,
+    value: 2100.5, unit: "USD", currency: "USD",
+    observed_at: CG_TIME_ISO, fetched_at: CG_TIME_ISO,
+    attributes: { percentChange24h: -0.32, volume24h: 12_000_000_000 },
+  }],
+};
+
+vi.mock("@/lib/services/supabaseAdmin", () => ({
+  getAdminSupabase: () => ({
+    from: (table: string) => {
+      let sym = "";
+      const chain: Record<string, unknown> = {
+        select: () => chain,
+        eq: (_c: string, v: string) => { sym = v; return chain; },
+        order: () => chain,
+        limit: async () =>
+          table === "licence_safe_observations"
+            ? { data: ROWS[sym] ?? [], error: null }
+            : { data: null, error: { message: "inert" } },
+      };
+      return chain;
+    },
+  }),
+}));
 
 const REAL_FETCH = globalThis.fetch;
 
@@ -31,73 +68,17 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const CG_TIME = 1759310400;
-const CG_TIME_ISO = new Date(CG_TIME * 1000).toISOString();
-
-describe("R9 §20 — the CoinGecko parser captures the disclosed observation time", () => {
-  it("last_updated_at (unix seconds) parses to ISO; absent → null (never fabricated)", () => {
-    const parsed = coinGeckoEntryFromPayload({
-      usd: 85272,
-      usd_24h_change: 1.4,
-      usd_24h_vol: 42_468_332_261,
-      last_updated_at: CG_TIME,
-    });
-    expect(parsed.price).toBe(85272);
-    // RED on main: the parser had no observedAt field at all.
-    expect(parsed.observedAt).toBe(CG_TIME_ISO);
-
-    const noTime = coinGeckoEntryFromPayload({ usd: 85272 });
-    expect(noTime.observedAt).toBeNull();
-
-    const badTime = coinGeckoEntryFromPayload({ usd: 85272, last_updated_at: "not-a-number" });
-    expect(badTime.observedAt).toBeNull();
-  });
-});
-
-describe("R9 §20 — single and batch prices expose the SAME provenance contract", () => {
-  /** Mock the CoinGecko simple/price endpoint with a disclosed time. */
-  function mockCoinGecko() {
-    const spy = vi.fn(async (input: unknown) => {
-      const url = String(input);
-      if (url.includes("api.coingecko.com")) {
-        // RED on main: the fetcher never requested include_last_updated_at.
-        expect(url).toContain("include_last_updated_at=true");
-        return new Response(
-          JSON.stringify({
-            bitcoin: {
-              usd: 85272,
-              usd_24h_change: 1.4015,
-              usd_24h_vol: 42_468_332_261,
-              last_updated_at: CG_TIME,
-            },
-            ethereum: {
-              usd: 2100.5,
-              usd_24h_change: -0.32,
-              usd_24h_vol: 12_000_000_000,
-              last_updated_at: CG_TIME,
-            },
-          }),
-          { status: 200, headers: { "Content-Type": "application/json" } },
-        );
-      }
-      throw new TypeError("unexpected fetch " + url);
-    });
-    (globalThis as { fetch: unknown }).fetch = spy as unknown as typeof fetch;
-    return spy;
-  }
-
-  it("fetchLivePrice(BTC) transports observedAt from CoinGecko's disclosure", async () => {
-    mockCoinGecko();
+describe("PR-1 — single and batch prices expose the SAME provenance contract", () => {
+  it("fetchLivePrice(BTC) transports the stored observation time", async () => {
     const r = await fetchLivePrice("BTC");
     expect(r).not.toBeNull();
-    expect(r?.source).toBe("coingecko");
-    // RED on main: observedAt === null.
+    expect(r?.source).toBe("coinmarketcap");
+    expect(r?.status).toBe("CACHED");
     expect(r?.observedAt).toBe(CG_TIME_ISO);
     expect(r?.lastUpdated).toBe(CG_TIME_ISO);
   });
 
   it("the SINGLE route serves the observation time (was: observedAt null in production)", async () => {
-    mockCoinGecko();
     const req = {
       url: "https://terminal.test/api/prices?symbol=BTC",
       headers: { get: () => null },
@@ -105,15 +86,13 @@ describe("R9 §20 — single and batch prices expose the SAME provenance contrac
     const res = await singleGET(req);
     const body = await res.json();
     expect(res.status).toBe(200);
-    expect(body.source).toBe("coingecko");
-    expect(body.status).toBe("LIVE");
-    // RED on main: observedAt null.
+    expect(body.source).toBe("coinmarketcap");
+    expect(body.status).toBe("CACHED");
     expect(body.observedAt).toBe(CG_TIME_ISO);
     expect(body.lastUpdated).toBe(CG_TIME_ISO);
   });
 
   it("the BATCH route serves the same observation time — one contract, both APIs", async () => {
-    mockCoinGecko();
     const req = {
       headers: { get: () => null },
       json: async () => ({ symbols: ["ETH"] }),
@@ -122,7 +101,7 @@ describe("R9 §20 — single and batch prices expose the SAME provenance contrac
     const body = await res.json();
     expect(res.status).toBe(200);
     const entry = body.prices.ETH;
-    expect(entry.source).toBe("coingecko");
+    expect(entry.source).toBe("coinmarketcap");
     expect(entry.observedAt).toBe(CG_TIME_ISO);
     expect(entry.lastUpdated).toBe(CG_TIME_ISO);
   });

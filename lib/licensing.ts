@@ -322,7 +322,7 @@ export const FEED_LICENCE_REGISTER: readonly FeedLicenceRow[] = [
     redistribution: true,
     attribution: "CoinMarketCap",
     freshnessBudgetMs: 2 * H,
-    cadence: "requires key + sub-daily schedule; shipped schedule is daily until then",
+    cadence: "weekday ingest schedule (15 symbols ≈ 330 credits/mo vs Basic 10,000 — PR-1); key-gated, NOT_CONFIGURED without one",
     publicSurface: true,
     requiresKey: "CMC_API_KEY",
     note: "CoinMarketCap Basic free tier carries commercial-use rights (sourcing audit 2026-12-25). The key is a FOUNDER action (free registration); without it this row refuses mechanically — no keyless scrape is substituted. Key rides the X-CMC_PRO_API_KEY header only, never a URL.",

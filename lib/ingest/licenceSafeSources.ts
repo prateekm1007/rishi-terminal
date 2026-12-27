@@ -14,6 +14,7 @@
  */
 
 import { feedLicenceRow } from "@/lib/licensing";
+import { CRYPTO_SYMBOLS } from "@/lib/registry/cryptoSymbols"; // PR-1 single served-set source
 
 export interface LicenceSafeObservation {
   feedId: string;
@@ -350,7 +351,10 @@ export async function fetchCmcCryptoQuotes(
   if (!apiKey) {
     return { status: "NOT_CONFIGURED", feedId, fetchedAt, reason: "CMC_API_KEY not configured (founder-issued free Basic key required)", rows: [] };
   }
-  const symbols = opts.symbols ?? ["BTC", "ETH"];
+  // PR-1: default = the full served crypto set (15 symbols — every
+  // symbol /api/prices serves). Weekday schedule ≈ 330 credits/mo,
+  // far inside CMC Basic (10,000/mo). No key → NOT_CONFIGURED above.
+  const symbols = opts.symbols ?? [...CRYPTO_SYMBOLS];
   const url = `https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?symbol=${symbols.join(",")}&convert=USD`;
   try {
     const res = await fetchText(

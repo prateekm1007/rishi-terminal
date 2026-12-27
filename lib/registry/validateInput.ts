@@ -25,9 +25,9 @@ import { BONDS } from '@/data/bonds';
 import {
   YAHOO_INDEX_SYMBOLS,
   YAHOO_COMMODITY_SYMBOLS,
-  COINGECKO_IDS,
   YAHOO_SPECIAL,
 } from '@/lib/livePrice';
+import { CRYPTO_SYMBOLS } from '@/lib/registry/cryptoSymbols'; // PR-1
 
 /** Batch cap for `symbols` lists (spec R5: 50). */
 export const MAX_SYMBOLS_BATCH = 50;
@@ -37,7 +37,7 @@ const ALLOWED = new Set<string>([
   ...Object.keys(STOCKS),
   ...Object.keys(YAHOO_INDEX_SYMBOLS),
   ...Object.keys(YAHOO_COMMODITY_SYMBOLS),
-  ...Object.keys(COINGECKO_IDS),
+  ...CRYPTO_SYMBOLS,
   ...Object.keys(YAHOO_SPECIAL),
   ...INDIAN_INDEXES.map((i) => i.symbol),
   ...COMMODITIES.map((c) => c.symbol),
@@ -84,7 +84,7 @@ export const PRICE_REGISTRY_TOKENS: ReadonlySet<string> = new Set(
   [
     ...Object.keys(YAHOO_INDEX_SYMBOLS),
     ...Object.keys(YAHOO_COMMODITY_SYMBOLS),
-    ...Object.keys(COINGECKO_IDS),
+    ...CRYPTO_SYMBOLS,
     ...Object.keys(YAHOO_SPECIAL),
     ...INDIAN_INDEXES.map((i) => i.symbol),
     ...COMMODITIES.map((c) => c.symbol),

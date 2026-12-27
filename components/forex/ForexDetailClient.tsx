@@ -2,6 +2,9 @@
 
 import { useState } from 'react';
 import { FOREX_MACRO_RISHIS } from '../../lib/forex/roster'; // PR-U: canonical roster
+// Audit 2026-12-27: the lens formulas are pure and live beside the roster,
+// so the roster and the maths can never name different Rishis.
+import { forexLensDisclosure, scoreMacroRishi } from '../../lib/forex/macroLens';
 import { useLanguage } from '../../lib/language';
 import Link from 'next/link';
 import type { ForexPair } from '../../data/forex';
@@ -27,46 +30,6 @@ function trendColor(val: number | null) { return val === null ? 'var(--text-mute
 function volColor(vol: number | null) { return vol === null ? 'var(--text-muted)' : vol < 5 ? '#22C55E' : vol < 7 ? '#D4AF37' : '#EF4444'; }
 function scoreColor(s: number | null) { return s === null ? 'var(--text-muted)' : s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444'; }
 
-// G6: the live overlay makes change24h nullable (unobserved = null). An
-// unobserved trend is scored as not-bullish and labelled 'unobserved' —
-// it is never read as a 0% move.
-function scoreMacroRishi(pair: Omit<ForexPair, 'change24h'> & { change24h: number | null }, rishiName: string): { score: number | null; signal: string; reasoning: string; comps: Array<{ label: string; v: number; detail: string }> } {
-  // S0G-2: unobserved spot/PPP/carry/volatility -> score null, never a
-  // verdict computed from null-as-zero inputs.
-  if (pair.spotRate === null || pair.pppValue === null || pair.pppValue === 0 || pair.interestDiff.diff === null || pair.volatility === null) {
-    return { score: null, signal: 'UNAVAILABLE', reasoning: 'Insufficient Data — no live price observation.', comps: [] };
-  }
-  const pppDev = Math.abs((pair.spotRate - pair.pppValue) / pair.pppValue * 100);
-  const carryScore = Math.min(100, Math.max(0, 50 + pair.interestDiff.diff * 10));
-  const volScore = pair.volatility < 5 ? 80 : pair.volatility < 7 ? 60 : 40;
-  const pppScore = pppDev < 5 ? 80 : pppDev < 10 ? 60 : 40;
-  const trendScore = pair.change24h != null && pair.change24h > 0 ? 65 : 45;
-
-  let totalScore = 0;
-  let reasoning = '';
-
-  if (rishiName === 'George Soros') {
-    totalScore = Math.round(carryScore * 0.35 + trendScore * 0.35 + volScore * 0.30);
-    reasoning = `Reflexivity lens: ${pair.baseCurrency}/${pair.quoteCurrency} shows ${pair.interestDiff.diff > 0 ? 'positive' : 'negative'} carry of ${pair.interestDiff.diff.toFixed(2)}%. Market bias ${pair.change24h == null ? 'unobserved' : pair.change24h > 0 ? 'bullish' : 'bearish'} on 24h trend.`;
-  } else {
-    totalScore = Math.round(trendScore * 0.40 + carryScore * 0.35 + volScore * 0.25);
-    reasoning = `Macro momentum lens: ${pair.volatility.toFixed(1)}% volatility is ${pair.volatility < 5 ? 'low — trend continuation likely' : 'elevated — caution on sizing'}. Rate differential drives directional bias.`;
-  }
-
-  const signal = totalScore >= 70 ? 'BULLISH' : totalScore >= 50 ? 'NEUTRAL' : 'BEARISH';
-
-  return {
-    score: totalScore,
-    signal,
-    reasoning,
-    comps: [
-      { label: 'Carry Trade', v: Math.round(carryScore), detail: `${pair.interestDiff.diff.toFixed(2)}% rate differential` },
-      { label: 'PPP Alignment', v: Math.round(pppScore), detail: `${pppDev.toFixed(1)}% from fair value` },
-      { label: 'Volatility', v: Math.round(volScore), detail: `${pair.volatility.toFixed(1)}% annualized vol` },
-      { label: 'Momentum', v: Math.round(trendScore), detail: pair.change24h == null ? '24h change not observed' : `${pair.change24h >= 0 ? '+' : ''}${pair.change24h.toFixed(2)}% 24h` },
-    ],
-  };
-}
 
 export function ForexDetailClient({ pair }: { pair: ForexPair }) {
   const { t } = useLanguage();
@@ -111,7 +74,16 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
   });
   const verdictsAllowedHere = verdictsAllowed(macroQuality);
 
-  const rishiScores = MACRO_RISHIS.map(r => ({ ...r, result: scoreMacroRishi(livePair, r.name) }));
+  const lensInput = {
+    baseCurrency: livePair.baseCurrency,
+    quoteCurrency: livePair.quoteCurrency,
+    spotRate: livePair.spotRate,
+    pppValue: livePair.pppValue,
+    interestDiff: livePair.interestDiff.diff,
+    volatility: livePair.volatility,
+    change24h: livePair.change24h,
+  };
+  const rishiScores = MACRO_RISHIS.map(r => ({ ...r, result: scoreMacroRishi(lensInput, r.name) }));
   const scoredRishis = rishiScores.filter(r => r.result.score !== null);
   const avgScore: number | null = scoredRishis.length > 0 ? Math.round(scoredRishis.reduce((s, r) => s + (r.result.score as number), 0) / scoredRishis.length) : null;
 
@@ -251,8 +223,8 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
             {/* Macro Consensus Hero */}
             <div className="card-sacred" style={{ padding: 32, textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: 'linear-gradient(90deg, transparent, var(--accent-gold), transparent)' }} />
-              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginBottom: 12 }}>3 MACRO RISHI CONSENSUS · HEURISTIC REFERENCE</div>
-              <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring). Rishi names mark simulated lenses on public frameworks — Soros, Druckenmiller, Paul Tudor Jones and Raghuram Rajan are real analysts, and these scores are NOT their views.</div>
+              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginBottom: 12 }}>{MACRO_RISHIS.length} MACRO RISHI CONSENSUS · HEURISTIC REFERENCE</div>
+              <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>{forexLensDisclosure()}</div>
               <div style={{ fontSize: 80, fontWeight: 900, fontFamily: 'monospace', color: verdictsAllowedHere ? scoreColor(avgScore) : 'var(--text-muted)', lineHeight: 1 }}>{verdictsAllowedHere ? avgScore : '—'}</div>
               <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8 }}>
                 {verdictsAllowedHere
@@ -407,7 +379,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
                   {pppDeviation === null
                     ? 'PPP deviation unavailable — no spot observation.'
                     : isOvervalued
-                    ? `${livePair.baseCurrency} is overvalued by ${Math.abs(pppDeviation).toFixed(1)}% vs ${livePair.quoteCurrency} based on PPP. Mean-reversion risk is the key PPP-gap consideration.`
+                    ? `${livePair.baseCurrency} is overvalued by ${Math.abs(pppDeviation).toFixed(1)}% vs ${livePair.quoteCurrency} based on PPP — mean-reversion risk is elevated.`
                     : `${livePair.baseCurrency} is undervalued by ${Math.abs(pppDeviation).toFixed(1)}% vs ${livePair.quoteCurrency} based on PPP. Druckenmiller sees potential upside catalyst if macro turns.`}
                 </p>
               </div>
@@ -545,7 +517,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
                     ? 'Carry unavailable — policy-rate differential not observed.'
                     : livePair.interestDiff.diff >= 0 && livePair.interestDiff.quote !== null && livePair.interestDiff.base !== null
                     ? `Borrowing ${livePair.quoteCurrency} at ${livePair.interestDiff.quote.toFixed(2)}% to invest in ${livePair.baseCurrency} at ${livePair.interestDiff.base.toFixed(2)}% yields +${livePair.interestDiff.diff.toFixed(2)}% annually (excluding FX risk). Soros would size this based on trend confirmation.`
-                    : `Negative carry of ${livePair.interestDiff.diff.toFixed(2)}%. ${livePair.baseCurrency} yields less than ${livePair.quoteCurrency}. Negative carry needs strong trend momentum to overcome carry drag.`}
+                    : `Negative carry of ${livePair.interestDiff.diff.toFixed(2)}%. ${livePair.baseCurrency} yields less than ${livePair.quoteCurrency}, so the pair needs strong trend momentum to overcome carry drag.`}
                 </p>
               </div>
             </div>

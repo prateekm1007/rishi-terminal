@@ -10,8 +10,6 @@ import enDictionary from "@/messages/en.json";
 import { pickShell } from "@/lib/languageShell";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Rishi Terminal - Sacred Investment Intelligence",

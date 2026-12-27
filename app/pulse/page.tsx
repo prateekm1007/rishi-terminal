@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { WorldMarketsGrid } from '../../components/markets/WorldMarketsGrid';
 import Link from 'next/link';
@@ -163,6 +163,16 @@ function clamp(n: number, lo: number, hi: number) {
 interface WbPanelIndicator { code: string; label: string; unit: string; value: number; year: number }
 interface WbPanelData { country: string; source: string; feedId: string; attribution: string; fetchedAt: string; indicators: WbPanelIndicator[] }
 
+/** Isolated so useSearchParams cannot deopt /pulse prerender (same pattern as StockTabSync). */
+function PulseTabSync({ onTab }: { onTab: (tab: string) => void }) {
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const t = searchParams.get('tab');
+    if (t) onTab(t);
+  }, [searchParams, onTab]);
+  return null;
+}
+
 export default function MarketPulsePage() {
   const { t, locale } = useLanguage();
 
@@ -243,12 +253,10 @@ export default function MarketPulsePage() {
     pricedIn?: boolean;
   } | null>(null);
 
-  const searchParams = useSearchParams();
+  const syncTab = useCallback((raw: string) => {
+    if (isValidPulseTab(raw)) setTab(raw);
+  }, []);
   // Deep-link tabs via ?tab= (shell Row 2 owns the strip).
-  useEffect(() => {
-    const t = searchParams.get('tab');
-    if (isValidPulseTab(t)) setTab(t);
-  }, [searchParams]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -512,6 +520,9 @@ export default function MarketPulsePage() {
 
   return (
     <div className="page-bg">
+      <Suspense fallback={null}>
+        <PulseTabSync onTab={syncTab} />
+      </Suspense>
       {/* HEADER */}
       <div className="page-content" style={{ paddingBottom: 0 }}>
         <Link href="/" className="back-link">← {t('pulse.backToDashboard')}</Link>

@@ -43,10 +43,10 @@ test.describe('R4-06 i18n', () => {
     await acknowledgeDisclaimer(page);
     await page.goto('/');
 
-    // Open the selector (its trigger shows the current locale's native
-    // name) and choose Hindi from the dropdown.
-    const trigger = page.locator('button', { hasText: 'English' }).first();
+    // Open the compact EN ▼ selector and choose Hindi from the dropdown.
+    const trigger = page.getByRole('button', { name: 'Language: English' });
     await trigger.waitFor({ state: 'visible', timeout: 15_000 });
+    await expect(trigger).toContainText('EN');
     await trigger.click();
     await page.locator('button', { hasText: 'हिंदी' }).last().click();
 

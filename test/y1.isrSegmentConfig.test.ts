@@ -28,6 +28,7 @@ import path from "node:path";
 const REPO = path.resolve(__dirname, "..");
 
 const HOME = readFileSync(path.join(REPO, "app/page.tsx"), "utf8");
+const LAYOUT = readFileSync(path.join(REPO, "app/layout.tsx"), "utf8");
 const STOCK = readFileSync(
   path.join(REPO, "app/stock/[symbol]/page.tsx"),
   "utf8",
@@ -37,6 +38,13 @@ describe("Y1 — / and /stock/[symbol] are ISR (revalidate <= 60 s)", () => {
   it("neither page is force-dynamic", () => {
     expect(HOME).not.toMatch(/export\s+const\s+dynamic\s*=\s*['"]force-dynamic['"]/);
     expect(STOCK).not.toMatch(/export\s+const\s+dynamic\s*=\s*['"]force-dynamic['"]/);
+  });
+
+  it("the root layout is not force-dynamic (that would make / dynamic)", () => {
+    // A force-dynamic root layout opts every child route out of ISR.
+    // Runtime env flags belong on force-dynamic API routes
+    // (/api/runtime/status) and on /rishis, not on the shared layout.
+    expect(LAYOUT).not.toMatch(/export\s+const\s+dynamic\s*=\s*['"]force-dynamic['"]/);
   });
 
   it("both pages export the literal revalidate = 60", () => {

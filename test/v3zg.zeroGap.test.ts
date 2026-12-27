@@ -19,6 +19,8 @@ describe("V3ZG zero-gap contracts", () => {
   it("rishis page is force-dynamic and the client re-checks runtime chat status", () => {
     expect(readFileSync("app/rishis/page.tsx", "utf8")).toContain('dynamic = "force-dynamic"');
     expect(readFileSync("app/rishis/RishisClient.tsx", "utf8")).toContain("/api/runtime/status");
+    expect(readFileSync("app/api/runtime/status/route.ts", "utf8")).toContain('dynamic = "force-dynamic"');
+    expect(readFileSync("app/layout.tsx", "utf8")).not.toContain('dynamic = "force-dynamic"');
   });
 
   it("homepage opening view matches Slide 03 markers and omits the deleted chrome", () => {

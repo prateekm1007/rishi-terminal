@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import {
-  coinGeckoEntryFromPayload,
-  yahooChangeFromMeta,
-} from "@/lib/livePrice";
+import { yahooChangeFromMeta } from "@/lib/livePrice";
 
 /**
  * C36 (audit 2026-12-25, auditor direction 3): absolute change and percent
@@ -15,22 +12,9 @@ import {
  *    changePercent24h can never render the absolute by mistake.
  */
 describe("C36 — change vs changePercent24h are never interchangeable", () => {
-  it("CoinGecko: usd_24h_change (a percent) populates both channels", () => {
-    const e = coinGeckoEntryFromPayload({
-      usd: 42000.5,
-      usd_24h_change: 2.35,
-      usd_24h_vol: 123456,
-      last_updated_at: 1735000000,
-    });
-    expect(e.change).toBe(2.35);
-    expect(e.changePercent24h).toBe(2.35);
-  });
-
-  it("CoinGecko: no disclosed change → BOTH channels null, never 0", () => {
-    const e = coinGeckoEntryFromPayload({ usd: 42000.5 });
-    expect(e.change).toBeNull();
-    expect(e.changePercent24h).toBeNull();
-  });
+  // PR-1: the CoinGecko parser cases moved to the stored-CMC contract
+  // in test/cryptoStoredPrice.p1.test.ts (percent channel semantics —
+  // observed 0% stays 0, absent stays null — are pinned there).
 
   it("Yahoo meta: regularMarketChangePercent rides both channels", () => {
     const r = yahooChangeFromMeta({

@@ -107,14 +107,14 @@ describe("T62 storage-rights gate", () => {
 
   it("persistent-cache fallback stays inert when Supabase is not configured", async () => {
     // In vitest no Supabase env exists. Outage on a storage-entitled-class
-    // symbol (US10Y): FRED fails, the honest STATIC reference remains (Phase
-    // 5 behaviour) — crucially NOT a fabricated CACHED copy (unconfigured
-    // store cannot have served one). Outage on a scraped-source symbol:
-    // honest null (UNAVAILABLE at the route).
+    // symbol (US10Y): FRED fails → PR-2 stored-observation read inert →
+    // T62 last-known inert → honest null. The US STATIC reference (4.42)
+    // is DELETED (PR-2) — crucially NOT a fabricated CACHED copy either
+    // (unconfigured store cannot have served one). Outage on a
+    // scraped-source symbol: honest null (UNAVAILABLE at the route).
     mockFetchAlways(() => new Response("denied", { status: 403 }));
     const us = await fetchLivePrice("US10Y");
-    expect(us?.status).toBe("STATIC");
-    expect(us?.source).toBe("static-yields-us");
+    expect(us).toBeNull();
     // INFY: no earlier in-file cache entry — the whole scraped-source chain
     // fails and the unconfigured persistent store has nothing to offer.
     const eq = await fetchLivePrice("INFY");

@@ -14,6 +14,7 @@
  */
 
 import { feedLicenceRow } from "@/lib/licensing";
+import { CRYPTO_SYMBOLS } from "@/lib/registry/cryptoSymbols"; // PR-1 single served-set source
 
 export interface LicenceSafeObservation {
   feedId: string;
@@ -242,7 +243,8 @@ export async function fetchFredYields(
   const feedId = "fred-csv-yields";
   const now = opts.now ?? new Date();
   const fetchedAt = now.toISOString();
-  const seriesIds = opts.series ?? ["DGS1", "DGS2", "DGS5", "DGS10", "DGS30"];
+  // PR-2: + FEDFUNDS / CPIAUCSL / India 10Y (monthly, FRED INDIRLTLT01STM).
+  const seriesIds = opts.series ?? ["DGS1", "DGS2", "DGS5", "DGS10", "DGS30", "FEDFUNDS", "CPIAUCSL", "INDIRLTLT01STM"];
   const keep = opts.pointsPerSeries ?? 5;
   const cosd = new Date(now.getTime() - 11 * 24 * 3600 * 1000).toISOString().slice(0, 10);
   const rows: LicenceSafeObservation[] = [];
@@ -295,6 +297,9 @@ export async function fetchWorldBankMacro(
     "FP.CPI.TOTL.ZG",
     "SL.UEM.TOTL.ZG.NE",
     "FR.INR.RSIN",
+    // PR-2: Economy Plus live cards (reserves USD, CAD % GDP).
+    "FI.RES.TOTL.CD",
+    "BN.CAB.XOKA.GD.ZS",
   ];
   const rows: LicenceSafeObservation[] = [];
   const warnings: string[] = [];
@@ -350,7 +355,10 @@ export async function fetchCmcCryptoQuotes(
   if (!apiKey) {
     return { status: "NOT_CONFIGURED", feedId, fetchedAt, reason: "CMC_API_KEY not configured (founder-issued free Basic key required)", rows: [] };
   }
-  const symbols = opts.symbols ?? ["BTC", "ETH"];
+  // PR-1: default = the full served crypto set (15 symbols — every
+  // symbol /api/prices serves). Weekday schedule ≈ 330 credits/mo,
+  // far inside CMC Basic (10,000/mo). No key → NOT_CONFIGURED above.
+  const symbols = opts.symbols ?? [...CRYPTO_SYMBOLS];
   const url = `https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?symbol=${symbols.join(",")}&convert=USD`;
   try {
     const res = await fetchText(

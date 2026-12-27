@@ -36,8 +36,8 @@ import type { FullFundamentals } from '@/lib/liveFundamentals';
 import { fetchFullFundamentals } from '@/lib/liveFundamentals';
 import { fetchLivePrice } from '@/lib/livePrice';
 import type { PricePoint } from '@/lib/livePrice';
+import { CRYPTO_SYMBOL_SET } from '@/lib/registry/cryptoSymbols'; // PR-1
 import {
-  COINGECKO_IDS,
   isBondSymbol,
   YAHOO_COMMODITY_SYMBOLS,
   YAHOO_INDEX_SYMBOLS,
@@ -258,7 +258,7 @@ function priceFactUnit(symbol: string): string {
   const commodity = COMMODITIES.find((c) => c.symbol.toUpperCase() === sym);
   if (commodity) return commodity.unit.includes("$") ? "usd" : "inr";
   if (YAHOO_COMMODITY_SYMBOLS[sym]) return "usd";
-  if (CRYPTO_ASSETS.some((c) => c.symbol.toUpperCase() === sym) || COINGECKO_IDS[sym]) return "usd";
+  if (CRYPTO_ASSETS.some((c) => c.symbol.toUpperCase() === sym) || CRYPTO_SYMBOL_SET.has(sym)) return "usd";
   if (
     INDIAN_INDEXES.some((i) => i.symbol === sym) ||
     YAHOO_INDEX_SYMBOLS[sym] ||

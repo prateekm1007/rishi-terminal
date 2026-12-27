@@ -41,9 +41,10 @@ import { readFileSync } from "node:fs";
 const CADENCE_MINUTES = Number(process.env.DEPLOY_CADENCE_MINUTES ?? 60);
 const MS_PER_MINUTE = 60_000;
 
-// Same skip-scope as scripts/ci/vercel-ignore.sh (Z1): pathspecs excluded
-// from the deployment-relevance diff.
-const SKIP_PATHS = [":(exclude)docs", ":(exclude)*.md", ":(exclude)scripts/ci", ":(exclude)artifacts"];
+// Same skip-scope as scripts/ci/vercel-ignore.sh (Z1; .github added
+// 2026-12-27 in both places): pathspecs excluded from the
+// deployment-relevance diff.
+const SKIP_PATHS = [":(exclude)docs", ":(exclude)*.md", ":(exclude)scripts/ci", ":(exclude)artifacts", ":(exclude).github"];
 
 function git(...args) {
   return execFileSync("git", args, { encoding: "utf8" });

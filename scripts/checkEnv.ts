@@ -130,6 +130,17 @@ if (exampleNames.length === 0) {
 //  - production: everything the app reads is required.
 // Commit M4: RAZORPAY_* are RETIRED vars (payments gone — free product);
 // they are neither required nor warned about anymore.
+// Optional provider keys: declared in .env.example for discoverability but
+// NOT required in production — the lanes they feed fail closed without them,
+// so a missing key degrades a feed instead of failing the env gate.
+const OPTIONAL_IN_PRODUCTION = [
+  "COINGECKO_API_KEY",
+  "COINGECKO_DEMO_API_KEY",
+  "FINNHUB_API_KEY",
+  "ALPHA_VANTAGE_API_KEY",
+  "TWELVE_DATA_API_KEY",
+];
+
 const REQUIRED: Record<EnvName, string[]> = {
   development: ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY"],
   staging: [
@@ -140,15 +151,13 @@ const REQUIRED: Record<EnvName, string[]> = {
     "CHAT_API_BASE_URL",
     "CHAT_API_KEY",
   ],
-  production: [
-    ...exampleNames, // every variable the app can read is required in prod
-  ],
+  production: exampleNames.filter((n) => !OPTIONAL_IN_PRODUCTION.includes(n)), // every required variable the app reads; optional provider keys warn below
 };
 
 const WARN_ONLY: Record<EnvName, string[]> = {
   development: [],
   staging: ["FMP_API_KEY"],
-  production: [],
+  production: [...OPTIONAL_IN_PRODUCTION],
 };
 
 // ── Optional plain KEY=VALUE file merged into process.env ──

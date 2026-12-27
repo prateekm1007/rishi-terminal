@@ -1,8 +1,9 @@
 /**
  * Audit 2026-10-02 (P1) — market-data honesty unit bites.
  *
- *  1. CoinGecko transport must carry 24h VOLUME (the /crypto page's "Volume
- *     24h" card summed PRICES — the wrong metric entirely).
+ *  1. The crypto transport must carry 24h VOLUME (the /crypto page's
+ *     "Volume 24h" card summed PRICES — the wrong metric entirely).
+ *     PR-1: the transport is now the stored CoinMarketCap observation.
  *  2. Bond maturity state: an instrument whose maturityDate has passed is
  *     MATURED (IN91DTB matured 2026-08-15 while still listed as a normal
  *     row) — derived from the date, never re-hardcoded, and never silently
@@ -12,6 +13,27 @@
  */
 import { describe, expect, it, beforeEach, vi, afterEach } from "vitest";
 import { fetchLivePrice } from "@/lib/livePrice";
+
+const hoisted = vi.hoisted(() => ({
+  rows: {} as Record<string, unknown[]>,
+}));
+vi.mock("@/lib/services/supabaseAdmin", () => ({
+  getAdminSupabase: () => ({
+    from: (table: string) => {
+      let sym = "";
+      const chain: Record<string, unknown> = {
+        select: () => chain,
+        eq: (_c: string, v: string) => { sym = v; return chain; },
+        order: () => chain,
+        limit: async () =>
+          table === "licence_safe_observations"
+            ? { data: hoisted.rows[sym] ?? [], error: null }
+            : { data: null, error: { message: "inert" } },
+      };
+      return chain;
+    },
+  }),
+}));
 import { resetProviderHealth } from "@/lib/registry/providerHealth";
 import { bondMaturityState } from "@/lib/bonds/maturity";
 import { BONDS } from "@/data/bonds";
@@ -24,24 +46,24 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("P1 crypto volume — the transport carries the real metric", () => {
-  it("MUST FAIL PRE-FIX: CoinGecko asks for 24h volume; disclosed volume rides the observation; absent stays null", async () => {
-    // One mocked BATCH covering both cases (the module-level cache gates
-    // refetches for 60s, so per-test mocks after the first would never run).
-    let requestedUrl = "";
-    (globalThis as { fetch: unknown }).fetch = vi.fn(async (url: unknown) => {
-      requestedUrl = String(url);
-      return new Response(
-        JSON.stringify({
-          bitcoin: { usd: 98500, usd_24h_change: 2.45, usd_24h_vol: 45000000000 },
-          ethereum: { usd: 3850, usd_24h_change: 3.1 }, // no volume disclosed
-        }),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    }) as unknown as typeof fetch;
+describe("P1 crypto volume — the transport carries the real metric (PR-1 stored CMC)", () => {
+  it("stored volume attribute rides the observation; absent stays null", async () => {
+    hoisted.rows = {
+      BTC: [{
+        feed_id: "cmc-crypto", symbol: "BTC", period: "2026-12-25T10:00:00.000Z",
+        value: 98500, unit: "USD", currency: "USD",
+        observed_at: "2026-12-25T10:00:00.000Z", fetched_at: "2026-12-25T10:05:00.000Z",
+        attributes: { percentChange24h: 2.45, volume24h: 45000000000 },
+      }],
+      ETH: [{
+        feed_id: "cmc-crypto", symbol: "ETH", period: "2026-12-25T10:00:00.000Z",
+        value: 3850, unit: "USD", currency: "USD",
+        observed_at: "2026-12-25T10:00:00.000Z", fetched_at: "2026-12-25T10:05:00.000Z",
+        attributes: { percentChange24h: 3.1 }, // no volume disclosed
+      }],
+    };
 
     const btc = await fetchLivePrice("BTC");
-    expect(requestedUrl).toContain("include_24hr_vol=true");
     expect(btc).not.toBeNull();
     expect(btc!.volume24h).toBe(45000000000);
 

@@ -1,9 +1,9 @@
 // lib/livePrice.ts
 // Universal live pricing
 // Stocks/Commodities: NSE India API
-// Crypto: CoinGecko
+// Crypto: stored CoinMarketCap observations (licence-safe lane, PR-1)
 // Forex: ExchangeRate-API
-// Bonds: Static yields
+// Bonds: stored FRED yields (macro/liveMacroServer) or null — never static
 
 // Phase 5 T45/T46: provider health accounting + request coalescing.
 // Phase 6 T60/T62: result-snapshot reuse + DB persistent cache (storage-
@@ -13,6 +13,9 @@ import { PROVIDER_IDS, isProviderApproved } from './registry/providerRegistry';
 import { persistentCacheGet, persistentCacheSet } from './cache/persistentCache';
 import { isPersistableSource } from './cache/storageRights';
 import { recordUpstreamAttempt } from './health/measurement';
+import { CRYPTO_SYMBOL_SET } from './registry/cryptoSymbols'; // PR-1 served crypto set
+import { getAdminSupabase } from './services/supabaseAdmin'; // PR-1 stored CMC reads
+import { fetchStoredFredYield } from './macro/liveMacroServer'; // PR-2 stored FRED fallback
 import yahooAliasesJson from "./registry/yahooAliases.json";
 
 // Corrective gate: the storage-rights allow-list moved to
@@ -331,6 +334,9 @@ export const YAHOO_INDEX_SYMBOLS: Record<string, string> = {
   NIFTY50:    '^NSEI',
   SENSEX:     '^BSESN',
   BANK_NIFTY: '^NSEBANK',
+  // PR-3: Nifty IT display id (data/indexes) gets its wire symbol —
+  // previously it normalized but resolved to no Yahoo quote at all.
+  NIFTYIT:     '^CNXIT',
   SPX:        '^GSPC',
   DJI:        '^DJI',
   IXIC:       '^IXIC',
@@ -428,151 +434,58 @@ export const COMMODITY_STATIC_USD: Record<string, number> = {
 };
 
 // =============================================================================
-// COINGECKO — Crypto ONLY
+// CRYPTO — stored CoinMarketCap observations (licence-safe lane, PR-1)
 // =============================================================================
 
-export const COINGECKO_IDS: Record<string, string> = {
-  BTC: 'bitcoin',
-  ETH: 'ethereum',
-  BNB: 'binancecoin',
-  SOL: 'solana',
-  ADA: 'cardano',
-  AVAX: 'avalanche-2',
-  DOT: 'polkadot',
-  POL: 'polygon-ecosystem-token',
-  LINK: 'chainlink',
-  UNI: 'uniswap',
-  AAVE: 'aave',
-  SKY: 'sky',
-  XRP: 'ripple',
-  DOGE: 'dogecoin',
-  SHIB: 'shiba-inu',
-};
-
-const coinGeckoCache: Record<string, { price: number | null; change: number | null; changePercent24h: number | null; volume24h: number | null; observedAt: string | null; fetchedAt: number }> = {};
-let lastCoinGeckoFetch = 0;
-let coinGeckoFetchPromise: Promise<void> | null = null;
-
-export interface CoinGeckoParsedEntry {
-  /** C36: CoinGecko's 24h change IS a percent — stated on its own channel. */
-  changePercent24h: number | null;
-  /** Rule 16: null when the upstream did not disclose a usable price — a
-   *  fabricated 0 would be a fake "live flat at zero" observation. */
-  price: number | null;
-  /** 24h % change when disclosed; null when not. A GENUINE 0 (flat day)
-   *  stays 0 — only absence/garbage becomes null (Coder Directions §8). */
-  change: number | null;
-  /** Disclosed 24h volume; null when absent — 0 would claim zero trading. */
-  volume24h: number | null;
-  /** R9 §20: the upstream's own observation time (last_updated_at, unix
-   *  seconds → ISO) — null when not disclosed. This is the field the
-   *  single-route provenance gap was missing: without it the client has no
-   *  honest clock for crypto quotes at all. */
-  observedAt: string | null;
-}
-
-/** Rule-16 classification of ONE CoinGecko simple/price entry (pure — the
- *  transport-level analogue of yahooChangeFromMeta; directly testable).
- *  Missing/invalid fields become null, never coerced zeros; genuine numeric
- *  zeros in the change survive; a non-positive price is not an observation. */
-export function coinGeckoEntryFromPayload(entry: unknown): CoinGeckoParsedEntry {
-  const e = (entry ?? {}) as Record<string, unknown>;
-  // Number(null) === 0 in JS — a JSON null must NOT become a genuine 0
-  // (the flat-day case). Null/undefined/"" classify as absent (NaN).
-  const num = (v: unknown): number =>
-    v === null || v === undefined || v === "" ? NaN : Number(v);
-  const usd = num(e.usd);
-  const chg = num(e.usd_24h_change);
-  const vol = num(e.usd_24h_vol);
-  // R9 §20: last_updated_at is unix SECONDS. Only a finite positive value
-  // becomes an ISO instant; anything else is "not disclosed" (null) — the
-  // client must never receive a fabricated observation time.
-  const ts = num(e.last_updated_at);
-  const observedAt =
-    Number.isFinite(ts) && ts > 0 ? new Date(ts * 1000).toISOString() : null;
-  return {
-    price: Number.isFinite(usd) && usd > 0 ? usd : null,
-    change: Number.isFinite(chg) ? chg : null,
-    // C36: CoinGecko usd_24h_change IS a percent.
-    changePercent24h: Number.isFinite(chg) ? chg : null,
-    volume24h: Number.isFinite(vol) && vol > 0 ? vol : null,
-    observedAt,
-  };
-}
-
-async function fetchAllCoinGecko(): Promise<void> {
-  const now = Date.now();
-  if (now - lastCoinGeckoFetch < 60000) return;
-  if (coinGeckoFetchPromise) return coinGeckoFetchPromise;
-
-  coinGeckoFetchPromise = (async () => {
-    try {
-      const ids = Object.values(COINGECKO_IDS).join(',');
-      // Audit 2026-10-02 (P1): include_24hr_vol — the crypto "Volume 24h"
-      // surface needs the actual volume; the page previously summed
-      // PRICES because the transport never carried it.
-      // R9 §20: include_last_updated_at — the upstream observation time is
-      // part of the provenance contract (the single-route gap: crypto
-      // served observedAt null because it was never requested).
-      const url = `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true&include_last_updated_at=true`;
-      // Y2 follow-up (2026-10-04): the free tier throttles per IP (live
-      // proof: the warmer's sweep hit "CoinGecko HTTP 429" on every crypto
-      // tile while the direct path succeeded in the same minute). One 429
-      // previously poisoned the whole batch. Bounded retry: 2 extra
-      // attempts across rate-limit responses (429/503) with a short
-      // backoff, under ONE shared 8 s abort budget so the worst case
-      // (persistent throttle or a hanging attempt) still returns fast.
-      // A non-throttle status or a 200 returns immediately — parse
-      // honesty downstream is unchanged.
-      const ac = new AbortController();
-      setTimeout(() => ac.abort(), 8000);
-      const BACKOFF_MS = [500, 1500];
-      let res: Response | null = null;
-      for (let attempt = 0; attempt <= BACKOFF_MS.length; attempt++) {
-        if (attempt > 0) {
-          await new Promise((r) => setTimeout(r, BACKOFF_MS[attempt - 1]));
-        }
-        res = await fetch(url, {
-          headers: { Accept: 'application/json' },
-          signal: ac.signal,
-        });
-        if (res.status !== 429 && res.status !== 503) break;
-      }
-      if (!res || !res.ok) throw new Error(`CoinGecko HTTP ${res ? res.status : 'none'}`);
-
-      const data = await res.json();
-      for (const [symbol, geckoId] of Object.entries(COINGECKO_IDS)) {
-        if (data[geckoId]) {
-          // Rule 16 (Coder Directions §8): classify via the pure parser —
-          // missing change is null, a genuine 0 change stays 0, and a
-          // price-less entry is NOT an observation (the cache keeps null so
-          // getCoinGeckoPrice reports unavailability instead of a fake
-          // "LIVE 0" quote).
-          coinGeckoCache[symbol] = {
-            ...coinGeckoEntryFromPayload(data[geckoId]),
-            fetchedAt: now,
-          };
-        }
-      }
-      lastCoinGeckoFetch = now;
-    } catch (err) {
-      console.error('[CoinGecko] batch error:', err);
-    } finally {
-      coinGeckoFetchPromise = null;
-    }
-  })();
-
-  return coinGeckoFetchPromise;
-}
-
-async function getCoinGeckoPrice(symbol: string): Promise<{ price: number; change: number | null; changePercent24h: number | null; volume24h: number | null; observedAt: string | null } | null> {
-  await fetchAllCoinGecko();
-  const cached = coinGeckoCache[symbol];
-  // A cached null price is NOT an observation: the provider answered but
-  // disclosed nothing usable → null (honest unavailability downstream),
-  // never a zero-priced LIVE quote.
-  if (!cached || cached.price === null) return null;
-  return { price: cached.price, change: cached.change, changePercent24h: cached.changePercent24h ?? null, volume24h: cached.volume24h, observedAt: cached.observedAt };
+/**
+ * PR-1: crypto reads the licence-safe CMC lane's STORED observations
+ * (licence_safe_observations, feed cmc-crypto — key-gated ingest,
+ * attribution "CoinMarketCap"), never the unlicensed CoinGecko public
+ * API. Deliberately NOT routed through attempt(): that primitive
+ * refuses non-APPROVED providers (CMC stays RESEARCH_ONLY for UPSTREAM
+ * calls until the founder key lands in the secret store), and replaying
+ * our own licence-cleared rows is not an upstream call. Status CACHED
+ * with the row's ORIGINAL observedAt — never the serve time. Missing
+ * or garbage rows are no observation (null), never a coerced 0.
+ */
+async function getStoredCmcPrice(symbol: string): Promise<PricePoint | null> {
+  try {
+    const db = getAdminSupabase();
+    const { data, error } = await db
+      .from("licence_safe_observations")
+      .select("feed_id,symbol,period,value,unit,currency,observed_at,fetched_at,attributes")
+      .eq("feed_id", "cmc-crypto")
+      .eq("symbol", symbol)
+      .order("fetched_at", { ascending: false })
+      .limit(1);
+    if (error || !data || data.length === 0) return null;
+    const row = data[0] as {
+      value: number | string | null;
+      period: string;
+      observed_at: string | null;
+      attributes: Record<string, unknown> | null;
+    };
+    const price =
+      typeof row.value === "number" && Number.isFinite(row.value) && row.value > 0 ? row.value : null;
+    if (price === null) return null;
+    const attrs = row.attributes ?? {};
+    const pctRaw = attrs.percentChange24h;
+    const pct = typeof pctRaw === "number" && Number.isFinite(pctRaw) ? pctRaw : null;
+    const volRaw = attrs.volume24h;
+    const volume24h =
+      typeof volRaw === "number" && Number.isFinite(volRaw) && volRaw >= 0 ? volRaw : null;
+    return {
+      price,
+      change: pct,
+      changePercent24h: pct,
+      volume24h,
+      source: "coinmarketcap",
+      status: "CACHED",
+      observedAt: row.observed_at ?? row.period ?? null,
+    };
+  } catch {
+    return null;
+  }
 }
 
 // =============================================================================
@@ -727,11 +640,9 @@ const BOND_YIELDS_STATIC: Record<string, number> = {
   RELIANCE_CORP:   8.35,
   HDFC_CORP:       8.05,
   INFOSYS_CORP:    7.60,
-  US3MTB:  5.25,
-  US2Y:    4.42,
-  US5Y:    4.28,
-  US10Y:   4.42,
-  US30Y:   4.68,
+  // PR-2: US3MTB/US2Y/US5Y/US10Y/US30Y static entries REMOVED — the US
+  // path is FRED-live → stored licence-safe observation → unavailable.
+  // No hardcoded static yield is ever served for US tenors again.
 };
 
 // Bond yield cache — `observedAt` is the ORIGINAL upstream observation
@@ -806,17 +717,18 @@ async function fetchUSBondYield(symbol: string): Promise<{ price: number; change
     }
   }
 
-  // Fallback: static reference yield — served but honestly labelled STATIC
-  // (T47: a static reference must never present itself as a live observation).
-  // Round 9 §16: a static reference carries NO change observation — null,
-  // never 0 (matches the India/corporate static fallbacks' semantics).
-  // Corrective gate 5 (documented precedence): this STATIC reference
-  // resolves BEFORE fetchLivePrice ever reaches lastKnownObservation, so
-  // T62's persisted last-known observation is unreachable for symbols with
-  // a static entry. Measured design gap — recorded, not changed here.
-  const staticYield = BOND_YIELDS_STATIC[symbol];
-  if (staticYield) {
-    return { price: staticYield, change: null, changePercent24h: null, source: "static-yields-us", status: "STATIC" };
+  // PR-2 fallback: latest licence-safe STORED FRED observation
+  // (Actions ingest → licence_safe_observations), served as CACHED with
+  // its original observation date. Supersedes the retired static map
+  // (US2Y 4.42 / US5Y 4.28 / US10Y 4.42 / US30Y 4.68): when FRED-live and
+  // the store both miss, the caller renders Unavailable — never a
+  // hardcoded yield wearing a STATIC label.
+  if (fredSeries) {
+    const stored = await fetchStoredFredYield(fredSeries);
+    if (stored) {
+      bondYieldCache[symbol] = { yield: stored.value, change: null, changePercent24h: null, observedAt: stored.observedAt, fetchedAt: now };
+      return { price: stored.value, change: null, changePercent24h: null, source: "fred-csv", status: "CACHED", observedAt: stored.observedAt };
+    }
   }
   return null;
 }
@@ -926,7 +838,8 @@ export interface PricePoint {
   source: string;
   status?: PriceStatus;
   /** 24h trading volume when the upstream disclosed one, else null.
-   *  Populated for crypto (CoinGecko) and Yahoo bulk NSE quotes; null is
+   *  Populated for crypto (stored CoinMarketCap observations, PR-1) and
+   *  Yahoo bulk NSE quotes; null is
    *  NOT 0 — absent volume is unavailability, not zero trading
    *  (audit 2026-10-02 P1). */
   volume24h?: number | null;
@@ -1016,9 +929,10 @@ async function fetchLivePriceInner(
   if (YAHOO_INDEX_SYMBOLS[symbol]) {
     return attempt(PROVIDER_IDS.YAHOO, () => fetchYahooQuote(YAHOO_INDEX_SYMBOLS[symbol]));
   }
-  // 1. Crypto (CoinGecko)
-  if (COINGECKO_IDS[symbol]) {
-    return attempt(PROVIDER_IDS.COINGECKO, () => getCoinGeckoPrice(symbol));
+  // 1. Crypto — stored CoinMarketCap observations (PR-1: CoinGecko cut;
+  // direct stored read, not attempt() — see getStoredCmcPrice).
+  if (CRYPTO_SYMBOL_SET.has(symbol)) {
+    return getStoredCmcPrice(symbol);
   }
   // 2. Bonds (FRED CSV primary; Yahoo ETF proxy + static reference fallbacks)
   if (isBondSymbol(symbol)) {

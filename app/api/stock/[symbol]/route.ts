@@ -50,9 +50,16 @@ export async function GET(
       }
     : null;
 
+  // PR-3: the seed record's `price` is a build-time placeholder (e.g.
+  // RELIANCE 2500), never an observed current price. This cached
+  // seed-basis route serves price: null — the real dated price is on
+  // /api/prices and the stock page's quote path. seedStatus declares
+  // the basis; nothing downstream dereferences stock.price (chat
+  // renders pe/roe + prompt context only).
+  const servedStock = { ...stock, price: null };
   return NextResponse.json(
     {
-      stock,
+      stock: servedStock,
       seedStatus: SEED_STATUS,
       seedCapturedAt: SEED_CAPTURED_AT,
       resolved: resolvedBlock,

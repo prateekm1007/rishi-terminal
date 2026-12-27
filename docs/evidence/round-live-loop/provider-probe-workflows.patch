@@ -1,0 +1,215 @@
+diff --git a/.github/workflows/licence-safe-ingest.yml b/.github/workflows/licence-safe-ingest.yml
+index 5bc39a5..33b3ea8 100644
+--- a/.github/workflows/licence-safe-ingest.yml
++++ b/.github/workflows/licence-safe-ingest.yml
+@@ -22,16 +22,25 @@ name: licence-safe-ingest
+ on:
+   schedule:
+     - cron: "32 15 * * 1-5"
++    # Weekly provider-key probe (2026-12-27): runs the probeKeys job
++    # only (see its `if:`) so key presence + endpoint health are
++    # measured autonomously (C39) even when no operator can dispatch.
++    # 11 read-only GETs/week is far inside every free-tier budget.
++    - cron: "23 6 * * 1"
+   workflow_dispatch:
+     inputs:
+       mode:
+-        description: "probe: fetch+report, store nothing. store: persist to Supabase. apply-042: apply migration 042 via Management API (once)."
++        description: "probe: fetch+report, store nothing. store: persist to Supabase. apply-042: apply migration 042 via Management API (once). probe-keys: provider presence + read-only HTTP probes (names/statuses only). sync-secrets: probe-verify keys, then create only MISSING Vercel/AWS secret entries."
+         type: choice
+-        options: [probe, store, apply-042]
++        options: [probe, store, apply-042, probe-keys, sync-secrets]
+         default: probe
+       feeds:
+         description: "Comma-separated feed ids (blank = all lane feeds)"
+         default: ""
++      report_issue:
++        description: "Optional issue number: post the probe/sync report (names + HTTP statuses only, never values) as a comment there"
++        type: string
++        default: ""
+ 
+ permissions:
+   contents: read
+@@ -65,7 +74,9 @@ jobs:
+           fi
+ 
+   store:
+-    if: vars.LICENCE_SAFE_INGEST_ENABLED == 'true' && (github.event_name == 'schedule' || inputs.mode == 'store')
++    # Schedule-gated to the weekday cron only: the Monday probe cron
++    # above must not double as a second store run.
++    if: vars.LICENCE_SAFE_INGEST_ENABLED == 'true' && ((github.event_name == 'schedule' && github.event.schedule == '32 15 * * 1-5') || (github.event_name == 'workflow_dispatch' && inputs.mode == 'store'))
+     runs-on: ubuntu-latest
+     environment: licence-safe-ingest
+     timeout-minutes: 20
+@@ -104,3 +115,127 @@ jobs:
+           SUPABASE_PAT: ${{ secrets.SUPABASE_PAT }}
+           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+         run: node scripts/ci/applyLicenceSafeMigration.mjs
++
++  # Provider-key probe (2026-12-27 founder loop): presence booleans +
++  # one minimal read-only GET per provider, from the runner (which has
++  # internet; the agent sandbox does not). Secrets arrive as NAMED env
++  # only (C23: the secrets context is never serialised); the script
++  # prints names + HTTP statuses and writes a values-free JSON report.
++  # The optional comment step posts that report to api.github.com —
++  # names/statuses only, by the script's construction.
++  probeKeys:
++    if: github.event.schedule == '23 6 * * 1' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'probe-keys')
++    runs-on: ubuntu-latest
++    timeout-minutes: 10
++    permissions:
++      contents: read
++      issues: write
++    steps:
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
++        with:
++          persist-credentials: false
++      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
++        with:
++          node-version: 22
++      - run: npm ci --ignore-scripts --no-audit --no-fund
++      - name: Provider presence + read-only probes (names/statuses only)
++        env:
++          CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
++          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
++          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
++          ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
++          TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
++          COINGECKO_DEMO_API_KEY: ${{ secrets.COINGECKO_DEMO_API_KEY }}
++          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
++          PROBE_REPORT_PATH: /tmp/provider-probe-report.json
++        run: npx tsx scripts/probeProviderKeys.ts
++      - name: Post probe report to issue (optional; report contains no secret values)
++        if: ${{ inputs.report_issue != '' }}
++        env:
++          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
++          REPORT_ISSUE: ${{ inputs.report_issue }}
++          REPO_NAME: ${{ github.repository }}
++        run: |
++          python3 - <<'PYEOF'
++          import json, os
++          report = open("/tmp/provider-probe-report.json").read()
++          body = "Provider probe report (key names + HTTP statuses only; no secret values):\n\n```json\n" + report + "\n```"
++          json.dump({"body": body}, open("/tmp/comment.json", "w"))
++          PYEOF
++          curl -s -X POST \
++            -H "Authorization: Bearer $GITHUB_TOKEN" \
++            -H "Accept: application/vnd.github+json" \
++            -d @/tmp/comment.json \
++            "https://api.github.com/repos/$REPO_NAME/issues/$REPORT_ISSUE/comments" \
++            -o /tmp/comment-resp.json -w "comment HTTP %{http_code}\n"
++
++  # Missing-only secret sync (2026-12-27): probe-verify each candidate
++  # key HTTP 200 first, then create only MISSING entries in Vercel
++  # (production+preview; VERCEL_TOKEN secret) and AWS Secrets Manager
++  # rishi-terminal/runtime (OIDC deploy role; skipped honestly when
++  # the role secret is absent). Existing values are never overwritten.
++  syncSecrets:
++    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'sync-secrets'
++    runs-on: ubuntu-latest
++    timeout-minutes: 10
++    permissions:
++      contents: read
++      id-token: write
++      issues: write
++    env:
++      AWS_REGION: ap-southeast-2
++    steps:
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
++        with:
++          persist-credentials: false
++      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
++        with:
++          node-version: 22
++      - run: npm ci --ignore-scripts --no-audit --no-fund
++      - name: Detect AWS deploy-role secret (boolean only; value never printed)
++        id: rolecheck
++        env:
++          ROLE_RAW: ${{ secrets.AWS_ECS_DEPLOY_ROLE_ARN }}
++        run: |
++          if [ -n "$ROLE_RAW" ]; then
++            echo "present=true" >> "$GITHUB_OUTPUT"
++          else
++            echo "present=false" >> "$GITHUB_OUTPUT"
++          fi
++      - name: Configure AWS credentials (OIDC, only when the role secret exists)
++        if: ${{ steps.rolecheck.outputs.present == 'true' }}
++        uses: aws-actions/configure-aws-credentials@b15b74a2c5eb8b0b1e5cc7d22b9ead0adb74d9e # v4
++        with:
++          role-to-assume: ${{ secrets.AWS_ECS_DEPLOY_ROLE_ARN }}
++          aws-region: ${{ env.AWS_REGION }}
++      - name: Probe-verify then sync missing keys to Vercel + AWS (names only)
++        env:
++          CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
++          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
++          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
++          ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
++          TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
++          COINGECKO_DEMO_API_KEY: ${{ secrets.COINGECKO_DEMO_API_KEY }}
++          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
++          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
++          PROBE_REPORT_PATH: /tmp/provider-probe-report.json
++        run: npx tsx scripts/probeProviderKeys.ts --sync-vercel --sync-aws
++      - name: Post sync report to issue (optional; report contains no secret values)
++        if: ${{ inputs.report_issue != '' }}
++        env:
++          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
++          REPORT_ISSUE: ${{ inputs.report_issue }}
++          REPO_NAME: ${{ github.repository }}
++        run: |
++          python3 - <<'PYEOF'
++          import json, os
++          report = open("/tmp/provider-probe-report.json").read()
++          body = "Provider secret-sync report (key names + verdicts only; no secret values):\n\n```json\n" + report + "\n```"
++          json.dump({"body": body}, open("/tmp/comment.json", "w"))
++          PYEOF
++          curl -s -X POST \
++            -H "Authorization: Bearer $GITHUB_TOKEN" \
++            -H "Accept: application/vnd.github+json" \
++            -d @/tmp/comment.json \
++            "https://api.github.com/repos/$REPO_NAME/issues/$REPORT_ISSUE/comments" \
++            -o /tmp/comment-resp.json -w "comment HTTP %{http_code}\n"
+diff --git a/.github/workflows/quotes-warm.yml b/.github/workflows/quotes-warm.yml
+index bf1ea26..a652156 100644
+--- a/.github/workflows/quotes-warm.yml
++++ b/.github/workflows/quotes-warm.yml
+@@ -14,7 +14,12 @@ name: quotes-warm
+ on:
+   schedule:
+     - cron: "7-52/15 3-10 * * 1-5" # weekdays 03:07-10:52 UTC, off the high-load :00/:15/:30/:45 boundaries (R16 C4)
+-  workflow_dispatch: {} # manual runs for verification (endpoint gates market hours)
++  workflow_dispatch:
++    inputs:
++      force:
++        description: "Override the market-hours gate (force=1 verification runs; same Bearer secret, off-hours only)"
++        type: boolean
++        default: false
+ 
+ concurrency:
+   group: quotes-warm
+@@ -42,9 +47,16 @@ jobs:
+           fi
+ 
+       - name: Warm the quote cache (6 slices, paced)
++        env:
++          FORCE_RUN: ${{ inputs.force }}
+         run: |
+           set -euo pipefail
+           BASE="${BASE_URL%/}/api/ingest/quotes-warm"
++          # force=1 (workflow_dispatch input only; scheduled runs never
++          # set it) overrides the endpoint's market-hours no-op for
++          # off-hours verification — e.g. a Sunday "0/N fresh" check.
++          FORCE_Q=""
++          if [ "$FORCE_RUN" = "true" ]; then FORCE_Q="&force=1"; fi
+           SLICES=6
+           # Y2 follow-up: pace the slices ~75 s apart. Back-to-back slices
+           # measured ~17% upstream 429 misses (Yahoo free tier throttles the
+@@ -56,7 +68,7 @@ jobs:
+             echo "== slice $k/$SLICES =="
+             code=$(curl -s -o "/tmp/warm-$k.json" -w "%{http_code}" -X POST \
+               -H "Authorization: Bearer ${{ secrets.QUOTES_WARM_SECRET }}" \
+-              "$BASE?slice=$k&of=$SLICES")
++              "$BASE?slice=$k&of=$SLICES$FORCE_Q")
+             echo "HTTP $code"
+             cat "/tmp/warm-$k.json"
+             echo

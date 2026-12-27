@@ -126,8 +126,16 @@ async function fetchCoinGeckoSeries(symbol: string, tf: Timeframe) {
   const days = TF[tf].cgDays;
   const url = `https://api.coingecko.com/api/v3/coins/${encodeURIComponent(id)}/market_chart?vs_currency=usd&days=${encodeURIComponent(days)}`;
 
+  // Optional CoinGecko Demo key: header-only (never in the URL), absent key
+  // keeps the keyless public path unchanged.
+  const demoKey =
+    (process.env.COINGECKO_DEMO_API_KEY ?? "").trim() ||
+    (process.env.COINGECKO_API_KEY ?? "").trim();
   const res = await fetch(url, {
-    headers: { "Accept": "application/json" },
+    headers: {
+      "Accept": "application/json",
+      ...(demoKey ? { "x-cg-demo-api-key": demoKey } : {}),
+    },
     signal: AbortSignal.timeout(9000),
   });
   if (!res.ok) throw new Error(`CoinGecko HTTP ${res.status}`);

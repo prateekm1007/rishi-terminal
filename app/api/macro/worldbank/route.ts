@@ -24,6 +24,9 @@ const PRESENTATION: Record<string, { unit: string; scale: number }> = {
   "FP.CPI.TOTL.ZG": { unit: "% YoY", scale: 1 },
   "SL.UEM.TOTL.ZG.NE": { unit: "%", scale: 1 },
   "FR.INR.RSIN": { unit: "USD Bn", scale: 1e-9 },
+  // PR-2: Economy Plus live reserves / current-account cards.
+  "FI.RES.TOTL.CD": { unit: "USD Bn", scale: 1e-9 },
+  "BN.CAB.XOKA.GD.ZS": { unit: "% of GDP", scale: 1 },
 };
 
 export async function GET(req: NextRequest) {

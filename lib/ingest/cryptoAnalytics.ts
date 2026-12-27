@@ -160,6 +160,55 @@ function cgKey(): string {
 }
 
 // ---------------------------------------------------------------------------
+// CMC per-coin quotes (one call for every symbol): price, 24h change,
+// market cap, 24h volume — the quote-level fields from the SAME
+// licence-safe lane /api/prices serves prices from. Used as the PRIMARY
+// source for quote-level analytics (the production task already carries
+// CMC_API_KEY), with CoinGecko markets as the fallback. ATH stays
+// CoinGecko-only (CMC quotes/latest carries no ATH field).
+// ---------------------------------------------------------------------------
+interface CmcQuoteRow {
+  price: number | null;
+  change24h: number | null;
+  marketCap: number | null;
+  volume24h: number | null;
+  asOf: string | null;
+}
+
+let cmcQuotesCache: CacheEntry<Record<string, CmcQuoteRow>> | null = null;
+const CMC_QUOTES_TTL_MS = 15 * 60 * 1000;
+
+async function fetchCmcQuotes(): Promise<Record<string, CmcQuoteRow> | null> {
+  if (cmcQuotesCache && Date.now() - cmcQuotesCache.ts < CMC_QUOTES_TTL_MS) return cmcQuotesCache.data;
+  const key = cmcKey();
+  if (!key) return null;
+  const symbols = Object.keys(COINGECKO_IDS).join(",");
+  const url = `https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?symbol=${encodeURIComponent(symbols)}&convert=USD`;
+  const body = (await fetchJson(url, { "X-CMC_PRO_API_KEY": key })) as
+    { data?: Record<string, unknown> } | null;
+  const data = body?.data;
+  if (!data || typeof data !== "object") return null;
+  const out: Record<string, CmcQuoteRow> = {};
+  const reverse: Record<string, string> = {};
+  for (const [sym, id] of Object.entries(COINGECKO_IDS)) reverse[id] = sym;
+  for (const [cmcSymbol, raw] of Object.entries(data)) {
+    const sym = reverse[cmcSymbol] ?? cmcSymbol;
+    const first = Array.isArray(raw) ? (raw[0] as Record<string, unknown> | undefined) : undefined;
+    const quote = ((first?.quote as Record<string, unknown> | undefined)?.USD ?? {}) as Record<string, unknown>;
+    const row: CmcQuoteRow = {
+      price: finitePositive(quote.price),
+      change24h: num(quote.percent_change_24h),
+      marketCap: finitePositive(quote.market_cap),
+      volume24h: finitePositive(quote.volume_24h),
+      asOf: typeof quote.last_updated === "string" ? quote.last_updated : null,
+    };
+    if (sym) out[sym] = row;
+  }
+  cmcQuotesCache = { data: out, ts: Date.now() };
+  return out;
+}
+
+// ---------------------------------------------------------------------------
 // CoinMarkets snapshot (one call covers every id): price, mcap, volume,
 // ATH + ATH distance. CoinGecko discloses no fetch-time per field here;
 // the snapshot's observation time is the fetch instant, labelled as such
@@ -210,57 +259,97 @@ async function fetchCoinHistoryAnalytics(symbol: string, now: number): Promise<C
   if (cached && now - cached.ts < COIN_TTL_MS) return cached.data;
   const cg = cgKey();
   const id = COINGECKO_IDS[symbol];
-  if (!cg || !id) return null;
-  const url = `https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=365&interval=daily`;
-  const body = (await fetchJson(url, { "x-cg-demo-api-key": cg })) as { prices?: unknown; total_volumes?: unknown } | null;
-  if (!body || !Array.isArray(body.prices) || body.prices.length < 40) return null;
-  const closes: number[] = [];
+  // AUDIT 2026-12-27 (production coverage): a row is served whenever ANY
+  // lane can serve ANY field — the CoinGecko key being absent (or its
+  // history short) must not kill the CMC quote-level fields the production
+  // task already carries. Quote-only rows carry null history fields; the
+  // client renders those as the honest '—' exactly as before.
+  const [markets, cmcQuotes] = await Promise.all([fetchMarkets(), fetchCmcQuotes()]);
+  const m = markets?.[symbol] ?? null;
+  const q = cmcQuotes?.[symbol] ?? null;
+  const quoteServed = q !== null || m !== null;
+  if (!quoteServed && !cg) return null;
+
+  let closes: number[] = [];
   let lastTs = 0;
-  for (const point of body.prices as unknown[]) {
-    if (!Array.isArray(point) || point.length < 2) continue;
-    const price = finitePositive(point[1]);
-    if (price === null) continue;
-    closes.push(price);
-    const ts = num(point[0]);
-    if (ts !== null && ts > lastTs) lastTs = ts;
+  if (cg && id) {
+    const url = `https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=365&interval=daily`;
+    const body = (await fetchJson(url, { "x-cg-demo-api-key": cg })) as { prices?: unknown; total_volumes?: unknown } | null;
+    if (Array.isArray(body?.prices) && body!.prices!.length >= 40) {
+      for (const point of body!.prices! as unknown[]) {
+        if (!Array.isArray(point) || point.length < 2) continue;
+        const price = finitePositive(point[1]);
+        if (price === null) continue;
+        closes.push(price);
+        const ts = num(point[0]);
+        if (ts !== null && ts > lastTs) lastTs = ts;
+      }
+      if (closes.length < 40) closes = [];
+    }
   }
-  if (closes.length < 40) return null;
-  const { computeRSI, computeMACD, computeBollinger } = await import("../technical");
-  const rsi14 = computeRSI(closes);
-  const { macd, signal, histogram } = computeMACD(closes);
-  const boll = computeBollinger(closes);
   const round = (v: number | null, dp: number): number | null =>
     v === null ? null : Number(v.toFixed(dp));
-  const markets = await fetchMarkets();
-  const m = markets?.[symbol] ?? null;
+  if (closes.length >= 40) {
+    const { computeRSI, computeMACD, computeBollinger } = await import("../technical");
+    const rsi14 = computeRSI(closes);
+    const macdParts = computeMACD(closes);
+    const boll = computeBollinger(closes);
+    return buildCoinRow(symbol, { closes, lastTs, markets: m, cmc: q, round, rsi14, macdParts, boll });
+  }
+  // Quote-only row (no usable history lane) — history fields null.
+  return buildCoinRow(symbol, {
+    closes: [], lastTs: 0, markets: m, cmc: q, round,
+    rsi14: null, macdParts: { macd: null, signal: null, histogram: null },
+    boll: { upper: null, middle: null, lower: null },
+  });
+}
+
+function buildCoinRow(
+  symbol: string,
+  ctx: {
+    closes: number[];
+    lastTs: number;
+    markets: MarketsRow | null;
+    cmc: CmcQuoteRow | null;
+    round: (v: number | null, dp: number) => number | null;
+    rsi14: number | null;
+    macdParts: { macd: number | null; signal: number | null; histogram: number | null };
+    boll: { upper: number | null; middle: number | null; lower: number | null };
+  },
+): CryptoCoinAnalytics {
+  const { closes, lastTs, rsi14, macdParts, boll } = ctx;
+  const m = ctx.markets;
+  const q = ctx.cmc;
+  const round = ctx.round;
+  const hasHistory = closes.length >= 40;
   const analytics: CryptoCoinAnalytics = {
     symbol,
-    price: m?.price ?? closes[closes.length - 1],
-    change24h: m?.change24h ?? null,
+    price: q?.price ?? m?.price ?? (hasHistory ? closes[closes.length - 1] : null),
+    change24h: q?.change24h ?? m?.change24h ?? null,
     change7d:
-      closes.length >= 8 && closes[closes.length - 8] !== 0
+      hasHistory && closes.length >= 8 && closes[closes.length - 8] !== 0
         ? round(((closes[closes.length - 1] - closes[closes.length - 8]) / closes[closes.length - 8]) * 100, 2)
         : null,
-    marketCap: m?.marketCap ?? null,
-    volume24h: m?.volume24h ?? null,
+    marketCap: q?.marketCap ?? m?.marketCap ?? null,
+    volume24h: q?.volume24h ?? m?.volume24h ?? null,
     ath: m?.ath ?? null,
     fromAthPct: m?.athChangePct ?? null,
     athDate: m?.athDate ?? null,
     rsi14: round(rsi14, 1),
-    macd: round(macd, 4),
-    macdSignal: round(signal, 4),
-    macdHistogram: round(histogram, 4),
-    sma50: round(sma(closes, 50), 2),
-    sma200: round(sma(closes, 200), 2),
+    macd: round(macdParts.macd, 4),
+    macdSignal: round(macdParts.signal, 4),
+    macdHistogram: round(macdParts.histogram, 4),
+    sma50: hasHistory ? round(sma(closes, 50), 2) : null,
+    sma200: hasHistory ? round(sma(closes, 200), 2) : null,
     bollingerUpper: round(boll.upper, 2),
     bollingerMiddle: round(boll.middle, 2),
     bollingerLower: round(boll.lower, 2),
-    quoteSource: m ? "coingecko-markets" : null,
-    quoteAsOf: m ? nowIso() : null,
-    historySource: "coingecko-market-chart",
-    historyAsOf: lastTs > 0 ? new Date(lastTs).toISOString() : null,
+    quoteSource: q ? "coinmarketcap-quotes" : m ? "coingecko-markets" : null,
+    quoteAsOf: q?.asOf ?? (m ? nowIso() : null),
+    historySource: hasHistory ? "coingecko-market-chart" : null,
+    historyAsOf: hasHistory && lastTs > 0 ? new Date(lastTs).toISOString() : null,
   };
-  coinCache.set(symbol, { data: analytics, ts: now });
+  coinCache.set(symbol, { data: analytics, ts: Date.now() });
   return analytics;
 }
 

@@ -171,7 +171,7 @@ export function MoversPanel({ movers }: { movers: GatedMovers }) {
                 snapshot object that actually produced the list — never both
                 the NSE and the Yahoo line at once, never a zero-observation
                 Yahoo line under an NSE-credited card. */}
-            {moversProvenanceLines(snap).map((line, i) => (
+            {moversProvenanceLines(snap, [...snap.gainers, ...snap.losers, ...snap.movers].map((r) => r.source)).map((line, i) => (
               <span key={line} data-movers-derivation={i === 0 ? '' : undefined}>
                 {line}{' '}
               </span>

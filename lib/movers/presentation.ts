@@ -94,15 +94,45 @@ export function moversDerivationLine(
   derivation: "nse" | "computed",
   universeObserved: number | null,
   nseUniverse: string | null = null,
+  rowSources: ReadonlyArray<string | null | undefined> = [],
 ): string {
   if (derivation === "nse") {
     const scope = nseUniverseLabel(nseUniverse);
     return `List: NSE's own movers ranking — ${scope} (licensed use, NSE/MD/DATA/PERM/2026/0847).`;
   }
   const n = typeof universeObserved === "number" ? universeObserved : null;
+  const via = transportPhrase(rowSources);
   return n === null
-    ? "List: computed from the freshest cached observations (Yahoo Finance (unofficial) transport)."
-    : `List: computed from this session's cached observations — ${n} tracked symbols observed (Yahoo Finance (unofficial) transport).`;
+    ? `List: computed from the freshest cached observations (${via}).`
+    : `List: computed from this session's cached observations — ${n} tracked symbols observed (${via}).`;
+}
+
+/** Transport id -> plain transport name for the footnote. (sourceDisplayName
+ *  returns the licence-mandated attribution wording, which is not a transport
+ *  name, so the footnote maps ids itself.) */
+export function transportName(source: string): string {
+  const s = source.toLowerCase();
+  if (s === "yahoo" || s.startsWith("yahoo-") || s.startsWith("yahoo_")) return "Yahoo Finance (unofficial)";
+  if (s === "nse" || s.startsWith("nse-")) return "NSE";
+  if (s === "coingecko" || s.startsWith("coingecko-")) return "CoinGecko";
+  return source.toUpperCase();
+}
+
+/** Audit 2026-12-27: the footnote's transport credit comes from the ROWS
+ *  actually shown (their `source` ids), never a hardcoded provider name.
+ *  Distinct display names, in first-seen order; no source → said plainly. */
+export function transportPhrase(
+  rowSources: ReadonlyArray<string | null | undefined>,
+): string {
+  const names: string[] = [];
+  for (const src of rowSources) {
+    if (typeof src !== "string" || !src) continue;
+    const name = transportName(src);
+    if (!names.includes(name)) names.push(name);
+  }
+  return names.length === 0
+    ? "no source on any listed row"
+    : `via ${names.join(" and ")}`;
 }
 
 /** The NSE universe key as a reader-facing scope label (pure). */
@@ -198,14 +228,14 @@ export function moversProvenanceLines(snap: {
   nseUniverse: string | null;
   moversDerivation: "computed" | null;
   moversUniverseObserved: number | null;
-}): string[] {
+}, rowSources: ReadonlyArray<string | null | undefined> = []): string[] {
   const lines = [moversDerivationLine(snap.derivation, snap.universeObserved, snap.nseUniverse)];
   const observed =
     typeof snap.moversUniverseObserved === "number" && Number.isFinite(snap.moversUniverseObserved)
       ? snap.moversUniverseObserved
       : null;
   if (snap.moversDerivation === "computed" && observed !== null && observed > 0) {
-    lines.push(moversListDerivationLine(observed));
+    lines.push(moversListDerivationLine(observed, rowSources));
   } else {
     lines.push(
       "Movers list: no tracked symbols were observed this session, so that list is empty — nothing is estimated.",
@@ -220,11 +250,13 @@ export function moversProvenanceLines(snap: {
  *  count when the cache read produced one. Pure. */
 export function moversListDerivationLine(
   moversUniverseObserved: number | null,
+  rowSources: ReadonlyArray<string | null | undefined> = [],
 ): string {
   const n = typeof moversUniverseObserved === "number" ? moversUniverseObserved : null;
+  const via = transportPhrase(rowSources);
   return n === null
-    ? "Movers list: computed from the freshest cached observations (Yahoo Finance (unofficial) transport)."
-    : `Movers list: computed from this session's cached observations — ${n} tracked symbols observed (Yahoo Finance (unofficial) transport).`;
+    ? `Movers list: computed from the freshest cached observations (${via}).`
+    : `Movers list: computed from this session's cached observations — ${n} tracked symbols observed (${via}).`;
 }
 
 // NOTE (C5, auditor 2026-12-25): snapshotPriceFace lives in

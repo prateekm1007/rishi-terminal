@@ -26,6 +26,32 @@ const TABS = [
   { id: 'knowledge',  label: 'Knowledge Graph', desc: 'Bulls vs Bears & Edge'       },
 ];
 
+// AUDIT 2026-12-27 (H4): client-side shape of one coin's live analytics
+// (the server route owns the values; every field is nullable by contract).
+interface CoinAnalytics {
+  price: number | null;
+  change24h: number | null;
+  change7d: number | null;
+  marketCap: number | null;
+  volume24h: number | null;
+  ath: number | null;
+  fromAthPct: number | null;
+  athDate: string | null;
+  rsi14: number | null;
+  macd: number | null;
+  macdSignal: number | null;
+  macdHistogram: number | null;
+  sma50: number | null;
+  sma200: number | null;
+  bollingerUpper: number | null;
+  bollingerMiddle: number | null;
+  bollingerLower: number | null;
+  quoteSource: string | null;
+  quoteAsOf: string | null;
+  historySource: string | null;
+  historyAsOf: string | null;
+}
+
 
 function scoreColor(s: number) {
   return s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : s >= 35 ? '#f59e0b' : '#EF4444';
@@ -69,6 +95,31 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
   // "24h" figure — the seed change24h is a reference number, not an
   // observed day. Live change only; when absent the UI says so.
   const displayChange = livePriceData?.changePercent24h != null ? livePriceData.changePercent24h : null;
+
+  // AUDIT 2026-12-27 (H4): the technicals/KEY METRICS panels previously
+  // hardcoded every indicator UNAVAILABLE. The analytics wire now serves
+  // per-coin RSI(14) / MACD(12,26,9) / SMA(50)/SMA(200) / Bollinger /
+  // ATH-distance computed from REAL provider history (CoinGecko daily
+  // closes) plus real market-cap/volume from CoinMarketCap. Every field
+  // stays null when its provider did not disclose one — the panels then
+  // render the honest '—' exactly as before, never a fabricated number.
+  const [coinAnalytics, setCoinAnalytics] = useState<CoinAnalytics | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/crypto/analytics', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!cancelled && d && typeof d === 'object') {
+          const coins = (d as { coins?: Record<string, CoinAnalytics> }).coins;
+          const mine = coins?.[asset.symbol];
+          if (mine) setCoinAnalytics(mine);
+        }
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [asset.symbol]);
+  const fmtNum = (v: number | null, dp = 2): string =>
+    v === null ? '—' : v.toLocaleString('en-US', { maximumFractionDigits: dp });
 
   // R3 (round 2) + Commit M3 (free access): guru verdicts come from
   // /api/gurus (server-computed, the full verdict set for every caller).
@@ -375,17 +426,26 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
               </div>
             </div>
 
-            {/* Key Metrics */}
+            {/* Key Metrics — AUDIT 2026-12-27 (H4): live analytics where the
+                provider disclosed them; '—' remains the honest absent state. */}
             <div className="card-sacred" style={{ padding: 24 }}>
-              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>KEY METRICS</div>
+              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span>KEY METRICS</span>
+                <ProvenanceChip
+                  state={coinAnalytics ? 'live' : 'unavailable'}
+                  title={coinAnalytics
+                    ? `Live analytics — ${coinAnalytics.quoteSource ?? 'market data'} (quote) + ${coinAnalytics.historySource ?? 'history'} (indicators); history close ${coinAnalytics.historyAsOf ?? 'time not disclosed'}`
+                    : 'Analytics lane not configured — unavailable'}
+                />
+              </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
                 {[
-                  { label: 'Market Cap', value: '—', color: 'var(--text-primary)' },
-                  { label: '24h Volume', value: typeof livePriceData?.volume24h === 'number' && livePriceData.volume24h > 0 ? formatUsdCompact(livePriceData.volume24h) : '—', color: '#60a5fa' },
-                  { label: '200D MA', value: '—', color: 'var(--text-muted)' },
-                  { label: 'From ATH', value: '—', color: 'var(--text-muted)' },
-                  { label: 'RSI (14)', value: '—', color: 'var(--text-muted)' },
-                  { label: 'MACD', value: '—', color: 'var(--text-muted)' },
+                  { label: 'Market Cap', value: coinAnalytics?.marketCap != null ? formatUsdCompact(coinAnalytics.marketCap) : '—', color: 'var(--text-primary)' },
+                  { label: '24h Volume', value: coinAnalytics?.volume24h != null ? formatUsdCompact(coinAnalytics.volume24h) : (typeof livePriceData?.volume24h === 'number' && livePriceData.volume24h > 0 ? formatUsdCompact(livePriceData.volume24h) : '—'), color: '#60a5fa' },
+                  { label: '200D MA', value: fmtNum(coinAnalytics?.sma200 ?? null), color: coinAnalytics?.sma200 != null ? 'var(--text-primary)' : 'var(--text-muted)' },
+                  { label: 'From ATH', value: coinAnalytics?.fromAthPct != null ? `${coinAnalytics.fromAthPct.toFixed(2)}%` : '—', color: coinAnalytics?.fromAthPct != null ? '#f59e0b' : 'var(--text-muted)' },
+                  { label: 'RSI (14)', value: fmtNum(coinAnalytics?.rsi14 ?? null, 1), color: coinAnalytics?.rsi14 != null ? scoreColor(coinAnalytics.rsi14) : 'var(--text-muted)' },
+                  { label: 'MACD', value: fmtNum(coinAnalytics?.macd ?? null, 2), color: coinAnalytics?.macd != null ? (coinAnalytics.macd >= 0 ? '#22C55E' : '#EF4444') : 'var(--text-muted)' },
                 ].map(m => (
                   <div key={m.label} style={{ padding: 16, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>{m.label.toUpperCase()}</div>
@@ -434,21 +494,41 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
               <AssetPriceChart asset={chartAsset} />
             </div>
 
-            {/* Technical Signals — static reference analytics (P1) */}
+            {/* Technical Signals — AUDIT 2026-12-27 (H4): computed from REAL
+                CoinGecko daily closes when the analytics lane is configured;
+                the honest '—'/UNAVAILABLE states remain when it is not. */}
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16, display: 'flex', alignItems: 'center' }}>
                 <span>TECHNICAL SIGNALS</span>
-                <ProvenanceChip state="unavailable" title="RSI / MACD / moving averages are not computed from live data — unavailable (AUDIT P0)" />
+                <ProvenanceChip
+                  state={coinAnalytics ? 'live' : 'unavailable'}
+                  title={coinAnalytics
+                    ? `Computed from live provider history (${coinAnalytics.historySource ?? 'CoinGecko'}), last close ${coinAnalytics.historyAsOf ?? 'time not disclosed'}`
+                    : 'RSI / MACD / moving averages are not computed from live data — unavailable (AUDIT P0)'}
+                />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-                {[
-                  { label: 'RSI (14)', value: '—', signal: 'UNAVAILABLE' },
-                  { label: 'MACD', value: '—', signal: 'UNAVAILABLE' },
-                  { label: '200D MA', value: '—', signal: 'UNAVAILABLE' },
-                  { label: '24h Momentum', value: displayChange === null ? '—' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}%`, signal: displayChange === null ? 'UNAVAILABLE' : displayChange > 2 ? 'POSITIVE' : displayChange < -2 ? 'NEGATIVE' : 'NEUTRAL' },
-                  { label: '7D Momentum', value: '—', signal: 'UNAVAILABLE' },
-                  { label: 'ATH Distance', value: '—', signal: 'UNAVAILABLE' },
-                ].map(ind => (
+                {(() => {
+                  const a = coinAnalytics;
+                  const rsiSig = a?.rsi14 == null ? 'UNAVAILABLE'
+                    : a.rsi14 >= 70 ? 'OVERBOUGHT' : a.rsi14 <= 30 ? 'OVERSOLD' : 'NEUTRAL';
+                  const macdSig = a?.macd == null || a?.macdSignal == null ? 'UNAVAILABLE'
+                    : a.macd > a.macdSignal ? 'BULLISH' : 'BEARISH';
+                  const sma200Sig = a?.sma200 == null || a?.price == null ? 'UNAVAILABLE'
+                    : a.price > a.sma200 ? 'UPTREND' : 'DOWNTREND';
+                  const mom7Sig = a?.change7d == null ? 'UNAVAILABLE'
+                    : a.change7d > 2 ? 'POSITIVE' : a.change7d < -2 ? 'NEGATIVE' : 'NEUTRAL';
+                  const athSig = a?.fromAthPct == null ? 'UNAVAILABLE'
+                    : a.fromAthPct > -10 ? 'NEAR ATH' : a.fromAthPct < -50 ? 'DEEP DRAWDOWN' : 'MID RANGE';
+                  return [
+                    { label: 'RSI (14)', value: fmtNum(a?.rsi14 ?? null, 1), signal: rsiSig },
+                    { label: 'MACD (12,26,9)', value: fmtNum(a?.macd ?? null, 2), signal: macdSig },
+                    { label: '200D MA', value: fmtNum(a?.sma200 ?? null), signal: sma200Sig },
+                    { label: '24h Momentum', value: displayChange === null ? '—' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}%`, signal: displayChange === null ? 'UNAVAILABLE' : displayChange > 2 ? 'POSITIVE' : displayChange < -2 ? 'NEGATIVE' : 'NEUTRAL' },
+                    { label: '7D Momentum', value: a?.change7d == null ? '—' : `${a.change7d >= 0 ? '+' : ''}${a.change7d.toFixed(2)}%`, signal: mom7Sig },
+                    { label: 'ATH Distance', value: a?.fromAthPct == null ? '—' : `${a.fromAthPct.toFixed(2)}%`, signal: athSig },
+                  ];
+                })().map(ind => (
                   <div key={ind.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                       <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>{ind.label}</span>

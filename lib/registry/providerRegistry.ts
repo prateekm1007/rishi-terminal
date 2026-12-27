@@ -210,20 +210,31 @@ export const PROVIDER_REGISTRY: Record<string, ProviderDefinition> = {
   },
   [PROVIDER_IDS.ALPHAVANTAGE]: {
     id: PROVIDER_IDS.ALPHAVANTAGE,
-    datasets: ["equities", "fx", "macro"],
-    assetClasses: ["equity-us", "fx", "macro"],
+    // AUDIT 2026-12-27 (C1/H9): promoted to an APPROVED India-equity quote
+    // lane — the founder issued an API key and authorized the GLOBAL_QUOTE
+    // BSE transport (verified live against TCS.BSE dated observations).
+    // The 25 req/day free budget is enforced by the caller-side daily
+    // counter in lib/livePrice (getAlphaVantageBSEPrice); the lane sits at
+    // the TAIL of the stock chain (after NSE/BSE/Yahoo), so it only fires
+    // on misses and its budget covers the residual.
+    datasets: ["equities", "equity-quotes-in", "fx", "macro"],
+    assetClasses: ["equity-us", "equity-in", "fx", "macro"],
     auth: "api-key",
-    status: "RESEARCH_ONLY",
+    status: "APPROVED",
     maxRequestsPerDay: 25,
     termsUrl: "https://www.alphavantage.co/terms/",
     docsUrl: "https://www.alphavantage.co/documentation/",
   },
   [PROVIDER_IDS.TWELVEDATA]: {
     id: PROVIDER_IDS.TWELVEDATA,
-    datasets: ["quotes", "ohlcv", "fx", "crypto"],
+    // AUDIT 2026-12-27 (M5): promoted for the FX-quote lane — the founder
+    // issued a key; the /quote forex transport was verified live for the
+    // served pairs (USD/INR, EUR/USD …). Indian equities remain OUT of
+    // scope (upstream paywall), enforced by symbol validation upstream.
+    datasets: ["quotes", "ohlcv", "fx", "crypto", "fx-quotes-in"],
     assetClasses: ["equity-us", "fx", "crypto"],
     auth: "api-key",
-    status: "RESEARCH_ONLY",
+    status: "APPROVED",
     maxRequestsPerMinute: 8,
     maxRequestsPerDay: 800,
     termsUrl: "https://twelvedata.com/terms-of-service",

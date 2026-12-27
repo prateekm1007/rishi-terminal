@@ -36,8 +36,10 @@ export type { SlimStockRow, SlimVerdictSummary, SlimVerdictScore };
 // no-server-only-imports-in-client rule enforce the boundary.
 
 import { STOCKS } from '@/data/stocks';
-import { getStockScore } from './index';
+import { getStockScore, resolveStockMetrics } from './index';
 import { verdictsAllowed } from '@/lib/dataQuality';
+import type { FullFundamentals } from '../liveFundamentals';
+import type { Stock } from '../../lib/types';
 
 /** Per-Rishi verdict summary (name/label/score/origin only). */
 // (interface SlimVerdictSummary lives in wireIndex.ts — see the re-export above.)
@@ -124,4 +126,72 @@ export function getSlimIndex(): SlimStockRow[] {
 /** Lookup map keyed by symbol (clients build this once per session). */
 export function getSlimIndexBySymbol(): Map<string, SlimStockRow> {
   return new Map(getSlimIndex().map((row) => [row.symbol, row]));
+}
+
+// ── AUDIT 2026-12-27 (C3): ONE fundamentals resolver for every surface ──
+// The list surfaces previously rendered the SEED dataset while the detail
+// page resolved live vendor fundamentals per symbol — two datasets, no
+// precedence rule (ADANIENT P/E 85.0x on the table vs 96.3x on the page;
+// RELIANCE 28.0x/14.0% vs 20.2x/8.9%). When the live overlay holds an
+// observation for a symbol, its row is rebuilt through THE SAME resolver
+// the detail page uses (resolveStockMetrics + getStockScore), so the
+// table, the stat pills, the verdict gate and the detail page all read
+// identical numbers. Symbols without a live observation keep the cached
+// seed row (honestly labelled, verdicts suppressed) — nothing is mixed.
+
+/**
+ * The slim index with the live-fundamentals overlay applied. Pure: rows
+ * for symbols present in `overlay` are recomputed through
+ * resolveStockMetrics(symbol, live) — the ONE resolution path — while
+ * every other row stays the cached seed row. Deterministic per snapshot.
+ */
+export function slimIndexWithFundamentals(
+  overlay: Map<string, FullFundamentals>,
+): SlimStockRow[] {
+  if (overlay.size === 0) return getSlimIndex();
+  return getSlimIndex().map((row) => {
+    const liveEntry = overlay.get(row.symbol);
+    if (!liveEntry) return row;
+    // The resolver's wire type (hooks/useFundamentals) carries the isLive
+    // flag the scoring boundary reads; the server-side overlay entry is
+    // live by construction (static rows never enter the overlay), so the
+    // mapping is explicit here rather than inferred.
+    const live: import('../../hooks/useFundamentals').FullFundamentals = {
+      ...liveEntry,
+      isLive: liveEntry.source !== 'static',
+    };
+    const resolved = resolveStockMetrics(row.symbol, live);
+    if (!resolved) return row;
+    const report = getStockScore(resolved);
+    const allowed = verdictsAllowed(report.dataQuality);
+    return {
+      symbol: row.symbol,
+      name: row.name,
+      sector: row.sector,
+      consensus: report.consensus,
+      category: report.category,
+      dataQuality: report.dataQuality,
+      topBull: allowed ? toSummary(report.topBull) : null,
+      topBear: allowed ? toSummary(report.topBear) : null,
+      tension: allowed ? report.tension : null,
+      tensionSpread: allowed ? report.tensionSpread : null,
+      summaryScores: allowed
+        ? report.scores.slice(0, LIST_SUMMARY_VERDICTS).map((rs) => ({
+            name: rs.name,
+            full: rs.full,
+            label: rs.label,
+            score: rs.score,
+            origin: rs.origin,
+          }))
+        : [],
+      // The MERGED stock (live overrides seed) — the same values the
+      // detail page renders, never a second dataset.
+      pe: resolved.stock.pe,
+      roe: resolved.stock.roe,
+      mktcap: resolved.stock.mktcap,
+      de: resolved.stock.de,
+      revcagr: resolved.stock.revcagr,
+      fcf: resolved.stock.fcf,
+    };
+  });
 }

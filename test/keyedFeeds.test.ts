@@ -40,6 +40,9 @@ import {
   parseFinnhubNews,
   parseFmpQuotes,
   parseTwelveDataQuote,
+  applyKeyedGapFills,
+  keyedQuoteFills,
+  registryKeyFromProviderSymbol,
 } from "../lib/ingest/keyedFeeds";
 import { feedLicenceRow } from "../lib/licensing";
 
@@ -329,5 +332,80 @@ describe("key census", () => {
       if (provider.feedId === "cmc-crypto") continue; // lives in the keyless-first lane
       expect(reasons.join("\n")).toContain(provider.envVar);
     }
+  });
+});
+
+// ── gap filling: redundancy never outranks an existing price ───────────
+
+describe("keyed gap fills", () => {
+  it("strips a known exchange suffix and never invents a mapping", () => {
+    expect(registryKeyFromProviderSymbol("RELIANCE:NSE")).toBe("RELIANCE");
+    expect(registryKeyFromProviderSymbol("reliance.ns")).toBe("RELIANCE");
+    expect(registryKeyFromProviderSymbol("bitcoin")).toBe("BITCOIN");
+    expect(registryKeyFromProviderSymbol("  ")).toBeNull();
+  });
+
+  const row = (over: Partial<import("../lib/ingest/licenceSafeSources").LicenceSafeObservation>) => ({
+    feedId: "twelvedata-quotes",
+    symbol: "RELIANCE:NSE",
+    period: "2026-12-24",
+    value: 1351.8,
+    unit: "INR",
+    currency: "INR",
+    observedAt: "2026-12-24T09:00:00.000Z",
+    source: "twelvedata",
+    attribution: "Twelve Data",
+    attributes: {},
+    ...over,
+  });
+
+  it("maps provider symbols onto registry keys and only for requested symbols", () => {
+    const fills = keyedQuoteFills(
+      [row({}), row({ symbol: "INFY:NSE", value: 1107 }), row({ symbol: "TCS.NS", value: 2453.7 }), row({ symbol: "WIPRO:NSE", value: 300 })],
+      ["RELIANCE", "INFY", "TCS"],
+    );
+    expect(Object.keys(fills).sort()).toEqual(["INFY", "RELIANCE", "TCS"]);
+    expect(fills.RELIANCE.value).toBeCloseTo(1351.8);
+    expect(fills.TCS.source).toBe("twelvedata");
+    expect(fills.RELIANCE.asOf).toBe("2026-12-24T09:00:00.000Z");
+  });
+
+  it("takes the NEWEST observation when a provider returns two for one symbol", () => {
+    const fills = keyedQuoteFills(
+      [row({ observedAt: "2026-12-20T09:00:00.000Z", value: 100 }), row({ observedAt: "2026-12-24T09:00:00.000Z", value: 200 })],
+      ["RELIANCE"],
+    );
+    expect(fills.RELIANCE.value).toBe(200);
+  });
+
+  it("never overwrites a symbol that already has a usable price", () => {
+    const { prices, filled } = applyKeyedGapFills(
+      { RELIANCE: { price: 2286.8, source: "nse-movers" }, INFY: { price: 0 } },
+      { RELIANCE: { value: 1351.8, asOf: "2026-12-24T09:00:00.000Z", source: "twelvedata" }, INFY: { value: 1107, asOf: null, source: "twelvedata" } },
+    );
+    expect(prices.RELIANCE.price).toBe(2286.8);
+    expect(prices.RELIANCE.source).toBe("nse-movers");
+    expect(filled).toEqual(["INFY"]);
+    expect(prices.INFY.price).toBe(1107);
+    // A fill with no upstream stamp stays unlabelled rather than stamped "now".
+    expect((prices.INFY as { observedAt?: string | null }).observedAt).toBeNull();
+  });
+
+  it("treats a null/zero/negative existing price as a hole, not as a price", () => {
+    const { filled } = applyKeyedGapFills(
+      { A: { price: null }, B: { price: -1 }, C: { price: Number.NaN }, D: {} },
+      {
+        A: { value: 1, asOf: null, source: "s" },
+        B: { value: 2, asOf: null, source: "s" },
+        C: { value: 3, asOf: null, source: "s" },
+        D: { value: 4, asOf: null, source: "s" },
+      },
+    );
+    expect(filled.sort()).toEqual(["A", "B", "C", "D"]);
+  });
+
+  it("ignores provider rows with no usable value", () => {
+    const fills = keyedQuoteFills([row({ value: 0 }), row({ value: null })], ["RELIANCE"]);
+    expect(fills).toEqual({});
   });
 });

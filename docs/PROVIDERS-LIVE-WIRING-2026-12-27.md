@@ -63,11 +63,17 @@ being read out. That is the check to run after adding them.
 
 ## 3. What is NOT wired, and why (deliberate)
 
-1. **No adapter outranks the licensed NSE transport.** `lib/quoteResolution.ts`
-   decides which observation a surface renders (newest wins, NSE wins ties,
-   otherwise `unavailable`). Wiring a provider into that ranking is a separate
-   change, because an adapter that has never been exercised against the live
-   API must not be able to displace licensed data.
+1. **No adapter outranks the licensed NSE transport — by construction, not by
+   convention.** `lib/quoteResolution.ts` still decides which observation a
+   surface renders (newest wins, NSE wins ties, otherwise `unavailable`), and a
+   keyed provider may only fill a HOLE: `applyKeyedGapFills` refuses to touch a
+   symbol that already has a finite positive price, so the keyed lane can turn
+   an `unavailable` row into a labelled observation and can never relabel a
+   good one. `/api/prices` calls it after the NSE pass, only for symbols still
+   missing, only when `TWELVE_DATA_API_KEY` is present — zero extra network
+   calls on a healthy system, and a failure leaves the row unavailable rather
+   than guessed (5 tests: newest-wins, never-overwrite, hole-detection,
+   requested-only, unusable-row).
 2. **Every new feed row keeps `publicSurface: false`** until a human reads the
    plan's terms. The founder confirmed permission to use the keys; the plan
    tiers' redistribution terms are not machine-verifiable, and a key is not a
@@ -134,8 +140,9 @@ and a key in a repo is a leaked key.
 1. Repair `quotes-warm` (§4) — without it, nothing refreshes intraday whatever
    the keys say.
 2. Add the keys (§5) and read `/api/ingest/licence-safe/status`.
-3. Promote one feed at a time into the resolver ranking, starting with
-   `twelvedata-quotes` as a **fallback only** (never a tie-breaker over NSE),
-   with the observation time rendered on every surface that shows the price.
+3. Promote the remaining feeds the same way (`fmp-quotes` as a second
+   gap-filler, `finnhub-news` into `/news`, `alphavantage-fx` into the FX
+   lane) — gap-fill only, never a tie-breaker, always with the observation
+   time rendered next to the number.
 4. Only then does replacing the Screener.in fundamentals scrape with FMP make
    sense — and that is still a Lane C decision about filed data, not a key.

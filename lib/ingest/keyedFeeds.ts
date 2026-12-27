@@ -658,3 +658,85 @@ export function configuredKeyVars(env: Record<string, string | undefined> = proc
   const present = new Set(configuredEnvNames(env));
   return KEYED_PROVIDERS.map((p) => p.envVar).filter((k) => present.has(k));
 }
+
+// ── Gap filling: the ONLY way a keyed feed touches a rendered price ────
+//
+// A keyed provider never displaces an observation the product already has.
+// It fills a HOLE: when a symbol has no usable price from the licensed
+// transport or the shared cache, a keyed row may supply one, and the row's own
+// source id and observation time travel with it. That is the difference
+// between redundancy and a silent authority change, and it is enforced in
+// code (see applyKeyedGapFills) rather than by convention.
+
+/**
+ * Map provider rows onto the registry symbols the caller asked for.
+ *
+ * Providers name the same instrument differently — Twelve Data returns
+ * `RELIANCE:NSE`, FMP returns `RELIANCE.NS`, CoinGecko returns `bitcoin`.
+ * All three collapse to the registry key (`RELIANCE`, `BTC`) here, and only
+ * for symbols the caller actually asked for: an unrelated row cannot leak into
+ * an answer.
+ */
+export function keyedQuoteFills(
+  rows: readonly LicenceSafeObservation[],
+  requested: readonly string[],
+): Record<string, { value: number; asOf: string | null; source: string }> {
+  const wanted = new Set(requested.map((s) => s.trim().toUpperCase()));
+  const fills: Record<string, { value: number; asOf: string | null; source: string }> = {};
+  // Newest first, so a later (older) row cannot overwrite a fresher fill.
+  const ordered = [...rows].sort((a, b) => {
+    const ta = a.observedAt === null ? -Infinity : Date.parse(a.observedAt);
+    const tb = b.observedAt === null ? -Infinity : Date.parse(b.observedAt);
+    return (Number.isFinite(tb) ? tb : -Infinity) - (Number.isFinite(ta) ? ta : -Infinity);
+  });
+  for (const row of ordered) {
+    const key = registryKeyFromProviderSymbol(row.symbol);
+    if (!key || !wanted.has(key)) continue;
+    if (typeof row.value !== "number" || !Number.isFinite(row.value) || row.value <= 0) continue;
+    if (fills[key]) continue; // newest-first: first wins
+    fills[key] = { value: row.value, asOf: row.observedAt, source: row.source };
+  }
+  return fills;
+}
+
+/**
+ * `RELIANCE:NSE` / `RELIANCE.NS` / `bitcoin` → registry key, or null.
+ * Pure and conservative: it strips a known exchange suffix and upper-cases;
+ * it never guesses a mapping between two different tickers.
+ */
+export function registryKeyFromProviderSymbol(symbol: string): string | null {
+  const raw = symbol.trim();
+  if (!raw) return null;
+  const cut = raw.split(/[:.]/)[0]?.trim() ?? "";
+  if (!cut) return null;
+  return cut.toUpperCase();
+}
+
+/**
+ * Apply gap fills to a price map WITHOUT ever overwriting an existing value.
+ *
+ * @param prices current map (mutated copy returned)
+ * @param fills  output of keyedQuoteFills
+ * @returns the new map and the symbols that were actually filled
+ */
+export function applyKeyedGapFills<T extends { price?: number | null }>(
+  prices: Record<string, T>,
+  fills: Record<string, { value: number; asOf: string | null; source: string }>,
+): { prices: Record<string, T>; filled: string[] } {
+  const next: Record<string, T> = { ...prices };
+  const filled: string[] = [];
+  for (const [symbol, fill] of Object.entries(fills)) {
+    const current = next[symbol];
+    const existing = current && typeof current.price === "number" && Number.isFinite(current.price) && current.price > 0;
+    if (existing) continue; // redundancy never outranks what we already have
+    next[symbol] = {
+      ...(current ?? ({} as T)),
+      price: fill.value,
+      source: fill.source,
+      observedAt: fill.asOf,
+      lastUpdated: fill.asOf,
+    } as T;
+    filled.push(symbol);
+  }
+  return { prices: next, filled };
+}

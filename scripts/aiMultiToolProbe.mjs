@@ -16,7 +16,7 @@
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 
-const BASE = process.argv[2] || "https://rishi-terminal.vercel.app";
+const BASE = (process.argv[2] || process.env.RISHI_BASE_URL || "https://rishi-terminal.vercel.app").replace(/\/+$/, "");
 const OUT = process.argv[3] || "docs/evidence/round11/ai-multitool-composition-probe.json";
 
 const QUESTIONS = [

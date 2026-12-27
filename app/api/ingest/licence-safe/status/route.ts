@@ -9,6 +9,7 @@ import { getAdminSupabase } from "@/lib/services/supabaseAdmin";
 import { buildFreshnessReport } from "@/lib/ingest/freshness";
 import { configuredEnvNames } from "@/lib/ingest/configuredEnv";
 import { feedPublicEligible } from "@/lib/licensing";
+import { KEYED_PROVIDERS } from "@/lib/ingest/keyedFeeds";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,11 +27,23 @@ interface ObservationRow {
 
 export async function GET() {
   const asOf = new Date().toISOString();
-  const presentEnv = new Set<string>(
-    (process.env.CMC_API_KEY ?? "").trim() ? ["CMC_API_KEY"] : [],
-  );
+  // Every keyed provider the code knows about, present-or-absent. The values
+  // are never read out — only the presence of a non-empty env var (the gate
+  // `buildFreshnessReport` uses). KEYED_PROVIDERS is the single census, so a
+  // key wired into a fetcher but missing here cannot quietly stay invisible.
   // Names-only provider-key presence for operator verification (no values).
+  // Two views of the same fact, from ONE rule (lib/ingest/configuredEnv):
+  // `configuredEnv` is the flat name list, `providers` says what each key buys.
   const configuredEnv = configuredEnvNames(process.env);
+  const presentEnv = new Set<string>(configuredEnv);
+  const providers = KEYED_PROVIDERS.map((p) => ({
+    envVar: p.envVar,
+    feedId: p.feedId,
+    configured: presentEnv.has(p.envVar),
+    headerAuth: p.headerAuth,
+    enables: p.enables,
+    docsUrl: p.docsUrl,
+  }));
   try {
     const db = getAdminSupabase();
     const { data, error } = await db
@@ -73,14 +86,14 @@ export async function GET() {
     }));
 
     return NextResponse.json(
-      { status: "OK", db: true, asOf, configuredEnv, feeds },
+      { status: "OK", db: true, asOf, configuredEnv, feeds, providers },
       { headers: { "Cache-Control": "no-store, max-age=0" } },
     );
   } catch (e) {
     console.error("[licence-safe/status] failed:", e instanceof Error ? e.message : e);
     const report = buildFreshnessReport([], new Date(), presentEnv);
     return NextResponse.json(
-      { status: "UNAVAILABLE", db: false, asOf, configuredEnv, feeds: report.map((v) => ({ ...v, latest: [] })) },
+      { status: "UNAVAILABLE", db: false, asOf, configuredEnv, feeds: report.map((v) => ({ ...v, latest: [] })), providers },
       { status: 503, headers: { "Cache-Control": "no-store, max-age=0" } },
     );
   }

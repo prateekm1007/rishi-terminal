@@ -357,10 +357,10 @@ export const FEED_LICENCE_REGISTER: readonly FeedLicenceRow[] = [
     redistribution: false,
     attribution: "Financial Modeling Prep (research-only)",
     freshnessBudgetMs: 1 * H,
-    cadence: "n/a — prototype-gated adapter only (DATA_MODE=prototype)",
+    cadence: "per-request gap-fill in /api/prices (after Twelve Data) — only for a symbol with no price at all",
     publicSurface: false,
     requiresKey: "FMP_API_KEY",
-    note: "FMP free tier is research-only under its terms. Prototype gate only (DATA_MODE=prototype via lib/ingest/researchFeeds): tagged research-only/PROTOTYPE, fail-closed unavailable on 403/429/empty; never licensed, never LIVE, never stored by this lane.",
+    note: "FMP free tier is research-only under its terms. Reach (audit 2026-12-27; founder override wired 2026-12-28): served only as a display-only gap-fill — second leg after Twelve Data inside fillMissingQuotes (lib/ingest/liveQuoteFill.ts), behind researchFeedGateEnabled (DATA_MODE=prototype or ALLOW_RESEARCH_ONLY_FEEDS=true), called from /api/prices and /api/prices/batch. applyKeyedGapFills refuses to touch a symbol that already has a finite positive price; filled rows keep FMP attribution and observation instant and are tagged RESEARCH; `derived` stays unlicensed so no score, verdict, ranking or filter may be computed from it; nothing is stored; publicSurface false excludes it from licensed-only surfaces. Letter-grade terms are still unarchived (C34) — the founder's declaration that the product may use this key is recorded in docs/PROVIDERS-LIVE-WIRING-2026-12-27.md, not in this row.",
   },
   {
     id: "finnhub-quotes",

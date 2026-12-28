@@ -56,7 +56,14 @@ export interface PresentationEntry {
  *  Evidence: docs/DATA_PROVIDER_MATRIX.md — "Yahoo chart/quote … delayed
  *  snapshot; never labelled realtime". NSE is a separate transport with its
  *  own audit profile (not listed delayed) and is intentionally absent here. */
-const DELAYED_SOURCES = ["yahoo"];
+const DELAYED_SOURCES = [
+  "yahoo",
+  // Keyed fallbacks (audit 2026-12-27): free/demo plans on both transports are
+  // delayed snapshots, not realtime ticks — a filled hole must never upgrade
+  // the badge to "LIVE MARKET DATA".
+  "twelvedata",
+  "fmp",
+];
 
 export function isDelayedSource(source: string | null | undefined): boolean {
   if (!source) return false;

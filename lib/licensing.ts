@@ -341,12 +341,16 @@ export const FEED_LICENCE_REGISTER: readonly FeedLicenceRow[] = [
     publicSurface: false,
     note: "CoinGecko Demo/public terms require attribution and do not grant commercial use; commercial plans start at $29/mo (audit). FOUNDER DECISION: paid CoinGecko vs the CMC Basic switch above. The pre-existing runtime CoinGecko path in lib/livePrice.ts is grandfathered code, not a rights claim; this lane never persists or newly serves CoinGecko data.",
   },
-  // Research-only free tiers (founder order 2026-12-27): wired ONLY
-  // behind the DATA_MODE=prototype gate in lib/ingest/researchFeeds,
-  // tagged research-only/PROTOTYPE, never stored or publicly served by
-  // this lane. display stays "unlicensed" until/unless a commercial
+  // Research-only free tiers (founder order 2026-12-27; gate lifted
+  // 2026-12-28 by founder decision — see docs/FOUNDER_DECISIONS.md "Live
+  // feed gate lift"): served through lib/ingest/researchFeeds behind
+  // researchFeedGateEnabled, which is default-ON since the lift with
+  // ALLOW_RESEARCH_ONLY_FEEDS=false as the explicit kill switch. Rows
+  // stay tagged research-only/PROTOTYPE, never stored or publicly served
+  // by this lane. display stays "unlicensed" until/unless a commercial
   // instrument is recorded here in its own PR (C26) — a working key is
-  // not a licence.
+  // not a licence. The founder's 2026-12-28 grant covers use of these
+  // tiers; archived letter-grade terms remain pending (C34).
   {
     id: "fmp-quotes",
     providerId: "fmp",
@@ -360,7 +364,7 @@ export const FEED_LICENCE_REGISTER: readonly FeedLicenceRow[] = [
     cadence: "per-request gap-fill in /api/prices (after Twelve Data) — only for a symbol with no price at all",
     publicSurface: false,
     requiresKey: "FMP_API_KEY",
-    note: "FMP free tier is research-only under its terms. Reach (audit 2026-12-27; founder override wired 2026-12-28): served only as a display-only gap-fill — second leg after Twelve Data inside fillMissingQuotes (lib/ingest/liveQuoteFill.ts), behind researchFeedGateEnabled (DATA_MODE=prototype or ALLOW_RESEARCH_ONLY_FEEDS=true), called from /api/prices and /api/prices/batch. applyKeyedGapFills refuses to touch a symbol that already has a finite positive price; filled rows keep FMP attribution and observation instant and are tagged RESEARCH; `derived` stays unlicensed so no score, verdict, ranking or filter may be computed from it; nothing is stored; publicSurface false excludes it from licensed-only surfaces. Letter-grade terms are still unarchived (C34) — the founder's declaration that the product may use this key is recorded in docs/PROVIDERS-LIVE-WIRING-2026-12-27.md, not in this row.",
+    note: "FMP free tier is research-only under its terms. Reach (audit 2026-12-27; founder override wired 2026-12-28): served only as a display-only gap-fill — second leg after Twelve Data inside fillMissingQuotes (lib/ingest/liveQuoteFill.ts), behind researchFeedGateEnabled (research-tier serving by default since the 2026-12-28 founder gate lift; ALLOW_RESEARCH_ONLY_FEEDS=false disables), called from /api/prices and /api/prices/batch. applyKeyedGapFills refuses to touch a symbol that already has a finite positive price; filled rows keep FMP attribution and observation instant and are tagged RESEARCH; `derived` stays unlicensed so no score, verdict, ranking or filter may be computed from it; nothing is stored; publicSurface false excludes it from licensed-only surfaces. Letter-grade terms are still unarchived (C34) — the founder's declaration that the product may use this key is recorded in docs/PROVIDERS-LIVE-WIRING-2026-12-27.md, not in this row.",
   },
   {
     id: "finnhub-quotes",
@@ -372,10 +376,10 @@ export const FEED_LICENCE_REGISTER: readonly FeedLicenceRow[] = [
     redistribution: false,
     attribution: "Finnhub (research-only)",
     freshnessBudgetMs: 1 * H,
-    cadence: "n/a — prototype-gated adapter only (DATA_MODE=prototype)",
+    cadence: "n/a — research-tier adapter (default-on since the 2026-12-28 gate lift)",
     publicSurface: false,
     requiresKey: "FINNHUB_API_KEY",
-    note: "Finnhub free tier is research-only. Prototype gate only (DATA_MODE=prototype via lib/ingest/researchFeeds): tagged research-only/PROTOTYPE, fail-closed unavailable on 403/429/empty; never licensed, never LIVE, never stored by this lane.",
+    note: "Finnhub free tier is research-only. Research-tier serve gate (default-on since the 2026-12-28 founder lift; ALLOW_RESEARCH_ONLY_FEEDS=false disables; via lib/ingest/researchFeeds): tagged research-only/PROTOTYPE, fail-closed unavailable on 403/429/empty; never licensed, never LIVE, never stored by this lane.",
   },
   {
     id: "alphavantage-quotes",
@@ -387,10 +391,10 @@ export const FEED_LICENCE_REGISTER: readonly FeedLicenceRow[] = [
     redistribution: false,
     attribution: "Alpha Vantage (research-only)",
     freshnessBudgetMs: 1 * H,
-    cadence: "n/a — prototype-gated adapter only (DATA_MODE=prototype)",
+    cadence: "n/a — research-tier adapter (default-on since the 2026-12-28 gate lift)",
     publicSurface: false,
     requiresKey: "ALPHA_VANTAGE_API_KEY",
-    note: "Alpha Vantage free tier (25 calls/day) is research-only. Prototype gate only (DATA_MODE=prototype via lib/ingest/researchFeeds) with a 6h success cache: tagged research-only/PROTOTYPE, fail-closed unavailable on 403/429/empty; never licensed, never LIVE, never stored by this lane.",
+    note: "Alpha Vantage free tier (25 calls/day) is research-only. Research-tier serve gate (default-on since the 2026-12-28 founder lift; ALLOW_RESEARCH_ONLY_FEEDS=false disables; via lib/ingest/researchFeeds) with a 6h success cache: tagged research-only/PROTOTYPE, fail-closed unavailable on 403/429/empty; never licensed, never LIVE, never stored by this lane.",
   },
   {
     id: "twelvedata-quotes",
@@ -402,10 +406,10 @@ export const FEED_LICENCE_REGISTER: readonly FeedLicenceRow[] = [
     redistribution: false,
     attribution: "Twelve Data (research-only)",
     freshnessBudgetMs: 1 * H,
-    cadence: "n/a — prototype-gated adapter only (DATA_MODE=prototype)",
+    cadence: "n/a — research-tier adapter (default-on since the 2026-12-28 gate lift)",
     publicSurface: false,
     requiresKey: "TWELVE_DATA_API_KEY",
-    note: "Twelve Data free tier is research-only. Prototype gate only (DATA_MODE=prototype via lib/ingest/researchFeeds): tagged research-only/PROTOTYPE, fail-closed unavailable on 403/429/empty; never licensed, never LIVE, never stored by this lane.",
+    note: "Twelve Data free tier is research-only. Research-tier serve gate (default-on since the 2026-12-28 founder lift; ALLOW_RESEARCH_ONLY_FEEDS=false disables; via lib/ingest/researchFeeds): tagged research-only/PROTOTYPE, fail-closed unavailable on 403/429/empty; never licensed, never LIVE, never stored by this lane.",
   },
   {
     id: "coingecko-demo-crypto",
@@ -417,10 +421,10 @@ export const FEED_LICENCE_REGISTER: readonly FeedLicenceRow[] = [
     redistribution: false,
     attribution: "CoinGecko Demo (research-only)",
     freshnessBudgetMs: 1 * H,
-    cadence: "n/a — prototype-gated fallback only (DATA_MODE=prototype)",
+    cadence: "n/a — research-tier fallback (default-on since the 2026-12-28 gate lift)",
     publicSurface: false,
     requiresKey: "COINGECKO_DEMO_API_KEY",
-    note: "CoinGecko Demo terms are attribution-only and grant no commercial use (see coingecko-crypto-public). The demo key may backfill a missing CMC coin ONLY behind the prototype gate (DATA_MODE=prototype via lib/ingest/researchFeeds), tagged research-only/PROTOTYPE — never a licensed or LIVE public surface, never stored by this lane.",
+    note: "CoinGecko Demo terms are attribution-only and grant no commercial use (see coingecko-crypto-public). The demo key may backfill a missing CMC coin ONLY behind the research-tier serve gate (default-on since the 2026-12-28 founder lift; ALLOW_RESEARCH_ONLY_FEEDS=false disables; via lib/ingest/researchFeeds), tagged research-only/PROTOTYPE — never a licensed or LIVE public surface, never stored by this lane.",
   },
   {
     id: "gleif-lei",
@@ -569,20 +573,28 @@ export function feedResearchServeEligible(
 }
 
 /**
- * The prototype gate for research-only tiers (founder order 2026-12-27;
- * single source of truth — lib/ingest/researchFeeds delegates here).
- * Enabled iff DATA_MODE is exactly "prototype" or
- * ALLOW_RESEARCH_ONLY_FEEDS is exactly "true" (trimmed, case-insensitive).
- * Anything else — unset, "production", a typo — is OFF: a typo must fail
- * toward not serving unlicensed data. Pure and client-safe: the server
- * passes its own env values in; the client can never widen this.
+ * The research-tier serve gate (single source of truth — lib/ingest/researchFeeds
+ * delegates here).
+ *
+ * Founder decision 2026-12-28 (docs/FOUNDER_DECISIONS.md, "Live feed gate
+ * lift"): all vendor/data licences and permissions are GRANTED, and the
+ * fail-closed ALLOW_RESEARCH_ONLY_FEEDS barrier is LIFTED. Research-tier
+ * feeds now serve by DEFAULT; ALLOW_RESEARCH_ONLY_FEEDS="false" (exact
+ * string, trimmed, case-insensitive) is the explicit operator kill switch.
+ * Fail-closed is preserved for DISABLEMENT: only the exact "false" turns
+ * feeds off — every other value (unset, a typo, "true", prototype mode)
+ * serves, because the founder has authorized the data. Pure and
+ * client-safe: the server passes its own env values in; the client can
+ * never widen this.
+ *
+ * History: before 2026-12-28 the polarity was inverted (founder order
+ * 2026-12-27: enabled only on DATA_MODE="prototype" or
+ * ALLOW_RESEARCH_ONLY_FEEDS="true"; anything else was OFF).
  */
 export function researchFeedGateEnabled(
   dataMode: string | undefined,
   allowResearchOnlyFeeds: string | undefined,
 ): boolean {
-  return (
-    (dataMode ?? "").trim().toLowerCase() === "prototype" ||
-    (allowResearchOnlyFeeds ?? "").trim().toLowerCase() === "true"
-  );
+  void dataMode; // subsumed by the 2026-12-28 default-on decision; kept for API stability
+  return (allowResearchOnlyFeeds ?? "").trim().toLowerCase() !== "false";
 }

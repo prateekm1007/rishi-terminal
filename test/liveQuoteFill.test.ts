@@ -8,7 +8,7 @@ describe("fillMissingQuotes", () => {
       { RELIANCE: { price: null, status: "UNAVAILABLE" } },
       ["RELIANCE"],
       {
-        env: { TWELVE_DATA_API_KEY: "sentinel-not-a-real-key" },
+        env: { ALLOW_RESEARCH_ONLY_FEEDS: "false", TWELVE_DATA_API_KEY: "sentinel-not-a-real-key" },
         fetchImpl: fetchImpl as unknown as typeof fetch,
       },
     );

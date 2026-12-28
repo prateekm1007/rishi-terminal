@@ -577,6 +577,30 @@ jobs:
               print("RESULT rollback-alarm 5xx-only=%s (metric=%s dims=%s)" % (
                   "yes" if five_xx else "NO", a.get("MetricName"), json.dumps(a.get("Dimensions", []))))
           PY
+          # Runs #8/#9 found the alarm as "rishi-terminal/rishi-terminal/
+          # RollbackAlarm" but the LIST call returns empty namespace/metric/
+          # dims — pull the FULL document by name and dump it raw so the
+          # 5XX-only question has a subject.
+          for RN in "rishi-terminal/rishi-terminal/RollbackAlarm" "RollbackAlarm"; do
+            if aws cloudwatch describe-alarms --alarm-names "$RN" --region "$AWS_REGION" \
+              --output json > /tmp/rba.json 2>/dev/null; then
+              python3 - "$RN" <<'PY'
+          import json, sys
+          rn = sys.argv[1]
+          alarms = json.load(open("/tmp/rba.json")).get("MetricAlarms", [])
+          if not alarms:
+              print(f"RESULT rollback-alarm-by-name {rn}: no such alarm")
+              raise SystemExit(0)
+          for a in alarms:
+              print(f"RESULT rollback-alarm-by-name {rn} RAW: {json.dumps(a)}"[:3000])
+              blob = json.dumps(a).upper()
+              verdict = "yes" if ("5XX" in blob or "HTTPCODE_TARGET_5XX" in blob) else "insufficient-5XX-evidence"
+              print(f"RESULT rollback-alarm-by-name {rn} 5xx-only={verdict}")
+          PY
+            else
+              echo "RESULT rollback-alarm-by-name $RN: describe DENIED"
+            fi
+          done
 
       - name: OA-7 wall timestamp (expected AccessDenied — carries no secret material)
         run: |

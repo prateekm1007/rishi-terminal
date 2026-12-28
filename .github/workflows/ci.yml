@@ -341,6 +341,9 @@ jobs:
             exit 1
           fi
 
+      - name: Assert /methodology and all 21 framework routes inside the container
+        run: bash scripts/ci/dockerMethodologySmoke.sh space
+
   lighthouse:
     name: Lighthouse gate (U3 — measured-score floors, ratchet)
     runs-on: ubuntu-latest

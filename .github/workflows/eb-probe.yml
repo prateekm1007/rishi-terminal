@@ -1,0 +1,33 @@
+name: eb-probe
+# Read-only capability probe: can the deploy OIDC role manage EventBridge
+# Scheduler rules / API destinations / Secrets Manager? Statuses only.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: ap-southeast-2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ECS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Probe scheduler permissions (read-only)
+        run: |
+          set +e
+          echo "== aws scheduler list-schedules =="
+          aws scheduler list-schedules --region $AWS_REGION 2>&1 | head -c 300; echo
+          echo "== aws events list-connections =="
+          aws events list-connections --region $AWS_REGION 2>&1 | head -c 300; echo
+          echo "== aws events list-rules (3) =="
+          aws events list-rules --region $AWS_REGION --max-items 3 2>&1 | head -c 300; echo
+          echo "== aws secretsmanager list-secrets (count) =="
+          aws secretsmanager list-secrets --region $AWS_REGION --query 'length(PlaneSecretList)' --output text 2>&1 | head -c 200; echo

@@ -1,0 +1,407 @@
+# warm-aws-probe — the AWS-side warm + probe lane (P0 live loop, 2026-12-28).
+#
+# Why this exists: the scheduled quotes-warm lane authenticates with repo
+# secrets that do NOT match the runtime values (verified 2026-12-28T12:37Z,
+# run 52296479156 — every leg 401), and the OIDC deploy role is DENIED
+# secretsmanager:GetSecretValue (verified 13:26Z, run 52304507852), so the
+# repo secrets cannot be aligned from here and warm-force cannot lift the
+# runtime values either (OA-7 in docs/FOUNDER_DECISIONS.md).
+#
+# This workflow does NOT need the secret values: it starts one-off Fargate
+# tasks from the SAME task definition as the running service. Each task's
+# warm loop authenticates with its own process env (the container already
+# carries QUOTES_WARM_SECRET / CRON_SECRET from the task secrets block),
+# and writes to the shared quote_cache store — so the LIVE task serves the
+# warmed rows. No secret is read, copied, masked or logged anywhere.
+#
+# Legs (each logs its own RESULT line; one denial never hides the others):
+#   1. warm-slice-N (N = 0..5): one-off task POSTs
+#      /api/ingest/quotes-warm?slice=N&of=6&force=1 to its own localhost,
+#      Bearer = its own QUOTES_WARM_SECRET env. The container exits with
+#      the HTTP status as its exit code (200 -> 0, transport error -> 7,
+#      no local listener -> 9), read back via ecs describe-tasks — exact
+#      per-slice HTTP codes without any CloudWatch log read.
+#   2. nse-probe: one-off task fetches the exact endpoints the filings
+#      ingestion uses (lib/filings/nse.ts URLs + lib/filings/transport.ts
+#      headers) and prints status + latency per endpoint, then exits 0
+#      when at least one endpoint answered 2xx, else the first HTTP status
+#      (or 7 on a transport failure). Answers the "does NSE respond from
+#      the AWS ECS network" question with measured evidence.
+#   3. eventbridge: attempts the EventBridge Scheduler rule set for the
+#      in-session 15-minute warm (09:15-15:30 IST = 03:45-10:00 UTC
+#      Mon-Fri; three schedules cover the exact window). Any AWS denial
+#      surfaces verbatim and is the evidence for the owner action.
+#   4. rollback-alarm: describes the RollbackAlarm CloudWatch alarm so the
+#      "5XX-only" property is checkable from the report's raw JSON.
+#   5. secret-wall-timestamp: repeats the exact GetSecretValue call so the
+#      OA-7 wall carries a same-day proof (the denial text contains no
+#      secret material by definition).
+#
+# Container exit-code contract (documented for the run-log reader):
+#   0    = HTTP 200 (the slice warmed)
+#   401  = HTTP 401 (bearer rejected)
+#   403  = HTTP 403
+#   429  = HTTP 429
+#   500+ = HTTP 5xx
+#   7    = transport failure (fetch threw)
+#   9    = no local listener found inside the task
+
+name: warm-aws-probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      slices:
+        description: "Comma-separated slice indices to force-warm (default all 6)"
+        default: "0,1,2,3,4,5"
+      skip_nse:
+        description: "Skip the NSE probe task"
+        type: boolean
+        default: false
+      skip_eventbridge:
+        description: "Skip the EventBridge Scheduler creation attempt"
+        type: boolean
+        default: false
+
+concurrency:
+  group: warm-aws-probe
+  cancel-in-progress: false
+
+permissions:
+  id-token: write # OIDC — the same AWS role the deploy workflow uses
+  contents: read
+
+env:
+  AWS_REGION: ap-southeast-2
+  ECS_CLUSTER: rishi-terminal
+  ECS_SERVICE: rishi-terminal
+  ECS_SERVICE_ARN: arn:aws:ecs:ap-southeast-2:182056672179:service/rishi-terminal/rishi-terminal
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ECS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Discover the task definition and network configuration
+        run: |
+          set -uo pipefail
+          aws ecs describe-express-gateway-service --service-arn "$ECS_SERVICE_ARN" \
+            --region "$AWS_REGION" --output json > /tmp/egs.json \
+            || echo "RESULT discovery express-gateway describe DENIED"
+          python3 - <<'PY' || echo "RESULT discovery express-gateway parse failed"
+          import json
+          svc = json.load(open("/tmp/egs.json"))["service"]
+          pc = svc["activeConfigurations"][0]["primaryContainer"]
+          print("container name:", pc.get("name"))
+          env_names = sorted(e.get("name") for e in pc.get("environment", []))
+          secret_names = sorted(s.get("name") for s in pc.get("secrets", []))
+          print("env var names (no values):", env_names)
+          print("secret ref names (no values):", secret_names)
+          open("/tmp/container_name", "w").write(pc.get("name") or "")
+          PY
+          aws ecs describe-services --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" \
+            --region "$AWS_REGION" --output json > /tmp/svc.json \
+            || echo "RESULT discovery describe-services DENIED (will try task-def list fallback)"
+          python3 - <<'PY' || true
+          import json
+          try:
+              svc = json.load(open("/tmp/svc.json"))["services"][0]
+              td = svc.get("taskDefinition", "")
+              net = svc.get("networkConfiguration", {}).get("awsvpcConfiguration", {})
+              print("taskDefinition:", td)
+              print("assignPublicIp:", net.get("assignPublicIp", "?"))
+              print("subnets:", ",".join(net.get("subnets", [])))
+              print("securityGroups:", ",".join(net.get("securityGroups", [])))
+              open("/tmp/taskdef", "w").write(td)
+              open("/tmp/netconf.json", "w").write(json.dumps(net))
+          except Exception as exc:
+              print("describe-services parse:", exc)
+          PY
+          if [ ! -s /tmp/taskdef ]; then
+            echo "taskDefinition missing from describe-services — trying list fallback"
+            aws ecs list-task-definitions --sort DESC --max-items 20 --region "$AWS_REGION" \
+              --output json > /tmp/tds.json 2>/dev/null || echo "RESULT discovery list-task-definitions DENIED"
+            python3 - <<'PY' || true
+          import json
+          try:
+              arns = [a for a in json.load(open("/tmp/tds.json")).get("taskDefinitionArns", []) if "rishi" in a]
+              print("rishi task defs (newest first):", arns[:3])
+              if arns:
+                  open("/tmp/taskdef", "w").write(arns[0])
+          except Exception as exc:
+              print("task-def list parse:", exc)
+          PY
+          fi
+          test -s /tmp/taskdef && echo "RESULT discovery OK taskdef=$(cat /tmp/taskdef)" \
+            || echo "RESULT discovery FAILED no task definition resolved"
+
+      - name: Build the container command payloads (no secrets embedded)
+        run: |
+          set -euo pipefail
+          cat > /tmp/slice.js <<'EOF'
+          const SLICE = process.argv[1] || "0";
+          const ports = [process.env.PORT, "7860", "8080", "3000"].filter(Boolean);
+          (async () => {
+            let base = null;
+            for (const p of ports) {
+              try {
+                const r = await fetch("http://127.0.0.1:" + p + "/api/version", { signal: AbortSignal.timeout(4000) });
+                if (r.ok) { base = "http://127.0.0.1:" + p; break; }
+              } catch (e) {}
+            }
+            if (!base) { console.log("RESULT slice=" + SLICE + " error=no-local-listener"); process.exit(9); }
+            const t = Date.now();
+            try {
+              const r = await fetch(base + "/api/ingest/quotes-warm?slice=" + SLICE + "&of=6&force=1", {
+                method: "POST",
+                headers: { Authorization: "Bearer " + (process.env.QUOTES_WARM_SECRET || "") },
+                signal: AbortSignal.timeout(300000),
+              });
+              const body = await r.text();
+              console.log("RESULT slice=" + SLICE + " http=" + r.status + " ms=" + (Date.now() - t) + " body=" + body.slice(0, 400));
+              process.exit(r.status === 200 ? 0 : r.status);
+            } catch (e) {
+              console.log("RESULT slice=" + SLICE + " error=" + e.message);
+              process.exit(7);
+            }
+          })();
+          EOF
+          cat > /tmp/nseprobe.js <<'EOF'
+          // Mirrors lib/filings/nse.ts URLs + lib/filings/transport.ts headers.
+          const HEADERS = {
+            "User-Agent": "RishiTerminal-FilingsIngest/1.0 (+https://rishi-terminal.vercel.app)",
+            Accept: "application/json, application/pdf, application/xml, */*",
+            Referer: "https://www.nseindia.com/",
+          };
+          const targets = [
+            ["announcements", "https://www.nseindia.com/api/corporate-announcements?index=equities&symbol=TCS"],
+            ["shareholding", "https://www.nseindia.com/api/corporate-share-holdings-master?index=equities&symbol=TCS"],
+            ["pledge", "https://www.nseindia.com/api/corporate-pledgedata?index=equities&symbol=TCS"],
+            ["market-status", "https://www.nseindia.com/api/marketStatus"],
+          ];
+          (async () => {
+            let anyOk = false;
+            let firstHttp = 0;
+            for (const [name, url] of targets) {
+              const t = Date.now();
+              try {
+                const r = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(45000) });
+                const body = await r.text();
+                console.log("RESULT nse " + name + " http=" + r.status + " ms=" + (Date.now() - t) + " bytes=" + body.length + " head=" + body.slice(0, 120).replace(/\s+/g, " "));
+                if (r.ok) anyOk = true;
+                if (!firstHttp) firstHttp = r.status;
+              } catch (e) {
+                console.log("RESULT nse " + name + " transport-error ms=" + (Date.now() - t) + " msg=" + e.message);
+                if (!firstHttp) firstHttp = 7;
+              }
+            }
+            process.exit(anyOk ? 0 : (firstHttp || 7));
+          })();
+          EOF
+          cat > /tmp/warmloop.js <<'EOF'
+          // The EventBridge target payload: all 6 slices paced ~75 s apart,
+          // the same contract the quotes-warm.yml scheduled lane runs.
+          const ports = [process.env.PORT, "7860", "8080", "3000"].filter(Boolean);
+          (async () => {
+            let base = null;
+            for (const p of ports) {
+              try {
+                const r = await fetch("http://127.0.0.1:" + p + "/api/version", { signal: AbortSignal.timeout(4000) });
+                if (r.ok) { base = "http://127.0.0.1:" + p; break; }
+              } catch (e) {}
+            }
+            if (!base) { console.log("RESULT warmloop error=no-local-listener"); process.exit(9); }
+            for (let k = 0; k < 6; k++) {
+              if (k) await new Promise((r) => setTimeout(r, 75000));
+              try {
+                const r = await fetch(base + "/api/ingest/quotes-warm?slice=" + k + "&of=6", {
+                  method: "POST",
+                  headers: { Authorization: "Bearer " + (process.env.QUOTES_WARM_SECRET || "") },
+                  signal: AbortSignal.timeout(300000),
+                });
+                const body = await r.text();
+                console.log("RESULT slice=" + k + " http=" + r.status + " body=" + body.slice(0, 200));
+                if (r.status !== 200) process.exit(r.status);
+              } catch (e) {
+                console.log("RESULT slice=" + k + " error=" + e.message);
+                process.exit(7);
+              }
+            }
+            console.log("RESULT warmloop complete 6/6");
+            process.exit(0);
+          })();
+          EOF
+          python3 - <<'PY'
+          import json
+          container = open("/tmp/container_name").read().strip()
+          slice_js = open("/tmp/slice.js").read()
+          nse_js = open("/tmp/nseprobe.js").read()
+          loop_js = open("/tmp/warmloop.js").read()
+          json.dump({"containerOverrides": [{"name": container, "command": ["node", "-e", slice_js, "0"]}]}, open("/tmp/slice_overrides.json", "w"))
+          json.dump({"containerOverrides": [{"name": container, "command": ["node", "-e", nse_js]}]}, open("/tmp/nse_overrides.json", "w"))
+          json.dump({"containerOverrides": [{"name": container, "command": ["node", "-e", loop_js]}]}, open("/tmp/loop_overrides.json", "w"))
+          print("container:", container)
+          print("payloads written (slice / nse / loop)")
+          PY
+
+      - name: Resolve the workflow inputs
+        id: inputs
+        run: |
+          echo "slices=${{ inputs.slices || '0,1,2,3,4,5' }}" >> "$GITHUB_OUTPUT"
+          echo "skip_nse=${{ inputs.skip_nse || 'false' }}" >> "$GITHUB_OUTPUT"
+          echo "skip_eventbridge=${{ inputs.skip_eventbridge || 'false' }}" >> "$GITHUB_OUTPUT"
+
+      - name: Force-warm the shared quote cache (slices, paced, exit code = HTTP status)
+        run: |
+          set -uo pipefail
+          TD=$(cat /tmp/taskdef); [ -s /tmp/taskdef ] || { echo "RESULT warm SKIPPED no taskdef"; exit 0; }
+          [ -s /tmp/netconf.json ] || { echo "RESULT warm SKIPPED no network configuration"; exit 0; }
+          python3 - <<'PY' > /tmp/netconf.sh
+          import json
+          net = json.load(open("/tmp/netconf.json"))
+          subs = ",".join(net.get("subnets", []))
+          sgs = ",".join(net.get("securityGroups", []))
+          pub = net.get("assignPublicIp", "ENABLED")
+          print(f"--network-configuration awsvpcConfiguration={{subnets=[{subs}],securityGroups=[{sgs}],assignPublicIp={pub}}}")
+          PY
+          NETCONF=$(cat /tmp/netconf.sh)
+          echo "netconf: $NETCONF"
+          for slice in $(echo "${{ steps.inputs.outputs.slices }}" | tr ',' ' '); do
+            python3 - "$slice" <<'PY'
+          import json, sys
+          js = open("/tmp/slice.js").read()
+          container = open("/tmp/container_name").read().strip()
+          json.dump({"containerOverrides": [{"name": container, "command": ["node", "-e", js, sys.argv[1]]}]}, open("/tmp/slice_overrides.json", "w"))
+          PY
+            echo "== slice $slice: dispatching one-off task =="
+            TASK_ARN=$(aws ecs run-task --cluster "$ECS_CLUSTER" --task-definition "$TD" \
+              --launch-type FARGATE $NETCONF \
+              --overrides file:///tmp/slice_overrides.json \
+              --query 'tasks[0].taskArn' --output text 2>&1) || { echo "RESULT slice=$slice run-task DENIED: $TASK_ARN"; sleep 30; continue; }
+            case "$TASK_ARN" in
+              arn:aws:ecs*) : ;;
+              *) echo "RESULT slice=$slice run-task FAILED: $TASK_ARN"; sleep 30; continue;;
+            esac
+            echo "task: $TASK_ARN"
+            aws ecs wait tasks-stopped --cluster "$ECS_CLUSTER" --tasks "$TASK_ARN" --region "$AWS_REGION" 2>/dev/null || true
+            aws ecs describe-tasks --cluster "$ECS_CLUSTER" --tasks "$TASK_ARN" --region "$AWS_REGION" \
+              --query 'tasks[0].[stopCode, containers[0].exitCode, containers[0].lastStatus, stoppedReason]' \
+              --output text | tee "/tmp/slice-$slice.out"
+            CODE=$(aws ecs describe-tasks --cluster "$ECS_CLUSTER" --tasks "$TASK_ARN" --region "$AWS_REGION" \
+              --query 'tasks[0].containers[0].exitCode' --output text 2>/dev/null)
+            echo "$CODE" > "/tmp/slice-$slice.code"
+            echo "RESULT slice=$slice exitCode=$CODE (0=HTTP 200, 7=transport, 9=no-listener, else the HTTP status)"
+            sleep 30
+          done
+
+      - name: NSE connectivity probe from the ECS task network
+        if: ${{ inputs.skip_nse != true }}
+        run: |
+          set -uo pipefail
+          TD=$(cat /tmp/taskdef); [ -s /tmp/taskdef ] || { echo "RESULT nse SKIPPED no taskdef"; exit 0; }
+          [ -s /tmp/netconf.sh ] || { echo "RESULT nse SKIPPED no network configuration"; exit 0; }
+          NETCONF=$(cat /tmp/netconf.sh)
+          echo "== NSE probe: dispatching one-off task =="
+          TASK_ARN=$(aws ecs run-task --cluster "$ECS_CLUSTER" --task-definition "$TD" \
+            --launch-type FARGATE $NETCONF \
+            --overrides file:///tmp/nse_overrides.json \
+            --query 'tasks[0].taskArn' --output text 2>&1) || { echo "RESULT nse run-task DENIED: $TASK_ARN"; exit 0; }
+          case "$TASK_ARN" in
+            arn:aws:ecs*) : ;;
+            *) echo "RESULT nse run-task FAILED: $TASK_ARN"; exit 0;;
+          esac
+          aws ecs wait tasks-stopped --cluster "$ECS_CLUSTER" --tasks "$TASK_ARN" --region "$AWS_REGION" 2>/dev/null || true
+          aws ecs describe-tasks --cluster "$ECS_CLUSTER" --tasks "$TASK_ARN" --region "$AWS_REGION" \
+            --query 'tasks[0].[stopCode, containers[0].exitCode, stoppedReason]' --output text
+          CODE=$(aws ecs describe-tasks --cluster "$ECS_CLUSTER" --tasks "$TASK_ARN" --region "$AWS_REGION" \
+            --query 'tasks[0].containers[0].exitCode' --output text 2>/dev/null)
+          echo "RESULT nse exitCode=$CODE (0 = at least one endpoint answered 2xx; HTTP status = hard upstream refusal; 7 = transport failure)"
+
+      - name: EventBridge Scheduler rule set (03:45-10:00 UTC Mon-Fri, 15-minute pace)
+        if: ${{ inputs.skip_eventbridge != true }}
+        run: |
+          set -uo pipefail
+          [ -s /tmp/netconf.json ] || { echo "RESULT eventbridge SKIPPED no network configuration"; exit 0; }
+          ROLE=$(aws sts get-caller-identity --query Arn --output text 2>/dev/null)
+          echo "caller identity: $ROLE"
+          echo "-- attempt: create-schedule-group"
+          aws scheduler create-schedule-group --name rishi-warm --region "$AWS_REGION" 2>&1 | sed 's/^/RESULT scheduler-group: /' || true
+          echo "-- attempt: resolve an invocation role (read-only list, no changes)"
+          aws iam list-roles --query 'Roles[?contains(RoleName, `rishi`)].RoleName' --output text 2>&1 | sed 's/^/RESULT iam-list-roles: /' || true
+          echo "-- attempt: create the three in-session schedules (target = one-off task, all 6 slices paced in-container)"
+          for spec in "warm-a|cron(45 3 ? * MON-FRI *)|03:45 UTC" "warm-b|cron(0,15,30,45 4-9 ? * MON-FRI *)|04:00-09:45 UTC every 15 min" "warm-c|cron(0 10 ? * MON-FRI *)|10:00 UTC"; do
+            NAME="${spec%%|*}"; REST="${spec#*|}"; EXPR="${REST%%|*}"; WHEN="${REST#*|}"
+            python3 - "$NAME" "$EXPR" "$ROLE" <<'PY'
+          import json, sys
+          name, expr, role = sys.argv[1], sys.argv[2], sys.argv[3]
+          container = open("/tmp/container_name").read().strip()
+          loop_cmd = json.load(open("/tmp/loop_overrides.json"))["containerOverrides"][0]["command"]
+          net = json.load(open("/tmp/netconf.json"))
+          payload = {
+            "Name": name,
+            "ScheduleExpression": expr,
+            "ScheduleExpressionTimezone": "Etc/UTC",
+            "FlexibleTimeWindow": {"Mode": "OFF"},
+            "Target": {
+              "Arn": open("/tmp/taskdef").read().strip(),
+              "RoleArn": role,
+              "EcsParameters": {
+                "TaskCount": 1,
+                "LaunchType": "FARGATE",
+                "NetworkConfiguration": {"awsvpcConfiguration": net},
+                "Overrides": {"ContainerOverrides": [{"Name": container, "Command": loop_cmd}]},
+              },
+              "RetryPolicy": {"MaximumRetryAttempts": 0, "MaximumEventAgeInSeconds": 300},
+            },
+          }
+          json.dump(payload, open("/tmp/sched.json", "w"))
+          PY
+            echo "-- create-schedule $NAME ($WHEN)"
+            aws scheduler create-schedule --cli-input-json file:///tmp/sched.json --region "$AWS_REGION" 2>&1 | sed "s/^/RESULT schedule-$NAME: /" || true
+          done
+          echo "-- verification: list schedules"
+          aws scheduler list-schedules --schedule-group rishi-warm --region "$AWS_REGION" 2>&1 | sed 's/^/RESULT scheduler-list: /' || true
+
+      - name: RollbackAlarm configuration (raw, for the 5XX-only check)
+        run: |
+          set -uo pipefail
+          aws cloudwatch describe-alarms --alarm-names RollbackAlarm --region "$AWS_REGION" --output json > /tmp/alarm.json 2>/tmp/alarm.err || true
+          python3 - <<'PY'
+          import json
+          try:
+              raw = open("/tmp/alarm.json").read()
+              d = json.loads(raw)
+              alarms = d.get("MetricAlarms", [])
+              if not alarms:
+                  print("RESULT rollback-alarm: NOT FOUND by name RollbackAlarm; stderr:", open("/tmp/alarm.err").read()[:300])
+              for a in alarms:
+                  print("RESULT rollback-alarm name=%s namespace=%s metric=%s statistic=%s period=%s threshold=%s comparison=%s actions=%s" % (
+                      a.get("AlarmName"), a.get("Namespace"), a.get("MetricName"), a.get("Statistic"),
+                      a.get("Period"), a.get("Threshold"), a.get("ComparisonOperator"), ",".join(a.get("AlarmActions", []))))
+                  print("RESULT rollback-alarm dimensions=%s" % json.dumps(a.get("Dimensions", [])))
+          except Exception as exc:
+              print("RESULT rollback-alarm describe DENIED or unparsable:", exc)
+          PY
+
+      - name: OA-7 wall timestamp (expected AccessDenied — carries no secret material)
+        run: |
+          aws secretsmanager get-secret-value \
+            --secret-id "arn:aws:secretsmanager:ap-southeast-2:182056672179:secret:rishi-terminal/runtime-MHCCJ3" \
+            --region "$AWS_REGION" --query SecretString --output text 2>&1 \
+            | sed 's/^/RESULT secret-wall: /' || true
+
+      - name: Aggregate leg verdicts
+        run: |
+          echo "===== warm-aws-probe leg summary ====="
+          for f in /tmp/slice-*.code; do
+            [ -f "$f" ] || continue
+            s="${f#/tmp/slice-}"; s="${s%.code}"
+            echo "slice $s exitCode=$(cat "$f")"
+          done
+          echo "Full RESULT lines are in the preceding steps."

@@ -219,6 +219,14 @@ describe("NSEPERM — fetchNseMovers (the honest, contract-correct transport)", 
     // trade_quantity and totalTradedVolume both carried; null when absent
     expect(result!.losers[0].volume).toBe(9_876_543);
     expect(result!.losers[1].volume).toBeNull();
+    // P0 (live audit 2026-12-28 follow-up): Δ₹ = ltp − prev_price, the
+    // endpoint's REAL previous close — NOT net_price/change, which
+    // duplicate the percent on this endpoint family (nsetools sample:
+    // ltp 1151.5, prev_price 1107.95, net_price 3.93 = perChange 3.93).
+    // RELIANCE: 1218.50 − 1180.10 = 38.40 real rupees; TCS: 3895.2 − 3760.0
+    // = 135.20 — both tick-aligned, both ≠ their percent value.
+    expect(result!.gainers[0].changeAbs).toBeCloseTo(38.4, 6);
+    expect(result!.gainers[1].changeAbs).toBeCloseTo(135.2, 6);
   });
 
   it("a payload without ALL falls back to the NIFTY universe, disclosed", async () => {

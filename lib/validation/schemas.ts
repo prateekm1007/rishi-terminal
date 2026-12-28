@@ -150,6 +150,13 @@ export const nseMoverRowSchema = z
     perChange: nseNumeric,
     totalTradedVolume: nseNumeric,
     trade_quantity: nseNumeric,
+    // P0 (live audit 2026-12-28 + nsetools' own sample output): on this
+    // endpoint family `net_price`/`change` duplicate the PERCENT
+    // (nsetools sample: ltp 1151.5, prev_price 1107.95, net_price 3.93,
+    // perChange 3.93 — the rupee move would be 43.55). The REAL previous
+    // close rides `prev_price`/`previousClose`; Δ₹ = ltp − prev_price.
+    previousClose: nseNumeric,
+    prev_price: nseNumeric,
   })
   .passthrough();
 

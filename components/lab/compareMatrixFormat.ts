@@ -60,6 +60,9 @@ export function compareFcfYieldPct(
   if (marketCapCr === null || marketCapCr <= 0) return null;
   if (typeof fcfCr !== 'number' || !Number.isFinite(fcfCr)) return null;
   return (fcfCr / marketCapCr) * 100;
+}
+
+/**
  * A fundamentals ratio that was never observed stays null — never the
  * placeholder 0 the old Compare enrichment fabricated (`P/B 0.0`,
  * `ROCE 0.0` for TCS/360ONE, live audit 2026-12-28 P0-2). Live bulk

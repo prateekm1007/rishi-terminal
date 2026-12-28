@@ -9,9 +9,10 @@ import { useRouter } from 'next/navigation';
 // stories are NOT a fallback for this surface.
 import { NewsItem } from '../../data/news';
 import { fetchAllNews, formatAbsoluteNewsTime, isPublicNewsItem, sanitizeNewsText, LiveNewsItem } from '../../lib/newsApi';
+import { minutesAgoFromPubDate } from '../../lib/news/classify';
 import { useLanguage } from '../../lib/language';
 type Region   = 'ALL' | 'INDIA' | 'GLOBAL' | 'CRYPTO' | 'SPORTS';
-type Category = 'All' | 'Markets' | 'Economy' | 'Earnings' | 'Tech' | 'Regulation' | 'Corporate' | 'Crypto' | 'Cricket' | 'IPL';
+type Category = 'All' | 'Markets' | 'Economy' | 'Earnings' | 'Tech' | 'Regulation' | 'Corporate' | 'Crypto' | 'Sports' | 'Cricket' | 'IPL';
 
 function timeAgoLabel(min: number) {
   if (min < 1)    return 'just now';
@@ -126,7 +127,7 @@ function NewsCard({ news, saved, toggleSave, t }: {
         </div>
         <button onClick={e => { e.stopPropagation(); toggleSave(news.id); }} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, color: isSaved ? 'var(--accent-gold)' : 'var(--text-muted)', transition: 'color 0.2s' }}>{isSaved ? '\u2605' : '\u2606'}</button>
       </div>
-      <h3 style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8, lineHeight: 1.4 }}>
+      <h3 style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8, lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
         {externalUrl ? (
           <a
             href={externalUrl}
@@ -142,7 +143,7 @@ function NewsCard({ news, saved, toggleSave, t }: {
         )}
       </h3>
       {news.summary && news.summary !== news.headline && news.summary.length > 30 && (
-        <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 10 }}>{sanitizeNewsText(news.summary)}</p>
+        <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 10, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{sanitizeNewsText(news.summary)}</p>
       )}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
         <div style={{ display: 'flex', gap: 8, fontSize: 10, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
@@ -150,7 +151,7 @@ function NewsCard({ news, saved, toggleSave, t }: {
           <span>&bull;</span>
           {/* W4.1.2: absolute stamp beside the relative age. */}
           {absoluteTime !== null && <><span>{absoluteTime}</span><span>&bull;</span></>}
-          <span>{timeAgoLabel(news.minutesAgo)}</span>
+          <span>{timeAgoLabel(minutesAgoFromPubDate('pubDate' in news ? news.pubDate : '') ?? news.minutesAgo)}</span>
         </div>
         {/* ENG-6 (round 54): the ticker-chips block that lived here was
             DEAD CODE — the /api/news item shape carries no `tickers` field
@@ -271,15 +272,18 @@ export default function NewsPage() {
     isPublicNewsItem(n) && (region === 'ALL' || n.region === region);
   const filtered = allNews
     .filter(inScope)
-    .filter(n => category === 'All' || n.category === category);
+    .filter(n => category === 'All' || n.category === category || (category === 'Sports' && (n.region === 'SPORTS' || n.category === 'Cricket' || n.category === 'IPL' || n.category === 'Sports')));
 
-  const categories: Category[] = ['All', 'Markets', 'Economy', 'Earnings', 'Tech', 'Regulation', 'Corporate', 'Crypto', 'Cricket', 'IPL'];
+  const categories: Category[] = ['All', 'Markets', 'Economy', 'Earnings', 'Tech', 'Regulation', 'Corporate', 'Crypto', 'Sports', 'Cricket', 'IPL'];
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const n of allNews) {
       if (!isPublicNewsItem(n) || (region !== 'ALL' && n.region !== region)) continue;
       counts[n.category] = (counts[n.category] || 0) + 1;
+      if ((n.region === 'SPORTS' || n.category === 'Cricket' || n.category === 'IPL') && n.category !== 'Sports') {
+        counts.Sports = (counts.Sports || 0) + 1;
+      }
     }
     return counts;
   }, [allNews, region]);

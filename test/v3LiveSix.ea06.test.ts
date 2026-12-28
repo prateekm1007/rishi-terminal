@@ -15,11 +15,11 @@ afterEach(() => {
 });
 
 describe("Row 2 ticker — label and track are non-overlapping flex siblings", () => {
-  it("badge is flex-shrink-0 nowrap and the track is min-w-0 flex-1 overflow-hidden", () => {
+  it("badge is flex-shrink-0 nowrap and the track is min-w-0 flex-1 overflow-x-auto", () => {
     const ticker = read("components/shell/TickerStrip.tsx");
     const css = read("app/globals.css");
     expect(ticker).toContain("flex-shrink-0 whitespace-nowrap");
-    expect(ticker).toContain("min-w-0 flex-1 overflow-hidden");
+    expect(ticker).toContain("min-w-0 flex-1 overflow-x-auto overflow-y-hidden");
     expect(ticker).toContain("data-ticker-label");
     expect(ticker).not.toContain("animate-ticker");
     expect(ticker).not.toContain("[...TICKER_SYMS, ...TICKER_SYMS]");

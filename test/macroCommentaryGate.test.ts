@@ -104,6 +104,7 @@ describe("the macro page no longer asserts the retired picture", () => {
 
   it("the regime says it is not established instead of inventing one", () => {
     expect(MACRO_REGIME.label).toContain("not established");
-    expect(MACRO_REGIME.description).toContain("6.00 %");
+    expect(MACRO_REGIME.description).not.toContain("6.00 %");
+    expect(MACRO_REGIME.description).not.toContain("6.17 %");
   });
 });

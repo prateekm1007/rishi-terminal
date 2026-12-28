@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { FOREX_MACRO_RISHIS } from '../../lib/forex/roster'; // PR-U: canonical roster
 // Audit 2026-12-27: the lens formulas are pure and live beside the roster,
 // so the roster and the maths can never name different Rishis.
@@ -35,17 +36,26 @@ function volColor(vol: number | null) { return vol === null ? 'var(--text-muted)
 function scoreColor(s: number | null) { return s === null ? 'var(--text-muted)' : s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : '#EF4444'; }
 
 
+function normalizeForexTab(raw: string | null): string {
+  const tab = (raw ?? 'overview').toLowerCase();
+  if (tab === 'technicals') return 'technical';
+  return tab;
+}
+
+function ForexTabSync({ onTab }: { onTab: (tab: string) => void }) {
+  const searchParams = useSearchParams();
+  const tabFromUrl = normalizeForexTab(searchParams.get('tab'));
+  useEffect(() => {
+    onTab(tabFromUrl);
+  }, [tabFromUrl, onTab]);
+  return null;
+}
+
 export function ForexDetailClient({ pair }: { pair: ForexPair }) {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState('overview');
-  useEffect(() => {
-    const read = () => {
-      const tab = new URLSearchParams(window.location.search).get('tab');
-      if (tab) setActiveTab(tab === 'technicals' ? 'technical' : tab);
-    };
-    read();
-    window.addEventListener('popstate', read);
-    return () => window.removeEventListener('popstate', read);
+  const syncTab = useCallback((tab: string) => {
+    setActiveTab(tab);
   }, []);
   const [showGraph, setShowGraph] = useState(false);
   const forexSymbol = `${pair.baseCurrency}/${pair.quoteCurrency}`;
@@ -113,6 +123,9 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
 
   return (
     <div className="page-container">
+      <Suspense fallback={null}>
+        <ForexTabSync onTab={syncTab} />
+      </Suspense>
 
       {/* Knowledge Graph Modal */}
       {showGraph && (
@@ -219,7 +232,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
       <div className="content-wrapper" style={{ padding: '28px 24px' }}>
 
         {/* OVERVIEW TAB */}
-        {(activeTab === 'overview' || activeTab === 'fundamentals') && (
+        {activeTab === 'overview' && (
           <div style={{ display: 'grid', gap: 20 }}>
 
             {/* Macro Consensus Hero */}
@@ -262,6 +275,12 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
               </div>
             </div>
 
+          </div>
+        )}
+
+        {activeTab === 'fundamentals' && (
+          <div style={{ display: 'grid', gap: 20 }}>
+
             {/* Forward Rates */}
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>FORWARD RATES</div>
@@ -301,7 +320,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
         )}
 
         {/* TECHNICAL TAB */}
-        {(activeTab === 'technical' || activeTab === 'technicals' || activeTab === 'indicators') && (
+        {activeTab === 'technical' && (
           <div style={{ display: 'grid', gap: 20 }}>
 
             {/* Chart heading derives from the observation state (audit
@@ -387,6 +406,11 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
               </div>
             </div>
 
+          </div>
+        )}
+
+        {activeTab === 'indicators' && (
+          <div style={{ display: 'grid', gap: 20 }}>
             {/* Macro Edge Bars */}
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>MACRO EDGE ANALYSIS</div>
@@ -433,7 +457,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
 
 
         {/* WISDOM TAB */}
-        {(activeTab === 'wisdom' || activeTab === 'central-bank') && (
+        {activeTab === 'central-bank' && (
           <div style={{ display: 'grid', gap: 20 }}>
 
             {/* Central Bank Policy */}
@@ -459,6 +483,12 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
                 })}
               </div>
             </div>
+
+          </div>
+        )}
+
+        {activeTab === 'wisdom' && (
+          <div style={{ display: 'grid', gap: 20 }}>
 
             {/* Macro Rishis — P0-5: gated by the ONE verdict gate; the
                 no-verdict card state names the reference-input reason. */}
@@ -527,8 +557,20 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
           </div>
         )}
 
-        {/* KNOWLEDGE GRAPH TAB */}
-        {(activeTab === 'knowledge' || activeTab === 'bulls-bears') && (
+        {activeTab === 'knowledge' && (
+          <div className="card-sacred" style={{ padding: 24 }}>
+            <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 12 }}>MACRO KNOWLEDGE GRAPH</div>
+            <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7, margin: 0 }}>
+              Carry, PPP deviation, and policy-rate differential for {pair.baseCurrency}/{pair.quoteCurrency} are the graph inputs. Missing observations stay unavailable.
+            </p>
+            <button type="button" onClick={() => setShowGraph(true)} style={{ marginTop: 16, padding: '8px 14px', borderRadius: 8, border: '1px solid var(--accent-gold)', background: 'transparent', color: 'var(--accent-gold)', cursor: 'pointer', fontWeight: 700 }}>
+              Open knowledge graph
+            </button>
+          </div>
+        )}
+
+        {/* BULLS VS BEARS TAB */}
+        {activeTab === 'bulls-bears' && (
           <div style={{ display: 'grid', gap: 20 }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
               <div className="card-sacred" style={{ padding: 24, borderTop: '2px solid #22C55E' }}>

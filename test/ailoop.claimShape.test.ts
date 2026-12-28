@@ -201,12 +201,12 @@ describe("MUST FAIL PRE-O: Yahoo change that cannot be established is null, neve
 
   it("yahooChangeFromMeta: disclosed regularMarketChangePercent wins (unchanged contract)", () => {
     const r = yahooChangeFromMeta({ regularMarketPrice: 100, regularMarketChangePercent: 1.25 });
-    expect(r).toEqual({ price: 100, change: 1.25, changePercent24h: 1.25 });
+    expect(r).toEqual({ price: 100, change: 1.25, changePercent24h: 1.25, changeAbs: null });
   });
 
   it("yahooChangeFromMeta: a genuine chartPreviousClose still computes the change", () => {
     const r = yahooChangeFromMeta({ regularMarketPrice: 110, chartPreviousClose: 100 });
-    expect(r).toEqual({ price: 110, change: 10, changePercent24h: 10 }); // C36: derived percent on both channels
+    expect(r).toEqual({ price: 110, change: 10, changePercent24h: 10, changeAbs: 10 }); // C36: derived percent on both channels
   });
 
   it("yahooChangeFromMeta: no usable price → null result (unchanged contract)", () => {

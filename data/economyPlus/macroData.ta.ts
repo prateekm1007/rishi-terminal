@@ -531,8 +531,7 @@ export interface DailyBriefSection {
 }
 
 export function getDailyBrief(): { date: string; headline: string; regimeLabel: string; sections: DailyBriefSection[] } {
-  const d = new Date(2026, 5, 15); // static reference date — never today-stamped
-  const dateStr = d.toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' }) + ' · நிலை குறிப்பு (இன்றைய சுருக்கம் அல்ல) · STATIC REFERENCE';
+  const dateStr = 'Archival static briefing · not today\'s brief · STATIC REFERENCE';
 
   return {
     date: dateStr,

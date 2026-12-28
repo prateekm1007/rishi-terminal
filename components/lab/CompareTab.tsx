@@ -95,10 +95,10 @@ function fmt(v: number | null, dec = 1, suffix = ''): string {
   return v.toFixed(dec) + suffix;
 }
 
-function fmtCr(v: number): string {
-  if (v <= 0) return '—';
+function fmtCr(v: number | null | undefined): string {
+  if (v == null || !Number.isFinite(v) || v <= 0) return '—';
   if (v >= 100000) return (v / 100000).toFixed(1) + 'L Cr';
-  return (v / 100).toFixed(0) + ' Cr';
+  return v.toLocaleString('en-IN', { maximumFractionDigits: 0 }) + ' Cr';
 }
 
 interface Props {
@@ -286,8 +286,17 @@ export default function CompareTab({ rows }: Props) {
         // Rule 16: live marketCap may be null (unreported) — fall back to
         // the seed baseline, never divide a coerced 0.
         const fundMktcapRaw = bulkFund[row.symbol]?.marketCap;
-        const liveMktcap = fundMktcapRaw != null && fundMktcapRaw > 0 ? fundMktcapRaw / 10000000 : row.mktcap;
-        const fcfYield = liveMktcap > 0 && row.fcf ? (row.fcf / liveMktcap) * 100 : 0;
+        // Fundamentals marketCap is already ₹ Cr (hooks/useFundamentals).
+        // Never divide by 1e7 again — that collapsed live caps to ~0 Cr
+        // and exploded FCF yield (₹ Cr / ~0).
+        const liveMktcap =
+          fundMktcapRaw != null && fundMktcapRaw > 0
+            ? fundMktcapRaw
+            : (typeof row.mktcap === 'number' && row.mktcap > 0 ? row.mktcap : null);
+        const fcfYield =
+          liveMktcap != null && liveMktcap > 0 && typeof row.fcf === 'number'
+            ? (row.fcf / liveMktcap) * 100
+            : null;
         // T14/N1: P/B from the live quote and book value only — the seed
         // price is never presented as current.
         const bookValue = bulkFund[row.symbol]?.bookValue;
@@ -312,7 +321,7 @@ export default function CompareTab({ rows }: Props) {
           roce: bulkFund[row.symbol]?.roce ?? 0,
           de: row.de ?? 0,
           fcfYield,
-          mktcap: liveMktcap ?? row.mktcap ?? 0,
+          mktcap: liveMktcap,
           consensus: row.consensus,
           category: row.category,
           tension: row.tension,

@@ -344,17 +344,31 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                 Y3 observation line) can never re-flow or re-wrap the header
                 row — the pre-fix reflow measured +0.08 CLS on throttled CI. */}
             <div style={{ width: 380, flexShrink: 0, display: 'flex', justifyContent: 'flex-end' }}>
-            <LivePriceWidget stock={stock} renderedAtMs={renderedAtMs} initialEntry={initialQuote ? {
-              price: initialQuote.price,
-              change: initialQuote.change ?? undefined,
-              // C36: ServedQuote.change IS documented as the percent —
-              // stated on the percent channel (no cross-field guess).
-              changePercent24h: initialQuote.change ?? undefined,
-              source: initialQuote.source,
-              status: initialQuote.status,
-              observedAt: initialQuote.observedAt,
-              lastUpdated: initialQuote.lastUpdated,
-            } : null} />
+            <LivePriceWidget stock={stock} renderedAtMs={renderedAtMs} initialEntry={(() => {
+              const resolved = initialPeerPrices[stock.symbol];
+              if (resolved && typeof resolved.price === 'number' && resolved.price > 0) {
+                return {
+                  price: resolved.price,
+                  change: resolved.change ?? undefined,
+                  changePercent24h: resolved.changePercent24h ?? resolved.change ?? undefined,
+                  changeAbs: resolved.changeAbs ?? undefined,
+                  source: resolved.source ?? undefined,
+                  status: resolved.status ?? undefined,
+                  observedAt: resolved.lastUpdated,
+                  lastUpdated: resolved.lastUpdated,
+                };
+              }
+              return initialQuote ? {
+                price: initialQuote.price,
+                change: initialQuote.change ?? undefined,
+                changePercent24h: initialQuote.change ?? undefined,
+                changeAbs: initialQuote.changeAbs ?? undefined,
+                source: initialQuote.source,
+                status: initialQuote.status,
+                observedAt: initialQuote.observedAt,
+                lastUpdated: initialQuote.lastUpdated,
+              } : null;
+            })()} />
             </div>
           </div>
         </div>
@@ -367,7 +381,20 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
           {/* Main Column */}
           <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
 
-            {(activeTab === 'overview' || activeTab === 'fundamentals') && (
+            {activeTab === 'overview' && (
+              <>
+                <div className="wisdom-reveal">
+                  {allowed ? <ConsensusHero consensus={consensus} /> : <NoVerdictRecord />}
+                </div>
+                {!allowed && (
+                  <div className="bento-card" style={{ borderColor: 'var(--warn-border)' }}>
+                    Suppressed: No Consensus Score · No per-Rishi Verdicts · No Council · No QVPS (illustrative seed inputs only).
+                  </div>
+                )}
+              </>
+            )}
+
+            {activeTab === 'fundamentals' && (
               <>
                 <div className="wisdom-reveal">
                   {allowed ? <ConsensusHero consensus={consensus} /> : <NoVerdictRecord />}
@@ -386,9 +413,11 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                   {allowed && resolved && !priceScoresPublic() ? <LicencePendingNote /> : null}
                 </div>
 
+                {activeTab === 'fundamentals' && (
                 <div className="wisdom-reveal-delay-1">
                   {resolved ? <MetricsPanel resolved={resolved} /> : null}
                 </div>
+                )}
 
                 <div className="wisdom-reveal-delay-2 card-sacred" style={{ padding: 24, position: 'relative' }}>
                   {allowed ? (
@@ -496,21 +525,29 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
               </div>
             )}
 
-            {(activeTab === 'technical' || activeTab === 'price-action') && (
+            {activeTab === 'technical' && (
               <>
                 <div className="wisdom-reveal">
-                  <PriceChart stock={stock} quote={initialQuote ? { price: initialQuote.price, observedAt: initialQuote.observedAt, source: initialQuote.source, status: initialQuote.status } : null} />
+                  <PriceChart stock={stock} quote={(() => {
+                    const resolved = initialPeerPrices[stock.symbol];
+                    if (resolved && typeof resolved.price === 'number' && resolved.price > 0) {
+                      return { price: resolved.price, observedAt: resolved.lastUpdated ?? null, source: resolved.source ?? null, status: resolved.status ?? null };
+                    }
+                    return initialQuote ? { price: initialQuote.price, observedAt: initialQuote.observedAt, source: initialQuote.source, status: initialQuote.status } : null;
+                  })()} />
                 </div>
-
                 <div className="wisdom-reveal-delay-1">
                   <TechnicalIndicators symbol={stock.symbol} />
                 </div>
+              </>
+            )}
 
-                <div className="wisdom-reveal-delay-2">
+            {activeTab === 'price-action' && (
+              <>
+                <div className="wisdom-reveal">
                   <QuarterlyChart symbol={stock.symbol} />
                 </div>
-
-                <div className="wisdom-reveal-delay-2">
+                <div className="wisdom-reveal-delay-1">
                   <ShareholdingChart symbol={stock.symbol} />
                 </div>
               </>

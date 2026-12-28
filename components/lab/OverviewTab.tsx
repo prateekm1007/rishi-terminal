@@ -14,8 +14,8 @@ import { useLanguage } from '../../lib/language';
 import {
   clamp, toISODateOnly, parseDateSafe, daysBetween,
   formatCurrency, fmtPct, plColor, scoreColor, scoreLabel,
-  fetchHistoryPoints, buildCloseMap, closestClose,
-  maxDrawdownPct, computeBeta, calcXIRR, pickBestWorst,
+  fetchHistoryPoints, buildCloseMap,
+  maxDrawdownPct, computeBeta, calcXIRR, calcTWRRTotal, pickBestWorst,
   type HistoryPoint
 } from './helpers';
 import InfoTip from '@/components/lab/InfoTip';
@@ -28,54 +28,6 @@ import { MACRO_REGIME } from '@/data/economyPlus/macroData';
 // screenshots caught figures like 2,424 for a 24,537 book, and it ran
 // from 0 before the stored portfolio had even loaded). Financial
 // totals render their exact value, or '—' until loaded and priced.
-
-function calcTWRRTotal(holdings: PortfolioHolding[], endDate: Date, historyBySymbol: Record<string, HistoryPoint[]>): number | null {
-  if (holdings.length === 0) return null;
-
-  const flowDates = Array.from(new Set(
-    holdings
-      .map(h => toISODateOnly(parseDateSafe(h.addedDate)))
-      .filter(Boolean)
-  )).sort();
-
-  const dates = flowDates.map(d => parseDateSafe(d));
-  dates.push(endDate);
-
-  const valueAt = (d: Date, mode: 'le' | 'lt') => {
-    const ds = toISODateOnly(d);
-    let v = 0;
-    for (const h of holdings) {
-      const ad = toISODateOnly(parseDateSafe(h.addedDate));
-      const include = mode === 'le' ? (ad <= ds) : (ad < ds);
-      if (!include) continue;
-      // PR-O: no close at this date means the position contributes nothing to
-      // the series — the cost basis is not a market price, and drawing it would
-      // make the curve flat wherever history is missing.
-      const px = closestClose(historyBySymbol[h.symbol], d);
-      if (px === null || !Number.isFinite(px) || px <= 0) continue;
-      v += h.shares * px;
-    }
-    return v;
-  };
-
-  let tw = 1;
-
-  for (let i = 0; i < dates.length - 1; i++) {
-    const d0 = dates[i];
-    const d1 = dates[i + 1];
-
-    const v0 = valueAt(d0, 'le');
-    if (v0 <= 0) continue;
-
-    const v1 = (i + 1 < dates.length - 1) ? valueAt(d1, 'lt') : valueAt(d1, 'le');
-    const r = (v1 - v0) / v0;
-    if (Number.isFinite(r)) tw *= (1 + r);
-  }
-
-  return (tw - 1) * 100;
-}
-
-
 
 interface Props {
   rows: SlimStockRow[];
@@ -421,8 +373,28 @@ const [beta, setBeta] = useState<number | null>(null);
 
   const twrrTotalPct = useMemo(() => {
     if (holdings.length === 0 || totals.totalCurrent === null || totals.totalCurrent <= 0) return null;
-    return calcTWRRTotal(holdings, new Date(), historyBySymbol);
-  }, [holdings, totals.totalCurrent, historyKey]);  const overallRiskScore = useMemo(() => {
+    const liveMarks: Record<string, number | null> = {};
+    for (const h of holdings) {
+      const px = prices[h.symbol]?.price;
+      liveMarks[h.symbol] = typeof px === 'number' && Number.isFinite(px) && px > 0 ? px : null;
+    }
+    // One purchase date: the period return of the marked book IS the
+    // valuation return TOTAL P&L already shows. History-close TWRR can
+    // print a different sign (fill price ≠ that day's close).
+    const flowDates = new Set(holdings.map((h) => toISODateOnly(parseDateSafe(h.addedDate))));
+    if (flowDates.size <= 1 && typeof totals.totalPLPct === 'number' && Number.isFinite(totals.totalPLPct)) {
+      return totals.totalPLPct;
+    }
+    const twrr = calcTWRRTotal(holdings, new Date(), historyBySymbol, liveMarks);
+    if (twrr != null) return twrr;
+    // History missing: fall back to the same valuation return TOTAL P&L
+    // uses, never a fabricated +0.00% beside a non-zero P&L.
+    if (typeof totals.totalPLPct === 'number' && Number.isFinite(totals.totalPLPct) && totals.totalPLPct !== 0) {
+      return totals.totalPLPct;
+    }
+    return null;
+  }, [holdings, prices, totals.totalCurrent, totals.totalPLPct, historyKey]);
+  const overallRiskScore = useMemo(() => {
     // PR-O: an unpriced portfolio has no risk score — null, not a 0-100 number
     // computed from three unknowns.
     if (concentration.top5 === null || cyclicalRisk === null || liquidityRisk === null) return null;

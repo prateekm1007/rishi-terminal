@@ -33,7 +33,7 @@ export interface CompareMatrixRowModel {
   /** The displayed quote, or null when nothing was observed (T14). */
   live: number | null;
   changePct: number | null;
-  mktcap: number;
+  mktcap: number | null;
   consensus: number | null;
   pe: number | null;
   pb: number | null;
@@ -86,10 +86,10 @@ function fmt(v: number | null, dec = 1, suffix = ''): string {
   return v.toFixed(dec) + suffix;
 }
 
-function fmtCr(v: number): string {
-  if (v <= 0) return '—';
+function fmtCr(v: number | null | undefined): string {
+  if (v == null || !Number.isFinite(v) || v <= 0) return '—';
   if (v >= 100000) return (v / 100000).toFixed(1) + 'L Cr';
-  return (v / 100).toFixed(0) + ' Cr';
+  return v.toLocaleString('en-IN', { maximumFractionDigits: 0 }) + ' Cr';
 }
 
 /** The tension words only ("Strong" of "Strong Consensus"); null → "—". */

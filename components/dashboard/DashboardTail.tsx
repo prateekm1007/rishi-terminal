@@ -166,7 +166,7 @@ function SectionHeader({ title, link, linkLabel }: { title: string; link?: strin
 }
 
 function fmtUSD(v?: number | null): string {
-  return typeof v === 'number' && Number.isFinite(v) ? '$' + v.toLocaleString('en-IN', { maximumFractionDigits: 0 }) : '—';
+  return typeof v === 'number' && Number.isFinite(v) ? '$' + v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
 }
 function fmtPct(v?: number | null): string {
   return typeof v === 'number' && Number.isFinite(v) ? (v >= 0 ? '+' : '') + v.toFixed(2) + '%' : '—';

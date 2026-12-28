@@ -20,6 +20,8 @@ export interface PriceData {
   price: number | null;
   change: number | null;
   changePercent24h: number | null;
+  /** Native absolute move when the wire disclosed one. */
+  changeAbs?: number | null;
   /** 24h volume when the transport carried one, else null — never 0
    *  (absent volume is unavailability, not zero trading; audit
    *  2026-10-02 P1). */
@@ -90,6 +92,7 @@ export interface BatchPriceEntry {
    *  silently claim a shape the transport never produces. */
   change?: number | null;
   changePercent24h?: number | null;
+  changeAbs?: number | null;
   volume24h?: number | null;
   lastUpdated?: string | null;
   /** The upstream observation time some transports carry alongside
@@ -140,6 +143,7 @@ export function normalizeBatchEntry(
     ...(referencePrice !== undefined ? { referencePrice } : {}),
     change: num(raw.change),
     changePercent24h: num(raw.changePercent24h),
+    changeAbs: num(raw.changeAbs),
     volume24h: num(raw.volume24h),
     lastUpdated:
       typeof raw.lastUpdated === 'string' && raw.lastUpdated ? raw.lastUpdated : null,
@@ -280,8 +284,12 @@ export function useLivePrices(
    *  carries server-fetched prices; the mount revalidation still runs. */
   initialPrices?: Record<string, PriceData> | null,
 ) {
-  const [prices, setPrices] = useState<Record<string, PriceData>>(initialPrices ?? {});
-  const [loading, setLoading] = useState(!initialPrices);
+  const [prices, setPrices] = useState<Record<string, PriceData>>(() => ({
+    ...cachedSlice(symbols),
+    ...(initialPrices ?? {}),
+  }));
+  const [loading, setLoading] = useState(!initialPrices && Object.keys(cachedSlice(symbols)).length === 0);
+  const [settled, setSettled] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   /** Round 9 (directive 14): the LATEST SERVER-disclosed observation time
@@ -402,6 +410,7 @@ export function useLivePrices(
       setError(err instanceof Error ? err.message : 'Unknown error');
     } finally {
       setLoading(false);
+      setSettled(true);
     }
   }, []); // stable — reads symbols from ref
 
@@ -427,7 +436,7 @@ export function useLivePrices(
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [symbolsKey, refreshInterval]);
-  return { prices, loading, error, lastUpdated, observedAt, refetch: fetchPrices };
+  return { prices, loading, error, lastUpdated, observedAt, refetch: fetchPrices, settled };
 }
 
 // Convenience: single symbol — stable key prevents re-mount loop

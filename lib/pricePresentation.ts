@@ -234,6 +234,18 @@ export function absChangeFromPercent(price: number, pct: number): number | null 
   return (price * pct) / denom;
 }
 
+/** Prefer the upstream's native absolute move; calculate from percent only
+ *  when that native field is genuinely absent. */
+export function displayedAbsChange(
+  price: number,
+  pct: number | null,
+  nativeAbs: number | null | undefined,
+): number | null {
+  if (typeof nativeAbs === "number" && Number.isFinite(nativeAbs)) return nativeAbs;
+  if (pct === null || !Number.isFinite(pct)) return null;
+  return absChangeFromPercent(price, pct);
+}
+
 // ── Round 9 (Coder Directions 2026-10-02, directive 14) ─────────────────────
 // UI provenance helpers: missing change → "—", observation time from the
 // SERVER's upstream timestamp (never the browser fetch time), and page-level

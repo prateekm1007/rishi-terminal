@@ -82,12 +82,16 @@ export default function CommoditiesPage() {
     }
     return Object.keys(slice).length > 0 ? slice : null;
   }, [initialPrices, keySymbols]);
-  const { prices: keyPrices, loading: keyLoading } = useLivePrices(keySymbols, 60000, keyInitial);
-  const { prices: allPrices, loading: allLoading, error, observedAt } = useLivePrices(commoditySymbols, 60000, initialPrices);
+  const { prices: keyPrices, loading: keyLoading, settled: keySettled } = useLivePrices(keySymbols, 60000, keyInitial);
+  const { prices: allPrices, loading: allLoading, error, observedAt, settled: allSettled } = useLivePrices(commoditySymbols, 60000, initialPrices);
   // Key GOLD/SILVER/WTI/BRENT rows win over the slower 17-symbol map so a
   // late empty/partial all-batch cannot blank cards the ticker already filled.
   const prices = useMemo(() => ({ ...allPrices, ...keyPrices }), [allPrices, keyPrices]);
-  const loading = allLoading && keyLoading;
+  const loading = allLoading || keyLoading;
+  // Header waits for BOTH first fetches to finish. `loading` can start
+  // false when the ticker already wrote a shared-cache row, which used to
+  // paint LIVE 1/17 and then flip to LIVE 3/17 as the batches landed.
+  const headerSettled = allSettled && keySettled;
   // G4 (founder round 23): the header clock is the server-disclosed
   // OBSERVATION time — never the fetch clock (a fetch is not a freshness
   // claim; the same defect Round 9 fixed on the dashboard). The state
@@ -113,7 +117,8 @@ export default function CommoditiesPage() {
     stateCounts.live >= COMMODITIES.length && stateCounts.live > 0 ? 'live'
     : stateCounts.live > 0 ? 'derived'
     : observedCount > 0 ? 'cached'
-    : 'reference';
+    : headerSettled ? 'reference'
+    : 'cached';
 
   // Merge the price overlay into commodities. Audit 2026-10-02 (P1): a
   // no-live fallback keeps the STATIC reference price but is explicitly
@@ -188,6 +193,7 @@ export default function CommoditiesPage() {
               </div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6, display: 'flex', alignItems: 'center' }}>
                 <span>Global Markets</span>
+                {headerSettled && (
                 <ProvenanceChip
                   state={headerState}
                   title={stateCounts.live > 0
@@ -201,6 +207,7 @@ export default function CommoditiesPage() {
                       ? `CACHED ${stateCounts.cached}/${COMMODITIES.length}`
                       : 'REFERENCE'}
                 />
+                )}
               </div>
             </div>
           </div>

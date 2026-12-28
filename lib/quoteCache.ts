@@ -36,6 +36,8 @@ export interface CachedQuote {
   price: number;
   /** Percent change when the source disclosed it; null is NOT 0 (Rule 16). */
   change: number | null;
+  /** Native absolute move when the source disclosed one (migration 043). */
+  changeAbs?: number | null;
   currency: string;
   source: string;
   /** The upstream's own observation time (ISO), or null when the source
@@ -70,6 +72,7 @@ function rowToQuote(row: Record<string, unknown>): CachedQuote {
     symbol: String(row.symbol),
     price: Number(row.price),
     change: row.change == null ? null : Number(row.change),
+    changeAbs: row.change_abs == null ? null : Number(row.change_abs),
     currency: String(row.currency ?? "INR"),
     source: String(row.source),
     observedAt: row.observed_at == null ? null : String(row.observed_at),
@@ -86,28 +89,46 @@ function isRealQuote(q: CachedQuote | null): q is CachedQuote & { price: number 
   return q != null && Number.isFinite(q.price) && q.price > 0;
 }
 
-const QUOTE_COLUMNS = "symbol, price, change, currency, source, observed_at, refreshed_at, volume24h";
+const QUOTE_COLUMNS = "symbol, price, change, change_abs, currency, source, observed_at, refreshed_at, volume24h";
+const QUOTE_COLUMNS_LEGACY = "symbol, price, change, currency, source, observed_at, refreshed_at, volume24h";
+
+function missingChangeAbsColumn(message: string | undefined): boolean {
+  return typeof message === "string" && /change_abs/i.test(message);
+}
 
 async function readRow(symbol: string): Promise<CachedQuote | null> {
-  const { data, error } = await getAdminSupabase()
+  const first = await getAdminSupabase()
     .from("quote_cache")
     .select(QUOTE_COLUMNS)
     .eq("symbol", symbol)
     .maybeSingle();
-  if (error) throw new Error(error.message);
-  return data ? rowToQuote(data) : null;
+  const result = first.error && missingChangeAbsColumn(first.error.message)
+    ? await getAdminSupabase()
+        .from("quote_cache")
+        .select(QUOTE_COLUMNS_LEGACY)
+        .eq("symbol", symbol)
+        .maybeSingle()
+    : first;
+  if (result.error) throw new Error(result.error.message);
+  return result.data ? rowToQuote(result.data as Record<string, unknown>) : null;
 }
 
 async function readRows(symbols: string[]): Promise<Record<string, CachedQuote>> {
   if (symbols.length === 0) return {};
-  const { data, error } = await getAdminSupabase()
+  const first = await getAdminSupabase()
     .from("quote_cache")
     .select(QUOTE_COLUMNS)
     .in("symbol", symbols);
-  if (error) throw new Error(error.message);
+  const result = first.error && missingChangeAbsColumn(first.error.message)
+    ? await getAdminSupabase()
+        .from("quote_cache")
+        .select(QUOTE_COLUMNS_LEGACY)
+        .in("symbol", symbols)
+    : first;
+  if (result.error) throw new Error(result.error.message);
   const out: Record<string, CachedQuote> = {};
-  for (const row of data ?? []) {
-    const q = rowToQuote(row);
+  for (const row of result.data ?? []) {
+    const q = rowToQuote(row as Record<string, unknown>);
     out[q.symbol] = q;
   }
   return out;
@@ -154,22 +175,36 @@ async function writeRows(
   nowIso: string,
 ): Promise<void> {
   if (entries.length === 0) return;
-  const { error } = await getAdminSupabase()
-    .from("quote_cache")
-    .upsert(
-      entries.map(({ symbol, quote }) => ({
-        symbol,
-        price: quote.price,
-        change: quote.change,
-        currency: quote.currency,
-        source: quote.source,
-        observed_at: quote.observedAt,
-        refreshed_at: nowIso,
-        ttl_seconds: ttlSeconds,
-        volume24h: quote.volume24h ?? null,
-      })),
-    );
-  if (error) throw new Error(error.message);
+  const payload = entries.map(({ symbol, quote }) => ({
+    symbol,
+    price: quote.price,
+    change: quote.change,
+    change_abs: quote.changeAbs ?? null,
+    currency: quote.currency,
+    source: quote.source,
+    observed_at: quote.observedAt,
+    refreshed_at: nowIso,
+    ttl_seconds: ttlSeconds,
+    volume24h: quote.volume24h ?? null,
+  }));
+  const first = await getAdminSupabase().from("quote_cache").upsert(payload);
+  if (first.error && missingChangeAbsColumn(first.error.message)) {
+    const legacy = payload.map((row) => ({
+      symbol: row.symbol,
+      price: row.price,
+      change: row.change,
+      currency: row.currency,
+      source: row.source,
+      observed_at: row.observed_at,
+      refreshed_at: row.refreshed_at,
+      ttl_seconds: row.ttl_seconds,
+      volume24h: row.volume24h,
+    }));
+    const retry = await getAdminSupabase().from("quote_cache").upsert(legacy);
+    if (retry.error) throw new Error(retry.error.message);
+    return;
+  }
+  if (first.error) throw new Error(first.error.message);
 }
 
 const REFRESH_CLAIM_SECONDS = 30;

@@ -1587,7 +1587,6 @@ html, body {
   margin: 0 auto;
 }
 .shell-search { flex: 1; min-width: 0; display: flex; justify-content: center; }
-.shell-row2,
 .shell-ticker {
   height: 34px;
   display: flex;
@@ -1599,9 +1598,30 @@ html, body {
   overflow: hidden;
   border-top: 1px solid var(--border-subtle);
 }
+.shell-row2 {
+  min-height: 46px;
+  height: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 16px;
+  max-width: 1440px;
+  margin: 0 auto;
+  overflow: visible;
+  border-top: 1px solid var(--border-subtle);
+  position: relative;
+  z-index: 101;
+}
+.shell-row2.shell-ticker {
+  height: 34px;
+  min-height: 34px;
+  padding: 0 16px;
+  overflow: hidden;
+  z-index: auto;
+}
 .shell-ticker-badge { display: flex; align-items: center; gap: 8px; flex-shrink: 0; white-space: nowrap; }
 .shell-ticker-label { font-size: 11px; font-weight: 700; color: var(--text-secondary); white-space: nowrap; flex-shrink: 0; }
-.shell-ticker-track { display: flex; flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.shell-ticker-track { display: flex; flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; padding-right: 28px; }
 .shell-ticker-marquee { display: flex; flex: 0 0 auto; flex-shrink: 0; width: max-content; min-width: max-content; white-space: nowrap; }
 .shell-ticker-item { display: inline-flex; gap: 8px; padding: 0 16px; border-right: 1px solid var(--border-subtle); font-size: 12px; }
 .shell-ticker-sym { font-weight: 700; color: var(--text-muted); }

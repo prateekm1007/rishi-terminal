@@ -63,7 +63,7 @@ describe("U2 — toPriceData (SSR→client mapper, pure)", () => {
       marketOpen: true, marketFreshness: "live-delayed", sessionDate: "2026-10-02",
     });
     expect(mapped).toEqual({
-      price: 3120.5, change: null, changePercent24h: null, volume24h: null, lastUpdated: null,
+      price: 3120.5, change: null, changePercent24h: null, changeAbs: null, volume24h: null, lastUpdated: null,
       // Round 9: provenance fields ride through the SSR snapshot verbatim.
       status: "CACHED", source: "yahoo-bulk",
     });
@@ -83,7 +83,7 @@ describe("U2 — toPriceData (SSR→client mapper, pure)", () => {
       lastUpdated: "2026-10-02T04:29:00.000Z",
     });
     expect(mapped).toEqual({
-      price: 66000, change: 1.5, changePercent24h: 1.5, volume24h: 900_000_000,
+      price: 66000, change: 1.5, changePercent24h: 1.5, changeAbs: null, volume24h: 900_000_000,
       lastUpdated: "2026-10-02T04:29:00.000Z",
       status: "LIVE", source: "coingecko",
     });
@@ -161,7 +161,7 @@ describe("U2 — hook wiring source pin (pure tests cannot see wiring)", () => {
   it("the hook hydrates from initialPrices without dropping the mount revalidation", () => {
     expect(hookSource).toContain("initialPrices");
     // hydration must seed state, not replace the fetch cycle
-    expect(hookSource).toContain("useState<Record<string, PriceData>>(initialPrices ?? {})");
+    expect(hookSource).toContain("...(initialPrices ?? {})");
     expect(hookSource).toMatch(/fetchPrices\s*\(/); // mount revalidation still happens
   });
 

@@ -115,6 +115,8 @@ export interface ServedQuote {
   price: number;
   /** Percent change when the source disclosed it; null is NOT 0 (Rule 16). */
   change: number | null;
+  /** Native absolute move when the source disclosed one; null otherwise. */
+  changeAbs?: number | null;
   /** 24h volume when the upstream disclosed one, else null — NOT 0. */
   volume24h: number | null;
   source: string;
@@ -176,6 +178,7 @@ async function fetchLivePriceAsCached(symbol: string): Promise<CachedQuote | nul
     symbol,
     price: p.price,
     change: p.change ?? null,
+    changeAbs: p.changeAbs ?? null,
     currency: "INR",
     source: p.source,
     observedAt: p.observedAt ?? null,
@@ -197,6 +200,7 @@ function toServedQuote(
     symbol,
     price: q.price,
     change: q.change,
+    changeAbs: q.changeAbs ?? null,
     volume24h: q.volume24h,
     source: q.source,
     status,
@@ -280,6 +284,7 @@ export async function bulkRefreshQuotes(
             symbol,
             price: b.price,
             change: b.change ?? null,
+            changeAbs: b.changeAbs ?? null,
             currency: "INR",
             source: "yahoo-bulk",
             observedAt: b.observedAt ?? null,

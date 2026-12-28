@@ -106,7 +106,7 @@ export default function BondsPage() {
   const gSecs     = enrichedBonds.filter(b => b.type === 'G-Sec');
   const sdls      = enrichedBonds.filter(b => b.type === 'SDL');
   const corporate = enrichedBonds.filter(b => b.type === 'Corporate');
-  const tbills    = enrichedBonds.filter(b => b.type === 'T-Bill');
+  const tbills    = enrichedBonds.filter(b => b.type === 'T-Bill' && b.maturity !== 'matured');
   // Round-5 audit (finding 5): the four US-Treasury rows used to be
   // invisible in the type tiles (sum 13 vs "17 total"), because no tile
   // counted them and the filter tabs omitted the type entirely.

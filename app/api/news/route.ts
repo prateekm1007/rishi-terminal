@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { aggregateLiveNews, liveNewsFeedCount, MAX_AGE_MINUTES, type LiveNewsItem } from '@/lib/news/server';
 import { researchFeedGateEnabled } from '@/lib/licensing';
 import { fetchFinnhubNews } from '@/lib/ingest/keyedFeeds';
+import { classifyNewsCategory, isSeoSpamHeadline, minutesAgoFromPubDate, normalizeHeadlineKey } from '@/lib/news/classify';
 
 export const runtime = 'nodejs';
 export const revalidate = 120;
@@ -27,22 +28,22 @@ async function mergeResearchNews(
   try {
     const news = await fetchFinnhubNews(fetch, { apiKey, timeoutMs: 6000 });
     if (news.status !== 'LIVE') return rss;
-    const seen = new Set(rss.map((item) => item.headline.toLowerCase()));
+    const seen = new Set(rss.map((item) => normalizeHeadlineKey(item.headline)));
     const extra: LiveNewsItem[] = [];
-    const now = Date.now();
     for (const item of news.items) {
       const headline = item.headline.replace(/\\/g, '').trim();
-      if (!headline || seen.has(headline.toLowerCase())) continue;
-      seen.add(headline.toLowerCase());
-      const observedMs = item.observedAt ? Date.parse(item.observedAt) : NaN;
-      const minutesAgo = Number.isFinite(observedMs) ? Math.max(0, Math.round((now - observedMs) / 60000)) : 0;
+      if (!headline || isSeoSpamHeadline(headline)) continue;
+      const key = normalizeHeadlineKey(headline);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      const minutesAgo = minutesAgoFromPubDate(item.observedAt) ?? 0;
       extra.push({
         id: item.id,
         headline,
         summary: item.summary ?? '',
         source: item.source ? `${item.source} · Finnhub RESEARCH` : 'Finnhub RESEARCH',
-        category: item.category ?? 'Markets',
-        subCategory: 'Markets',
+        category: classifyNewsCategory(headline, item.summary ?? '', item.category, 'GLOBAL'),
+        subCategory: item.category ?? 'Markets',
         time: item.observedAt ?? '',
         minutesAgo,
         impact: 'NEUTRAL',

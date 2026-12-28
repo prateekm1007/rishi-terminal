@@ -26,6 +26,8 @@ export interface MoverRow {
   price: number;
   /** Percent change when disclosed — null is NOT 0 (Rule 16). */
   changePct: number | null;
+  /** Native NSE rupee move when the movers payload disclosed `change`. */
+  changeAbs?: number | null;
   /** Traded volume when disclosed — null is NOT 0. */
   volume: number | null;
   /** Transport id, or null when no source backs the row. */
@@ -52,6 +54,8 @@ export interface LivePick {
   price: number;
   /** Percent change when disclosed — null is NOT 0 (Rule 16). */
   changePct: number | null;
+  /** Native NSE rupee move when the movers payload disclosed `change`. */
+  changeAbs?: number | null;
   /** Traded volume when disclosed — null is NOT 0. */
   volume: number | null;
   /** price × volume — the ranking key (the day's traded value). */

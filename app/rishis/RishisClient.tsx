@@ -87,7 +87,7 @@ export default function ChatWithRishisPage({ providerOnline: initialOnline = fal
   const lastModelLabel = lastProvenance
     ? `${lastProvenance.provider} ${lastProvenance.model}`
     : providerOnline
-      ? 'awaiting first reply provenance'
+      ? 'Live AI · model shown on reply'
       : 'BLOCKED: Provider Offline';
 
   const filteredRishis = useMemo(() =>

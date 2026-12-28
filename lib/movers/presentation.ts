@@ -10,8 +10,9 @@
 // never a fabricated time).
 
 import { STOCKS } from "@/data/stocks";
+import { registryKeyForNseSymbol } from "@/lib/verdicts/candidates";
 import {
-  absChangeFromPercent,
+  displayedAbsChange,
   formatChangePair,
   formatIstStamp,
   sourceDisplayName,
@@ -39,8 +40,9 @@ export interface MoverRowFace {
 
 /** Pure: a movers row's full rendered face. */
 export function moverRowFace(row: MoverRow): MoverRowFace {
-  const tracked = STOCKS[row.symbol] !== undefined;
-  const href = tracked ? `/stock/${encodeURIComponent(row.symbol)}` : null;
+  const registryKey = registryKeyForNseSymbol(row.symbol);
+  const tracked = registryKey !== null;
+  const href = tracked ? `/stock/${encodeURIComponent(registryKey)}` : null;
 
   // FD-15 gate: no source → no numbers, the founder's words.
   if (typeof row.source !== "string" || !row.source) {
@@ -71,7 +73,7 @@ export function moverRowFace(row: MoverRow): MoverRowFace {
   if (pct === null || !Number.isFinite(pct)) {
     return { symbol: row.symbol, name: row.name, href, priceText, changeText: "—", attribution, positive: null };
   }
-  const pair = formatChangePair(pct, absChangeFromPercent(row.price, pct));
+  const pair = formatChangePair(pct, displayedAbsChange(row.price, pct, row.changeAbs));
   return {
     symbol: row.symbol,
     name: row.name,
@@ -186,7 +188,7 @@ export function livePickFace(pick: LivePick): {
       : "—";
   const pair =
     pick.changePct !== null && Number.isFinite(pick.changePct)
-      ? formatChangePair(pick.changePct, absChangeFromPercent(pick.price, pick.changePct))
+      ? formatChangePair(pick.changePct, displayedAbsChange(pick.price, pick.changePct, pick.changeAbs))
       : null;
   const turnoverText =
     pick.turnover > 0 && Number.isFinite(pick.turnover)

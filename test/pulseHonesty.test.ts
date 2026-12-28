@@ -70,7 +70,7 @@ describe("getDailyBrief — static date, never today-stamped", () => {
     it(`${locale}: date is the static June 2026 reference stamp, not today`, () => {
       const { date } = fn();
       expect(date).not.toBe(todayLong);
-      expect(date).toContain("2026"); // June 2026 reference, localized month name varies
+      expect(date.toLowerCase()).toMatch(/archival|static/);
       expect(date.toLowerCase()).toContain("static");
     });
   }

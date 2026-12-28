@@ -37,6 +37,8 @@ interface CryptoAnalyticsPayload {
   };
   coins: Record<string, {
     rsi14: number | null;
+    marketCap: number | null;
+    volume24h: number | null;
     [k: string]: unknown;
   }>;
   servedAt: string;
@@ -122,8 +124,17 @@ export default function CryptoPage() {
     return counts;
   }, [prices]);
 
-  const sectors = ['All', ...Array.from(new Set(CRYPTO_ASSETS.map(c => c.sector)))];
-  const filtered = sector === 'All' ? CRYPTO_ASSETS : CRYPTO_ASSETS.filter(c => c.sector === sector);
+  const categoryOf = (raw: string): string => {
+    if (raw === 'Smart Contract Platform' || raw === 'Store of Value' || raw === 'Interoperability') return 'Layer 1';
+    if (raw === 'DeFi') return 'DeFi';
+    if (/stable/i.test(raw)) return 'Stablecoins';
+    return raw;
+  };
+  const sectors = ['All', 'Layer 1', 'DeFi', 'Stablecoins', ...Array.from(new Set(CRYPTO_ASSETS.map(c => categoryOf(c.sector))))].filter((v, i, a) => a.indexOf(v) === i);
+  const filtered = sector === 'All' ? CRYPTO_ASSETS : CRYPTO_ASSETS.filter(c => categoryOf(c.sector) === sector);
+  const rowsAreCached = stateCounts.cached > 0 && stateCounts.live === 0;
+  const kpiState = (hasValue: boolean): 'live' | 'cached' | 'unavailable' =>
+    !hasValue ? 'unavailable' : rowsAreCached ? 'cached' : 'live';
 
   // Audit 2026-10-02 (P1): Volume 24h sums the actual per-asset 24h
   // VOLUMES from the live transport (it previously summed PRICES divided
@@ -201,8 +212,8 @@ export default function CryptoPage() {
                 ? '$' + (globalMetrics.totalMarketCapUsd / 1e12).toFixed(2) + 'T'
                 : totalMarketCap === null ? '—' : '$' + (totalMarketCap / 1e12).toFixed(2) + 'T',
               color: 'var(--accent-gold)',
-              state: (globalMetrics?.totalMarketCapUsd != null ? 'live'
-                : totalMarketCap === null ? 'unavailable' : 'derived') as 'live' | 'derived' | 'unavailable',
+              state: (globalMetrics?.totalMarketCapUsd != null ? kpiState(true)
+                : totalMarketCap === null ? 'unavailable' : 'derived') as 'live' | 'cached' | 'derived' | 'unavailable',
               title: globalMetrics?.totalMarketCapUsd != null
                 ? `Live total crypto market cap — CoinMarketCap global-metrics, observed ${globalMetrics.asOf ?? 'time not disclosed'}`
                 : totalMarketCap === null
@@ -217,8 +228,8 @@ export default function CryptoPage() {
                   ? '—'
                   : '$' + (totalVolume24h / 1e9).toFixed(1) + 'B',
               color: 'var(--text-primary)',
-              state: (globalMetrics?.totalVolume24hUsd != null ? 'live'
-                : totalVolume24h === null ? 'unavailable' : 'live') as 'unavailable' | 'live',
+              state: (globalMetrics?.totalVolume24hUsd != null ? kpiState(true)
+                : totalVolume24h === null ? 'unavailable' : kpiState(true)) as 'unavailable' | 'live' | 'cached',
               title: globalMetrics?.totalVolume24hUsd != null
                 ? `Live total 24h volume (all crypto) — CoinMarketCap global-metrics, observed ${globalMetrics.asOf ?? 'time not disclosed'}`
                 : totalVolume24h === null
@@ -231,7 +242,7 @@ export default function CryptoPage() {
               label: t('crypto.avgRsi'),
               value: avgRsi === null ? '—' : String(avgRsi),
               color: 'var(--accent-gold)',
-              state: (avgRsi === null ? 'unavailable' : 'live') as 'unavailable' | 'live',
+              state: (avgRsi === null ? 'unavailable' : kpiState(true)) as 'unavailable' | 'live' | 'cached',
               title: avgRsi === null
                 ? 'RSI is not computed from live data — unavailable (CoinGecko history lane not configured)'
                 : `Mean RSI(14) across ${CRYPTO_ASSETS.filter(a => typeof coinAnalytics?.[a.symbol]?.rsi14 === 'number').length} priced assets — computed from live CoinGecko daily closes`,
@@ -240,7 +251,7 @@ export default function CryptoPage() {
               label: t('crypto.sentiment'),
               value: fearGreed?.classification ?? '—',
               color: 'var(--accent-green)',
-              state: (fearGreed?.classification ? 'live' : 'unavailable') as 'unavailable' | 'live',
+              state: (fearGreed?.classification ? kpiState(true) : 'unavailable') as 'unavailable' | 'live' | 'cached',
               title: fearGreed?.classification
                 ? `Live Fear & Greed classification (${fearGreed.value}/100) — alternative.me, observed ${fearGreed.asOf ?? 'time not disclosed'}`
                 : 'No live sentiment source configured — unavailable',
@@ -249,7 +260,7 @@ export default function CryptoPage() {
               label: t('crypto.btcDominance'),
               value: globalMetrics?.btcDominancePct == null ? '—' : globalMetrics.btcDominancePct.toFixed(2) + '%',
               color: 'var(--accent-gold)',
-              state: (globalMetrics?.btcDominancePct != null ? 'live' : 'unavailable') as 'unavailable' | 'live',
+              state: (globalMetrics?.btcDominancePct != null ? kpiState(true) : 'unavailable') as 'unavailable' | 'live' | 'cached',
               title: globalMetrics?.btcDominancePct != null
                 ? `Live BTC dominance — CoinMarketCap global-metrics, observed ${globalMetrics.asOf ?? 'time not disclosed'}`
                 : 'Dominance is not fetched live — unavailable (CMC global-metrics lane not configured)',
@@ -258,7 +269,7 @@ export default function CryptoPage() {
               label: t('crypto.fearGreed'),
               value: fearGreed?.value == null ? '—' : `${fearGreed.value}`,
               color: fgColor,
-              state: (fearGreed?.value != null ? 'live' : 'unavailable') as 'unavailable' | 'live',
+              state: (fearGreed?.value != null ? kpiState(true) : 'unavailable') as 'unavailable' | 'live' | 'cached',
               title: fearGreed?.value != null
                 ? `Live Fear & Greed index — alternative.me, observed ${fearGreed.asOf ?? 'time not disclosed'}`
                 : 'The Fear & Greed index is not fetched live — unavailable',
@@ -281,7 +292,7 @@ export default function CryptoPage() {
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 6, display: 'flex', alignItems: 'center' }}>
                 <span>{t('crypto.fearGreedIndex')}</span>
                 <ProvenanceChip
-                  state={fearGreed?.value != null ? 'live' : 'unavailable'}
+                  state={fearGreed?.value != null ? kpiState(true) : 'unavailable'}
                   title={fearGreed?.value != null
                     ? `Live index — alternative.me, observed ${fearGreed.asOf ?? 'time not disclosed'}`
                     : 'The Fear & Greed index is not fetched live — unavailable'}
@@ -318,6 +329,29 @@ export default function CryptoPage() {
         {/* Crypto Assets Table */}
         <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginBottom: 16, fontFamily: 'monospace' }}>
           {t('crypto.allCryptoAssets')}
+        </div>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
+          {sectors.map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setSector(s)}
+              aria-pressed={sector === s}
+              style={{
+                padding: '8px 14px',
+                borderRadius: 8,
+                fontSize: 12,
+                cursor: 'pointer',
+                fontWeight: sector === s ? 700 : 500,
+                border: sector === s ? '1px solid rgba(212,175,55,0.5)' : '1px solid rgba(30,41,59,0.8)',
+                background: sector === s ? 'rgba(212,175,55,0.15)' : 'rgba(17,24,39,0.85)',
+                color: sector === s ? 'var(--accent-gold)' : 'var(--text-muted)',
+                fontFamily: 'monospace',
+              }}
+            >
+              {s}
+            </button>
+          ))}
         </div>
 
         <div className="card-sacred" style={{ overflow: 'hidden' }}>
@@ -395,12 +429,20 @@ export default function CryptoPage() {
                         {/* Round-5 audit (finding 15): T-tier + separators —
                             "$1950.0B" for a $1.95T asset hid the magnitude
                             and glued into the chip text on copy. */}
-                        {'—'}
+                        {(() => {
+                          const cap = coinAnalytics?.[asset.symbol]?.marketCap;
+                          return typeof cap === 'number' && cap > 0 ? formatUsdCompact(cap) : '—';
+                        })()}
                       </td>
                       <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
-                        {liveData && typeof liveData.volume24h === 'number' && liveData.volume24h > 0
-                          ? <>{formatUsdCompact(liveData.volume24h)} <ProvenanceChip state={chipStateForPresentation(presentationState(liveData))} /></>
-                          : <>{'—'}</>}
+                        {(() => {
+                          const vol = (liveData && typeof liveData.volume24h === 'number' && liveData.volume24h > 0)
+                            ? liveData.volume24h
+                            : coinAnalytics?.[asset.symbol]?.volume24h;
+                          return typeof vol === 'number' && vol > 0
+                            ? <>{formatUsdCompact(vol)} <ProvenanceChip state={chipStateForPresentation(liveData ? presentationState(liveData) : 'cached')} /></>
+                            : <>{'—'}</>;
+                        })()}
                       </td>
                     </tr>
                   );

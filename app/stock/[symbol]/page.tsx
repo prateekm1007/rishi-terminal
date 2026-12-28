@@ -27,6 +27,7 @@ import { LedgerVerdictCard } from '../../../components/stock/LedgerVerdictCard';
 import { verdictsAllowed } from '@/lib/dataQuality';
 import { priceScoresPublic } from '@/lib/licensing'; // P0-8: the exchange-data license state
 import { readVerdictForSymbol } from '@/lib/verdicts/store'; // AUDIT 2026-12-27: the permanent record, per symbol
+import { getFundamentalsOverlay } from '@/lib/screener/liveOverlay'; // C3 UNIFICATION: the ONE live fundamentals source
 import { NamespaceProvider } from '../../../components/shared/NamespaceProvider';
 // `stock as stockNs`: this page's OWN `stock` binding (the resolved Stock
 // record) shadows the namespace identifier inside the component scope —
@@ -157,7 +158,24 @@ export default async function StockPage({ params }: StockPageProps) {
 
   if (!stock) notFound();
 
-  const consensus = getStockScore(stock);
+  // C3 UNIFICATION (live audit 2026-12-28, 13:02 IST): this page resolved
+  // SEED metrics and a seed-quality verdict gate while /stocks, the stat
+  // pills and the verdict engine resolved LIVE fundamentals through the
+  // overlay — TCS printed P/E 28.0x (seed) here and 16.4x (live) there,
+  // and "no verdict" here beside "70" on the screener row. The page now
+  // reads the SAME overlay (lib/screener/liveOverlay — the in-process,
+  // cron-advanced cache every list surface resolves through) and the
+  // consensus gate + every scored surface below resolve through the
+  // MERGED record. Where the overlay holds nothing for the symbol the
+  // seed path renders exactly as before (honestly labelled, verdicts
+  // suppressed by the same gate). Build phase fetches nothing.
+  const overlayFund = isBuildPhase()
+    ? null
+    : ((await getFundamentalsOverlay()).get(key) ?? null);
+  const liveFund = overlayFund
+    ? { ...overlayFund, isLive: overlayFund.source !== 'static' }
+    : null;
+  const consensus = getStockScore(resolveStockMetrics(key, liveFund) ?? stock);
 
   // Round-5 audit (findings 1, 8): an internally inconsistent record
   // (impossible P/E-0-with-profit etc.) renders NO scored surface — no
@@ -254,7 +272,7 @@ export default async function StockPage({ params }: StockPageProps) {
   // not silently claim it).
   const resolved = resolveStockMetrics(
     key,
-    null,
+    liveFund,
     resolution.value,
     isQuoteFresh(resolution.asOf, Date.now()),
   );

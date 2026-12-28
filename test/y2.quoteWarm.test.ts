@@ -331,16 +331,25 @@ describe("Y2 — honesty of the warm report", () => {
 });
 
 describe("Y2 — the canonical tile-set derivation (quotePath.nonEquityTileSymbols)", () => {
-  it("is exactly WORLD_MARKETS + TOP_CRYPTO + YAHOO_INDEX_SYMBOLS keys + GOLD", async () => {
-    const { WORLD_MARKETS, TOP_CRYPTO } = await import("@/lib/dashboardSymbols");
+  it("is exactly WORLD_MARKETS + TOP_CRYPTO + YAHOO_INDEX_SYMBOLS keys + TICKER_SYMS + GOLD", async () => {
+    const { WORLD_MARKETS, TOP_CRYPTO, TICKER_SYMS } = await import("@/lib/dashboardSymbols");
     const { YAHOO_INDEX_SYMBOLS } = await import("@/lib/livePrice");
     const expected = new Set<string>([
       ...WORLD_MARKETS.map((m) => m.sym),
       ...TOP_CRYPTO.map((c) => c.symbol),
       ...Object.keys(YAHOO_INDEX_SYMBOLS),
+      ...TICKER_SYMS,
       "GOLD",
     ]);
     expect(new Set(nonEquityTileSymbols())).toEqual(expected);
+  });
+
+  it("covers EVERY non-equity shell ticker symbol (P0 live audit 2026-12-28: SILVER/WTI rendered 'no source yet' on the SSR first paint)", async () => {
+    const { TICKER_SYMS } = await import("@/lib/dashboardSymbols");
+    const tiles = new Set(nonEquityTileSymbols());
+    for (const sym of TICKER_SYMS) {
+      expect(tiles.has(sym), `ticker symbol ${sym} must be a warmed tile`).toBe(true);
+    }
   });
 
   it("contains no NSE equity (it must not partition into the equity sweep)", () => {

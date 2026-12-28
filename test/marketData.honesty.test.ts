@@ -52,13 +52,13 @@ describe("P1 crypto volume — the transport carries the real metric (PR-1 store
       BTC: [{
         feed_id: "cmc-crypto", symbol: "BTC", period: "2026-12-25T10:00:00.000Z",
         value: 98500, unit: "USD", currency: "USD",
-        observed_at: "2026-12-25T10:00:00.000Z", fetched_at: "2026-12-25T10:05:00.000Z",
+        observed_at: "2026-12-25T10:00:00.000Z", fetched_at: new Date().toISOString(), // P0 2026-12-28: fresh ingest window
         attributes: { percentChange24h: 2.45, volume24h: 45000000000 },
       }],
       ETH: [{
         feed_id: "cmc-crypto", symbol: "ETH", period: "2026-12-25T10:00:00.000Z",
         value: 3850, unit: "USD", currency: "USD",
-        observed_at: "2026-12-25T10:00:00.000Z", fetched_at: "2026-12-25T10:05:00.000Z",
+        observed_at: "2026-12-25T10:00:00.000Z", fetched_at: new Date().toISOString(), // P0 2026-12-28: fresh ingest window
         attributes: { percentChange24h: 3.1 }, // no volume disclosed
       }],
     };

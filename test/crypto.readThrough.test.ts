@@ -50,6 +50,11 @@ const storedBtc = {
                   value: 49000,
                   period: "2026-12-27T06:56:05.000Z",
                   observed_at: "2026-12-27T06:56:05+00:00",
+                  // P0 2026-12-28: the store-first lane honours a freshness
+                  // window — a stored row backs a quote only while OUR
+                  // ingest of it is recent (crypto trades 24/7; a day-old
+                  // row is not the current price). The fixture ingests now.
+                  fetched_at: new Date().toISOString(),
                   attributes: { percentChange24h: 1.25 },
                 },
               ],

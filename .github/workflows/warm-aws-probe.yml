@@ -97,7 +97,8 @@ jobs:
           python3 - <<'PY' || echo "RESULT discovery express-gateway parse failed"
           import json
           svc = json.load(open("/tmp/egs.json"))["service"]
-          pc = svc["activeConfigurations"][0]["primaryContainer"]
+          cfg = svc["activeConfigurations"][0]
+          pc = cfg["primaryContainer"]
           print("primaryContainer keys:", sorted(pc.keys()))
           print("container name keys tried:", pc.get("name"), pc.get("containerName"))
           env_names = sorted(e.get("name") for e in pc.get("environment", []))
@@ -105,14 +106,48 @@ jobs:
           print("env var names (no values):", env_names)
           print("secret ref names (no values):", secret_names)
           open("/tmp/container_name", "w").write(pc.get("name") or pc.get("containerName") or "")
+          # The express-gateway response itself carries the task definition
+          # and the network configuration — no ecs:DescribeServices needed
+          # (both were proven denied in run 52316392357).
+          td = cfg.get("taskDefinitionArn", "")
+          net = cfg.get("networkConfiguration", {})
+          print("taskDefinitionArn (from express config):", td)
+          print("network subnets:", ",".join(net.get("subnets", [])))
+          print("network securityGroups:", ",".join(net.get("securityGroups", [])))
+          if td:
+              open("/tmp/taskdef", "w").write(td)
+          open("/tmp/netconf.json", "w").write(json.dumps({
+              "subnets": net.get("subnets", []),
+              "securityGroups": net.get("securityGroups", []),
+              "assignPublicIp": net.get("assignPublicIp", "ENABLED"),
+          }))
           # Structure dump with environment/secret values redacted (C23):
           redacted = json.loads(json.dumps(svc))
-          for cfg in redacted.get("activeConfigurations", []):
-              p = cfg.get("primaryContainer", {})
+          for rcfg in redacted.get("activeConfigurations", []):
+              p = rcfg.get("primaryContainer", {})
               if "environment" in p: p["environment"] = [{k: (v.get("name") if isinstance(v, dict) else "*") for k, v in [("name", e)]} for e in p["environment"]]
               if "secrets" in p: p["secrets"] = [e.get("name") for e in p["secrets"]]
           print("service structure (env/secret values redacted):", json.dumps(redacted)[:2000])
           PY
+          # The express config hides the container NAME; containerOverrides
+          # need it. describe-task-definition is the only sanctioned source.
+          if [ -s /tmp/taskdef ]; then
+            aws ecs describe-task-definition --task-definition "$(cat /tmp/taskdef)" \
+              --region "$AWS_REGION" --output json > /tmp/tdfull.json 2>/tmp/tdfull.err \
+              || echo "RESULT discovery describe-task-definition DENIED: $(head -c 300 /tmp/tdfull.err)"
+            python3 - <<'PY' || true
+          import json
+          try:
+              td = json.load(open("/tmp/tdfull.json"))["taskDefinition"]
+              names = [c.get("name") for c in td.get("containerDefinitions", [])]
+              print("containerDefinitions names:", names)
+              if names and names[0]:
+                  open("/tmp/container_name", "w").write(names[0])
+          except Exception as exc:
+              print("describe-task-definition parse:", exc)
+          PY
+            echo "container name resolved: '$(cat /tmp/container_name 2>/dev/null)'"
+          fi
           aws ecs describe-services --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" \
             --region "$AWS_REGION" --output json > /tmp/svc.json \
             || echo "RESULT discovery describe-services DENIED (will try task-def list fallback)"
@@ -269,8 +304,9 @@ jobs:
         run: |
           set -uo pipefail
           TD=$(cat /tmp/taskdef 2>/dev/null || true)
-          if [ -z "$TD" ] || [ ! -s /tmp/netconf.json ]; then
-            echo "RESULT warm SKIPPED no task definition / network configuration (ecs:DescribeServices + ecs:ListTaskDefinitions denied on the deploy role)"
+          CN=$(cat /tmp/container_name 2>/dev/null || true)
+          if [ -z "$TD" ] || [ ! -s /tmp/netconf.json ] || [ -z "$CN" ]; then
+            echo "RESULT warm SKIPPED taskdef='$(echo $TD)' container='$(echo $CN)' — discovery incomplete (denials above)"
             exit 0
           fi
           python3 - <<'PY' > /tmp/netconf.sh
@@ -316,8 +352,9 @@ jobs:
         run: |
           set -uo pipefail
           TD=$(cat /tmp/taskdef 2>/dev/null || true)
-          if [ -z "$TD" ] || [ ! -s /tmp/netconf.sh ]; then
-            echo "RESULT nse SKIPPED no task definition / network configuration (ecs:DescribeServices + ecs:ListTaskDefinitions denied on the deploy role)"
+          CN=$(cat /tmp/container_name 2>/dev/null || true)
+          if [ -z "$TD" ] || [ ! -s /tmp/netconf.sh ] || [ -z "$CN" ]; then
+            echo "RESULT nse SKIPPED taskdef='$(echo $TD)' container='$(echo $CN)' — discovery incomplete (denials above)"
             exit 0
           fi
           NETCONF=$(cat /tmp/netconf.sh)
@@ -386,6 +423,7 @@ jobs:
         run: |
           set -uo pipefail
           aws cloudwatch describe-alarms --alarm-names RollbackAlarm --region "$AWS_REGION" --output json > /tmp/alarm.json 2>/tmp/alarm.err || true
+          echo "alarm stderr/stdout (raw): $(head -c 400 /tmp/alarm.err)"
           python3 - <<'PY'
           import json
           try:

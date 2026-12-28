@@ -621,12 +621,21 @@ const [beta, setBeta] = useState<number | null>(null);
         </div>
         <div style={card}>
           <div style={label}>Macro Regime Fit</div>
-          <div style={{ fontSize: 22, fontWeight: 700, color: scoreColor(macroFit.score), fontFamily: 'monospace' }}>
-            {macroFit.score}/100
-          </div>
-          <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>
-            {macroFit.regime}
-          </div>
+          {MACRO_REGIME.label.toLowerCase().includes('not established') ? (
+            <>
+              <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-muted)', fontFamily: 'monospace' }}>—</div>
+              <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>UNAVAILABLE</div>
+            </>
+          ) : (
+            <>
+              <div style={{ fontSize: 22, fontWeight: 700, color: scoreColor(macroFit.score), fontFamily: 'monospace' }}>
+                {macroFit.score}/100
+              </div>
+              <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>
+                {macroFit.regime}
+              </div>
+            </>
+          )}
         </div>
       </div>
 

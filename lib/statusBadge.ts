@@ -6,6 +6,7 @@ export type ObservationStatus =
   | "LIVE"
   | "DELAYED"
   | "CACHED"
+  | "RESEARCH"
   | "STALE"
   | "UNAVAILABLE";
 
@@ -42,6 +43,8 @@ export function observationIcon(status: ObservationStatus): string {
       return "◐";
     case "CACHED":
       return "▣";
+    case "RESEARCH":
+      return "◇";
     case "STALE":
       return "▲";
     case "UNAVAILABLE":

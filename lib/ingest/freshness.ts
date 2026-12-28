@@ -11,7 +11,12 @@
  * FRESH, however recent its timestamps look.
  */
 
-import { FEED_LICENCE_REGISTER, feedLicenceRow, feedPublicEligible } from "@/lib/licensing";
+import {
+  FEED_LICENCE_REGISTER,
+  feedLicenceRow,
+  feedPublicEligible,
+  feedResearchServeEligible,
+} from "@/lib/licensing";
 
 export type FreshnessVerdict =
   | "FRESH"
@@ -19,6 +24,7 @@ export type FreshnessVerdict =
   | "MISSING"
   | "NOT_CONFIGURED"
   | "UNLICENSED"
+  | "RESEARCH"
   | "UNKNOWN_FEED";
 
 export interface FeedFreshness {
@@ -51,8 +57,10 @@ export function evaluateFreshness(
   input: FreshnessInput,
   now: Date,
   presentEnv: ReadonlySet<string>,
+  researchGateEnabled = false,
 ): FeedFreshness {
   const row = feedLicenceRow(feedId);
+  const researchServe = feedResearchServeEligible(feedId, presentEnv, researchGateEnabled);
   const base = {
     feedId,
     attribution: row?.attribution ?? "",
@@ -64,6 +72,16 @@ export function evaluateFreshness(
     publicEligible: feedPublicEligible(feedId, presentEnv),
   };
   if (!row) return { ...base, verdict: "UNKNOWN_FEED" };
+  if (researchServe) {
+    if (row.requiresKey && !presentEnv.has(row.requiresKey) && !(feedId === "coingecko-demo-crypto" && presentEnv.has("COINGECKO_API_KEY"))) {
+      return { ...base, verdict: "NOT_CONFIGURED" };
+    }
+    if (!input.lastFetchedAt || base.pipelineAgeMs === null) {
+      return { ...base, verdict: "RESEARCH" };
+    }
+    const verdict = base.pipelineAgeMs > row.freshnessBudgetMs ? "STALE" : "RESEARCH";
+    return { ...base, verdict };
+  }
   if (!row.publicSurface || row.display !== "licensed" || row.derived !== "licensed") {
     return { ...base, verdict: "UNLICENSED" };
   }
@@ -82,6 +100,7 @@ export function buildFreshnessReport(
   inputs: readonly (FreshnessInput & { feedId: string })[],
   now: Date,
   presentEnv: ReadonlySet<string>,
+  researchGateEnabled = false,
 ): FeedFreshness[] {
   const byId = new Map(inputs.map((i) => [i.feedId, i]));
   return FEED_LICENCE_REGISTER.map((row) =>
@@ -90,6 +109,7 @@ export function buildFreshnessReport(
       byId.get(row.id) ?? { lastObservedAt: null, lastFetchedAt: null },
       now,
       presentEnv,
+      researchGateEnabled,
     ),
   );
 }

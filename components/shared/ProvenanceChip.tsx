@@ -20,11 +20,13 @@
 
 import type { PresentationState } from '../../lib/pricePresentation';
 
-export type ProvenanceState = 'live' | 'cached' | 'reference' | 'unavailable' | 'derived';
+export type ProvenanceState = 'live' | 'cached' | 'delayed' | 'research' | 'reference' | 'unavailable' | 'derived';
 
 const STYLES: Record<ProvenanceState, { bg: string; border: string; color: string; label: string }> = {
   live: { bg: 'rgba(34,197,94,0.10)', border: 'rgba(34,197,94,0.35)', color: '#22C55E', label: 'LIVE' },
   cached: { bg: 'rgba(251,146,60,0.10)', border: 'rgba(251,146,60,0.35)', color: '#FB923C', label: 'CACHED' },
+  delayed: { bg: 'rgba(251,146,60,0.10)', border: 'rgba(251,146,60,0.35)', color: '#FB923C', label: 'DELAYED' },
+  research: { bg: 'rgba(251,146,60,0.10)', border: 'rgba(251,146,60,0.35)', color: '#FB923C', label: 'RESEARCH' },
   reference: { bg: 'rgba(212,175,55,0.10)', border: 'rgba(212,175,55,0.35)', color: '#D4AF37', label: 'REFERENCE' },
   unavailable: { bg: 'rgba(100,116,139,0.10)', border: 'rgba(100,116,139,0.35)', color: '#94A3B8', label: 'UNAVAILABLE' },
   derived: { bg: 'rgba(96,165,250,0.10)', border: 'rgba(96,165,250,0.35)', color: '#60A5FA', label: 'DERIVED' },
@@ -41,6 +43,8 @@ export function chipStateForPresentation(state: PresentationState): ProvenanceSt
   switch (state) {
     case 'live': return 'live';
     case 'cached': return 'cached';
+    case 'delayed': return 'delayed';
+    case 'research': return 'research';
     case 'derived': return 'derived';
     case 'static': return 'reference';
     default: return 'unavailable';

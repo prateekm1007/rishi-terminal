@@ -53,13 +53,13 @@ export default function BondsPage() {
       // status via the ONE presentation owner; live and cached are
       // tracked separately (ytmIsLive / ytmIsCached).
       const ytmState = presentationState(liveData);
-      if (ytmState === 'live' || ytmState === 'cached') {
+      if (ytmState === 'live' || ytmState === 'cached' || ytmState === 'delayed' || ytmState === 'research') {
         return {
           ...bond,
           ytm: liveData!.price as number,
           change24h: liveData!.change,
           ytmIsLive: ytmState === 'live',
-          ytmIsCached: ytmState === 'cached',
+          ytmIsCached: ytmState === 'cached' || ytmState === 'delayed' || ytmState === 'research',
           maturity: bondMaturityState(bond.maturityDate),
         };
       }
@@ -119,7 +119,7 @@ export default function BondsPage() {
     { label: t('bonds.usTreasuries'), count: ustreas.length,            color: '#34d399',             bg: 'rgba(52,211,153,0.08)',  border: 'rgba(52,211,153,0.2)' },
     {
       label: t('bonds.avgYtm'),
-      count: loading ? '...' : (avgYTM === null ? '—' : avgYTM + '%'),
+      count: avgYTM === null ? '—' : avgYTM + '%',
       color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.2)',
       chip: observedYtms.length > 0 ? `${cachedYtms.length === 0 ? 'LIVE' : 'CACHED'} ${observedYtms.length}/${enrichedBonds.length}` : 'UNAVAILABLE',
       chipState: observedYtms.length > 0 ? (cachedYtms.length === 0 ? 'live' : 'cached') : 'reference',
@@ -196,8 +196,8 @@ export default function BondsPage() {
                   padding: '12px 16px',
                 }}
               >
-                <div style={{ fontSize: 9, fontFamily: 'monospace', color: 'var(--text-muted)', marginBottom: 4, letterSpacing: 1, display: 'flex', alignItems: 'center' }}>
-                  <span>{stat.label.toUpperCase()}</span>
+                <div style={{ fontSize: 9, fontFamily: 'monospace', color: 'var(--text-muted)', marginBottom: 4, letterSpacing: 1, display: 'flex', alignItems: 'center', whiteSpace: 'nowrap' }}>
+                  <span style={{ whiteSpace: 'nowrap' }}>{stat.label.toUpperCase()}</span>
                   {stat.chip && stat.chipState && (
                     <ProvenanceChip state={stat.chipState} label={stat.chip} title={stat.title ?? (stat.chipState === 'live' ? 'Average over live yields only' : stat.chipState === 'cached' ? 'Average over cached stored yields only' : 'Static reference dataset — illustrative')} />
                   )}
@@ -222,7 +222,7 @@ export default function BondsPage() {
 
       <div className="content-wrapper" style={{ padding: '28px 24px' }}>
         <div className="yield-curve-placeholder" data-yield-curve-placeholder>
-          Yield Curve Area — Withheld in Prod State. Static reference yields withheld; render empty dashed container until live yield series connect.
+          — UNAVAILABLE. Yield data unavailable until live observations arrive.
         </div>
 
         {/* Filters */}

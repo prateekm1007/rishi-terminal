@@ -14,7 +14,7 @@ export function subTabsForPath(pathname: string): ShellSubTab[] {
       { href: "/pulse?tab=brief", label: "Daily Brief" },
       { href: "/pulse?tab=breadth", label: "Breadth" },
       { href: "/pulse?tab=blocks", label: "Block Deals" },
-      { href: "/pulse/markets", label: "Markets → /pulse/markets" },
+      { href: "/pulse/markets", label: "World Markets" },
     ];
   }
   if (pathname.startsWith("/stock/")) {

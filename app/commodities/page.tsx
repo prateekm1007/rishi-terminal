@@ -211,7 +211,7 @@ export default function CommoditiesPage() {
                 </div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                   <div style={{ fontSize: 20, fontFamily: 'monospace', fontWeight: 700, color: stat.color }}>
-                    {loading ? '—' : stat.data?.price === null || stat.data?.price === undefined ? 'Unavailable' : stat.data ? stat.prefix + stat.data.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}
+                    {stat.data?.price === null || stat.data?.price === undefined || !stat.data ? '—' : stat.prefix + stat.data.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
                   {!loading && stat.data && (
                     <div style={{ fontSize: 11, fontFamily: 'monospace', color: stat.data.change24h === null || stat.data.change24h === undefined ? 'var(--text-muted)' : changeColor(stat.data.change24h) }}>

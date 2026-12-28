@@ -30,22 +30,24 @@ export function TickerStrip() {
 
   return (
     <div className="shell-row2 shell-ticker" data-ticker-strip>
-      <div className="shell-ticker-badge">
+      <div className="shell-ticker-badge" data-ticker-status>
         <StatusBadge axis="observation" status={observation} />
         <span className="shell-ticker-label">{label}</span>
       </div>
-      <div className="animate-ticker shell-ticker-track">
-        {[...TICKER_SYMS, ...TICKER_SYMS].map((sym, i) => {
-          const face = tickerRowFace(prices[sym], { usd: USD.has(sym) });
-          return (
-            <span key={`${sym}-${i}`} className="shell-ticker-item" data-ticker-symbol={sym}>
-              <span className="shell-ticker-sym">{sym === "NIFTY50" ? "NIFTY 50" : sym}</span>
-              <span className="shell-ticker-val">{face.value}</span>
-              <span className="shell-ticker-chg">{face.change}</span>
-              <span className="shell-ticker-attr">{face.attribution}</span>
-            </span>
-          );
-        })}
+      <div className="shell-ticker-track" data-ticker-track>
+        <div className="animate-ticker shell-ticker-marquee">
+          {[...TICKER_SYMS, ...TICKER_SYMS].map((sym, i) => {
+            const face = tickerRowFace(prices[sym], { usd: USD.has(sym) });
+            return (
+              <span key={`${sym}-${i}`} className="shell-ticker-item" data-ticker-symbol={sym}>
+                <span className="shell-ticker-sym">{sym === "NIFTY50" ? "NIFTY 50" : sym}</span>
+                <span className="shell-ticker-val">{face.value}</span>
+                <span className="shell-ticker-chg">{face.change}</span>
+                <span className="shell-ticker-attr">{face.attribution}</span>
+              </span>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

@@ -119,12 +119,10 @@ describe("news aggregation: markets by default, publisher links for Google items
     expect(liveNewsFeedCount(undefined)).toBe(feeds.length);
   });
 
-  it("explicit ALL includes SPORTS (the /news page filters client-side); SPORTS selects only SPORTS", () => {
-    expect(selectRssFeeds("ALL").some((f) => f.region === "SPORTS")).toBe(true);
+  it("explicit ALL excludes SPORTS; SPORTS selects no public finance feeds", () => {
+    expect(selectRssFeeds("ALL").some((f) => f.region === "SPORTS")).toBe(false);
     expect(liveNewsFeedCount("ALL")).toBe(selectRssFeeds("ALL").length);
-    const sports = selectRssFeeds("SPORTS");
-    expect(sports.length).toBeGreaterThan(0);
-    expect(sports.every((f) => f.region === "SPORTS")).toBe(true);
+    expect(selectRssFeeds("SPORTS")).toEqual([]);
   });
 
   it("a Google News item links to its publisher via the RSS <source url>", () => {
@@ -150,7 +148,8 @@ describe("news aggregation: markets by default, publisher links for Google items
     ).toBe("https://news.google.com/rss/articles/XYZ?oc=5");
   });
 
-  it("the /news page fetches region=ALL so its SPORTS tab keeps its data", () => {
-    expect(read("lib/newsApi.ts")).toContain("/api/news?region=ALL");
+  it("the /news page fetches the finance-only aggregate", () => {
+    expect(read("lib/newsApi.ts")).toContain("/api/news");
+    expect(read("lib/newsApi.ts")).not.toContain("/api/news?region=ALL");
   });
 });

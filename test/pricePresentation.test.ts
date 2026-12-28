@@ -26,6 +26,11 @@ describe("presentationState — server status drives the tile", () => {
     expect(presentationState({ price: 88.5, status: "CACHED", source: "fred-csv" })).toBe("cached");
   });
 
+  it("RESEARCH / DELAYED with a valid price stay visible and never live", () => {
+    expect(presentationState({ price: 101.2, status: "RESEARCH", source: "fmp" })).toBe("research");
+    expect(presentationState({ price: 101.2, status: "DELAYED", source: "yahoo" })).toBe("delayed");
+  });
+
   it("DERIVED with a valid price → derived (never live)", () => {
     expect(presentationState({ price: 7.1, status: "DERIVED", source: "yahoo-etf-proxy" })).toBe("derived");
   });

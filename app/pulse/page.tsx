@@ -168,7 +168,7 @@ function PulseTabSync({ onTab }: { onTab: (tab: string) => void }) {
   const searchParams = useSearchParams();
   useEffect(() => {
     const t = searchParams.get('tab');
-    if (t) onTab(t);
+    onTab(t && t.length > 0 ? t : 'macro');
   }, [searchParams, onTab]);
   return null;
 }
@@ -1168,7 +1168,7 @@ export default function MarketPulsePage() {
         {tab === 'markets' && (
           <div className="bento-card">
             <p style={{ marginBottom: 12 }}>World Markets Command Center is a distinct route.</p>
-            <Link href="/pulse/markets">Open /pulse/markets</Link>
+            <Link href="/pulse/markets">Open World Markets</Link>
           </div>
         )}
 

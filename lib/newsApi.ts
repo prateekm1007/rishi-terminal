@@ -37,15 +37,14 @@ export function formatAbsoluteNewsTime(pubDate: string): string | null {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
-  });
+  }).replace(/\\+$/g, '');
 }
 
 export async function fetchAllNews(): Promise<LiveNewsItem[]> {
   try {
-    // region=ALL: the /news page filters regions client-side (SPORTS tab
-    // included). The plain no-region aggregate is markets-only since the
-    // 2026-12-27 full-tab audit (homepage panel reads that default).
-    const res = await fetch('/api/news?region=ALL', {
+    // Finance-only allowlist: /news no longer offers a SPORTS tab.
+    // The no-region aggregate is markets-only (homepage panel).
+    const res = await fetch('/api/news', {
       cache: 'no-store',
       signal: AbortSignal.timeout(12000),
     });

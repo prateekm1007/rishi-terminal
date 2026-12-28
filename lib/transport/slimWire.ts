@@ -77,6 +77,13 @@ export interface SlimStockRow {
    *  P0-2: null = never observed; renders "—", never a placeholder 0. */
   pe: number | null;
   roe: number | null;
+  /** Seed price/book-value ratio (display only; null when either input
+   *  is unobserved). Live surfaces prefer live price / live book value. */
+  pb: number | null;
+  /** Seed ROCE; placeholder zeros stay as recorded here and are nulled
+   *  at render (positiveOrNull) — Compare must never print "ROCE 0.0"
+   *  for a missing observation (live audit 2026-12-28 P0-2). */
+  roce: number | null;
   mktcap: number;
   de: number | null;
   revcagr: number;
@@ -102,6 +109,8 @@ export interface ScreenerPickerRow {
   pe: number | null;
   /** P0-2: null = never observed. */
   roe: number | null;
+  /** P2-4 (live audit 2026-12-28): P/B column — null = never observed. */
+  pb: number | null;
   mktcap: number;
   /** P0-2: null = never observed / banking-inapplicable. */
   de: number | null;
@@ -177,6 +186,8 @@ export function encodeSlimIndex(rows: SlimStockRow[]): SlimWirePayload {
     })),
     pe: row.pe,
     roe: row.roe,
+    pb: row.pb,
+    roce: row.roce,
     mktcap: row.mktcap,
     de: row.de,
     revcagr: row.revcagr,
@@ -212,6 +223,8 @@ export function decodeSlimIndex(wire: SlimWirePayload): SlimStockRow[] {
       summaryScores: row.summaryScores.map(score),
       pe: row.pe,
       roe: row.roe,
+      pb: row.pb,
+      roce: row.roce,
       mktcap: row.mktcap,
       de: row.de,
       revcagr: row.revcagr,
@@ -231,6 +244,7 @@ export function toScreenerRows(rows: SlimStockRow[]): ScreenerPickerRow[] {
     dataQuality: row.dataQuality,
     pe: row.pe,
     roe: row.roe,
+    pb: row.pb,
     mktcap: row.mktcap,
     de: row.de,
     revcagr: row.revcagr,

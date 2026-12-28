@@ -130,7 +130,12 @@ export default function CryptoPage() {
     if (/stable/i.test(raw)) return 'Stablecoins';
     return raw;
   };
-  const sectors = ['All', 'Layer 1', 'DeFi', 'Stablecoins', ...Array.from(new Set(CRYPTO_ASSETS.map(c => categoryOf(c.sector))))].filter((v, i, a) => a.indexOf(v) === i);
+  // P2-7/P1 (live audit 2026-12-28): pills exist only for categories the
+  // served list actually contains — the old static list always rendered
+  // "Stablecoins" even with zero stablecoins in the list.
+  const presentCategories = Array.from(new Set(CRYPTO_ASSETS.map(c => categoryOf(c.sector))));
+  const preferredCategories = ['Layer 1', 'DeFi', 'Stablecoins'];
+  const sectors = ['All', ...preferredCategories.filter(c => presentCategories.includes(c)), ...presentCategories.filter(c => !preferredCategories.includes(c))];
   const filtered = sector === 'All' ? CRYPTO_ASSETS : CRYPTO_ASSETS.filter(c => categoryOf(c.sector) === sector);
   const rowsAreCached = stateCounts.cached > 0 && stateCounts.live === 0;
   const kpiState = (hasValue: boolean): 'live' | 'cached' | 'unavailable' =>

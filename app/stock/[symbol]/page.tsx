@@ -332,6 +332,7 @@ export default async function StockPage({ params }: StockPageProps) {
         initialPeerPrices={initialPeerPrices}
         renderedAtMs={renderedAtMs}
         parallel={parallel}
+        hasLedgerVerdict={showLedgerVerdict}
       />
       {/* AUDIT 2026-12-27: the ledger's own record for this symbol, shown
           only when this page cannot produce one itself. */}

@@ -121,7 +121,7 @@ export function PeerComparison({ stock, peers, initialPrices }: Props) {
                 </td>
                 <td style={{ padding: '10px 12px', color: 'var(--text-primary)', fontSize: 13, fontWeight: 500 }}>
                   <span title={s.price == null ? "Live price unavailable \u2014 seed prices are never shown as current" : "Live price"}>
-                    {s.price == null ? "\u2014" : safeFixed(s.price)}
+                    {s.price == null ? "\u2014" : "\u20B9" + safeFixed(s.price, 2)}
                   </span>
                 </td>
                 <td style={{ padding: '10px 12px', color: 'var(--text-secondary)', fontSize: 13 }}>

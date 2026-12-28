@@ -56,7 +56,7 @@ export function StockTable({ stocks, sectors, query, onQueryChange, onOpenIntell
   }, [searchText, query.q, onQueryChange]);
 
   const stockSymbols = useMemo(() => stocks.map((s) => s.symbol), [stocks]);
-  const { prices } = useLivePrices(stockSymbols);
+  const { prices, loading: pricesLoading } = useLivePrices(stockSymbols);
 
   const visible = stocks.filter((stock) => {
     const live = prices[stock.symbol];
@@ -139,6 +139,8 @@ export function StockTable({ stocks, sectors, query, onQueryChange, onOpenIntell
                   P/E
                 </button>
               </th>
+              <th>P/B</th>
+              <th>ROE</th>
               <th>Source</th>
               <th>Verdict</th>
             </tr>
@@ -156,7 +158,13 @@ export function StockTable({ stocks, sectors, query, onQueryChange, onOpenIntell
               return (
                 <tr key={stock.symbol}>
                   <td data-label="Symbol">
-                    <Link href={`/stock/${stock.symbol}`} style={{ color: "var(--text-primary)", fontWeight: 700 }}>
+                    {/* WCAG 2.2 AA target-size (axe gate): the symbol link
+                        beside the 28px intelligence badge must itself meet
+                        the 24px minimum — as a bare inline text link it
+                        measured 15px tall with 22.6px neighbour clearance
+                        and failed the /stocks axe scan once the P/B+ROE
+                        columns changed the row geometry. */}
+                    <Link href={`/stock/${stock.symbol}`} style={{ color: "var(--text-primary)", fontWeight: 700, display: "inline-flex", alignItems: "center", minHeight: 24 }}>
                       {stock.symbol}
                     </Link>
                     {onOpenIntelligence && stock.symbol ? (
@@ -167,7 +175,9 @@ export function StockTable({ stocks, sectors, query, onQueryChange, onOpenIntell
                     <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{stock.name}</div>
                   </td>
                   <td data-label="Price">
-                    {livePrice !== null ? (
+                    {livePrice === null && pricesLoading ? (
+                      <span style={{ color: "var(--text-muted)" }} aria-label="Connecting to price feed">…</span>
+                    ) : livePrice !== null ? (
                       // P1 (live audit 2026-12-28): the price cell dropped the
                       // ₹ unit — every other INR price surface on the terminal
                       // prefixes it. Indian grouping keeps 2 decimals.
@@ -182,6 +192,32 @@ export function StockTable({ stocks, sectors, query, onQueryChange, onOpenIntell
                     {stock.pe !== null ? (
                       <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
                         <DataValue sourced={{ value: stock.pe, source: "seed", asOf: null }} digits={1} unit="x" />
+                        {stock.dataQuality === "seed" ? <StatusBadge axis="provenance" kind="SEEDED" /> : null}
+                      </span>
+                    ) : (
+                      <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+                        — <StatusBadge axis="observation" status="UNAVAILABLE" />
+                      </span>
+                    )}
+                  </td>
+                  <td data-label="P/B">
+                    {stock.pb !== null ? (
+                      <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+                        <DataValue sourced={{ value: stock.pb, source: "seed", asOf: null }} digits={1} unit="x" />
+                        {stock.dataQuality === "seed" ? <StatusBadge axis="provenance" kind="SEEDED" /> : null}
+                      </span>
+                    ) : pricesLoading ? (
+                      <span style={{ color: "var(--text-muted)" }}>…</span>
+                    ) : (
+                      <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+                        — <StatusBadge axis="observation" status="UNAVAILABLE" />
+                      </span>
+                    )}
+                  </td>
+                  <td data-label="ROE">
+                    {stock.roe !== null && stock.roe !== 0 ? (
+                      <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+                        <DataValue sourced={{ value: stock.roe, source: "seed", asOf: null }} digits={1} unit="%" />
                         {stock.dataQuality === "seed" ? <StatusBadge axis="provenance" kind="SEEDED" /> : null}
                       </span>
                     ) : (

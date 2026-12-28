@@ -15,7 +15,7 @@ import { useLivePrices } from '@/hooks/useLivePrices';
 import { formatChangePct } from '@/lib/portfolio/valuation';
 import { useLanguage } from '../../lib/language';
 import { fetchHistoryPoints } from '@/components/lab/helpers';
-import { tensionWord, rishiShortName, spreadLabel, compareMarketCapCr, compareFcfYieldPct } from '@/components/lab/compareMatrixFormat';
+import { tensionWord, rishiShortName, spreadLabel, compareMarketCapCr, compareFcfYieldPct, selectSectorPeers, positiveOrNull, explicitOrNull } from '@/components/lab/compareMatrixFormat';
 import type { HistoryPoint } from '@/components/lab/helpers';
 import {
   RadarChart,
@@ -235,14 +235,12 @@ export default function CompareTab({ rows }: Props) {
     } catch {}
   }
 
-  const peerSuggestions = useMemo(() => {
-    if (symbols.length === 0) return [];
-    const sectors = [...new Set(symbols.map(s => rowMap.get(s)?.sector).filter(Boolean))];
-    return rows
-      .filter(s => sectors.includes(s.sector) && !symbols.includes(s.symbol))
-      .slice(0, 5)
-      .map(s => s.symbol);
-  }, [symbols, rowMap]);
+  // P2-5 (live audit 2026-12-28): same-sector peers by market cap, not
+  // the first five registry rows (alphabetical junk: 5PAISA, ABSLAMC…).
+  const peerSuggestions = useMemo(
+    () => selectSectorPeers(rows, symbols, 5),
+    [rows, symbols],
+  );
 
   const { prices, loading } = useLivePrices(symbols);
 
@@ -294,7 +292,9 @@ export default function CompareTab({ rows }: Props) {
         // T14/N1: P/B from the live quote and book value only — the seed
         // price is never presented as current.
         const bookValue = bulkFund[row.symbol]?.bookValue;
-        const pb = live && bookValue && bookValue > 0 ? live / bookValue : 0;
+        // P0-2: an unobserved P/B is null ("—"), never the fabricated 0.0
+        // the live audit caught for TCS/360ONE in Compare.
+        const pb = live && bookValue && bookValue > 0 ? live / bookValue : null;
 
         // Extract pillar scores by matching full names
         const pillarScores: Record<string, number | null> = {};
@@ -309,11 +309,17 @@ export default function CompareTab({ rows }: Props) {
           sector: row.sector ?? '—',
           live,
           changePct: chg,
-          pe: bulkFund[row.symbol]?.pe ?? row.pe ?? 0,
+          // P0-2: live bulk fundamentals win, the row field is the
+          // fallback, and a placeholder zero (seed pe/roe/roce = 0 rows)
+          // is MISSING — null renders "—", never "0.0". ROCE previously
+          // had NO row fallback at all, so TCS (seed ROCE 48) showed 0.0
+          // whenever the bulk feed missed. D/E keeps an explicit 0:
+          // zero debt is a real measurement.
+          pe: positiveOrNull(bulkFund[row.symbol]?.pe) ?? positiveOrNull(row.pe),
           pb,
-          roe: bulkFund[row.symbol]?.roe ?? row.roe ?? 0,
-          roce: bulkFund[row.symbol]?.roce ?? 0,
-          de: row.de ?? 0,
+          roe: positiveOrNull(bulkFund[row.symbol]?.roe) ?? positiveOrNull(row.roe),
+          roce: positiveOrNull(bulkFund[row.symbol]?.roce) ?? positiveOrNull(row.roce),
+          de: explicitOrNull(row.de),
           fcfYield,
           mktcap: liveMktcap,
           consensus: row.consensus,
@@ -805,7 +811,7 @@ export default function CompareTab({ rows }: Props) {
                         </div>
                       </div>
                     </td>
-                    <td style={{ ...tdStyle, color: 'var(--text-primary)' }}>{e.live !== null ? e.live.toLocaleString('en-IN') : '\u2014'}</td>
+                    <td style={{ ...tdStyle, color: 'var(--text-primary)' }}>{e.live !== null ? '\u20B9' + e.live.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '\u2014'}</td>
                     <td style={{ ...tdStyle, color: e.changePct === null ? 'var(--text-muted)' : changeColor(e.changePct), fontWeight: 700 }}>
                       {formatChangePct(e.changePct, 1)}
                     </td>
@@ -813,12 +819,12 @@ export default function CompareTab({ rows }: Props) {
                     <td style={{ ...tdStyle, textAlign: 'center' }}>
                       <span style={{ fontWeight: 900, fontSize: 14, color: scoreColor(e.consensus) }}>{displayScore(e.consensus)}</span>
                     </td>
-                    <td style={{ ...tdStyle, color: e.pe > 0 ? metricColor(e.pe, 15, 30) : 'var(--text-muted)' }}>{fmt(e.pe, 1)}</td>
-                    <td style={{ ...tdStyle, color: e.pb > 0 ? metricColor(e.pb, 1.5, 4) : 'var(--text-muted)' }}>{fmt(e.pb, 1)}</td>
-                    <td style={{ ...tdStyle, color: metricColor(e.roe, 12, 20) }}>{fmt(e.roe, 1)}</td>
-                    <td style={{ ...tdStyle, color: metricColor(e.roce, 15, 25) }}>{fmt(e.roce, 1)}</td>
-                    <td style={{ ...tdStyle, color: e.de > 1 ? 'var(--neg-fg)' : e.de > 0 ? 'var(--accent)' : 'var(--accent)' }}>{fmt(e.de, 2)}</td>
-                    <td style={{ ...tdStyle, color: metricColor(e.fcfYield, 2, 5) }}>{fmt(e.fcfYield, 1)}</td>
+                    <td style={{ ...tdStyle, color: e.pe !== null ? metricColor(e.pe, 15, 30) : 'var(--text-muted)' }}>{fmt(e.pe, 1)}</td>
+                    <td style={{ ...tdStyle, color: e.pb !== null ? metricColor(e.pb, 1.5, 4) : 'var(--text-muted)' }}>{fmt(e.pb, 1)}</td>
+                    <td style={{ ...tdStyle, color: e.roe !== null ? metricColor(e.roe, 12, 20) : 'var(--text-muted)' }}>{fmt(e.roe, 1)}</td>
+                    <td style={{ ...tdStyle, color: e.roce !== null ? metricColor(e.roce, 15, 25) : 'var(--text-muted)' }}>{fmt(e.roce, 1)}</td>
+                    <td style={{ ...tdStyle, color: e.de === null ? 'var(--text-muted)' : e.de > 1 ? 'var(--neg-fg)' : 'var(--accent)' }}>{fmt(e.de, 2)}</td>
+                    <td style={{ ...tdStyle, color: e.fcfYield !== null ? metricColor(e.fcfYield, 2, 5) : 'var(--text-muted)' }}>{fmt(e.fcfYield, 1)}</td>
                     <td style={{ ...tdStyle, textAlign: 'center', fontSize: 10, color: e.tensionSpread != null && e.tensionSpread > 40 ? 'var(--neg-fg)' : 'var(--text-muted)' }}>
                       {tensionWord(e.tension)} <span style={{ color: 'var(--text-ghost)' }}>({spreadLabel(e.tensionSpread)})</span>
                     </td>
@@ -834,7 +840,7 @@ export default function CompareTab({ rows }: Props) {
               </tbody>
             </table>
           </div>
-          <div style={{ marginTop: 10, fontSize: 10, color: 'var(--text-ghost)' }}>{enriched.length} stocks × 15 cols · Disagreement: {disagreementIndex}</div>
+          <div style={{ marginTop: 10, fontSize: 10, color: 'var(--text-ghost)' }}>{enriched.length} stocks × 15 cols · Disagreement: {disagreementIndex ?? '\u2014 not observed'}</div>
         </div>
       )}
 
@@ -1034,19 +1040,19 @@ export default function CompareTab({ rows }: Props) {
                         {e.symbol}
                       </td>
                       {cells.map((c, j) => {
-                        const displayVal = c.inv ? Math.max(0, c.hi - c.val + c.lo) : c.val;
+                        const observed = typeof c.val === 'number' && Number.isFinite(c.val) && c.val > 0;
                         return (
                           <td
                             key={j}
                             style={{
                               ...tdStyle,
-                              background: heatBg(c.inv ? Math.max(0, c.hi - c.val + c.lo) : c.val, c.lo, c.hi),
+                              background: observed ? heatBg(c.inv ? Math.max(0, c.hi - c.val + c.lo) : c.val, c.lo, c.hi) : 'transparent',
                               fontFamily: 'monospace',
                               fontWeight: 600,
                               color: 'var(--text-primary)',
                             }}
                           >
-                            {c.val > 0 ? c.val.toFixed(c.val > 10 ? 0 : 1) : '—'}
+                            {observed ? c.val.toFixed(c.val > 10 ? 0 : 1) : '—'}
                           </td>
                         );
                       })}

@@ -303,6 +303,9 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
               </div>
             </div>
             <div style={{ fontSize: 11, fontWeight: 700, color: '#D4AF37', marginBottom: 12 }}>TECHNICAL EDGE</div>
+            {technicalEdge.length === 0 && (
+              <div style={{ fontSize: 11, color: '#94A3B8', marginBottom: 12 }}>Unavailable — no sourced on-chain or technical observations for this asset yet.</div>
+            )}
             {technicalEdge.map((te, i) => {
               const good = te.stockVal !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
               return (
@@ -543,6 +546,9 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
             {/* Technical Edge */}
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>TECHNICAL EDGE ANALYSIS</div>
+              {technicalEdge.length === 0 && (
+                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Unavailable — no sourced on-chain or technical observations for this asset yet; nothing is estimated.</div>
+              )}
               {technicalEdge.map((te, i) => {
                 const good = te.stockVal !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
                 return (
@@ -671,6 +677,9 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
             )}
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>TECHNICAL EDGE</div>
+              {technicalEdge.length === 0 && (
+                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Unavailable — no sourced on-chain or technical observations for this asset yet; nothing is estimated.</div>
+              )}
               {technicalEdge.map((te, i) => {
                 const good = te.stockVal !== null && (te.higherIsBetter ? te.stockVal > te.sectorAvg : te.stockVal < te.sectorAvg);
                 return (

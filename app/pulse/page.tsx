@@ -461,6 +461,7 @@ export default function MarketPulsePage() {
   }, [dynamicStances]);
 
   const regime = MACRO_REGIME;
+  const regimeNotEstablished = /not established/i.test(regime.label || 'Not established');
   const brief = getDailyBrief();
 
   // PULSE-ADVICE (founder direction, 2026-10-10): a DESCRIPTIVE regime
@@ -553,24 +554,34 @@ export default function MarketPulsePage() {
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 2, fontFamily: 'var(--font-mono)' }}>{t('pulse.consensusScore')}</div>
               <div style={{ marginTop: 4, fontSize: 16, fontWeight: 800, color: 'var(--info-cyan)', fontFamily: 'var(--font-mono)' }}>
-                {/not established/i.test(regime.label || 'Not established')
+                {regimeNotEstablished
                   ? '— UNAVAILABLE'
                   : `${consensus.avgAgreement} / 100 · Disagreement Index: ${consensus.spread}`}
               </div>
               <div style={{ marginTop: 6, fontSize: 11, color: 'var(--text-secondary)' }}>
-                {/not established/i.test(regime.label || 'Not established')
+                {regimeNotEstablished
                   ? 'Council Consensus withheld while the macro regime is not established'
                   : `Council Consensus · ${consensus.label}`}
               </div>
             </div>
           </div>
 
-          <div style={{ marginTop: 14, height: 8, background: 'rgba(51,65,85,0.3)', borderRadius: 999, overflow: 'hidden' }}>
-            <div style={{ width: Math.min(100, Math.max(0, consensus.spread)) + '%', height: '100%', background: consensus.spread >= 55 ? 'var(--red)' : consensus.spread >= 35 ? 'var(--amber)' : 'var(--green)', borderRadius: 999 }} />
-          </div>
+          {/* P1-7 (live audit 2026-12-28): when the consensus score is
+              UNAVAILABLE the filled bar and the "mixed read" prose must
+              not render either — a 25-30% green bar under "— UNAVAILABLE"
+              read as a measurement. */}
+          {!regimeNotEstablished && (
+            <div style={{ marginTop: 14, height: 8, background: 'rgba(51,65,85,0.3)', borderRadius: 999, overflow: 'hidden' }}>
+              <div style={{ width: Math.min(100, Math.max(0, consensus.spread)) + '%', height: '100%', background: consensus.spread >= 55 ? 'var(--red)' : consensus.spread >= 35 ? 'var(--amber)' : 'var(--green)', borderRadius: 999 }} />
+            </div>
+          )}
 
           <div style={{ marginTop: 14, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-            <span style={{ color: 'var(--accent-gold)', fontWeight: 700 }}>{t('pulse.councilRegimeRead')}</span> {regimeRead}
+            {regimeNotEstablished ? (
+              <>Council regime read withheld while the macro regime is not established — no consensus score is shown rather than a partial one.</>
+            ) : (
+              <><span style={{ color: 'var(--accent-gold)', fontWeight: 700 }}>{t('pulse.councilRegimeRead')}</span> {regimeRead}</>
+            )}
           </div>
         </div>
 
@@ -676,7 +687,7 @@ export default function MarketPulsePage() {
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1.6 }}>{ind.description}</div>
                   <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 10, fontFamily: 'var(--font-mono)' }}>
-                    {t('pulse.macro.asOfLabel')} {ind.asOf} · {ind.trendValue}
+                    {t('pulse.macro.asOfLabel')} {ind.asOf}{ind.trendValue ? ` \u00B7 ${ind.trendValue}` : ''}
                   </div>
                 </div>
               ))}
@@ -781,6 +792,11 @@ export default function MarketPulsePage() {
               </div>
             </div>
 
+            {regimeNotEstablished ? (
+              <div className="card-unified" style={{ padding: 18, fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                Sector rotation scores are withheld while the macro regime is not established ({regime.sublabel}). No sector consensus, spread or bias is shown rather than unverified drivers.
+              </div>
+            ) : (
             <div className="card-unified" style={{ padding: 0, overflow: 'hidden' }}>
               <div style={{ overflowX: 'auto' }}>
                 <table className="table-sacred" style={{ fontSize: 12 }}>
@@ -853,6 +869,7 @@ export default function MarketPulsePage() {
                 </table>
               </div>
             </div>
+            )}
           </div>
         )}
 
@@ -868,6 +885,11 @@ export default function MarketPulsePage() {
               </div>
             </div>
 
+            {HISTORICAL_CORRELATIONS.filter((c: any) => activeLens === 'None' ? true : activeLens === 'All' || c.philosopher === activeLens || c.philosopher === 'All').every((c: any) => c.winRate === null && c.avgReturn === null && c.instances === null) && (
+              <div style={{ background: 'rgba(17,24,39,0.85)', border: '1px solid rgba(30,41,59,0.8)', borderRadius: 10, padding: '12px 18px', marginBottom: 16, fontSize: 12, color: 'var(--text-secondary)' }}>
+                Statistics unavailable — no verified ledger outcomes are recorded yet, so win rate / average return / instances render as an em dash (missing data, never zero).
+              </div>
+            )}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
               {HISTORICAL_CORRELATIONS
                 .filter((c: any) => activeLens === 'None' ? true : activeLens === 'All' || c.philosopher === activeLens || c.philosopher === 'All')
@@ -1122,6 +1144,9 @@ export default function MarketPulsePage() {
                     </tr>
                   </thead>
                   <tbody>
+                    {(blocks?.deals || []).length === 0 && (
+                      <tr><td colSpan={7} style={{ padding: '16px 12px', color: 'var(--text-muted)', fontSize: 12 }}>No block deals in the latest provider observation — the table is empty rather than padded with stale rows.</td></tr>
+                    )}
                     {(blocks?.deals || []).map((d: any, i: number) => {
                       // R9 §17: a missing pchange renders '—' with no color
                       // claim; a missing side renders a neutral chip — never

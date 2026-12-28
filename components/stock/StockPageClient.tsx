@@ -100,6 +100,12 @@ interface Props {
    *  wisdom rail (null = honest "no parallels detected"). The dataset
    *  and detector live server-side — the client bundle carries neither. */
   parallel: HistoricalParallel | null;
+  /** P0-3 (live audit 2026-12-28): the server page also renders the
+   *  permanent-ledger verdict card below when this page's own verdicts
+   *  are suppressed. The header must not contradict that card on the
+   *  same page ("No verdict — seed data" beside "VERDICT IN THE
+   *  RECORD: 70") — it names the record instead. */
+  hasLedgerVerdict?: boolean;
 }
 
 function normalizeStockTab(raw: string | null): string {
@@ -118,7 +124,7 @@ function StockTabSync({ onTab }: { onTab: (tab: string) => void }) {
   return null;
 }
 
-export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, eliteGraph, initialQuote, initialPeerPrices, renderedAtMs, parallel }: Props) {
+export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, eliteGraph, initialQuote, initialPeerPrices, renderedAtMs, parallel, hasLedgerVerdict = false }: Props) {
   const [activeTab, setActiveTab] = useState('overview');
   const syncTab = useCallback((tab: string) => {
     setActiveTab(tab);
@@ -335,7 +341,9 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                 <span style={{ color: consensus.consensus === null ? 'var(--text-muted)' : scoreColor(consensus.consensus), fontWeight: 600 }}>
                   {allowed
                     ? <>Consensus: {consensus.consensus === null ? '\u2014' : consensus.consensus + '/100'}</>
-                    : 'No verdict — seed data'}
+                    : hasLedgerVerdict
+                      ? 'No verdict on this page — seed data · ledger record below'
+                      : 'No verdict — seed data'}
                 </span>
               </div>
             </div>

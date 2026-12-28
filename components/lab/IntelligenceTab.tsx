@@ -18,6 +18,7 @@ import { useLanguage } from '../../lib/language';
 import InfoTip from '@/components/lab/InfoTip';
 import { computeMacroRegimeFit } from '@/components/lab/helpers';
 import { portfolioSpreadReading, spreadLabelFor } from '@/components/lab/portfolioSpread';
+import { MACRO_REGIME } from '@/data/economyPlus/macroData';
 
 function scoreColor(s: number): string {
   return s >= 75 ? 'var(--accent)' : s >= 55 ? 'var(--accent)' : 'var(--neg-fg)';
@@ -463,14 +464,25 @@ export default function IntelligenceTab({ rows }: Props) {
       <div style={card}>
         <div style={sectionLabel}>{t("intel.macroRegimeFit")}</div>
         <div style={{ padding: 16, background: 'rgba(56,189,248,0.05)', border: '1px solid rgba(56,189,248,0.2)', borderRadius: 8 }}>
-          <div style={{ fontSize: 16, fontWeight: 700, color: macroRegimeFit.color, marginBottom: 12 }}>
-            {macroRegimeFit.label}
+          {/* P0-8 (live audit 2026-12-28): Overview renders "— UNAVAILABLE"
+              for Macro Regime Fit while the regime is not established
+              (MACRO_REGIME). This tab must not contradict it with a
+              "Growth-led" regime call — the sector percentages below are
+              the portfolio's own weights (measured), the regime label is
+              withheld until its inputs are sourced. */}
+          <div style={{ fontSize: 16, fontWeight: 700, color: MACRO_REGIME.label.toLowerCase().includes('not established') ? 'var(--text-muted)' : macroRegimeFit.color, marginBottom: 12 }}>
+            {MACRO_REGIME.label.toLowerCase().includes('not established')
+              ? '\u2014 UNAVAILABLE \u2014 regime not established'
+              : macroRegimeFit.label}
           </div>
+          {MACRO_REGIME.label.toLowerCase().includes('not established') && (
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>{MACRO_REGIME.sublabel}</div>
+          )}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 16 }}>
             <div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 6 }}>{t("intel.cyclicalExposure")}</div>
               <div style={{ fontSize: 24, fontFamily: 'monospace', fontWeight: 900, color: '#F97316' }}>
-                {macroRegimeFit.cyclical}%
+                {macroRegimeFit.hasPricedPositions ? macroRegimeFit.cyclical + '%' : '\u2014'}
               </div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
                 Energy, Banking, Infra, Metals, Auto, Realty
@@ -479,7 +491,7 @@ export default function IntelligenceTab({ rows }: Props) {
             <div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 6 }}>{t("intel.defensiveExposure")}</div>
               <div style={{ fontSize: 24, fontFamily: 'monospace', fontWeight: 900, color: 'var(--accent)' }}>
-                {macroRegimeFit.defensive}%
+                {macroRegimeFit.hasPricedPositions ? macroRegimeFit.defensive + '%' : '\u2014'}
               </div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
                 Pharma, FMCG, Healthcare, Staples, Utilities
@@ -488,7 +500,7 @@ export default function IntelligenceTab({ rows }: Props) {
             <div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 6 }}>Growth Exposure</div>
               <div style={{ fontSize: 24, fontFamily: 'monospace', fontWeight: 900, color: '#38BDF8' }}>
-                {macroRegimeFit.growth}%
+                {macroRegimeFit.hasPricedPositions ? macroRegimeFit.growth + '%' : '\u2014'}
               </div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
                 IT (export-led growth)

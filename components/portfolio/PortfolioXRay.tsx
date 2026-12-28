@@ -265,15 +265,15 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
               <div key={sa.sector} style={{
                 display: "flex", alignItems: "center", gap: "14px",
                 padding: "12px 16px", borderRadius: "10px",
-                background: "rgba(31,41,59,0.5)",
-                border: "1px solid rgba(51,65,85,0.3)",
+                background: "var(--bg-secondary)",
+                border: "1px solid var(--border-subtle)",
               }}>
                 <div style={{
                   width: "10px", height: "10px", borderRadius: "50%",
                   background: sa.color, flexShrink: 0,
                 }} />
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: "13px", fontWeight: 700, color: "#F8FAFC" }}>
+                  <div style={{ fontSize: "13px", fontWeight: 700, color: "var(--text-primary)" }}>
                     {sa.sector}
                   </div>
                   <div style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "2px" }}>
@@ -281,7 +281,7 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
                   </div>
                 </div>
                 <div style={{ width: "140px" }}>
-                  <div style={{ height: "6px", background: "rgba(51,65,85,0.5)", borderRadius: "3px", overflow: "hidden" }}>
+                  <div style={{ height: "6px", background: "var(--border-subtle)", borderRadius: "3px", overflow: "hidden" }}>
                     <div style={{
                       height: "100%", width: sa.pct + "%",
                       background: sa.color, borderRadius: "3px",
@@ -289,11 +289,11 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
                     }} />
                   </div>
                 </div>
-                <div style={{ fontSize: "14px", fontWeight: 800, color: "#F8FAFC", fontFamily: "JetBrains Mono, monospace", minWidth: "52px", textAlign: "right" }}>
+                <div style={{ fontSize: "14px", fontWeight: 800, color: "var(--text-primary)", fontFamily: "JetBrains Mono, monospace", minWidth: "52px", textAlign: "right" }}>
                   {sa.pct.toFixed(1)}%
                 </div>
                 <div style={{ fontSize: "12px", color: "var(--text-muted)", fontFamily: "JetBrains Mono, monospace", minWidth: "100px", textAlign: "right" }}>
-                  {sa.value.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+                  {"\u20B9"}{sa.value.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
                 </div>
               </div>
             ))}

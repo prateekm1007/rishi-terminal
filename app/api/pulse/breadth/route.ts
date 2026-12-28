@@ -120,6 +120,18 @@ export async function GET() {
         // raw counts above carry the truth).
         advanceDeclineRatio: declines > 0 ? parseFloat((advances / declines).toFixed(2)) : null,
       },
+      // Stock-level NSE A/D from the NIFTY 50 row. Null when NSE did not
+      // disclose constituent advances/declines — never coerced to 0.
+      equityBreadth:
+        nifty &&
+        typeof nifty.advances === "number" &&
+        typeof nifty.declines === "number"
+          ? {
+              advances: nifty.advances,
+              declines: nifty.declines,
+              unchanged: typeof nifty.unchanged === "number" ? nifty.unchanged : null,
+            }
+          : null,
       sectors: sectorData,
       generatedAt: new Date().toISOString(),
     }, {

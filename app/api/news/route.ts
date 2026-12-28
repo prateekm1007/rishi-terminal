@@ -31,7 +31,7 @@ async function mergeResearchNews(
     const extra: LiveNewsItem[] = [];
     const now = Date.now();
     for (const item of news.items) {
-      const headline = item.headline.replace(/\\+$/g, '').trim();
+      const headline = item.headline.replace(/\\/g, '').trim();
       if (!headline || seen.has(headline.toLowerCase())) continue;
       seen.add(headline.toLowerCase());
       const observedMs = item.observedAt ? Date.parse(item.observedAt) : NaN;
@@ -66,7 +66,12 @@ export async function GET(req: Request) {
     const region = searchParams.get('region');
 
     const rss = await aggregateLiveNews(region);
-    const all = await mergeResearchNews(rss, region);
+    const merged = await mergeResearchNews(rss, region);
+    // Finance-only allowlist on the public /news surface: SPORTS and any
+    // other non-finance region never leave this route.
+    const all = merged.filter((item) =>
+      item.region === 'INDIA' || item.region === 'GLOBAL' || item.region === 'CRYPTO',
+    );
 
     return NextResponse.json(
       {

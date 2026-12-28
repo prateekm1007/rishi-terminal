@@ -43,12 +43,17 @@ export default function ChatWithRishisPage({ providerOnline: initialOnline = fal
     fetch("/api/runtime/status", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (!cancelled && d && typeof d.chatConfigured === "boolean") {
-          setProviderOnline(d.chatConfigured);
+        // Offline only when runtime status explicitly reports
+        // chatConfigured === false. A failed/unreadable fetch must not
+        // override a live server prop or a previously configured state.
+        if (!cancelled && d && d.chatConfigured === false) {
+          setProviderOnline(false);
+        } else if (!cancelled && d && d.chatConfigured === true) {
+          setProviderOnline(true);
         }
       })
       .catch(() => {
-        if (!cancelled) setProviderOnline(false);
+        /* keep the server-provided chatConfigured value */
       });
     return () => {
       cancelled = true;

@@ -77,6 +77,12 @@ export const nseIndexSchema = z.object({
   yearLow: nseNumeric,
   pe: nseNumeric,
   pb: nseNumeric,
+  // NSE equity-index rows disclose constituent advances/declines.
+  // Sector-index percentChange counts are a different series and must
+  // never be substituted for this stock-level A/D.
+  advances: nseNumeric,
+  declines: nseNumeric,
+  unchanged: nseNumeric,
 });
 
 export const nseAllIndicesSchema = z.object({

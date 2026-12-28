@@ -38,7 +38,7 @@ export function SubTabStrip() {
             tab.href === pathname ||
             current === tab.href ||
             (hrefTab !== null && tabParam === hrefTab) ||
-            (!tabParam && hrefTab === "overview" && tab.href.startsWith(`${pathname}?tab=overview`));
+            (!tabParam && hrefTab === (pathname === "/pulse" ? "macro" : "overview") && tab.href.startsWith(`${pathname}?tab=${pathname === "/pulse" ? "macro" : "overview"}`));
           return (
             <Link
               key={tab.href}

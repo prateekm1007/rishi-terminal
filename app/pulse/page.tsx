@@ -168,7 +168,7 @@ function PulseTabSync({ onTab }: { onTab: (tab: string) => void }) {
   const searchParams = useSearchParams();
   useEffect(() => {
     const t = searchParams.get('tab');
-    onTab(t && t.length > 0 ? t : 'overview');
+    onTab(t && t.length > 0 ? t : 'macro');
   }, [searchParams, onTab]);
   return null;
 }
@@ -205,7 +205,7 @@ export default function MarketPulsePage() {
   const CURRENCY_SENSITIVITY = localeData.CURRENCY_SENSITIVITY;
   const getDailyBrief = localeData.getDailyBrief;
 
-  const [tab, setTab] = useState<PulseTab>('overview');
+  const [tab, setTab] = useState<PulseTab>('macro');
   const [activeLens, setActiveLens] = useState<'None' | 'All' | 'Hayek' | 'Friedman' | 'Keynes'>('None');
 
   const [prices, setPrices] = useState<Record<string, any> | null>(null);

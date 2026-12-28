@@ -36,8 +36,9 @@ export type { SlimStockRow, SlimVerdictSummary, SlimVerdictScore };
 // no-server-only-imports-in-client rule enforce the boundary.
 
 import { STOCKS } from '@/data/stocks';
-import { getStockScore, resolveStockMetrics } from './index';
+import { getStockScore } from './index';
 import { verdictsAllowed } from '@/lib/dataQuality';
+import { overlayVerdict } from '../screener/overlayVerdict';
 import type { FullFundamentals } from '../liveFundamentals';
 import type { Stock } from '../../lib/types';
 
@@ -138,31 +139,28 @@ export function getSlimIndexBySymbol(): Map<string, SlimStockRow> {
 // table, the stat pills, the verdict gate and the detail page all read
 // identical numbers. Symbols without a live observation keep the cached
 // seed row (honestly labelled, verdicts suppressed) — nothing is mixed.
+//
+// P0-1 (live audit 2026-12-28): the verdict half of that resolver now
+// lives in ONE place — lib/screener/overlayVerdict — consumed by this
+// module AND by /stock/[symbol] and /api/rishis/[symbol], so the table
+// and the detail surfaces cannot score the same symbol differently.
 
 /**
  * The slim index with the live-fundamentals overlay applied. Pure: rows
  * for symbols present in `overlay` are recomputed through
- * resolveStockMetrics(symbol, live) — the ONE resolution path — while
- * every other row stays the cached seed row. Deterministic per snapshot.
+ * overlayVerdict (the ONE resolution path all verdict surfaces share)
+ * while every other row stays the cached seed row. Deterministic per
+ * snapshot.
  */
 export function slimIndexWithFundamentals(
   overlay: Map<string, FullFundamentals>,
 ): SlimStockRow[] {
   if (overlay.size === 0) return getSlimIndex();
   return getSlimIndex().map((row) => {
-    const liveEntry = overlay.get(row.symbol);
-    if (!liveEntry) return row;
-    // The resolver's wire type (hooks/useFundamentals) carries the isLive
-    // flag the scoring boundary reads; the server-side overlay entry is
-    // live by construction (static rows never enter the overlay), so the
-    // mapping is explicit here rather than inferred.
-    const live: import('../../hooks/useFundamentals').FullFundamentals = {
-      ...liveEntry,
-      isLive: liveEntry.source !== 'static',
-    };
-    const resolved = resolveStockMetrics(row.symbol, live);
+    const seed = STOCKS[row.symbol];
+    if (!seed) return row;
+    const { report, resolved } = overlayVerdict(seed, overlay);
     if (!resolved) return row;
-    const report = getStockScore(resolved);
     const allowed = verdictsAllowed(report.dataQuality);
     return {
       symbol: row.symbol,

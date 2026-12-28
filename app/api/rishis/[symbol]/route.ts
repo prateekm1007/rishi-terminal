@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { STOCKS } from '@/data/stocks';
 import { normalizeSymbolInput } from '@/lib/registry/validateInput'; // R5: unified input gate (registry + aliases)
-import { getStockScore } from '@/lib/scoring';
+import { overlayVerdict } from '@/lib/screener/overlayVerdict'; // P0-1 cbef6a61: the ONE overlay verdict resolver /stocks scores through
 import { sanitizeConsensus } from '@/lib/consensus/sanitize';
 import { buildEliteKnowledgeGraph } from '@/lib/consensus/eliteGraph';
 import { checkRateLimit } from '@/lib/rateLimit';
+import { getFundamentalsOverlay } from '@/lib/screener/liveOverlay';
 
 /**
  * R3 + Commit M3 + Commit N1 (founder decisions 2026-10-02 — every feature
@@ -64,8 +65,18 @@ export async function GET(
     return NextResponse.json({ error: 'Unknown symbol' }, { status: 404 });
   }
 
-  const consensus = getStockScore(stock);
+  // P0-1 cbef6a61 (live audit 2026-12-28): verdict parity — this route
+  // scores through the SAME overlay-derived report /stocks scores through
+  // (lib/screener/overlayVerdict), never a second seed-only pipeline. A
+  // symbol the overlay covers serves its live consensus here exactly as
+  // the table does; an uncovered symbol keeps the honest seed report
+  // (verdicts suppressed by the data-quality gate). The knowledge graph's
+  // narrative quotes P/E and ROE, so it reads the SAME merged stock the
+  // report was computed from — seed metrics never mix into a live verdict.
+  const verdict = overlayVerdict(stock, await getFundamentalsOverlay());
+  const consensus = verdict.report;
   const sanitized = sanitizeConsensus(consensus);
+  const scoringStock = verdict.resolved?.stock ?? stock;
 
   // N1 (round 3): the knowledge graph is built here on the server — the
   // engine never runs client-side, so callers receive the computed graph
@@ -74,6 +85,6 @@ export async function GET(
     symbol: key,
     totalRishis: consensus.scores.length,
     ...sanitized,
-    knowledgeGraph: buildEliteKnowledgeGraph(stock, sanitized.verdicts),
+    knowledgeGraph: buildEliteKnowledgeGraph(scoringStock, sanitized.verdicts),
   });
 }

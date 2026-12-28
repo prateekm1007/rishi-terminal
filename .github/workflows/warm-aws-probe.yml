@@ -438,17 +438,72 @@ jobs:
         if: ${{ inputs.skip_eventbridge != true }}
         run: |
           set -uo pipefail
-          ROLE='${{ secrets.AWS_ECS_DEPLOY_ROLE_ARN }}'
-          echo "schedule invocation role: $ROLE"
           if [ ! -s /tmp/warmtaskdef ] || [ ! -s /tmp/cluster_arn ] || [ ! -s /tmp/netconf.json ]; then
             echo "RESULT create-schedule SKIPPED — warm task definition or network configuration unavailable (see legs above)"
             exit 0
           fi
+          # v3: run #8 (52360047942) proved create-schedule is permitted but
+          # rejected BOTH the deploy-role ARN with ValidationException: "The
+          # execution role you provide must allow AWS EventBridge Scheduler
+          # to assume the role." Resolve the invocation role from the account
+          # itself: dump both candidates' trust policies (iam:GetRole) and try
+          # each until one validates. rishi-terminal-scheduler-role exists in
+          # the account (iam:ListRoles, run #5) and is tried FIRST.
+          echo "-- invocation role candidates: trust policies (raw, nothing secret)"
+          : > /tmp/role_candidates
+          for RN in rishi-terminal-scheduler-role rishi-terminal-github-deploy-role; do
+            if aws iam get-role --role-name "$RN" --region "$AWS_REGION" --output json > "/tmp/role-$RN.json" 2>"/tmp/role-$RN.err"; then
+              python3 - "$RN" <<'PY'
+          import json, sys
+          rn = sys.argv[1]
+          d = json.load(open(f"/tmp/role-{rn}.json"))["Role"]
+          doc = d.get("AssumeRolePolicyDocument") or {}
+          print(f"RESULT role {rn} Arn={d.get('Arn')}")
+          for st in doc.get("Statement", []):
+              svc = (st.get("Principal") or {}).get("Service", "")
+              print(f"RESULT role {rn} statement effect={st.get('Effect')} principal={svc!r} action={st.get('Action')}"
+                    f" conditions={json.dumps(st.get('Condition', {}))}")
+              if st.get("Effect") == "Allow" and "scheduler.amazonaws.com" in str(svc):
+                  open(f"/tmp/role-{rn}.ok", "w").write(d.get("Arn", ""))
+          if __import__("os").path.exists(f"/tmp/role-{rn}.ok"):
+              with open("/tmp/role_candidates", "a") as f:
+                  f.write(d.get("Arn", "") + "\n")
+          PY
+            else
+              echo "RESULT role $RN get-role DENIED: $(head -c 200 /tmp/role-$RN.err)"
+            fi
+          done
+          if [ ! -s /tmp/role_candidates ]; then
+            echo "RESULT invocation-role NONE — no candidate trust policy allows scheduler.amazonaws.com;"
+            echo "RESULT invocation-role the 30s founder fix: add this statement to rishi-terminal-github-deploy-role's trust policy:"
+            cat <<'JSON'
+          {
+            "Effect": "Allow",
+            "Principal": { "Service": "scheduler.amazonaws.com" },
+            "Action": "sts:AssumeRole",
+            "Condition": {
+              "StringEquals": { "aws:SourceAccount": "182056672179" },
+              "ArnLike": { "aws:SourceArn": "arn:aws:scheduler:ap-southeast-2:182056672179:schedule/rishi-warm/*" }
+            }
+          }
+          JSON
+          fi
           echo "-- schedule group (idempotent; 'already exists' is success)"
           aws scheduler create-schedule-group --name rishi-warm --region "$AWS_REGION" 2>&1 | sed 's/^/RESULT scheduler-group: /' || true
           echo "-- create-or-update the three in-session schedules (target = the warm task definition)"
+          # Try candidates in order per schedule; the first invocation role
+          # that sticks is locked in for the remaining schedules.
+          rm -f /tmp/role_locked
           for spec in "warm-a|cron(45 3 ? * MON-FRI *)|03:45 UTC = 09:15 IST open tick" "warm-b|cron(0,15,30,45 4-9 ? * MON-FRI *)|04:00-09:45 UTC every 15 min" "warm-c|cron(0 10 ? * MON-FRI *)|10:00 UTC = 15:30 IST close tick"; do
             NAME="${spec%%|*}"; REST="${spec#*|}"; EXPR="${REST%%|*}"; WHEN="${REST#*|}"
+            if [ -s /tmp/role_locked ]; then
+              CANDS="$(cat /tmp/role_locked)"
+            else
+              CANDS="$(cat /tmp/role_candidates 2>/dev/null || true)"
+            fi
+            CREATED=0
+            for ROLE in $CANDS; do
+              [ -n "$ROLE" ] || continue
             python3 - "$NAME" "$EXPR" "$ROLE" <<'PY'
           import json, sys
           name, expr, role = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -481,16 +536,24 @@ jobs:
           }
           json.dump(payload, open("/tmp/sched.json", "w"))
           PY
-            echo "-- create-schedule $NAME ($WHEN)"
-            OUT=$(aws scheduler create-schedule --cli-input-json file:///tmp/sched.json --region "$AWS_REGION" 2>&1) \
-              && { echo "RESULT schedule-$NAME created: $OUT"; continue; }
-            case "$OUT" in
-              *ConflictException*)
-                echo "RESULT schedule-$NAME exists — updating in place"
-                aws scheduler update-schedule --cli-input-json file:///tmp/sched.json --region "$AWS_REGION" 2>&1 | sed "s/^/RESULT schedule-$NAME update: /" || true
-                ;;
-              *) echo "RESULT schedule-$NAME DENIED/FAILED: $OUT" ;;
-            esac
+              echo "-- create-schedule $NAME ($WHEN) via $ROLE"
+              OUT=$(aws scheduler create-schedule --cli-input-json file:///tmp/sched.json --region "$AWS_REGION" 2>&1) \
+                && { echo "RESULT schedule-$NAME created via $ROLE: $OUT"; echo "$ROLE" > /tmp/role_locked; CREATED=1; break; }
+              case "$OUT" in
+                *ConflictException*)
+                  echo "RESULT schedule-$NAME exists — updating in place via $ROLE"
+                  OUT2=$(aws scheduler update-schedule --cli-input-json file:///tmp/sched.json --region "$AWS_REGION" 2>&1) \
+                    && { echo "RESULT schedule-$NAME update ok via $ROLE"; echo "$ROLE" > /tmp/role_locked; CREATED=1; break; }
+                  echo "RESULT schedule-$NAME update FAILED via $ROLE: $OUT2"
+                  ;;
+                *) echo "RESULT schedule-$NAME DENIED/FAILED via $ROLE: $OUT" ;;
+              esac
+            done
+            if [ "$CREATED" = "1" ]; then
+              echo "RESULT schedule-$NAME invocation-role $(cat /tmp/role_locked)"
+            else
+              echo "RESULT schedule-$NAME NOT CREATED — every candidate invocation role failed (verbatim outcomes above)"
+            fi
           done
           echo "-- verification: list-schedules --group-name rishi-warm"
           aws scheduler list-schedules --group-name rishi-warm --region "$AWS_REGION" 2>&1 | sed 's/^/RESULT scheduler-list: /' || true
@@ -546,6 +609,30 @@ jobs:
               print("RESULT rollback-alarm 5xx-only=%s (metric=%s dims=%s)" % (
                   "yes" if five_xx else "NO", a.get("MetricName"), json.dumps(a.get("Dimensions", []))))
           PY
+          # v3: run #8 found the alarm as "rishi-terminal/rishi-terminal/RollbackAlarm"
+          # but the LIST call returned empty namespace/metric/dims — pull the full
+          # document by name and dump it raw so the 5XX-only question has a subject.
+          for RN in "rishi-terminal/rishi-terminal/RollbackAlarm" "RollbackAlarm"; do
+            if aws cloudwatch describe-alarms --alarm-names "$RN" --region "$AWS_REGION" \
+              --output json > /tmp/rba.json 2>/dev/null; then
+              python3 - "$RN" <<'PY'
+          import json, sys
+          rn = sys.argv[1]
+          alarms = json.load(open("/tmp/rba.json")).get("MetricAlarms", [])
+          if not alarms:
+              print(f"RESULT rollback-alarm-by-name {rn}: no such alarm")
+              raise SystemExit(0)
+          for a in alarms:
+              print(f"RESULT rollback-alarm-by-name {rn} RAW: {json.dumps(a)}"[:3000])
+              # 5XX-only from whatever the full document carries.
+              blob = json.dumps(a).upper()
+              verdict = "yes" if ("5XX" in blob or "5XXERROR" in blob or "HTTPCODE_TARGET_5XX" in blob) else "insufficient-5XX-evidence"
+              print(f"RESULT rollback-alarm-by-name {rn} 5xx-only={verdict}")
+          PY
+            else
+              echo "RESULT rollback-alarm-by-name $RN: describe DENIED"
+            fi
+          done
 
       - name: OA-7 wall timestamp (expected AccessDenied — carries no secret material)
         run: |

@@ -22,6 +22,8 @@ function serveKind(status: unknown): ServeEvent["servedFrom"] {
   switch (status) {
     case "LIVE": return "live";
     case "CACHED": return "cache-replay";
+    case "DELAYED":
+    case "RESEARCH": return "cache-replay";
     case "STATIC": return "static-reference";
     case "DERIVED": return "derived";
     default: return "unavailable";

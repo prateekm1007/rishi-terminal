@@ -96,6 +96,7 @@ function applyRows(
   prices: Record<string, FillableQuote>,
   rows: Parameters<typeof keyedQuoteFills>[0],
   requested: string[],
+  status: "LIVE" | "RESEARCH" = "RESEARCH",
 ): Record<string, FillableQuote> {
   const fills = keyedQuoteFills(rows, requested);
   const stamped: typeof fills = {};
@@ -109,7 +110,7 @@ function applyRows(
     if (!row) continue;
     next[symbol] = {
       ...row,
-      status: "LIVE",
+      status,
       changePercent24h: row.changePercent24h ?? row.change ?? null,
     };
   }
@@ -131,7 +132,7 @@ export async function fillMissingQuotes(
   if (missingCrypto.length > 0 && cmcKey) {
     try {
       const res = await fetchCmcCryptoQuotes(fetchImpl, { apiKey: cmcKey, symbols: missingCrypto, timeoutMs: 6000 });
-      if (res.status === "LIVE") next = applyRows(next, res.rows, missingCrypto);
+      if (res.status === "LIVE") next = applyRows(next, res.rows, missingCrypto, "LIVE");
     } catch {
       /* hole stays unavailable */
     }
@@ -272,8 +273,34 @@ export async function fillMissingQuotes(
     }
   }
 
-  // Bonds: no licensed keyed yield adapter is wired. Missing yields stay unavailable.
-  void isBondSymbol;
+  // Bonds: research quote adapters may fill a missing yield/price when the
+  // gate is on. Failures leave the hole unavailable — never a fixture yield.
+  const missingBonds = missingOf(next, symbols.filter((s) => isBondSymbol(s)));
+  if (missingBonds.length > 0 && twelveKey) {
+    try {
+      const res = await fetchTwelveDataQuotes(fetchImpl, {
+        apiKey: twelveKey,
+        symbols: missingBonds.map((symbol) => ({ symbol })),
+        timeoutMs: 6000,
+      });
+      if (res.status === "LIVE") next = applyRows(next, res.rows, missingBonds);
+    } catch {
+      /* hole stays unavailable */
+    }
+  }
+  const stillBonds = missingOf(next, missingBonds);
+  if (stillBonds.length > 0 && fmpKey) {
+    try {
+      const res = await fetchFmpQuotes(fetchImpl, {
+        apiKey: fmpKey,
+        symbols: stillBonds,
+        timeoutMs: 6000,
+      });
+      if (res.status === "LIVE") next = applyRows(next, res.rows, stillBonds);
+    } catch {
+      /* hole stays unavailable */
+    }
+  }
 
   return next;
 }

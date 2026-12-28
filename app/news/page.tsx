@@ -10,10 +10,8 @@ import { useRouter } from 'next/navigation';
 import { NewsItem } from '../../data/news';
 import { fetchAllNews, formatAbsoluteNewsTime, LiveNewsItem } from '../../lib/newsApi';
 import { useLanguage } from '../../lib/language';
-import { useLivePrices } from '../../hooks/useLivePrices';
-
-type Region   = 'ALL' | 'INDIA' | 'GLOBAL' | 'CRYPTO' | 'SPORTS';
-type Category = 'All' | 'Markets' | 'Economy' | 'Earnings' | 'Cricket' | 'IPL' | 'Tech' | 'Regulation' | 'Corporate' | 'Crypto';
+type Region   = 'ALL' | 'INDIA' | 'GLOBAL' | 'CRYPTO';
+type Category = 'All' | 'Markets' | 'Economy' | 'Earnings' | 'Tech' | 'Regulation' | 'Corporate' | 'Crypto';
 
 function timeAgoLabel(min: number) {
   if (min < 1)    return 'just now';
@@ -37,14 +35,12 @@ function impactBg(impact: string) {
 function regionColor(r: string) {
   if (r === 'INDIA')  return '#F59E0B';
   if (r === 'GLOBAL') return '#818CF8';
-  if (r === 'SPORTS') return '#10B981';
   return '#A78BFA';
 }
 
 function regionFlag(r: string) {
   if (r === 'INDIA')  return 'IN';
   if (r === 'GLOBAL') return 'GL';
-  if (r === 'SPORTS') return 'SP';
   return 'CR';
 }
 
@@ -182,30 +178,6 @@ export default function NewsPage() {
   const [hasFetched, setHasFetched] = useState(false);
   const [fetchFailed, setFetchFailed] = useState(false);
 
-  const tickerSymbols = useMemo(() => ['BTC', 'ETH', 'GOLD', 'SILVER', 'WTI', 'RELIANCE', 'TCS', 'INFY'], []);
-  const { prices } = useLivePrices(tickerSymbols);
-
-  const tickerItems = useMemo(() => {
-    return tickerSymbols.map(sym => {
-      const livePrice = prices[sym];
-      // G6: no observation keeps the ticker's '—' unavailable visual; an
-      // entry with an unobserved price/change renders '—', never 0/0.00%.
-      // W4.1.3: unobserved renders a single honest em dash (the '--'
-      // placeholder next to the change dash read as a broken tape).
-      if (!livePrice) return { symbol: sym, price: '\u2014', change: null };
-      const p = livePrice.price;
-      const priceFormatted = typeof p !== 'number'
-        ? '—'
-        : sym.startsWith('BTC') || sym.startsWith('ETH')
-        ? '$' + p.toLocaleString('en-US', { maximumFractionDigits: 0 })
-        : sym === 'GOLD' || sym === 'SILVER' || sym === 'WTI'
-        ? '$' + p.toFixed(2)
-        : '' + p.toFixed(2);
-      // C36: the ticker % reads ONLY the percent channel (never `change`).
-      return { symbol: sym, price: priceFormatted, change: typeof livePrice.changePercent24h === 'number' ? livePrice.changePercent24h : null };
-    });
-  }, [prices, tickerSymbols]);
-
   useEffect(() => {
     // ENG-6: the restore is deferred one tick off the effect body —
     // synchronous setState in the effect cascaded renders.
@@ -291,17 +263,17 @@ export default function NewsPage() {
   // market-intelligence list. The server default aggregate excludes
   // sports the same way (lib/news/server selectRssFeeds).
   const inScope = (n: LiveNewsItem) =>
-    region === 'ALL' ? n.region !== 'SPORTS' : n.region === region;
+    n.region !== 'SPORTS' && (region === 'ALL' || n.region === region);
   const filtered = allNews
     .filter(inScope)
     .filter(n => category === 'All' || n.category === category);
 
-  const categories: Category[] = ['All', 'Markets', 'Economy', 'Earnings', 'Cricket', 'IPL', 'Tech', 'Regulation', 'Corporate', 'Crypto'];
+  const categories: Category[] = ['All', 'Markets', 'Economy', 'Earnings', 'Tech', 'Regulation', 'Corporate', 'Crypto'];
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const n of allNews) {
-      if (region === 'ALL' ? n.region === 'SPORTS' : n.region !== region) continue;
+      if (n.region === 'SPORTS' || (region !== 'ALL' && n.region !== region)) continue;
       counts[n.category] = (counts[n.category] || 0) + 1;
     }
     return counts;
@@ -310,22 +282,8 @@ export default function NewsPage() {
   return (
     <main className="page-bg">
       <style jsx>{`
-        @keyframes scroll-ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
         @keyframes skp { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
       `}</style>
-
-      {/* Live Ticker */}
-      <div style={{ background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-primary)', padding: '10px 0', overflow: 'hidden' }}>
-        <div style={{ display: 'flex', gap: 32, animation: 'scroll-ticker 30s linear infinite', whiteSpace: 'nowrap' }}>
-          {[...tickerItems, ...tickerItems].map((item, idx) => (
-            <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 11, fontFamily: 'monospace', fontWeight: 700, color: 'var(--accent-gold)' }}>{item.symbol}</span>
-              <span style={{ fontSize: 11, fontFamily: 'monospace', color: 'var(--text-primary)' }}>{item.price}</span>
-              <span style={{ fontSize: 10, fontFamily: 'monospace', fontWeight: 700, color: item.change === null ? 'var(--text-muted)' : item.change >= 0 ? 'var(--accent-green)' : 'var(--accent-red)' }}>{item.change === null ? '—' : `${item.change >= 0 ? '+' : ''}${item.change.toFixed(2)}%`}</span>
-            </div>
-          ))}
-        </div>
-      </div>
 
       <div className="page-header">
         <div className="content-wrapper">
@@ -348,7 +306,7 @@ export default function NewsPage() {
             whole-feed per region (the category row below is
             region-aware, matching the list). */}
         <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'nowrap', overflowX: 'auto', paddingBottom: 8, WebkitOverflowScrolling: 'touch' }}>
-          {(['ALL', 'INDIA', 'GLOBAL', 'CRYPTO', 'SPORTS'] as Region[]).map(r => {
+          {(['ALL', 'INDIA', 'GLOBAL', 'CRYPTO'] as Region[]).map(r => {
             const count = r === 'ALL' ? allNews.filter(n => n.region !== 'SPORTS').length : allNews.filter(n => n.region === r).length;
             if (r !== 'ALL' && count === 0) return null;
             return (

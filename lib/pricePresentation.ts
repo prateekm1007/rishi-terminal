@@ -29,6 +29,8 @@ export type PresentationState =
   | "loading"
   | "live"
   | "cached"
+  | "delayed"
+  | "research"
   | "derived"
   | "static"
   | "unavailable";
@@ -90,6 +92,10 @@ export function presentationState(
       return usablePrice ? "live" : "unavailable";
     case "CACHED":
       return usablePrice ? "cached" : "unavailable";
+    case "DELAYED":
+      return usablePrice ? "delayed" : "unavailable";
+    case "RESEARCH":
+      return usablePrice ? "research" : "unavailable";
     case "DERIVED":
       return usablePrice ? "derived" : "unavailable";
     case "STATIC":
@@ -120,7 +126,7 @@ export function observedPrice(
   entry: PresentationEntry | null | undefined,
 ): number | null {
   const state = presentationState(entry);
-  if (state !== "live" && state !== "cached") return null;
+  if (state !== "live" && state !== "cached" && state !== "delayed" && state !== "research") return null;
   const price = entry?.price;
   return typeof price === "number" && Number.isFinite(price) && price > 0 ? price : null;
 }
@@ -139,6 +145,10 @@ export function statusLabel(state: PresentationState, source: string | null | un
       // Y3: "CACHED · YAHOO-BULK" was jargon; a replayed Yahoo snapshot is
       // still delayed unofficial data.
       return isDelayedSource(source) ? `Delayed · ${sourceDisplayName(source)}` : `CACHED · ${src}`;
+    case "delayed":
+      return `DELAYED · ${sourceDisplayName(source)}`;
+    case "research":
+      return `RESEARCH · ${sourceDisplayName(source)}`;
     case "derived":
       return isDelayedSource(source) ? `Derived · ${sourceDisplayName(source)}` : `DERIVED · ${src}`;
     case "static":
@@ -188,6 +198,9 @@ export function statusColor(state: PresentationState): string {
       return "#22C55E"; // realtime observation
     case "cached":
       return "#F59E0B"; // replayed legitimate observation
+    case "delayed":
+    case "research":
+      return "#F59E0B";
     case "derived":
       return "#60A5FA"; // computed from other observations
     case "static":
@@ -288,11 +301,13 @@ export function observationDateFromEntry(entry: ObservedEntry): Date | null {
 /** Conservative aggregation precedence for a page-level badge: the badge
  *  never claims a fresher state than the STALEST usable tile carries.
  *  static < cached < derived < live; no usable entry → unavailable. */
-const AGGREGATE_RANK: Record<"static" | "cached" | "derived" | "live", number> = {
+const AGGREGATE_RANK: Record<"static" | "research" | "delayed" | "cached" | "derived" | "live", number> = {
   static: 0,
-  cached: 1,
-  derived: 2,
-  live: 3,
+  research: 1,
+  delayed: 1,
+  cached: 2,
+  derived: 3,
+  live: 4,
 };
 
 /**
@@ -314,7 +329,7 @@ const AGGREGATE_RANK: Record<"static" | "cached" | "derived" | "live", number> =
 export function aggregatePresentationState(
   entries: Array<PresentationEntry | null | undefined>,
 ): PresentationState {
-  let weakest: "static" | "cached" | "derived" | "live" | null = null;
+  let weakest: "static" | "research" | "delayed" | "cached" | "derived" | "live" | null = null;
   for (const entry of entries) {
     if (!entry) continue;
     const usablePrice =
@@ -330,9 +345,15 @@ export function aggregatePresentationState(
         if (weakest === null) weakest = "live";
         break;
       case "CACHED":
-      case "DERIVED": {
+      case "DERIVED":
+      case "DELAYED":
+      case "RESEARCH": {
         // Conservative: the aggregate holds the MINIMUM rank seen so far.
-        const st = entry.status === "CACHED" ? "cached" : "derived";
+        const st =
+          entry.status === "CACHED" ? "cached"
+          : entry.status === "DERIVED" ? "derived"
+          : entry.status === "DELAYED" ? "delayed"
+          : "research";
         if (weakest === null || AGGREGATE_RANK[weakest] > AGGREGATE_RANK[st]) weakest = st;
         break;
       }
@@ -545,6 +566,8 @@ export function priceChartHeading(
     case "live":
       return "LIVE PRICE CHART";
     case "cached":
+    case "delayed":
+    case "research":
       return "LAST OBSERVED PRICE CHART";
     case "unavailable":
       return "PRICE CHART — UNAVAILABLE";

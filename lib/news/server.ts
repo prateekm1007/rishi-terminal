@@ -83,13 +83,13 @@ const RSS_FEEDS = [
  * Full-tab audit 2026-12-27: the no-region aggregate served SPORTS
  * (cricket/IPL) items into the default market feed — the homepage news
  * panel and plain `/api/news` both read it. The markets-default is now
- * structural: no region -> every feed EXCEPT sports; region "ALL" ->
- * every feed (the /news page filters client-side, SPORTS tab included);
+ * structural: no region or "ALL" -> every feed EXCEPT sports;
+ * SPORTS selects nothing on the public finance surface;
  * any other region -> that region only.
  */
 export function selectRssFeeds(region?: string | null): typeof RSS_FEEDS {
-  if (!region) return RSS_FEEDS.filter(f => f.region !== 'SPORTS');
-  if (region === 'ALL') return RSS_FEEDS;
+  if (!region || region === 'ALL') return RSS_FEEDS.filter(f => f.region !== 'SPORTS');
+  if (region === 'SPORTS') return [];
   return RSS_FEEDS.filter(f => f.region === region);
 }
 
@@ -461,10 +461,15 @@ async function aggregateLiveNewsUncached(region?: string | null): Promise<LiveNe
     if (r.status !== 'fulfilled') return;
 
     r.value.forEach(item => {
-      const key = headlineKey(item.headline);
+      const headline = item.headline.replace(/\\+$/g, "").trim();
+      const key = headlineKey(headline);
       if (!key || seen.has(key)) return;
       seen.add(key);
-      all.push(item);
+      all.push({
+        ...item,
+        headline,
+        pubDate: item.pubDate.replace(/\\+$/g, "").trim(),
+      });
     });
   });
 

@@ -8,8 +8,9 @@ import { NextResponse } from "next/server";
 import { getAdminSupabase } from "@/lib/services/supabaseAdmin";
 import { buildFreshnessReport } from "@/lib/ingest/freshness";
 import { configuredEnvNames } from "@/lib/ingest/configuredEnv";
-import { feedPublicEligible } from "@/lib/licensing";
+import { feedPublicEligible, feedResearchServeEligible, researchFeedGateEnabled } from "@/lib/licensing";
 import { KEYED_PROVIDERS } from "@/lib/ingest/keyedFeeds";
+import { probeResearchStatusLatest } from "@/lib/ingest/researchStatusProbe";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,6 +37,10 @@ export async function GET() {
   // `configuredEnv` is the flat name list, `providers` says what each key buys.
   const configuredEnv = configuredEnvNames(process.env);
   const presentEnv = new Set<string>(configuredEnv);
+  const researchGate = researchFeedGateEnabled(
+    process.env.DATA_MODE,
+    process.env.ALLOW_RESEARCH_ONLY_FEEDS,
+  );
   const providers = KEYED_PROVIDERS.map((p) => ({
     envVar: p.envVar,
     feedId: p.feedId,
@@ -69,7 +74,18 @@ export async function GET() {
       latestByFeed.set(r.feed_id, list);
     }
 
-    const report = buildFreshnessReport([...inputs.values()], new Date(), presentEnv);
+    const researchLatest = await probeResearchStatusLatest(process.env);
+    for (const [feedId, rows] of researchLatest) {
+      if (rows.length === 0) continue;
+      const last = rows[0];
+      inputs.set(feedId, {
+        feedId,
+        lastFetchedAt: last.fetchedAt,
+        lastObservedAt: last.observedAt,
+      });
+    }
+
+    const report = buildFreshnessReport([...inputs.values()], new Date(), presentEnv, researchGate);
     const feeds = report.map((v) => ({
       ...v,
       latest: feedPublicEligible(v.feedId, presentEnv)
@@ -82,7 +98,9 @@ export async function GET() {
             observedAt: r.observed_at,
             fetchedAt: r.fetched_at,
           }))
-        : [],
+        : feedResearchServeEligible(v.feedId, presentEnv, researchGate)
+          ? (researchLatest.get(v.feedId) ?? [])
+          : [],
     }));
 
     return NextResponse.json(
@@ -91,7 +109,7 @@ export async function GET() {
     );
   } catch (e) {
     console.error("[licence-safe/status] failed:", e instanceof Error ? e.message : e);
-    const report = buildFreshnessReport([], new Date(), presentEnv);
+    const report = buildFreshnessReport([], new Date(), presentEnv, researchGate);
     return NextResponse.json(
       { status: "UNAVAILABLE", db: false, asOf, configuredEnv, feeds: report.map((v) => ({ ...v, latest: [] })), providers },
       { status: 503, headers: { "Cache-Control": "no-store, max-age=0" } },

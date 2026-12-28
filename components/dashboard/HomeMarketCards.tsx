@@ -6,6 +6,7 @@ import { useLivePrices, type PriceData } from "@/hooks/useLivePrices";
 import { tickerRowFace } from "@/lib/markets/sourcedRow";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { LiveMacro } from "@/lib/macro/liveMacro";
+import { marketMoodFromAdvancesDeclines, type MarketMoodScore } from "@/lib/pulse/marketMood";
 
 const INDEX_ROWS = [
   { label: "NIFTY 50", sym: "NIFTY50", usd: false },
@@ -47,7 +48,7 @@ export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<stri
   const symbols = useMemo(() => INDEX_ROWS.map((r) => r.sym), []);
   const { prices } = useLivePrices(symbols, 60000, initialPrices);
   const [macro, setMacro] = useState<LiveMacro | null>(null);
-  const [breadthPct, setBreadthPct] = useState<number | null>(null);
+  const [mood, setMood] = useState<MarketMoodScore | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -64,16 +65,10 @@ export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<stri
       .then((d) => {
         if (cancelled) return;
         const bucket = d?.breadth ?? d;
-        const adv = typeof bucket?.advances === "number" ? bucket.advances : null;
-        const dec = typeof bucket?.declines === "number" ? bucket.declines : null;
-        if (adv !== null && dec !== null && adv + dec > 0) {
-          setBreadthPct(Math.round((adv / (adv + dec)) * 100));
-        } else {
-          setBreadthPct(null);
-        }
+        setMood(marketMoodFromAdvancesDeclines(bucket?.advances, bucket?.declines));
       })
       .catch(() => {
-        if (!cancelled) setBreadthPct(null);
+        if (!cancelled) setMood(null);
       });
     return () => {
       cancelled = true;
@@ -86,9 +81,6 @@ export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<stri
       return row && typeof row.value === "number" ? { tenor: tenor.replace("US", ""), value: row.value } : null;
     })
     .filter((y): y is { tenor: string; value: number } => y !== null);
-
-  const moodLabel =
-    breadthPct === null ? null : breadthPct >= 60 ? "Bullish" : breadthPct <= 40 ? "Bearish" : "Neutral";
 
   return (
     <div className="home-bento-row" data-home-top-row>
@@ -117,7 +109,7 @@ export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<stri
 
       <section className="bento-card" data-home-mood>
         <div className="kpi-label">Market Mood</div>
-        {breadthPct === null ? (
+        {mood === null ? (
           <>
             <div className="kpi-value" style={{ marginTop: 12 }}>—</div>
             <StatusBadge axis="observation" status="UNAVAILABLE" />
@@ -127,7 +119,7 @@ export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<stri
           </>
         ) : (
           <>
-            <div className="kpi-value" style={{ marginTop: 12 }}>{breadthPct} / 100 · {moodLabel}</div>
+            <div className="kpi-value" style={{ marginTop: 12 }}>{mood.score} / 100 · {mood.label}</div>
             <StatusBadge axis="observation" status="DELAYED" />
             <p style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 8 }}>
               Derived from observed NSE advances vs declines. Separate from Council Consensus.

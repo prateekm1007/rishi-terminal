@@ -518,6 +518,13 @@ function keySatisfied(row: FeedLicenceRow, presentEnv: ReadonlySet<string>): boo
   return !row.requiresKey || presentEnv.has(row.requiresKey);
 }
 
+function researchKeySatisfied(row: FeedLicenceRow, presentEnv: ReadonlySet<string>): boolean {
+  if (row.id === "coingecko-demo-crypto") {
+    return presentEnv.has("COINGECKO_DEMO_API_KEY") || presentEnv.has("COINGECKO_API_KEY");
+  }
+  return keySatisfied(row, presentEnv);
+}
+
 /** Mechanical public-surface gate: licensed display+derived, public
  *  surface declared, and any required key present. Unknown feed refuses. */
 export function feedPublicEligible(id: string, presentEnv: ReadonlySet<string>): boolean {
@@ -529,6 +536,36 @@ export function feedPublicEligible(id: string, presentEnv: ReadonlySet<string>):
 export function feedStorageEligible(id: string, presentEnv: ReadonlySet<string>): boolean {
   const row = feedLicenceRow(id);
   return !!row && row.storage && row.display === "licensed" && keySatisfied(row, presentEnv);
+}
+
+/** Research-only feeds the owner authorised for prototype display. */
+export const RESEARCH_SERVE_FEED_IDS = [
+  "fmp-quotes",
+  "finnhub-quotes",
+  "finnhub-news",
+  "alphavantage-quotes",
+  "alphavantage-fx",
+  "twelvedata-quotes",
+  "coingecko-demo-crypto",
+] as const;
+
+export function isResearchServeFeed(id: string): boolean {
+  return (RESEARCH_SERVE_FEED_IDS as readonly string[]).includes(id);
+}
+
+/**
+ * When the prototype gate is on and the required key is present, a
+ * research-only feed may serve real observations tagged RESEARCH /
+ * DELAYED / CACHED. This never flips display to "licensed".
+ */
+export function feedResearchServeEligible(
+  id: string,
+  presentEnv: ReadonlySet<string>,
+  gateEnabled: boolean,
+): boolean {
+  if (!gateEnabled || !isResearchServeFeed(id)) return false;
+  const row = feedLicenceRow(id);
+  return !!row && researchKeySatisfied(row, presentEnv);
 }
 
 /**

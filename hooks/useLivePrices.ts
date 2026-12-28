@@ -148,6 +148,25 @@ export function normalizeBatchEntry(
   };
 }
 
+/** Shared in-memory quote cache so Row 2 ticker observations from `/`
+ *  are reused on `/crypto`, `/commodities`, `/news`, and other routes. */
+const sharedQuoteCache: Record<string, PriceData> = {};
+
+function cachedSlice(symbols: string[]): Record<string, PriceData> {
+  const out: Record<string, PriceData> = {};
+  for (const sym of symbols) {
+    const hit = sharedQuoteCache[sym];
+    if (hit) out[sym] = hit;
+  }
+  return out;
+}
+
+function rememberQuotes(entries: Record<string, PriceData>): void {
+  for (const [sym, row] of Object.entries(entries)) {
+    sharedQuoteCache[sym] = row;
+  }
+}
+
 async function fetchChunk(symbols: string[]): Promise<{ entries: Record<string, BatchPriceEntry>; market: WireMarketState | null }> {
   const response = await fetch('/api/prices/batch', {
     method: 'POST',
@@ -265,6 +284,17 @@ export function useLivePrices(
     symbolsRef.current = symbols;
   }, [symbolsKey]);
 
+  useEffect(() => {
+    if (initialPrices && Object.keys(initialPrices).length > 0) {
+      rememberQuotes(initialPrices);
+      return;
+    }
+    const cached = cachedSlice(symbolsRef.current);
+    if (Object.keys(cached).length === 0) return;
+    setPrices((prev) => (Object.keys(prev).length > 0 ? prev : cached));
+    setLoading(false);
+  }, [symbolsKey, initialPrices]);
+
   const fetchPrices = useCallback(async () => {
     const currentSymbols = symbolsRef.current;
     if (currentSymbols.length === 0) {
@@ -298,6 +328,7 @@ export function useLivePrices(
         fetchChunk,
         concurrency: 1,
         onChunk: (normalized) => {
+          rememberQuotes(normalized);
           setPrices((prev) => ({ ...prev, ...normalized }));
         },
       });
@@ -306,6 +337,7 @@ export function useLivePrices(
       // The final state is the pruned full map: symbols no longer in the
       // list are dropped (same replace semantics the old code had), while
       // every chunk's data survived.
+      rememberQuotes(merged);
       setPrices(merged);
       setLastUpdated(new Date());
       // Round 9: the observation clock is the LATEST upstream-disclosed

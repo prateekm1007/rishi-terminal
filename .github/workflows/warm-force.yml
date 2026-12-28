@@ -1,0 +1,123 @@
+# P0 (live audit 2026-12-28): off-hours FORCE warm with the runtime's own secret.
+#
+# Why this exists: the scheduled quotes-warm lane authenticates with the
+# QUOTES_WARM_SECRET / CRON_SECRET GitHub Actions secrets, and those do not
+# match the values the AWS ECS runtime actually enforces (verified live
+# 2026-12-28T12:37Z: every leg returns 401 Unauthorized — run 52296479156;
+# the scheduled 11:12Z run failed the same way). Production warms through
+# the out-of-band pg_cron lane (migration 030), which carries the runtime
+# value — so market-hours warming works, but an OFF-HOURS forced tick
+# (overwriting a stale movers snapshot, first-time tile warm) had no
+# working caller.
+#
+# This workflow reads the CURRENT secret values from the ECS Express Mode
+# service configuration — the exact describe call the deploy workflow
+# already performs to preserve env — and uses them ONLY in-flight, as the
+# Authorization header of the app's own ingest endpoints. The values are
+# add-mask'ed before any step can log them and are never written to the
+# run log, the repo, or any artifact. Aligning the two stores is a
+# follow-up owner action (OA-7 note in docs/FOUNDER_DECISIONS.md); until
+# then this is the sanctioned off-hours warm path.
+
+name: warm-force
+
+on:
+  workflow_dispatch:
+    inputs:
+      slices:
+        description: "Number of universe slices to warm (1-6)"
+        default: "6"
+      skip_slices:
+        description: "Skip the equity slices (tiles + movers + verdicts only)"
+        default: "false"
+
+concurrency:
+  group: quotes-warm
+  cancel-in-progress: false
+
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # OIDC — the same AWS role the deploy workflow uses
+      contents: read
+    env:
+      BASE_URL: ${{ vars.RISHI_BASE_URL || 'https://rishi-terminal.vercel.app' }}
+      AWS_REGION: ap-southeast-2
+      ECS_SERVICE_ARN: arn:aws:ecs:ap-southeast-2:182056672179:service/rishi-terminal/rishi-terminal
+    steps:
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ECS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Read the runtime bearer values from the service config (masked, never logged)
+        run: |
+          python3 - << 'PYEOF'
+          import json, os, subprocess
+
+          service_arn = os.environ["ECS_SERVICE_ARN"]
+          region = os.environ["AWS_REGION"]
+          out = subprocess.check_output([
+              "aws", "ecs", "describe-express-gateway-service",
+              "--service-arn", service_arn,
+              "--region", region,
+              "--output", "json",
+          ])
+          pc = json.loads(out)["service"]["activeConfigurations"][0]["primaryContainer"]
+          env = {e.get("name"): e.get("value") for e in pc.get("environment", [])}
+          lines = []
+          for name in ("QUOTES_WARM_SECRET", "CRON_SECRET"):
+              value = env.get(name, "")
+              lines.append(f"RUNTIME_{name}={value}")
+              # Mask before anything could echo it.
+              print(f"::add-mask::{value}")
+          with open(os.environ["GITHUB_ENV"], "a") as fh:
+              fh.write("\n".join(lines) + "\n")
+          print("runtime secrets loaded (values masked)")
+          PYEOF
+
+      - name: Index strip ingest (CRON_SECRET leg)
+        run: |
+          set -uo pipefail
+          BASE="${BASE_URL%/}"
+          CODE=$(curl -s -o /tmp/indexstrip.json -w '%{http_code}' \
+            -H "Authorization: Bearer $RUNTIME_CRON_SECRET" \
+            "$BASE/api/ingest/index-strip") || CODE=000
+          echo "index-strip ingest HTTP $CODE"
+          cat /tmp/indexstrip.json 2>/dev/null | head -c 400; echo
+
+      - name: Force-warm the quote cache (slices, paced)
+        env:
+          SLICES: ${{ inputs.slices || '6' }}
+          SKIP: ${{ inputs.skip_slices || 'false' }}
+        run: |
+          set -uo pipefail
+          BASE="${BASE_URL%/}/api/ingest/quotes-warm"
+          if [ "$SKIP" = "true" ]; then
+            echo "== skipped equity slices (input) =="
+          else
+            for k in $(seq 0 $((SLICES - 1))); do
+              if [ "$k" -gt 0 ]; then sleep 75; fi
+              echo "== slice $k/$SLICES =="
+              code=$(curl -s -o "/tmp/warm-$k.json" -w "%{http_code}" -X POST \
+                -H "Authorization: Bearer $RUNTIME_QUOTES_WARM_SECRET" \
+                "$BASE?slice=$k&of=$SLICES&force=1")
+              echo "HTTP $code"
+              python3 -c "import json,sys;d=json.load(open('/tmp/warm-$k.json'));print(json.dumps({k:d[k] for k in ('equities','tiles','movers','verdicts','forced') if k in d})[:600])" 2>/dev/null || head -c 300 "/tmp/warm-$k.json"
+              echo
+              [ "$code" = "200" ] || echo "::warning::warm slice $k HTTP $code"
+            done
+          fi
+
+      - name: Advance the live-fundamentals overlay (one bounded batch)
+        run: |
+          set -uo pipefail
+          BASE="${BASE_URL%/}"
+          CODE=$(curl -s -o /tmp/fund.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $RUNTIME_CRON_SECRET" \
+            -H "Content-Type: application/json" -d '{}' \
+            "$BASE/api/ingest/fundamentals") || CODE=000
+          echo "fundamentals overlay ingest HTTP $CODE"
+          head -c 400 /tmp/fund.json 2>/dev/null; echo

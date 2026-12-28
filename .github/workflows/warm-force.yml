@@ -77,20 +77,29 @@ jobs:
               value = env.get(name) or ""
               ref = refs.get(name)
               if not value and ref:
+                  # ECS ARNs carry a JSON-key fragment:
+                  #   arn:...:secret:NAME-ID:KEY::
+                  # Secrets Manager's GetSecretValue rejects the fragment —
+                  # split the base ARN from the key and take the key from
+                  # the secret's JSON blob (verified live run 52301712183:
+                  # rishi-terminal/runtime-MHCCJ3:QUOTES_WARM_SECRET::).
+                  import re as _re
+                  m = _re.match(r"^(arn:aws:secretsmanager:[^:]+:[^:]+:secret:[^:]+)(?::(.*))?$", ref)
+                  if not m:
+                      raise SystemExit(f"unparsable secret reference for {name}")
+                  base_arn, key_path = m.group(1), (m.group(2) or "").strip(":")
                   raw = subprocess.check_output([
                       "aws", "secretsmanager", "get-secret-value",
-                      "--secret-id", ref,
+                      "--secret-id", base_arn,
                       "--region", region,
                       "--query", "SecretString",
                       "--output", "text",
                   ], text=True).strip()
-                  # The secret may be the plaintext bearer or a JSON blob —
-                  # try a same-named key before treating it as plaintext.
                   value = raw
                   try:
                       parsed = json.loads(raw)
                       if isinstance(parsed, dict):
-                          value = parsed.get(name) or parsed.get("value") or raw
+                          value = parsed.get(key_path or name) or parsed.get("value") or raw
                   except Exception:
                       pass
               if not value:

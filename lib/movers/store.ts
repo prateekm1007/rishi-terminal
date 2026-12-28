@@ -33,12 +33,14 @@ interface MetaRow {
 }
 
 /** TODAY-FULL: the pick column is jsonb — validated on read (a
- * malformed cell is the honest null, never a partial pick). */
+ * malformed cell is the honest null, never a partial pick). changeAbs
+ * is optional so a pre-044 pick cell still parses. */
 const livePickSchema = z.object({
   symbol: z.string().min(1).max(24),
   name: z.string().nullable(),
   price: z.number().positive(),
   changePct: z.number().nullable(),
+  changeAbs: z.number().nullable().optional(),
   volume: z.number().nullable(),
   turnover: z.number().positive(),
   source: z.string().nullable(),
@@ -58,6 +60,7 @@ interface MoverDbRow {
   name: string | null;
   price: number;
   change_pct: number | null;
+  change_abs?: number | null;
   volume: number | null;
   source: string | null;
   observed_at: string | null;
@@ -71,10 +74,40 @@ function toDbRow(r: MoverRow): MoverDbRow {
     name: r.name,
     price: r.price,
     change_pct: r.changePct,
+    // P0 (live audit 2026-12-28): the row's NATIVE absolute move rides
+    // beside the percent. Without it the panel back-calculated Δ₹ from
+    // the rounded percent — implying impossible non-tick previous
+    // closes. Dropped (with a graceful retry) when migration 044 has
+    // not landed yet.
+    change_abs: r.changeAbs ?? null,
     volume: r.volume,
     source: r.source,
     observed_at: r.observedAt,
   };
+}
+
+/** Migration 044 guard: the same graceful pattern quoteCache uses for
+ *  quote_cache.change_abs (043). One process-cached probe — a deploy
+ *  that lands before the migration never fails the warmer, and once
+ *  the column exists the native Δ₹ flows through. */
+let changeAbsColumnPromise: Promise<boolean> | null = null;
+async function marketMoversHasChangeAbs(): Promise<boolean> {
+  if (!changeAbsColumnPromise) {
+    changeAbsColumnPromise = (async () => {
+      try {
+        const db = getAdminSupabase();
+        const { error } = await db
+          .from("market_movers")
+          .select("change_abs")
+          .limit(1);
+        if (!error) return true;
+        return !/change_abs/i.test(String(error.message ?? ""));
+      } catch {
+        return false;
+      }
+    })();
+  }
+  return changeAbsColumnPromise;
 }
 
 /** Full-replace write of one snapshot (rows + meta). Throws on failure —
@@ -82,7 +115,14 @@ function toDbRow(r: MoverRow): MoverDbRow {
  * snapshot whole. */
 export async function writeMoversSnapshot(snap: MoversSnapshot): Promise<void> {
   const db = getAdminSupabase();
-  const rows = [...snap.gainers, ...snap.losers, ...snap.movers].map((r) => ({ ...toDbRow(r), written_at: snap.writtenAt }));
+  // P0 (2026-12-28): include change_abs only when the column exists —
+  // a pre-migration deploy writes the legacy shape instead of failing.
+  const withChangeAbs = await marketMoversHasChangeAbs();
+  const rows = [...snap.gainers, ...snap.losers, ...snap.movers].map((r) => {
+    const row = toDbRow(r);
+    if (!withChangeAbs) delete row.change_abs;
+    return { ...row, written_at: snap.writtenAt };
+  });
   // Full replace, rows first then meta: a reader that sees new meta
   // always finds the matching rows already in place.
   const del = await db.from("market_movers").delete().neq("kind", ""); // all rows
@@ -111,6 +151,15 @@ export async function writeMoversSnapshot(snap: MoversSnapshot): Promise<void> {
  * (both are the honest "not generated yet" state for the panel — an
  * infrastructure failure must never block the homepage render).
  */
+const MOVER_COLUMNS = "kind, rank, symbol, name, price, change_pct, change_abs, volume, source, observed_at";
+const MOVER_COLUMNS_LEGACY = "kind, rank, symbol, name, price, change_pct, volume, source, observed_at";
+
+/** The read path's graceful 044 guard: the same retry pattern the
+ *  quoteCache read uses for its own change_abs column. */
+function missingChangeAbsColumn(message: unknown): boolean {
+  return typeof message === "string" && /change_abs/i.test(message);
+}
+
 export async function readMoversSnapshot(): Promise<MoversSnapshot | null> {
   try {
     const db = getAdminSupabase();
@@ -125,10 +174,17 @@ export async function readMoversSnapshot(): Promise<MoversSnapshot | null> {
 
     const rowsRes = await db
       .from("market_movers")
-      .select("kind, rank, symbol, name, price, change_pct, volume, source, observed_at")
+      .select(MOVER_COLUMNS)
       .order("kind", { ascending: true })
       .order("rank", { ascending: true });
-    if (rowsRes.error) throw new Error(rowsRes.error.message);
+    const rowsResult = rowsRes.error && missingChangeAbsColumn(rowsRes.error.message)
+      ? await db
+          .from("market_movers")
+          .select(MOVER_COLUMNS_LEGACY)
+          .order("kind", { ascending: true })
+          .order("rank", { ascending: true })
+      : rowsRes;
+    if (rowsResult.error) throw new Error(rowsResult.error.message);
 
     const toRow = (r: Record<string, unknown>): MoverRow => ({
       kind: r.kind === "loser" ? "loser" : r.kind === "mover" ? "mover" : "gainer",
@@ -137,12 +193,13 @@ export async function readMoversSnapshot(): Promise<MoversSnapshot | null> {
       name: r.name == null ? null : String(r.name),
       price: Number(r.price),
       changePct: r.change_pct == null ? null : Number(r.change_pct),
+      changeAbs: r.change_abs == null ? null : Number(r.change_abs),
       volume: r.volume == null ? null : Number(r.volume),
       source: r.source == null ? null : String(r.source),
       observedAt: r.observed_at == null ? null : String(r.observed_at),
     });
 
-    const all = (rowsRes.data ?? []).map(toRow);
+    const all = (rowsResult.data ?? []).map(toRow);
     return {
       gainers: all.filter((r) => r.kind === "gainer"),
       losers: all.filter((r) => r.kind === "loser"),

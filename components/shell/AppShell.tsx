@@ -10,6 +10,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { SubTabStrip } from "./SubTabStrip";
 import { TickerStrip } from "./TickerStrip";
 import LazyGlobalSearchBar from "@/components/ui/LazyGlobalSearchBar";
+import type { PriceData } from "@/hooks/useLivePrices";
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -18,9 +19,15 @@ function isActive(pathname: string, href: string): boolean {
 
 export function AppShell({
   children,
+  tickerInitialPrices,
 }: {
   children: React.ReactNode;
   researchFeedsEnabled?: boolean;
+  /** P0 (live audit 2026-12-28): the layout's SSR snapshot for the shell
+   *  ticker — the ticker's first byte carries sourced values on EVERY
+   *  route, not only / (whose dashboard passed its own snapshot). The
+   *  client hook still revalidates on mount. */
+  tickerInitialPrices?: Record<string, PriceData> | null;
 }) {
   const pathname = usePathname() ?? "/";
   const { t } = useLanguage();
@@ -60,7 +67,7 @@ export function AppShell({
             Sign in
           </Link>
         </div>
-        <TickerStrip />
+        <TickerStrip initialPrices={tickerInitialPrices} />
         <div className="shell-row3">
           <nav className="shell-nav" aria-label="Primary">
             {PRIMARY_ROUTES.map((route) => (

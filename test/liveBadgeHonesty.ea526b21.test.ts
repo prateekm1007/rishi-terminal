@@ -111,7 +111,7 @@ describe("bond detail hero label follows the observation state", () => {
   });
 });
 
-describe("news aggregation: markets by default, publisher links for Google items", () => {
+describe("news aggregation: markets by default, article links for Google items", () => {
   it("the default (no-region) selection excludes SPORTS feeds", () => {
     const feeds = selectRssFeeds(undefined);
     expect(feeds.length).toBeGreaterThan(0);
@@ -126,27 +126,47 @@ describe("news aggregation: markets by default, publisher links for Google items
     expect(selectRssFeeds("SPORTS").every((f) => f.region === "SPORTS")).toBe(true);
   });
 
-  it("a Google News item links to its publisher via the RSS <source url>", () => {
+  // P0 fix (live audit 2026-12-28): the Google News REDIRECT is the article
+  // link. In real Google News RSS the <source url> is the publisher's
+  // HOMEPAGE, so swapping to it sent readers to Mint's front page, not the
+  // story. The redirect is kept verbatim; the homepage is a last resort.
+  it("a Google News item keeps its article redirect (not the publisher homepage)", () => {
     const xml =
       '<title>Markets rally</title>' +
       '<link>https://news.google.com/rss/articles/CBMi0ABC?oc=5</link>' +
-      '<source url="https://www.livemint.com/markets/story-1">Mint Markets</source>';
+      '<source url="https://www.livemint.com">Mint Markets</source>';
     expect(articleLinkFromItemXml(xml)).toBe(
-      "https://www.livemint.com/markets/story-1",
+      "https://news.google.com/rss/articles/CBMi0ABC?oc=5",
     );
   });
 
-  it("a non-Google item keeps its own link; a Google item without <source> keeps the redirect", () => {
+  it("a non-Google item keeps its own link; a CDATA link parses to the article URL", () => {
     expect(
       articleLinkFromItemXml(
         '<link>https://www.livemint.com/markets/story-2</link><source url="https://other.example/x">X</source>',
       ),
     ).toBe("https://www.livemint.com/markets/story-2");
+    // Mint wraps <link> values in CDATA — the old `[^<]+` regex died on the
+    // `<![CDATA[` prefix and the homepage bento rendered the headline as
+    // plain unlinked text (P0, live audit 2026-12-28).
     expect(
       articleLinkFromItemXml(
-        "<link>https://news.google.com/rss/articles/XYZ?oc=5</link>",
+        "<link><![CDATA[https://www.livemint.com/markets/story-3]]></link>",
       ),
-    ).toBe("https://news.google.com/rss/articles/XYZ?oc=5");
+    ).toBe("https://www.livemint.com/markets/story-3");
+    // Atom-style attribute form.
+    expect(
+      articleLinkFromItemXml('<link href="https://www.example.com/story-4"/>'),
+    ).toBe("https://www.example.com/story-4");
+    // A Google item with NO usable link still points at the publisher.
+    expect(
+      articleLinkFromItemXml(
+        '<title>Only a homepage</title>' +
+          '<guid isPermaLink="false">https://news.google.com/rss/articles/ZZZ</guid>' +
+          '<source url="https://www.livemint.com">Mint</source>',
+      ),
+    ).toBe("https://www.livemint.com");
+    expect(articleLinkFromItemXml("<title>No links at all</title>")).toBe("#");
   });
 
   it("the /news page fetches the ALL aggregate including sports", () => {

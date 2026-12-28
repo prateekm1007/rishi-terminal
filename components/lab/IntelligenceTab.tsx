@@ -149,9 +149,19 @@ export default function IntelligenceTab({ rows }: Props) {
   );
   const avgSpread = spreadReading.avg;
 
-  // Knowledge gaps: holdings where ANY metric flags an issue
+  // Knowledge gaps: holdings where ANY metric flags an issue.
+  // P1 (live audit 2026-12-28): a holding with NO verdict and NO observed
+  // spread used to fall through this filter entirely — a portfolio of
+  // unscored names then rendered "✅ All holdings have strong Rishi
+  // conviction", a claim nothing measured. Unobserved IS a gap.
   const knowledgeGaps = useMemo(() => {
-    return enriched.filter(h => (typeof h.score === 'number' && h.score < 55) || (h.tensionSpread !== null && h.tensionSpread > 40)).map(h => ({
+    return enriched.filter(
+      (h) =>
+        h.score == null ||
+        (typeof h.score === 'number' && h.score < 55) ||
+        h.tensionSpread === null ||
+        h.tensionSpread > 40,
+    ).map(h => ({
       symbol: h.symbol,
       name: h.row?.name ?? h.symbol,
       score: h.score,
@@ -160,9 +170,13 @@ export default function IntelligenceTab({ rows }: Props) {
         ? 'Low score + High conflict'
         : typeof h.score === 'number' && h.score < 55
         ? 'Low Rishi conviction'
+        : h.tensionSpread !== null && h.tensionSpread > 40
+        ? 'High philosophical conflict'
+        : h.score == null && h.tensionSpread === null
+        ? 'No verdict — no council scores or spread observed yet'
         : h.score == null
         ? 'No verdict'
-        : 'High philosophical conflict',
+        : 'No council spread observed',
     }));
   }, [enriched]);
 
@@ -277,7 +291,7 @@ export default function IntelligenceTab({ rows }: Props) {
           <div style={{ padding: 16, background: 'rgba(34,197,94,0.06)', border: '1px solid rgba(34,197,94,0.2)', borderRadius: 8 }}>
             <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 8 }}>{t("intel.mostBullish")}</div>
             <div style={{ color: 'var(--accent)', fontWeight: 900, fontSize: 15 }}>{portfolioBull?.full ?? '—'}</div>
-            <div style={{ fontFamily: 'monospace', color: 'var(--accent)', marginTop: 6 }}>Avg: {portfolioBull?.avg ?? 0}</div>
+            <div style={{ fontFamily: 'monospace', color: 'var(--accent)', marginTop: 6 }}>Avg: {portfolioBull?.avg ?? '—'}</div>
             <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>{portfolioBull?.origin ?? ''}</div>
           </div>
 
@@ -291,7 +305,7 @@ export default function IntelligenceTab({ rows }: Props) {
           <div style={{ padding: 16, background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 8 }}>
             <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 8 }}>{t("intel.mostBearish")}</div>
             <div style={{ color: 'var(--neg-fg)', fontWeight: 900, fontSize: 15 }}>{portfolioBear?.full ?? '—'}</div>
-            <div style={{ fontFamily: 'monospace', color: 'var(--neg-fg)', marginTop: 6 }}>Avg: {portfolioBear?.avg ?? 0}</div>
+            <div style={{ fontFamily: 'monospace', color: 'var(--neg-fg)', marginTop: 6 }}>Avg: {portfolioBear?.avg ?? '—'}</div>
             <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>{portfolioBear?.origin ?? ''}</div>
           </div>
         </div>
@@ -388,7 +402,7 @@ export default function IntelligenceTab({ rows }: Props) {
         <div style={sectionLabel}>Knowledge Gaps & Blind Spots</div>
         {knowledgeGaps.length === 0 ? (
           <div style={{ padding: 16, textAlign: 'center', color: 'var(--accent)', fontSize: 13 }}>
-            ✅ All holdings have strong Rishi conviction and low philosophical conflict
+            ✅ Every scored holding has strong Rishi conviction and low philosophical conflict
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

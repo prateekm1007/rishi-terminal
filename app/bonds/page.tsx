@@ -111,6 +111,14 @@ export default function BondsPage() {
   // invisible in the type tiles (sum 13 vs "17 total"), because no tile
   // counted them and the filter tabs omitted the type entirely.
   const ustreas    = enrichedBonds.filter(b => b.type === 'US-Treasury');
+  // P1 (live audit 2026-12-28, "TOTAL BONDS 15 vs 4+3+3+0+4 = 14"): the
+  // headline counted the matured T-bill (IN182DTB, shown as historical
+  // reference) while every type tile excluded it — the tiles could never
+  // sum to the headline. The headline is the ACTIVE count now; the
+  // matured row stays rendered, labelled MATURED, and is named in the
+  // caption below the number.
+  const maturedBonds = enrichedBonds.filter(b => b.maturity === 'matured');
+  const activeBonds  = enrichedBonds.filter(b => b.maturity !== 'matured');
 
   // Audit 2026-10-02 (P1): the average is computed over OBSERVED yields
   // only — an average over mixed live/static rows presented a
@@ -200,11 +208,15 @@ export default function BondsPage() {
               <div style={{ fontSize: 9, fontFamily: 'monospace', color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 8 }}>
                 {t('bonds.totalBonds')}
               </div>
+              {/* P1 (live audit 2026-12-28): the ACTIVE count — the matured
+                  T-bill (labelled MATURED, historical reference) no longer
+                  inflates the headline above the sum of the type tiles. */}
               <div style={{ fontSize: 48, fontFamily: 'monospace', fontWeight: 700, color: 'var(--accent-gold)', lineHeight: 1 }}>
-                {enrichedBonds.length}
+                {activeBonds.length}
               </div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>
                 {t('bonds.sovereignCorporate')}
+                {maturedBonds.length > 0 ? ` · ${maturedBonds.length} matured shown separately` : null}
               </div>
             </div>
           </div>

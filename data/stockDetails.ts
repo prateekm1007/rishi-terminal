@@ -85,11 +85,22 @@ export function generateStockDetail(stock: Stock): StockDetail {
   // IT Services names share one peer group (TECHM ↔ TCS/INFY/WIPRO/HCLTECH/LTIM),
   // not the first five registry rows in sector "IT" (Affle, Allsec, …).
   const IT_SERVICES = ['TCS', 'INFY', 'WIPRO', 'HCLTECH', 'LTIM', 'TECHM'];
+  // P0 (live audit 2026-12-28, "DRREDDY peers"): the seed's mktcap column
+  // carries mixed scales (SANOFI 8,850,000 vs DRREDDY 103,000 — the same
+  // ₹-crore unit at two magnitudes), so mktcap-sorted sector peers put
+  // obscure small-caps ahead of SUNPHARMA/CIPLA — /stock/DRREDDY compared
+  // Dr Reddy's against Sanofi India, Neuland Labs and Alkem instead of
+  // the actual large-cap pharma set. The major sector groups are curated
+  // (same pattern as IT_SERVICES); unlisted sectors keep the sorted
+  // fallback.
+  const PHARMA = ['SUNPHARMA', 'DRREDDY', 'CIPLA', 'DIVISLAB', 'ZYDUSLIFE', 'LUPIN', 'AUROPHARMA'];
   const sectorPeers = IT_SERVICES.includes(stock.symbol)
     ? IT_SERVICES.filter((sym) => sym !== stock.symbol && STOCKS[sym]).map((sym) => STOCKS[sym])
-    : allStocks
-        .filter((s: any) => s.sector === stock.sector && s.symbol !== stock.symbol)
-        .sort((a: any, b: any) => (b.mktcap ?? 0) - (a.mktcap ?? 0));
+    : PHARMA.includes(stock.symbol)
+      ? PHARMA.filter((sym) => sym !== stock.symbol && STOCKS[sym]).map((sym) => STOCKS[sym])
+      : allStocks
+          .filter((s: any) => s.sector === stock.sector && s.symbol !== stock.symbol)
+          .sort((a: any, b: any) => (b.mktcap ?? 0) - (a.mktcap ?? 0));
 
   const peers: PeerStock[] = sectorPeers.slice(0, 5).map((s: any) => toPeerRow(s));
 

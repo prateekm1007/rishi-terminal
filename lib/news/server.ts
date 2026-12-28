@@ -95,28 +95,61 @@ export function selectRssFeeds(region?: string | null): typeof RSS_FEEDS {
 /**
  * The article link for one RSS item (pure — unit-tested).
  *
- * Google News RSS items carry a news.google.com redirect URL as <link>;
- * the publisher is named in the item's <source url="...">. Prefer the
- * publisher URL when present — zero extra fetches, and readers land on
- * the article itself rather than a redirector.
+ * P0 fix (live audit 2026-12-28, "5/9 open publisher homepage"): the
+ * previous version REPLACED a Google News item's redirect link with the
+ * publisher's `<source url>` — that url is the publisher's HOMEPAGE, so
+ * readers landed on Mint's front page instead of the article. The
+ * news.google.com redirect IS the article link (it 302s to the story);
+ * it is kept verbatim now. The publisher homepage is used only as a
+ * LAST resort — when the item carries no usable link at all.
+ *
+ * Link shapes handled (live feeds vary):
+ *   1. plain  <link>https://…</link>
+ *   2. CDATA  <link><![CDATA[https://…]]></link>   (Mint — the homepage
+ *      bento's unlinked headlines were this shape: the old regex
+ *      `[^<]+` dies on the `<![CDATA[` prefix, so the url fell back to '#'
+ *      and the card rendered as plain text)
+ *   3. attr   <link href="https://…"/>  (Atom-style)
+ *   4. fallback <guid isPermaLink="true">https://…</guid>
  */
 export function articleLinkFromItemXml(itemXml: string): string {
-  let link = '#';
-  const linkTagMatch = itemXml.match(/<link[^>]*>([^<]+)<\/link>/i);
+  let link = '';
+  const linkTagMatch = itemXml.match(/<link[^>]*>([\s\S]*?)<\/link>/i);
   if (linkTagMatch && linkTagMatch[1]) {
-    link = linkTagMatch[1].trim();
+    link = unwrapLinkValue(linkTagMatch[1]);
   }
-  if (!link || link === '' || link === '#') {
-    const hrefMatch = itemXml.match(/href=["']([^"']+)["']/i);
+  if (!isUsableLink(link)) {
+    const hrefMatch = itemXml.match(/<link[^>]*\bhref=["']([^"']+)["']/i);
     if (hrefMatch && hrefMatch[1]) link = hrefMatch[1].trim();
   }
-  if (!link || link === '') link = '#';
-  if (link.includes('news.google.com')) {
+  if (!isUsableLink(link)) {
+    const guidMatch = itemXml.match(/<guid[^>]*isPermaLink=["']?true["']?[^>]*>([\s\S]*?)<\/guid>/i);
+    if (guidMatch && guidMatch[1]) link = unwrapLinkValue(guidMatch[1]);
+  }
+  if (!isUsableLink(link)) {
+    const anyHref = itemXml.match(/href=["']([^"']+)["']/i);
+    if (anyHref && anyHref[1]) link = anyHref[1].trim();
+  }
+  if (!isUsableLink(link)) link = '#';
+  // LAST resort only: a Google News item whose redirect is somehow unusable
+  // still points the reader somewhere real — the publisher's site.
+  if (link === '#' && itemXml.includes('news.google.com')) {
     const sourceMatch = itemXml.match(/<source[^>]*\burl=["']([^"']+)["']/i);
     const publisher = sourceMatch?.[1]?.trim();
     if (publisher && /^https?:\/\//i.test(publisher)) return publisher;
   }
   return link;
+}
+
+function unwrapLinkValue(raw: string): string {
+  let v = raw.trim();
+  const cdata = v.match(/^<!\[CDATA\[([\s\S]*?)\]\]>$/);
+  if (cdata) v = cdata[1].trim();
+  return v;
+}
+
+function isUsableLink(link: string | undefined | null): link is string {
+  return typeof link === 'string' && /^https?:\/\/\S+$/i.test(link.trim());
 }
 
 const MAX_AGE_MINUTES = 48 * 60;

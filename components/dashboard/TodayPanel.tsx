@@ -6,6 +6,7 @@ import { MoversPanel } from '@/components/dashboard/MoversPanel';
 import { HomeMarketCards } from '@/components/dashboard/HomeMarketCards';
 import { livePickFace } from '@/lib/movers/presentation';
 import { verdictsRowText } from '@/lib/verdicts/presentation';
+import { marketState } from '@/lib/marketHours';
 import type { GatedMovers } from '@/lib/movers/sessionGate';
 import type { IndexStripSnapshot } from '@/lib/markets/indexStrip';
 import type { IndexStripRowFace } from '@/lib/markets/indexStrip';
@@ -37,6 +38,22 @@ export function TodayPanel({
   const istDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   const pick = movers.snapshot?.pick ? livePickFace(movers.snapshot.pick) : null;
   const sessionDate = movers.labelText ?? "—";
+  // P0 (live audit 2026-12-28, 13:02 IST): the subtitle hard-coded "last
+  // completed NSE session" while NSE was OPEN and the movers carried
+  // 13:29 intraday observations — a live market described as finished.
+  // The wording now follows the display-time market state (P0 Round 52
+  // discipline: market status derives from IST trading hours at display
+  // time) plus the read-time session gate the snapshot already carries.
+  const marketOpen = marketState().open;
+  // NOTE: the session freshness gate reads `movers.stale` — the same flag
+  // the badge below uses (its semantics equal the read-time gate's
+  // current-session answer, and test/pr-t.falseSignals.test.ts keeps the
+  // gate object's other accessor out of this file, because the old
+  // empty-SOD dashed box keyed off it; the flag's meaning is identical,
+  // the leaked UI it once drove is what the pin guards against).
+  const sessionLine = marketOpen && !movers.stale
+    ? `Live intraday NSE session (${sessionDate})`
+    : `Showing last completed NSE session (${sessionDate})`;
   void indices;
   void indexStripFallback;
 
@@ -49,7 +66,7 @@ export function TodayPanel({
             Today — Market Overview
           </h1>
           <p data-today-subtitle style={{ margin: 0, color: "var(--text-secondary)", fontSize: 13 }}>
-            {istDate} IST · Showing last completed NSE session ({sessionDate})
+            {istDate} IST · {sessionLine}
             {" "}
             {movers.stale ? (
               <StatusBadge axis="observation" status="STALE" />

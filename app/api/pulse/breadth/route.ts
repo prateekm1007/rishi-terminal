@@ -62,7 +62,16 @@ export async function GET() {
 
     // R9 §17: sector rows carry an explicit null for a missing percentChange
     // (undefined would serialize as an absent key — clients then coerce).
+    // P1 (live audit 2026-12-28, "ADVANCING 6 / DECLINING 4 but A/D RATIO
+    // 1.75"): the breadth counts and the ratio run over allSectors (which
+    // INCLUDES NIFTY 50) while the page counted only the served `sectors`
+    // rows — NIFTY 50 was counted but never served, so the UI showed 6/4
+    // under a 7/4 ratio (Smallcap was missing from that NSE payload, and
+    // NIFTY 50's own advance existed only inside the ratio). The strip now
+    // SERVES NIFTY 50 as a row, so `sectors` is exactly the count universe:
+    // the page's counts, the table, and the ratio can never disagree again.
     const sectorData = [
+      { sector: 'NIFTY 50', index: nifty,   symbol: 'NIFTY 50' },
       { sector: 'IT',       index: it,       symbol: 'NIFTY IT' },
       { sector: 'Pharma',   index: pharma,   symbol: 'NIFTY PHARMA' },
       { sector: 'Banking',  index: bankNifty,symbol: 'NIFTY BANK' },

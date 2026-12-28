@@ -5,11 +5,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { COMMODITIES } from '../../data/markets';
 import { useLanguage } from '../../lib/language';
-import { useLivePrices } from '../../hooks/useLivePrices';
+import { useLivePrices, type PriceData } from '../../hooks/useLivePrices';
 import { ProvenanceChip, chipStateForPresentation } from '../../components/shared/ProvenanceChip';
 import { observedPrice, presentationState } from '../../lib/pricePresentation';
 import GuruHeuristicNote from '../../components/shared/GuruHeuristicNote';
 import SimulatedPersonaChip from '../../components/shared/SimulatedPersonaChip';
+import { useCommoditiesInitialPrices } from '../../components/commodities/CommoditiesSnapshot';
+
+const KEY_COMMODITY_SYMS = ['GOLD', 'SILVER', 'WTI', 'BRENT'];
 
 
 function scoreColor(score: number): string {
@@ -41,6 +44,7 @@ function displayUnit(unit: string): string {
 }
 
 export default function CommoditiesPage() {
+  const initialPrices = useCommoditiesInitialPrices();
   const { t } = useLanguage();
   const router = useRouter();
   const [category, setCategory] = useState('All');
@@ -64,9 +68,26 @@ export default function CommoditiesPage() {
     return () => { cancelled = true; };
   }, []);
 
-  // Pull symbols for live price fetching
+  // Pull symbols for live price fetching. The 17-symbol batch waits on the
+  // slowest commodity (~11 s live); GOLD/SILVER/WTI/BRENT ride a 4-symbol
+  // batch so the key cards paint as soon as the ticker-class quotes land.
+  // useLivePrices also subscribes to the shared cache the Row 2 ticker writes.
   const commoditySymbols = useMemo(() => COMMODITIES.map(c => c.symbol), []);
-  const { prices, loading, error, observedAt } = useLivePrices(commoditySymbols);
+  const keySymbols = useMemo(() => KEY_COMMODITY_SYMS, []);
+  const keyInitial = useMemo(() => {
+    if (!initialPrices) return null;
+    const slice: Record<string, PriceData> = {};
+    for (const sym of keySymbols) {
+      if (initialPrices[sym]) slice[sym] = initialPrices[sym];
+    }
+    return Object.keys(slice).length > 0 ? slice : null;
+  }, [initialPrices, keySymbols]);
+  const { prices: keyPrices, loading: keyLoading } = useLivePrices(keySymbols, 60000, keyInitial);
+  const { prices: allPrices, loading: allLoading, error, observedAt } = useLivePrices(commoditySymbols, 60000, initialPrices);
+  // Key GOLD/SILVER/WTI/BRENT rows win over the slower 17-symbol map so a
+  // late empty/partial all-batch cannot blank cards the ticker already filled.
+  const prices = useMemo(() => ({ ...allPrices, ...keyPrices }), [allPrices, keyPrices]);
+  const loading = allLoading && keyLoading;
   // G4 (founder round 23): the header clock is the server-disclosed
   // OBSERVATION time — never the fetch clock (a fetch is not a freshness
   // claim; the same defect Round 9 fixed on the dashboard). The state

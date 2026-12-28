@@ -92,9 +92,10 @@ describe("PR-T: Saturday session copy + P0-1 leak", () => {
     expect(panel).not.toMatch(/today&apos;s session has not produced/);
   });
 
-  it("the fix's session-state wording exists (weekend/closed aware)", () => {
-    expect(panel).toMatch(/movers\.currentSession/);
-    expect(panel).toMatch(/market is closed/);
+  it("the empty SOD dashed box is gone (owner override 2026-12-28)", () => {
+    expect(panel).not.toMatch(/movers\.currentSession/);
+    expect(panel).not.toMatch(/no live pick yet/);
+    expect(panel).not.toContain("data-today-sod-empty");
   });
 
   it("no user-visible '(P0-1)' leak in the rendered copy surfaces", () => {

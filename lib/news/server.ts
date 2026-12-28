@@ -80,16 +80,14 @@ const RSS_FEEDS = [
 /**
  * Feed selection per region (pure — unit-tested).
  *
- * Full-tab audit 2026-12-27: the no-region aggregate served SPORTS
- * (cricket/IPL) items into the default market feed — the homepage news
- * panel and plain `/api/news` both read it. The markets-default is now
- * structural: no region or "ALL" -> every feed EXCEPT sports;
- * SPORTS selects nothing on the public finance surface;
- * any other region -> that region only.
+ * Owner override 2026-12-28: Sports is a public news surface again.
+ * no region -> markets aggregate (sports excluded) for callers that still
+ * want the finance default; "ALL" -> every feed including sports;
+ * SPORTS -> sports feeds only; any other region -> that region only.
  */
 export function selectRssFeeds(region?: string | null): typeof RSS_FEEDS {
-  if (!region || region === 'ALL') return RSS_FEEDS.filter(f => f.region !== 'SPORTS');
-  if (region === 'SPORTS') return [];
+  if (!region) return RSS_FEEDS.filter(f => f.region !== 'SPORTS');
+  if (region === 'ALL') return RSS_FEEDS;
   return RSS_FEEDS.filter(f => f.region === region);
 }
 

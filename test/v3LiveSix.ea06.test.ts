@@ -5,7 +5,7 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { marketMoodFromAdvancesDeclines } from "@/lib/pulse/marketMood";
-import { formatAbsoluteNewsTime, isFinanceNewsItem, sanitizeNewsText } from "@/lib/newsApi";
+import { formatAbsoluteNewsTime, isFinanceNewsItem, isPublicNewsItem, sanitizeNewsText } from "@/lib/newsApi";
 import { nseIndexSchema } from "@/lib/validation/schemas";
 
 const read = (rel: string) => readFileSync(rel, "utf8");
@@ -156,14 +156,17 @@ describe("/bonds — FRED curve, no withheld-dev copy, AVG DURATION nowrap", () 
   });
 });
 
-describe("/news — finance-only allowlist and backslash sanitizer", () => {
-  it("SPORTS / Cricket / IPL are outside the finance allowlist", () => {
+describe("/news — public allowlist (Markets, Finance, Sports) and backslash sanitizer", () => {
+  it("SPORTS / Cricket / IPL stay outside the finance helper and inside the public helper", () => {
     expect(isFinanceNewsItem({ region: "SPORTS", category: "Cricket" })).toBe(false);
     expect(isFinanceNewsItem({ region: "INDIA", category: "IPL" })).toBe(false);
     expect(isFinanceNewsItem({ region: "INDIA", category: "Markets" })).toBe(true);
     expect(isFinanceNewsItem({ region: "GLOBAL", category: "Economy" })).toBe(true);
     expect(isFinanceNewsItem({ region: "CRYPTO", category: "Crypto" })).toBe(true);
     expect(isFinanceNewsItem({ region: "LIFESTYLE", category: "Markets" })).toBe(false);
+    expect(isPublicNewsItem({ region: "SPORTS" })).toBe(true);
+    expect(isPublicNewsItem({ region: "INDIA" })).toBe(true);
+    expect(isPublicNewsItem({ region: "LIFESTYLE" })).toBe(false);
   });
 
   it("strips literal backslashes from headlines and formatted times", () => {
@@ -173,11 +176,10 @@ describe("/news — finance-only allowlist and backslash sanitizer", () => {
     expect(stamped).not.toContain("\\");
   });
 
-  it("the news page tabs are the finance allowlist only", () => {
+  it("the news page tabs include the restored Sports tab", () => {
     const page = read("app/news/page.tsx");
-    expect(page).toContain("isFinanceNewsItem");
-    expect(page).toContain("(['ALL', 'INDIA', 'GLOBAL', 'CRYPTO'] as Region[])");
-    expect(page).not.toContain("'SPORTS']");
-    expect(read("app/api/news/route.ts")).toContain("item.region === 'INDIA'");
+    expect(page).toContain("isPublicNewsItem");
+    expect(page).toContain("(['ALL', 'INDIA', 'GLOBAL', 'CRYPTO', 'SPORTS'] as Region[])");
+    expect(read("app/api/news/route.ts")).toContain("item.region === 'SPORTS'");
   });
 });

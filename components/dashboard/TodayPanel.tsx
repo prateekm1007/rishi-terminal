@@ -12,16 +12,12 @@ import type { IndexStripRowFace } from '@/lib/markets/indexStrip';
 import type { TrackingState, VerdictsTodayFace } from '@/lib/verdicts/types';
 import type { PriceData } from '@/hooks/useLivePrices';
 import { StatusBadge } from '@/components/StatusBadge';
-
-export interface TodayLatestNews {
-  headline: string;
-  source: string;
-  minutesAgo: number;
-}
+import { HomeNewsBento } from '@/components/dashboard/HomeNewsBento';
+import { EMPTY_HOME_NEWS_BENTO, type HomeNewsBentoData } from '@/lib/news/homeBento';
 
 export function TodayPanel({
   movers,
-  latestNews,
+  newsBento = EMPTY_HOME_NEWS_BENTO,
   verdicts,
   tracking,
   indices,
@@ -30,7 +26,7 @@ export function TodayPanel({
   universeCount = 0,
 }: {
   movers: GatedMovers;
-  latestNews: TodayLatestNews | null;
+  newsBento?: HomeNewsBentoData;
   verdicts: VerdictsTodayFace | null;
   tracking: TrackingState | null;
   indices: IndexStripSnapshot | null;
@@ -93,15 +89,7 @@ export function TodayPanel({
             {pick.attribution} · top of {movers.snapshot?.pick?.universeObserved ?? 0} tracked symbols with {movers.pickIsToday ? "today's" : "that session's"} session data
           </span>
         </div>
-      ) : (
-        <div data-today-sod-empty className="bento-card bento-card--dashed" style={{ color: "var(--text-muted)" }}>
-          Stock of the Day: — no live pick yet ({"the market is closed — the last trading session's ranked data is in the movers above"}){"; "}
-          {movers.currentSession
-            ? "this session has not produced ranked market data yet"
-            : "no new session data arrives while the market is closed"}
-          ; nothing is estimated in the meantime
-        </div>
-      )}
+      ) : null}
 
       {verdicts && verdicts.count > 0 ? (
         <div data-today-verdicts-row style={{ color: "var(--text-muted)" }}>
@@ -111,31 +99,11 @@ export function TodayPanel({
           </strong>{" "}
           — {verdictsRowText(verdicts)}
         </div>
-      ) : (
-        <div data-today-verdicts-empty className="bento-card bento-card--dashed" style={{ color: "var(--text-muted)" }}>
-          Verdicts produced today: <strong style={{ color: "var(--text-secondary)" }}>none</strong> — the record set is
-          illustrative seed data, so no Rishi verdicts are produced; the honest record renders on every stock page.
-        </div>
-      )}
+      ) : null}
 
-      {latestNews ? (
-        <div style={{ color: "var(--text-muted)" }}>
-          News:{" "}
-          <Link href="/news" style={{ color: "var(--text-secondary)", textDecoration: "underline" }}>
-            {latestNews.headline}
-          </Link>{" "}
-          <span>
-            — {latestNews.source} · {latestNews.minutesAgo < 60 ? `${latestNews.minutesAgo} min ago` : `${Math.floor(latestNews.minutesAgo / 60)} h ago`}
-          </span>
-        </div>
-      ) : (
-        <div style={{ color: "var(--text-muted)" }}>
-          News: <Link href="/news" style={{ color: "var(--text-secondary)", textDecoration: "underline" }}>No headlines yet</Link>{" "}
-          — the live feed returned nothing in its freshness window.
-        </div>
-      )}
+      <HomeNewsBento news={newsBento} />
 
-      <div style={{ color: "var(--text-muted)" }}>
+      <div data-today-tracking-footer style={{ color: "var(--text-muted)", fontSize: 12 }}>
         Forward-return tracking:{" "}
         <strong data-tracking-status style={{ color: "var(--text-secondary)" }}>
           {trackingStatusFor(tracking)}

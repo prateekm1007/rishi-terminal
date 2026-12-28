@@ -67,10 +67,10 @@ export async function GET(req: Request) {
 
     const rss = await aggregateLiveNews(region);
     const merged = await mergeResearchNews(rss, region);
-    // Finance-only allowlist on the public /news surface: SPORTS and any
-    // other non-finance region never leave this route.
+    // Public /news surface: Markets, Finance, and Sports. Other regions
+    // stay off the wire.
     const all = merged.filter((item) =>
-      item.region === 'INDIA' || item.region === 'GLOBAL' || item.region === 'CRYPTO',
+      item.region === 'INDIA' || item.region === 'GLOBAL' || item.region === 'CRYPTO' || item.region === 'SPORTS',
     );
 
     return NextResponse.json(

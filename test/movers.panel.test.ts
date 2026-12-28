@@ -219,7 +219,7 @@ describe("TODAY-MOVERS — the third panel (biggest absolute swings, founder ord
 describe("TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-14)", () => {
   it("a pick renders: symbol link, price, change, traded value, pool size, provenance, NOT-a-verdict label", () => {
     const html = renderToStaticMarkup(
-      React.createElement(TodayPanel, { movers: asToday(SNAPSHOT), latestNews: null, verdicts: null, tracking: null, indices: null }),
+      React.createElement(TodayPanel, { movers: asToday(SNAPSHOT), verdicts: null, tracking: null, indices: null }),
     );
     expect(html).toContain("data-today-sod-row");
     expect(html).toContain('data-today-sod');
@@ -246,7 +246,6 @@ describe("TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-1
           ...SNAPSHOT,
           pick: { ...SNAPSHOT.pick!, price: 777.7, changePct: null },
         }),
-        latestNews: null,
         verdicts: null,
         tracking: null,
         indices: null,
@@ -267,7 +266,6 @@ describe("TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-1
     const html = renderToStaticMarkup(
       React.createElement(TodayPanel, {
         movers: asToday({ ...SNAPSHOT, pick: { ...SNAPSHOT.pick!, price: 777.7, source: null } }),
-        latestNews: null,
         verdicts: null,
         tracking: null,
         indices: null,
@@ -279,12 +277,12 @@ describe("TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-1
     expect(html).not.toContain("₹15,064"); // the turnover is gated too
   });
 
-  it("no pick renders the honest empty — never a fabricated subject", () => {
+  it("no pick renders nothing — never a fabricated subject or an empty dashed box", () => {
     const html = renderToStaticMarkup(
-      React.createElement(TodayPanel, { movers: asToday({ ...SNAPSHOT, pick: null }), latestNews: null, verdicts: null, tracking: null, indices: null }),
+      React.createElement(TodayPanel, { movers: asToday({ ...SNAPSHOT, pick: null }), verdicts: null, tracking: null, indices: null }),
     );
-    expect(html).toContain("data-today-sod-empty");
-    expect(html).toContain("no live pick yet");
+    expect(html).not.toContain("data-today-sod-empty");
+    expect(html).not.toContain("no live pick yet");
     expect(html).not.toContain("data-today-sod-row");
   });
 
@@ -292,7 +290,6 @@ describe("TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-1
     const html = renderToStaticMarkup(
       React.createElement(TodayPanel, {
         movers: asToday({ ...SNAPSHOT, pick: { ...SNAPSHOT.pick!, source: "yahoo-bulk" } }),
-        latestNews: null,
         verdicts: null,
         tracking: null,
         indices: null,
@@ -305,32 +302,41 @@ describe("TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-1
 describe("LIVE-TODAY — TodayPanel render (the honest literals survive)", () => {
   it("the Today panel mounts the movers view and keeps every honest literal", () => {
     const html = renderToStaticMarkup(
-      React.createElement(TodayPanel, { movers: asToday(SNAPSHOT), latestNews: null, verdicts: null, tracking: null, indices: null }),
+      React.createElement(TodayPanel, { movers: asToday(SNAPSHOT), verdicts: null, tracking: null, indices: null }),
     );
     expect(html).toContain("data-today-panel");
     expect(html).toContain("data-movers-panel");
-    expect(html).toContain("Verdicts produced today");
-    expect(html).toContain("none");
-    expect(html).toContain("No headlines yet");
+    expect(html).not.toContain("Verdicts produced today");
+    expect(html).not.toContain("no live pick yet");
+    expect(html).toContain("data-home-news-bento");
+    expect(html).toContain("Market News");
+    expect(html).toContain("Finance News");
+    expect(html).toContain("Sports News");
+    expect(html).toContain("View All News");
     expect(html).toContain("not started");
     expect(html).toContain("IST");
   });
 
   it("a null movers snapshot keeps the Today panel honest, not broken", () => {
     const html = renderToStaticMarkup(
-      React.createElement(TodayPanel, { movers: asToday(null), latestNews: null, verdicts: null, tracking: null, indices: null }),
+      React.createElement(TodayPanel, { movers: asToday(null), verdicts: null, tracking: null, indices: null }),
     );
     expect(html).toContain("data-today-panel");
     expect(html).toContain("data-movers-notgenerated");
-    expect(html).toContain("data-today-sod-empty");
-    expect(html).toContain("Verdicts produced today");
+    expect(html).not.toContain("data-today-sod-empty");
+    expect(html).not.toContain("Verdicts produced today");
+    expect(html).toContain("data-home-news-bento");
   });
 
-  it("the live news row renders the headline with publisher and age when the feed returned one", () => {
+  it("the live news bento renders the headline with publisher and age when the feed returned one", () => {
     const html = renderToStaticMarkup(
       React.createElement(TodayPanel, {
         movers: asToday(SNAPSHOT),
-        latestNews: { headline: "Markets close higher", source: "Economic Times", minutesAgo: 12 },
+        newsBento: {
+          market: [{ headline: "Markets close higher", source: "Economic Times", minutesAgo: 12, url: "https://example.com/markets" }],
+          finance: [],
+          sports: [],
+        },
         verdicts: null,
         tracking: null,
         indices: null,
@@ -338,7 +344,8 @@ describe("LIVE-TODAY — TodayPanel render (the honest literals survive)", () =>
     );
     expect(html).toContain("Markets close higher");
     expect(html).toContain("Economic Times");
-    expect(html).toContain("12 min ago");
-    expect(html).not.toContain("No headlines yet");
+    expect(html).toContain("12m ago");
+    expect(html).toContain('href="https://example.com/markets"');
+    expect(html).toContain("— UNAVAILABLE");
   });
 });

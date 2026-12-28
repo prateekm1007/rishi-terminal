@@ -220,9 +220,10 @@ export default function BondsPage() {
                   borderRadius: 10,
                   padding: '12px 16px',
                   minWidth: 0,
+                  overflow: 'hidden',
                 }}
               >
-                <div style={{ fontSize: 9, fontFamily: 'monospace', color: 'var(--text-muted)', marginBottom: 4, letterSpacing: 1, display: 'flex', alignItems: 'center', whiteSpace: 'nowrap', flexWrap: 'nowrap' }}>
+                <div style={{ fontSize: 9, fontFamily: 'monospace', color: 'var(--text-muted)', marginBottom: 4, letterSpacing: 1, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 4, minWidth: 0 }}>
                   <span style={{ whiteSpace: 'nowrap' }}>{stat.label.toUpperCase()}</span>
                   {stat.chip && stat.chipState && (
                     <ProvenanceChip state={stat.chipState} label={stat.chip} title={stat.title ?? (stat.chipState === 'live' ? 'Average over live yields only' : stat.chipState === 'cached' ? 'Average over cached stored yields only' : 'Static reference dataset — illustrative')} />

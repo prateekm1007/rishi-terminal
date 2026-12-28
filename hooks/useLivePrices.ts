@@ -151,8 +151,9 @@ export function normalizeBatchEntry(
 /** Shared in-memory quote cache so Row 2 ticker observations from `/`
  *  are reused on `/crypto`, `/commodities`, `/news`, and other routes. */
 const sharedQuoteCache: Record<string, PriceData> = {};
+const sharedQuoteListeners = new Set<() => void>();
 
-function cachedSlice(symbols: string[]): Record<string, PriceData> {
+export function cachedSlice(symbols: string[]): Record<string, PriceData> {
   const out: Record<string, PriceData> = {};
   for (const sym of symbols) {
     const hit = sharedQuoteCache[sym];
@@ -161,9 +162,29 @@ function cachedSlice(symbols: string[]): Record<string, PriceData> {
   return out;
 }
 
-function rememberQuotes(entries: Record<string, PriceData>): void {
+export function rememberQuotes(entries: Record<string, PriceData>): void {
+  let wrote = false;
   for (const [sym, row] of Object.entries(entries)) {
     sharedQuoteCache[sym] = row;
+    wrote = true;
+  }
+  if (!wrote) return;
+  for (const listener of sharedQuoteListeners) listener();
+}
+
+/** Notify every mounted useLivePrices consumer when another surface
+ *  (typically the Row 2 ticker) writes observed quotes into the cache. */
+export function subscribeSharedQuoteCache(listener: () => void): () => void {
+  sharedQuoteListeners.add(listener);
+  return () => {
+    sharedQuoteListeners.delete(listener);
+  };
+}
+
+/** Test-only: drop cached rows between cases. Listeners stay mounted. */
+export function resetSharedQuoteCacheForTests(): void {
+  for (const key of Object.keys(sharedQuoteCache)) {
+    delete sharedQuoteCache[key];
   }
 }
 
@@ -285,14 +306,28 @@ export function useLivePrices(
   }, [symbolsKey]);
 
   useEffect(() => {
+    const applyCached = () => {
+      const cached = cachedSlice(symbolsRef.current);
+      if (Object.keys(cached).length === 0) return;
+      setPrices((prev) => {
+        let changed = false;
+        const next = { ...prev };
+        for (const [sym, row] of Object.entries(cached)) {
+          if (next[sym] !== row) {
+            next[sym] = row;
+            changed = true;
+          }
+        }
+        return changed ? next : prev;
+      });
+      setLoading(false);
+    };
+
     if (initialPrices && Object.keys(initialPrices).length > 0) {
       rememberQuotes(initialPrices);
-      return;
     }
-    const cached = cachedSlice(symbolsRef.current);
-    if (Object.keys(cached).length === 0) return;
-    setPrices((prev) => (Object.keys(prev).length > 0 ? prev : cached));
-    setLoading(false);
+    applyCached();
+    return subscribeSharedQuoteCache(applyCached);
   }, [symbolsKey, initialPrices]);
 
   const fetchPrices = useCallback(async () => {
@@ -338,7 +373,17 @@ export function useLivePrices(
       // list are dropped (same replace semantics the old code had), while
       // every chunk's data survived.
       rememberQuotes(merged);
-      setPrices(merged);
+      // Keep ticker-cached observations when this fetch returns no rows
+      // (cold /commodities used to wipe GOLD/SILVER/WTI after the slow
+      // 17-symbol batch landed empty or late). A non-empty merge still
+      // replaces, matching the previous prune-on-refresh contract.
+      setPrices((prev) => {
+        if (Object.keys(merged).length === 0) {
+          const cached = cachedSlice(currentSymbols);
+          return Object.keys(cached).length > 0 ? { ...prev, ...cached } : prev;
+        }
+        return merged;
+      });
       setLastUpdated(new Date());
       // Round 9: the observation clock is the LATEST upstream-disclosed
       // timestamp (never the fetch time). latestObservedAt ignores

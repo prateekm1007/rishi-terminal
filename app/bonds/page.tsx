@@ -88,9 +88,26 @@ export default function BondsPage() {
           maturity: bondMaturityState(bond.maturityDate),
         };
       }
+      // P0-9: US-Treasury tenor rows fall back to the SAME FRED macro
+      // observations the curve card renders — the pre-fix rows ignored
+      // macro.usYields entirely, so the card showed "2Y 4.85" while the
+      // table printed "— REFERENCE" for the identical tenor.
+      if (bond.type === 'US-Treasury') {
+        const tenorRow = macro?.usYields?.[bond.symbol as 'US2Y' | 'US5Y' | 'US10Y' | 'US30Y'];
+        if (tenorRow && typeof tenorRow.value === 'number') {
+          return {
+            ...bond,
+            ytm: tenorRow.value,
+            change24h: null,
+            ytmIsLive: false,
+            ytmIsCached: true,
+            maturity: bondMaturityState(bond.maturityDate),
+          };
+        }
+      }
       return { ...bond, change24h: null, ytmIsLive: false, ytmIsCached: false, maturity: bondMaturityState(bond.maturityDate) };
     });
-  }, [prices, bondList]);
+  }, [prices, bondList, macro]);
 
   const filtered = typeFilter === 'All'
     ? enrichedBonds

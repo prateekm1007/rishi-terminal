@@ -2,13 +2,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { TechnicalIndicators } from "@/lib/technical";
 
-const cache = new Map<string, { data: TechnicalIndicators; ts: number }>();
+const cache = new Map<string, { data: TechnicalIndicators; ts: number; source: string | null }>();
 const CACHE_TTL = 60_000;
 
 export function useTechnicalData(symbol: string) {
   const [indicators, setIndicators] = useState<TechnicalIndicators | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [source, setSource] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const fetchData = useCallback(async () => {
@@ -22,6 +23,7 @@ export function useTechnicalData(symbol: string) {
 
     const cached = cache.get(sym);
     if (cached && Date.now() - cached.ts < CACHE_TTL) {
+      setSource(cached.source);
       setIndicators(cached.data);
       setLoading(false);
       setError(null);
@@ -37,7 +39,9 @@ export function useTechnicalData(symbol: string) {
       const data: TechnicalIndicators | undefined = json?.indicators;
       if (!data) throw new Error("No indicators returned");
 
-      cache.set(sym, { data, ts: Date.now() });
+      const src = typeof json?.source === "string" ? json.source : null;
+      cache.set(sym, { data, ts: Date.now(), source: src });
+      setSource(src);
       setIndicators(data);
       setError(null);
     } catch (e) {
@@ -57,5 +61,5 @@ export function useTechnicalData(symbol: string) {
     };
   }, [fetchData]);
 
-  return { indicators, loading, error, refetch: fetchData };
+  return { indicators, loading, error, source, refetch: fetchData };
 }

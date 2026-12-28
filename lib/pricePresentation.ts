@@ -234,16 +234,25 @@ export function absChangeFromPercent(price: number, pct: number): number | null 
   return (price * pct) / denom;
 }
 
-/** Prefer the upstream's native absolute move; calculate from percent only
- *  when that native field is genuinely absent. */
+/** The upstream's native absolute move, or null when it was not disclosed.
+ *
+ *  C36: absolute change and percentage change are different fields and
+ *  must never alias one another. Reconstructing the absolute move from
+ *  (price, pct) — ltp − ltp/(1+pct/100) — fabricates a previous close
+ *  from a ROUNDED percent (the implied closes need not be tick-valid),
+ *  which is exactly how a movers panel can print ten rupee changes that
+ *  no feed ever disclosed (live audit 2026-12-28, P0-5). The percent
+ *  still renders; the absolute stays "—" until a feed discloses it.
+ *  `absChangeFromPercent` remains exported for the one named caller that
+ *  documents its own derivation (the pulse currency route); this display
+ *  preference never derives. */
 export function displayedAbsChange(
-  price: number,
-  pct: number | null,
+  _price: number,
+  _pct: number | null,
   nativeAbs: number | null | undefined,
 ): number | null {
   if (typeof nativeAbs === "number" && Number.isFinite(nativeAbs)) return nativeAbs;
-  if (pct === null || !Number.isFinite(pct)) return null;
-  return absChangeFromPercent(price, pct);
+  return null;
 }
 
 // ── Round 9 (Coder Directions 2026-10-02, directive 14) ─────────────────────

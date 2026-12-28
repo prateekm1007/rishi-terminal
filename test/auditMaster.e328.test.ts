@@ -31,10 +31,15 @@ describe("NSE native rupee change", () => {
     expect(r?.changeAbs).toBeCloseTo(20.4, 5);
   });
 
-  it("falls back to the percent reconstruction only when native change is absent", () => {
+  it("never reconstructs the absolute move from the rounded percent (C36, P0-5)", () => {
     const parsed = nseChangeFromPriceInfo({ lastPrice: 2480, pChange: 1.09 });
     expect(parsed.changeAbs).toBeNull();
-    expect(displayedAbsChange(100, 10, null)).toBeCloseTo(9.0909, 3);
+    // ltp − ltp/(1+pct/100) fabricates a previous close from a rounded
+    // percent (live audit 2026-12-28: 10/10 NSE movers back-calculated).
+    // The display preference returns null — the percent renders, the
+    // absolute stays "—" — and passes a disclosed native move through.
+    expect(displayedAbsChange(100, 10, null)).toBeNull();
+    expect(displayedAbsChange(100, 10, 9.09)).toBe(9.09);
   });
 });
 
@@ -94,7 +99,11 @@ describe("news classification and publication time", () => {
 
   it("categorizes uncategorized Finnhub rows", () => {
     expect(classifyNewsCategory("RBI holds repo rate", "", "general", "GLOBAL")).toBe("Economy");
-    expect(classifyNewsCategory("Bitcoin ETF inflows jump", "", null, "GLOBAL")).toBe("Crypto");
+    // P1-6 (live audit 2026-12-28): a bitcoin headline in a GLOBAL feed
+    // must NOT land in the Crypto category — the Crypto pill counts the
+    // CRYPTO region set exactly (no keyword branch; crypto feeds own it).
+    expect(classifyNewsCategory("Bitcoin ETF inflows jump", "", null, "GLOBAL")).toBe("Markets");
+    expect(classifyNewsCategory("Bitcoin ETF inflows jump", "", null, "CRYPTO")).toBe("Crypto");
   });
 });
 

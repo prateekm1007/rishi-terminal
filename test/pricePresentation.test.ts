@@ -5,6 +5,7 @@ import {
   statusColor,
   isDelayedSource,
   absChangeFromPercent,
+  displayedAbsChange,
 } from "@/lib/pricePresentation";
 
 // Phase 5.1 (T47/T48): presentation state derives from the SERVER's provenance
@@ -133,5 +134,28 @@ describe("absChangeFromPercent — H2 absolute change derivation", () => {
     expect(absChangeFromPercent(1167.70, Number.POSITIVE_INFINITY)).toBeNull();
     expect(absChangeFromPercent(0, 1)).toBeNull();
     expect(absChangeFromPercent(-5, 1)).toBeNull();
+  });
+});
+
+// C36 (live audit 2026-12-28, P0-5): the DISPLAY preference never derives
+// the absolute move from (price, rounded pct) — that reconstruction
+// fabricates a previous close (10/10 NSE movers showed it). Absent a
+// disclosed native move, the result is null and surfaces render "—".
+describe("displayedAbsChange — native move only, never reconstructed (C36)", () => {
+  it("passes a disclosed native absolute move through unchanged", () => {
+    expect(displayedAbsChange(2480, 1.09, 26.8)).toBe(26.8);
+    expect(displayedAbsChange(100, -2.5, -2.44)).toBe(-2.44);
+    expect(displayedAbsChange(100, 0, 0)).toBe(0);
+  });
+
+  it("returns null when the feed disclosed no absolute move, whatever the percent", () => {
+    expect(displayedAbsChange(100, 10, null)).toBeNull();
+    expect(displayedAbsChange(100, 10, undefined)).toBeNull();
+    expect(displayedAbsChange(2130.43, 4.31, null)).toBeNull();
+  });
+
+  it("fails closed on a non-finite native move instead of deriving one", () => {
+    expect(displayedAbsChange(100, 10, Number.NaN)).toBeNull();
+    expect(displayedAbsChange(100, 10, Number.POSITIVE_INFINITY)).toBeNull();
   });
 });

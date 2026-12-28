@@ -155,6 +155,21 @@ export default function ForexPage() {
   // API discloses none, so this renders the static total WITH a reference
   // chip instead of posing as a live aggregate next to the LIVE badge.
   const liveVolumes = enrichedPairs.filter(p => p.volumeIsLive).map(p => p.volume24h);
+  const inrPairCount = enrichedPairs.filter(p => p.baseCurrency === 'INR' || p.quoteCurrency === 'INR').length;
+  // P1-9 (live audit 2026-12-28): a column whose every cell renders "—"
+  // is collapsed entirely. bid/ask/spread visibility is data-driven
+  // (they are NEVER derived — Auditor HOLD, C36 — so they appear only
+  // when an upstream actually discloses them). forward/volatility/ppp
+  // cells are never populated by the list enrichment, so those columns
+  // stay collapsed until the enrichment carries real values.
+  const fxColVisible = {
+    bid: enrichedPairs.some(p => p.spotIsLive && p.bid !== null),
+    ask: enrichedPairs.some(p => p.spotIsLive && p.ask !== null),
+    spread: enrichedPairs.some(p => p.spotIsLive && p.ask !== null && p.bid !== null),
+    forward: false,
+    volatility: false,
+    ppp: false,
+  };
   const observedVolumes = (liveVolumes.length > 0 ? liveVolumes : enrichedPairs.map(p => p.volume24h))
     .filter((v): v is number => v !== null);
   const totalVolume: number | null = observedVolumes.length > 0 ? observedVolumes.reduce((sum, v) => sum + v, 0) : null;
@@ -213,7 +228,8 @@ export default function ForexPage() {
                 {enrichedPairs.length}
               </div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>
-                {t('forex.inrCrossRates')}
+                {/* P1-9: only INR pairs are INR crosses — count them, don't label all pairs as crosses. */}
+                {inrPairCount} {t('forex.inrCrossRates')}
               </div>
             </div>
           </div>
@@ -325,13 +341,13 @@ export default function ForexPage() {
   { label: t('forex.pair') },
   { label: t('forex.spot') },
   { label: '24H CHANGE' },
-  { label: t('forex.bid'), tip: 'Approx exit price (bid side)' },
-  { label: t('forex.ask'), tip: 'Approx entry price (ask side)' },
-  { label: t('forex.spread'), tip: 'Bid–Ask difference (transaction cost)' },
-  { label: t('forex.forward1m'), tip: '1M forward (interest-diff estimate)' },
-  { label: t('forex.volatility'), tip: 'Typical movement (risk proxy)' },
-  { label: t('forex.ppp'), tip: 'PPP: fair value based on cost of goods' }
-].map((h: any, i) => (
+  { label: t('forex.bid'), tip: 'Approx exit price (bid side)', show: fxColVisible.bid },
+  { label: t('forex.ask'), tip: 'Approx entry price (ask side)', show: fxColVisible.ask },
+  { label: t('forex.spread'), tip: 'Bid–Ask difference (transaction cost)', show: fxColVisible.spread },
+  { label: t('forex.forward1m'), tip: '1M forward (interest-diff estimate)', show: fxColVisible.forward },
+  { label: t('forex.volatility'), tip: 'Typical movement (risk proxy)', show: fxColVisible.volatility },
+  { label: t('forex.ppp'), tip: 'PPP: fair value based on cost of goods', show: fxColVisible.ppp }
+].filter((h: any) => h.show !== false).map((h: any, i) => (
   <th key={h.label} style={{
     textAlign: i === 0 ? 'left' : 'right',
     padding: '14px 24px',
@@ -379,18 +395,27 @@ export default function ForexPage() {
                           : (pair.change24h > 0 ? '+' : '') + pair.change24h.toFixed(2) + '%'}
                       </span>
                     </td>
+                    {fxColVisible.bid && (
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--accent-green)', fontFamily: 'monospace' }}>
                       {pair.spotIsLive && pair.bid !== null ? pair.bid.toFixed(fxDp(pair.bid)) : '—'}
                     </td>
+                    )}
+                    {fxColVisible.ask && (
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--accent-red)', fontFamily: 'monospace' }}>
                       {pair.spotIsLive && pair.ask !== null ? pair.ask.toFixed(fxDp(pair.ask)) : '—'}
                     </td>
+                    )}
+                    {fxColVisible.spread && (
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace', fontSize: 12 }}>
                       {pair.spotIsLive && pair.ask !== null && pair.bid !== null ? (pair.spread ?? (pair.ask - pair.bid)).toFixed(fxDp(pair.spread ?? (pair.ask - pair.bid))) : '—'}
                     </td>
+                    )}
+                    {fxColVisible.forward && (
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
                       {'—'}
                     </td>
+                    )}
+                    {fxColVisible.volatility && (
                     <td style={{ textAlign: 'right', padding: '16px 24px' }}>
                       <span style={{
                         fontSize: 11,
@@ -404,9 +429,12 @@ export default function ForexPage() {
                         {'—'}
                       </span>
                     </td>
+                    )}
+                    {fxColVisible.ppp && (
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
                       {'—'}
                     </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

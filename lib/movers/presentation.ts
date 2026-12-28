@@ -79,7 +79,10 @@ export function moverRowFace(row: MoverRow): MoverRowFace {
     name: row.name,
     href,
     priceText,
-    changeText: `${pair.pctText} ${pair.absText}`,
+    // C36 (P0-5): when the feed disclosed no absolute move, render the
+    // percent alone — never a back-calculated rupee figure, never a
+    // dangling "—".
+    changeText: pair.absText !== "—" ? `${pair.pctText} ${pair.absText}` : pair.pctText,
     attribution,
     positive: pct >= 0,
   };
@@ -200,7 +203,11 @@ export function livePickFace(pick: LivePick): {
     name: pick.name,
     href,
     priceText,
-    changeText: pair ? `${pair.pctText} ${pair.absText}` : "—",
+    changeText: pair
+      ? pair.absText !== "—"
+        ? `${pair.pctText} ${pair.absText}`
+        : pair.pctText
+      : "—",
     turnoverText,
     attribution,
     positive: pick.changePct === null ? null : pick.changePct >= 0,

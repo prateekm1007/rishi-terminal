@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 import { listMethodologyDocs } from '@/lib/methodology';
-import { trackingLineFor, trackingStatusFor } from '@/lib/demoState'; // DEMO-2 + TODAY-VERDICTS: the honest tracking line (one wording source; the STATE is the verdicts ledger's)
+import { trackingFactsFor, trackingStatusFor } from '@/lib/demoState'; // DEMO-2 + TODAY-VERDICTS: the honest tracking line (one wording source; the STATE is the verdicts ledger's)
 import { readTrackingState } from '@/lib/verdicts/store'; // TODAY-VERDICTS: the calibration track's state (one state source, shared with the Today panel)
 import { isBuildPhase } from '@/lib/dashboardSnapshot'; // the build bakes the honest not-started state — no reads, hermetic prerender
 import { routeMetadata } from "@/lib/seo/routeMetadata";
@@ -15,10 +15,12 @@ export const metadata = routeMetadata({
 // TODAY-VERDICTS: this page was fully static (build-time) while its
 // tracking line claimed a state that could change at runtime. The
 // calibration track's state now derives from the verdicts ledger
-// (migration 036), so the page regenerates hourly to carry the SAME
-// line the Today panel renders (rule 14: one state source) — never a
-// build-baked "not started" that outlives the first recorded baseline.
-export const revalidate = 3600;
+// (migration 036), so the page regenerates on the SAME 60s cadence as
+// the Today panel (app/page.tsx revalidate = 60) to carry the SAME
+// line (rule 14: one state source) — never a build-baked "not started"
+// that outlives the first recorded baseline, and never an hourly-stale
+// copy diverging from the panel (live audit 2026-12-28, P0-6).
+export const revalidate = 60;
 
 /**
  * S2-01 (Round 13): the public methodology index. Statically generated
@@ -46,9 +48,8 @@ export default async function MethodologyPage() {
           data-methodology-tracking
           style={{ fontSize: 13, color: 'var(--text-secondary)', padding: '10px 14px', marginTop: 16, border: '1px solid rgba(212,175,55,0.2)', borderRadius: 12 }}
         >
-          Forward-return tracking: <strong style={{ color: 'var(--text-primary)' }}>{trackingStatusFor(tracking)}</strong> ({trackingLineFor(tracking)}) — the
-          S2-03/S2-04 calibration track&apos;s day-0 baselines are recorded alongside each produced verdict on live fundamentals (the verdicts ledger);
-          forward-return measurements begin after the next session close.
+          Forward-return tracking: <strong style={{ color: 'var(--text-primary)' }}>{trackingStatusFor(tracking)}</strong> ({trackingFactsFor(tracking)}) — the
+          S2-03/S2-04 calibration track&apos;s day-0 baselines are recorded alongside each produced verdict on live fundamentals (the verdicts ledger).
         </div>
 
         <div className="bento-grid" style={{ marginTop: 24 }}>

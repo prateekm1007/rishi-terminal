@@ -134,7 +134,7 @@ function BollingerRange({ upper, middle, lower, price }: {
 }
 
 export function TechnicalIndicators({ symbol }: Props) {
-  const { indicators, loading, error } = useTechnicalData(symbol);
+  const { indicators, loading, error, source } = useTechnicalData(symbol);
 
   const card: React.CSSProperties = {
     background: "#0f172a",
@@ -163,35 +163,46 @@ export function TechnicalIndicators({ symbol }: Props) {
     </div>
   );
 
-  const rsi      = Number(indicators.rsi ?? 0);
-  const adx      = Number(indicators.adx ?? 0);
-  const macdLine = Number(indicators.macd ?? 0);
-  const macdSig  = Number(indicators.macdSignal ?? 0);
-  const macdHist = Number(indicators.macdHistogram ?? 0);
-  const bollU    = Number(indicators.bollingerUpper ?? 0);
-  const bollM    = Number(indicators.bollingerMiddle ?? 0);
-  const bollL    = Number(indicators.bollingerLower ?? 0);
-  const p1d      = Number(indicators.priceChange1d ?? 0);
-  const p5d      = Number(indicators.priceChange5d ?? 0);
-  const lastP    = Number(indicators.lastPrice ?? 0);
-  const volSMA   = Number(indicators.volumeSMA ?? 0);
+  // C36/C35: a missing indicator is UNAVAILABLE ("—"), never a measured
+  // 0 — the old Number(x ?? 0) coercion fabricated RSI 0 / MACD 0 from
+  // short histories the engine honestly returns null for.
+  const num = (v: number | null | undefined): number | null =>
+    typeof v === "number" && Number.isFinite(v) ? v : null;
+  const rsi      = num(indicators.rsi);
+  const adx      = num(indicators.adx);
+  const macdLine = num(indicators.macd);
+  const macdSig  = num(indicators.macdSignal);
+  const macdHist = num(indicators.macdHistogram);
+  const bollU    = num(indicators.bollingerUpper);
+  const bollM    = num(indicators.bollingerMiddle);
+  const bollL    = num(indicators.bollingerLower);
+  const p1d      = num(indicators.priceChange1d);
+  const p5d      = num(indicators.priceChange5d);
+  const lastP    = num(indicators.lastPrice);
+  const volSMA   = num(indicators.volumeSMA);
 
-  const rsiColor  = rsi < 30 ? "#22c55e" : rsi > 70 ? "#ef4444" : "#60a5fa";
-  const rsiLabel  = rsi < 30 ? "▲ Oversold — potential buy signal"
+  const rsiColor  = rsi === null ? "#94a3b8" : rsi < 30 ? "#22c55e" : rsi > 70 ? "#ef4444" : "#60a5fa";
+  const rsiLabel  = rsi === null ? "—"
+                  : rsi < 30 ? "▲ Oversold — potential buy signal"
                   : rsi > 70 ? "▼ Overbought — potential sell signal"
                   : "● Neutral zone";
 
-  const adxColor  = adx < 20 ? "#94a3b8" : adx < 40 ? "#facc15" : "#22c55e";
-  const adxLabel  = adx < 20 ? "● Weak Trend"
+  const adxColor  = adx === null ? "#94a3b8" : adx < 20 ? "#94a3b8" : adx < 40 ? "#facc15" : "#22c55e";
+  const adxLabel  = adx === null ? "—"
+                  : adx < 20 ? "● Weak Trend"
                   : adx < 40 ? "▲ Strong Trend"
                   : "▲▲ Very Strong Trend";
 
-  const macdColor = macdHist >= 0 ? "#22c55e" : "#ef4444";
-  const macdLabel = macdHist >= 0 ? "▲ Bullish Momentum" : "▼ Bearish Momentum";
+  // Momentum direction reads the histogram sign (line vs signal); the
+  // HEADLINE number is the MACD line itself (live audit 2026-12-28,
+  // P0-4: the headline previously printed the histogram).
+  const macdColor = macdHist === null ? "#94a3b8" : macdHist >= 0 ? "#22c55e" : "#ef4444";
+  const macdLabel = macdHist === null ? "—" : macdHist >= 0 ? "▲ Bullish Momentum" : "▼ Bearish Momentum";
 
-  const bollRange = bollU - bollL || 1;
-  const bollPct   = ((lastP - bollL) / bollRange) * 100;
-  const bollLabel = bollPct > 80 ? "▲ Near Upper Band — elevated"
+  const bollRange = bollU !== null && bollL !== null ? bollU - bollL || 1 : 1;
+  const bollPct   = lastP !== null && bollL !== null ? ((lastP - bollL) / bollRange) * 100 : 50;
+  const bollLabel = bollU === null || bollM === null || bollL === null || lastP === null ? "—"
+                  : bollPct > 80 ? "▲ Near Upper Band — elevated"
                   : bollPct < 20 ? "▼ Near Lower Band — support zone"
                   : "● Mid-Range";
 
@@ -206,11 +217,13 @@ export function TechnicalIndicators({ symbol }: Props) {
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <h3 style={{ color: "#f1f5f9", fontWeight: 700, fontSize: 17 }}>Technical Indicators</h3>
-        <span style={{
-          fontSize: 10, fontWeight: 700, color: "#22c55e",
-          background: "rgba(34,197,94,0.1)", border: "1px solid rgba(34,197,94,0.3)",
-          padding: "2px 10px", borderRadius: 999, letterSpacing: "0.1em"
-        }}>LIVE</span>
+        <span
+          title="Indicators computed from daily candles — not an intraday live feed"
+          style={{
+            fontSize: 10, fontWeight: 700, color: "#94a3b8",
+            background: "rgba(148,163,184,0.12)", border: "1px solid rgba(148,163,184,0.35)",
+            padding: "2px 10px", borderRadius: 999, letterSpacing: "0.1em"
+          }}>{source ? `${source.toUpperCase()} · DAILY` : "DAILY"}</span>
       </div>
 
       {/* RSI */}
@@ -220,16 +233,20 @@ export function TechnicalIndicators({ symbol }: Props) {
             <span style={label}>RSI (14)</span>
             <InfoTip text="Relative Strength Index: below 30 = oversold (possible buy signal), above 70 = overbought (possible sell signal). 30–70 is neutral territory." />
           </div>
-          <span style={{ fontSize: 24, fontWeight: 800, color: rsiColor }}>{rsi.toFixed(1)}</span>
+          <span style={{ fontSize: 24, fontWeight: 800, color: rsiColor }}>{rsi === null ? "—" : rsi.toFixed(1)}</span>
         </div>
-        <ZoneGauge
-          value={rsi} max={100}
-          zones={[
-            { from: 0,  to: 30,  color: "rgba(34,197,94,0.45)",  label: "Oversold (0–30)" },
-            { from: 30, to: 70,  color: "rgba(96,165,250,0.25)", label: "Neutral" },
-            { from: 70, to: 100, color: "rgba(239,68,68,0.45)",  label: "Overbought (70–100)" },
-          ]}
-        />
+        {rsi !== null ? (
+          <ZoneGauge
+            value={rsi} max={100}
+            zones={[
+              { from: 0,  to: 30,  color: "rgba(34,197,94,0.45)",  label: "Oversold (0–30)" },
+              { from: 30, to: 70,  color: "rgba(96,165,250,0.25)", label: "Neutral" },
+              { from: 70, to: 100, color: "rgba(239,68,68,0.45)",  label: "Overbought (70–100)" },
+            ]}
+          />
+        ) : (
+          <p style={{ fontSize: 12, color: "var(--text-muted)" }}>Insufficient history — RSI unavailable.</p>
+        )}
         <p style={{ fontSize: 12, fontWeight: 600, color: rsiColor, marginTop: 8 }}>{rsiLabel}</p>
       </div>
 
@@ -240,16 +257,20 @@ export function TechnicalIndicators({ symbol }: Props) {
             <span style={label}>ADX (14)</span>
             <InfoTip text="Average Directional Index measures trend strength (not direction). Below 20 = weak or no trend. 20–40 = strong trend. Above 40 = very strong trend." />
           </div>
-          <span style={{ fontSize: 24, fontWeight: 800, color: adxColor }}>{adx.toFixed(1)}</span>
+          <span style={{ fontSize: 24, fontWeight: 800, color: adxColor }}>{adx === null ? "—" : adx.toFixed(1)}</span>
         </div>
-        <ZoneGauge
-          value={Math.min(adx, 60)} max={60}
-          zones={[
-            { from: 0,  to: 20, color: "rgba(148,163,184,0.3)", label: "Weak (0–20)" },
-            { from: 20, to: 40, color: "rgba(250,204,21,0.35)", label: "Strong (20–40)" },
-            { from: 40, to: 60, color: "rgba(34,197,94,0.45)",  label: "Very Strong (40+)" },
-          ]}
-        />
+        {adx !== null ? (
+          <ZoneGauge
+            value={Math.min(adx, 60)} max={60}
+            zones={[
+              { from: 0,  to: 20, color: "rgba(148,163,184,0.3)", label: "Weak (0–20)" },
+              { from: 20, to: 40, color: "rgba(250,204,21,0.35)", label: "Strong (20–40)" },
+              { from: 40, to: 60, color: "rgba(34,197,94,0.45)",  label: "Very Strong (40+)" },
+            ]}
+          />
+        ) : (
+          <p style={{ fontSize: 12, color: "var(--text-muted)" }}>Insufficient history — ADX unavailable.</p>
+        )}
         <p style={{ fontSize: 12, fontWeight: 600, color: adxColor, marginTop: 8 }}>{adxLabel}</p>
       </div>
 
@@ -258,14 +279,14 @@ export function TechnicalIndicators({ symbol }: Props) {
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
           <div style={{ display: "flex", alignItems: "center" }}>
             <span style={label}>MACD (12,26,9)</span>
-            <InfoTip text="MACD line above the signal line = bullish momentum building (histogram positive). Below = bearish. Values are computed from live daily candles." />
+            <InfoTip text="MACD line above the signal line = bullish momentum building (histogram positive). Below = bearish. The headline figure is the MACD line. Values are computed from daily candles." />
           </div>
-          <span style={{ fontSize: 24, fontWeight: 800, color: macdColor }}>{macdHist.toFixed(2)}</span>
+          <span style={{ fontSize: 24, fontWeight: 800, color: macdColor }}>{macdLine === null ? "—" : macdLine.toFixed(2)}</span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--text-muted)" }}>
-          <span>Line: <span style={{ color: macdLine >= 0 ? "#22c55e" : "#ef4444", fontWeight: 600 }}>{macdLine.toFixed(2)}</span></span>
-          <span>Signal: <span style={{ color: macdSig >= 0 ? "#22c55e" : "#ef4444", fontWeight: 600 }}>{macdSig.toFixed(2)}</span></span>
-          <span>Histogram: <span style={{ color: macdHist >= 0 ? "#22c55e" : "#ef4444", fontWeight: 600 }}>{macdHist.toFixed(2)}</span></span>
+          <span>Line: <span style={{ color: macdLine === null ? "var(--text-muted)" : macdLine >= 0 ? "#22c55e" : "#ef4444", fontWeight: 600 }}>{macdLine === null ? "—" : macdLine.toFixed(2)}</span></span>
+          <span>Signal: <span style={{ color: macdSig === null ? "var(--text-muted)" : macdSig >= 0 ? "#22c55e" : "#ef4444", fontWeight: 600 }}>{macdSig === null ? "—" : macdSig.toFixed(2)}</span></span>
+          <span>Histogram: <span style={{ color: macdHist === null ? "var(--text-muted)" : macdHist >= 0 ? "#22c55e" : "#ef4444", fontWeight: 600 }}>{macdHist === null ? "—" : macdHist.toFixed(2)}</span></span>
         </div>
         <p style={{ fontSize: 12, fontWeight: 600, color: macdColor, marginTop: 8 }}>{macdLabel}</p>
       </div>
@@ -276,7 +297,11 @@ export function TechnicalIndicators({ symbol }: Props) {
           <span style={label}>Bollinger Bands</span>
           <InfoTip text="Shows the normal price range based on volatility. The blue marker shows where the current price sits. Near upper band = potentially stretched. Near lower = potential support." />
         </div>
-        <BollingerRange upper={bollU} middle={bollM} lower={bollL} price={lastP} />
+        {bollU !== null && bollM !== null && bollL !== null && lastP !== null ? (
+          <BollingerRange upper={bollU} middle={bollM} lower={bollL} price={lastP} />
+        ) : (
+          <p style={{ fontSize: 12, color: "var(--text-muted)" }}>Insufficient history — Bollinger bands unavailable.</p>
+        )}
         <p style={{ fontSize: 12, fontWeight: 600, color: "#94a3b8", marginTop: 10 }}>{bollLabel}</p>
       </div>
 
@@ -284,25 +309,26 @@ export function TechnicalIndicators({ symbol }: Props) {
       <div style={card}>
         <div style={{ display: "flex", alignItems: "center", marginBottom: 12 }}>
           <span style={label}>Price Change</span>
-          <InfoTip text="1-day and 5-day price change, computed from live daily candles." />
+          <InfoTip text="1-day and 5-day price change, computed from daily candles — may differ from the live quote above." />
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           <div>
             <p style={{ fontSize: 10, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 4 }}>1 Day</p>
-            <p style={{ fontSize: 26, fontWeight: 800, color: p1d >= 0 ? "#22c55e" : "#ef4444", lineHeight: 1 }}>
-              {p1d >= 0 ? "+" : ""}{p1d.toFixed(2)}%
+            <p style={{ fontSize: 26, fontWeight: 800, color: p1d === null ? "var(--text-muted)" : p1d >= 0 ? "#22c55e" : "#ef4444", lineHeight: 1 }}>
+              {p1d === null ? "—" : `${p1d >= 0 ? "+" : ""}${p1d.toFixed(2)}%`}
             </p>
           </div>
           <div>
             <p style={{ fontSize: 10, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 4 }}>5 Day</p>
-            <p style={{ fontSize: 26, fontWeight: 800, color: p5d >= 0 ? "#22c55e" : "#ef4444", lineHeight: 1 }}>
-              {p5d >= 0 ? "+" : ""}{p5d.toFixed(2)}%
+            <p style={{ fontSize: 26, fontWeight: 800, color: p5d === null ? "var(--text-muted)" : p5d >= 0 ? "#22c55e" : "#ef4444", lineHeight: 1 }}>
+              {p5d === null ? "—" : `${p5d >= 0 ? "+" : ""}${p5d.toFixed(2)}%`}
             </p>
           </div>
         </div>
+        <p style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 8 }}>From daily candles — may differ from the live quote above.</p>
         <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid #1e293b", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span style={{ fontSize: 11, color: "var(--text-muted)" }}>Avg Volume (20d)</span>
-          <span style={{ fontSize: 13, fontWeight: 600, color: "#94a3b8", fontFamily: "monospace" }}>{fmtVol(volSMA)}</span>
+          <span style={{ fontSize: 13, fontWeight: 600, color: "#94a3b8", fontFamily: "monospace" }}>{volSMA === null ? "—" : fmtVol(volSMA)}</span>
         </div>
       </div>
 

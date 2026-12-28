@@ -438,7 +438,38 @@ jobs:
         if: ${{ inputs.skip_eventbridge != true }}
         run: |
           set -uo pipefail
-          ROLE='${{ secrets.AWS_ECS_DEPLOY_ROLE_ARN }}'
+          DEFAULT_ROLE='${{ secrets.AWS_ECS_DEPLOY_ROLE_ARN }}'
+          # Run #8 evidence (2026-12-28, run 52360047942): CreateSchedule died
+          # with ValidationException "The execution role you provide must
+          # allow AWS EventBridge Scheduler to assume the role" even though
+          # the owner added scheduler.amazonaws.com to the deploy role's
+          # trust policy — the create-time assumption check does not accept
+          # it. The account also carries a dedicated
+          # rishi-terminal-scheduler-role (first listed by run #5's
+          # iam-list-roles): prefer it when its trust policy actually carries
+          # scheduler.amazonaws.com, and dump both trust policies (structure
+          # only — no secret material) so any remaining owner wall is
+          # provable verbatim.
+          ROLE="$DEFAULT_ROLE"
+          SCHED_ROLE_ARN=$(aws iam get-role --role-name rishi-terminal-scheduler-role \
+            --query 'Role.Arn' --output text 2>/tmp/schedrole.err) || true
+          if [ -n "$SCHED_ROLE_ARN" ] && [ "$SCHED_ROLE_ARN" != "None" ]; then
+            SCHED_TRUST=$(aws iam get-role --role-name rishi-terminal-scheduler-role \
+              --query 'Role.AssumeRolePolicyDocument' --output json 2>/dev/null || echo '{}')
+            echo "RESULT scheduler-role trust: $(printf '%s' "$SCHED_TRUST" | tr -d '\n' | head -c 600)"
+            if printf '%s' "$SCHED_TRUST" | grep -q 'scheduler.amazonaws.com'; then
+              ROLE="$SCHED_ROLE_ARN"
+              echo "RESULT invocation-role: rishi-terminal-scheduler-role (trust carries scheduler.amazonaws.com)"
+            else
+              echo "RESULT invocation-role: scheduler-role trust lacks scheduler.amazonaws.com — falling back to the deploy-role ARN"
+            fi
+          else
+            echo "RESULT scheduler-role: not readable or absent — $(head -c 200 /tmp/schedrole.err)"
+          fi
+          DEPLOY_ROLE_NAME=$(printf '%s' "$DEFAULT_ROLE" | sed 's#.*/##')
+          DEPLOY_TRUST=$(aws iam get-role --role-name "$DEPLOY_ROLE_NAME" \
+            --query 'Role.AssumeRolePolicyDocument' --output json 2>/dev/null || echo '{}')
+          echo "RESULT deploy-role trust: $(printf '%s' "$DEPLOY_TRUST" | tr -d '\n' | head -c 800)"
           echo "schedule invocation role: $ROLE"
           if [ ! -s /tmp/warmtaskdef ] || [ ! -s /tmp/cluster_arn ] || [ ! -s /tmp/netconf.json ]; then
             echo "RESULT create-schedule SKIPPED — warm task definition or network configuration unavailable (see legs above)"

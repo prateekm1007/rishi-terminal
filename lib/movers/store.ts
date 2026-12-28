@@ -48,9 +48,28 @@ const livePickSchema = z.object({
   universeObserved: z.number().int().nonnegative(),
 });
 
+/** The percent-duplicate signature (see the read-path note below): a
+ *  persisted absolute that equals the percent is a `net_price`-shaped
+ *  percent, not a rupee move. Shared by the row mapper and the pick.
+ *  Exported (pure) so the read-path guard is directly unit-pinned. */
+export function percentDuplicateAbs(abs: number | null | undefined, pct: number | null): boolean {
+  return (
+    abs != null &&
+    pct != null &&
+    Number.isFinite(abs) &&
+    Number.isFinite(pct) &&
+    Math.abs(Math.abs(abs) - Math.abs(pct)) < 0.005
+  );
+}
+
 function pickFromCell(cell: unknown): LivePick | null {
   const parsed = livePickSchema.safeParse(cell);
-  return parsed.success ? parsed.data : null;
+  if (!parsed.success) return null;
+  const pick = parsed.data;
+  if (percentDuplicateAbs(pick.changeAbs ?? null, pick.changePct)) {
+    return { ...pick, changeAbs: null };
+  }
+  return pick;
 }
 
 interface MoverDbRow {
@@ -186,18 +205,35 @@ export async function readMoversSnapshot(): Promise<MoversSnapshot | null> {
       : rowsRes;
     if (rowsResult.error) throw new Error(rowsResult.error.message);
 
-    const toRow = (r: Record<string, unknown>): MoverRow => ({
-      kind: r.kind === "loser" ? "loser" : r.kind === "mover" ? "mover" : "gainer",
-      rank: Number(r.rank),
-      symbol: String(r.symbol),
-      name: r.name == null ? null : String(r.name),
-      price: Number(r.price),
-      changePct: r.change_pct == null ? null : Number(r.change_pct),
-      changeAbs: r.change_abs == null ? null : Number(r.change_abs),
-      volume: r.volume == null ? null : Number(r.volume),
-      source: r.source == null ? null : String(r.source),
-      observedAt: r.observed_at == null ? null : String(r.observed_at),
-    });
+    const toRow = (r: Record<string, unknown>): MoverRow => {
+      const changePct = r.change_pct == null ? null : Number(r.change_pct);
+      const changeAbsRaw = r.change_abs == null ? null : Number(r.change_abs);
+      // P0 (live audit 2026-12-28, follow-up): snapshots written by the
+      // pre-#596 warmer persisted `net_price`-shaped values in change_abs —
+      // on the live-analysis-variations endpoint family that field
+      // DUPLICATES THE PERCENT (nsetools' own sample: net_price 3.93 =
+      // perChange 3.93), so those stored rows render "+2.02% (+2.02)".
+      // A stored NSE row whose persisted absolute equals its percent (to
+      // the persisted 2dp) carries the percent-duplicate signature, not a
+      // rupee move: the absolute is nulled and the panel renders the
+      // percent alone (#592's C36 rule). The #596 warmer derives Δ₹ from
+      // the endpoint's REAL previous close (ltp − prev_price) and cannot
+      // produce this collision except for prices ≈ ₹100, where
+      // percent-only is the honest fallback until the next write.
+      const duplicateSignature = percentDuplicateAbs(changeAbsRaw, changePct);
+      return {
+        kind: r.kind === "loser" ? "loser" : r.kind === "mover" ? "mover" : "gainer",
+        rank: Number(r.rank),
+        symbol: String(r.symbol),
+        name: r.name == null ? null : String(r.name),
+        price: Number(r.price),
+        changePct,
+        changeAbs: duplicateSignature ? null : changeAbsRaw,
+        volume: r.volume == null ? null : Number(r.volume),
+        source: r.source == null ? null : String(r.source),
+        observedAt: r.observed_at == null ? null : String(r.observed_at),
+      };
+    };
 
     const all = (rowsResult.data ?? []).map(toRow);
     return {

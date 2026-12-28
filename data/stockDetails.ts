@@ -10,6 +10,7 @@
 
 import { Stock } from '../lib/types';
 import { STOCKS } from '../data/stocks';
+import { MASTER_STOCK_LIST } from '../data/stocks/master-list';
 
 export interface PeerStock {
   symbol: string;
@@ -108,10 +109,22 @@ export function generateStockDetail(stock: Stock): StockDetail {
   // (same pattern as IT_SERVICES); unlisted sectors keep the sorted
   // fallback.
   const PHARMA = ['SUNPHARMA', 'DRREDDY', 'CIPLA', 'DIVISLAB', 'ZYDUSLIFE', 'LUPIN', 'AUROPHARMA'];
+  // cbef6a61 (live audit 2026-12-28): curated groups RANK BY THE FOUNDER'S
+  // MASTER LIST, not by the literal group order — the PHARMA literal put
+  // ZYDUSLIFE ahead of AUROPHARMA while the master list orders the large-cap
+  // pharma set SUNPHARMA, DRREDDY, CIPLA, DIVISLAB, AUROPHARMA, LUPIN, …
+  // (DRREDDY's pinned peers: SUNPHARMA, CIPLA, DIVISLAB, AUROPHARMA, LUPIN).
+  // The master list is the founder's own large-cap ordering — a stable,
+  // licence-free ranking that cannot be decided by the corrupted seed mktcap
+  // column. Symbols absent from the master list sort last, deterministically.
+  const MASTER_RANK = new Map(MASTER_STOCK_LIST.map((sym, i) => [sym.toUpperCase(), i]));
+  const byMasterRank = (a: Stock, b: Stock) =>
+    (MASTER_RANK.get(a.symbol) ?? Number.MAX_SAFE_INTEGER) -
+    (MASTER_RANK.get(b.symbol) ?? Number.MAX_SAFE_INTEGER);
   const sectorPeers = IT_SERVICES.includes(stock.symbol)
-    ? IT_SERVICES.filter((sym) => sym !== stock.symbol && STOCKS[sym]).map((sym) => STOCKS[sym])
+    ? IT_SERVICES.filter((sym) => sym !== stock.symbol && STOCKS[sym]).map((sym) => STOCKS[sym]).sort(byMasterRank)
     : PHARMA.includes(stock.symbol)
-      ? PHARMA.filter((sym) => sym !== stock.symbol && STOCKS[sym]).map((sym) => STOCKS[sym])
+      ? PHARMA.filter((sym) => sym !== stock.symbol && STOCKS[sym]).map((sym) => STOCKS[sym]).sort(byMasterRank)
       : allStocks
           .filter((s: any) => s.sector === stock.sector && s.symbol !== stock.symbol)
           .sort((a: any, b: any) => (b.mktcap ?? 0) - (a.mktcap ?? 0));
@@ -120,18 +133,19 @@ export function generateStockDetail(stock: Stock): StockDetail {
   // now the five same-sector names closest in market cap (log scale), so a
   // large-cap is not compared with micro-caps. Unknown caps rank last.
   //
-  // P0 (live audit 2026-12-28 follow-up): for DRREDDY the closest-5 rule
-  // cut SUNPHARMA — the largest Indian pharma company and the sector's
-  // reference name — because the seed's own cap figure (₹103k Cr) sits an
-  // order of magnitude under Sun Pharma's. A curated peer set must never
-  // silently drop the sector bellwether, so DRREDDY's peers are pinned to
-  // the large-cap pharma set (consultant ask: "add Sun Pharma & Cipla").
-  const DRREDDY_PEERS = ['SUNPHARMA', 'CIPLA', 'DIVISLAB', 'LUPIN', 'ZYDUSLIFE'];
+  // cbef6a61 (rebase onto #578): that proximity ranking applies to
+  // NON-CURATED sectors only. Curated IT/Pharma groups keep the founder's
+  // master-list ranking computed above — re-ranking the curated set by the
+  // corrupted seed mktcap column is the very defect the curation fixes, and
+  // it reordered the curated names away from the founder's pinned
+  // expectation (DRREDDY: SUNPHARMA, CIPLA, DIVISLAB, AUROPHARMA, LUPIN —
+  // the master list keeps the sector bellwether first, which is what the
+  // earlier DRREDDY pin existed to guarantee; master ranking supersedes the
+  // pin, so the special case is gone). #578's pure-function tests are
+  // untouched.
+  const curated = IT_SERVICES.includes(stock.symbol) || PHARMA.includes(stock.symbol);
   const selfCap = (stock as any).mktcap;
-  const ranked =
-    stock.symbol === 'DRREDDY'
-      ? DRREDDY_PEERS.filter((sym) => sym !== stock.symbol && STOCKS[sym]).map((sym) => STOCKS[sym])
-      : rankPeersByMarketCap(sectorPeers, selfCap);
+  const ranked = curated ? sectorPeers : rankPeersByMarketCap(sectorPeers, selfCap);
   const peers: PeerStock[] = ranked.slice(0, 5).map((s: any) => toPeerRow(s));
 
   const detail: StockDetail = { peers };

@@ -246,13 +246,22 @@ export async function fetchFredYields(
   // PR-2: + FEDFUNDS / CPIAUCSL / India 10Y (monthly, FRED INDIRLTLT01STM).
   const seriesIds = opts.series ?? ["DGS1", "DGS2", "DGS5", "DGS10", "DGS30", "FEDFUNDS", "CPIAUCSL", "INDIRLTLT01STM"];
   const keep = opts.pointsPerSeries ?? 5;
-  const cosd = new Date(now.getTime() - 11 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+  // cbef6a61 (live audit 2026-12-28): monthly series observe on the 1st, so
+  // an 11-day window is EMPTY from the 12th of each month — the lane ran
+  // green while serving zero policy-rate points (fedFundsPct/india10yPct
+  // null on /api/macro/live). Monthly series now carry a 95-day window
+  // (>= 3 observations); daily series keep the tight 11-day window.
+  const MONTHLY_FRED_SERIES = new Set(["FEDFUNDS", "CPIAUCSL", "INDIRLTLT01STM"]);
+  const cosdFor = (series: string) =>
+    new Date(now.getTime() - (MONTHLY_FRED_SERIES.has(series) ? 95 : 11) * 24 * 3600 * 1000)
+      .toISOString()
+      .slice(0, 10);
   const rows: LicenceSafeObservation[] = [];
   const warnings: string[] = [];
   await Promise.all(
     seriesIds.map(async (series) => {
       try {
-        const url = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${series}&cosd=${cosd}`;
+        const url = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${series}&cosd=${cosdFor(series)}`;
         const res = await fetchText(fetchImpl, url, { cache: "no-store" }, opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
         if (!res.ok) { warnings.push(`${series}: HTTP ${res.status}`); return; }
         const points = parseFredCsv(await res.text(), series).slice(-keep);

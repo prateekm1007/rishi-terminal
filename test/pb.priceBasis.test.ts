@@ -83,11 +83,11 @@ describe("P1 — P/B uses ONE price basis (the header's displayed price)", () =>
 
   it("the stock page passes the peeked quote into the resolver (the header/panel wiring)", () => {
     const page = readFileSync("app/stock/[symbol]/page.tsx", "utf8");
-    // C3 UNIFICATION (2026-12-28): arg 2 is now the live fundamentals
-    // overlay entry (`liveFund` — the same source /stocks resolves
-    // through), and arg 3 REMAINS the peeked quote price operand the
-    // header renders — the P/B and the header still share ONE basis.
-    expect(page).toMatch(/resolveStockMetrics\(\s*key,\s*liveFund,\s*resolution\.value/);
+    // cbef6a61 (P0-1): the resolver's live operand is the SAME overlay entry
+    // the verdict was scored from (verdict?.live ?? null — null only in the
+    // seed build phase or when the overlay holds no entry); the third
+    // operand stays the peeked displayed quote this test exists to pin.
+    expect(page).toMatch(/resolveStockMetrics\(\s*key,\s*verdict\?\.live \?\? null,\s*resolution\.value/);
   });
 
   it("the MetricsPanel declares the price basis next to the P/B row (positive control, B-18)", () => {

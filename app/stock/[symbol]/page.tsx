@@ -2,6 +2,8 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { STOCKS } from '../../../data/stocks';
 import { getStockScore, resolveStockMetrics, calculateQvpsDual } from '@/lib/scoring'; // T10: single scoring surface
+import { overlayVerdict } from '@/lib/screener/overlayVerdict'; // P0-1 cbef6a61: the ONE overlay verdict resolver /stocks scores through
+import { getFundamentalsOverlay } from '@/lib/screener/liveOverlay'; // P0-1 cbef6a61: the overlay snapshot (page-path getter)
 import { sanitizeConsensus } from '@/lib/consensus/sanitize';
 // A1 (Round 14): the wisdom rail's historical parallel is resolved on the
 // server per regeneration — the dataset and detector no longer ship in
@@ -27,7 +29,6 @@ import { LedgerVerdictCard } from '../../../components/stock/LedgerVerdictCard';
 import { verdictsAllowed } from '@/lib/dataQuality';
 import { priceScoresPublic } from '@/lib/licensing'; // P0-8: the exchange-data license state
 import { readVerdictForSymbol } from '@/lib/verdicts/store'; // AUDIT 2026-12-27: the permanent record, per symbol
-import { getFundamentalsOverlay } from '@/lib/screener/liveOverlay'; // C3 UNIFICATION: the ONE live fundamentals source
 import { NamespaceProvider } from '../../../components/shared/NamespaceProvider';
 // `stock as stockNs`: this page's OWN `stock` binding (the resolved Stock
 // record) shadows the namespace identifier inside the component scope —
@@ -88,7 +89,13 @@ export async function generateMetadata({ params }: StockPageProps): Promise<Meta
   // Round-46 P0-1: the closed dataQuality vocabulary — "missing" (no usable
   // data) gets the whole-page insufficient record; a "seed" record (the
   // founder's P0-1: seed rows show no verdict) gets its own honest title.
-  const dq = getStockScore(stock).dataQuality;
+  // P0-1 cbef6a61: the metadata gate reads the SAME overlay-derived report
+  // the page body scores through — a symbol the overlay covers must not
+  // carry a "no verdict (seed data)" title above a live-verdict page. The
+  // build phase stays seed (builds fetch nothing, hermetically — Y1).
+  const dq = isBuildPhase()
+    ? getStockScore(stock).dataQuality
+    : overlayVerdict(stock, await getFundamentalsOverlay()).report.dataQuality;
   if (dq === "missing") {
     const title = `${stock.name} (${canonicalSym}) — insufficient data | Rishi Terminal`;
     const description = `${stock.name} (${canonicalSym}, ${stock.sector}) has internally inconsistent fundamentals — no scores or verdicts are produced for this record. Listed for universe completeness.`;
@@ -158,24 +165,23 @@ export default async function StockPage({ params }: StockPageProps) {
 
   if (!stock) notFound();
 
-  // C3 UNIFICATION (live audit 2026-12-28, 13:02 IST): this page resolved
-  // SEED metrics and a seed-quality verdict gate while /stocks, the stat
-  // pills and the verdict engine resolved LIVE fundamentals through the
-  // overlay — TCS printed P/E 28.0x (seed) here and 16.4x (live) there,
-  // and "no verdict" here beside "70" on the screener row. The page now
-  // reads the SAME overlay (lib/screener/liveOverlay — the in-process,
-  // cron-advanced cache every list surface resolves through) and the
-  // consensus gate + every scored surface below resolve through the
-  // MERGED record. Where the overlay holds nothing for the symbol the
-  // seed path renders exactly as before (honestly labelled, verdicts
-  // suppressed by the same gate). Build phase fetches nothing.
-  const overlayFund = isBuildPhase()
+  // P0-1 cbef6a61 (live audit 2026-12-28): verdict parity — this page
+  // scores through the SAME overlay-derived report /stocks scores through
+  // (lib/screener/overlayVerdict), never a second seed-only pipeline. A
+  // symbol the live-fundamentals overlay covers renders its live consensus
+  // here exactly as the table does; an uncovered symbol keeps the honest
+  // seed report (verdicts suppressed by the data-quality gate). The build
+  // phase stays seed (builds fetch nothing, hermetically — Y1).
+  const verdict = isBuildPhase()
     ? null
-    : ((await getFundamentalsOverlay()).get(key) ?? null);
-  const liveFund = overlayFund
-    ? { ...overlayFund, isLive: overlayFund.source !== 'static' }
-    : null;
-  const consensus = getStockScore(resolveStockMetrics(key, liveFund) ?? stock);
+    : overlayVerdict(stock, await getFundamentalsOverlay());
+  const consensus = verdict?.report ?? getStockScore(stock);
+  // The merged stock (live fundamentals over seed) feeds every
+  // verdict-adjacent context below — the council and the knowledge graph
+  // quote P/E and ROE, and seed metrics must never mix into a live
+  // verdict's narrative. `stock` itself (the registry row) still feeds the
+  // peers generator, which ranks the founder's master list, not metrics.
+  const scoringStock = verdict?.resolved?.stock ?? stock;
 
   // Round-5 audit (findings 1, 8): an internally inconsistent record
   // (impossible P/E-0-with-profit etc.) renders NO scored surface — no
@@ -195,7 +201,7 @@ export default async function StockPage({ params }: StockPageProps) {
   // R4-04: the council is server-computed once per regeneration — the
   // lever paths were verified by re-running the scorers (council.ts) and
   // re-verified by the acceptance test over the whole universe.
-  const council = buildCouncil(stock, sanitized.verdicts);
+  const council = buildCouncil(scoringStock, sanitized.verdicts);
   const stockDetail = generateStockDetail(stock);
 
   // X3+Y1+Y2: the SSR price peek — ONE read-only batch read of the shared
@@ -270,9 +276,12 @@ export default async function StockPage({ params }: StockPageProps) {
   // price from weeks ago must not divide into seed book value as if it
   // were the displayed price (the header labels it stale; the P/B must
   // not silently claim it).
+  // P0-1 cbef6a61: the resolver also receives the SAME overlay entry the
+  // verdict was scored from — the panel's P/E/ROE read the numbers the
+  // consensus read, never a second dataset (the liveOverlay contract).
   const resolved = resolveStockMetrics(
     key,
-    liveFund,
+    verdict?.live ?? null,
     resolution.value,
     isQuoteFresh(resolution.asOf, Date.now()),
   );
@@ -281,10 +290,10 @@ export default async function StockPage({ params }: StockPageProps) {
   // dual-gauge is not produced (the client renders the honest absent
   // state), mirroring the scorers' licenseRefusal.
   const qvpsDual = resolved && priceScoresPublic() ? calculateQvpsDual(resolved.metrics) : null;
-  const eliteGraph = buildEliteKnowledgeGraph(stock, sanitized.verdicts);
+  const eliteGraph = buildEliteKnowledgeGraph(scoringStock, sanitized.verdicts);
   // A1: the historical parallel for the wisdom rail — server-resolved;
   // null renders the honest "no parallels detected" state.
-  const archetypeKey = detectArchetype(stock);
+  const archetypeKey = detectArchetype(scoringStock);
   const parallel = archetypeKey ? HISTORICAL_PARALLELS[archetypeKey] : null;
 
   // P0 (Round 52): the page's regeneration clock — passed to the price

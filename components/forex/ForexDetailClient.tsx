@@ -13,6 +13,7 @@ import { usePrice } from '../../hooks/useLivePrices';
 import { AssetPriceChart } from '../terminal/AssetPriceChart';
 import { AssetTerminal } from '../terminal/AssetTerminal';
 import { adaptForex } from '../../lib/adapters/forexAdapter';
+import { cipForward, policyRateForCurrency, CIP_TENOR_MONTHS, type PolicyRateObs } from '../../lib/forex/cip';
 import { dataQualityFromAssetInputs, verdictsAllowed } from '../../lib/dataQuality';
 import { presentationState, priceChartHeading } from '../../lib/pricePresentation';
 import { ProvenanceChip, chipStateForPresentation } from '../shared/ProvenanceChip';
@@ -79,6 +80,48 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
     spotRate: displayRate,
     change24h: displayChange,
   };
+
+  // P1-9 cbef6a61 (live audit 2026-12-28): the observed policy rates for the
+  // pair's currencies, from the licence-safe macro surface (/api/macro/live
+  // — stored FRED observations with a bounded keyless FRED fallback for
+  // FEDFUNDS + INDIRLTLT01STM). Null until observed; a failed read keeps
+  // the static-reference behaviour (never a fabricated rate).
+  const [policyRates, setPolicyRates] = useState<{ usd: PolicyRateObs | null; inr: PolicyRateObs | null } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/macro/live')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { fedFundsPct?: PolicyRateObs | null; india10yPct?: PolicyRateObs | null } | null) => {
+        if (cancelled || !data) return;
+        setPolicyRates({
+          usd: data.fedFundsPct ?? null,
+          inr: data.india10yPct ?? null,
+        });
+      })
+      .catch(() => {
+        // Unavailable stays unavailable — the tab renders the static
+        // reference values with their own labels.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const basePolicyRate = policyRateForCurrency(livePair.baseCurrency, policyRates?.usd ?? null, policyRates?.inr ?? null);
+  const quotePolicyRate = policyRateForCurrency(livePair.quoteCurrency, policyRates?.usd ?? null, policyRates?.inr ?? null);
+  const hasPolicyPair = basePolicyRate !== null && quotePolicyRate !== null;
+  // CIP forwards derive ONLY from an observed spot + an observed policy pair;
+  // anything missing keeps the honest Unavailable state (rule 16).
+  const cipForwards: Array<{ months: number; value: number | null }> =
+    hasPolicyPair && livePair.spotRate !== null && basePolicyRate !== null && quotePolicyRate !== null
+      ? CIP_TENOR_MONTHS.map((months) => ({
+          months,
+          value: cipForward(livePair.spotRate, basePolicyRate.value, quotePolicyRate.value, months),
+        }))
+      : [];
+  const policyDiff = hasPolicyPair && basePolicyRate !== null && quotePolicyRate !== null
+    ? basePolicyRate.value - quotePolicyRate.value
+    : null;
 
   const change1D: number | null = livePair.change24h;
   const pppDeviation: number | null = (livePair.spotRate === null || livePair.pppValue === null || livePair.pppValue === 0) ? null : ((livePair.spotRate - livePair.pppValue) / livePair.pppValue * 100);
@@ -288,38 +331,68 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
         {activeTab === 'fundamentals' && (
           <div style={{ display: 'grid', gap: 20 }}>
 
-            {/* Forward Rates */}
+            {/* Forward Rates — CIP-derived when the policy pair is observed
+                (P1-9 cbef6a61); the static seed forwards are all null since
+                S0G-2, so without the derivation this grid was permanently
+                "Unavailable". */}
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>FORWARD RATES</div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
-                {[
-                  { label: '1 Month', value: livePair.forward1M === null ? 'Unavailable' : livePair.forward1M.toFixed(4) },
-                  { label: '3 Months', value: livePair.forward3M === null ? 'Unavailable' : livePair.forward3M.toFixed(4) },
-                  { label: '6 Months', value: livePair.forward6M === null ? 'Unavailable' : livePair.forward6M.toFixed(4) },
-                  { label: '12 Months', value: livePair.forward12M === null ? 'Unavailable' : livePair.forward12M.toFixed(4) },
-                ].map(f => (
-                  <div key={f.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                    <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6 }}>{f.label}</div>
-                    <div style={{ fontSize: 18, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)' }}>{f.value}</div>
+              {cipForwards.length > 0 ? (
+                <>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
+                    {cipForwards.map(f => (
+                      <div key={f.months} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+                        <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6 }}>{f.months === 1 ? '1 Month' : `${f.months} Months`}</div>
+                        <div style={{ fontSize: 18, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)' }}>{f.value === null ? 'Unavailable' : f.value.toFixed(4)}</div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                  <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 12, lineHeight: 1.6 }}>
+                    CIP-derived from policy rates — not a market quote. {livePair.baseCurrency} {basePolicyRate?.value.toFixed(2)}% (FRED FEDFUNDS) · {livePair.quoteCurrency} {quotePolicyRate?.value.toFixed(2)}% (India 10Y G-Sec, FRED INDIRLTLT01STM), as of {quotePolicyRate?.asOf}. Source: FRED, Federal Reserve Bank of St. Louis.
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
+                    {[
+                      { label: '1 Month', value: livePair.forward1M === null ? 'Unavailable' : livePair.forward1M.toFixed(4) },
+                      { label: '3 Months', value: livePair.forward3M === null ? 'Unavailable' : livePair.forward3M.toFixed(4) },
+                      { label: '6 Months', value: livePair.forward6M === null ? 'Unavailable' : livePair.forward6M.toFixed(4) },
+                      { label: '12 Months', value: livePair.forward12M === null ? 'Unavailable' : livePair.forward12M.toFixed(4) },
+                    ].map(f => (
+                      <div key={f.label} style={{ padding: 14, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+                        <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6 }}>{f.label}</div>
+                        <div style={{ fontSize: 18, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)' }}>{f.value}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 12, lineHeight: 1.6 }}>
+                    Forwards need an observed policy-rate pair for both currencies (FRED FEDFUNDS + India 10Y G-Sec) and a spot observation — no input, no number.
+                  </div>
+                </>
+              )}
             </div>
 
-            {/* Interest Rate Differential */}
+            {/* Interest Rate Differential — observed policy rates when the
+                pair is covered (P1-9 cbef6a61), static reference otherwise. */}
             <div className="card-sacred" style={{ padding: 24 }}>
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>INTEREST RATE DIFFERENTIAL</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
                 {[
-                  { label: `${livePair.baseCurrency} Rate`, value: livePair.interestDiff.base === null ? 'Unavailable' : `${livePair.interestDiff.base.toFixed(2)}%`, color: '#60a5fa' },
-                  { label: `${livePair.quoteCurrency} Rate`, value: livePair.interestDiff.quote === null ? 'Unavailable' : `${livePair.interestDiff.quote.toFixed(2)}%`, color: '#c084fc' },
-                  { label: 'Differential', value: livePair.interestDiff.diff === null ? 'Unavailable' : `${livePair.interestDiff.diff >= 0 ? '+' : ''}${livePair.interestDiff.diff.toFixed(2)}%`, color: livePair.interestDiff.diff !== null && livePair.interestDiff.diff >= 0 ? '#22C55E' : '#EF4444' },
+                  { label: `${livePair.baseCurrency} Rate`, value: hasPolicyPair ? `${basePolicyRate?.value.toFixed(2)}%` : livePair.interestDiff.base === null ? 'Unavailable' : `${livePair.interestDiff.base.toFixed(2)}%`, color: '#60a5fa' },
+                  { label: `${livePair.quoteCurrency} Rate`, value: hasPolicyPair ? `${quotePolicyRate?.value.toFixed(2)}%` : livePair.interestDiff.quote === null ? 'Unavailable' : `${livePair.interestDiff.quote.toFixed(2)}%`, color: '#c084fc' },
+                  { label: 'Differential', value: hasPolicyPair ? `${(policyDiff ?? 0) >= 0 ? '+' : ''}${policyDiff?.toFixed(2)}%` : livePair.interestDiff.diff === null ? 'Unavailable' : `${livePair.interestDiff.diff >= 0 ? '+' : ''}${livePair.interestDiff.diff.toFixed(2)}%`, color: hasPolicyPair ? (policyDiff ?? 0) >= 0 ? '#22C55E' : '#EF4444' : livePair.interestDiff.diff !== null && livePair.interestDiff.diff >= 0 ? '#22C55E' : '#EF4444' },
                 ].map(r => (
                   <div key={r.label} style={{ padding: 16, background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: 1 }}>{r.label.toUpperCase()}</div>
                     <div style={{ fontSize: 22, fontWeight: 700, fontFamily: 'monospace', color: r.color }}>{r.value}</div>
                   </div>
                 ))}
+              </div>
+              <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 12, lineHeight: 1.6 }}>
+                {hasPolicyPair
+                  ? `Observed policy rates — ${livePair.baseCurrency}: FRED FEDFUNDS (as of ${basePolicyRate?.asOf}); ${livePair.quoteCurrency}: India 10Y G-Sec, FRED INDIRLTLT01STM (as of ${quotePolicyRate?.asOf}). Source: FRED, Federal Reserve Bank of St. Louis. The India 10Y G-Sec is a long-term yield proxy for the INR term rate.`
+                  : 'Static reference values from the pair dataset — no observed policy-rate pair for both currencies yet.'}
               </div>
             </div>
 

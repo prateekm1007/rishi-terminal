@@ -163,7 +163,13 @@ effect on production: `FMP_API_KEY` configured, `fmp-quotes` `UNLICENSED` with
 Shipped:
 
 - `lib/ingest/keyedGapFill.ts` — one implementation of the keyed gap-fill, used
-  by BOTH price routes (Rule 14). Two legs, in order: Twelve Data, then FMP
+  by BOTH price routes (Rule 14). (Rebase note 2026-12-28: this module was
+  dropped during the merge-steward rebase — main landed the gated
+  `fillMissingQuotes` in `lib/ingest/liveQuoteFill.ts` (#589) first, which
+  supersedes it: same Twelve Data → FMP legs via the shared keyedFeeds
+  primitives, plus the research gate and C35 observation-time requirement.
+  The bullet below describes the original module; filled rows in the landed
+  mechanism are tagged `RESEARCH`, not `LIVE`.) Two legs, in order: Twelve Data, then FMP
   offered only the symbols Twelve Data did not fill. A symbol with a finite
   positive price is never asked about and never overwritten; no key means no
   network call; a throw / non-LIVE / empty row set leaves the row honestly

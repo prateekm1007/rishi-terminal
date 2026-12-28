@@ -141,20 +141,31 @@ function rowsFromPayload(
     if (out.length >= limit) break;
     const symbol = sanitizeNseSymbol(raw.symbol);
     if (!symbol) continue;
-    // Price: legacy `ltp` or modern `lastPrice`.
+    // Price: legacy `ltp` or modern `lastPrice`. Rankability guards first
+    // (a row without BOTH a usable price and a disclosed percent cannot
+    // rank), so the Δ₹ derivation below sees a usable price.
     const price = raw.ltp ?? raw.lastPrice;
+    if (price === undefined || !(price > 0)) continue;
     // Percent change: legacy `pChange`/`perChange` or modern `pChange`.
-    // The `change`/`netPrice`/`net_price` fields are ABSOLUTE (₹) moves
-    // on this endpoint family — they are NOT read as percent here
-    // (misreading them was the class of bug the #400 probe hardened
-    // against).
+    // (Historical note corrected: `change`/`netPrice`/`net_price` on this
+    // endpoint family duplicate the PERCENT — see the P0 note below.)
     const pct = raw.pChange ?? raw.perChange;
-    const absRaw = raw.change ?? raw.netPrice ?? raw.net_price;
-    const absNum = absRaw == null ? NaN : Number(absRaw);
-    const changeAbs = Number.isFinite(absNum) ? absNum : null;
+    // P0 CORRECTION (live audit 2026-12-28, follow-up): the belief that
+    // `change`/`netPrice` carry rupees on THIS endpoint family is FALSE —
+    // nsetools' own sample gainers row (ltp 1151.5, prev_price 1107.95,
+    // net_price 3.93, perChange 3.93) and the live panels ("+1.81%
+    // (+1.81)") both show they duplicate the PERCENT. The REAL rupee move
+    // is ltp − previousClose, and the endpoint's real previous close
+    // rides `prev_price`/`previousClose`. Derive the absolute from those
+    // two disclosed observations — never from the percent, never from the
+    // percent-duplicate fields (a tick-aligned prev close such as
+    // ₹1,329.50 is exactly what the back-calculation could not produce).
+    const prevRaw = raw.previousClose ?? raw.prev_price;
+    const prevNum = prevRaw == null ? NaN : Number(prevRaw);
+    const changeAbs =
+      Number.isFinite(prevNum) && prevNum > 0 ? price - prevNum : null;
     // Volume: legacy `trade_quantity` or modern `totalTradedVolume`.
     const volume = raw.trade_quantity ?? raw.totalTradedVolume ?? null;
-    if (price === undefined || !(price > 0)) continue;
     if (pct === undefined || !Number.isFinite(pct)) continue;
     out.push({
       kind,

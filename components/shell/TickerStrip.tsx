@@ -34,7 +34,13 @@ export function TickerStrip() {
         <StatusBadge axis="observation" status={observation} />
         <span className="shell-ticker-label whitespace-nowrap" data-ticker-label>{label}</span>
       </div>
-      <div className="shell-ticker-track min-w-0 flex-1 overflow-x-auto overflow-y-hidden" data-ticker-track>
+      <div
+        className="shell-ticker-track min-w-0 flex-1 overflow-x-auto overflow-y-hidden"
+        data-ticker-track
+        tabIndex={0}
+        role="region"
+        aria-label="Market ticker"
+      >
         <div className="shell-ticker-marquee">
           {TICKER_SYMS.map((sym) => {
             const face = tickerRowFace(prices[sym], { usd: USD.has(sym) });

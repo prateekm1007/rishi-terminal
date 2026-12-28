@@ -391,6 +391,11 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                     Suppressed: No Consensus Score · No per-Rishi Verdicts · No Council · No QVPS (illustrative seed inputs only).
                   </div>
                 )}
+                {/* Default Overview is the first-byte surface: Key Metrics
+                    (P/B Ratio, bank "hidden for banks") must SSR here. */}
+                <div className="wisdom-reveal-delay-1">
+                  {resolved ? <MetricsPanel resolved={resolved} /> : null}
+                </div>
               </>
             )}
 

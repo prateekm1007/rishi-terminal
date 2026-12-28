@@ -168,7 +168,10 @@ export function StockTable({ stocks, sectors, query, onQueryChange, onOpenIntell
                   </td>
                   <td data-label="Price">
                     {livePrice !== null ? (
-                      livePrice.toFixed(2)
+                      // P1 (live audit 2026-12-28): the price cell dropped the
+                      // ₹ unit — every other INR price surface on the terminal
+                      // prefixes it. Indian grouping keeps 2 decimals.
+                      "₹" + livePrice.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
                     ) : (
                       <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
                         — <StatusBadge axis="observation" status="UNAVAILABLE" />

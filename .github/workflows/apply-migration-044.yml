@@ -1,0 +1,40 @@
+# One-shot, dispatch-only applier for migration 044 (market_movers.change_abs).
+# P0 (live audit 2026-12-28): the Top Winners / Losers panels back-calculated
+# Δ₹ from the rounded percent because the movers table never persisted the
+# upstream's native absolute move. 044 adds that column (ADDITIVE ONLY —
+# `add column if not exists`, a re-dispatch is a safe no-op).
+#
+# The code paths degrade gracefully when the column is absent
+# (lib/movers/store.ts probe + legacy-columns retry), so dispatching this
+# workflow before or after the code deploy are both safe.
+#
+# Secrets come from the licence-safe-ingest environment (the same named
+# secrets the 042 applier uses): SUPABASE_PAT + SUPABASE_URL. The secrets
+# context is never serialised (Constitution C23).
+
+name: apply-migration-044
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apply-migration-044
+  cancel-in-progress: false
+
+jobs:
+  apply-044:
+    runs-on: ubuntu-latest
+    environment: licence-safe-ingest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Apply migration 044 via Supabase Management API (idempotent)
+        env:
+          SUPABASE_PAT: ${{ secrets.SUPABASE_PAT }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        run: node scripts/ci/applyMigration044.mjs

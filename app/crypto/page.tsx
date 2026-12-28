@@ -343,9 +343,13 @@ export default function CryptoPage() {
                 fontSize: 12,
                 cursor: 'pointer',
                 fontWeight: sector === s ? 700 : 500,
-                border: sector === s ? '1px solid rgba(212,175,55,0.5)' : '1px solid rgba(30,41,59,0.8)',
-                background: sector === s ? 'rgba(212,175,55,0.15)' : 'rgba(17,24,39,0.85)',
-                color: sector === s ? 'var(--accent-gold)' : 'var(--text-muted)',
+                // P1 (live audit 2026-12-28): the inactive pill kept a hard-coded
+                // dark background in BOTH themes — in emerald-light the muted
+                // text (#556478) landed on that dark slate at 2.94:1 (WCAG AA
+                // fail). Theme-aware surface + text keeps ≥4.5:1 in both.
+                border: sector === s ? '1px solid rgba(212,175,55,0.5)' : '1px solid var(--border-subtle)',
+                background: sector === s ? 'rgba(212,175,55,0.15)' : 'var(--bg-elevated)',
+                color: sector === s ? 'var(--accent-gold)' : 'var(--text-secondary)',
                 fontFamily: 'monospace',
               }}
             >
@@ -460,6 +464,19 @@ export default function CryptoPage() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {/* FD-23 (P1 dedupe, live audit 2026-12-28): every heuristic card
+              repeated the identical "Heuristic reference — static reference
+              inputs, not a verdict" note, so the same disclosure printed
+              six times across three cards. ONE section-level note now
+              covers the whole roster (rendered when ANY card is a
+              heuristic reference); the per-card copy is gone. The wording
+              stays the ONE source: lib/gurus/heuristic.ts via
+              GuruHeuristicNote. */}
+          {(guruVerdicts ?? []).some(v => v.outputType === 'heuristic-reference') && (
+            <div style={{ marginBottom: 4 }}>
+              <GuruHeuristicNote />
+            </div>
+          )}
           {(guruVerdicts ?? []).map(verdict => {
             const guru = CRYPTO_GURUS.find(g => g.id === verdict.id);
             if (!guru) return null;
@@ -517,13 +534,9 @@ export default function CryptoPage() {
                       </div>
                     </div>
                   </div>
-                  {/* FD-23: every card that shows a heuristic-reference
-                      score carries the founder's label + provenance. */}
-                  {result.outputType === 'heuristic-reference' && (
-                    <div style={{ marginBottom: 12 }}>
-                      <GuruHeuristicNote compact />
-                    </div>
-                  )}
+                  {/* FD-23: the heuristic-reference disclosure moved to the
+                      ONE section-level note above (per-card repetition
+                      deduped — P1, live audit 2026-12-28). */}
                   {isExpanded && (
                     <div style={{ paddingTop: 16, borderTop: '1px solid var(--border-subtle)' }}>
                       {result.insight && (

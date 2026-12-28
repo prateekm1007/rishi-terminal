@@ -52,33 +52,61 @@ export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<stri
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/macro/live", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!cancelled && d) setMacro(d as LiveMacro);
-      })
-      .catch(() => {
-        if (!cancelled) setMacro(null);
-      });
-    fetch("/api/pulse/breadth", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (cancelled) return;
+    // P0 (live audit 2026-12-28, 13:02 IST): the mood and yield cards used
+    // to fire ONE fetch on mount — a single failure (a slow NSE upstream,
+    // a cold route, a rate-limited window) left "— UNAVAILABLE" on the
+    // page forever while the quote cache held 827 live symbols. Bounded
+    // retry with backoff, then a slow 5-minute re-poll: the panel
+    // recovers on its own and the wording stays honest in between.
+    const RETRIES = 3;
+    const RETRY_DELAY_MS = 3000;
+    const POLL_MS = 300_000;
+    const pollTimer = setInterval(() => { void run(); }, POLL_MS);
+    let attempt = 0;
+
+    const loadOnce = async (): Promise<boolean> => {
+      try {
+        const [macroRes, breadthRes] = await Promise.all([
+          fetch("/api/macro/live", { cache: "no-store" }),
+          fetch("/api/pulse/breadth", { cache: "no-store" }),
+        ]);
+        const macroData = macroRes.ok ? await macroRes.json() : null;
+        const breadthData = breadthRes.ok ? await breadthRes.json() : null;
+        if (cancelled) return true;
+        if (macroData) setMacro(macroData as LiveMacro);
         // Market Mood uses NSE constituent A/D only. Sector-index
         // percentChange counts (breadth.advances) are not stock A/D and
         // must not hydrate to 0 / 100 · Bearish.
-        const equity = d?.equityBreadth;
+        const equity = breadthData?.equityBreadth;
         setMood(
           equity
             ? marketMoodFromAdvancesDeclines(equity.advances, equity.declines)
             : null,
         );
-      })
-      .catch(() => {
-        if (!cancelled) setMood(null);
-      });
+        // A payload that answers the card's question is success even when
+        // the breadth upstream was unreachable (mood stays honestly null).
+        return macroData != null || equity != null;
+      } catch {
+        return false;
+      }
+    };
+
+    const run = async () => {
+      attempt = 0;
+      for (;;) {
+        const ok = await loadOnce();
+        if (cancelled || ok) return;
+        attempt += 1;
+        if (attempt >= RETRIES) return;
+        await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
+        if (cancelled) return;
+      }
+    };
+
+    void run();
     return () => {
       cancelled = true;
+      clearInterval(pollTimer);
     };
   }, []);
 

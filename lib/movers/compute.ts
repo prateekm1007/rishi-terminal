@@ -27,11 +27,15 @@ import { STOCKS } from "@/data/stocks";
 import { istParts, marketState } from "@/lib/marketHours";
 import type { LivePick, MoverRow } from "./types";
 
-/** The quote_cache columns the computation reads (snake_case wire shape). */
+/** The quote_cache columns the computation reads (snake_case wire shape).
+ *  change_abs (migration 043) is the upstream's native absolute move —
+ *  the Δ₹ the panels must render instead of back-calculating from the
+ *  rounded percent (P0, live audit 2026-12-28). */
 export interface MoverCacheRow {
   symbol: string;
   price: number;
   change: number | null;
+  changeAbs?: number | null;
   volume24h?: number | null;
   source?: string | null;
   observed_at: string | null;
@@ -94,6 +98,10 @@ export function computeMoversFromRows(
     name: STOCKS[e.row.symbol]?.name ?? null,
     price: e.row.price,
     changePct: e.pct,
+    // P0 (live audit 2026-12-28): the cached observation's NATIVE absolute
+    // move (Yahoo regularMarketChange / NSE priceInfo.change) travels with
+    // the row — the display renders it verbatim instead of deriving Δ₹.
+    changeAbs: e.row.changeAbs ?? null,
     volume: e.row.volume24h ?? null,
     source: e.row.source ?? null,
     observedAt: e.row.observed_at,
@@ -171,6 +179,7 @@ export function computeLivePickFromRows(
     name: STOCKS[best.row.symbol]?.name ?? null,
     price: best.row.price,
     changePct: best.row.change,
+    changeAbs: best.row.changeAbs ?? null,
     volume: best.row.volume24h ?? null,
     turnover: best.turnover,
     source: best.row.source ?? null,
@@ -195,14 +204,27 @@ export async function computeMoversFromCache(
     // error that takes down the whole warm tick (the equity coverage
     // above is the critical path).
     const { getAdminSupabase } = await import("@/lib/services/supabaseAdmin");
-    const { data, error } = await getAdminSupabase()
+    const db = getAdminSupabase();
+    // Migration 043 added quote_cache.change_abs — the native absolute
+    // move. A database the migration has not reached yet is handled the
+    // same way quoteCache handles it: retry with the legacy columns.
+    const COLUMNS = "symbol, price, change, change_abs, volume24h, source, observed_at";
+    const COLUMNS_LEGACY = "symbol, price, change, volume24h, source, observed_at";
+    let query = await db
       .from("quote_cache")
-      .select("symbol, price, change, volume24h, source, observed_at");
+      .select(COLUMNS);
+    if (query.error && /change_abs/i.test(String(query.error.message ?? ""))) {
+      query = await db
+        .from("quote_cache")
+        .select(COLUMNS_LEGACY);
+    }
+    const { data, error } = query;
     if (error) throw new Error(error.message);
     const rows: MoverCacheRow[] = (data ?? []).map((r: Record<string, unknown>) => ({
       symbol: String(r.symbol),
       price: Number(r.price),
       change: r.change == null ? null : Number(r.change),
+      changeAbs: r.change_abs == null ? null : Number(r.change_abs),
       volume24h: r.volume24h == null ? null : Number(r.volume24h),
       source: r.source == null ? null : String(r.source),
       observed_at: r.observed_at == null ? null : String(r.observed_at),

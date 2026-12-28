@@ -51,11 +51,18 @@ function ForexTabSync({ onTab }: { onTab: (tab: string) => void }) {
   return null;
 }
 
+/** The tabs the sub-tab strip actually offers (lib/shell/subtabs.ts).
+ *  P1 (live audit 2026-12-28): ?tab=history (and any other unknown value)
+ *  used to render a BLANK content area below the header — an unlabelled
+ *  empty route. Unknown values now fall back to the overview tab instead
+ *  of a silent nothing. */
+const FOREX_TABS = new Set(['overview', 'fundamentals', 'technical', 'indicators', 'wisdom', 'central-bank', 'knowledge', 'bulls-bears']);
+
 export function ForexDetailClient({ pair }: { pair: ForexPair }) {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState('overview');
   const syncTab = useCallback((tab: string) => {
-    setActiveTab(tab);
+    setActiveTab(FOREX_TABS.has(tab) ? tab : 'overview');
   }, []);
   const [showGraph, setShowGraph] = useState(false);
   const forexSymbol = `${pair.baseCurrency}/${pair.quoteCurrency}`;
@@ -116,7 +123,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
 
   const technicalEdge = [
     { metric: 'Carry Trade Yield', stockVal: livePair.interestDiff.diff === null ? null : Math.abs(livePair.interestDiff.diff), sectorAvg: 1.5, unit: '%', higherIsBetter: true, insight: livePair.interestDiff.diff === null ? 'Carry unavailable — no rate observation.' : livePair.interestDiff.diff > 1.5 ? `Strong positive carry of ${livePair.interestDiff.diff.toFixed(2)}% favors ${livePair.baseCurrency} longs` : 'Low carry yield — FX gains required for profitability' },
-    { metric: 'PPP Deviation', stockVal: pppDeviation === null ? null : Math.abs(pppDeviation), sectorAvg: 5, unit: '%', higherIsBetter: false, insight: pppDeviation === null ? 'PPP deviation unavailable — no spot observation.' : `${livePair.baseCurrency} is ${isOvervalued ? 'overvalued' : 'undervalued'} by ${Math.abs(pppDeviation).toFixed(1)}% vs PPP fair value` },
+    { metric: 'PPP Deviation', stockVal: pppDeviation === null ? null : Math.abs(pppDeviation), sectorAvg: 5, unit: '%', higherIsBetter: false, insight: pppDeviation === null ? (livePair.pppValue === null ? 'PPP deviation unavailable — no PPP fair-value reference for this pair.' : 'PPP deviation unavailable — no spot observation.') : `${livePair.baseCurrency} is ${isOvervalued ? 'overvalued' : 'undervalued'} by ${Math.abs(pppDeviation).toFixed(1)}% vs PPP fair value` },
     { metric: 'Volatility', stockVal: livePair.volatility, sectorAvg: 5, unit: '%', higherIsBetter: false, insight: livePair.volatility === null ? 'Volatility unavailable — no observation.' : livePair.volatility < 5 ? 'Low volatility — stable trend regime' : livePair.volatility < 7 ? 'Moderate volatility — size positions carefully' : 'High volatility — use tighter stops' },
     { metric: 'Rate Differential', stockVal: livePair.interestDiff.base, sectorAvg: livePair.interestDiff.quote, unit: '%', higherIsBetter: true, insight: (livePair.interestDiff.base === null || livePair.interestDiff.quote === null) ? 'Rate differential unavailable — no policy-rate observation.' : `${livePair.baseCurrency} at ${livePair.interestDiff.base.toFixed(2)}% vs ${livePair.quoteCurrency} at ${livePair.interestDiff.quote.toFixed(2)}%` },
   ];

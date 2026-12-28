@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { useLivePrices } from "@/hooks/useLivePrices";
+import { useLivePrices, type PriceData } from "@/hooks/useLivePrices";
 import { TICKER_SYMS } from "@/lib/dashboardSymbols";
 import { tickerRowFace } from "@/lib/markets/sourcedRow";
 import { aggregateMarketLabel, aggregatePresentationState } from "@/lib/pricePresentation";
@@ -19,20 +19,28 @@ function observationFromAggregate(state: string, hasAny: boolean): ObservationSt
   return "DELAYED";
 }
 
-export function TickerStrip() {
+export function TickerStrip({ initialPrices }: { initialPrices?: Record<string, PriceData> | null }) {
   const symbols = useMemo(() => [...TICKER_SYMS], []);
-  const { prices } = useLivePrices(symbols, 60000);
+  const { prices, settled } = useLivePrices(symbols, 60000, initialPrices);
   const entries = Object.values(prices);
   const hasAny = entries.some((e) => typeof e?.price === "number" && e.price > 0);
   const state = aggregatePresentationState(entries);
   const label = hasAny ? aggregateMarketLabel(entries) : "MARKET DATA";
   const observation = observationFromAggregate(state, hasAny);
+  // P0 (live audit 2026-12-28): BEFORE the first fetch settles, "no source
+  // yet" is a premature claim (nothing has been checked); the row shows a
+  // neutral dash and the header says connecting. After the first fetch the
+  // founder's FD-15 wording applies verbatim (pinned by
+  // test/fd15.tickerSource.test.ts). With the layout's SSR snapshot the
+  // first paint already carries sourced values on every route, so the
+  // connecting state only appears when the shared cache is genuinely cold.
+  const connecting = !settled && !hasAny;
 
   return (
     <div className="shell-row2 shell-ticker" data-ticker-strip>
       <div className="shell-ticker-badge flex-shrink-0 whitespace-nowrap" data-ticker-status>
-        <StatusBadge axis="observation" status={observation} />
-        <span className="shell-ticker-label whitespace-nowrap" data-ticker-label>{label}</span>
+        <StatusBadge axis="observation" status={connecting ? "DELAYED" : observation} />
+        <span className="shell-ticker-label whitespace-nowrap" data-ticker-label>{connecting ? "CONNECTING…" : label}</span>
       </div>
       <div
         className="shell-ticker-track min-w-0 flex-1 overflow-x-auto overflow-y-hidden"
@@ -43,7 +51,14 @@ export function TickerStrip() {
       >
         <div className="shell-ticker-marquee">
           {TICKER_SYMS.map((sym) => {
-            const face = tickerRowFace(prices[sym], { usd: USD.has(sym) });
+            // P0 (live audit 2026-12-28): before the first fetch settles,
+            // "no source yet" is a premature claim — the connecting face is
+            // a TickerStrip-local placeholder; once settled, EVERY row's
+            // face comes from the ONE builder (tickerRowFace, FD-15), whose
+            // attribution renders verbatim below.
+            const face = connecting
+              ? { value: "—", change: "—", attribution: "connecting to sources…", positive: null as boolean | null }
+              : tickerRowFace(prices[sym], { usd: USD.has(sym) });
             return (
               <span key={sym} className="shell-ticker-item" data-ticker-symbol={sym}>
                 <span className="shell-ticker-sym">{sym === "NIFTY50" ? "NIFTY 50" : sym === "BANK_NIFTY" ? "BANK NIFTY" : sym}</span>

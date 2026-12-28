@@ -318,8 +318,13 @@ export default function NewsPage() {
           {(['ALL', 'INDIA', 'GLOBAL', 'CRYPTO', 'SPORTS'] as Region[]).map(r => {
             const count = r === 'ALL' ? allNews.filter(isPublicNewsItem).length : allNews.filter(n => isPublicNewsItem(n) && n.region === r).length;
             if (r !== 'ALL' && r !== 'SPORTS' && count === 0) return null;
+            // P1 (live audit 2026-12-28): the inactive pill kept a hard-coded
+            // dark background in BOTH themes — in emerald-light the muted
+            // text (#556478) landed on that dark slate at 2.94:1, below the
+            // WCAG AA floor. Theme-aware surface + text: ≥4.5:1 in both.
+            const active = region === r;
             return (
-              <button key={r} onClick={() => setRegion(r)} aria-pressed={region === r} style={{ padding: '8px 16px', borderRadius: 8, fontSize: 12, cursor: 'pointer', fontWeight: region === r ? 700 : 500, border: region === r ? '1px solid rgba(245,158,11,0.5)' : '1px solid rgba(30,41,59,0.8)', background: region === r ? 'rgba(245,158,11,0.15)' : 'rgba(17,24,39,0.85)', color: region === r ? '#F59E0B' : 'var(--text-muted)', fontFamily: 'monospace', whiteSpace: 'nowrap', flexShrink: 0 }}>
+              <button key={r} onClick={() => setRegion(r)} aria-pressed={active} style={{ padding: '8px 16px', borderRadius: 8, fontSize: 12, cursor: 'pointer', fontWeight: active ? 700 : 500, border: active ? '1px solid rgba(245,158,11,0.5)' : '1px solid var(--border-subtle)', background: active ? 'rgba(245,158,11,0.15)' : 'var(--bg-elevated)', color: active ? '#F59E0B' : 'var(--text-secondary)', fontFamily: 'monospace', whiteSpace: 'nowrap', flexShrink: 0 }}>
                 {r === 'ALL' ? 'ALL MARKETS' : r} {count > 0 && <span style={{ opacity: 0.6 }}>({count})</span>}
               </button>
             );
@@ -336,8 +341,12 @@ export default function NewsPage() {
               ? allNews.filter(inScope).length
               : (categoryCounts[c] ?? 0);
             if (c !== 'All' && count === 0) return null;
+            // P1 (live audit 2026-12-28): same theme-aware contrast fix as
+            // the region row above — no hard-coded dark pill in the light
+            // theme.
+            const active = category === c;
             return (
-              <button key={c} onClick={() => setCategory(c)} style={{ padding: '8px 16px', borderRadius: 8, fontSize: 12, cursor: 'pointer', fontWeight: category === c ? 700 : 500, border: category === c ? '1px solid rgba(212,175,55,0.5)' : '1px solid rgba(30,41,59,0.8)', background: category === c ? 'rgba(212,175,55,0.15)' : 'rgba(17,24,39,0.85)', color: category === c ? 'var(--accent-gold)' : 'var(--text-muted)', fontFamily: 'monospace', whiteSpace: 'nowrap', flexShrink: 0 }}>
+              <button key={c} onClick={() => setCategory(c)} style={{ padding: '8px 16px', borderRadius: 8, fontSize: 12, cursor: 'pointer', fontWeight: active ? 700 : 500, border: active ? '1px solid rgba(212,175,55,0.5)' : '1px solid var(--border-subtle)', background: active ? 'rgba(212,175,55,0.15)' : 'var(--bg-elevated)', color: active ? 'var(--accent-gold)' : 'var(--text-secondary)', fontFamily: 'monospace', whiteSpace: 'nowrap', flexShrink: 0 }}>
                 {c} {count > 0 && <span style={{ opacity: 0.6 }}>({count})</span>}
               </button>
             );

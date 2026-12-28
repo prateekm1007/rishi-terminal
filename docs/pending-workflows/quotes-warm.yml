@@ -1,26 +1,40 @@
-# Y2 (Round 12): the quote-cache warmer schedule.
+# Y2 (Round 12) — the quote-cache warmer, MANUAL FALLBACK since the
+# EventBridge cutover (2026-12-28).
 #
-# Why a GitHub Actions workflow: Vercel Hobby crons run at most once a day;
-# the founder's Round-12 Y2 directions approve this free warmer. It calls
-# the authenticated ingest endpoint every 15 minutes inside the NSE trading
-# window (09:15-15:30 IST = 03:45-10:00 UTC) on weekdays.
+# The PRIMARY in-session warmer is now AWS-side: EventBridge Scheduler group
+# `rishi-warm` (schedules warm-a / warm-b / warm-c, Etc/UTC Mon-Fri) runs a
+# dedicated warm-loop task definition that POSTs all 6 slices to the ECS
+# service every 15 minutes inside the NSE trading window (09:15-15:30 IST =
+# 03:45-10:00 UTC, 26 ticks/day). The GitHub Actions `schedule:` cron was
+# REMOVED at cutover (founder brief 2026-12-28 item 3: disable the scheduled
+# cron once the EventBridge rule set is live; keep the manual fallback).
 #
-# Configurable target host: set repository variable RISHI_BASE_URL to switch
-# from the Vercel fallback to AWS ECS Express Mode once QUOTES_WARM_SECRET and
-# CRON_SECRET in GitHub Actions match AWS Secrets Manager.
+# This workflow remains the manual verification lane (`workflow_dispatch`):
+# `force` passes force=1 to the ingest endpoint, which lifts the endpoint's
+# own market-hours gate for OFF-HOURS verification runs. The endpoint stays
+# Bearer-gated and logs the forced flag.
+#
+# Configurable target host: repository variable RISHI_BASE_URL (the AWS ECS
+# URL since the cutover; the Vercel fallback below only applies when the
+# variable is unset). QUOTES_WARM_SECRET and CRON_SECRET in GitHub Actions
+# must match the target host's runtime values or the legs fail auth.
 
 name: quotes-warm
 
 on:
-  schedule:
-    # Weekdays 02:47-11:52 UTC, off the high-load :00/:15/:30/:45 boundaries
-    # (R16 C4). Widened 2026-12-27 (audit item 2): the window used to start at
-    # 03:07, which is inside the session already, so the pre-open 09:15 IST
-    # print was whatever the previous afternoon left. Outside the NSE session
-    # the endpoint NO-OPS honestly (200 + { skipped: "market closed" }), so the
-    # extra ticks cost one request each and cannot turn this run red.
-    - cron: "7-52/15 2-11 * * 1-5"
-  workflow_dispatch: {} # manual runs for verification (endpoint gates market hours)
+  workflow_dispatch:
+    # Manual runs for verification. `force` passes force=1 to the ingest
+    # endpoint, which lifts the endpoint's own market-hours gate for
+    # OFF-HOURS verification runs (P0 live audit 2026-12-28: re-observe
+    # the last session's movers with the corrected Δ₹ derivation and
+    # warm the ticker tiles the same evening, instead of leaving the
+    # percent-duplicate snapshot on the dashboard until the next open).
+    # The endpoint stays Bearer-gated and logs the forced flag.
+    inputs:
+      force:
+        description: "Bypass the market-hours gate (off-hours verification runs)"
+        type: boolean
+        default: false
 
 concurrency:
   group: quotes-warm
@@ -48,10 +62,17 @@ jobs:
           fi
 
       - name: Warm the quote cache (6 slices, paced)
+        env:
+          FORCE: ${{ inputs.force && '1' || '0' }}
         run: |
           set -euo pipefail
           BASE="${BASE_URL%/}/api/ingest/quotes-warm"
           SLICES=6
+          # P0 (live audit 2026-12-28): force=1 rides ONLY on explicit
+          # manual dispatches (inputs.force) — the scheduled warming now
+          # lives in EventBridge (group rishi-warm), which never forces.
+          FORCEQ=""
+          if [ "$FORCE" = "1" ]; then FORCEQ="&force=1"; fi
           # Y2 follow-up: pace the slices ~75 s apart. Back-to-back slices
           # measured ~17% upstream 429 misses (Yahoo free tier throttles the
           # burst); spacing spreads the same request count across most of the
@@ -62,7 +83,7 @@ jobs:
             echo "== slice $k/$SLICES =="
             code=$(curl -s -o "/tmp/warm-$k.json" -w "%{http_code}" -X POST \
               -H "Authorization: Bearer ${{ secrets.QUOTES_WARM_SECRET }}" \
-              "$BASE?slice=$k&of=$SLICES")
+              "$BASE?slice=$k&of=$SLICES$FORCEQ")
             echo "HTTP $code"
             cat "/tmp/warm-$k.json"
             echo
@@ -72,3 +93,27 @@ jobs:
             fi
           done
           echo "== warmer run complete =="
+
+      - name: Advance the live-fundamentals overlay (one bounded batch)
+        # P0 (live audit 2026-12-28, TCS P/E 28.0x-vs-16.4x): the overlay
+        # that feeds the screener table, the stat pills AND the stock
+        # detail pages only advanced when site traffic kicked it, and the
+        # AWS deployment had no scheduled caller at all — stock pages
+        # served SEED metrics beside live screener numbers. One politeness
+        # batch (12 symbols) per 15-minute tick cycles the ~944-symbol
+        # universe in under a day and keeps every entry inside its 6-hour
+        # TTL. Non-fatal: a failure leaves the previous overlay entries in
+        # place (honest seed/labelling fallback).
+        run: |
+          set -uo pipefail
+          BASE="${BASE_URL%/}"
+          CODE=$(curl -s -o /tmp/fundamentals.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json" -d '{}' \
+            "$BASE/api/ingest/fundamentals") || CODE=000
+          echo "fundamentals overlay ingest HTTP $CODE"
+          cat /tmp/fundamentals.json 2>/dev/null || true
+          echo
+          if [ "$CODE" != "200" ]; then
+            echo "::warning::fundamentals overlay ingest HTTP $CODE — stock pages keep the seed path until the next tick (check the CRON_SECRET Actions secret)"
+          fi

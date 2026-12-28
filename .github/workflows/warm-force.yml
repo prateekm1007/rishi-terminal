@@ -52,7 +52,7 @@ jobs:
           role-to-assume: ${{ secrets.AWS_ECS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: Read the runtime bearer values from the service config (masked, never logged)
+      - name: Read the runtime bearer values (environment or Secrets Manager ARNs; masked, never logged)
         run: |
           python3 - << 'PYEOF'
           import json, os, subprocess
@@ -67,15 +67,39 @@ jobs:
           ])
           pc = json.loads(out)["service"]["activeConfigurations"][0]["primaryContainer"]
           env = {e.get("name"): e.get("value") for e in pc.get("environment", [])}
+          # Secrets Manager references live in the `secrets` block (valueFrom
+          # = ARN), NOT in `environment` — the first run read only
+          # `environment`, found nothing, and every leg 401'd (run
+          # 52299059909). Resolve the ARNs with the same OIDC role.
+          refs = {s.get("name"): s.get("valueFrom") for s in pc.get("secrets", [])}
           lines = []
           for name in ("QUOTES_WARM_SECRET", "CRON_SECRET"):
-              value = env.get(name, "")
-              lines.append(f"RUNTIME_{name}={value}")
-              # Mask before anything could echo it.
+              value = env.get(name) or ""
+              ref = refs.get(name)
+              if not value and ref:
+                  raw = subprocess.check_output([
+                      "aws", "secretsmanager", "get-secret-value",
+                      "--secret-id", ref,
+                      "--region", region,
+                      "--query", "SecretString",
+                      "--output", "text",
+                  ], text=True).strip()
+                  # The secret may be the plaintext bearer or a JSON blob —
+                  # try a same-named key before treating it as plaintext.
+                  value = raw
+                  try:
+                      parsed = json.loads(raw)
+                      if isinstance(parsed, dict):
+                          value = parsed.get(name) or parsed.get("value") or raw
+                  except Exception:
+                      pass
+              if not value:
+                  raise SystemExit(f"runtime secret {name} not found in environment or secrets — the ingest legs cannot authenticate")
               print(f"::add-mask::{value}")
+              lines.append(f"RUNTIME_{name}={value}")
           with open(os.environ["GITHUB_ENV"], "a") as fh:
               fh.write("\n".join(lines) + "\n")
-          print("runtime secrets loaded (values masked)")
+          print("runtime bearer values loaded (values masked)")
           PYEOF
 
       - name: Index strip ingest (CRON_SECRET leg)
@@ -107,7 +131,10 @@ jobs:
               echo "HTTP $code"
               python3 -c "import json,sys;d=json.load(open('/tmp/warm-$k.json'));print(json.dumps({k:d[k] for k in ('equities','tiles','movers','verdicts','forced') if k in d})[:600])" 2>/dev/null || head -c 300 "/tmp/warm-$k.json"
               echo
-              [ "$code" = "200" ] || echo "::warning::warm slice $k HTTP $code"
+              if [ "$code" != "200" ]; then
+                echo "::error::warm slice $k HTTP $code — the forced warm did not apply"
+                exit 1
+              fi
             done
           fi
 

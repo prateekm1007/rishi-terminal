@@ -98,12 +98,20 @@ jobs:
           import json
           svc = json.load(open("/tmp/egs.json"))["service"]
           pc = svc["activeConfigurations"][0]["primaryContainer"]
-          print("container name:", pc.get("name"))
+          print("primaryContainer keys:", sorted(pc.keys()))
+          print("container name keys tried:", pc.get("name"), pc.get("containerName"))
           env_names = sorted(e.get("name") for e in pc.get("environment", []))
           secret_names = sorted(s.get("name") for s in pc.get("secrets", []))
           print("env var names (no values):", env_names)
           print("secret ref names (no values):", secret_names)
-          open("/tmp/container_name", "w").write(pc.get("name") or "")
+          open("/tmp/container_name", "w").write(pc.get("name") or pc.get("containerName") or "")
+          # Structure dump with environment/secret values redacted (C23):
+          redacted = json.loads(json.dumps(svc))
+          for cfg in redacted.get("activeConfigurations", []):
+              p = cfg.get("primaryContainer", {})
+              if "environment" in p: p["environment"] = [{k: (v.get("name") if isinstance(v, dict) else "*") for k, v in [("name", e)]} for e in p["environment"]]
+              if "secrets" in p: p["secrets"] = [e.get("name") for e in p["secrets"]]
+          print("service structure (env/secret values redacted):", json.dumps(redacted)[:2000])
           PY
           aws ecs describe-services --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" \
             --region "$AWS_REGION" --output json > /tmp/svc.json \
@@ -260,8 +268,11 @@ jobs:
       - name: Force-warm the shared quote cache (slices, paced, exit code = HTTP status)
         run: |
           set -uo pipefail
-          TD=$(cat /tmp/taskdef); [ -s /tmp/taskdef ] || { echo "RESULT warm SKIPPED no taskdef"; exit 0; }
-          [ -s /tmp/netconf.json ] || { echo "RESULT warm SKIPPED no network configuration"; exit 0; }
+          TD=$(cat /tmp/taskdef 2>/dev/null || true)
+          if [ -z "$TD" ] || [ ! -s /tmp/netconf.json ]; then
+            echo "RESULT warm SKIPPED no task definition / network configuration (ecs:DescribeServices + ecs:ListTaskDefinitions denied on the deploy role)"
+            exit 0
+          fi
           python3 - <<'PY' > /tmp/netconf.sh
           import json
           net = json.load(open("/tmp/netconf.json"))
@@ -304,8 +315,11 @@ jobs:
         if: ${{ inputs.skip_nse != true }}
         run: |
           set -uo pipefail
-          TD=$(cat /tmp/taskdef); [ -s /tmp/taskdef ] || { echo "RESULT nse SKIPPED no taskdef"; exit 0; }
-          [ -s /tmp/netconf.sh ] || { echo "RESULT nse SKIPPED no network configuration"; exit 0; }
+          TD=$(cat /tmp/taskdef 2>/dev/null || true)
+          if [ -z "$TD" ] || [ ! -s /tmp/netconf.sh ]; then
+            echo "RESULT nse SKIPPED no task definition / network configuration (ecs:DescribeServices + ecs:ListTaskDefinitions denied on the deploy role)"
+            exit 0
+          fi
           NETCONF=$(cat /tmp/netconf.sh)
           echo "== NSE probe: dispatching one-off task =="
           TASK_ARN=$(aws ecs run-task --cluster "$ECS_CLUSTER" --task-definition "$TD" \
@@ -327,13 +341,13 @@ jobs:
         if: ${{ inputs.skip_eventbridge != true }}
         run: |
           set -uo pipefail
-          [ -s /tmp/netconf.json ] || { echo "RESULT eventbridge SKIPPED no network configuration"; exit 0; }
           ROLE=$(aws sts get-caller-identity --query Arn --output text 2>/dev/null)
           echo "caller identity: $ROLE"
-          echo "-- attempt: create-schedule-group"
+          echo "-- attempt: create-schedule-group (no dependencies)"
           aws scheduler create-schedule-group --name rishi-warm --region "$AWS_REGION" 2>&1 | sed 's/^/RESULT scheduler-group: /' || true
           echo "-- attempt: resolve an invocation role (read-only list, no changes)"
           aws iam list-roles --query 'Roles[?contains(RoleName, `rishi`)].RoleName' --output text 2>&1 | sed 's/^/RESULT iam-list-roles: /' || true
+          [ -s /tmp/netconf.json ] || { echo "RESULT create-schedule SKIPPED no network configuration (describe-services denied)"; exit 0; }
           echo "-- attempt: create the three in-session schedules (target = one-off task, all 6 slices paced in-container)"
           for spec in "warm-a|cron(45 3 ? * MON-FRI *)|03:45 UTC" "warm-b|cron(0,15,30,45 4-9 ? * MON-FRI *)|04:00-09:45 UTC every 15 min" "warm-c|cron(0 10 ? * MON-FRI *)|10:00 UTC"; do
             NAME="${spec%%|*}"; REST="${spec#*|}"; EXPR="${REST%%|*}"; WHEN="${REST#*|}"

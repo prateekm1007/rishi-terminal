@@ -276,9 +276,20 @@ export function ScreenerClient({ rows, totalCount, universeCount, pillCounts, se
                 <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginBottom: 4, letterSpacing: 1 }}>
                   {stat.label.toUpperCase()}
                 </div>
-                <div style={{ fontSize: 28, fontFamily: 'monospace', fontWeight: 700, color: stat.color }}>
-                  {stat.count}
-                </div>
+                {stat.count === 0 ? (
+                  // AUDIT 2026-12-27 (item 5): a bare 0 hid why. Say what the
+                  // denominator is and what is missing, in plain English.
+                  <div style={{ fontFamily: 'monospace', color: stat.color }}>
+                    <div style={{ fontSize: 22, fontWeight: 700 }}>0 of {universeCount}</div>
+                    <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, lineHeight: 1.4 }}>
+                      qualify — no live-fundamentals row yet
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ fontSize: 28, fontFamily: 'monospace', fontWeight: 700, color: stat.color }}>
+                    {stat.count}
+                  </div>
+                )}
               </div>
             ))}
           </div>

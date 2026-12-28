@@ -15,7 +15,7 @@ import { useLivePrices } from '@/hooks/useLivePrices';
 import { formatChangePct } from '@/lib/portfolio/valuation';
 import { useLanguage } from '../../lib/language';
 import { fetchHistoryPoints } from '@/components/lab/helpers';
-import { tensionWord, rishiShortName, spreadLabel } from '@/components/lab/compareMatrixFormat';
+import { tensionWord, rishiShortName, spreadLabel, compareMarketCapCr, compareFcfYieldPct } from '@/components/lab/compareMatrixFormat';
 import type { HistoryPoint } from '@/components/lab/helpers';
 import {
   RadarChart,
@@ -286,17 +286,11 @@ export default function CompareTab({ rows }: Props) {
         // Rule 16: live marketCap may be null (unreported) — fall back to
         // the seed baseline, never divide a coerced 0.
         const fundMktcapRaw = bulkFund[row.symbol]?.marketCap;
-        // Fundamentals marketCap is already ₹ Cr (hooks/useFundamentals).
-        // Never divide by 1e7 again — that collapsed live caps to ~0 Cr
-        // and exploded FCF yield (₹ Cr / ~0).
-        const liveMktcap =
-          fundMktcapRaw != null && fundMktcapRaw > 0
-            ? fundMktcapRaw
-            : (typeof row.mktcap === 'number' && row.mktcap > 0 ? row.mktcap : null);
-        const fcfYield =
-          liveMktcap != null && liveMktcap > 0 && typeof row.fcf === 'number'
-            ? (row.fcf / liveMktcap) * 100
-            : null;
+        // Fundamentals marketCap is already ₹ Cr (hooks/useFundamentals) —
+        // both sides are crore, so compareMarketCapCr never divides by 1e7 again
+        // (that collapsed live caps to ~0 Cr and exploded FCF yield).
+        const liveMktcap = compareMarketCapCr(fundMktcapRaw, row.mktcap);
+        const fcfYield = compareFcfYieldPct(row.fcf, liveMktcap);
         // T14/N1: P/B from the live quote and book value only — the seed
         // price is never presented as current.
         const bookValue = bulkFund[row.symbol]?.bookValue;

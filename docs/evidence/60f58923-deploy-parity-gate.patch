@@ -1,0 +1,29 @@
+diff --git a/.github/workflows/deploy-aws-ecs.yml b/.github/workflows/deploy-aws-ecs.yml
+index d7dc4ee..63121be 100644
+--- a/.github/workflows/deploy-aws-ecs.yml
++++ b/.github/workflows/deploy-aws-ecs.yml
+@@ -90,3 +90,24 @@ jobs:
+           finally:
+               os.remove(pc_path)
+           PYEOF
++
++      # AUDIT 2026-12-27 (one deployment, one SHA): the update above can report
++      # success while the ECS service keeps serving an older build (AWS served
++      # fb26217 after several green deploys). This gate makes the deploy job
++      # itself fail unless the live /api/version equals the commit it deployed.
++      - name: Assert live /api/version serves this commit (AWS parity gate)
++        env:
++          LIVE_BASE: ${{ vars.RISHI_BASE_URL || env.NEXT_PUBLIC_BASE_URL }}
++          EXPECT_SHA: ${{ github.sha }}
++        run: |
++          for i in $(seq 1 60); do
++            served=$(curl -fsS --max-time 20 "$LIVE_BASE/api/version" 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get("sha",""))' 2>/dev/null || true)
++            echo "attempt $i: served=${served:-none} expected=$EXPECT_SHA"
++            if [ "$served" = "$EXPECT_SHA" ]; then
++              echo "live parity OK: $served"
++              exit 0
++            fi
++            sleep 15
++          done
++          echo "::error::live /api/version did not serve $EXPECT_SHA within 15 minutes"
++          exit 1

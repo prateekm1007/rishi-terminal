@@ -37,7 +37,18 @@ export function formatAbsoluteNewsTime(pubDate: string): string | null {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
-  }).replace(/\\+$/g, '');
+  }).replace(/\\/g, "");
+}
+
+export const FINANCE_NEWS_REGIONS = ['INDIA', 'GLOBAL', 'CRYPTO'] as const;
+
+export function isFinanceNewsItem(item: { region?: string | null; category?: string | null }): boolean {
+  if (item.region === 'SPORTS' || item.category === 'Cricket' || item.category === 'IPL') return false;
+  return item.region === 'INDIA' || item.region === 'GLOBAL' || item.region === 'CRYPTO';
+}
+
+export function sanitizeNewsText(value: string): string {
+  return value.replace(/\\/g, '');
 }
 
 export async function fetchAllNews(): Promise<LiveNewsItem[]> {
@@ -50,7 +61,13 @@ export async function fetchAllNews(): Promise<LiveNewsItem[]> {
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    return (data.news as LiveNewsItem[]) || [];
+    const items = ((data.news as LiveNewsItem[]) || []).filter(isFinanceNewsItem);
+    return items.map((item) => ({
+      ...item,
+      headline: sanitizeNewsText(item.headline ?? ''),
+      summary: sanitizeNewsText(item.summary ?? ''),
+      pubDate: sanitizeNewsText(item.pubDate ?? ''),
+    }));
   } catch (err) {
     console.error('[newsApi] fetchAllNews failed:', err);
     return [];
@@ -65,7 +82,12 @@ export async function fetchNewsByRegion(region: string): Promise<LiveNewsItem[]>
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    return (data.news as LiveNewsItem[]) || [];
+    return ((data.news as LiveNewsItem[]) || []).filter(isFinanceNewsItem).map((item) => ({
+      ...item,
+      headline: sanitizeNewsText(item.headline ?? ''),
+      summary: sanitizeNewsText(item.summary ?? ''),
+      pubDate: sanitizeNewsText(item.pubDate ?? ''),
+    }));
   } catch (err) {
     console.error('[newsApi] fetchNewsByRegion failed:', err);
     return [];

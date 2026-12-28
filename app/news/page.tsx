@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 // only the live RSS items (allNews = liveNews). The fabricated static
 // stories are NOT a fallback for this surface.
 import { NewsItem } from '../../data/news';
-import { fetchAllNews, formatAbsoluteNewsTime, LiveNewsItem } from '../../lib/newsApi';
+import { fetchAllNews, formatAbsoluteNewsTime, isFinanceNewsItem, sanitizeNewsText, LiveNewsItem } from '../../lib/newsApi';
 import { useLanguage } from '../../lib/language';
 type Region   = 'ALL' | 'INDIA' | 'GLOBAL' | 'CRYPTO';
 type Category = 'All' | 'Markets' | 'Economy' | 'Earnings' | 'Tech' | 'Regulation' | 'Corporate' | 'Crypto';
@@ -133,14 +133,14 @@ function NewsCard({ news, saved, toggleSave, t }: {
             onClick={e => e.stopPropagation()}
             style={{ color: 'inherit', textDecoration: 'none' }}
           >
-            {news.headline}
+            {sanitizeNewsText(news.headline)}
           </a>
         ) : (
-          news.headline
+          sanitizeNewsText(news.headline)
         )}
       </h3>
       {news.summary && news.summary !== news.headline && news.summary.length > 30 && (
-        <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 10 }}>{news.summary}</p>
+        <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 10 }}>{sanitizeNewsText(news.summary)}</p>
       )}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
         <div style={{ display: 'flex', gap: 8, fontSize: 10, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
@@ -232,7 +232,12 @@ export default function NewsPage() {
           // body — synchronous setState in the effect cascaded renders.
           const show = setTimeout(() => {
             if (cancelled) return;
-            setLiveNews(parsed.news);
+            setLiveNews((parsed.news as LiveNewsItem[]).filter(isFinanceNewsItem).map((n) => ({
+              ...n,
+              headline: sanitizeNewsText(n.headline ?? ''),
+              summary: sanitizeNewsText(n.summary ?? ''),
+              pubDate: sanitizeNewsText(n.pubDate ?? ''),
+            })));
             setLoading(false);
           }, 0);
           const showClear = () => clearTimeout(show);
@@ -263,7 +268,7 @@ export default function NewsPage() {
   // market-intelligence list. The server default aggregate excludes
   // sports the same way (lib/news/server selectRssFeeds).
   const inScope = (n: LiveNewsItem) =>
-    n.region !== 'SPORTS' && (region === 'ALL' || n.region === region);
+    isFinanceNewsItem(n) && (region === 'ALL' || n.region === region);
   const filtered = allNews
     .filter(inScope)
     .filter(n => category === 'All' || n.category === category);
@@ -273,7 +278,7 @@ export default function NewsPage() {
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const n of allNews) {
-      if (n.region === 'SPORTS' || (region !== 'ALL' && n.region !== region)) continue;
+      if (!isFinanceNewsItem(n) || (region !== 'ALL' && n.region !== region)) continue;
       counts[n.category] = (counts[n.category] || 0) + 1;
     }
     return counts;
@@ -307,7 +312,7 @@ export default function NewsPage() {
             region-aware, matching the list). */}
         <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'nowrap', overflowX: 'auto', paddingBottom: 8, WebkitOverflowScrolling: 'touch' }}>
           {(['ALL', 'INDIA', 'GLOBAL', 'CRYPTO'] as Region[]).map(r => {
-            const count = r === 'ALL' ? allNews.filter(n => n.region !== 'SPORTS').length : allNews.filter(n => n.region === r).length;
+            const count = r === 'ALL' ? allNews.filter(isFinanceNewsItem).length : allNews.filter(n => isFinanceNewsItem(n) && n.region === r).length;
             if (r !== 'ALL' && count === 0) return null;
             return (
               <button key={r} onClick={() => setRegion(r)} aria-pressed={region === r} style={{ padding: '8px 16px', borderRadius: 8, fontSize: 12, cursor: 'pointer', fontWeight: region === r ? 700 : 500, border: region === r ? '1px solid rgba(245,158,11,0.5)' : '1px solid rgba(30,41,59,0.8)', background: region === r ? 'rgba(245,158,11,0.15)' : 'rgba(17,24,39,0.85)', color: region === r ? '#F59E0B' : 'var(--text-muted)', fontFamily: 'monospace', whiteSpace: 'nowrap', flexShrink: 0 }}>

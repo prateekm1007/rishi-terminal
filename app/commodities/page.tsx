@@ -7,7 +7,7 @@ import { COMMODITIES } from '../../data/markets';
 import { useLanguage } from '../../lib/language';
 import { useLivePrices } from '../../hooks/useLivePrices';
 import { ProvenanceChip, chipStateForPresentation } from '../../components/shared/ProvenanceChip';
-import { presentationState } from '../../lib/pricePresentation';
+import { observedPrice, presentationState } from '../../lib/pricePresentation';
 import GuruHeuristicNote from '../../components/shared/GuruHeuristicNote';
 import SimulatedPersonaChip from '../../components/shared/SimulatedPersonaChip';
 
@@ -77,19 +77,21 @@ export default function CommoditiesPage() {
   // labelled CACHED replays as LIVE observations. LIVE is claimed only
   // for live entries; cached coverage is exposed as its own count.
   const stateCounts = useMemo(() => {
-    const counts = { live: 0, cached: 0 };
+    const counts = { live: 0, cached: 0, delayed: 0, research: 0 };
     for (const p of Object.values(prices)) {
       const s = presentationState(p);
       if (s === 'live') counts.live += 1;
       else if (s === 'cached') counts.cached += 1;
+      else if (s === 'delayed') counts.delayed += 1;
+      else if (s === 'research') counts.research += 1;
     }
     return counts;
   }, [prices]);
-  const observedCount = stateCounts.live + stateCounts.cached;
+  const observedCount = stateCounts.live + stateCounts.cached + stateCounts.delayed + stateCounts.research;
   const headerState: 'live' | 'cached' | 'derived' | 'reference' =
     stateCounts.live >= COMMODITIES.length && stateCounts.live > 0 ? 'live'
     : stateCounts.live > 0 ? 'derived'
-    : stateCounts.cached > 0 ? 'cached'
+    : observedCount > 0 ? 'cached'
     : 'reference';
 
   // Merge the price overlay into commodities. Audit 2026-10-02 (P1): a
@@ -101,10 +103,11 @@ export default function CommoditiesPage() {
       const live = prices[c.symbol];
       // G6: a live entry without a price observation is NOT a live quote —
       // the static reference price stays and is labelled reference below.
-      if (live && typeof live.price === 'number' && live.price > 0) {
+      const observed = observedPrice(live);
+      if (observed !== null) {
         return {
           ...c,
-          price:           live.price,
+          price:           observed,
           changePercent:   live.changePercent24h,
           change24h:       live.changePercent24h,
         };
@@ -198,6 +201,7 @@ export default function CommoditiesPage() {
               // a cached replay tiles as CACHED, never LIVE.
               const statEntry = stat.data ? prices[stat.data.symbol] : undefined;
               const statState = presentationState(statEntry);
+              const statObserved = observedPrice(statEntry);
               return (
               <div key={stat.label} style={{
                 background: stat.bg,
@@ -207,11 +211,11 @@ export default function CommoditiesPage() {
               }}>
                 <div style={{ fontSize: 9, fontFamily: 'monospace', color: 'var(--text-muted)', marginBottom: 4, letterSpacing: 1, display: 'flex', alignItems: 'center' }}>
                   <span>{stat.label}</span>
-                  <ProvenanceChip state={chipStateForPresentation(statState)} title={statState === 'live' ? 'Live quote' : statState === 'cached' ? 'Cached observation — a replay, not a fresh quote' : 'Static reference price — live quote unavailable'} />
+                  <ProvenanceChip state={statObserved === null ? 'unavailable' : chipStateForPresentation(statState)} title={statState === 'live' ? 'Live quote' : statState === 'cached' ? 'Cached observation — a replay, not a fresh quote' : statState === 'research' ? 'Research-only observation' : statState === 'delayed' ? 'Delayed observation' : 'No observation for this symbol'} />
                 </div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                   <div style={{ fontSize: 20, fontFamily: 'monospace', fontWeight: 700, color: stat.color }}>
-                    {stat.data?.price === null || stat.data?.price === undefined || !stat.data ? '—' : stat.prefix + stat.data.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    {statObserved === null ? '—' : stat.prefix + statObserved.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
                   {!loading && stat.data && (
                     <div style={{ fontSize: 11, fontFamily: 'monospace', color: stat.data.change24h === null || stat.data.change24h === undefined ? 'var(--text-muted)' : changeColor(stat.data.change24h) }}>
@@ -281,7 +285,8 @@ export default function CommoditiesPage() {
             // presentation owner; presence only gates VALUE rendering.
             const liveEntry = prices[commodity.symbol];
             const cardState = presentationState(liveEntry);
-            const hasObservation = cardState === 'live' || cardState === 'cached';
+            const observed = observedPrice(liveEntry);
+            const hasObservation = observed !== null;
             // S0G audit sweep: an unobserved change is null (muted '—'),
             // never coerced to a fabricated 0 for colour or text.
             // Auditor HOLD (2026-12-25, C1): percent comes ONLY from
@@ -325,6 +330,12 @@ export default function CommoditiesPage() {
                         {cardState === 'cached' && (
                           <span style={{ color: '#FB923C', marginLeft: 6 }}>CACHED</span>
                         )}
+                        {cardState === 'delayed' && (
+                          <span style={{ color: '#FB923C', marginLeft: 6 }}>DELAYED</span>
+                        )}
+                        {cardState === 'research' && (
+                          <span style={{ color: '#FB923C', marginLeft: 6 }}>RESEARCH</span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -349,9 +360,9 @@ export default function CommoditiesPage() {
                   <div style={{ fontSize: 28, fontFamily: 'monospace', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'baseline', gap: 6 }}>
                     {loading && !prices[commodity.symbol]
                       ? '—'
-                      : hasObservation
-                        ? <>{'$' + (liveEntry!.price as number).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state={chipStateForPresentation(cardState)} title={cardState === 'cached' ? 'Cached observation — a replay, not a fresh quote' : 'Live quote'} /></>
-                        : <>{'—'}<ProvenanceChip state="reference" title="Live quote unavailable — static reference price withheld (AUDIT P0)" /></>}
+                        : hasObservation
+                        ? <>{'$' + observed!.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state={chipStateForPresentation(cardState)} title={cardState === 'research' ? 'Research-only observation' : cardState === 'delayed' ? 'Delayed observation' : cardState === 'cached' ? 'Cached observation — a replay, not a fresh quote' : 'Live quote'} /></>
+                        : <>{'—'}<ProvenanceChip state="unavailable" title="No observation for this symbol" /></>}
                   </div>
                   <div style={{ fontSize: 13, fontFamily: 'monospace', color: liveChange === null ? 'var(--text-muted)' : changeColor(liveChange), fontWeight: 700 }}>
                     {liveChange === null
@@ -372,7 +383,7 @@ export default function CommoditiesPage() {
                       <div style={{
                         height: '100%', borderRadius: 2,
                         width: Math.min(100, Math.max(0,
-                          (((liveEntry!.price as number) - commodity.low52w) / (commodity.high52w - commodity.low52w)) * 100
+                          ((observed! - commodity.low52w) / (commodity.high52w - commodity.low52w)) * 100
                         )) + '%',
                         background: 'linear-gradient(90deg, var(--accent-gold), var(--accent-green))',
                       }} />

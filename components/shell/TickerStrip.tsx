@@ -30,16 +30,16 @@ export function TickerStrip() {
 
   return (
     <div className="shell-row2 shell-ticker" data-ticker-strip>
-      <div className="shell-ticker-badge" data-ticker-status>
+      <div className="shell-ticker-badge flex-shrink-0 whitespace-nowrap" data-ticker-status>
         <StatusBadge axis="observation" status={observation} />
-        <span className="shell-ticker-label">{label}</span>
+        <span className="shell-ticker-label whitespace-nowrap" data-ticker-label>{label}</span>
       </div>
-      <div className="shell-ticker-track" data-ticker-track>
-        <div className="animate-ticker shell-ticker-marquee">
-          {[...TICKER_SYMS, ...TICKER_SYMS].map((sym, i) => {
+      <div className="shell-ticker-track min-w-0 flex-1 overflow-hidden" data-ticker-track>
+        <div className="shell-ticker-marquee">
+          {TICKER_SYMS.map((sym) => {
             const face = tickerRowFace(prices[sym], { usd: USD.has(sym) });
             return (
-              <span key={`${sym}-${i}`} className="shell-ticker-item" data-ticker-symbol={sym}>
+              <span key={sym} className="shell-ticker-item" data-ticker-symbol={sym}>
                 <span className="shell-ticker-sym">{sym === "NIFTY50" ? "NIFTY 50" : sym}</span>
                 <span className="shell-ticker-val">{face.value}</span>
                 <span className="shell-ticker-chg">{face.change}</span>

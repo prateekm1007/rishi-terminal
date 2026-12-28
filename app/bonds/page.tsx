@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BONDS } from '../../data/bonds';
@@ -8,7 +8,8 @@ import { useLanguage } from '../../lib/language';
 import { useLivePrices } from '../../hooks/useLivePrices';
 import { bondMaturityState } from '../../lib/bonds/maturity';
 import { ProvenanceChip, chipStateForPresentation } from '../../components/shared/ProvenanceChip';
-import { presentationState } from '../../lib/pricePresentation';
+import { observedPrice, presentationState } from '../../lib/pricePresentation';
+import type { LiveMacro } from '../../lib/macro/liveMacro';
 
 type BondType = 'All' | 'G-Sec' | 'SDL' | 'Corporate' | 'T-Bill' | 'US-Treasury';
 
@@ -37,6 +38,30 @@ export default function BondsPage() {
   // Extract bond symbols for live YTM fetching
   const bondSymbols = useMemo(() => bondList.map(b => b.symbol), []);
   const { prices, loading, error, lastUpdated, observedAt } = useLivePrices(bondSymbols);
+  const [macro, setMacro] = useState<LiveMacro | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/macro/live', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!cancelled && d) setMacro(d as LiveMacro);
+      })
+      .catch(() => {
+        if (!cancelled) setMacro(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const yieldCurve = (['US2Y', 'US5Y', 'US10Y', 'US30Y'] as const)
+    .map((tenor) => {
+      const row = macro?.usYields?.[tenor];
+      if (row && typeof row.value === 'number') return { tenor: tenor.replace('US', ''), value: row.value };
+      // Same FRED/stored observations the tenor rows already render.
+      const observed = observedPrice(prices[tenor]);
+      return observed !== null ? { tenor: tenor.replace('US', ''), value: observed } : null;
+    })
+    .filter((y): y is { tenor: string; value: number } => y !== null);
 
   // Merge live yields into bonds. Audit 2026-10-02 (P1): each row tracks
   // whether its YTM is live or the static reference value, and a matured
@@ -185,7 +210,7 @@ export default function BondsPage() {
           </div>
 
           {/* Quick Stats */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(148px, 1fr))', gap: 12 }}>
             {stats.map(stat => (
               <div
                 key={stat.label}
@@ -194,9 +219,10 @@ export default function BondsPage() {
                   border: '1px solid ' + stat.border,
                   borderRadius: 10,
                   padding: '12px 16px',
+                  minWidth: 0,
                 }}
               >
-                <div style={{ fontSize: 9, fontFamily: 'monospace', color: 'var(--text-muted)', marginBottom: 4, letterSpacing: 1, display: 'flex', alignItems: 'center', whiteSpace: 'nowrap' }}>
+                <div style={{ fontSize: 9, fontFamily: 'monospace', color: 'var(--text-muted)', marginBottom: 4, letterSpacing: 1, display: 'flex', alignItems: 'center', whiteSpace: 'nowrap', flexWrap: 'nowrap' }}>
                   <span style={{ whiteSpace: 'nowrap' }}>{stat.label.toUpperCase()}</span>
                   {stat.chip && stat.chipState && (
                     <ProvenanceChip state={stat.chipState} label={stat.chip} title={stat.title ?? (stat.chipState === 'live' ? 'Average over live yields only' : stat.chipState === 'cached' ? 'Average over cached stored yields only' : 'Static reference dataset — illustrative')} />
@@ -222,7 +248,22 @@ export default function BondsPage() {
 
       <div className="content-wrapper" style={{ padding: '28px 24px' }}>
         <div className="yield-curve-placeholder" data-yield-curve-placeholder>
-          — UNAVAILABLE. Yield data unavailable until live observations arrive.
+          {yieldCurve.length >= 2 ? (
+            <div style={{ width: '100%', padding: '16px 20px' }}>
+              <div style={{ fontSize: 11, fontFamily: 'monospace', color: 'var(--text-muted)', marginBottom: 8, letterSpacing: 1 }}>
+                US TREASURY YIELD CURVE
+                <ProvenanceChip state="cached" title="FRED stored yields — a replay, not a fresh observation" />
+              </div>
+              <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontFamily: 'monospace', fontSize: 18, fontWeight: 700 }}>
+                {yieldCurve.map((y) => (
+                  <span key={y.tenor}>{y.tenor} {y.value.toFixed(2)}</span>
+                ))}
+              </div>
+              <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 8 }}>FRED stored yields · percent per annum</p>
+            </div>
+          ) : (
+            <span>— UNAVAILABLE</span>
+          )}
         </div>
 
         {/* Filters */}

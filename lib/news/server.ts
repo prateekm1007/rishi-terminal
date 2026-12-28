@@ -461,14 +461,15 @@ async function aggregateLiveNewsUncached(region?: string | null): Promise<LiveNe
     if (r.status !== 'fulfilled') return;
 
     r.value.forEach(item => {
-      const headline = item.headline.replace(/\\+$/g, "").trim();
+      const headline = item.headline.replace(/\\/g, "").trim();
       const key = headlineKey(headline);
       if (!key || seen.has(key)) return;
       seen.add(key);
       all.push({
         ...item,
         headline,
-        pubDate: item.pubDate.replace(/\\+$/g, "").trim(),
+        summary: (item.summary ?? "").replace(/\\/g, "").trim(),
+        pubDate: item.pubDate.replace(/\\/g, "").trim(),
       });
     });
   });

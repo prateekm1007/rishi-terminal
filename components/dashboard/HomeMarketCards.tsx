@@ -64,8 +64,15 @@ export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<stri
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (cancelled) return;
-        const bucket = d?.breadth ?? d;
-        setMood(marketMoodFromAdvancesDeclines(bucket?.advances, bucket?.declines));
+        // Market Mood uses NSE constituent A/D only. Sector-index
+        // percentChange counts (breadth.advances) are not stock A/D and
+        // must not hydrate to 0 / 100 · Bearish.
+        const equity = d?.equityBreadth;
+        setMood(
+          equity
+            ? marketMoodFromAdvancesDeclines(equity.advances, equity.declines)
+            : null,
+        );
       })
       .catch(() => {
         if (!cancelled) setMood(null);

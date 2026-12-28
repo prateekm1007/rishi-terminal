@@ -136,7 +136,7 @@ const MARKETS = [
   { href: '/bonds',            icon: '📜', label: 'Bonds',        desc: 'Reference data — live pricing pending' },
   { href: '/pulse?tab=macro',  icon: '📡', label: 'Economy Plus', desc: 'Macro regime & rotation' },
   // Commit O (#18): /compare never existed — the real compare surface is the Lab's Compare tab.
-  { href: '/lab',              icon: '⚖️', label: 'Compare',      desc: 'Side-by-side analysis' },
+  { href: '/lab?tab=compare', icon: '⚖️', label: 'Compare',      desc: 'Side-by-side analysis' },
 ];
 
 function card(): React.CSSProperties {

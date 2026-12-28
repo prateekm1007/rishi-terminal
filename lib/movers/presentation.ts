@@ -100,6 +100,7 @@ export function moversDerivationLine(
   universeObserved: number | null,
   nseUniverse: string | null = null,
   rowSources: ReadonlyArray<string | null | undefined> = [],
+  screenedUniverse?: number | null,
 ): string {
   if (derivation === "nse") {
     const scope = nseUniverseLabel(nseUniverse);
@@ -107,9 +108,13 @@ export function moversDerivationLine(
   }
   const n = typeof universeObserved === "number" ? universeObserved : null;
   const via = transportPhrase(rowSources);
+  const ofScreened =
+    n !== null && typeof screenedUniverse === "number" && screenedUniverse > n
+      ? ` of ${screenedUniverse} screened symbols`
+      : "";
   return n === null
     ? `List: computed from the freshest cached observations (${via}).`
-    : `List: computed from this session's cached observations — ${n} tracked symbols observed (${via}).`;
+    : `List: computed from this session's cached observations — ${n} tracked symbols observed${ofScreened} (${via}).`;
 }
 
 /** Transport id -> plain transport name for the footnote. (sourceDisplayName
@@ -237,14 +242,18 @@ export function moversProvenanceLines(snap: {
   nseUniverse: string | null;
   moversDerivation: "computed" | null;
   moversUniverseObserved: number | null;
-}, rowSources: ReadonlyArray<string | null | undefined> = []): string[] {
-  const lines = [moversDerivationLine(snap.derivation, snap.universeObserved, snap.nseUniverse)];
+}, rowSources: ReadonlyArray<string | null | undefined> = [], screenedUniverse?: number | null): string[] {
+  // P1-4 (live audit 2026-12-28): the home page showed three unexplained
+  // counts (898 screened / 827 / 826 observed). Observed counts now name
+  // the screened universe they are a subset of, so the three numbers
+  // read as one story instead of three conflicting totals.
+  const lines = [moversDerivationLine(snap.derivation, snap.universeObserved, snap.nseUniverse, [], screenedUniverse)];
   const observed =
     typeof snap.moversUniverseObserved === "number" && Number.isFinite(snap.moversUniverseObserved)
       ? snap.moversUniverseObserved
       : null;
   if (snap.moversDerivation === "computed" && observed !== null && observed > 0) {
-    lines.push(moversListDerivationLine(observed, rowSources));
+    lines.push(moversListDerivationLine(observed, rowSources, screenedUniverse));
   } else {
     lines.push(
       "Movers list: no tracked symbols were observed this session, so that list is empty — nothing is estimated.",
@@ -260,12 +269,17 @@ export function moversProvenanceLines(snap: {
 export function moversListDerivationLine(
   moversUniverseObserved: number | null,
   rowSources: ReadonlyArray<string | null | undefined> = [],
+  screenedUniverse?: number | null,
 ): string {
   const n = typeof moversUniverseObserved === "number" ? moversUniverseObserved : null;
   const via = transportPhrase(rowSources);
+  const ofScreened =
+    n !== null && typeof screenedUniverse === "number" && screenedUniverse > n
+      ? ` of ${screenedUniverse} screened symbols`
+      : "";
   return n === null
     ? `Movers list: computed from the freshest cached observations (${via}).`
-    : `Movers list: computed from this session's cached observations — ${n} tracked symbols observed (${via}).`;
+    : `Movers list: computed from this session's cached observations — ${n} tracked symbols observed${ofScreened} (${via}).`;
 }
 
 // NOTE (C5, auditor 2026-12-25): snapshotPriceFace lives in

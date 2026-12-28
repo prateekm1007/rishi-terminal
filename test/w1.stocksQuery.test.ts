@@ -41,6 +41,7 @@ const row = (symbol: string, over: Partial<ScreenerPickerRow> = {}): ScreenerPic
   dataQuality: "seed",
   pe: 20,
   roe: 15,
+  pb: 2.5,
   mktcap: 10000,
   de: 0.4,
   revcagr: 10,
@@ -175,14 +176,19 @@ describe("W1.3 — PE/ROE sort is numeric over the displayed metric, nulls last"
 describe("W1.1/W1.4/W1.5 — table structure pins (source contract)", () => {
   const table = readFileSync("components/screener/StockTable.tsx", "utf8");
 
-  it("header row has 5 Slide 07 cells matching the 5 body cells", () => {
+  // P2-4 (live audit 2026-12-28): P/B and ROE columns added — 7 cells.
+  it("header row has 7 cells (incl. P/B + ROE) matching the 7 body cells", () => {
     const headerCells = (table.match(/<th[\s>]/g) ?? []).length;
-    expect(headerCells).toBe(5);
+    expect(headerCells).toBe(7);
     expect(table).toContain("Symbol");
     expect(table).toContain("Price");
     expect(table).toContain("P/E");
+    expect(table).toContain("P/B");
+    expect(table).toContain("ROE");
     expect(table).toContain("Source");
     expect(table).toContain("Verdict");
+    expect(table).toContain('data-label="P/B"');
+    expect(table).toContain('data-label="ROE"');
   });
 
   it("PE/ROE cells render the canonical row value — no async fundamentals overlay (no flip)", () => {

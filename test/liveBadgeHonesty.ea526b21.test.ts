@@ -57,8 +57,10 @@ describe("commodity cards never badge a stored replay LIVE", () => {
 
   it("the ⚡ LIVE badge is gated on the live presentation state, not price-presence", () => {
     expect(src).not.toContain("const isLive =");
-    expect(src).toContain("cardState === 'live'");
-    expect(src).toContain("cardState === 'cached'");
+    // P2-7 dedupe (live audit 2026-12-28): exactly ONE state badge per
+    // card — the price-row ProvenanceChip. No duplicate header span.
+    expect(src).not.toContain("⚡ LIVE");
+    expect(src).toContain("ProvenanceChip state={chipStateForPresentation(cardState)}");
   });
 });
 

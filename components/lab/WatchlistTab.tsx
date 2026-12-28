@@ -235,11 +235,11 @@ export default function WatchlistTab({ rows }: Props) {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
               <div style={{ padding: 12, background: 'rgba(30,41,59,0.6)', borderRadius: 8 }}>
                 <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>LTP</div>
-                <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 18, color: 'var(--text-primary)' }}>{promoteDialog.avgPrice.toLocaleString('en-IN')}</div>
+                <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 18, color: 'var(--text-primary)' }}>{'\u20B9' + promoteDialog.avgPrice.toLocaleString('en-IN')}</div>
               </div>
               <div style={{ padding: 12, background: 'rgba(30,41,59,0.6)', borderRadius: 8 }}>
                 <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>TOTAL</div>
-                <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 18, color: 'var(--accent)' }}>{(promoteDialog.shares * promoteDialog.avgPrice).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</div>
+                <div style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 18, color: 'var(--accent)' }}>{'\u20B9' + (promoteDialog.shares * promoteDialog.avgPrice).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</div>
               </div>
             </div>
             <div style={{ marginBottom: 16 }}>
@@ -382,7 +382,7 @@ export default function WatchlistTab({ rows }: Props) {
                         <Link href={`/stock/${i.symbol}`} style={{ color: 'var(--accent)', textDecoration: 'none', fontWeight: 800, fontFamily: 'monospace', fontSize: 13 }}>{i.symbol}</Link>
                         <div style={{ fontSize: 10, color: 'var(--text-ghost)', marginTop: 2 }}>{i.row?.name ?? '—'}</div>
                       </td>
-                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-primary)', fontWeight: 700 }}>{i.live != null ? i.live.toLocaleString('en-IN') : '\u2014'}</td>
+                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-primary)', fontWeight: 700 }}>{i.live != null ? '\u20B9' + i.live.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '\u2014'}</td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: i.changePct === null ? 'var(--text-muted)' : changeColor(i.changePct), fontWeight: 700 }}>
                         {formatChangePct(i.changePct)}
                       </td>

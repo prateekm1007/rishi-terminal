@@ -83,7 +83,7 @@ export function TodayPanel({
 
       <HomeMarketCards initialPrices={initialPrices} />
 
-      <MoversPanel movers={movers} />
+      <MoversPanel movers={movers} screenedUniverse={universeCount} />
 
       {pick && movers.snapshot?.pick ? (
         <div data-today-sod-row className="bento-card">
@@ -103,7 +103,7 @@ export function TodayPanel({
               : `${pick.turnoverText} traded in the labelled session — the most-traded stock by value in that session's data (labelled history, not a verdict)`}
           </span>
           <span data-today-sod-attribution style={{ display: "block", fontSize: 10.5, color: "var(--text-muted)" }}>
-            {pick.attribution} · top of {movers.snapshot?.pick?.universeObserved ?? 0} tracked symbols with {movers.pickIsToday ? "today's" : "that session's"} session data
+            {pick.attribution} · top of {movers.snapshot?.pick?.universeObserved ?? 0} symbols observed with {movers.pickIsToday ? "today's" : "that session's"} session data{universeCount > 0 ? ` (of ${universeCount} screened symbols)` : ""}
           </span>
         </div>
       ) : null}

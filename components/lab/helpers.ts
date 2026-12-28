@@ -71,6 +71,9 @@ export interface MacroRegimeFit {
   growth: number;
   label: string;
   color: string;
+  /** False when no position carried a price — the percentages above are
+   *  then 0/0/0 by construction and must render "—", never "0%". */
+  hasPricedPositions: boolean;
 }
 
 const CYCLICAL_SECTORS = new Set(['Energy', 'Infra', 'Metals', 'Auto', 'Realty', 'Banking', 'Capital Goods', 'Industrials']);
@@ -90,7 +93,7 @@ export function computeMacroRegimeFit(positions: readonly RegimePosition[]): Mac
     else if (DEFENSIVE_SECTORS.has(sector)) defensive += p.value;
     else if (GROWTH_SECTORS.has(sector)) growth += p.value;
   }
-  if (total <= 0) return { cyclical: 0, defensive: 0, growth: 0, label: 'Neutral', color: 'var(--text-secondary)' };
+  if (total <= 0) return { cyclical: 0, defensive: 0, growth: 0, label: 'Neutral', color: 'var(--text-secondary)', hasPricedPositions: false };
   const cyclicalPct = Math.round((cyclical / total) * 100);
   const defensivePct = Math.round((defensive / total) * 100);
   const growthPct = Math.round((growth / total) * 100);
@@ -102,7 +105,7 @@ export function computeMacroRegimeFit(positions: readonly RegimePosition[]): Mac
   else if (growthPct > 55) { label = 'Growth-led (export/tech exposure)'; color = '#38BDF8'; }
   else if (Math.abs(cyclicalPct - defensivePct) < 15) { label = 'Balanced Macro Exposure'; color = '#38BDF8'; }
 
-  return { cyclical: cyclicalPct, defensive: defensivePct, growth: growthPct, label, color };
+  return { cyclical: cyclicalPct, defensive: defensivePct, growth: growthPct, label, color, hasPricedPositions: true };
 }
 
 /** W3.4b: best/worst by return % — with fewer than two rankable rows a

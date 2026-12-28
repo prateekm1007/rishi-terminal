@@ -114,6 +114,14 @@ export function getSlimIndex(): SlimStockRow[] {
         : [],
       pe: stock.pe,
       roe: stock.roe,
+      // P2-4/P0-2: P/B from the record's own price/book-value only when
+      // both inputs are valid (same rule as data/stockDetails.toPeerRow);
+      // ROCE ships as recorded (placeholder 0 nulled at render).
+      pb:
+        typeof stock.price === 'number' && stock.price > 0 && typeof stock.bvps === 'number' && stock.bvps > 0
+          ? Math.round((stock.price / stock.bvps) * 10) / 10
+          : null,
+      roce: stock.roce,
       mktcap: stock.mktcap,
       de: stock.de,
       revcagr: stock.revcagr,
@@ -186,6 +194,11 @@ export function slimIndexWithFundamentals(
       // detail page renders, never a second dataset.
       pe: resolved.stock.pe,
       roe: resolved.stock.roe,
+      pb:
+        typeof resolved.stock.price === 'number' && resolved.stock.price > 0 && typeof resolved.stock.bvps === 'number' && resolved.stock.bvps > 0
+          ? Math.round((resolved.stock.price / resolved.stock.bvps) * 10) / 10
+          : null,
+      roce: resolved.stock.roce,
       mktcap: resolved.stock.mktcap,
       de: resolved.stock.de,
       revcagr: resolved.stock.revcagr,

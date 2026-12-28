@@ -134,7 +134,7 @@ function MoversList({ rows, kind, label }: { rows: MoverRow[]; kind: 'gainer' | 
   );
 }
 
-export function MoversPanel({ movers }: { movers: GatedMovers }) {
+export function MoversPanel({ movers, screenedUniverse }: { movers: GatedMovers; screenedUniverse?: number }) {
   const snap = movers.snapshot;
   return (
     <section data-movers-panel aria-label="Top movers" style={{ marginTop: 14 }}>
@@ -171,7 +171,7 @@ export function MoversPanel({ movers }: { movers: GatedMovers }) {
                 snapshot object that actually produced the list — never both
                 the NSE and the Yahoo line at once, never a zero-observation
                 Yahoo line under an NSE-credited card. */}
-            {moversProvenanceLines(snap, [...snap.gainers, ...snap.losers, ...snap.movers].map((r) => r.source)).map((line, i) => (
+            {moversProvenanceLines(snap, [...snap.gainers, ...snap.losers, ...snap.movers].map((r) => r.source), screenedUniverse ?? null).map((line, i) => (
               <span key={line} data-movers-derivation={i === 0 ? '' : undefined}>
                 {line}{' '}
               </span>

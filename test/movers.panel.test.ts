@@ -233,7 +233,7 @@ describe("TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-1
     expect(html).toContain("not a verdict");
     // the provenance pair + the counted pool
     expect(html).toContain("Source: NSE · Tue 13 Oct, 15:45 IST");
-    expect(html).toContain("top of 827 tracked symbols");
+    expect(html).toContain("top of 827 symbols observed with today");
     // the seed banner is GONE (the pick is live, not seed-derived)
     expect(html).not.toContain("Seed data");
     expect(html).not.toContain("data-seed-banner");

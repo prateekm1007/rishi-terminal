@@ -16,9 +16,11 @@ import InfoTip from '@/components/lab/InfoTip';
 type InnerTab = 'holdings' | 'xray';
 
 function formatCurrency(n: number): string {
-  if (n >= 10000000) return 'Rs ' + (n / 10000000).toFixed(2) + ' Cr';
-  if (n >= 100000)   return 'Rs ' + (n / 100000).toFixed(2) + ' L';
-  return 'Rs ' + n.toLocaleString('en-IN');
+  // P2-3 (live audit 2026-12-28): the rupee sign everywhere — "Rs " was
+  // the one surface still spelling the unit out.
+  if (n >= 10000000) return '\u20B9' + (n / 10000000).toFixed(2) + ' Cr';
+  if (n >= 100000)   return '\u20B9' + (n / 100000).toFixed(2) + ' L';
+  return '\u20B9' + n.toLocaleString('en-IN');
 }
 
 function plColor(pl: number): string {
@@ -309,7 +311,7 @@ export default function HoldingsTab({ rows }: Props) {
                         </span>
                       </td>
                       <td style={{ padding: '12px 12px' }}>
-                        <button onClick={() => handleRemove(h.symbol)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14 }} title="Remove">✕</button>
+                        <button onClick={() => handleRemove(h.symbol)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14 }} title="Remove">×</button>
                       </td>
                     </tr>
                   ))}

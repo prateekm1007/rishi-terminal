@@ -60,4 +60,80 @@ export function compareFcfYieldPct(
   if (marketCapCr === null || marketCapCr <= 0) return null;
   if (typeof fcfCr !== 'number' || !Number.isFinite(fcfCr)) return null;
   return (fcfCr / marketCapCr) * 100;
+ * A fundamentals ratio that was never observed stays null — never the
+ * placeholder 0 the old Compare enrichment fabricated (`P/B 0.0`,
+ * `ROCE 0.0` for TCS/360ONE, live audit 2026-12-28 P0-2). Live bulk
+ * fundamentals win; the row's own field is the fallback; a placeholder
+ * zero (or non-finite) is missing data, not a measurement. D/E is the
+ * one ratio where an explicit 0 is a real value (zero-debt companies),
+ * so callers pass it through {@link explicitOrNull} instead.
+ */
+export function positiveOrNull(v: number | null | undefined): number | null {
+  return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null;
+}
+
+/** An explicit value (including a real 0) passes; absent/non-finite -> null. */
+export function explicitOrNull(v: number | null | undefined): number | null {
+  return typeof v === 'number' && Number.isFinite(v) ? v : null;
+}
+
+export interface PeerCandidateRow {
+  symbol: string;
+  sector?: string | null;
+  mktcap?: number | null;
+}
+
+/**
+ * Compare "PEERS" suggestions (live audit 2026-12-28 P2-5): the old code
+ * took the first five same-sector rows in registry order — alphabetical
+ * by symbol (5PAISA, ABSLAMC, AFFLE… for a TCS/360ONE arena), unrelated
+ * to size or relevance. Peers are now same-sector names ordered by
+ * market cap descending (largest first, symbol as the tiebreak), taken
+ * round-robin across the selected stocks' distinct sectors so a
+ * multi-sector arena surfaces each sector's largest names — never a
+ * selected symbol itself, never a duplicate.
+ */
+export function selectSectorPeers(
+  rows: readonly PeerCandidateRow[],
+  symbols: readonly string[],
+  limit = 5,
+): string[] {
+  if (symbols.length === 0 || limit <= 0) return [];
+  const selected = new Set(symbols);
+  const sectorsInOrder: string[] = [];
+  for (const sym of symbols) {
+    const sector = rows.find((r) => r.symbol === sym)?.sector;
+    if (sector && !sectorsInOrder.includes(sector)) sectorsInOrder.push(sector);
+  }
+  const bySector = new Map<string, PeerCandidateRow[]>();
+  for (const sector of sectorsInOrder) {
+    bySector.set(
+      sector,
+      rows
+        .filter((r) => r.sector === sector && !selected.has(r.symbol))
+        .sort((a, b) => {
+          const ma = typeof a.mktcap === 'number' && a.mktcap > 0 ? a.mktcap : 0;
+          const mb = typeof b.mktcap === 'number' && b.mktcap > 0 ? b.mktcap : 0;
+          if (mb !== ma) return mb - ma;
+          return a.symbol < b.symbol ? -1 : a.symbol > b.symbol ? 1 : 0;
+        }),
+    );
+  }
+  const out: string[] = [];
+  const seen = new Set<string>();
+  let progressed = true;
+  while (out.length < limit && progressed) {
+    progressed = false;
+    for (const sector of sectorsInOrder) {
+      const list = bySector.get(sector) ?? [];
+      const next = list.find((r) => !seen.has(r.symbol));
+      if (next) {
+        seen.add(next.symbol);
+        out.push(next.symbol);
+        progressed = true;
+        if (out.length >= limit) break;
+      }
+    }
+  }
+  return out;
 }

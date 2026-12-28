@@ -314,7 +314,7 @@ export function ScreenerClient({ rows, totalCount, universeCount, pillCounts, pi
       </div>
 
       <div style={{ maxWidth: 1400, margin: '0 auto', padding: '32px 24px' }}>
-        <SeedDataBanner suffix="all fundamentals on this page are illustrative placeholders" />
+        <SeedDataBanner suffix="fundamentals on this page are illustrative seed placeholders; a Verdict cell shows a number only where the row data-quality gate allows one" />
         <StockTable
           stocks={displayRows}
           sectors={sectors}

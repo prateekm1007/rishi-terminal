@@ -308,7 +308,7 @@ export default function CommoditiesPage() {
             // G6: LIVE is only claimed for a genuine price observation —
             // an entry whose price is null keeps the reference chip.
             // Full-tab audit 2026-12-27: the card badge keyed on
-            // price-presence, so a CACHED stored replay wore "⚡ LIVE".
+            // price-presence, so a CACHED stored replay wore a LIVE badge.
             // The state now derives from the entry status via the ONE
             // presentation owner; presence only gates VALUE rendering.
             const liveEntry = prices[commodity.symbol];
@@ -352,18 +352,10 @@ export default function CommoditiesPage() {
                       </div>
                       <div style={{ fontSize: 10, color: 'var(--text-muted)', fontFamily: 'monospace', letterSpacing: 1 }}>
                         {commodity.symbol} • {commodity.category} • {displayUnit(commodity.unit)}
-                        {cardState === 'live' && (
-                          <span style={{ color: 'var(--accent-green)', marginLeft: 6 }}>⚡ LIVE</span>
-                        )}
-                        {cardState === 'cached' && (
-                          <span style={{ color: '#FB923C', marginLeft: 6 }}>CACHED</span>
-                        )}
-                        {cardState === 'delayed' && (
-                          <span style={{ color: '#FB923C', marginLeft: 6 }}>DELAYED</span>
-                        )}
-                        {cardState === 'research' && (
-                          <span style={{ color: '#FB923C', marginLeft: 6 }}>RESEARCH</span>
-                        )}
+                        {/* P2-7 (live audit 2026-12-28): the price row's
+                            ProvenanceChip is the ONE state badge on the
+                            card — the duplicate header LIVE/CACHED span
+                            rendered the LIVE badge twice on live cards. */}
                       </div>
                     </div>
                   </div>

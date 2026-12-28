@@ -86,7 +86,8 @@ export default function SignInPage() {
             <StatusBadge axis="readiness" state={{ kind: "BLOCKED", gate: "Auth Required" }} />
           </div>
           <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-            Sign in to access your portfolio, watchlist &amp; alerts
+            The Portfolio Lab (holdings, watchlist, compare) works without an account.
+            Sign in for alerts — tripwires evaluated server-side while your browser is closed.
           </p>
         </div>
 
@@ -94,10 +95,10 @@ export default function SignInPage() {
           <div style={{
             padding: 20, borderRadius: 12, textAlign: 'center',
             background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)',
-            fontSize: 13, color: '#94A3B8', lineHeight: 1.7,
+            fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7,
           }}>
             ✅ <strong style={{ color: '#22C55E' }}>Check your inbox</strong><br />
-            We sent a sign-in link to <strong style={{ color: '#F8FAFC' }}>{email}</strong>.
+            We sent a sign-in link to <strong style={{ color: 'var(--text-primary)' }}>{email}</strong>.
             Open it on this device to finish signing in.
           </div>
         ) : (

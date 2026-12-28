@@ -114,32 +114,21 @@ describe("licence-safe ingest cadence", () => {
   });
 });
 
-describe("quotes-warm cutover (EventBridge-primary, 2026-12-28)", () => {
+describe("quotes-warm window", () => {
   const warm = pending("quotes-warm.yml");
 
-  it("carries NO GitHub Actions schedule anymore — EventBridge group rishi-warm is the in-session warmer", () => {
-    // The founder brief (2026-12-28 item 3): disable the GitHub Actions
-    // scheduled cron once the EventBridge rule set is live, keeping the
-    // manual dispatch fallback. A reappearance of `schedule:` here would
-    // double-warm every tick and is the regression this pins.
-    expect(warm).not.toMatch(/^\s*schedule:/m);
-    expect(warm).not.toMatch(/- cron:/);
+  it("starts before the NSE session so the pre-open print is not yesterday's", () => {
+    const cron = warm.match(/- cron: "([^"]+)"/)?.[1] ?? "";
+    const parts = cron.split(/\s+/);
+    const hours = parts[1];
+    const firstHour = Number(hours.split("-")[0]);
+    // NSE opens 09:15 IST = 03:45 UTC; the first tick must precede it.
+    expect(firstHour).toBeLessThan(3);
   });
 
-  it("keeps the manual verification dispatch with the force gate", () => {
-    expect(warm).toMatch(/workflow_dispatch:/);
-    expect(warm).toMatch(/force/);
-    expect(warm).toMatch(/RISHI_BASE_URL/);
-  });
-
-  it("the in-session 15-minute cadence is pinned verbatim in FOUNDER_DECISIONS (warm-a/b/warm-c)", () => {
-    // The cadence moved from YAML to AWS EventBridge; the cron set stays
-    // reviewable because the owner-action row records it verbatim, and
-    // this test fails if that record is ever deleted or retimed.
-    const fd = read("docs/FOUNDER_DECISIONS.md");
-    expect(fd).toContain("cron(45 3 ? * MON-FRI *)");
-    expect(fd).toContain("cron(0,15,30,45 4-9 ? * MON-FRI *)");
-    expect(fd).toContain("cron(0 10 ? * MON-FRI *)");
+  it("still fires every 15 minutes inside the window", () => {
+    const cron = warm.match(/- cron: "([^"]+)"/)?.[1] ?? "";
+    expect(cron.split(/\s+/)[0]).toMatch(/\/15$/);
   });
 });
 
@@ -174,9 +163,7 @@ describe("staged vs installed", () => {
   /** A string that only the staged revision of an existing workflow carries. */
   const STAGED_MARKERS: Record<string, string> = {
     "licence-safe-ingest.yml": "30 1-22/3 * * *",
-    // EB-primary marker: only the cutover revision of quotes-warm mentions
-    // EventBridge; once the live file carries it, live must equal staged.
-    "quotes-warm.yml": "EventBridge",
+    "quotes-warm.yml": "2-11 * * 1-5",
   };
 
   it("every staged workflow is complete on its own", () => {

@@ -326,7 +326,7 @@ export default function PortfolioXRay({ holdings, prices }: Props) {
                 <div style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "4px" }}>
                   Portfolio value:
                 </div>
-                <div style={{ fontSize: "16px", fontWeight: 800, color: "var(--text-primary)", fontFamily: "JetBrains Mono, monospace" }}>
+                <div style={{ fontSize: "16px", fontWeight: 800, color: "#F8FAFC", fontFamily: "JetBrains Mono, monospace" }}>
                   ₹{st.projectedValue.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
                 </div>
                 <div style={{ fontSize: "13px", fontWeight: 700, color: impactColor, fontFamily: "JetBrains Mono, monospace", marginTop: "4px" }}>

@@ -105,10 +105,15 @@ describe("P0-8 — Lab macro regime agrees with Overview", () => {
 });
 
 describe("P2-1/P2-3 — X-RAY sector rows are theme-aware and carry ₹", () => {
-  it("no hardcoded near-white sector text remains", () => {
+  it("sector rows are themed; the scenario value stays near-white on the dark card", () => {
     const src = read("components/portfolio/PortfolioXRay.tsx");
-    expect(src).not.toContain('color: "#F8FAFC"');
-    expect(src).toContain('color: "var(--text-primary)"');
+    // Sector rows sit on themed --bg-secondary chips: no hardcoded near-white.
+    const sectorBlock = src.slice(src.indexOf("SECTOR ALLOCATION"), src.indexOf("Stress Testing"));
+    expect(sectorBlock).not.toContain('color: "#F8FAFC"');
+    expect(sectorBlock).toContain('color: "var(--text-primary)"');
+    // The stress-scenario box sits on the always-dark card (rgba(17,24,39,0.85)):
+    // var(--text-primary) is ~1.5:1 there in light themes; #F8FAFC is ~11:1.
+    expect(src).toContain('fontSize: "16px", fontWeight: 800, color: "#F8FAFC"');
   });
 });
 

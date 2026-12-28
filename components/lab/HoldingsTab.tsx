@@ -232,7 +232,7 @@ export default function HoldingsTab({ rows }: Props) {
               {loading ? 'Fetching prices…' : `${holdings.length} position${holdings.length !== 1 ? 's' : ''}`}
             </div>
             <button onClick={() => (showAdd ? setShowAdd(false) : openAddForm())} style={btnGold}>
-              {showAdd ? '✕ Cancel' : '+ Add Position'}
+              {showAdd ? '× Cancel' : '+ Add Position'}
             </button>
           </div>
 
@@ -270,7 +270,6 @@ export default function HoldingsTab({ rows }: Props) {
           {/* Empty state */}
           {holdings.length === 0 && (
             <div style={{ padding: 48, textAlign: 'center', border: '1px dashed rgba(212,175,55,0.2)', borderRadius: 8 }}>
-              <div style={{ fontSize: 32, marginBottom: 12 }}>▣</div>
               <div style={{ color: 'var(--text-muted)', marginBottom: 16 }}>No positions yet. Add your first holding.</div>
               <button onClick={openAddForm} style={btnGold}>+ Add First Position</button>
             </div>

@@ -27,24 +27,30 @@ function jsonRes(body: unknown, status = 200, headers: Record<string, string> = 
 
 beforeEach(() => clearResearchQuoteCache());
 
-describe("researchFeedsEnabled gate (fail-closed default)", () => {
-  it("is disabled with no env, production mode, and typos", () => {
-    expect(researchFeedsEnabled({})).toBe(false);
-    expect(researchFeedsEnabled({ DATA_MODE: "production" })).toBe(false);
-    expect(researchFeedsEnabled({ DATA_MODE: "proto" })).toBe(false);
-    expect(researchFeedsEnabled({ ALLOW_RESEARCH_ONLY_FEEDS: "yes" })).toBe(false);
-  });
-  it("enables on DATA_MODE=prototype or ALLOW_RESEARCH_ONLY_FEEDS=true", () => {
+describe("researchFeedsEnabled gate (default-on since the 2026-12-28 founder lift)", () => {
+  it("serves by default — no env, production mode, typos and prototype mode all serve", () => {
+    // Founder decision 2026-12-28 (docs/FOUNDER_DECISIONS.md "Live feed
+    // gate lift"): the fail-closed barrier is lifted; only the exact
+    // "false" disables.
+    expect(researchFeedsEnabled({})).toBe(true);
+    expect(researchFeedsEnabled({ DATA_MODE: "production" })).toBe(true);
+    expect(researchFeedsEnabled({ DATA_MODE: "proto" })).toBe(true);
+    expect(researchFeedsEnabled({ ALLOW_RESEARCH_ONLY_FEEDS: "yes" })).toBe(true);
     expect(researchFeedsEnabled({ DATA_MODE: "prototype" })).toBe(true);
     expect(researchFeedsEnabled({ DATA_MODE: " PROTOTYPE " })).toBe(true);
     expect(researchFeedsEnabled({ ALLOW_RESEARCH_ONLY_FEEDS: "true" })).toBe(true);
+  });
+  it("disables ONLY on the explicit kill switch ALLOW_RESEARCH_ONLY_FEEDS=false", () => {
+    expect(researchFeedsEnabled({ ALLOW_RESEARCH_ONLY_FEEDS: "false" })).toBe(false);
+    expect(researchFeedsEnabled({ ALLOW_RESEARCH_ONLY_FEEDS: " FALSE " })).toBe(false);
+    expect(researchFeedsEnabled({ DATA_MODE: "prototype", ALLOW_RESEARCH_ONLY_FEEDS: "false" })).toBe(false);
   });
 });
 
 describe("fetchResearchQuote — gate and key handling", () => {
   it("returns unavailable WITHOUT calling upstream when research mode is off", async () => {
     const f = fakeFetch(() => jsonRes([{ symbol: "AAPL", price: 123 }]));
-    const r = await fetchResearchQuote("fmp", "AAPL", { env: { FMP_API_KEY: SENTINEL }, fetchImpl: f });
+    const r = await fetchResearchQuote("fmp", "AAPL", { env: { FMP_API_KEY: SENTINEL, ALLOW_RESEARCH_ONLY_FEEDS: "false" }, fetchImpl: f });
     expect(f).not.toHaveBeenCalled();
     expect(r.status).toBe("unavailable");
     expect(r.dataStatus).toBe("UNAVAILABLE");
@@ -214,7 +220,11 @@ describe("FEED_LICENCE_REGISTER honesty for research-only tiers", () => {
       expect(row?.display).toBe("unlicensed");
       expect(row?.publicSurface).toBe(false);
       expect(row?.storage).toBe(false);
-      expect(row?.note.toLowerCase()).toContain("prototype");
+      // 2026-12-28 founder gate lift: notes now describe the research-tier
+      // serve gate (default-on, explicit false kill switch) instead of the
+      // old prototype-mode phrasing.
+      expect(row?.note.toLowerCase()).toContain("research-tier");
+      expect(row?.note).toContain("ALLOW_RESEARCH_ONLY_FEEDS=false");
       expect(feedPublicEligible(id, new Set(["FMP_API_KEY", "FINNHUB_API_KEY", "ALPHA_VANTAGE_API_KEY", "TWELVE_DATA_API_KEY", "COINGECKO_DEMO_API_KEY"]))).toBe(false);
     }
   });

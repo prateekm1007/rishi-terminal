@@ -1,19 +1,27 @@
-# Y2 (Round 12): the quote-cache warmer schedule.
+# Y2 (Round 12) — the quote-cache warmer, MANUAL FALLBACK since the
+# EventBridge cutover (2026-12-28).
 #
-# Why a GitHub Actions workflow: Vercel Hobby crons run at most once a day;
-# the founder's Round-12 Y2 directions approve this free warmer. It calls
-# the authenticated ingest endpoint every 15 minutes inside the NSE trading
-# window (09:15-15:30 IST = 03:45-10:00 UTC) on weekdays.
+# The PRIMARY in-session warmer is now AWS-side: EventBridge Scheduler group
+# `rishi-warm` (schedules warm-a / warm-b / warm-c, Etc/UTC Mon-Fri) runs a
+# dedicated warm-loop task definition that POSTs all 6 slices to the ECS
+# service every 15 minutes inside the NSE trading window (09:15-15:30 IST =
+# 03:45-10:00 UTC, 26 ticks/day). The GitHub Actions `schedule:` cron was
+# REMOVED at cutover (founder brief 2026-12-28 item 3: disable the scheduled
+# cron once the EventBridge rule set is live; keep the manual fallback).
 #
-# Configurable target host: set repository variable RISHI_BASE_URL to switch
-# from the Vercel fallback to AWS ECS Express Mode once QUOTES_WARM_SECRET and
-# CRON_SECRET in GitHub Actions match AWS Secrets Manager.
+# This workflow remains the manual verification lane (`workflow_dispatch`):
+# `force` passes force=1 to the ingest endpoint, which lifts the endpoint's
+# own market-hours gate for OFF-HOURS verification runs. The endpoint stays
+# Bearer-gated and logs the forced flag.
+#
+# Configurable target host: repository variable RISHI_BASE_URL (the AWS ECS
+# URL since the cutover; the Vercel fallback below only applies when the
+# variable is unset). QUOTES_WARM_SECRET and CRON_SECRET in GitHub Actions
+# must match the target host's runtime values or the legs fail auth.
 
 name: quotes-warm
 
 on:
-  schedule:
-    - cron: "7-52/15 3-10 * * 1-5" # weekdays 03:07-10:52 UTC, off the high-load :00/:15/:30/:45 boundaries (R16 C4)
   workflow_dispatch:
     # Manual runs for verification. `force` passes force=1 to the ingest
     # endpoint, which lifts the endpoint's own market-hours gate for
@@ -61,8 +69,8 @@ jobs:
           BASE="${BASE_URL%/}/api/ingest/quotes-warm"
           SLICES=6
           # P0 (live audit 2026-12-28): force=1 rides ONLY on explicit
-          # manual dispatches (inputs.force) — scheduled runs keep the
-          # endpoint's own market-hours gate.
+          # manual dispatches (inputs.force) — the scheduled warming now
+          # lives in EventBridge (group rishi-warm), which never forces.
           FORCEQ=""
           if [ "$FORCE" = "1" ]; then FORCEQ="&force=1"; fi
           # Y2 follow-up: pace the slices ~75 s apart. Back-to-back slices

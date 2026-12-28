@@ -12,7 +12,7 @@ refusing to allow a GitHub App to create or update workflow
 | File | Audit item | What it does |
 | --- | --- | --- |
 | `licence-safe-ingest.yml` | 2 | Replaces the once-per-weekday cron with a crypto lane every 1.5h (credit arithmetic in the file's header) plus a daily full sweep for FX/FRED/World Bank/GLEIF |
-| `quotes-warm.yml` | 2 | Moves the warmer window to start 02:47 UTC, before the 03:45 UTC open, so the pre-open print is not yesterday's |
+| `quotes-warm.yml` | 2 | **INSTALLED 2026-12-28 (EB-primary cutover):** schedule removed — EventBridge Scheduler group `rishi-warm` (warm-a/warm-b/warm-c, 26 weekday ticks 03:45–10:00 UTC) is the in-session warmer; this file is the manual `workflow_dispatch` verification fallback (supersedes the earlier 02:47 UTC window proposal, which never installed) |
 | `freshness-alert.yml` | 2 | Polls `/api/ingest/licence-safe/status` every 30 min and goes red when a required feed is outside its register budget |
 | `sha-parity.yml` | 1 | Compares `/api/version` across every production host — the gate for "Vercel served `ad448c9f`, ECS served `fb26217c`" |
 

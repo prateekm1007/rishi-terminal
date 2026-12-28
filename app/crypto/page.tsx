@@ -223,10 +223,8 @@ export default function CryptoPage() {
             {
               label: t('crypto.volume24h'),
               value: globalMetrics?.totalVolume24hUsd != null
-                ? '$' + (globalMetrics.totalVolume24hUsd / 1e9).toFixed(1) + 'B'
-                : totalVolume24h === null
-                  ? '—'
-                  : '$' + (totalVolume24h / 1e9).toFixed(1) + 'B',
+                ? formatUsdCompact(globalMetrics.totalVolume24hUsd)
+                : formatUsdCompact(totalVolume24h),
               color: 'var(--text-primary)',
               state: (globalMetrics?.totalVolume24hUsd != null ? kpiState(true)
                 : totalVolume24h === null ? 'unavailable' : kpiState(true)) as 'unavailable' | 'live' | 'cached',

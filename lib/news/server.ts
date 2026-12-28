@@ -92,6 +92,18 @@ export function selectRssFeeds(region?: string | null): typeof RSS_FEEDS {
   return RSS_FEEDS.filter(f => f.region === region);
 }
 
+/** True for a bare publisher origin (no article path) — e.g.
+ *  "https://m.economictimes.com" or "https://cryptoticker.io/". A link to
+ *  a homepage is not an article link (live audit 2026-12-28, P1-5). */
+function isBareOriginUrl(u: string): boolean {
+  try {
+    const url = new URL(u);
+    return url.pathname === '' || url.pathname === '/';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * The article link for one RSS item (pure — unit-tested).
  *
@@ -137,7 +149,9 @@ export function articleLinkFromItemXml(itemXml: string): string {
     const sourceMatch = itemXml.match(/<source[^>]*\burl=["']([^"']+)["']/i);
     const publisher = sourceMatch?.[1]?.trim();
     if (publisher && /^https?:\/\//i.test(publisher)) return publisher;
+    return link;
   }
+  if (/^https?:\/\//i.test(link) && isBareOriginUrl(link)) return '#';
   return link;
 }
 

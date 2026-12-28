@@ -7,7 +7,7 @@ import { useSearchParams } from 'next/navigation';
 import { WorldMarketsGrid } from '../../components/markets/WorldMarketsGrid';
 import Link from 'next/link';
 import { useLanguage } from '../../lib/language';
-import { computePulseMood } from '../../lib/pulse/mood';
+import { computePulseMood, breadthCountsFace } from '../../lib/pulse/mood';
 import { formatSignedPctSmart } from '../../lib/pulse/pctFormat';
 import {
   MACRO_REGIME as MACRO_REGIME_EN,
@@ -1040,15 +1040,25 @@ export default function MarketPulsePage() {
                 {Array.isArray(breadth?.sectors) ? ` · ${breadth.sectors.length} sector rows` : ''}
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 14 }}>
-                <StatBox label={t('pulse.breadth.advancing')} value={Array.isArray(breadth?.sectors) ? String(breadth.sectors.filter((s: any) => typeof s.changePct === 'number' && s.changePct > 0).length) : '—'} color="var(--green)" />
-                <StatBox label={t('pulse.breadth.declining')} value={Array.isArray(breadth?.sectors) ? String(breadth.sectors.filter((s: any) => typeof s.changePct === 'number' && s.changePct < 0).length) : '—'} color="var(--red)" />
-                <StatBox label={t('pulse.breadth.unchanged')} value={Array.isArray(breadth?.sectors) ? String(breadth.sectors.filter((s: any) => s.changePct === 0).length) : '—'} color="#818CF8" />
-                {/* R9 §17: indices with no disclosed change — counted, not
-                    silently relabelled "unchanged". Rendered only when > 0. */}
-                {(breadth?.breadth?.unknown ?? 0) > 0 && (
-                  <StatBox label={t('pulse.breadth.unknown')} value={String(breadth.breadth.unknown)} color="var(--text-muted)" />
-                )}
-                <StatBox label={t('pulse.breadth.adRatio')} value={breadth?.breadth?.advanceDeclineRatio ? String(breadth.breadth.advanceDeclineRatio) : '—'} color="var(--amber)" />
+                {/* P0-7: counts AND ratio derive from the ONE classified
+                    set (breadth.breadth, incl. NIFTY 50) via the pure
+                    face helper — never recount the 11 sector rows, which
+                    printed 6/4 beside a 7/4 ratio. R9 §17: unknown indices
+                    stay counted as unknown, never as "unchanged". */}
+                {(() => {
+                  const f = breadthCountsFace(breadth?.breadth);
+                  return (
+                    <>
+                      <StatBox label={t('pulse.breadth.advancing')} value={f.advances} color="var(--green)" />
+                      <StatBox label={t('pulse.breadth.declining')} value={f.declines} color="var(--red)" />
+                      <StatBox label={t('pulse.breadth.unchanged')} value={f.unchanged} color="#818CF8" />
+                      {f.unknown > 0 && (
+                        <StatBox label={t('pulse.breadth.unknown')} value={String(f.unknown)} color="var(--text-muted)" />
+                      )}
+                      <StatBox label={t('pulse.breadth.adRatio')} value={f.adRatio} color="var(--amber)" />
+                    </>
+                  );
+                })()}
               </div>
             </div>
 

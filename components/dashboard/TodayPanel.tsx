@@ -1,7 +1,7 @@
 import 'server-only';
 
 import Link from 'next/link';
-import { trackingStatusFor, trackingLineFor } from '@/lib/demoState';
+import { trackingStatusFor, trackingFactsFor } from '@/lib/demoState';
 import { MoversPanel } from '@/components/dashboard/MoversPanel';
 import { HomeMarketCards } from '@/components/dashboard/HomeMarketCards';
 import { livePickFace } from '@/lib/movers/presentation';
@@ -125,9 +125,9 @@ export function TodayPanel({
         <strong data-tracking-status style={{ color: "var(--text-secondary)" }}>
           {trackingStatusFor(tracking)}
         </strong>{" "}
-        ({trackingLineFor(tracking)}) —{" "}
+        ({trackingFactsFor(tracking)}) —{" "}
         <Link href="/methodology" style={{ color: "var(--text-secondary)", textDecoration: "underline" }}>methodology</Link> carries the
-        same line; forward-return measurements begin after the next session close.
+        same line.
       </div>
     </section>
   );

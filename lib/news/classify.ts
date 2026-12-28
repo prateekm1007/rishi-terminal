@@ -57,7 +57,11 @@ export function classifyNewsCategory(
   if (hinted && KNOWN.has(hinted) && hinted !== "Markets") return hinted;
 
   const text = `${headline} ${summary}`.toLowerCase();
-  if (/\b(bitcoin|ethereum|crypto|btc|eth|solana|binance|defi)\b/.test(text)) return "Crypto";
+  // P1-6 (live audit 2026-12-28): deliberately NO keyword-Crypto branch.
+  // A bitcoin headline in an INDIA/GLOBAL feed previously inflated the
+  // Crypto category pill beyond the CRYPTO region count (20 vs 22).
+  // Crypto FEEDS (region CRYPTO, handled above) own the Crypto category,
+  // so the region pill and the category pill count the same set.
   if (/\b(ipl|cricket|bcci|wicket|test match)\b/.test(text)) return "Sports";
   if (/\b(earnings|quarterly results|q[1-4] results|profit after tax|net profit)\b/.test(text)) return "Earnings";
   if (/\b(sebi|rbi circular|regulation|regulator|compliance|penalty)\b/.test(text)) return "Regulation";

@@ -349,7 +349,7 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
               <div style={{ display: 'flex', gap: 16, fontSize: 12, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
                 <span>{asset.sector}</span>
                 <span>|</span>
-                <span>RSI: —</span>
+                <span>RSI: {coinAnalytics?.rsi14 == null ? '—' : coinAnalytics.rsi14.toFixed(1)}</span>
                 <span>|</span>
                 <span style={{ color: avgScore === null ? '#94A3B8' : scoreColor(avgScore), fontWeight: 600 }}>
                   Crypto Consensus:{' '}
@@ -370,7 +370,7 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
                 {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}% (24h)`}
               </div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: 6 }}>
-                <span>7D: —</span>
+                <span>7D: {coinAnalytics?.change7d == null ? '—' : `${coinAnalytics.change7d >= 0 ? '+' : ''}${coinAnalytics.change7d.toFixed(2)}%`}</span>
               </div>
             </div>
           </div>
@@ -401,7 +401,7 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
             {/* Consensus Hero */}
             <div className="card-sacred" style={{ padding: 32, textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: 'linear-gradient(90deg, transparent, var(--accent-gold), transparent)' }} />
-              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginBottom: 12 }}>3 CRYPTO RISHI CONSENSUS · HEURISTIC REFERENCE</div>
+              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginBottom: 12 }}>{rishiScores.length} CRYPTO RISHI CONSENSUS · HEURISTIC REFERENCE</div>
               <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring). Rishi names mark simulated lenses on public frameworks — Michael Saylor is a real analyst and these scores are NOT his views; Satoshi Bodhi and Vitalik Veda are fictional archetypes.</div>
               {/* FD-23: the founder's label + provenance on the consensus
                   card whenever it shows heuristic-reference scores. */}
@@ -522,7 +522,7 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
                     : a.fromAthPct > -10 ? 'NEAR ATH' : a.fromAthPct < -50 ? 'DEEP DRAWDOWN' : 'MID RANGE';
                   return [
                     { label: 'RSI (14)', value: fmtNum(a?.rsi14 ?? null, 1), signal: rsiSig },
-                    { label: 'MACD (12,26,9)', value: fmtNum(a?.macd ?? null, 2), signal: macdSig },
+                    { label: 'MACD (12,26,9)', value: a?.macd == null ? '—' : `${fmtNum(a.macd, 2)} · Signal ${fmtNum(a.macdSignal ?? null, 2)}`, signal: macdSig },
                     { label: '200D MA', value: fmtNum(a?.sma200 ?? null), signal: sma200Sig },
                     { label: '24h Momentum', value: displayChange === null ? '—' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}%`, signal: displayChange === null ? 'UNAVAILABLE' : displayChange > 2 ? 'POSITIVE' : displayChange < -2 ? 'NEGATIVE' : 'NEUTRAL' },
                     { label: '7D Momentum', value: a?.change7d == null ? '—' : `${a.change7d >= 0 ? '+' : ''}${a.change7d.toFixed(2)}%`, signal: mom7Sig },

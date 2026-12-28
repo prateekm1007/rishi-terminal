@@ -272,18 +272,24 @@ export default function NewsPage() {
     isPublicNewsItem(n) && (region === 'ALL' || n.region === region);
   const filtered = allNews
     .filter(inScope)
-    .filter(n => category === 'All' || n.category === category || (category === 'Sports' && (n.region === 'SPORTS' || n.category === 'Cricket' || n.category === 'IPL' || n.category === 'Sports')));
+    // P1-6: categories PARTITION the list — each pill's filter predicate
+    // is exactly its count predicate (category only), so the pills sum
+    // to the All total. The old Sports predicate layered Cricket/IPL
+    // items on top of their own pills (305 counted vs 281 shown).
+    .filter(n => category === 'All' || n.category === category);
 
   const categories: Category[] = ['All', 'Markets', 'Economy', 'Earnings', 'Tech', 'Regulation', 'Corporate', 'Crypto', 'Sports', 'Cricket', 'IPL'];
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
+    // P1-6: ONE bucket per item — its own category (unknown categories
+    // bucket to Markets so the pills always sum to the All total).
+    // Cricket/IPL items are no longer ALSO counted under Sports.
+    const KNOWN_CATS = new Set(['All', 'Markets', 'Economy', 'Earnings', 'Tech', 'Regulation', 'Corporate', 'Crypto', 'Sports', 'Cricket', 'IPL']);
     for (const n of allNews) {
       if (!isPublicNewsItem(n) || (region !== 'ALL' && n.region !== region)) continue;
-      counts[n.category] = (counts[n.category] || 0) + 1;
-      if ((n.region === 'SPORTS' || n.category === 'Cricket' || n.category === 'IPL') && n.category !== 'Sports') {
-        counts.Sports = (counts.Sports || 0) + 1;
-      }
+      const bucket = KNOWN_CATS.has(n.category) ? n.category : 'Markets';
+      counts[bucket] = (counts[bucket] || 0) + 1;
     }
     return counts;
   }, [allNews, region]);

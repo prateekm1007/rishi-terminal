@@ -48,7 +48,7 @@ describe("R13 — the Today view and the tracking line", () => {
     // verdicts ledger's tracking state. The literal import retired WITH
     // the state-dependence: a build-baked "not started" would outlive
     // the first recorded baseline (rule 1).
-    expect(page).toContain("trackingLineFor");
+    expect(page).toContain("trackingFactsFor");
     expect(page).toContain("trackingStatusFor");
     // the state comes from the ONE ledger read, not a local literal
     expect(page).toContain("readTrackingState");
@@ -110,9 +110,10 @@ describe("R13 — the Today view and the tracking line", () => {
     expect(panel).toContain("from '@/lib/demoState'");
     // TODAY-VERDICTS: the state-derived pair (lib/demoState exports
     // both the literal fallback and the ledger-state wording — the
-    // panel renders the pair, never a local literal)
+    // panel renders the pair, never a local literal). P0-6/P2-7
+    // (2026-12-28): status + trackingFactsFor detail, one wording.
     expect(panel).toContain("trackingStatusFor");
-    expect(panel).toContain("trackingLineFor");
+    expect(panel).toContain("trackingFactsFor");
     // the deterministic IST date renders (rule 18 class: fixed timezone)
     expect(panel).toContain("Asia/Kolkata");
     // LIVE-TODAY: the movers view mounts inside the panel

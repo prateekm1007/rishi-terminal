@@ -169,6 +169,37 @@ describe("news aggregation: markets by default, article links for Google items",
     expect(articleLinkFromItemXml("<title>No links at all</title>")).toBe("#");
   });
 
+  it("a bare publisher homepage in <source> never replaces the Google redirect (P1-5)", () => {
+    // Real Google News payloads: source url = publisher FRONT PAGE.
+    // Substituting it strands readers on a homepage (audited defect).
+    const xml =
+      "<title>Markets rally</title>" +
+      "<link>https://news.google.com/rss/articles/CBMi0ABC?oc=5</link>" +
+      '<source url="https://m.economictimes.com">Economic Times</source>';
+    expect(articleLinkFromItemXml(xml)).toBe(
+      "https://news.google.com/rss/articles/CBMi0ABC?oc=5",
+    );
+    const xml2 =
+      "<link>https://news.google.com/rss/articles/CBMi0XYZ?oc=5</link>" +
+      '<source url="https://khelnow.com/">Khel Now</source>';
+    expect(articleLinkFromItemXml(xml2)).toBe(
+      "https://news.google.com/rss/articles/CBMi0XYZ?oc=5",
+    );
+  });
+
+  it("a non-Google bare-origin feed link degrades to '#' (unlinked), never a homepage (P1-5)", () => {
+    expect(
+      articleLinkFromItemXml("<link>https://cryptoticker.io/</link>"),
+    ).toBe("#");
+    expect(
+      articleLinkFromItemXml("<link>https://global.morningstar.com</link>"),
+    ).toBe("#");
+    // …while a real article path passes through untouched.
+    expect(
+      articleLinkFromItemXml("<link>https://www.livemint.com/markets/story-9</link>"),
+    ).toBe("https://www.livemint.com/markets/story-9");
+  });
+
   it("the /news page fetches the ALL aggregate including sports", () => {
     expect(read("lib/newsApi.ts")).toContain("/api/news?region=ALL");
     expect(read("app/news/page.tsx")).toContain("'SPORTS'");

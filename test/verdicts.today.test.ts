@@ -33,7 +33,7 @@ import {
 } from "@/lib/verdicts/produce";
 import { refreshVerdicts } from "@/lib/verdicts/warm";
 import { writeVerdictsRun, readVerdictsToday, readTrackingState } from "@/lib/verdicts/store";
-import { trackingLineFor, trackingStatusFor, trackingLine, TRACKING_STATUS } from "@/lib/demoState";
+import { trackingLineFor, trackingFactsFor, trackingStatusFor, trackingLine, TRACKING_STATUS } from "@/lib/demoState";
 import { gateSnapshotToSession } from "../lib/movers/sessionGate";
 import { TodayPanel } from "../components/dashboard/TodayPanel";
 import type { FullFundamentals } from "@/lib/liveFundamentals";
@@ -408,9 +408,26 @@ describe("TODAY-VERDICTS — the tracking line flips with the ledger state", () 
     expect(trackingStatusFor({ baselines: 5, startedOn: "2026-10-14" })).toBe("started");
     expect(line).toContain("started 2026-10-14");
     expect(line).toContain("5 verdict baselines recorded");
-    expect(line).toContain("after the next session close");
+    // P0-6 (live audit 2026-12-28): the tail is DATE-AWARE — on the
+    // start day itself, measurements wait for the next close…
+    expect(trackingLineFor({ baselines: 5, startedOn: "2026-10-14" }, "2026-10-14")).toContain("after the next session close");
+    // …and once the start is in the past (the standing case today),
+    // completed sessions exist, so the boilerplate must not claim
+    // measurability still waits for a future close.
+    expect(line).toContain("forward returns measurable from completed sessions since 2026-10-14");
+    expect(line).not.toContain("after the next session close");
     // singular grammar
     expect(trackingLineFor({ baselines: 1, startedOn: "2026-10-14" })).toContain("1 verdict baseline recorded");
+  });
+
+  it("the facts detail never repeats the status word (P2-7)", () => {
+    expect(trackingFactsFor(null)).toBe("no baselines recorded");
+    expect(trackingFactsFor({ baselines: 0, startedOn: null })).toBe("no baselines recorded");
+    const facts = trackingFactsFor({ baselines: 88, startedOn: "2026-10-14" }, "2026-12-28");
+    expect(facts).toContain("2026-10-14");
+    expect(facts).toContain("88 verdict baselines recorded");
+    expect(facts).not.toContain("tracking:");
+    expect(facts).not.toContain("started (");
   });
 });
 
@@ -467,7 +484,8 @@ describe("TODAY-VERDICTS — the Today panel rows", () => {
     expect(html).toContain("not investment advice");
     // the tracking row: the STARTED state
     expect(html).toContain('>started</strong>');
-    expect(html).toContain("started 2026-10-14");
+    // P0-6/P2-7: status strong + facts detail — never "started (tracking: started …)"
+    expect(html).toContain("(2026-10-14 — 1 verdict baseline recorded");
     expect(html).toContain("1 verdict baseline recorded");
     // the honest empty states are GONE
     expect(html).not.toContain("data-today-verdicts-empty");

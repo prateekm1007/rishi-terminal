@@ -158,7 +158,13 @@ export function StockTable({ stocks, sectors, query, onQueryChange, onOpenIntell
               return (
                 <tr key={stock.symbol}>
                   <td data-label="Symbol">
-                    <Link href={`/stock/${stock.symbol}`} style={{ color: "var(--text-primary)", fontWeight: 700 }}>
+                    {/* WCAG 2.2 AA target-size (axe gate): the symbol link
+                        beside the 28px intelligence badge must itself meet
+                        the 24px minimum — as a bare inline text link it
+                        measured 15px tall with 22.6px neighbour clearance
+                        and failed the /stocks axe scan once the P/B+ROE
+                        columns changed the row geometry. */}
+                    <Link href={`/stock/${stock.symbol}`} style={{ color: "var(--text-primary)", fontWeight: 700, display: "inline-flex", alignItems: "center", minHeight: 24 }}>
                       {stock.symbol}
                     </Link>
                     {onOpenIntelligence && stock.symbol ? (

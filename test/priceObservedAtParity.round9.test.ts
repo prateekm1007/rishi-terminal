@@ -29,13 +29,13 @@ const ROWS: Record<string, unknown[]> = {
   BTC: [{
     feed_id: "cmc-crypto", symbol: "BTC", period: CG_TIME_ISO,
     value: 85272, unit: "USD", currency: "USD",
-    observed_at: CG_TIME_ISO, fetched_at: CG_TIME_ISO,
+    observed_at: CG_TIME_ISO, fetched_at: new Date().toISOString(), // P0 2026-12-28: fresh ingest window; observed_at stays the CMC stamp
     attributes: { percentChange24h: 1.4015, volume24h: 42_468_332_261 },
   }],
   ETH: [{
     feed_id: "cmc-crypto", symbol: "ETH", period: CG_TIME_ISO,
     value: 2100.5, unit: "USD", currency: "USD",
-    observed_at: CG_TIME_ISO, fetched_at: CG_TIME_ISO,
+    observed_at: CG_TIME_ISO, fetched_at: new Date().toISOString(), // P0 2026-12-28: fresh ingest window; observed_at stays the CMC stamp
     attributes: { percentChange24h: -0.32, volume24h: 12_000_000_000 },
   }],
 };

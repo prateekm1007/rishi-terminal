@@ -26,7 +26,7 @@
 
 import { cachedQuote, cachedQuoteBatch, peekCachedQuote, peekCachedQuotes, type CachedQuote, type QuoteCacheBatchResult } from "@/lib/quoteCache";
 import type { MarketState } from "@/lib/marketHours";
-import { TOP_CRYPTO, WORLD_MARKETS } from "@/lib/dashboardSymbols";
+import { TOP_CRYPTO, WORLD_MARKETS, TICKER_SYMS } from "@/lib/dashboardSymbols";
 import { CRYPTO_SYMBOL_SET } from "@/lib/registry/cryptoSymbols"; // PR-1
 import {
   fetchLivePrice,
@@ -98,12 +98,21 @@ export function quickRefreshSymbols(): string[] {
  *  warmer sweeps exactly this set, and /api/health's coverage denominator
  *  counts exactly this set — the two can never disagree. Derived from the
  *  same routing sets isEquitySymbol reads, so a symbol can never be both
- *  an equity and a tile. */
+ *  an equity and a tile.
+ *
+ *  P0 (live audit 2026-12-28): the shell ticker (components/shell/
+ *  TickerStrip — TICKER_SYMS) renders on EVERY route, so its non-equity
+ *  members are part of this set by definition. SILVER and WTI lived in
+ *  the commodity routing tables only, so the warmer never wrote them and
+ *  the ticker's first paint said "no source yet" for two of fifteen
+ *  slots. The set now derives from TICKER_SYMS as well — a future ticker
+ *  symbol cannot fall through the gap again. */
 export function nonEquityTileSymbols(): string[] {
   const out = new Set<string>();
   for (const m of WORLD_MARKETS) out.add(m.sym);
   for (const c of TOP_CRYPTO) out.add(c.symbol);
   for (const idx of Object.keys(YAHOO_INDEX_SYMBOLS)) out.add(idx);
+  for (const sym of TICKER_SYMS) out.add(sym);
   // Gold explicitly (the founder's tile list): it lives in the commodity
   // tables, not YAHOO_INDEX_SYMBOLS — add the canonical key.
   out.add("GOLD");

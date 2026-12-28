@@ -144,3 +144,68 @@ describe("MUST FAIL PRE-U2: the shared cache bounds upstream calls", () => {
     expect(r.state).toBe("miss");
   });
 });
+
+// ── P0 (live audit 2026-12-28): the closed-market freshness rule ────────────
+// The old rule served ANY row without a refresh while NSE was closed — a
+// 28-hour-old crypto observation rendered as the current price ("BTC
+// $49,279 … Sun 27 Dec, 12:26 IST" live on Monday evening). The new rule:
+// a row serves without refresh only when the upstream observed it on the
+// market's own session date OR the row was (re)observed inside the 30
+// minute fresh window; anything older takes exactly ONE refresh claim.
+describe("P0 2026-12-28: closed-market freshness — session-match or fresh-window", () => {
+  const CLOSED = Date.UTC(2026, 9, 9, 11, 0); // 16:30 IST Friday — closed
+
+  function seedRow(overrides: Partial<Row>): void {
+    table["RELIANCE"] = {
+      symbol: "RELIANCE", price: 1167.7, change: 0.42, currency: "INR",
+      source: "test-vendor", observed_at: null, refreshed_at: new Date(CLOSED).toISOString(),
+      ttl_seconds: 60, refresh_claim: null,
+      ...overrides,
+    };
+  }
+
+  it("a PREVIOUS-session row takes exactly ONE refresh, then serves the re-observation", async () => {
+    nowMs = CLOSED;
+    // A 24/7 asset's row: observed Thursday (previous session), last
+    // refreshed six hours ago — neither clause of the old rule ever
+    // refreshed this, and the reader saw Thursday's price as "current".
+    seedRow({
+      observed_at: "2026-10-08T09:45:00.000Z", // Thursday — NOT the session date
+      refreshed_at: new Date(CLOSED - 6 * 60 * 60 * 1000).toISOString(),
+    });
+    const deps = makeDeps();
+    const r1 = await cachedQuote("RELIANCE", deps);
+    expect(r1.state).toBe("stale-revalidated"); // ONE upstream re-observation
+    expect(upstreamCalls).toBe(1);
+    // The written row now carries the fresh window: the next read is a
+    // zero-upstream serve (no per-read refetch loop for 24/7 assets).
+    const r2 = await cachedQuote("RELIANCE", deps);
+    expect(upstreamCalls).toBe(1);
+    expect(r2.state).toBe("fresh");
+    expect(r2.quote?.observedAt).toBe("2026-10-01T09:45:00.000Z"); // upstream's own stamp
+  });
+
+  it("a same-session row still serves with ZERO refreshes (the honest close)", async () => {
+    nowMs = CLOSED;
+    seedRow({ observed_at: "2026-10-09T04:29:00.000Z" }); // Fri 09:59 IST — this session
+    const deps = makeDeps();
+    const r = await cachedQuote("RELIANCE", deps);
+    expect(upstreamCalls).toBe(0);
+    expect(r.state).toBe("fresh");
+    expect(r.market.freshness).toBe("close");
+  });
+
+  it("a re-observed row inside the fresh window serves without another claim (24/7 asset budget bound)", async () => {
+    nowMs = CLOSED;
+    // Observed yesterday (never session-matching), refreshed 5 minutes ago
+    // by a previous visitor's refresh claim — the window keeps it serveable.
+    seedRow({
+      observed_at: "2026-10-08T18:00:00.000Z",
+      refreshed_at: new Date(CLOSED - 5 * 60 * 1000).toISOString(),
+    });
+    const deps = makeDeps();
+    const r = await cachedQuote("RELIANCE", deps);
+    expect(upstreamCalls).toBe(0);
+    expect(r.state).toBe("fresh");
+  });
+});

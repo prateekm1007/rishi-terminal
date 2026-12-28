@@ -39,7 +39,9 @@ function storedRow(symbol: string, partial: Partial<StoredRow>): StoredRow {
     unit: "USD",
     currency: "USD",
     observed_at: "2026-12-25T10:00:00.000Z",
-    fetched_at: "2026-12-25T10:05:00.000Z",
+    // P0 2026-12-28: the store-first lane honours a freshness window —
+    // the fixture ingests now (observed_at stays the historical stamp).
+    fetched_at: new Date().toISOString(),
     attributes: {},
     ...partial,
   };

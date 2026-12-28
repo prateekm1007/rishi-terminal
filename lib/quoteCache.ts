@@ -25,7 +25,7 @@
 // concurrent DIFFERENT symbols never contend: pg_try_advisory_lock(hash).
 
 import { getAdminSupabase } from "@/lib/services/supabaseAdmin";
-import { marketState, type MarketState } from "@/lib/marketHours";
+import { istParts, marketState, type MarketState } from "@/lib/marketHours";
 import {
   appendStateTransitions,
   buildQuoteTransitions,
@@ -207,6 +207,47 @@ async function writeRows(
   if (first.error) throw new Error(first.error.message);
 }
 
+/** P0 (live audit 2026-12-28): the closed-market freshness rule.
+ *
+ *  The old rule served ANY existing row without a refresh while the NSE
+ *  session was closed — including a 28-hour-old crypto observation
+ *  ("BTC $49,279 … Sun 27 Dec, 12:26 IST" rendered as the current price
+ *  on Monday evening). Two honest bounds replace the free pass:
+ *
+ *   1. SESSION-MATCH — a row the upstream observed on the market's own
+ *      session date is the honest close and serves without a refresh
+ *      (the documented contract this module's header already claims).
+ *   2. FRESH-WINDOW — any row younger than QUOTE_FRESH_WINDOW_S serves,
+ *      which is what keeps a 24/7 asset (crypto, futures quotes observed
+ *      outside the NSE calendar) from re-triggering an upstream fetch on
+ *      EVERY closed-market read: one refresh claim per window, then the
+ *      row's own age keeps it serveable until the next window.
+ *
+ *  An older row (yesterday's equity the warmer missed, or a day-old
+ *  crypto tile) takes ONE refresh claim and re-observes — bounded by the
+ *  claim mechanism and each transport's own TTLs, never a herd.
+ */
+export const CLOSED_MARKET_FRESH_MS = 30 * 60 * 1000;
+
+/** PURE: does a cached row meet the closed-market freshness rule? */
+export function closedMarketRowFresh(
+  row: { observedAt: string | null; refreshedAt: string },
+  sessionDate: string,
+  nowMs: number,
+): boolean {
+  // The observation's IST calendar date matching the market's session
+  // date is the session-match clause (an NSE close observed on that date).
+  if (row.observedAt) {
+    const ms = Date.parse(row.observedAt);
+    if (Number.isFinite(ms) && istParts(ms).isoDate === sessionDate) return true;
+  }
+  // The fresh-window clause anchors on refreshedAt (cache metadata): a
+  // re-observed row stays serveable for the window without another
+  // upstream call, whatever the asset class's trading calendar.
+  const refreshed = Date.parse(row.refreshedAt);
+  return Number.isFinite(refreshed) && nowMs - refreshed < CLOSED_MARKET_FRESH_MS;
+}
+
 const REFRESH_CLAIM_SECONDS = 30;
 
 async function tryRefreshClaim(symbol: string): Promise<boolean> {
@@ -243,13 +284,14 @@ export async function cachedQuote(
   // A price-0 row is the 017 claim placeholder, not an observation.
   if (row && !isRealQuote(row)) row = null;
 
-  // Freshness: within TTL while open; when closed, a row from the current
-  // session never goes stale.
+  // Freshness: within TTL while open; when closed, the session-match /
+  // fresh-window rule above (P0 live audit 2026-12-28 — a day-old row is
+  // no longer an eternally-serveable "close").
   const rowAgeMs = row ? now() - Date.parse(row.refreshedAt) : Infinity;
   const fresh =
     row != null &&
     (market.freshness === "close"
-      ? true // closed-market rows are the honest close — always serveable
+      ? closedMarketRowFresh(row, market.sessionDate, now())
       : rowAgeMs < (ttl ?? 60) * 1000);
 
   if (row && fresh) {
@@ -423,9 +465,12 @@ export async function cachedQuoteBatch(
     console.error("[quoteCache] batch read failed:", e instanceof Error ? e.message : e);
   }
 
-  // Classify: fresh vs needs-refresh. Closed market: any existing row is
-  // the honest close and serves without refresh; missing rows still try
-  // to populate (fetching the last close is correct on a cold cache).
+  // Classify: fresh vs needs-refresh. Closed market: the SAME
+  // session-match / fresh-window rule as the single surface (P0 live
+  // audit 2026-12-28) — a same-session row is the honest close; anything
+  // older than both the session and the fresh window takes one refresh
+  // claim. Missing rows still try to populate (fetching the last close
+  // is correct on a cold cache).
   const needRefresh: string[] = [];
   for (const symbol of symbols) {
     const row = readFailed ? null : (rows[symbol] ?? null);
@@ -433,7 +478,9 @@ export async function cachedQuoteBatch(
     if (real) {
       const ageMs = now() - Date.parse(real.refreshedAt);
       const fresh =
-        market.freshness === "close" || ageMs < (ttl ?? 60) * 1000;
+        market.freshness === "close"
+          ? closedMarketRowFresh(real, market.sessionDate, now())
+          : ageMs < (ttl ?? 60) * 1000;
       if (fresh) {
         result(symbol, real, "fresh");
         continue;

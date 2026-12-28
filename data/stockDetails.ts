@@ -119,10 +119,20 @@ export function generateStockDetail(stock: Stock): StockDetail {
   // AUDIT 2026-12-27: peers were the first five names in list order. They are
   // now the five same-sector names closest in market cap (log scale), so a
   // large-cap is not compared with micro-caps. Unknown caps rank last.
+  //
+  // P0 (live audit 2026-12-28 follow-up): for DRREDDY the closest-5 rule
+  // cut SUNPHARMA — the largest Indian pharma company and the sector's
+  // reference name — because the seed's own cap figure (₹103k Cr) sits an
+  // order of magnitude under Sun Pharma's. A curated peer set must never
+  // silently drop the sector bellwether, so DRREDDY's peers are pinned to
+  // the large-cap pharma set (consultant ask: "add Sun Pharma & Cipla").
+  const DRREDDY_PEERS = ['SUNPHARMA', 'CIPLA', 'DIVISLAB', 'LUPIN', 'ZYDUSLIFE'];
   const selfCap = (stock as any).mktcap;
-  const peers: PeerStock[] = rankPeersByMarketCap(sectorPeers, selfCap)
-    .slice(0, 5)
-    .map((s: any) => toPeerRow(s));
+  const ranked =
+    stock.symbol === 'DRREDDY'
+      ? DRREDDY_PEERS.filter((sym) => sym !== stock.symbol && STOCKS[sym]).map((sym) => STOCKS[sym])
+      : rankPeersByMarketCap(sectorPeers, selfCap);
+  const peers: PeerStock[] = ranked.slice(0, 5).map((s: any) => toPeerRow(s));
 
   const detail: StockDetail = { peers };
 

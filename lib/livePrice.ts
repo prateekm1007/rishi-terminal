@@ -526,6 +526,14 @@ export const COMMODITY_STATIC_USD: Record<string, number> = {
 // CRYPTO — stored CoinMarketCap observations (licence-safe lane, PR-1)
 // =============================================================================
 
+/** P0 (live audit 2026-12-28): how long a STORED CMC observation may back
+ *  a served quote. Past this window the store-first lane hands the read
+ *  through to the bounded live fetch — crypto trades 24/7, so a stored
+ *  row cannot claim to be the current price for a day. Mirrors
+ *  QUOTE_FRESH_WINDOW_S (the equity snapshot window) in spirit; kept
+ *  local so the crypto lane owns its own bound. */
+const CMC_STORED_FRESH_MS = 30 * 60 * 1000;
+
 /**
  * PR-1: crypto reads the licence-safe CMC lane's STORED observations
  * (licence_safe_observations, feed cmc-crypto — key-gated ingest,
@@ -552,11 +560,23 @@ async function getStoredCmcPrice(symbol: string): Promise<PricePoint | null> {
       value: number | string | null;
       period: string;
       observed_at: string | null;
+      fetched_at: string | null;
       attributes: Record<string, unknown> | null;
     };
     const price =
       typeof row.value === "number" && Number.isFinite(row.value) && row.value > 0 ? row.value : null;
     if (price === null) return null;
+    // P0 (live audit 2026-12-28): a STORED observation older than the
+    // crypto fresh window is not the current price — the store-first rule
+    // used to serve a 28-hour-old CMC row ("BTC $49,279 … Sun 27 Dec") as
+    // the live quote whenever the licence-safe ingest had not run. Past
+    // the window this returns null so the caller's bounded read-through
+    // (per-symbol TTL + hourly cap) re-observes from the same licensed
+    // feed; the honest fallback chain is unchanged.
+    const fetchedMs = row.fetched_at ? Date.parse(row.fetched_at) : NaN;
+    if (!Number.isFinite(fetchedMs) || Date.now() - fetchedMs > CMC_STORED_FRESH_MS) {
+      return null;
+    }
     const attrs = row.attributes ?? {};
     const pctRaw = attrs.percentChange24h;
     const pct = typeof pctRaw === "number" && Number.isFinite(pctRaw) ? pctRaw : null;

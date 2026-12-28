@@ -207,9 +207,10 @@ export default async function StockPage({ params }: StockPageProps) {
   // transport, and the winner keeps its own source and as-of.
   const moversRaw = isBuildPhase() ? null : await readMoversSnapshot();
   const moversGated = gateSnapshotToSession(moversRaw, isrRenderClock());
+  const session = sessionCandidateFor(key, moversGated.snapshot);
   const resolution = resolveSymbolQuote(
     {
-      session: sessionCandidateFor(key, moversGated.snapshot),
+      session,
       cache: initialQuote
         ? { value: initialQuote.price, asOf: initialQuote.observedAt, source: initialQuote.source }
         : null,
@@ -220,10 +221,15 @@ export default async function StockPage({ params }: StockPageProps) {
   // same input the homepage uses, same value, same dated label. A resolution
   // with no value leaves the honest unavailable state (nothing injected).
   if (resolution.value !== null && resolution.source !== null) {
+    const sessionWon =
+      session != null &&
+      session.value === resolution.value &&
+      (session.source == null || session.source === resolution.source);
     initialPeerPrices[key] = {
       price: resolution.value,
-      change: initialPeerPrices[key]?.change ?? null,
-      changePercent24h: initialPeerPrices[key]?.changePercent24h ?? null,
+      change: (sessionWon ? session?.changePct : null) ?? initialPeerPrices[key]?.change ?? null,
+      changePercent24h: (sessionWon ? session?.changePct : null) ?? initialPeerPrices[key]?.changePercent24h ?? null,
+      changeAbs: (sessionWon ? session?.changeAbs : null) ?? initialPeerPrices[key]?.changeAbs ?? null,
       volume24h: initialPeerPrices[key]?.volume24h ?? null,
       lastUpdated: resolution.asOf,
       status: resolution.status === 'fresh' ? 'LIVE' : 'CACHED',

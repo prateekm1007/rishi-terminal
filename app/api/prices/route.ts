@@ -82,7 +82,7 @@ export async function GET(req: NextRequest) {
     const t0Results = await Promise.allSettled(
       list.map(s => (isEquitySymbol(s) ? serveQuote(s) : fetchLivePrice(s)))
     );
-    const prices: Record<string, { price?: number; change?: number | null; source?: string; status?: string; observedAt?: string | null; lastUpdated?: string | null; checkedAt?: string }> = {};
+    const prices: Record<string, { price?: number; change?: number | null; changePercent24h?: number | null; changeAbs?: number | null; source?: string; status?: string; observedAt?: string | null; lastUpdated?: string | null; checkedAt?: string }> = {};
     t0Results.forEach((r, i) => {
       const s = list[i];
       if (r.status === "fulfilled" && r.value) {
@@ -137,6 +137,9 @@ export async function GET(req: NextRequest) {
             status: resolved.status === "fresh" ? "LIVE" : "CACHED",
             observedAt: resolved.asOf,
             lastUpdated: resolved.asOf,
+            changeAbs: session.changeAbs ?? current.changeAbs ?? null,
+            change: session.changePct ?? current.change ?? null,
+            changePercent24h: session.changePct ?? current.changePercent24h ?? null,
           };
           recordServe('/api/prices', 'cache-replay', 0);
         }

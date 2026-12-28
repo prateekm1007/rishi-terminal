@@ -23,6 +23,7 @@ import { fetchNseMovers } from "./nse";
 import { computeMoversFromCache } from "./compute";
 import { writeMoversSnapshot } from "./store";
 import { STOCKS } from "@/data/stocks";
+import { registryKeyForNseSymbol } from "@/lib/verdicts/candidates";
 import type { MoverRow, MoversSnapshot } from "./types";
 
 /** The panel row count (the founder's ask: "top 5 losers and top 5
@@ -44,7 +45,10 @@ const msg = (e: unknown): string => (e instanceof Error ? e.message : String(e))
 /** Join registry names onto NSE rows (tracked symbols only; the panel
  * links exactly those). */
 function withRegistryNames(rows: MoverRow[]): MoverRow[] {
-  return rows.map((r) => ({ ...r, name: STOCKS[r.symbol]?.name ?? null }));
+  return rows.map((r) => {
+    const key = registryKeyForNseSymbol(r.symbol);
+    return { ...r, name: (key ? STOCKS[key]?.name : null) ?? null };
+  });
 }
 
 /**

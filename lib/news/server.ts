@@ -1,4 +1,5 @@
 import 'server-only';
+import { classifyNewsCategory, isSeoSpamHeadline, minutesAgoFromPubDate, normalizeHeadlineKey } from '@/lib/news/classify';
 
 // lib/news/server.ts — the server-side RSS aggregation, extracted from
 // app/api/news/route.ts (TODAY-MOVERS, 2026-10-13).
@@ -80,16 +81,14 @@ const RSS_FEEDS = [
 /**
  * Feed selection per region (pure — unit-tested).
  *
- * Full-tab audit 2026-12-27: the no-region aggregate served SPORTS
- * (cricket/IPL) items into the default market feed — the homepage news
- * panel and plain `/api/news` both read it. The markets-default is now
- * structural: no region or "ALL" -> every feed EXCEPT sports;
- * SPORTS selects nothing on the public finance surface;
- * any other region -> that region only.
+ * Owner override 2026-12-28: Sports is a public news surface again.
+ * no region -> markets aggregate (sports excluded) for callers that still
+ * want the finance default; "ALL" -> every feed including sports;
+ * SPORTS -> sports feeds only; any other region -> that region only.
  */
 export function selectRssFeeds(region?: string | null): typeof RSS_FEEDS {
-  if (!region || region === 'ALL') return RSS_FEEDS.filter(f => f.region !== 'SPORTS');
-  if (region === 'SPORTS') return [];
+  if (!region) return RSS_FEEDS.filter(f => f.region !== 'SPORTS');
+  if (region === 'ALL') return RSS_FEEDS;
   return RSS_FEEDS.filter(f => f.region === region);
 }
 
@@ -323,13 +322,7 @@ function extractTags(text: string, category: string): string[] {
 }
 
 function headlineKey(headline: string): string {
-  return headline
-    .toLowerCase()
-    .replace(/[^a-z0-9 ]/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 8)
-    .join(' ');
+  return normalizeHeadlineKey(headline);
 }
 
 async function fetchFeed(feed: typeof RSS_FEEDS[0]): Promise<LiveNewsItem[]> {
@@ -365,6 +358,7 @@ async function fetchFeed(feed: typeof RSS_FEEDS[0]): Promise<LiveNewsItem[]> {
       const link = articleLinkFromItemXml(itemXml);
 
             if (!title || title.length < 5) continue;
+      if (isSeoSpamHeadline(title)) continue;
 
       if (
         /^(Form\s+(13|424|DEF)|SC\s+13|Schedule\s+13)/i.test(title) ||
@@ -375,7 +369,7 @@ async function fetchFeed(feed: typeof RSS_FEEDS[0]): Promise<LiveNewsItem[]> {
         continue;
       }
 
-      const minutesAgo = parseMinutesAgo(pubDate);
+      const minutesAgo = minutesAgoFromPubDate(pubDate) ?? parseMinutesAgo(pubDate);
 
       // Hard stale filter: never return old articles.
       if (minutesAgo > MAX_AGE_MINUTES) continue;
@@ -387,7 +381,7 @@ async function fetchFeed(feed: typeof RSS_FEEDS[0]): Promise<LiveNewsItem[]> {
         headline: fixMojibake(title),
         summary: fixMojibake(desc || title),
         source: feed.source,
-        category: feed.category,
+        category: classifyNewsCategory(title, desc, feed.category, feed.region),
         subCategory: feed.category,
         time: new Date(pubDate || Date.now()).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
         minutesAgo: Math.max(0, minutesAgo),
@@ -462,14 +456,19 @@ async function aggregateLiveNewsUncached(region?: string | null): Promise<LiveNe
 
     r.value.forEach(item => {
       const headline = item.headline.replace(/\\/g, "").trim();
+      if (isSeoSpamHeadline(headline)) return;
       const key = headlineKey(headline);
       if (!key || seen.has(key)) return;
       seen.add(key);
+      const pubDate = item.pubDate.replace(/\\/g, "").trim();
+      const minutesAgo = minutesAgoFromPubDate(pubDate) ?? item.minutesAgo;
       all.push({
         ...item,
         headline,
         summary: (item.summary ?? "").replace(/\\/g, "").trim(),
-        pubDate: item.pubDate.replace(/\\/g, "").trim(),
+        pubDate,
+        minutesAgo,
+        category: classifyNewsCategory(headline, item.summary ?? "", item.category, item.region),
       });
     });
   });

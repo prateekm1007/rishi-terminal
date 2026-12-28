@@ -160,7 +160,9 @@ export function StockTable({ stocks, sectors, query, onQueryChange, onOpenIntell
                       {stock.symbol}
                     </Link>
                     {onOpenIntelligence && stock.symbol ? (
-                      <IntelligenceBadge symbol={stock.symbol} onOpen={onOpenIntelligence} />
+                      <span style={{ marginLeft: 8, display: 'inline-flex', verticalAlign: 'middle' }}>
+                        <IntelligenceBadge symbol={stock.symbol} onOpen={onOpenIntelligence} />
+                      </span>
                     ) : null}
                     <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{stock.name}</div>
                   </td>

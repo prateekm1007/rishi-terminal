@@ -70,8 +70,8 @@ export default function PricingPage() {
             style={{
               display: 'inline-block',
               padding: '13px 30px',
-              background: 'linear-gradient(135deg, #A88B20, #D4AF37)',
-              color: '#0A0F1C',
+              background: '#065F46',
+              color: '#FFFFFF',
               borderRadius: 10,
               fontWeight: 700,
               fontSize: 14,

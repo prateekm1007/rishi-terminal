@@ -436,7 +436,6 @@ describe("TODAY-VERDICTS — the Today panel rows", () => {
     const html = renderToStaticMarkup(
       React.createElement(TodayPanel, {
         movers: asEmptyToday(EMPTY_MOVERS),
-        latestNews: null,
         verdicts: {
           count: 1,
           today: [{
@@ -475,18 +474,17 @@ describe("TODAY-VERDICTS — the Today panel rows", () => {
     expect(html).not.toContain("not started");
   });
 
-  it("an EMPTY ledger keeps the P0-1 honesty (the seed wording) and the not-started literal", () => {
+  it("an EMPTY ledger renders no verdicts box and keeps the not-started tracking footer", () => {
     const html = renderToStaticMarkup(
       React.createElement(TodayPanel, {
         movers: asEmptyToday(EMPTY_MOVERS),
-        latestNews: null,
         verdicts: null,
         tracking: null,
         indices: null,
       }),
     );
-    expect(html).toContain("data-today-verdicts-empty");
-    expect(html).toContain("illustrative seed data");
+    expect(html).not.toContain("data-today-verdicts-empty");
+    expect(html).not.toContain("illustrative seed data");
     expect(html).not.toContain("data-today-verdicts-row");
     expect(html).toContain('>not started</strong>');
   });

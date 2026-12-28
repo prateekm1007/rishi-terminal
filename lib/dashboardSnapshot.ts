@@ -36,6 +36,7 @@ export interface InitialPriceEntry {
   price: number | null;
   change: number | null;
   changePercent24h: number | null;
+  changeAbs?: number | null;
   volume24h: number | null;
   lastUpdated: string | null;
   /** Round 9: the SSR snapshot carries the same provenance fields the
@@ -51,6 +52,7 @@ export interface PriceDataLike {
   price?: unknown;
   change?: unknown;
   changePercent24h?: unknown;
+  changeAbs?: unknown;
   volume24h?: unknown;
   lastUpdated?: unknown;
   status?: unknown;
@@ -77,6 +79,7 @@ export function toPriceData(point: PriceDataLike | null | undefined): InitialPri
     price,
     change: num(point.change),
     changePercent24h: point.changePercent24h !== undefined ? num(point.changePercent24h) : num(point.change),
+    changeAbs: num(point.changeAbs),
     volume24h: num(point.volume24h),
     lastUpdated: typeof point.lastUpdated === "string" && point.lastUpdated ? point.lastUpdated : null,
     // Round 9: provenance rides through the SSR snapshot too — verbatim

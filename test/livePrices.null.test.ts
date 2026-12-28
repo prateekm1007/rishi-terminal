@@ -25,6 +25,7 @@ describe("G6 — normalizeBatchEntry null contract", () => {
       price: 2500,
       change: null,
       changePercent24h: null,
+      changeAbs: null,
       volume24h: null,
       lastUpdated: null,
       status: null,
@@ -55,6 +56,7 @@ describe("G6 — normalizeBatchEntry null contract", () => {
       price: 99.5,
       change: null,
       changePercent24h: null,
+      changeAbs: null,
       volume24h: 12345,
       lastUpdated: null,
       status: null,
@@ -77,6 +79,7 @@ describe("G6 — normalizeBatchEntry null contract", () => {
       price: 2500,
       change: 0,
       changePercent24h: 0,
+      changeAbs: null,
       volume24h: 0,
       lastUpdated: "2026-10-01T09:00:00.000Z",
       // Round 9: the wire's status/source ride through verbatim too; the

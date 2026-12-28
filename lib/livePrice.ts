@@ -39,7 +39,7 @@ const NSE_HEADERS = {
 // =============================================================================
 // YAHOO FINANCE v8 — Indian stock price (NSE suffix)
 // =============================================================================
-const YAHOO_STOCK_CACHE: Record<string, { price: number; change: number | null; changePercent24h: number | null; observedAt: string | null; ts: number }> = {};
+const YAHOO_STOCK_CACHE: Record<string, { price: number; change: number | null; changePercent24h: number | null; changeAbs: number | null; observedAt: string | null; ts: number }> = {};
 
 /**
  * Pure: price + 24h % change from a Yahoo chart `meta` object.
@@ -62,25 +62,47 @@ const YAHOO_STOCK_CACHE: Record<string, { price: number; change: number | null; 
  */
 export function yahooChangeFromMeta(
   meta: Record<string, unknown> | null | undefined
-): { price: number; change: number | null; changePercent24h: number | null } | null {
+): { price: number; change: number | null; changePercent24h: number | null; changeAbs: number | null } | null {
   const price = Number(meta?.regularMarketPrice);
   if (!Number.isFinite(price) || price <= 0) return null;
-  const direct = Number(meta?.regularMarketChangePercent);
-  if (Number.isFinite(direct)) return { price, change: direct, changePercent24h: direct };
+  const nativeAbsRaw = Number(meta?.regularMarketChange);
+  const nativeAbs = Number.isFinite(nativeAbsRaw) ? nativeAbsRaw : null;
   // A GENUINE disclosed previous close only — 0/NaN/absent never qualify.
   const legacy = Number(meta?.previousClose);
   const chart = Number(meta?.chartPreviousClose);
   const prev = Number.isFinite(legacy) && legacy > 0 ? legacy : Number.isFinite(chart) && chart > 0 ? chart : null;
-  if (prev === null) return { price, change: null, changePercent24h: null };
-  return { price, change: ((price - prev) / prev) * 100, changePercent24h: ((price - prev) / prev) * 100 };
+  // Prefer the payload's native rupee/absolute move. When Yahoo omits
+  // regularMarketChange, price − previousClose is the same native figure
+  // (GRASIM 3123.4 − 3103.0 = 20.40), never a reconstruction from rounded %.
+  const changeAbs = nativeAbs ?? (prev !== null ? price - prev : null);
+  const direct = Number(meta?.regularMarketChangePercent);
+  if (Number.isFinite(direct)) return { price, change: direct, changePercent24h: direct, changeAbs };
+  if (prev === null) return { price, change: null, changePercent24h: null, changeAbs };
+  const pct = ((price - prev) / prev) * 100;
+  return { price, change: pct, changePercent24h: pct, changeAbs };
 }
 
-async function getYahooNSEPrice(symbol: string): Promise<{ price: number; change: number | null; changePercent24h: number | null; observedAt: string | null } | null> {
+/** NSE equity quote-equity payload: pChange is percent, change is native ₹. */
+export function nseChangeFromPriceInfo(priceInfo: Record<string, unknown> | null | undefined): {
+  changePercent24h: number | null;
+  changeAbs: number | null;
+} {
+  const pctRaw = priceInfo?.pChange;
+  const absRaw = priceInfo?.change;
+  const pct = pctRaw == null || pctRaw === "" ? NaN : Number(pctRaw);
+  const abs = absRaw == null || absRaw === "" ? NaN : Number(absRaw);
+  return {
+    changePercent24h: Number.isFinite(pct) ? pct : null,
+    changeAbs: Number.isFinite(abs) ? abs : null,
+  };
+}
+
+async function getYahooNSEPrice(symbol: string): Promise<{ price: number; change: number | null; changePercent24h: number | null; changeAbs: number | null; observedAt: string | null } | null> {
   const now = Date.now();
   const cached = YAHOO_STOCK_CACHE[symbol];
   if (cached && now - cached.ts < 60000) {
     // Replay preserves the ORIGINAL observation time (corrective gate 3).
-    return { price: cached.price, change: cached.change, changePercent24h: cached.changePercent24h ?? null, observedAt: cached.observedAt };
+    return { price: cached.price, change: cached.change, changePercent24h: cached.changePercent24h ?? null, changeAbs: cached.changeAbs ?? null, observedAt: cached.observedAt };
   }
 
   try {
@@ -99,7 +121,7 @@ async function getYahooNSEPrice(symbol: string): Promise<{ price: number; change
     // (same field the bulk path already uses); null when not — never now.
     const rt = Number(meta?.regularMarketTime);
     const observedAt = Number.isFinite(rt) && rt > 0 ? new Date(rt * 1000).toISOString() : null;
-    YAHOO_STOCK_CACHE[symbol] = { ...result, observedAt, ts: now };
+    YAHOO_STOCK_CACHE[symbol] = { ...result, changeAbs: result.changeAbs ?? null, observedAt, ts: now };
     return { ...result, observedAt };
   } catch {
     return null;
@@ -109,7 +131,7 @@ async function getYahooNSEPrice(symbol: string): Promise<{ price: number; change
 // =============================================================================
 // YAHOO FINANCE v7 — alternate endpoint (different rate limit pool)
 // =============================================================================
-async function getYahooNSEPriceV7(symbol: string): Promise<{ price: number; change: number | null; changePercent24h: number | null; observedAt: string | null } | null> {
+async function getYahooNSEPriceV7(symbol: string): Promise<{ price: number; change: number | null; changePercent24h: number | null; changeAbs: number | null; observedAt: string | null } | null> {
   try {
     const yahooSym = `${symbol}.NS`;
     const url = `https://query2.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(yahooSym)}`;
@@ -125,11 +147,13 @@ async function getYahooNSEPriceV7(symbol: string): Promise<{ price: number; chan
     // Commit O (Rule 16): a missing disclosed change is null, never 0.
     const changeNum = Number(q.regularMarketChangePercent);
     const change = Number.isFinite(changeNum) ? changeNum : null;
+    const absNum = Number(q.regularMarketChange);
+    const changeAbs = Number.isFinite(absNum) ? absNum : null;
     // Corrective gate 3: v7 quotes disclose regularMarketTime — carry it.
     const rt = Number(q.regularMarketTime);
     const observedAt = Number.isFinite(rt) && rt > 0 ? new Date(rt * 1000).toISOString() : null;
     // C36: regularMarketChangePercent IS a percent.
-    return { price, change, changePercent24h: change, observedAt };
+    return { price, change, changePercent24h: change, changeAbs, observedAt };
   } catch {
     return null;
   }
@@ -229,7 +253,7 @@ const BSE_SCRIP_MAP: Record<string, string> = {
   EICHERMOT: '505200', BAJAJFINSV: '532978', GRASIM: '500300', APOLLOHOSP: '508869',
 };
 
-async function getBSEPrice(symbol: string): Promise<{ price: number; change: number | null; changePercent24h: number | null } | null> {
+async function getBSEPrice(symbol: string): Promise<{ price: number; change: number | null; changePercent24h: number | null; changeAbs: number | null } | null> {
   const scripCode = BSE_SCRIP_MAP[symbol];
   if (!scripCode) return null;
   try {
@@ -254,12 +278,12 @@ async function getBSEPrice(symbol: string): Promise<{ price: number; change: num
     const pct = Number.isFinite(pctRaw) ? pctRaw : null;
     const abs = Number.isFinite(absRaw) ? absRaw : null;
     if (price <= 0) return null;
-    return { price, change: abs ?? pct, changePercent24h: pct };
+    return { price, change: pct, changePercent24h: pct, changeAbs: abs };
   } catch {
     return null;
   }
 }
-async function getNSEStockPrice(symbol: string): Promise<{ price: number; change: number | null; changePercent24h: number | null } | null> {
+async function getNSEStockPrice(symbol: string): Promise<{ price: number; change: number | null; changePercent24h: number | null; changeAbs: number | null } | null> {
   try {
     const url = `https://www.nseindia.com/api/quote-equity?symbol=${encodeURIComponent(symbol)}`;
     const res = await fetch(url, {
@@ -270,18 +294,17 @@ async function getNSEStockPrice(symbol: string): Promise<{ price: number; change
 
     const data = await res.json();
     const price = data?.priceInfo?.lastPrice;
-    const changePct = data?.priceInfo?.pChange;
 
     if (price == null) return null;
 
-    // Commit O (Rule 16): pChange missing/non-numeric is unavailability,
-    // not a flat day. A genuine 0 (Number(0) is finite) is preserved.
-    const changeNum = Number(changePct);
-    // C36: NSE pChange IS a percent — stated on the percent channel too.
+    // C36: NSE pChange IS a percent. Native rupee `change` rides changeAbs
+    // and is never back-calculated from the rounded percent when present.
+    const parsed = nseChangeFromPriceInfo(data?.priceInfo ?? null);
     return {
       price: Number(price),
-      change: Number.isFinite(changeNum) ? changeNum : null,
-      changePercent24h: Number.isFinite(changeNum) ? changeNum : null,
+      change: parsed.changePercent24h,
+      changePercent24h: parsed.changePercent24h,
+      changeAbs: parsed.changeAbs,
     };
   } catch (err) {
     console.error(`[NSE] ${symbol} error:`, (err as Error).message);
@@ -290,7 +313,7 @@ async function getNSEStockPrice(symbol: string): Promise<{ price: number; change
 }
 
 // NSE commodity/derivatives quote
-async function getNSEDerivativePrice(symbol: string): Promise<{ price: number; change: number | null; changePercent24h: number | null } | null> {
+async function getNSEDerivativePrice(symbol: string): Promise<{ price: number; change: number | null; changePercent24h: number | null; changeAbs: number | null } | null> {
   try {
     const url = `https://www.nseindia.com/api/quote-derivative?symbol=${encodeURIComponent(symbol)}`;
     const res = await fetch(url, {
@@ -305,12 +328,13 @@ async function getNSEDerivativePrice(symbol: string): Promise<{ price: number; c
     if (price == null) return null;
 
     // Commit O (Rule 16): a missing pChange is unavailability, not a flat day.
-    const changeNum = Number(data?.priceInfo?.pChange);
+    const parsed = nseChangeFromPriceInfo(data?.priceInfo ?? null);
     // C36: NSE pChange is a PERCENT — restated on the percent channel.
     return {
       price: Number(price),
-      change: Number.isFinite(changeNum) ? changeNum : null,
-      changePercent24h: Number.isFinite(changeNum) ? changeNum : null,
+      change: parsed.changePercent24h,
+      changePercent24h: parsed.changePercent24h,
+      changeAbs: parsed.changeAbs,
     };
   } catch (err) {
     console.error(`[NSE-D] ${symbol} error:`, (err as Error).message);
@@ -433,7 +457,7 @@ export const YAHOO_COMMODITY_SYMBOLS: Record<string, string> = {
  */
 async function fetchYahooQuote(
   yahooSymbol: string
-): Promise<{ price: number; change: number | null; changePercent24h: number | null; observedAt: string | null } | null> {
+): Promise<{ price: number; change: number | null; changePercent24h: number | null; changeAbs: number | null; observedAt: string | null } | null> {
   try {
     const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSymbol)}`;
     const ac1 = new AbortController();
@@ -456,7 +480,7 @@ async function fetchYahooQuote(
     // null when Yahoo discloses no observation time — never the fetch time.
     const rt = Number(meta?.regularMarketTime);
     const observedAt = Number.isFinite(rt) && rt > 0 ? new Date(rt * 1000).toISOString() : null;
-    return { price: parsed.price, change: parsed.change, changePercent24h: parsed.changePercent24h, observedAt };
+    return { price: parsed.price, change: parsed.change, changePercent24h: parsed.changePercent24h, changeAbs: parsed.changeAbs, observedAt };
   } catch {
     return null;
   }
@@ -1045,6 +1069,10 @@ export interface PricePoint {
    *  cannot say which — so the percent is restated here and every
    *  %-display reads ONLY changePercent24h; the two fields never alias. */
   changePercent24h: number | null;
+  /** Native absolute move in the quote currency (NSE `change`, Yahoo
+   *  `regularMarketChange`, BSE `Change`). Null when the upstream did not
+   *  disclose one — display then falls back to absChangeFromPercent. */
+  changeAbs?: number | null;
   source: string;
   status?: PriceStatus;
   /** 24h trading volume when the upstream disclosed one, else null.
@@ -1349,12 +1377,36 @@ export async function fetchLivePrice(
     return await lastKnownObservation(symbol);
   }
 
-  putCachedResult(`quote:${symbol}`, result);
+  // Forex LIVE/CACHED must not depend on whether THIS request missed the
+  // 30 s T60 reuse window. A disclosed observation older than the shared
+  // quote-freshness window is a replay, so /forex and /forex/[pair] both
+  // report CACHED for the same stale print. Undisclosed observation time
+  // keeps the upstream LIVE claim (T60 / corrective-gate 3).
+  const served =
+    symbol.includes("/") &&
+    result.status === "LIVE" &&
+    typeof result.observedAt === "string" &&
+    result.observedAt &&
+    !forexObservationIsFresh(result.observedAt)
+      ? { ...result, status: "CACHED" as const }
+      : result;
+
+  putCachedResult(`quote:${symbol}`, served);
   // T62 write-through (throttled; awaited so a serverless freeze cannot
   // silently drop the write; bounded by the cache layer's 1.5 s budget).
-  await persistIfEntitled(`quote:${symbol}`, symbol, result);
+  await persistIfEntitled(`quote:${symbol}`, symbol, served);
 
   // Corrective gate 3: lastUpdated is the ORIGINAL observation time or null —
   // never the serve time dressed up as one.
-  return { ...result, lastUpdated: result.observedAt ?? null };
+  return { ...served, lastUpdated: served.observedAt ?? null };
+}
+
+/** Same 1800 s bound as lib/quotePath.QUOTE_FRESH_WINDOW_S (Rule 14). */
+const FOREX_FRESH_WINDOW_MS = 1800_000;
+
+function forexObservationIsFresh(observedAt: string): boolean {
+  const t = Date.parse(observedAt);
+  if (!Number.isFinite(t)) return false;
+  const ageMs = Date.now() - t;
+  return ageMs >= 0 && ageMs <= FOREX_FRESH_WINDOW_MS;
 }

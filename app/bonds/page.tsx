@@ -106,7 +106,7 @@ export default function BondsPage() {
   const gSecs     = enrichedBonds.filter(b => b.type === 'G-Sec');
   const sdls      = enrichedBonds.filter(b => b.type === 'SDL');
   const corporate = enrichedBonds.filter(b => b.type === 'Corporate');
-  const tbills    = enrichedBonds.filter(b => b.type === 'T-Bill');
+  const tbills    = enrichedBonds.filter(b => b.type === 'T-Bill' && b.maturity !== 'matured');
   // Round-5 audit (finding 5): the four US-Treasury rows used to be
   // invisible in the type tiles (sum 13 vs "17 total"), because no tile
   // counted them and the filter tabs omitted the type entirely.
@@ -220,9 +220,10 @@ export default function BondsPage() {
                   borderRadius: 10,
                   padding: '12px 16px',
                   minWidth: 0,
+                  overflow: 'hidden',
                 }}
               >
-                <div style={{ fontSize: 9, fontFamily: 'monospace', color: 'var(--text-muted)', marginBottom: 4, letterSpacing: 1, display: 'flex', alignItems: 'center', whiteSpace: 'nowrap', flexWrap: 'nowrap' }}>
+                <div style={{ fontSize: 9, fontFamily: 'monospace', color: 'var(--text-muted)', marginBottom: 4, letterSpacing: 1, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 4, minWidth: 0 }}>
                   <span style={{ whiteSpace: 'nowrap' }}>{stat.label.toUpperCase()}</span>
                   {stat.chip && stat.chipState && (
                     <ProvenanceChip state={stat.chipState} label={stat.chip} title={stat.title ?? (stat.chipState === 'live' ? 'Average over live yields only' : stat.chipState === 'cached' ? 'Average over cached stored yields only' : 'Static reference dataset — illustrative')} />

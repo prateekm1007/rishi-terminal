@@ -8,10 +8,11 @@ import { useRouter } from 'next/navigation';
 // only the live RSS items (allNews = liveNews). The fabricated static
 // stories are NOT a fallback for this surface.
 import { NewsItem } from '../../data/news';
-import { fetchAllNews, formatAbsoluteNewsTime, isFinanceNewsItem, sanitizeNewsText, LiveNewsItem } from '../../lib/newsApi';
+import { fetchAllNews, formatAbsoluteNewsTime, isPublicNewsItem, sanitizeNewsText, LiveNewsItem } from '../../lib/newsApi';
+import { minutesAgoFromPubDate } from '../../lib/news/classify';
 import { useLanguage } from '../../lib/language';
-type Region   = 'ALL' | 'INDIA' | 'GLOBAL' | 'CRYPTO';
-type Category = 'All' | 'Markets' | 'Economy' | 'Earnings' | 'Tech' | 'Regulation' | 'Corporate' | 'Crypto';
+type Region   = 'ALL' | 'INDIA' | 'GLOBAL' | 'CRYPTO' | 'SPORTS';
+type Category = 'All' | 'Markets' | 'Economy' | 'Earnings' | 'Tech' | 'Regulation' | 'Corporate' | 'Crypto' | 'Sports' | 'Cricket' | 'IPL';
 
 function timeAgoLabel(min: number) {
   if (min < 1)    return 'just now';
@@ -35,12 +36,14 @@ function impactBg(impact: string) {
 function regionColor(r: string) {
   if (r === 'INDIA')  return '#F59E0B';
   if (r === 'GLOBAL') return '#818CF8';
+  if (r === 'SPORTS') return '#D97706';
   return '#A78BFA';
 }
 
 function regionFlag(r: string) {
   if (r === 'INDIA')  return 'IN';
   if (r === 'GLOBAL') return 'GL';
+  if (r === 'SPORTS') return 'SP';
   return 'CR';
 }
 
@@ -124,7 +127,7 @@ function NewsCard({ news, saved, toggleSave, t }: {
         </div>
         <button onClick={e => { e.stopPropagation(); toggleSave(news.id); }} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, color: isSaved ? 'var(--accent-gold)' : 'var(--text-muted)', transition: 'color 0.2s' }}>{isSaved ? '\u2605' : '\u2606'}</button>
       </div>
-      <h3 style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8, lineHeight: 1.4 }}>
+      <h3 style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8, lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
         {externalUrl ? (
           <a
             href={externalUrl}
@@ -140,7 +143,7 @@ function NewsCard({ news, saved, toggleSave, t }: {
         )}
       </h3>
       {news.summary && news.summary !== news.headline && news.summary.length > 30 && (
-        <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 10 }}>{sanitizeNewsText(news.summary)}</p>
+        <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 10, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{sanitizeNewsText(news.summary)}</p>
       )}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
         <div style={{ display: 'flex', gap: 8, fontSize: 10, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
@@ -148,7 +151,7 @@ function NewsCard({ news, saved, toggleSave, t }: {
           <span>&bull;</span>
           {/* W4.1.2: absolute stamp beside the relative age. */}
           {absoluteTime !== null && <><span>{absoluteTime}</span><span>&bull;</span></>}
-          <span>{timeAgoLabel(news.minutesAgo)}</span>
+          <span>{timeAgoLabel(minutesAgoFromPubDate('pubDate' in news ? news.pubDate : '') ?? news.minutesAgo)}</span>
         </div>
         {/* ENG-6 (round 54): the ticker-chips block that lived here was
             DEAD CODE — the /api/news item shape carries no `tickers` field
@@ -232,7 +235,7 @@ export default function NewsPage() {
           // body — synchronous setState in the effect cascaded renders.
           const show = setTimeout(() => {
             if (cancelled) return;
-            setLiveNews((parsed.news as LiveNewsItem[]).filter(isFinanceNewsItem).map((n) => ({
+            setLiveNews((parsed.news as LiveNewsItem[]).filter(isPublicNewsItem).map((n) => ({
               ...n,
               headline: sanitizeNewsText(n.headline ?? ''),
               summary: sanitizeNewsText(n.summary ?? ''),
@@ -263,23 +266,24 @@ export default function NewsPage() {
   };
 
   const allNews = liveNews;
-  // Full-tab audit 2026-12-27: "ALL" is the markets view — SPORTS items
-  // (cricket/IPL) are behind their own tab, never mixed into the default
-  // market-intelligence list. The server default aggregate excludes
-  // sports the same way (lib/news/server selectRssFeeds).
+  // Owner override 2026-12-28: ALL includes Markets, Finance, and Sports.
+  // The SPORTS tab isolates cricket/IPL; finance tabs stay region-scoped.
   const inScope = (n: LiveNewsItem) =>
-    isFinanceNewsItem(n) && (region === 'ALL' || n.region === region);
+    isPublicNewsItem(n) && (region === 'ALL' || n.region === region);
   const filtered = allNews
     .filter(inScope)
-    .filter(n => category === 'All' || n.category === category);
+    .filter(n => category === 'All' || n.category === category || (category === 'Sports' && (n.region === 'SPORTS' || n.category === 'Cricket' || n.category === 'IPL' || n.category === 'Sports')));
 
-  const categories: Category[] = ['All', 'Markets', 'Economy', 'Earnings', 'Tech', 'Regulation', 'Corporate', 'Crypto'];
+  const categories: Category[] = ['All', 'Markets', 'Economy', 'Earnings', 'Tech', 'Regulation', 'Corporate', 'Crypto', 'Sports', 'Cricket', 'IPL'];
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const n of allNews) {
-      if (!isFinanceNewsItem(n) || (region !== 'ALL' && n.region !== region)) continue;
+      if (!isPublicNewsItem(n) || (region !== 'ALL' && n.region !== region)) continue;
       counts[n.category] = (counts[n.category] || 0) + 1;
+      if ((n.region === 'SPORTS' || n.category === 'Cricket' || n.category === 'IPL') && n.category !== 'Sports') {
+        counts.Sports = (counts.Sports || 0) + 1;
+      }
     }
     return counts;
   }, [allNews, region]);
@@ -311,9 +315,9 @@ export default function NewsPage() {
             whole-feed per region (the category row below is
             region-aware, matching the list). */}
         <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'nowrap', overflowX: 'auto', paddingBottom: 8, WebkitOverflowScrolling: 'touch' }}>
-          {(['ALL', 'INDIA', 'GLOBAL', 'CRYPTO'] as Region[]).map(r => {
-            const count = r === 'ALL' ? allNews.filter(isFinanceNewsItem).length : allNews.filter(n => isFinanceNewsItem(n) && n.region === r).length;
-            if (r !== 'ALL' && count === 0) return null;
+          {(['ALL', 'INDIA', 'GLOBAL', 'CRYPTO', 'SPORTS'] as Region[]).map(r => {
+            const count = r === 'ALL' ? allNews.filter(isPublicNewsItem).length : allNews.filter(n => isPublicNewsItem(n) && n.region === r).length;
+            if (r !== 'ALL' && r !== 'SPORTS' && count === 0) return null;
             return (
               <button key={r} onClick={() => setRegion(r)} aria-pressed={region === r} style={{ padding: '8px 16px', borderRadius: 8, fontSize: 12, cursor: 'pointer', fontWeight: region === r ? 700 : 500, border: region === r ? '1px solid rgba(245,158,11,0.5)' : '1px solid rgba(30,41,59,0.8)', background: region === r ? 'rgba(245,158,11,0.15)' : 'rgba(17,24,39,0.85)', color: region === r ? '#F59E0B' : 'var(--text-muted)', fontFamily: 'monospace', whiteSpace: 'nowrap', flexShrink: 0 }}>
                 {r === 'ALL' ? 'ALL MARKETS' : r} {count > 0 && <span style={{ opacity: 0.6 }}>({count})</span>}

@@ -20,6 +20,8 @@ export interface PriceData {
   price: number | null;
   change: number | null;
   changePercent24h: number | null;
+  /** Native absolute move when the wire disclosed one. */
+  changeAbs?: number | null;
   /** 24h volume when the transport carried one, else null — never 0
    *  (absent volume is unavailability, not zero trading; audit
    *  2026-10-02 P1). */
@@ -90,6 +92,7 @@ export interface BatchPriceEntry {
    *  silently claim a shape the transport never produces. */
   change?: number | null;
   changePercent24h?: number | null;
+  changeAbs?: number | null;
   volume24h?: number | null;
   lastUpdated?: string | null;
   /** The upstream observation time some transports carry alongside
@@ -140,6 +143,7 @@ export function normalizeBatchEntry(
     ...(referencePrice !== undefined ? { referencePrice } : {}),
     change: num(raw.change),
     changePercent24h: num(raw.changePercent24h),
+    changeAbs: num(raw.changeAbs),
     volume24h: num(raw.volume24h),
     lastUpdated:
       typeof raw.lastUpdated === 'string' && raw.lastUpdated ? raw.lastUpdated : null,
@@ -151,8 +155,9 @@ export function normalizeBatchEntry(
 /** Shared in-memory quote cache so Row 2 ticker observations from `/`
  *  are reused on `/crypto`, `/commodities`, `/news`, and other routes. */
 const sharedQuoteCache: Record<string, PriceData> = {};
+const sharedQuoteListeners = new Set<() => void>();
 
-function cachedSlice(symbols: string[]): Record<string, PriceData> {
+export function cachedSlice(symbols: string[]): Record<string, PriceData> {
   const out: Record<string, PriceData> = {};
   for (const sym of symbols) {
     const hit = sharedQuoteCache[sym];
@@ -161,9 +166,29 @@ function cachedSlice(symbols: string[]): Record<string, PriceData> {
   return out;
 }
 
-function rememberQuotes(entries: Record<string, PriceData>): void {
+export function rememberQuotes(entries: Record<string, PriceData>): void {
+  let wrote = false;
   for (const [sym, row] of Object.entries(entries)) {
     sharedQuoteCache[sym] = row;
+    wrote = true;
+  }
+  if (!wrote) return;
+  for (const listener of sharedQuoteListeners) listener();
+}
+
+/** Notify every mounted useLivePrices consumer when another surface
+ *  (typically the Row 2 ticker) writes observed quotes into the cache. */
+export function subscribeSharedQuoteCache(listener: () => void): () => void {
+  sharedQuoteListeners.add(listener);
+  return () => {
+    sharedQuoteListeners.delete(listener);
+  };
+}
+
+/** Test-only: drop cached rows between cases. Listeners stay mounted. */
+export function resetSharedQuoteCacheForTests(): void {
+  for (const key of Object.keys(sharedQuoteCache)) {
+    delete sharedQuoteCache[key];
   }
 }
 
@@ -259,8 +284,12 @@ export function useLivePrices(
    *  carries server-fetched prices; the mount revalidation still runs. */
   initialPrices?: Record<string, PriceData> | null,
 ) {
-  const [prices, setPrices] = useState<Record<string, PriceData>>(initialPrices ?? {});
-  const [loading, setLoading] = useState(!initialPrices);
+  const [prices, setPrices] = useState<Record<string, PriceData>>(() => ({
+    ...cachedSlice(symbols),
+    ...(initialPrices ?? {}),
+  }));
+  const [loading, setLoading] = useState(!initialPrices && Object.keys(cachedSlice(symbols)).length === 0);
+  const [settled, setSettled] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   /** Round 9 (directive 14): the LATEST SERVER-disclosed observation time
@@ -285,14 +314,28 @@ export function useLivePrices(
   }, [symbolsKey]);
 
   useEffect(() => {
+    const applyCached = () => {
+      const cached = cachedSlice(symbolsRef.current);
+      if (Object.keys(cached).length === 0) return;
+      setPrices((prev) => {
+        let changed = false;
+        const next = { ...prev };
+        for (const [sym, row] of Object.entries(cached)) {
+          if (next[sym] !== row) {
+            next[sym] = row;
+            changed = true;
+          }
+        }
+        return changed ? next : prev;
+      });
+      setLoading(false);
+    };
+
     if (initialPrices && Object.keys(initialPrices).length > 0) {
       rememberQuotes(initialPrices);
-      return;
     }
-    const cached = cachedSlice(symbolsRef.current);
-    if (Object.keys(cached).length === 0) return;
-    setPrices((prev) => (Object.keys(prev).length > 0 ? prev : cached));
-    setLoading(false);
+    applyCached();
+    return subscribeSharedQuoteCache(applyCached);
   }, [symbolsKey, initialPrices]);
 
   const fetchPrices = useCallback(async () => {
@@ -338,7 +381,17 @@ export function useLivePrices(
       // list are dropped (same replace semantics the old code had), while
       // every chunk's data survived.
       rememberQuotes(merged);
-      setPrices(merged);
+      // Keep ticker-cached observations when this fetch returns no rows
+      // (cold /commodities used to wipe GOLD/SILVER/WTI after the slow
+      // 17-symbol batch landed empty or late). A non-empty merge still
+      // replaces, matching the previous prune-on-refresh contract.
+      setPrices((prev) => {
+        if (Object.keys(merged).length === 0) {
+          const cached = cachedSlice(currentSymbols);
+          return Object.keys(cached).length > 0 ? { ...prev, ...cached } : prev;
+        }
+        return merged;
+      });
       setLastUpdated(new Date());
       // Round 9: the observation clock is the LATEST upstream-disclosed
       // timestamp (never the fetch time). latestObservedAt ignores
@@ -357,6 +410,7 @@ export function useLivePrices(
       setError(err instanceof Error ? err.message : 'Unknown error');
     } finally {
       setLoading(false);
+      setSettled(true);
     }
   }, []); // stable — reads symbols from ref
 
@@ -382,7 +436,7 @@ export function useLivePrices(
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [symbolsKey, refreshInterval]);
-  return { prices, loading, error, lastUpdated, observedAt, refetch: fetchPrices };
+  return { prices, loading, error, lastUpdated, observedAt, refetch: fetchPrices, settled };
 }
 
 // Convenience: single symbol — stable key prevents re-mount loop

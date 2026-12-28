@@ -86,7 +86,7 @@ export default function IntelligenceTab({ rows }: Props) {
         ...h,
         row,
         current,
-        score: row?.consensus ?? 0, // same display semantics as before (null -> 0 on this surface)
+        score: row?.consensus ?? null,
         scores: verdictUpgrades[h.symbol] ?? row?.summaryScores ?? [],
         topBull: row?.topBull ?? undefined,
         topBear: row?.topBear ?? undefined,
@@ -151,15 +151,17 @@ export default function IntelligenceTab({ rows }: Props) {
 
   // Knowledge gaps: holdings where ANY metric flags an issue
   const knowledgeGaps = useMemo(() => {
-    return enriched.filter(h => h.score < 55 || (h.tensionSpread !== null && h.tensionSpread > 40)).map(h => ({
+    return enriched.filter(h => (typeof h.score === 'number' && h.score < 55) || (h.tensionSpread !== null && h.tensionSpread > 40)).map(h => ({
       symbol: h.symbol,
       name: h.row?.name ?? h.symbol,
       score: h.score,
       spread: h.tensionSpread,
-      issue: h.score < 55 && h.tensionSpread !== null && h.tensionSpread > 40
+      issue: typeof h.score === 'number' && h.score < 55 && h.tensionSpread !== null && h.tensionSpread > 40
         ? 'Low score + High conflict'
-        : h.score < 55
+        : typeof h.score === 'number' && h.score < 55
         ? 'Low Rishi conviction'
+        : h.score == null
+        ? 'No verdict'
         : 'High philosophical conflict',
     }));
   }, [enriched]);
@@ -351,20 +353,20 @@ export default function IntelligenceTab({ rows }: Props) {
                         </Link>
                       </td>
                       {heatmapRishis.map(rName => {
-                        const s = scoreByName[rName] ?? 0;
+                        const s = scoreByName[rName];
                         return (
                           <td key={rName} style={{ padding: '8px 6px', textAlign: 'center' }}>
                             <div style={{
                               display: 'inline-block',
                               padding: '3px 8px',
                               borderRadius: 4,
-                              background: s >= 75 ? 'rgba(34,197,94,0.15)' : s >= 55 ? 'rgba(212,175,55,0.15)' : 'rgba(239,68,68,0.1)',
+                              background: s == null ? 'transparent' : s >= 75 ? 'rgba(34,197,94,0.15)' : s >= 55 ? 'rgba(212,175,55,0.15)' : 'rgba(239,68,68,0.1)',
                               fontFamily: 'monospace',
                               fontWeight: 800,
                               fontSize: 11,
-                              color: scoreColor(s),
+                              color: s == null ? 'var(--text-muted)' : scoreColor(s),
                             }}>
-                              {s}
+                              {s == null ? '—' : s}
                             </div>
                           </td>
                         );
@@ -401,7 +403,7 @@ export default function IntelligenceTab({ rows }: Props) {
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontSize: 11, color: 'var(--neg-fg)' }}>{g.issue}</div>
                   <div style={{ fontFamily: 'monospace', fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
-                    Score: {g.score} | Spread: {g.spread}
+                    Score: {g.score == null ? '— / No verdict' : g.score} | Spread: {g.spread ?? '—'}
                   </div>
                 </div>
               </div>

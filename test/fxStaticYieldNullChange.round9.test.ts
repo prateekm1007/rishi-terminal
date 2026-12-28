@@ -53,7 +53,9 @@ describe("R9 §16 — ExchangeRate-API fallback: rate observed, change null", ()
     expect(r).not.toBeNull();
     expect(r?.price).toBeCloseTo(1.29, 4);
     expect(r?.change).toBeNull(); // RED on main: 0
-    expect(r?.status).toBe("LIVE");
+    // Disclosed observation is older than the 1800 s freshness window, so
+    // the pair is a CACHED replay — /forex and /forex/[pair] share this.
+    expect(r?.status).toBe("CACHED");
     expect(r?.source).toBe("exchangerate-api");
     expect(r?.observedAt).toBe(new Date(1759310400 * 1000).toISOString());
   });

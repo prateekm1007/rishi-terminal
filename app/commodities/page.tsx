@@ -5,11 +5,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { COMMODITIES } from '../../data/markets';
 import { useLanguage } from '../../lib/language';
-import { useLivePrices } from '../../hooks/useLivePrices';
+import { useLivePrices, type PriceData } from '../../hooks/useLivePrices';
 import { ProvenanceChip, chipStateForPresentation } from '../../components/shared/ProvenanceChip';
 import { observedPrice, presentationState } from '../../lib/pricePresentation';
 import GuruHeuristicNote from '../../components/shared/GuruHeuristicNote';
 import SimulatedPersonaChip from '../../components/shared/SimulatedPersonaChip';
+import { useCommoditiesInitialPrices } from '../../components/commodities/CommoditiesSnapshot';
+
+const KEY_COMMODITY_SYMS = ['GOLD', 'SILVER', 'WTI', 'BRENT'];
 
 
 function scoreColor(score: number): string {
@@ -41,6 +44,7 @@ function displayUnit(unit: string): string {
 }
 
 export default function CommoditiesPage() {
+  const initialPrices = useCommoditiesInitialPrices();
   const { t } = useLanguage();
   const router = useRouter();
   const [category, setCategory] = useState('All');
@@ -64,9 +68,30 @@ export default function CommoditiesPage() {
     return () => { cancelled = true; };
   }, []);
 
-  // Pull symbols for live price fetching
+  // Pull symbols for live price fetching. The 17-symbol batch waits on the
+  // slowest commodity (~11 s live); GOLD/SILVER/WTI/BRENT ride a 4-symbol
+  // batch so the key cards paint as soon as the ticker-class quotes land.
+  // useLivePrices also subscribes to the shared cache the Row 2 ticker writes.
   const commoditySymbols = useMemo(() => COMMODITIES.map(c => c.symbol), []);
-  const { prices, loading, error, observedAt } = useLivePrices(commoditySymbols);
+  const keySymbols = useMemo(() => KEY_COMMODITY_SYMS, []);
+  const keyInitial = useMemo(() => {
+    if (!initialPrices) return null;
+    const slice: Record<string, PriceData> = {};
+    for (const sym of keySymbols) {
+      if (initialPrices[sym]) slice[sym] = initialPrices[sym];
+    }
+    return Object.keys(slice).length > 0 ? slice : null;
+  }, [initialPrices, keySymbols]);
+  const { prices: keyPrices, loading: keyLoading, settled: keySettled } = useLivePrices(keySymbols, 60000, keyInitial);
+  const { prices: allPrices, loading: allLoading, error, observedAt, settled: allSettled } = useLivePrices(commoditySymbols, 60000, initialPrices);
+  // Key GOLD/SILVER/WTI/BRENT rows win over the slower 17-symbol map so a
+  // late empty/partial all-batch cannot blank cards the ticker already filled.
+  const prices = useMemo(() => ({ ...allPrices, ...keyPrices }), [allPrices, keyPrices]);
+  const loading = allLoading || keyLoading;
+  // Header waits for BOTH first fetches to finish. `loading` can start
+  // false when the ticker already wrote a shared-cache row, which used to
+  // paint LIVE 1/17 and then flip to LIVE 3/17 as the batches landed.
+  const headerSettled = allSettled && keySettled;
   // G4 (founder round 23): the header clock is the server-disclosed
   // OBSERVATION time — never the fetch clock (a fetch is not a freshness
   // claim; the same defect Round 9 fixed on the dashboard). The state
@@ -92,7 +117,8 @@ export default function CommoditiesPage() {
     stateCounts.live >= COMMODITIES.length && stateCounts.live > 0 ? 'live'
     : stateCounts.live > 0 ? 'derived'
     : observedCount > 0 ? 'cached'
-    : 'reference';
+    : headerSettled ? 'reference'
+    : 'cached';
 
   // Merge the price overlay into commodities. Audit 2026-10-02 (P1): a
   // no-live fallback keeps the STATIC reference price but is explicitly
@@ -167,6 +193,7 @@ export default function CommoditiesPage() {
               </div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6, display: 'flex', alignItems: 'center' }}>
                 <span>Global Markets</span>
+                {headerSettled && (
                 <ProvenanceChip
                   state={headerState}
                   title={stateCounts.live > 0
@@ -180,6 +207,7 @@ export default function CommoditiesPage() {
                       ? `CACHED ${stateCounts.cached}/${COMMODITIES.length}`
                       : 'REFERENCE'}
                 />
+                )}
               </div>
             </div>
           </div>

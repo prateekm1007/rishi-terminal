@@ -78,7 +78,7 @@ describe("R13 — the Today view and the tracking line", () => {
     const todayMount = page.slice(page.indexOf("<TodayPanel"), page.indexOf("/>", page.indexOf("<TodayPanel")) + 2);
     for (const required of [
       "movers={moversGate}",
-      "latestNews={latestNews}",
+      "newsBento={newsBento}",
       "verdicts={verdicts}",
       "tracking={tracking}",
       "indices={indices}",
@@ -98,17 +98,14 @@ describe("R13 — the Today view and the tracking line", () => {
     // server component: no "use client" (zero first-load JS)
     expect(panel.startsWith("'use client'")).toBe(false);
     expect(panel.startsWith('"use client"')).toBe(false);
-    // the honest states are present as literals
+    // Owner override 2026-12-28: empty SOD / empty verdicts dashed boxes
+    // are gone. Those rows render only when a live pick / live verdicts exist.
     expect(panel).toContain("Verdicts produced today");
-    expect(panel).toContain("none");
-    // TODAY-FULL (founder order, 2026-10-14): the SOD row went LIVE —
-    // the pick renders from the movers snapshot with the not-a-verdict
-    // label; the no-pick state is the honest live empty (the OLD
-    // seed-gated "no verdict-allowed pick exists" wording retired
-    // WITH the row's seed derivation).
-    expect(panel).toContain("no live pick yet");
+    expect(panel).not.toContain("no live pick yet");
+    expect(panel).not.toContain("illustrative seed data");
     expect(panel).toContain("not a verdict");
-    expect(panel).toContain("No headlines yet");
+    expect(panel).toContain("HomeNewsBento");
+    expect(panel).toContain("data-today-tracking-footer");
     // the tracking status rides the ONE source, not a local literal
     expect(panel).toContain("from '@/lib/demoState'");
     // TODAY-VERDICTS: the state-derived pair (lib/demoState exports

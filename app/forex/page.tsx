@@ -149,6 +149,7 @@ export default function ForexPage() {
   }, [prices, pairList]);
 
   const liveSpotCount = enrichedPairs.filter(p => p.spotIsLive && p.spotState === 'live').length;
+  const cachedSpotCount = enrichedPairs.filter(p => p.spotIsLive && p.spotState === 'cached').length;
 
   // P1: only genuinely live volumes count toward the total — the forex rate
   // API discloses none, so this renders the static total WITH a reference
@@ -193,9 +194,13 @@ export default function ForexPage() {
                 <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
                   ⚡ Live • Updated {lastUpdated.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true }) + ' IST'}
                 </div>
+              ) : cachedSpotCount > 0 ? (
+                <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
+                  CACHED • last observed spot replay — not a fresh quote
+                </div>
               ) : (
                 <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
-                  No live observations — showing static reference rates
+                  No live observations — spot cells show — until a quote is observed
                 </div>
               )}
             </div>
@@ -335,8 +340,11 @@ export default function ForexPage() {
     color: 'var(--text-muted)',
     letterSpacing: 1,
     fontWeight: 600,
+    whiteSpace: 'nowrap',
   }}>
-    {h.label.toUpperCase()}{h.tip ? <InfoTooltip text={h.tip} /> : null}
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}>
+      {h.label.toUpperCase()}{h.tip ? <InfoTooltip text={h.tip} /> : null}
+    </span>
   </th>
 ))}
                 </tr>

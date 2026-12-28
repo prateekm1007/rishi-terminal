@@ -14,7 +14,7 @@
 // with the same lib/screener/query pipeline) and the intelligence
 // drawer subject. Control changes in server mode are router.replace
 // navigations (scroll preserved); in custom-query mode they are local.
-import { useCallback, useMemo, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import type { ScreenerPickerRow } from '@/lib/transport/slimWire';
@@ -92,8 +92,14 @@ export function ScreenerClient({ rows, totalCount, universeCount, pillCounts, se
   // unmount cleanup).
   const [intelligenceSubject, setIntelligenceSubject] = useState<string | null>(null);
 
-  const activePreset = queryRows ? null : query.preset;
+  const [pendingPreset, setPendingPreset] = useState<string | null | undefined>(undefined);
+  const activePreset = queryRows ? null : (pendingPreset !== undefined ? pendingPreset : query.preset);
   const activePresetData = SCREENER_PRESETS.find(p => p.id === activePreset);
+  useEffect(() => {
+    if (pendingPreset !== undefined && pendingPreset === query.preset) {
+      setPendingPreset(undefined);
+    }
+  }, [pendingPreset, query.preset]);
 
   // Custom-query mode runs the SAME whole-dataset pipeline in memory
   // over the expression result set (W1: one query semantics everywhere).
@@ -132,6 +138,7 @@ export function ScreenerClient({ rows, totalCount, universeCount, pillCounts, se
   const handlePresetClick = useCallback((presetId: string) => {
     setQueryRows(null);
     const next = query.preset === presetId ? null : presetId;
+    setPendingPreset(next);
     navigate({ ...query, preset: next, q: query.q, sector: query.sector, sort: query.sort, dir: query.dir }, 1);
   }, [navigate, query]);
 
@@ -226,7 +233,7 @@ export function ScreenerClient({ rows, totalCount, universeCount, pillCounts, se
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button
-                onClick={() => { setQueryRows(null); navigate({ ...query, preset: null }, 1); }}
+                onClick={() => { setQueryRows(null); setPendingPreset(null); navigate({ ...query, preset: null }, 1); }}
                 style={{
                   padding: '9px 16px', borderRadius: 10, border: 'none', cursor: 'pointer',
                   background: !activePreset ? 'var(--accent-bg)' : 'var(--bg-elevated)',

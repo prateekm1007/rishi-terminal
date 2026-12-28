@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { fetchLivePrice, unavailablePriceEntry } from '@/lib/livePrice';
 import { fillMissingQuotes } from '@/lib/ingest/liveQuoteFill';
 import { marketState } from '@/lib/marketHours';
-import { cachedQuoteBatchForEquities, classifyPriceSymbols } from '@/lib/quotePath';
+import { cachedQuoteBatchForEquities, classifyPriceSymbols, QUOTE_FRESH_WINDOW_S } from '@/lib/quotePath';
+import { readMoversSnapshot } from '@/lib/movers/store';
+import { gateSnapshotToSession } from '@/lib/movers/sessionGate';
+import { resolveSymbolQuote, sessionCandidateFor } from '@/lib/quoteResolution';
 import { parseSymbolsBody } from '@/lib/registry/validateInput';
 import { checkRateLimit } from '@/lib/rateLimit';
 import {
@@ -69,6 +72,7 @@ export async function POST(req: NextRequest) {
           price: r.quote.price,
           change: r.quote.change,
           changePercent24h: r.quote.change,
+          changeAbs: r.quote.changeAbs ?? null,
           volume24h: r.quote.volume24h,
           source: r.quote.source,
           // state→status honesty: a fresh upstream observation just landed
@@ -118,6 +122,49 @@ export async function POST(req: NextRequest) {
       if (!prices[s]) {
         prices[s] = unavailablePriceEntry();
         recordServe('/api/prices/batch', 'unavailable', 1);
+      }
+    }
+
+    // Same NSE-session overlay as /api/prices so /stock/[symbol] and /
+    // share one quote (TECHM ₹890.7 on both, never "price unavailable"
+    // on the stock page while the homepage has the session print).
+    if (equities.length > 0) {
+      try {
+        const gated = gateSnapshotToSession(await readMoversSnapshot());
+        const nowMs = Date.now();
+        for (const symbol of equities) {
+          const current = prices[symbol];
+          const session = sessionCandidateFor(symbol, gated.snapshot);
+          if (!session) continue;
+          const resolved = resolveSymbolQuote(
+            {
+              session,
+              cache:
+                current && typeof current.price === 'number'
+                  ? {
+                      value: current.price,
+                      asOf: (current.observedAt as string | null) ?? (current.lastUpdated as string | null) ?? null,
+                      source: (current.source as string | null) ?? null,
+                    }
+                  : null,
+            },
+            { nowMs, freshWindowS: QUOTE_FRESH_WINDOW_S },
+          );
+          if (resolved.authority !== 'nse' || resolved.value === null) continue;
+          prices[symbol] = {
+            ...current,
+            price: resolved.value,
+            source: resolved.source ?? current?.source,
+            status: resolved.status === 'fresh' ? 'LIVE' : 'CACHED',
+            observedAt: resolved.asOf,
+            lastUpdated: resolved.asOf,
+            changeAbs: session.changeAbs ?? current?.changeAbs ?? null,
+            change: session.changePct ?? current?.change ?? null,
+            changePercent24h: session.changePct ?? current?.changePercent24h ?? null,
+          };
+        }
+      } catch {
+        // Snapshot miss: the cache/live answer stands.
       }
     }
 

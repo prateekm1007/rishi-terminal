@@ -33,6 +33,10 @@ export interface QuoteCandidate {
   asOf: string | null;
   /** Transport id ("nse-movers", "yahoo-bulk", …), or null when undisclosed. */
   source: string | null;
+  /** Native absolute move (NSE ₹ `change`) when the session row disclosed it. */
+  changeAbs?: number | null;
+  /** Native percent move when the session row disclosed it. */
+  changePct?: number | null;
 }
 
 export interface ResolvedQuote {
@@ -134,10 +138,10 @@ export function sessionCandidateFor(
   symbol: string,
   snapshot:
     | {
-        gainers: Array<{ symbol: string; price: number; source: string | null; observedAt: string | null }>;
-        losers: Array<{ symbol: string; price: number; source: string | null; observedAt: string | null }>;
-        movers: Array<{ symbol: string; price: number; source: string | null; observedAt: string | null }>;
-        pick: { symbol: string; price: number; source: string | null; observedAt: string | null } | null;
+        gainers: Array<{ symbol: string; price: number; source: string | null; observedAt: string | null; changeAbs?: number | null; changePct?: number | null }>;
+        losers: Array<{ symbol: string; price: number; source: string | null; observedAt: string | null; changeAbs?: number | null; changePct?: number | null }>;
+        movers: Array<{ symbol: string; price: number; source: string | null; observedAt: string | null; changeAbs?: number | null; changePct?: number | null }>;
+        pick: { symbol: string; price: number; source: string | null; observedAt: string | null; changeAbs?: number | null; changePct?: number | null } | null;
       }
     | null
     | undefined,
@@ -149,7 +153,18 @@ export function sessionCandidateFor(
     ...snapshot.losers,
     ...snapshot.movers,
   ];
-  const hit = rows.find((r) => r.symbol.toUpperCase() === symbol.toUpperCase());
+  const want = symbol.toUpperCase();
+  const wantBare = want.replace(/-/g, "");
+  const hit = rows.find((r) => {
+    const got = r.symbol.toUpperCase();
+    return got === want || got.replace(/-/g, "") === wantBare;
+  });
   if (!hit) return null;
-  return { value: hit.price, asOf: hit.observedAt, source: hit.source };
+  return {
+    value: hit.price,
+    asOf: hit.observedAt,
+    source: hit.source,
+    changeAbs: typeof hit.changeAbs === "number" && Number.isFinite(hit.changeAbs) ? hit.changeAbs : null,
+    changePct: typeof hit.changePct === "number" && Number.isFinite(hit.changePct) ? hit.changePct : null,
+  };
 }

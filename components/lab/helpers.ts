@@ -32,7 +32,8 @@ export const daysBetween = (a: Date, b: Date): number => {
 export const formatCurrency = (n: number | null | undefined): string => {
   if (n === null || n === undefined || !Number.isFinite(n)) return '—';
   const v = n;
-  return '' + Math.round(v).toLocaleString('en-IN');
+  const sign = v < 0 ? '-' : '';
+  return sign + '₹' + Math.round(Math.abs(v)).toLocaleString('en-IN');
 };
 
 export const fmtPct = (n: number | null | undefined): string => {
@@ -265,6 +266,71 @@ export function computeBeta(portLevels: number[], benchLevels: number[]): number
 // historical contract: Date-object flows in, PERCENT out. Behavioral
 // change, deliberate and honest: flows with no root (e.g. all-same-sign)
 // now return null instead of the old bisection's arbitrary midpoint.
+export interface TwrrHolding {
+  symbol: string;
+  shares: number;
+  addedDate: string;
+}
+
+/**
+ * Time-weighted return across holding add-dates. The terminal mark uses
+ * the same marked quotes TOTAL P&L uses, so TWRR cannot print a history-
+ * close return that contradicts the marked book. Missing history with no
+ * live mark returns null (never a fabricated +0.00%).
+ */
+export function calcTWRRTotal(
+  holdings: TwrrHolding[],
+  endDate: Date,
+  historyBySymbol: Record<string, HistoryPoint[]>,
+  currentPriceBySymbol: Record<string, number | null | undefined> = {},
+): number | null {
+  if (holdings.length === 0) return null;
+
+  const flowDates = Array.from(new Set(
+    holdings
+      .map(h => toISODateOnly(parseDateSafe(h.addedDate)))
+      .filter(Boolean)
+  )).sort();
+
+  const dates = flowDates.map(d => parseDateSafe(d));
+  dates.push(endDate);
+  const endKey = toISODateOnly(endDate);
+
+  const valueAt = (d: Date, mode: 'le' | 'lt') => {
+    const ds = toISODateOnly(d);
+    let v = 0;
+    for (const h of holdings) {
+      const ad = toISODateOnly(parseDateSafe(h.addedDate));
+      const include = mode === 'le' ? (ad <= ds) : (ad < ds);
+      if (!include) continue;
+      const live = currentPriceBySymbol[h.symbol];
+      const useLive = ds === endKey && typeof live === 'number' && Number.isFinite(live) && live > 0;
+      const px = useLive ? live : closestClose(historyBySymbol[h.symbol], d);
+      if (px === null || !Number.isFinite(px) || px <= 0) continue;
+      v += h.shares * px;
+    }
+    return v;
+  };
+
+  let tw = 1;
+
+  for (let i = 0; i < dates.length - 1; i++) {
+    const d0 = dates[i];
+    const d1 = dates[i + 1];
+
+    const v0 = valueAt(d0, 'le');
+    if (v0 <= 0) continue;
+
+    const v1 = (i + 1 < dates.length - 1) ? valueAt(d1, 'lt') : valueAt(d1, 'le');
+    const r = (v1 - v0) / v0;
+    if (Number.isFinite(r)) tw *= (1 + r);
+  }
+
+  const pct = (tw - 1) * 100;
+  if (!Number.isFinite(pct) || pct === 0) return null;
+  return pct;
+}
+
 export function calcXIRR(cashflows: { date: Date; amount: number }[]): number | null {
   if (!Array.isArray(cashflows) || cashflows.length < 2) return null;
   const flows = cashflows

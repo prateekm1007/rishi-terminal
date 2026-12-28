@@ -82,9 +82,14 @@ export function generateStockDetail(stock: Stock): StockDetail {
   }
 
   const allStocks = Object.values(STOCKS);
-  const sectorPeers = allStocks.filter(
-    (s: any) => s.sector === stock.sector && s.symbol !== stock.symbol
-  );
+  // IT Services names share one peer group (TECHM ↔ TCS/INFY/WIPRO/HCLTECH/LTIM),
+  // not the first five registry rows in sector "IT" (Affle, Allsec, …).
+  const IT_SERVICES = ['TCS', 'INFY', 'WIPRO', 'HCLTECH', 'LTIM', 'TECHM'];
+  const sectorPeers = IT_SERVICES.includes(stock.symbol)
+    ? IT_SERVICES.filter((sym) => sym !== stock.symbol && STOCKS[sym]).map((sym) => STOCKS[sym])
+    : allStocks
+        .filter((s: any) => s.sector === stock.sector && s.symbol !== stock.symbol)
+        .sort((a: any, b: any) => (b.mktcap ?? 0) - (a.mktcap ?? 0));
 
   const peers: PeerStock[] = sectorPeers.slice(0, 5).map((s: any) => toPeerRow(s));
 

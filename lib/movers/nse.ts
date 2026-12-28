@@ -149,6 +149,9 @@ function rowsFromPayload(
     // (misreading them was the class of bug the #400 probe hardened
     // against).
     const pct = raw.pChange ?? raw.perChange;
+    const absRaw = raw.change ?? raw.netPrice ?? raw.net_price;
+    const absNum = absRaw == null ? NaN : Number(absRaw);
+    const changeAbs = Number.isFinite(absNum) ? absNum : null;
     // Volume: legacy `trade_quantity` or modern `totalTradedVolume`.
     const volume = raw.trade_quantity ?? raw.totalTradedVolume ?? null;
     if (price === undefined || !(price > 0)) continue;
@@ -160,6 +163,7 @@ function rowsFromPayload(
       name: null, // the panel joins the registry server-side
       price,
       changePct: pct,
+      changeAbs,
       volume: typeof volume === "number" && Number.isFinite(volume) ? volume : null,
       source: "nse-movers",
       observedAt,

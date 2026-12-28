@@ -41,10 +41,15 @@ export function formatAbsoluteNewsTime(pubDate: string): string | null {
 }
 
 export const FINANCE_NEWS_REGIONS = ['INDIA', 'GLOBAL', 'CRYPTO'] as const;
+export const PUBLIC_NEWS_REGIONS = ['INDIA', 'GLOBAL', 'CRYPTO', 'SPORTS'] as const;
 
 export function isFinanceNewsItem(item: { region?: string | null; category?: string | null }): boolean {
   if (item.region === 'SPORTS' || item.category === 'Cricket' || item.category === 'IPL') return false;
   return item.region === 'INDIA' || item.region === 'GLOBAL' || item.region === 'CRYPTO';
+}
+
+export function isPublicNewsItem(item: { region?: string | null }): boolean {
+  return item.region === 'INDIA' || item.region === 'GLOBAL' || item.region === 'CRYPTO' || item.region === 'SPORTS';
 }
 
 export function sanitizeNewsText(value: string): string {
@@ -53,15 +58,15 @@ export function sanitizeNewsText(value: string): string {
 
 export async function fetchAllNews(): Promise<LiveNewsItem[]> {
   try {
-    // Finance-only allowlist: /news no longer offers a SPORTS tab.
-    // The no-region aggregate is markets-only (homepage panel).
-    const res = await fetch('/api/news', {
+    // /news ALL includes Markets, Finance, and Sports (owner override
+    // 2026-12-28). The no-region server aggregate stays markets-only.
+    const res = await fetch('/api/news?region=ALL', {
       cache: 'no-store',
       signal: AbortSignal.timeout(12000),
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    const items = ((data.news as LiveNewsItem[]) || []).filter(isFinanceNewsItem);
+    const items = ((data.news as LiveNewsItem[]) || []).filter(isPublicNewsItem);
     return items.map((item) => ({
       ...item,
       headline: sanitizeNewsText(item.headline ?? ''),
@@ -82,7 +87,7 @@ export async function fetchNewsByRegion(region: string): Promise<LiveNewsItem[]>
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    return ((data.news as LiveNewsItem[]) || []).filter(isFinanceNewsItem).map((item) => ({
+    return ((data.news as LiveNewsItem[]) || []).filter(isPublicNewsItem).map((item) => ({
       ...item,
       headline: sanitizeNewsText(item.headline ?? ''),
       summary: sanitizeNewsText(item.summary ?? ''),

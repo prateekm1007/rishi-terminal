@@ -47,6 +47,8 @@ export interface BulkPriceEntry {
    *  a change the payload does not disclose is null, never a fabricated
    *  flat day (the old `previousClose || price` fallback is retired). */
   change: number | null;
+  /** Native absolute move from Yahoo regularMarketChange when disclosed. */
+  changeAbs: number | null;
   /** 24h volume when the upstream disclosed one, else null — null is NOT 0. */
   volume: number | null;
   /** T60.1 provenance: ORIGINAL upstream observation time (ISO), null if
@@ -94,6 +96,7 @@ function sparkMetaToEntry(
   return {
     price,
     change: parsed.change,
+    changeAbs: parsed.changeAbs ?? null,
     volume: Number.isFinite(volumeNum) ? volumeNum : null,
     observedAt: Number.isFinite(rt) && rt > 0 ? new Date(rt * 1000).toISOString() : null,
   };
@@ -292,7 +295,7 @@ async function fetchYahooPrice(
 
       console.log(`[Yahoo-Bulk] ${symbol} -> ${yahooSymbol} : ${price.toFixed(2)}`);
 
-      return { price, change, volume, observedAt };
+      return { price, change, changeAbs: parsed.changeAbs ?? null, volume, observedAt };
     } catch (err) {
       acc.attempts += 1;
       acc.failures += 1;

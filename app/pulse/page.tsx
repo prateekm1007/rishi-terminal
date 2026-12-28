@@ -565,17 +565,21 @@ export default function MarketPulsePage() {
               <div style={{ fontFamily: 'var(--font-serif)', fontSize: 18, color: 'var(--accent-gold)', letterSpacing: 2, fontWeight: 700, marginTop: 4 }}>
                 {regime.label || 'Not established'}
               </div>
-              <div style={{ marginTop: 6, fontSize: 12, color: 'var(--text-muted)' }}>Macro Regime: Not established</div>
+              <div style={{ marginTop: 6, fontSize: 12, color: 'var(--text-muted)' }}>Macro Regime: {regime.label || 'Not established'}</div>
               <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 6 }}>{regime.sublabel}</div>
             </div>
 
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 2, fontFamily: 'var(--font-mono)' }}>{t('pulse.consensusScore')}</div>
               <div style={{ marginTop: 4, fontSize: 16, fontWeight: 800, color: 'var(--info-cyan)', fontFamily: 'var(--font-mono)' }}>
-                {consensus.avgAgreement} / 100 · Disagreement Index: {consensus.spread}
+                {/not established/i.test(regime.label || 'Not established')
+                  ? '— UNAVAILABLE'
+                  : `${consensus.avgAgreement} / 100 · Disagreement Index: ${consensus.spread}`}
               </div>
               <div style={{ marginTop: 6, fontSize: 11, color: 'var(--text-secondary)' }}>
-                Council Consensus · {consensus.label}
+                {/not established/i.test(regime.label || 'Not established')
+                  ? 'Council Consensus withheld while the macro regime is not established'
+                  : `Council Consensus · ${consensus.label}`}
               </div>
             </div>
           </div>
@@ -686,7 +690,7 @@ export default function MarketPulsePage() {
                       fontFamily: 'var(--font-mono)',
                       color: ind.signal === 'bullish' ? 'var(--green)' : ind.signal === 'bearish' ? 'var(--red)' : 'var(--amber)'
                     }}>
-                      {ind.value === '—' ? '—' : `${ind.value}${ind.unit}`}
+                      {ind.value === '—' ? '—' : `${ind.value} ${ind.unit}`.trim()}
                     </div>
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1.6 }}>{ind.description}</div>
@@ -711,7 +715,8 @@ export default function MarketPulsePage() {
                       <div key={ind.code} style={{ padding: 12, border: '1px solid var(--border-subtle)', borderRadius: 8 }}>
                         <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 0.5, textTransform: 'uppercase' }}>{ind.label}</div>
                         <div style={{ fontSize: 18, fontWeight: 800, fontFamily: 'var(--font-mono)', color: 'var(--text-primary)', marginTop: 4 }}>
-                          {Number(ind.value).toFixed(ind.unit === 'USD Bn' ? 0 : 2)} <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{ind.unit}</span>
+                          {Number(ind.value).toFixed(ind.unit === 'USD Bn' ? 1 : 2)}{' '}
+                          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{ind.unit}</span>
                         </div>
                         <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>{ind.year}</div>
                       </div>
@@ -887,7 +892,7 @@ export default function MarketPulsePage() {
                 .filter((c: any) => activeLens === 'None' ? true : activeLens === 'All' || c.philosopher === activeLens || c.philosopher === 'All')
                 .map((c: any) => (
                   <div key={c.id} style={{ background: 'rgba(17,24,39,0.85)', border: '1px solid rgba(30,41,59,0.8)', borderRadius: 16, padding: 20, position: 'relative' }}>
-                    {c.regimeMatch && (
+                    {c.regimeMatch && !/not established/i.test(regime.label || '') && (
                       <div style={{ position: 'absolute', top: 12, right: 12, fontSize: 9, color: 'var(--green)', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', padding: '4px 10px', borderRadius: 999, fontWeight: 700 }}>
                         ✓ {t('pulse.evidence.regimeMatch')}
                       </div>
@@ -1025,10 +1030,19 @@ export default function MarketPulsePage() {
           <div>
             <div className="card-unified" style={{ padding: 20, marginBottom: 24 }}>
               <SectionTitle emoji="📈" title={t('pulse.breadth.title')} />
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 10, fontFamily: 'var(--font-mono)' }}>
+                {(() => {
+                  if (!breadth) return '—';
+                  const generated = typeof breadth.generatedAt === 'string' ? Date.parse(breadth.generatedAt) : NaN;
+                  const stale = Number.isFinite(generated) && Date.now() - generated > 90_000;
+                  return breadth.status === 'LIVE' && !stale ? 'LIVE' : 'CACHED';
+                })()}
+                {Array.isArray(breadth?.sectors) ? ` · ${breadth.sectors.length} sector rows` : ''}
+              </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 14 }}>
-                <StatBox label={t('pulse.breadth.advancing')} value={breadth?.breadth ? String(breadth.breadth.advances) : '—'} color="var(--green)" />
-                <StatBox label={t('pulse.breadth.declining')} value={breadth?.breadth ? String(breadth.breadth.declines) : '—'} color="var(--red)" />
-                <StatBox label={t('pulse.breadth.unchanged')} value={breadth?.breadth ? String(breadth.breadth.unchanged) : '—'} color="#818CF8" />
+                <StatBox label={t('pulse.breadth.advancing')} value={Array.isArray(breadth?.sectors) ? String(breadth.sectors.filter((s: any) => typeof s.changePct === 'number' && s.changePct > 0).length) : '—'} color="var(--green)" />
+                <StatBox label={t('pulse.breadth.declining')} value={Array.isArray(breadth?.sectors) ? String(breadth.sectors.filter((s: any) => typeof s.changePct === 'number' && s.changePct < 0).length) : '—'} color="var(--red)" />
+                <StatBox label={t('pulse.breadth.unchanged')} value={Array.isArray(breadth?.sectors) ? String(breadth.sectors.filter((s: any) => s.changePct === 0).length) : '—'} color="#818CF8" />
                 {/* R9 §17: indices with no disclosed change — counted, not
                     silently relabelled "unchanged". Rendered only when > 0. */}
                 {(breadth?.breadth?.unknown ?? 0) > 0 && (

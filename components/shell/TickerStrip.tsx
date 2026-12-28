@@ -25,7 +25,7 @@ export function TickerStrip() {
   const entries = Object.values(prices);
   const hasAny = entries.some((e) => typeof e?.price === "number" && e.price > 0);
   const state = aggregatePresentationState(entries);
-  const label = hasAny ? aggregateMarketLabel(entries) : "UNAVAILABLE MARKET DATA";
+  const label = hasAny ? aggregateMarketLabel(entries) : "MARKET DATA";
   const observation = observationFromAggregate(state, hasAny);
 
   return (
@@ -34,13 +34,19 @@ export function TickerStrip() {
         <StatusBadge axis="observation" status={observation} />
         <span className="shell-ticker-label whitespace-nowrap" data-ticker-label>{label}</span>
       </div>
-      <div className="shell-ticker-track min-w-0 flex-1 overflow-hidden" data-ticker-track>
+      <div
+        className="shell-ticker-track min-w-0 flex-1 overflow-x-auto overflow-y-hidden"
+        data-ticker-track
+        tabIndex={0}
+        role="region"
+        aria-label="Market ticker"
+      >
         <div className="shell-ticker-marquee">
           {TICKER_SYMS.map((sym) => {
             const face = tickerRowFace(prices[sym], { usd: USD.has(sym) });
             return (
               <span key={sym} className="shell-ticker-item" data-ticker-symbol={sym}>
-                <span className="shell-ticker-sym">{sym === "NIFTY50" ? "NIFTY 50" : sym}</span>
+                <span className="shell-ticker-sym">{sym === "NIFTY50" ? "NIFTY 50" : sym === "BANK_NIFTY" ? "BANK NIFTY" : sym}</span>
                 <span className="shell-ticker-val">{face.value}</span>
                 <span className="shell-ticker-chg">{face.change}</span>
                 <span className="shell-ticker-attr">{face.attribution}</span>

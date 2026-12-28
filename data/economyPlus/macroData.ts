@@ -72,7 +72,7 @@ export const MACRO_REGIME: MacroRegime = {
   sublabel: 'Policy rate · CPI · WPI · GDP all awaiting a datable source',
   color: '#6B7280',
   description:
-    'No regime call is made. The inputs this view needs — policy rate, CPI, WPI and GDP — have no licensed, datable source wired yet, and the retired static figures were wrong (the RBI raised to 6.00 % on 4 December; November CPI printed 6.17 %). Sector implications and regime-fit scores that depended on the old view are withheld until the inputs are sourced.',
+    'No regime call is made. The inputs this view needs — policy rate, CPI, WPI and GDP — have no licensed, datable source wired yet. Sector implications and regime-fit scores that depended on the old view are withheld until the inputs are sourced.',
   historicalAnalog: 'None — no live regime to anchor',
   analogPeriod: '—',
   implications: [
@@ -545,8 +545,7 @@ export interface DailyBriefSection {
 }
 
 export function getDailyBrief(): { date: string; headline: string; regimeLabel: string; sections: DailyBriefSection[] } {
-  const d = new Date(2026, 5, 15); // static reference date — never today-stamped
-  const dateStr = d.toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' }) + ' · STATIC REFERENCE (static briefing, not today)';
+  const dateStr = 'Archival static briefing · not today\'s brief · STATIC REFERENCE';
 
   return {
     date: dateStr,

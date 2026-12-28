@@ -7,7 +7,7 @@ import {
   presentationState,
   statusLabel,
   statusColor,
-  absChangeFromPercent,
+  displayedAbsChange,
   formatChangePair,
   observationLabel,
   observationLabelServer,
@@ -18,6 +18,7 @@ interface LiveEntry {
   price?: number;
   change?: number;
   changePercent24h?: number;
+  changeAbs?: number;
   source?: string;
   status?: string;
   /** The server's upstream observation time (ISO) — null when the
@@ -78,7 +79,11 @@ export function LivePriceWidget({ stock, initialEntry = null, renderedAtMs }: Li
       : null;
   const [displayPrice, setDisplayPrice]       = useState<number | null>(initialPrice);
   const [changePercent, setChangePercent]     = useState<number | null>(initialPct);
-  const [changeAbs, setChangeAbs]             = useState<number | null>(initialPct !== null && initialPrice !== null ? absChangeFromPercent(initialPrice, initialPct) : null);
+  const [changeAbs, setChangeAbs]             = useState<number | null>(
+    initialPrice !== null
+      ? displayedAbsChange(initialPrice, initialPct, initialEntry?.changeAbs)
+      : null,
+  );
   const [state, setState]                     = useState<PresentationState>(presentationState(initialEntry));
   const [source, setSource]                   = useState<string | undefined>(initialEntry?.source);
   const [loading, setLoading]                 = useState(false);
@@ -163,7 +168,7 @@ export function LivePriceWidget({ stock, initialEntry = null, renderedAtMs }: Li
           typeof entry.changePercent24h === 'number' ? entry.changePercent24h :
           typeof entry.change           === 'number' ? entry.change           : null;
         setChangePercent(pct);
-        setChangeAbs(pct !== null ? absChangeFromPercent(newPrice, pct) : null);
+        setChangeAbs(displayedAbsChange(newPrice, pct, entry.changeAbs));
         // Y3: keep the disclosed ISO so the stamp + market-state label can
         // re-render from the shared builder (the legacy lastUpdated Date
         // state is gone — no bare clock is rendered anywhere).

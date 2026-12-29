@@ -8,7 +8,7 @@ import { STORYBOOK_TIMEFRAMES, type StorybookAsset, type StorybookTimeframe } fr
 import { istDate, quoteText, type Pt } from '@/lib/storybook/facts';
 import type { HeroNarrative, Tr } from '@/lib/storybook/hero';
 import { rollUpAskRishiContext } from '@/lib/storybook/askRishi';
-import { seriesPath, storyEventContext, turningPoints, type StoryEvent } from '@/lib/storybook/storyEvents';
+import { placeStoryDots, seriesPath, STORY_CHART_LAYOUT, storyEventContext, type StoryEvent } from '@/lib/storybook/storyEvents';
 
 export interface ChartFacts { points: Pt[]; loading: boolean; error: string | null; source: string | null }
 export interface StoryModeProps {
@@ -26,18 +26,20 @@ export interface StoryModeProps {
 }
 type Selection = { kind: 'turn'; index: number } | { kind: 'event'; id: string };
 
-const W = 600, H = 220;
+const { w: W, h: H, pad } = STORY_CHART_LAYOUT;
 
 export function StoryMode({ asset, symbol, name, tr, accent, tf, onTf, chart, hero, verdict, verdictNote, events, beats, poll, onHandoff }: StoryModeProps) {
   const [sel, setSel] = useState<Selection | null>(null);
   const points = chart.points;
   // 22 viewBox units ≈ 12.5 CSS px at the dock's 340px width: the 24x24 dot targets
   // (see .sb-dot) at the series' extreme points stay inside the chart box's clip.
-  const path = seriesPath(points, W, H, 22);
-  const turns = turningPoints(points);
-  const firstT = points.length ? points[0].t : null, lastT = points.length ? points[points.length - 1].t : null;
-  const dated = events.filter((e) => e.t !== null);
-  const inRange = path && firstT !== null && lastT !== null ? dated.filter((e) => (e.t as number) >= firstT && (e.t as number) <= lastT) : [];
+  const path = seriesPath(points, W, H, pad);
+  const dated = events.filter((e): e is StoryEvent & { t: number } => e.t !== null);
+  // Dated events first, then the most prominent turning points — each only where its
+  // 24x24 target clears every dot already placed, at most 8 (placeStoryDots contract).
+  const dots = placeStoryDots(points, dated, STORY_CHART_LAYOUT);
+  const turns = dots.turns;
+  const inRange = dots.events;
   const nearest = (t: number) => { let bi = 0, bd = Infinity; points.forEach((p, i) => { const d = Math.abs(p.t - t); if (d < bd) { bd = d; bi = i; } }); return points[bi]; };
 
   let story: ReactNode = null;

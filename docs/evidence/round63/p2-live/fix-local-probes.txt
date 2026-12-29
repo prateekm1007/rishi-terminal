@@ -1,0 +1,31 @@
+# local build (af53c2ec): Story-chart dots against the series available here — desktop 1280 + mobile 390 (scripts/dots_probe.mjs)
+/crypto/BTC        desktop dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/crypto/BTC        mobile  dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/crypto/ETH        desktop dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/crypto/ETH        mobile  dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/crypto/SOL        desktop dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/crypto/SOL        mobile  dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/forex/EURUSD      desktop dots=2 (data-dots=2) kinds=1h/1l/0e size=24 minGap=180px [high/low 180x171] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/forex/EURUSD      mobile  dots=2 (data-dots=2) kinds=1h/1l/0e size=24 minGap=68px [high/low 68x65] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/commodities/GOLD  desktop dots=2 (data-dots=2) kinds=1h/0l/1e size=24 minGap=514px [high/event 514x235] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/commodities/GOLD  mobile  dots=2 (data-dots=2) kinds=1h/0l/1e size=24 minGap=196px [high/event 196x89] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/stock/RELIANCE    desktop dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/stock/RELIANCE    mobile  dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/bonds/IN10YS      desktop dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/bonds/IN10YS      mobile  dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+DOTS_PROBE_PASS (smallest gap 68px across routes × both viewports)
+
+# heavy gates at af53c2ec
+### HEAD af53c2ec on fix/p2-storybook-dock-turning-points
+      Tests  3749 passed (3749)
+VITEST_EXIT=0
+BUILD_EXIT=0
+ISR_EXIT=0
+/                       157.8 kB    200 kB   159.1 kB   OK  (11 scripts)
+/stocks                 159.9 kB    200 kB   162.9 kB   OK  (11 scripts)
+/stock/[symbol]         171.5 kB    200 kB   171.2 kB   OK  (13 scripts)
+BUDGET_EXIT=0
+server on 3102 status=200
+SMOKE_EXIT=0
+GATES_SCRIPT_EXIT=0
+  92 passed (1.6m)

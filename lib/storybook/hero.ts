@@ -4,7 +4,7 @@
 // caller's `tr`; clauses whose input is missing are DROPPED (hero) or say
 // "not observed" (beats). Nothing is invented; no clock, no randomness.
 import type { PresentationState } from '@/lib/pricePresentation';
-import { istStamp, pctOrDash, priceText, quoteText, type WindowFacts } from './facts';
+import { istStamp, pctOrDash, plainPct, priceText, quoteText, type WindowFacts } from './facts';
 import type { StorybookAsset } from './assetConfig';
 import type { Curve } from './yieldShock';
 
@@ -64,8 +64,8 @@ export function buildHero(asset: StorybookAsset, input: HeroInput, tr: Tr): Hero
     case 'crypto': {
       const d = input.dominance;
       if (d && d.value !== null) clauses.push(d.live
-        ? { template: 'c.dominanceLive', params: { value: String(d.value), source: d.source ?? '—', date: d.asOf ?? '—' } }
-        : { template: 'c.dominanceRef', params: { value: String(d.value) } });
+        ? { template: 'c.dominanceLive', params: { value: plainPct(d.value), source: d.source ?? '—', date: istStamp(d.asOf) ?? d.asOf ?? '—' } }
+        : { template: 'c.dominanceRef', params: { value: plainPct(d.value) } });
       const a = input.ath;
       if (a && a.fromAthPct !== null) clauses.push({ template: 'c.ath', params: { fromAth: pctOrDash(a.fromAthPct), ath: a.ath === null ? '—' : priceText('usd-crypto', a.ath) } });
       const m = input.ma200;
@@ -128,7 +128,7 @@ export function buildChapterBeats(asset: StorybookAsset, f: ChapterFacts, tr: Tr
   switch (asset) {
     case 'crypto': {
       const d = f.dominance;
-      cycle = d && d.value !== null ? tr('b.dominanceText', { value: String(d.value), source: d.live ? (d.source ?? '—') : tr('modules.reference') }) : (range ?? notObserved);
+      cycle = d && d.value !== null ? tr('b.dominanceText', { value: plainPct(d.value), source: d.live ? (d.source ?? '—') : tr('modules.reference') }) : (range ?? notObserved);
       break;
     }
     case 'bonds': cycle = slope ?? notObserved; break;

@@ -1,0 +1,10 @@
+/stock/RELIANCE    shell=mounted violations=1 [link-in-text-block(1)] contrastNodesInShell=0 pageErrors=0
+/crypto/BTC        shell=mounted violations=2 [color-contrast(14),target-size(78)] contrastNodesInShell=0 pageErrors=0
+/forex/EURUSD      shell=mounted violations=1 [color-contrast(3)] contrastNodesInShell=0 pageErrors=0
+/commodities/GOLD  shell=mounted violations=1 [color-contrast(8)] contrastNodesInShell=0 pageErrors=0
+/bonds/IN10YS      shell=mounted violations=1 [color-contrast(24)] contrastNodesInShell=0 pageErrors=0
+
+# attribution scan (same build, 19:15Z) — nodes INSIDE the Storybook shell
+/stock/RELIANCE link-in-text-block: nodes=1 inShell=0 — `p:nth-child(4) > a[href$="methodology"]` (legacy footer link)
+/crypto/BTC     target-size:       nodes=93 inShell=93 — `.sb-dot[data-dot-kind="high"|"low"]` "Target has insufficient size because it is partially obscured"
+/crypto/BTC     color-contrast:    nodes=14 inShell=0

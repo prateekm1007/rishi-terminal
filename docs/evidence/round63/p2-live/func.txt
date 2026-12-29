@@ -1,0 +1,26 @@
+/stock/RELIANCE    root=stocks/story/none dockTabAsk=true boxOnLoad="" handoffs=0
+   after first handoff: null
+   pro mode: handoffs=6 dockTabAsk=true
+   pro handoff → {"askTabSelected":"true","box":"KPI · 29 Dec 2026 · Price ₹1,221.00","posts":0}
+   console/page errors: 0
+/crypto/BTC        root=crypto/story/none dockTabAsk=true boxOnLoad="" handoffs=0
+   after first handoff: null
+   pro mode: handoffs=19 dockTabAsk=true
+   pro handoff → {"askTabSelected":"true","box":"KPI · 30 Dec 2026 · Price $47,870.71","posts":0}
+   console/page errors: 0
+/forex/EURUSD      root=forex/story/none dockTabAsk=true boxOnLoad="" handoffs=0
+   after first handoff: null
+   pro mode: handoffs=6 dockTabAsk=true
+   pro handoff → {"askTabSelected":"true","box":"KPI · 30 Dec 2026 · Rate 1.0635","posts":0}
+   console/page errors: 0
+/commodities/GOLD  root=commodities/story/none dockTabAsk=true boxOnLoad="" handoffs=0
+   after first handoff: null
+   pro mode: handoffs=21 dockTabAsk=true
+   pro handoff → {"askTabSelected":"true","box":"KPI · 30 Dec 2026 · Price 3,559.30 $/oz","posts":0}
+   console/page errors: 0
+/bonds/IN10YS      root=bonds/story/none dockTabAsk=true boxOnLoad="" handoffs=0
+   after first handoff: null
+   pro mode: handoffs=6 dockTabAsk=true
+   pro handoff → {"askTabSelected":"true","box":"KPI · 1 Aug 2026 · IN10YS 6.84%","posts":0}
+   bonds shock (mode=pro): load={"bps":"0","output":"0 bps","value":"0"} End={"bps":"100","output":"+100 bps","value":"100"} Home={"bps":"-100","output":"-100 bps","value":"-100"} +5×ArrowRight={"bps":"-75","output":"-75 bps","value":"-75"}
+   console/page errors: 0

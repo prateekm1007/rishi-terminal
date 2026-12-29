@@ -1,0 +1,10 @@
+200 desktop /stock/RELIANCE      console=['preload-warning'] pageerr=0 bad4xx5xx=0
+200 desktop /crypto/BTC          console=['preload-warning'] pageerr=0 bad4xx5xx=0
+200 desktop /forex/EURUSD        console=['preload-warning'] pageerr=0 bad4xx5xx=0
+200 desktop /commodities/GOLD    console=['preload-warning'] pageerr=0 bad4xx5xx=0
+200 desktop /bonds/IN10YS        console=['preload-warning'] pageerr=0 bad4xx5xx=0
+200 mobile  /stock/RELIANCE      console=['preload-warning'] pageerr=0 bad4xx5xx=0
+200 mobile  /crypto/BTC          console=['preload-warning'] pageerr=0 bad4xx5xx=0
+200 mobile  /forex/EURUSD        console=['preload-warning'] pageerr=0 bad4xx5xx=0
+200 mobile  /commodities/GOLD    console=['preload-warning'] pageerr=0 bad4xx5xx=0
+200 mobile  /bonds/IN10YS        console=['preload-warning'] pageerr=0 bad4xx5xx=0

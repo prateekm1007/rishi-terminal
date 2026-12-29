@@ -7,6 +7,14 @@ import type { FeedCategory, StorybookAsset } from './assetConfig';
 import { rollUpAskRishiContext } from './askRishi';
 
 export interface TurnPoint { t: number; v: number; kind: 'high' | 'low' }
+/** The Story chart's box in viewBox units and its pad (the same numbers StoryMode draws with). */
+export const STORY_CHART_LAYOUT = { w: 600, h: 220, pad: 22 } as const;
+/** Chart-dot contract (P2 follow-up, live BTC 1M chart showed 90+ overlapping dots):
+ *  the visible dot is a 24x24 CSS-px button (.sb-dot) and the box is ≥ 308 CSS px wide
+ *  on mobile, so one viewBox unit ≈ 0.51 CSS px there — two dots do not overlap when
+ *  they sit ≥ 47 units apart on at least one axis. At most 8 turning-point dots. */
+export const TURN_MAX_DOTS = 8;
+export const TURN_MIN_SEP_UNITS = 47;
 /** Local extrema of a series (strict on the left, non-strict on the right so
  *  a flat run yields one point). The neighbourhood is bounded by the series
  *  length so a short series still yields honest points. */
@@ -106,4 +114,55 @@ export function seriesPath(points: ReadonlyArray<{ t: number; v: number }>, w: n
   const line = f.map((p, i) => `${i ? 'L' : 'M'}${xs(p.t).toFixed(1)},${ys(p.v).toFixed(1)}`).join(' ');
   const area = `${line} L${xs(f[f.length - 1].t).toFixed(1)},${h} L${xs(f[0].t).toFixed(1)},${h} Z`;
   return { line, area, xs, ys };
+}
+
+/** Local swing size of an extremum: how far a high sits above the lowest point (a low:
+ *  below the highest) within `window` bars either side — the ranking used to pick dots. */
+function prominence(valid: ReadonlyArray<{ t: number; v: number }>, at: TurnPoint, window: number): number {
+  const i = valid.findIndex((p) => p.t === at.t);
+  if (i < 0) return 0;
+  const k = Math.max(1, Math.min(window, Math.floor((valid.length - 1) / 2)));
+  let ext = at.kind === 'high' ? Infinity : -Infinity;
+  for (let j = Math.max(0, i - k); j <= Math.min(valid.length - 1, i + k); j++) {
+    if (j === i) continue;
+    const v = valid[j].v;
+    ext = at.kind === 'high' ? Math.min(ext, v) : Math.max(ext, v);
+  }
+  return at.kind === 'high' ? at.v - ext : ext - at.v;
+}
+/** The dots the Story chart draws: dated events inside the series range keep theirs
+ *  first (in order), then the MOST PROMINENT local extrema — each only where its 24x24
+ *  target clears every dot already placed (TURN_MIN_SEP_UNITS on at least one axis),
+ *  at most TURN_MAX_DOTS. Pure: every position comes from the series' own scale. */
+export function placeStoryDots<E extends { id: string; t: number }>(
+  points: ReadonlyArray<{ t: number; v: number }> | null | undefined,
+  events: ReadonlyArray<E> | null | undefined,
+  layout: { w: number; h: number; pad: number } = STORY_CHART_LAYOUT,
+  window = 5,
+): { turns: TurnPoint[]; events: E[] } {
+  const valid = (Array.isArray(points) ? points : []).filter((p) => p && Number.isFinite(p.t) && Number.isFinite(p.v));
+  const scale = valid.length ? seriesPath(valid, layout.w, layout.h, layout.pad) : null;
+  if (!scale) return { turns: [], events: [] };
+  const firstT = valid[0].t, lastT = valid[valid.length - 1].t;
+  const nearest = (t: number) => { let bi = 0, bd = Infinity; valid.forEach((p, i) => { const d = Math.abs(p.t - t); if (d < bd) { bd = d; bi = i; } }); return valid[bi]; };
+  const taken: Array<{ x: number; y: number }> = [];
+  const free = (x: number, y: number) => taken.every((o) => Math.abs(x - o.x) >= TURN_MIN_SEP_UNITS || Math.abs(y - o.y) >= TURN_MIN_SEP_UNITS);
+  const kept: E[] = [];
+  for (const e of Array.isArray(events) ? events : []) {
+    if (!e || !Number.isFinite(e.t) || e.t < firstT || e.t > lastT) continue;
+    const p = nearest(e.t); const x = scale.xs(p.t), y = scale.ys(p.v);
+    if (!free(x, y)) continue;
+    taken.push({ x, y }); kept.push(e);
+  }
+  const cands = turningPoints(valid, window)
+    .map((c) => ({ c, x: scale.xs(c.t), y: scale.ys(c.v), p: prominence(valid, c, window) }))
+    .sort((a, b) => b.p - a.p || a.c.t - b.c.t);
+  const turns: TurnPoint[] = [];
+  for (const cd of cands) {
+    if (turns.length >= TURN_MAX_DOTS) break;
+    if (!free(cd.x, cd.y)) continue;
+    taken.push({ x: cd.x, y: cd.y }); turns.push(cd.c);
+  }
+  turns.sort((a, b) => a.t - b.t);
+  return { turns, events: kept };
 }

@@ -31,7 +31,7 @@ export interface MoverRowFace {
   priceText: string;
   /** "▲ +4.31% (+12.20)" — or "—" when no change was disclosed. */
   changeText: string;
-  /** "NSE (unofficial) · Tue 13 Oct, 15:45 IST" | "Source · —" |
+  /** "NSE · Tue 13 Oct, 15:45 IST" | "Source · —" |
    *  "no source yet". */
   attribution: string;
   /** Direction for colouring; null = neutral. */
@@ -122,7 +122,7 @@ export function moversDerivationLine(
  *  name, so the footnote maps ids itself.) */
 export function transportName(source: string): string {
   const s = source.toLowerCase();
-  if (s === "yahoo" || s.startsWith("yahoo-") || s.startsWith("yahoo_")) return "Yahoo Finance (unofficial)";
+  if (s === "yahoo" || s.startsWith("yahoo-") || s.startsWith("yahoo_")) return "Yahoo Finance";
   if (s === "nse" || s.startsWith("nse-")) return "NSE";
   if (s === "coingecko" || s.startsWith("coingecko-")) return "CoinGecko";
   return source.toUpperCase();

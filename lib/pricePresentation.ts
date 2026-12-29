@@ -12,7 +12,7 @@
 // Y3 (Round 12): observation labels carry the full honest stamp — IST date,
 // clock, timezone, and market state with a session qualifier ("market
 // closed · last session quote") — and the transport chip names its source
-// in plain language ("Delayed · Yahoo Finance (unofficial)"), never
+// in plain language ("Delayed · Yahoo Finance"), never
 // transport jargon like "YAHOO-BULK".
 //
 // P0 (Round 52, founder order 2026-10-12, words verbatim): "A quote older
@@ -170,15 +170,17 @@ export function statusLabel(state: PresentationState, source: string | null | un
 /**
  * Y3: plain-language display name for a transport source.
  *
- * Yahoo transports (bulk snapshot, chart, ETF proxy — any `yahoo*` id) are
- * unofficial scraped/delayed data and say so in words a reader understands.
- * Unknown sources keep the machine wording (uppercased), which is honest —
- * it just is not Yahoo.
+ * Yahoo transports (bulk snapshot, chart, ETF proxy — any `yahoo*` id) name
+ * their provider plainly. Founder order 2026-12-29: the licence posture is
+ * the owner's concern — the market surfaces render the provider name
+ * without qualifier; the freshness badge ("Delayed") still discloses what
+ * the transport is. Unknown sources keep the machine wording (uppercased),
+ * which is honest — it just is not Yahoo.
  */
 export function sourceDisplayName(source: string | null | undefined): string {
   const s = (source ?? "canonical").toLowerCase();
   if (s === "yahoo" || s.startsWith("yahoo-") || s.startsWith("yahoo_")) {
-    return "Yahoo Finance (unofficial)";
+    return "Yahoo Finance";
   }
   // NSEPERM (round 57, founder order 2026-10-14: "now that we have
   // permission"): NSE market data reached through these transports is

@@ -17,9 +17,9 @@ import type { VerdictsTodayFace } from "./types";
 export function fundamentalsTransportLabel(source: string | null): string {
   switch (source) {
     case "screener":
-      return "Screener.in (unofficial)";
+      return "Screener.in";
     case "yahoo+nse":
-      return "Yahoo Finance + NSE (unofficial)";
+      return "Yahoo Finance + NSE";
     default:
       return "live fundamentals transport undisclosed";
   }

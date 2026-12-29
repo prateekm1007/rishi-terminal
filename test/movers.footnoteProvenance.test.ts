@@ -20,7 +20,7 @@ describe('movers footnote — provenance follows the feed object', () => {
   });
 
   it('Yahoo-sourced rows are credited to Yahoo', () => {
-    expect(moversListDerivationLine(5, ['yahoo'])).toContain('via Yahoo Finance (unofficial)');
+    expect(moversListDerivationLine(5, ['yahoo'])).toContain('via Yahoo Finance');
   });
 
   it('no source on any row says so plainly (no invented transport)', () => {
@@ -34,6 +34,6 @@ describe('movers footnote — provenance follows the feed object', () => {
   });
 
   it('mixed sources are both named, in first-seen order, once each', () => {
-    expect(transportPhrase(['nse', 'yahoo', 'nse'])).toBe('via NSE and Yahoo Finance (unofficial)');
+    expect(transportPhrase(['nse', 'yahoo', 'nse'])).toBe('via NSE and Yahoo Finance');
   });
 });

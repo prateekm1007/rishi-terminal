@@ -479,7 +479,7 @@ describe("TODAY-VERDICTS — the Today panel rows", () => {
     expect(html).toContain("data-today-verdicts-count");
     expect(html).toContain("Verdicts produced today:");
     expect(html).toContain("RELIANCE");
-    expect(html).toContain("Screener.in (unofficial)");
+    expect(html).toContain("Screener.in");
     expect(html).toContain("candidate set: RELIANCE, TCS, INFY, ITC, HDFCBANK");
     expect(html).toContain("not investment advice");
     // the tracking row: the STARTED state

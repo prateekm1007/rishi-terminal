@@ -287,8 +287,9 @@ export function indexStripFallbackFace(
   };
 }
 
-/** "yahoo-bulk" → "Source: Yahoo Finance (unofficial)"; already-prefixed
- *  labels pass through unchanged. */
+/** "yahoo-bulk" → "Source: Yahoo Finance"; already-prefixed labels pass
+ *  through unchanged (founder order 2026-12-29: no qualifier on market
+ *  surfaces — the licence posture is the owner's concern). */
 function attributionLabel(source: string): string {
   const display = sourceDisplayName(source);
   return display.startsWith("Source:") ? display : `Source: ${display}`;

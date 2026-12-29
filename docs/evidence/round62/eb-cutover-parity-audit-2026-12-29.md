@@ -30,7 +30,7 @@ Headless-browser crawl (Chromium, 1280x900) over the ten routes the auditor name
 
 ## Open items observed on this build (fixes in flight, not regressions)
 
-- `/api/version` still `a7799e47` — correct: the same-day merge `76243ff7` (#620) is workflows-only and does not redeploy.
+- `/api/version` read `a7799e47` at audit time (06:29:46Z); the same-day merge `76243ff7` (#620, workflows-only) DID trigger the ECS deploy workflow (#46, success 06:26:56Z — correction: the ignored-build-step exemption is a Vercel-CI convention, not this repo's ECS path), and the rollout completed after the crawl: `/api/version` → `76243ff7` at 06:38:21Z. App code is identical between the two SHAs (the merge touches `.github/workflows/` only), so every finding above applies to the deployed build either way.
 - Tile stamps on `/` range 11:30-11:45 IST with one tile at 03:06 IST — the slice-0-only tile ride (15-minute cadence) is still this build's behavior; **#623** warms tiles on every tick.
 - `/stocks` screenable count still grows with the overlay fill (`40 → 47 of 898` in 75 s, observed 10:52-10:53 IST) — the per-bundle overlay store is this build's behavior; **#621** makes the store globalThis-shared and re-carries the fundamentals leg every tick.
 - `/stock/INFY?_rsc` prefetch **did not reproduce** the morning 500 (page 200; the `_rsc` probe answers 307 today). Kept on #619's list as intermittent (P1-14).

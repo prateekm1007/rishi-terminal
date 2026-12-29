@@ -1,0 +1,30 @@
+== stocks 3MINDIA tf=10m -> HTTP 200 · cache-control: public, max-age=0, s-maxage=60, stale-while-revalidate=60 · 0.09s
+   source='delayed' sourceLabel='Yahoo Finance · delayed · 5m bars rolled to 10m' bars=38
+   first bar keys=['c', 'h', 'l', 'label', 'o', 'ts', 'v'] · first={"ts": 1798515900000, "label": "09:15", "o": 27405, "h": 27525, "l": 27395, "c": 27500, "v": 75}
+   timestamps strictly ascending: True · o/h/l/c/v numeric: True · last 3: 15:05 o27040 h27115 l27030 c27070 v186 | 15:15 o27060 h27200 l27025 c27055 v289 | 15:25 o27055 h27165 l27020 c27165 v187
+   tf=30m -> HTTP 200 · source='delayed' bars=13 · cache-control: public, max-age=0, s-maxage=60, stale-while-revalidate=60
+      rollup vs 10m members: checked=12 mismatched=0 skipped(incomplete/last-forming)=1
+   tf=1H -> HTTP 200 · source='delayed' bars=7 · cache-control: public, max-age=0, s-maxage=60, stale-while-revalidate=60
+      rollup vs 10m members: checked=6 mismatched=0 skipped(incomplete/last-forming)=1
+   tf=4H -> HTTP 200 · source='delayed' bars=2 · cache-control: public, max-age=0, s-maxage=60, stale-while-revalidate=60
+      rollup vs 10m members: checked=1 mismatched=0 skipped(incomplete/last-forming)=1
+== crypto BTC tf=10m -> HTTP 200 · cache-control: public, max-age=0, s-maxage=60, stale-while-revalidate=60 · 0.06s
+   source='delayed' sourceLabel='Yahoo Finance · delayed · 5m bars rolled to 10m' bars=42
+   first bar keys=['c', 'h', 'l', 'label', 'o', 'ts', 'v'] · first={"ts": 1798544400000, "label": "29 Dec 17:10", "o": 48284.23828125, "h": 48389.73828125, "l": 48252.91015625, "c": 48278.30078125, "v": 381177856}
+   timestamps strictly ascending: True · o/h/l/c/v numeric: True · last 3: 29 Dec 23:40 o48000 h48084.23828125 l47847.828125 c47910.9296875 v160839680 | 29 Dec 23:50 o47896.25 h47908.73828125 l47754.91015625 c47796 v124899328 | 30 Dec 00:00 o47810.921875 h47877.62890625 l47775.58984375 c47832.83984375 v649730048
+   tf=30m -> HTTP 200 · source='delayed' bars=14 · cache-control: public, max-age=0, s-maxage=60, stale-while-revalidate=60
+      rollup vs 10m members: checked=13 mismatched=0 skipped(incomplete/last-forming)=1
+   tf=1H -> HTTP 200 · source='delayed' bars=7 · cache-control: public, max-age=0, s-maxage=60, stale-while-revalidate=60
+      rollup vs 10m members: checked=6 mismatched=0 skipped(incomplete/last-forming)=1
+   tf=4H -> HTTP 200 · source='delayed' bars=2 · cache-control: public, max-age=0, s-maxage=60, stale-while-revalidate=60
+      rollup vs 10m members: checked=1 mismatched=0 skipped(incomplete/last-forming)=1
+== forex EUR/USD tf=10m -> HTTP 200 · cache-control: public, max-age=0, s-maxage=60, stale-while-revalidate=60 · 0.06s
+   source='delayed' sourceLabel='Yahoo Finance · delayed · 5m bars rolled to 10m' bars=42
+   first bar keys=['c', 'h', 'l', 'label', 'o', 'ts', 'v'] · first={"ts": 1798544400000, "label": "29 Dec 17:10", "o": 1.0691757202148438, "h": 1.069290041923523, "l": 1.0690613985061646, "c": 1.0690613985061646, "v":
+   timestamps strictly ascending: True · o/h/l/c/v numeric: True · last 3: 29 Dec 23:40 o1.063151240348816 h1.0633772611618042 l1.063151240348816 c1.0633772611618042 v0 | 29 Dec 23:50 o1.06326425075531 h1.06326425075531 l1.063151240348816 c1.06326425075531 v0 | 30 Dec 00:00 o1.06326425075531 h1.06326425075531 l1.062925100326538 c1.063151240348816 v0
+   tf=30m -> HTTP 200 · source='delayed' bars=14 · cache-control: public, max-age=0, s-maxage=60, stale-while-revalidate=60
+      rollup vs 10m members: checked=13 mismatched=0 skipped(incomplete/last-forming)=1
+   tf=1H -> HTTP 200 · source='delayed' bars=7 · cache-control: public, max-age=0, s-maxage=60, stale-while-revalidate=60
+      rollup vs 10m members: checked=6 mismatched=0 skipped(incomplete/last-forming)=1
+   tf=4H -> HTTP 200 · source='delayed' bars=2 · cache-control: public, max-age=0, s-maxage=60, stale-while-revalidate=60
+      rollup vs 10m members: checked=1 mismatched=0 skipped(incomplete/last-forming)=1

@@ -37,6 +37,31 @@ import holidaysData from "@/data/nse-holidays.json";
 export const NSE_OPEN_MIN = 9 * 60 + 15; // 09:15 IST
 export const NSE_CLOSE_MIN = 15 * 60 + 30; // 15:30 IST
 
+/** POST-CLOSE CAPTURE WINDOW (issue #619 item 4 — "closing prices are not
+ *  captured"). The closing tick (EventBridge warm-c) fires at 15:30:00 IST
+ *  — the very instant `marketState` flips to closed — so the market-hours
+ *  gate no-op'd it ("skipped: market closed") and the last snapshot stayed
+ *  at the previous in-session tick (15:15), never the close. On a trading
+ *  day the warmer therefore keeps working for this many minutes PAST the
+ *  close: the quotes fetched in the window ARE the session's final prices,
+ *  and the cache's closed-market freshness rule (lib/quoteCache
+ *  `closedMarketRowFresh`) re-observes any pre-close row exactly once in
+ *  the same window, so the first serve after the close captures it too. */
+export const POST_CLOSE_CAPTURE_MIN = 30;
+
+/** PURE: is `nowMs` inside the post-close capture window of a trading day
+ *  (Mon-Fri, non-holiday, 15:30 <= IST < 16:00)? */
+export function isPostCloseCaptureWindow(nowMs: number = Date.now()): boolean {
+  const ist = istParts(nowMs);
+  const weekday = ist.weekday >= 1 && ist.weekday <= 5;
+  if (!weekday) return false;
+  if (holidaysForYear(ist.year).has(ist.isoDate)) return false;
+  return (
+    ist.minutesFromMidnight >= NSE_CLOSE_MIN &&
+    ist.minutesFromMidnight < NSE_CLOSE_MIN + POST_CLOSE_CAPTURE_MIN
+  );
+}
+
 /** The sourced NSE closed days for ONE calendar year — built from the
  *  per-year arrays in data/nse-holidays.json (2026 + 2027 adopted; the
  *  same file the post-deploy probe reads). A year with no adopted facts

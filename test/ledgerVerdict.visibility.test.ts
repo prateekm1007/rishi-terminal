@@ -25,7 +25,7 @@ const VERDICT: ProducedVerdict = {
   fieldSources: { pe: 'live', roe: 'live' },
   fieldValues: { pe: 24.1, roe: 31 },
   engineVersion: 'rishi-merit-v1',
-  fundamentalsSource: 'Screener.in (unofficial)',
+  fundamentalsSource: 'Fundamentals Feed',
   baseline: { price: 1500.5, source: 'yahoo-bulk', observedAt: '2026-12-27T05:00:00.000Z' },
   producedAt: '2026-12-27T05:31:00.000Z',
   istDate: '2026-12-27',
@@ -42,7 +42,7 @@ describe('LedgerVerdictCard — the record the home page counted, on the page it
   });
 
   it('names the transport that served the inputs, official or not', () => {
-    expect(html).toContain('Screener.in (unofficial)');
+    expect(html).toContain('Fundamentals Feed');
     expect(html).toContain('engine rishi-merit-v1');
   });
 

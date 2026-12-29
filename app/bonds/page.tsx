@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { BONDS } from '../../data/bonds';
+import { BONDS, type Bond } from '../../data/bonds';
 import { useLanguage } from '../../lib/language';
 import { useLivePrices } from '../../hooks/useLivePrices';
 import { bondMaturityState } from '../../lib/bonds/maturity';
@@ -67,7 +67,15 @@ export default function BondsPage() {
   // whether its YTM is live or the static reference value, and a matured
   // instrument is explicitly labelled (IN91DTB matured 2026-08-15 — the
   // date is derived, never re-hardcoded and never silently replaced).
-  const enrichedBonds = useMemo(() => {
+  type EnrichedBond = Bond & {
+    ytm: number | null;
+    change24h: number | null;
+    ytmIsLive: boolean;
+    ytmIsCached: boolean;
+    ytmIsStatic: boolean;
+    maturity: 'active' | 'matured';
+  };
+  const enrichedBonds = useMemo((): EnrichedBond[] => {
     return bondList.map(bond => {
       const liveData = prices[bond.symbol];
       // G6: a live entry without a price observation is NOT a live yield —
@@ -85,6 +93,26 @@ export default function BondsPage() {
           change24h: liveData!.change,
           ytmIsLive: ytmState === 'live',
           ytmIsCached: ytmState === 'cached' || ytmState === 'delayed' || ytmState === 'research',
+          ytmIsStatic: false,
+          maturity: bondMaturityState(bond.maturityDate),
+        };
+      }
+      // FOUNDER ORDER 2026-12-29 (data-wiring audit): a STATIC reference
+      // yield now RENDERS — the C35 reference value travels on
+      // `referencePrice` and is shown with the REFERENCE chip. It stays
+      // OUT of the live/cached average (AUDIT P0: averages are over
+      // observed yields only) and is never presented as a live print.
+      if (ytmState === 'static') {
+        const refYield = typeof liveData?.referencePrice === 'number' && Number.isFinite(liveData.referencePrice)
+          ? liveData.referencePrice
+          : null;
+        return {
+          ...bond,
+          ytm: refYield,
+          change24h: null,
+          ytmIsStatic: true,
+          ytmIsLive: false,
+          ytmIsCached: false,
           maturity: bondMaturityState(bond.maturityDate),
         };
       }
@@ -101,11 +129,12 @@ export default function BondsPage() {
             change24h: null,
             ytmIsLive: false,
             ytmIsCached: true,
+            ytmIsStatic: false,
             maturity: bondMaturityState(bond.maturityDate),
           };
         }
       }
-      return { ...bond, change24h: null, ytmIsLive: false, ytmIsCached: false, maturity: bondMaturityState(bond.maturityDate) };
+      return { ...bond, change24h: null, ytmIsLive: false, ytmIsCached: false, ytmIsStatic: false, maturity: bondMaturityState(bond.maturityDate) };
     });
   }, [prices, bondList, macro]);
 
@@ -173,7 +202,7 @@ export default function BondsPage() {
       color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.2)',
       chip: observedYtms.length > 0 ? `${cachedYtms.length === 0 ? 'LIVE' : 'CACHED'} ${observedYtms.length}/${enrichedBonds.length}` : 'UNAVAILABLE',
       chipState: observedYtms.length > 0 ? (cachedYtms.length === 0 ? 'live' : 'cached') : 'reference',
-      title: observedYtms.length > 0 ? `Average over observed yields only (${liveYtms.length} live, ${cachedYtms.length} cached stored)` : 'No observed yields — static reference yields withheld (AUDIT P0)',
+      title: observedYtms.length > 0 ? `Average over observed yields only (${liveYtms.length} live, ${cachedYtms.length} cached stored)` : 'No observed yields — static reference yields shown per row, excluded from the average (AUDIT P0)',
     },
     {
       label: t('bonds.avgDuration'), count: '—',
@@ -213,7 +242,7 @@ export default function BondsPage() {
                 </div>
               ) : (
                 <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
-                  No live observations — static reference yields withheld
+                  No live observations — static reference yields shown
                 </div>
               )}
             </div>
@@ -270,9 +299,9 @@ export default function BondsPage() {
       {/* Error Banner */}
       {error && (
         <div className="content-wrapper" style={{ padding: '12px 24px' }}>
-          <div style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 8, padding: '10px 16px', fontSize: 12, color: 'var(--accent-red)' }}>
-            Error: {error} — live bond yields unavailable (static reference yields withheld)
-          </div>
+            <div style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 8, padding: '10px 16px', fontSize: 12, color: 'var(--accent-red)' }}>
+              Error: {error} — live bond yields unavailable (static reference yields shown)
+            </div>
         </div>
       )}
 
@@ -393,8 +422,8 @@ export default function BondsPage() {
                       </span>
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', fontWeight: 700, fontSize: 16, color: ytmColor(bond.ytm), fontFamily: 'monospace' }}>
-                      {(bond.ytmIsLive || bond.ytmIsCached) && bond.ytm !== null ? `${bond.ytm.toFixed(2)}%${bond.maturity === 'matured' ? ' (at maturity)' : ''}` : '—'}
-                      <ProvenanceChip state={chipStateForPresentation(bond.ytmIsLive ? 'live' : bond.ytmIsCached ? 'cached' : 'static')} title={bond.ytmIsLive ? 'Live yield observation' : bond.ytmIsCached ? 'Cached stored yield — a replay, not a fresh observation' : 'Live yield unavailable — static reference yield withheld (AUDIT P0)'} />
+                      {bond.ytm !== null ? `${bond.ytm.toFixed(2)}%${bond.maturity === 'matured' ? ' (at maturity)' : ''}` : '—'}
+                      <ProvenanceChip state={chipStateForPresentation(bond.ytmIsLive ? 'live' : bond.ytmIsCached ? 'cached' : 'static')} title={bond.ytmIsLive ? 'Live yield observation' : bond.ytmIsCached ? 'Cached stored yield — a replay, not a fresh observation' : bond.ytmIsStatic ? 'Static reference yield — illustrative, not a live observation' : 'Live yield unavailable — no observation for this instrument'} />
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
                       {new Date(bond.maturityDate).toLocaleDateString('en-IN', { year: 'numeric', month: 'short' })}

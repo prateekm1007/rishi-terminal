@@ -22,7 +22,7 @@ const FACE: IndexStripRowFace = {
   symbol: 'NIFTY 50',
   valueText: '25,280.40',
   changeText: '+0.42%',
-  sourceLabel: 'Source: Yahoo Finance (unofficial)',
+  sourceLabel: 'Source: Market Data',
   asOfText: '15:30 IST',
 };
 
@@ -36,7 +36,7 @@ describe('indexStripFallbackFace — fail-closed mapping of a quote entry', () =
     });
     expect(face?.valueText).toBe('25,280.40');
     expect(face?.changeText).toBe('+0.42%');
-    expect(face?.sourceLabel).toBe('Source: Yahoo Finance (unofficial)');
+    expect(face?.sourceLabel).toBe('Source: Market Data');
   });
 
   it('uses the NSE wording when NSE actually served the value', () => {
@@ -81,7 +81,7 @@ describe('IndexStripPanel — one NIFTY 50 level per page', () => {
       React.createElement(IndexStripPanel, { indices: null, fallback: [FACE] }),
     );
     expect(html).toContain('25,280.40');
-    expect(html).toContain('Source: Yahoo Finance (unofficial)');
+    expect(html).toContain('Source: Market Data');
     expect(html).toContain('data-index-fallback="NIFTY 50"');
     // the split-state wording must be gone for that slot
     expect(html).not.toContain('NIFTY 50 — no NSE observation yet');

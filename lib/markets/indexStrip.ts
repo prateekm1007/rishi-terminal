@@ -287,8 +287,10 @@ export function indexStripFallbackFace(
   };
 }
 
-/** "yahoo-bulk" → "Source: Yahoo Finance (unofficial)"; already-prefixed
- *  labels pass through unchanged. */
+/** "yahoo-bulk" → "Source: Market Data"; already-prefixed
+ *  labels pass through unchanged. (Founder order 2026-12-29: the fallback
+ *  attribution speaks the professional class vocabulary — the licensed
+ *  NSE/BSE legs keep their licence-prescribed "Source: NSE"/"Source: BSE".) */
 function attributionLabel(source: string): string {
   const display = sourceDisplayName(source);
   return display.startsWith("Source:") ? display : `Source: ${display}`;

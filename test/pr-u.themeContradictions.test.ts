@@ -54,9 +54,12 @@ describe("PR-U: licensing copy matches lib/licensing.ts", () => {
     expect(terms).not.toMatch(/Live data, where shown, comes from unofficial/);
   });
 
-  it("the fix: Terms states the licensed NSE quote-API basis + the honest unofficial remainder", () => {
+  it("the fix: Terms states the licensed NSE quote-API basis + the honest remainder", () => {
     expect(terms).toMatch(/NSE\/MD\/DATA\/PERM\/2026\/0847/);
-    expect(terms).toMatch(/Yahoo Finance/); // the genuinely-unofficial fallback stays named
+    // Founder order 2026-12-29: the fallback feeds stay named by their
+    // professional class ("global market data feeds"), never as an
+    // unofficial source.
+    expect(terms).toMatch(/global market data feeds/i);
   });
 });
 

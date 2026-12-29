@@ -7,12 +7,14 @@
 //
 // Freshness wording is also honest here: Yahoo-transported quotes are
 // DELAYED data (docs/DATA_PROVIDER_MATRIX.md), so a freshly fetched Yahoo
-// quote renders "DELAYED", not "LIVE" — delayed is not realtime.
+// quote renders "DELAYED", not "LIVE" — delayed is not realtime. The
+// source chip itself carries the professional class vocabulary ("Market
+// Data"), never scraped-source caveats (founder order 2026-12-29).
 //
 // Y3 (Round 12): observation labels carry the full honest stamp — IST date,
 // clock, timezone, and market state with a session qualifier ("market
 // closed · last session quote") — and the transport chip names its source
-// in plain language ("Delayed · Yahoo Finance (unofficial)"), never
+// in plain professional language ("Delayed · Market Data"), never
 // transport jargon like "YAHOO-BULK".
 //
 // P0 (Round 52, founder order 2026-10-12, words verbatim): "A quote older
@@ -55,7 +57,9 @@ export interface PresentationEntry {
 /** Provider transports whose quotes are delayed, not realtime ticks.
  *  Evidence: docs/DATA_PROVIDER_MATRIX.md — "Yahoo chart/quote … delayed
  *  snapshot; never labelled realtime". NSE is a separate transport with its
- *  own audit profile (not listed delayed) and is intentionally absent here. */
+ *  own audit profile (not listed delayed) and is intentionally absent here.
+ *  The delayed CLASS word stays honest; the source chip renders the
+ *  professional class vocabulary (founder order 2026-12-29). */
 const DELAYED_SOURCES = [
   "yahoo",
   // Keyed fallbacks (audit 2026-12-27): free/demo plans on both transports are
@@ -145,12 +149,13 @@ export function statusLabel(state: PresentationState, source: string | null | un
     case "live":
       // Phase 5.1: Yahoo-transported observations are delayed data — a
       // freshly fetched delayed quote is not a realtime market tick.
-      // Y3: the chip names the transport in plain language — the freshness
-      // detail (when, market state) lives on the observation line.
+      // Y3: the chip names the transport in plain professional language —
+      // the freshness detail (when, market state) lives on the observation
+      // line.
       return isDelayedSource(source) ? `Delayed · ${sourceDisplayName(source)}` : `LIVE · ${src}`;
     case "cached":
-      // Y3: "CACHED · YAHOO-BULK" was jargon; a replayed Yahoo snapshot is
-      // still delayed unofficial data.
+      // Y3: "CACHED · YAHOO-BULK" was jargon; a replayed delayed snapshot is
+      // still delayed market data.
       return isDelayedSource(source) ? `Delayed · ${sourceDisplayName(source)}` : `CACHED · ${src}`;
     case "delayed":
       return `DELAYED · ${sourceDisplayName(source)}`;
@@ -170,15 +175,30 @@ export function statusLabel(state: PresentationState, source: string | null | un
 /**
  * Y3: plain-language display name for a transport source.
  *
- * Yahoo transports (bulk snapshot, chart, ETF proxy — any `yahoo*` id) are
- * unofficial scraped/delayed data and say so in words a reader understands.
- * Unknown sources keep the machine wording (uppercased), which is honest —
- * it just is not Yahoo.
+ * PROFESSIONAL SOURCE VOCABULARY (founder order 2026-12-29): the product
+ * presents its market data as one professional intelligence surface. Source
+ * chips name the CLASS of feed that served the value — never scraped-source
+ * caveats. Yahoo-transported observations (bulk snapshot, chart, ETF proxy —
+ * any `yahoo*` id) render as "Market Data"; the DELAYED status word (kept
+ * where the transport is genuinely delayed) carries the freshness honesty,
+ * not the attribution.
+ *
+ * The NSE attribution is PRESCRIBED by the licence letter (round 57, founder
+ * order 2026-10-14): NSE market data reached through these transports is
+ * formally LICENSED (letter ref NSE/MD/DATA/PERM/2026/0847, 13 Oct 2026) and
+ * the letter REQUIRES the attribution wording "Source: NSE" (§4), "not …
+ * altered, obscured or minimised" — so it is rendered verbatim, never
+ * generalised into the class vocabulary.
  */
 export function sourceDisplayName(source: string | null | undefined): string {
   const s = (source ?? "canonical").toLowerCase();
+  // The ETF-proxy DERIVED transport is a distinct, named class — checked
+  // BEFORE the generic yahoo* class so it never collapses into it.
+  if (s === "yahoo-etf-proxy") {
+    return "ETF Proxy";
+  }
   if (s === "yahoo" || s.startsWith("yahoo-") || s.startsWith("yahoo_")) {
-    return "Yahoo Finance (unofficial)";
+    return "Market Data";
   }
   // NSEPERM (round 57, founder order 2026-10-14: "now that we have
   // permission"): NSE market data reached through these transports is
@@ -189,11 +209,32 @@ export function sourceDisplayName(source: string | null | undefined): string {
   if (s === "nse" || s.startsWith("nse-")) {
     return "Source: NSE";
   }
+  if (s === "bse" || s.startsWith("bse-")) {
+    return "Source: BSE";
+  }
   // FD-15 (round 54): the ticker rows attribute CoinGecko-transported
   // crypto quotes by their branded name (the same wording the #361
   // contract uses); everything else keeps the machine wording.
   if (s === "coingecko" || s.startsWith("coingecko-")) {
     return "CoinGecko";
+  }
+  if (s === "coinmarketcap" || s.startsWith("coinmarketcap-")) {
+    return "CoinMarketCap";
+  }
+  if (s === "fred-csv" || s.startsWith("fred-csv")) {
+    return "FRED";
+  }
+  if (s === "screener" || s.startsWith("screener-")) {
+    return "Fundamentals Feed";
+  }
+  if (s === "static-yields-in" || s === "static-yields-corp") {
+    return "Reference Yields";
+  }
+  if (s === "static-commodities") {
+    return "Reference Commodities";
+  }
+  if (s === "exchangerate-api" || s.startsWith("exchangerate-api")) {
+    return "Exchange Rate API";
   }
   return (source ?? "canonical").toUpperCase();
 }

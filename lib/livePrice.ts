@@ -447,7 +447,58 @@ export const YAHOO_COMMODITY_SYMBOLS: Record<string, string> = {
   PALLADIUM:  'PA=F',
   COPPER:     'HG=F',
   NATURALGAS: 'NG=F',
+  // The exchange-futures tiles the /commodities page renders
+  // (data/markets.ts) — wired 2026-12-29 (issue #619 item 9): the map only
+  // carried GOLD/SILVER/WTI/BRENT/COPPER, so NATGAS/ALUMINUM/ZINC/WHEAT/
+  // CORN rendered honest UNAVAILABLE while the exchange instruments were
+  // one mapping away. Instrument identities verified live against the
+  // providers' own metadata (COMEX/CBOT/NYMEX shortNames, 2026-12-29):
+  //   ZNC=F 'Zinc Futures, COMEX' | ALI=F 'Aluminum Futures, COMEX'
+  //   ZW=F 'Chicago SRW Wheat Futures, CBOT' | ZC=F 'Corn Futures, CBOT'
+  //   NG=F 'Natural Gas, NY Mercantile'
+  NATGAS:     'NG=F',
+  ALUMINUM:   'ALI=F',
+  ZINC:       'ZNC=F',
+  WHEAT:      'ZW=F',
+  CORN:       'ZC=F',
+  // Verified the same day: ZS=F 'Soybean Futures, CBOT' 1256.5 ¢/bu,
+  // CT=F 'Cotton, NY Mercantile (ICE No.2)' 84.28 ¢/lb.
+  SOYBEAN:    'ZS=F',
+  COTTON:     'CT=F',
 };
+
+/**
+ * CBOT grain futures (ZW=F wheat, ZC=F corn) quote in US CENTS per bushel;
+ * the tiles' unit is $/bu (data/markets.ts). The conversion is a unit
+ * change on a REAL observation, disclosed here once — the observation
+ * time, percent change and source ride unchanged; the absolute change
+ * scales with the price (it is the same quantity in dollars).
+ */
+export const COMMODITY_CENTS_PER_UNIT: Record<string, string> = {
+  WHEAT: 'ZW=F',
+  CORN: 'ZC=F',
+  SOYBEAN: 'ZS=F',
+  COTTON: 'CT=F',
+};
+
+/** PURE: one disclosed unit conversion for the cent-quoted contracts
+ *  (CBOT grains cents/bu -> $/bu; ICE cotton cents/lb -> $/lb). Price and
+ *  its absolute change are the same quantity restated in dollars; percent
+ *  change, source, status and observation time ride unchanged.
+ *  Null/absent fields pass through untouched. */
+export function applyCommodityUnitConversion<T extends { price: number; changeAbs?: number | null }>(
+  symbol: string,
+  point: T,
+): T {
+  if (!COMMODITY_CENTS_PER_UNIT[symbol]) return point;
+  const scale = (v: number | null | undefined): number | null | undefined =>
+    typeof v === 'number' && Number.isFinite(v) ? v / 100 : v;
+  return {
+    ...point,
+    price: scale(point.price) as number,
+    changeAbs: scale(point.changeAbs) as T['changeAbs'],
+  };
+}
 
 /**
  * Legacy v8 chart quote (indices, commodity futures, FX ETF proxies).
@@ -1208,7 +1259,10 @@ async function fetchLivePriceInner(
   }
   // 4. Commodities via Yahoo Finance futures
   if (YAHOO_COMMODITY_SYMBOLS[symbol]) {
-    return attempt(PROVIDER_IDS.YAHOO, () => fetchYahooQuote(YAHOO_COMMODITY_SYMBOLS[symbol]));
+    const raw = await attempt(PROVIDER_IDS.YAHOO, () => fetchYahooQuote(YAHOO_COMMODITY_SYMBOLS[symbol]));
+    // CBOT grains quote in cents; the tile unit is $/bu — one disclosed
+    // unit conversion on the observation (see applyCommodityUnitConversion).
+    return raw ? applyCommodityUnitConversion(symbol, raw) : raw;
   }
   // 4b. MCX Commodities on NSE derivatives (fallback)
   if (COMMODITY_NSE_SYMBOLS[symbol]) {

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useActivationEvents } from "@/hooks/useActivationEvents"; // DEMO-5: consent-gated activation events
+import { isTypingTarget } from "@/lib/ui/typingTarget"; // #619 P0-2: the '/' guard covers every typing surface
 
 type Category = "stock" | "crypto" | "commodity" | "forex" | "bond";
 
@@ -116,10 +117,13 @@ export function GlobalSearchBar() {
     return () => document.removeEventListener("mousedown", onDown);
   }, []);
 
-  // Keyboard shortcut "/" focuses
+  // Keyboard shortcut "/" focuses — never from a typing surface (#619 P0-2:
+  // the old input-only guard let "/" steal focus from the chat <textarea>s
+  // mid-sentence; the guard now lives in lib/ui/typingTarget and covers
+  // INPUT, TEXTAREA, SELECT and contentEditable, pinned by its own test).
   useEffect(() => {
     function onSlash(e: KeyboardEvent) {
-      if (e.key === "/" && !(document.activeElement instanceof HTMLInputElement)) {
+      if (e.key === "/" && !isTypingTarget(document.activeElement)) {
         e.preventDefault();
         inputRef.current?.focus();
       }

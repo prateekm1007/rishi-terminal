@@ -15,6 +15,7 @@ import type { PriceData } from '@/hooks/useLivePrices';
 import { StatusBadge } from '@/components/StatusBadge';
 import { HomeNewsBento } from '@/components/dashboard/HomeNewsBento';
 import { EMPTY_HOME_NEWS_BENTO, type HomeNewsBentoData } from '@/lib/news/homeBento';
+import type { LiveMacro } from '@/lib/macro/liveMacro';
 
 export function TodayPanel({
   movers,
@@ -24,6 +25,7 @@ export function TodayPanel({
   indices,
   indexStripFallback = [],
   initialPrices = null,
+  initialMacro = null,
   universeCount = 0,
 }: {
   movers: GatedMovers;
@@ -33,8 +35,14 @@ export function TodayPanel({
   indices: IndexStripSnapshot | null;
   indexStripFallback?: IndexStripRowFace[];
   initialPrices?: Record<string, PriceData> | null;
+  initialMacro?: LiveMacro | null;
   universeCount?: number;
 }) {
+  // #619 P1 (professional-data diagnosis 2026-12-29): the macro arrives as
+  // a SERVER-fetched prop (app/page.tsx awaits it) so the home yield-curve/
+  // mood cards paint their numbers on the FIRST byte instead of the
+  // "withheld/unavailable" placeholders the client fetch used to replace
+  // ~1s after hydration.
   const istDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   const pick = movers.snapshot?.pick ? livePickFace(movers.snapshot.pick) : null;
   const sessionDate = movers.labelText ?? "—";
@@ -81,7 +89,7 @@ export function TodayPanel({
         </div>
       </div>
 
-      <HomeMarketCards initialPrices={initialPrices} />
+      <HomeMarketCards initialPrices={initialPrices} initialMacro={initialMacro} />
 
       <MoversPanel movers={movers} screenedUniverse={universeCount} />
 

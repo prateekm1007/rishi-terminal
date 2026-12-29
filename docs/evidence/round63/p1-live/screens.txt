@@ -1,0 +1,7 @@
+200 desktop /                height=? console=0 pageerr=0 failedReq=3 bad4xx5xx=0
+    FAILEDREQ GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/rishis?_rsc=5CB68i4pnAekjehf :: net::ERR_ABORTED
+    FAILEDREQ GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks?_rsc=tXyZJ52UQVBCVsD3 :: net::ERR_ABORTED
+    FAILEDREQ GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/rishis?_rsc=tXyZJ52UQVBCVsD3 :: net::ERR_ABORTED
+200 mobile  /                height=? console=0 pageerr=0 failedReq=2 bad4xx5xx=0
+    FAILEDREQ GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks?_rsc=5CB68i4pnAekjehf :: net::ERR_ABORTED
+    FAILEDREQ GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks?_rsc=tXyZJ52UQVBCVsD3 :: net::ERR_ABORTED

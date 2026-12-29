@@ -1,0 +1,31 @@
+# heavy gates at 6c475e86 (local chain)
+### HEAD 6c475e86 on fix/p2-storybook-dock-dot-clearance
+      Tests  3752 passed (3752)
+VITEST_EXIT=0
+BUILD_EXIT=0
+ISR_EXIT=0
+/                       157.8 kB    200 kB   159.1 kB   OK  (11 scripts)
+/stocks                 159.9 kB    200 kB   162.9 kB   OK  (11 scripts)
+/stock/[symbol]         171.5 kB    200 kB   171.2 kB   OK  (13 scripts)
+BUDGET_EXIT=0
+server on 3102 status=200
+SMOKE_EXIT=0
+GATES_SCRIPT_EXIT=0
+  92 passed (1.6m)
+
+# live probe after #650 at dbf69eee (scripts/dots_probe.mjs, 1280 + 390) — smallest gaps came out at exactly 24px
+/crypto/BTC        mobile  dots=9 (data-dots=9) kinds=0h/8l/1e size=24 minGap=24px [low/low 24x14] axe: target-size nodes=0 inShell=0 · contrast inShell=0 · Dominance 55.26%
+/crypto/ETH        mobile  dots=9 (data-dots=9) kinds=2h/6l/1e size=24 minGap=24px [low/high 9x24] axe: target-size nodes=0 inShell=0 · contrast inShell=0 · Dominance 10.75%
+
+# local build 6c475e86 — clearance from the measured box width (1280/390/375/360/320)
+/forex/EURUSD      desktop dots=2 (data-dots=2) kinds=1h/1l/0e size=24 minGap=179.84px [high/low 180x169] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/forex/EURUSD      390px   dots=2 (data-dots=2) kinds=1h/1l/0e size=24 minGap=68.45px [high/low 68x64] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/forex/EURUSD      375px   dots=2 (data-dots=2) kinds=1h/1l/0e size=24 minGap=65.09px [high/low 65x61] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/forex/EURUSD      360px   dots=2 (data-dots=2) kinds=1h/1l/0e size=24 minGap=61.73px [high/low 62x58] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/forex/EURUSD      320px   dots=2 (data-dots=2) kinds=1h/1l/0e size=24 minGap=52.78px [high/low 53x49] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/commodities/GOLD  desktop dots=3 (data-dots=3) kinds=1h/0l/2e size=24 minGap=45.39px [event/event 26x45] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/commodities/GOLD  390px   dots=2 (data-dots=2) kinds=1h/0l/1e size=24 minGap=195.55px [high/event 196x89] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/commodities/GOLD  375px   dots=2 (data-dots=2) kinds=1h/0l/1e size=24 minGap=185.98px [high/event 186x84] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/commodities/GOLD  360px   dots=2 (data-dots=2) kinds=1h/0l/1e size=24 minGap=176.39px [high/event 176x80] axe: target-size nodes=1 inShell=0 · contrast inShell=0
+/commodities/GOLD  320px   dots=2 (data-dots=2) kinds=1h/0l/1e size=24 minGap=150.83px [high/event 151x68] axe: target-size nodes=1 inShell=0 · contrast inShell=0
+DOTS_PROBE_PASS (smallest gap 45px across routes × both viewports)

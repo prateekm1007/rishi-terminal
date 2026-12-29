@@ -3,7 +3,7 @@
 // with timeframe pills + turning-point dots + Story Strip, three chapter
 // beats and the "Your Turn" poll. Everything rendered here arrives from the
 // shell as data computed by the pure builders; this file adds no numbers.
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { STORYBOOK_TIMEFRAMES, type StorybookAsset, type StorybookTimeframe } from '@/lib/storybook/assetConfig';
 import { istDate, quoteText, type Pt } from '@/lib/storybook/facts';
 import type { HeroNarrative, Tr } from '@/lib/storybook/hero';
@@ -38,7 +38,24 @@ export function StoryMode({ asset, symbol, name, tr, accent, tf, onTf, chart, he
   const dated = events.filter((e): e is StoryEvent & { t: number } => e.t !== null);
   // Dated events first, then the most prominent turning points — each only where its
   // 24x24 target clears every dot already placed, at most 8 (placeStoryDots contract).
-  const dots = placeStoryDots(points, dated, STORY_CHART_LAYOUT);
+  // The clearance follows the REAL chart width (the box is ~238 CSS px on a 320px
+  // phone and ~966 px on desktop): 24 CSS px is ceil(24 · W / boxWidth) viewBox
+  // units, so a narrow phone never gets overlapping targets. Dots appear only after
+  // the box has been measured once (no flash of a different dot set).
+  const hasSeries = path !== null; // the chart box (and so the thing to measure) exists only with a series
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [minSep, setMinSep] = useState<number | null>(null);
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const measure = () => setMinSep(Math.ceil((24 * W) / Math.max(1, el.clientWidth)) + 2);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasSeries]);
+  const dots = minSep === null ? { turns: [], events: [] } : placeStoryDots(points, dated, STORY_CHART_LAYOUT, { minSepUnits: minSep });
   const turns = dots.turns;
   const inRange = dots.events;
   const nearest = (t: number) => { let bi = 0, bd = Infinity; points.forEach((p, i) => { const d = Math.abs(p.t - t); if (d < bd) { bd = d; bi = i; } }); return points[bi]; };
@@ -105,7 +122,7 @@ export function StoryMode({ asset, symbol, name, tr, accent, tf, onTf, chart, he
           {!chart.loading && chart.error && <div className="sb-chart-empty" role="status">{tr('chart.error')}</div>}
           {!chart.loading && !chart.error && !path && <div className="sb-chart-empty" role="status">{tr('chart.noData')}</div>}
           {path && (
-            <div className="sb-chart-box" style={{ aspectRatio: `${W} / ${H}` }}>
+            <div className="sb-chart-box" ref={boxRef} style={{ aspectRatio: `${W} / ${H}` }}>
               <svg viewBox={`0 0 ${W} ${H}`} className="sb-chart-svg" role="img" aria-label={tr('chart.label')}>
                 <path d={path.area} fill={accent} fillOpacity="0.08" />
                 <path d={path.line} fill="none" stroke={accent} strokeWidth="2" />

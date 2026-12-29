@@ -6,7 +6,7 @@ import { useLivePrices, type PriceData } from "@/hooks/useLivePrices";
 import { tickerRowFace } from "@/lib/markets/sourcedRow";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { LiveMacro } from "@/lib/macro/liveMacro";
-import { marketMoodFromAdvancesDeclines, type MarketMoodScore } from "@/lib/pulse/marketMood";
+import { selectMarketMood, type MarketMoodScore } from "@/lib/pulse/marketMood";
 
 const INDEX_ROWS = [
   { label: "NIFTY 50", sym: "NIFTY50", usd: false },
@@ -74,15 +74,13 @@ export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<stri
         const breadthData = breadthRes.ok ? await breadthRes.json() : null;
         if (cancelled) return true;
         if (macroData) setMacro(macroData as LiveMacro);
-        // Market Mood uses NSE constituent A/D only. Sector-index
-        // percentChange counts (breadth.advances) are not stock A/D and
-        // must not hydrate to 0 / 100 · Bearish.
+        // Market Mood uses NSE constituent A/D only — enforced by the ONE
+        // shared selector (lib/pulse/marketMood.ts), which /pulse reads too:
+        // one breadth payload prints the same score and label on both pages
+        // (P0-PARITY). Sector-index percentChange counts (breadth.advances)
+        // are not stock A/D and never yield a score.
         const equity = breadthData?.equityBreadth;
-        setMood(
-          equity
-            ? marketMoodFromAdvancesDeclines(equity.advances, equity.declines)
-            : null,
-        );
+        setMood(selectMarketMood(breadthData));
         // A payload that answers the card's question is success even when
         // the breadth upstream was unreachable (mood stays honestly null).
         return macroData != null || equity != null;

@@ -6,6 +6,7 @@ import { TICKER_SYMS } from "@/lib/dashboardSymbols";
 import { tickerRowFace } from "@/lib/markets/sourcedRow";
 import { aggregateMarketLabel, aggregatePresentationState } from "@/lib/pricePresentation";
 import { StatusBadge } from "@/components/StatusBadge";
+import { ScrollFadeRow } from "@/components/shared/ScrollFade";
 import type { ObservationStatus } from "@/lib/statusBadge";
 
 const USD = new Set(["BTC", "ETH", "SOL", "BNB", "GOLD", "SILVER", "WTI"]);
@@ -42,8 +43,13 @@ export function TickerStrip({ initialPrices }: { initialPrices?: Record<string, 
         <StatusBadge axis="observation" status={connecting ? "DELAYED" : observation} />
         <span className="shell-ticker-label whitespace-nowrap" data-ticker-label>{connecting ? "CONNECTING…" : label}</span>
       </div>
-      <div
-        className="shell-ticker-track min-w-0 flex-1 overflow-x-auto overflow-y-hidden"
+      {/* P0-PARITY: the same track element (focusable region, data-ticker-track)
+          now carries a right-edge fade mask and subtle arrow controls through
+          ScrollFadeRow — the native scroll, its attributes and the marquee
+          are unchanged. */}
+      <ScrollFadeRow
+        className="shell-ticker-track"
+        label="ticker"
         data-ticker-track
         tabIndex={0}
         role="region"
@@ -69,7 +75,7 @@ export function TickerStrip({ initialPrices }: { initialPrices?: Record<string, 
             );
           })}
         </div>
-      </div>
+      </ScrollFadeRow>
     </div>
   );
 }

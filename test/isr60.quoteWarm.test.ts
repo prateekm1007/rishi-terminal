@@ -212,6 +212,9 @@ describe("ISR60 — the quick set warms, revalidates and re-renders every tick",
     // the Today view's movers panels ride the same 60 s contract as the
     // quick-set stock pages.
     expect(revalidatePathMock).toHaveBeenCalledWith("/");
+    // P0-PARITY: /commodities joins the revalidate/ping set — its ISR
+    // layout peeks the GOLD / SILVER / WTI / BRENT rows this tick writes.
+    expect(revalidatePathMock).toHaveBeenCalledWith("/commodities");
     for (const sym of quick) {
       const called = pageFetchMock.mock.calls.some(
         (c) => String(c[0]) === `https://terminal.test/stock/${sym}`,
@@ -222,6 +225,10 @@ describe("ISR60 — the quick set warms, revalidates and re-renders every tick",
       pageFetchMock.mock.calls.some((c) => String(c[0]) === "https://terminal.test/"),
       "the ping must re-render the homepage (movers panels)",
     ).toBe(true);
+    expect(
+      pageFetchMock.mock.calls.some((c) => String(c[0]) === "https://terminal.test/commodities"),
+      "the ping must re-render /commodities",
+    ).toBe(true);
     expect(body.isr60.pages).toBeDefined();
     // The outcomes map is PATH-keyed (self-describing: "/stock/RELIANCE",
     // "/") — the contract this pin moved with in LIVE-TODAY.
@@ -229,7 +236,9 @@ describe("ISR60 — the quick set warms, revalidates and re-renders every tick",
       expect(body.isr60.pages[`/stock/${sym}`]).toBe(200);
     }
     expect(body.isr60.pages["/"]).toBe(200);
-    expect(body.isr60.revalidated).toBe(quick.length + 1);
+    expect(body.isr60.pages["/commodities"]).toBe(200);
+    // quick set + the homepage + /commodities.
+    expect(body.isr60.revalidated).toBe(quick.length + 2);
   });
 
   it("a failed ping is DISCLOSED, not swallowed and not counted as refreshed", async () => {
@@ -241,6 +250,7 @@ describe("ISR60 — the quick set warms, revalidates and re-renders every tick",
       expect(String(body.isr60.pages[`/stock/${sym}`])).toContain("edge timeout");
     }
     expect(String(body.isr60.pages["/"])).toContain("edge timeout");
+    expect(String(body.isr60.pages["/commodities"])).toContain("edge timeout");
     expect(body.isr60.pagesRendered).toBe(0);
   });
 

@@ -4,7 +4,7 @@
  */
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
-import { marketMoodFromAdvancesDeclines } from "@/lib/pulse/marketMood";
+import { marketMoodFromAdvancesDeclines, selectMarketMood } from "@/lib/pulse/marketMood";
 import { formatAbsoluteNewsTime, isFinanceNewsItem, isPublicNewsItem, sanitizeNewsText } from "@/lib/newsApi";
 import { nseIndexSchema } from "@/lib/validation/schemas";
 
@@ -19,7 +19,15 @@ describe("Row 2 ticker — label and track are non-overlapping flex siblings", (
     const ticker = read("components/shell/TickerStrip.tsx");
     const css = read("app/globals.css");
     expect(ticker).toContain("flex-shrink-0 whitespace-nowrap");
-    expect(ticker).toContain("min-w-0 flex-1 overflow-x-auto overflow-y-hidden");
+    // P0-PARITY: the track is now the inner element of ScrollFadeRow (the
+    // mask + arrows row). Its layout contract is unchanged and lives in the
+    // two CSS rules below instead of utility classes on a local <div>:
+    // the wrapper is the flex-1/min-w-0 sibling, the track scrolls x-only.
+    expect(ticker).toContain("<ScrollFadeRow");
+    expect(ticker).toMatch(/className="shell-ticker-track"/);
+    expect(ticker).toMatch(/data-ticker-track/);
+    expect(css).toMatch(/\.scroll-fade-track\s*\{[^}]*overflow-x:\s*auto[^}]*overflow-y:\s*hidden/);
+    expect(css).toMatch(/\.shell-ticker-track\s*\{[^}]*flex:\s*1 1 auto[^}]*min-width:\s*0/);
     expect(ticker).toContain("data-ticker-label");
     expect(ticker).not.toContain("animate-ticker");
     expect(ticker).not.toContain("[...TICKER_SYMS, ...TICKER_SYMS]");
@@ -38,12 +46,19 @@ describe("Market Mood — unsourced A/D stays UNAVAILABLE", () => {
     expect(marketMoodFromAdvancesDeclines(0, 11)).toEqual({ score: 0, label: "Bearish" });
   });
 
-  it("homepage mood reads equityBreadth, never sector-index breadth counts", () => {
+  it("homepage mood reads equityBreadth through the shared selector, never sector-index breadth counts", () => {
     const src = read("components/dashboard/HomeMarketCards.tsx");
-    expect(src).toContain("equityBreadth");
+    // P0-PARITY: the card reads the ONE selector both / and /pulse use
+    // (lib/pulse/marketMood.ts); the selector is what reads equityBreadth.
+    expect(src).toContain("selectMarketMood(");
     expect(src).toContain("UNAVAILABLE");
     expect(src).not.toContain("bucket?.advances");
     expect(src).not.toContain("d?.breadth");
+    const selector = read("lib/pulse/marketMood.ts");
+    expect(selector).toContain("equityBreadth");
+    // Sector-index counts never score; constituent A/D does.
+    expect(selectMarketMood({ breadth: { advances: 6, declines: 4, advanceDeclineRatio: 1.5 } })).toBeNull();
+    expect(selectMarketMood({ equityBreadth: { advances: 14, declines: 36 } })).toEqual({ score: 28, label: "Bearish" });
   });
 
   it("NSE schema keeps constituent advances/declines and breadth exposes equityBreadth", async () => {

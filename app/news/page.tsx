@@ -1,4 +1,5 @@
 'use client';
+import { ScrollFadeRow } from "@/components/shared/ScrollFade";
 
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
@@ -320,7 +321,7 @@ export default function NewsPage() {
             them; these pills complete the promised filter. Counts are
             whole-feed per region (the category row below is
             region-aware, matching the list). */}
-        <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'nowrap', overflowX: 'auto', paddingBottom: 8, WebkitOverflowScrolling: 'touch' }}>
+        <ScrollFadeRow label="news regions" trackStyle={{ gap: 8 }} style={{ marginBottom: 12, paddingBottom: 8 }}>
           {(['ALL', 'INDIA', 'GLOBAL', 'CRYPTO', 'SPORTS'] as Region[]).map(r => {
             const count = r === 'ALL' ? allNews.filter(isPublicNewsItem).length : allNews.filter(n => isPublicNewsItem(n) && n.region === r).length;
             if (r !== 'ALL' && r !== 'SPORTS' && count === 0) return null;
@@ -335,10 +336,10 @@ export default function NewsPage() {
               </button>
             );
           })}
-        </div>
+        </ScrollFadeRow>
 
         {/* Filters */}
-        <div style={{ display: 'flex', gap: 8, marginBottom: 24, flexWrap: 'nowrap', overflowX: 'auto', paddingBottom: 8, WebkitOverflowScrolling: 'touch' }}>
+        <ScrollFadeRow label="news categories" trackStyle={{ gap: 8 }} style={{ marginBottom: 24, paddingBottom: 8 }}>
           {categories.map(c => {
             // Audit 2026-10-02 (P2): counts are REGION-AWARE — the pills
             // previously showed whole-dataset counts while the list below
@@ -357,7 +358,7 @@ export default function NewsPage() {
               </button>
             );
           })}
-        </div>
+        </ScrollFadeRow>
 
         {/* Skeleton while loading with no cache — post-hydration only
             (round 54): the first byte renders the honest empty state

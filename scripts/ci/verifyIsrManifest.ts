@@ -68,6 +68,12 @@ function revalidateOk(r: PrerenderRoute | undefined, name: string): void {
 //    initialRevalidateSeconds; the route table prints it as "1m").
 revalidateOk(manifest.routes["/"], "/");
 
+// 1b. P0-PARITY (founder order, 29 Dec 2026): /commodities must be baked
+//     and revalidating under the same cap. A static bake (no `revalidate`)
+//     leaves its quote-cache peek empty at build time — the defect this
+//     check bites on (bite proof: docs/evidence/round63/p0-parity.md).
+revalidateOk(manifest.routes["/commodities"], "/commodities");
+
 // 2. Stock template: the on-demand ISR route must exist. The TEMPLATE
 //    carries no revalidate field in the v4 manifest — the cap is
 //    enforced per baked route below (execute-don't-assume: verified
@@ -92,6 +98,7 @@ for (const [p, v] of bakedStock) {
 
 console.log(
   `ISR manifest gate: PASS — / initialRevalidateSeconds=${String(manifest.routes["/"]?.initialRevalidateSeconds)}s, ` +
+    `/commodities initialRevalidateSeconds=${String(manifest.routes["/commodities"]?.initialRevalidateSeconds)}s, ` +
     `/stock/[symbol] template present, ` +
     `${bakedStock.length} baked stock routes (cap ${REvalidateCap}s)`,
 );

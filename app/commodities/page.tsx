@@ -28,6 +28,13 @@ function changeColor(change: number): string {
 }
 
 /** Slide 12: exact display units. Seed units stay the identity source. */
+/** Founder order 2026-12-29 (carried from the parallel lane's #637): the
+ *  value prefix must match the unit's currency — the MCX India rows are
+ *  INR (₹), never a hard-coded `$`. */
+function currencyPrefix(unit: string): string {
+  return unit.startsWith('/') ? '₹' : '$';
+}
+
 function displayUnit(unit: string): string {
   switch (unit) {
     case '$/oz': return 'USD / troy oz';
@@ -130,12 +137,25 @@ export default function CommoditiesPage() {
       // G6: a live entry without a price observation is NOT a live quote —
       // the static reference price stays and is labelled reference below.
       const observed = observedPrice(live);
-      if (observed !== null) {
+      // Founder order 2026-12-29 (carried from the parallel lane's #637,
+      // paired with this PR's MCX derivation): a DERIVED observation — the
+      // MCX India rows, built from the live international future × USD/INR
+      // — RENDERS its value with the DERIVED chip. It is not a live quote
+      // and never enters the live/cached counts; the 52W-range bar stays
+      // gated on a genuine observation (observedPrice), never on a derived
+      // figure.
+      const derivedValue =
+        presentationState(live) === 'derived' &&
+        typeof live?.price === 'number' && Number.isFinite(live.price) && live.price > 0
+          ? live.price
+          : null;
+      const renderable = observed ?? derivedValue;
+      if (renderable !== null) {
         return {
           ...c,
-          price:           observed,
-          changePercent:   live.changePercent24h,
-          change24h:       live.changePercent24h,
+          price:           renderable,
+          changePercent:   observed !== null ? live.changePercent24h : null,
+          change24h:       observed !== null ? live.changePercent24h : null,
         };
       }
       return { ...c, changePercent: null, change24h: null };
@@ -315,6 +335,17 @@ export default function CommoditiesPage() {
             const cardState = presentationState(liveEntry);
             const observed = observedPrice(liveEntry);
             const hasObservation = observed !== null;
+            // Founder order 2026-12-29 (carried from #637, paired with this
+            // PR's MCX derivation): a DERIVED value renders with the DERIVED
+            // chip and the row's own currency prefix (MCX rows are ₹); the
+            // 52W bar below stays gated on hasObservation (a genuine
+            // observation), never on a derived figure.
+            const derivedCardValue =
+              cardState === 'derived' &&
+              typeof liveEntry?.price === 'number' && Number.isFinite(liveEntry.price) && liveEntry.price > 0
+                ? liveEntry.price
+                : null;
+            const renderableCard = observed ?? derivedCardValue;
             // S0G audit sweep: an unobserved change is null (muted '—'),
             // never coerced to a fabricated 0 for colour or text.
             // Auditor HOLD (2026-12-25, C1): percent comes ONLY from
@@ -380,8 +411,8 @@ export default function CommoditiesPage() {
                   <div style={{ fontSize: 28, fontFamily: 'monospace', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'baseline', gap: 6 }}>
                     {loading && !prices[commodity.symbol]
                       ? '—'
-                        : hasObservation
-                        ? <>{'$' + observed!.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state={chipStateForPresentation(cardState)} title={cardState === 'research' ? 'Research-only observation' : cardState === 'delayed' ? 'Delayed observation' : cardState === 'cached' ? 'Cached observation — a replay, not a fresh quote' : 'Live quote'} /></>
+                        : renderableCard !== null
+                        ? <>{currencyPrefix(commodity.unit) + renderableCard.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state={chipStateForPresentation(cardState)} title={cardState === 'derived' ? 'Derived from the international future × USD/INR — not a direct MCX quote' : cardState === 'research' ? 'Research-only observation' : cardState === 'delayed' ? 'Delayed observation' : cardState === 'cached' ? 'Cached observation — a replay, not a fresh quote' : 'Live quote'} /></>
                         : <>{'—'}<ProvenanceChip state="unavailable" title="No observation for this symbol" /></>}
                   </div>
                   <div style={{ fontSize: 13, fontFamily: 'monospace', color: liveChange === null ? 'var(--text-muted)' : changeColor(liveChange), fontWeight: 700 }}>

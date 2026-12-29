@@ -447,6 +447,79 @@ export const YAHOO_COMMODITY_SYMBOLS: Record<string, string> = {
   PALLADIUM:  'PA=F',
   COPPER:     'HG=F',
   NATURALGAS: 'NG=F',
+  // #619 P1-9 / professional-data diagnosis 2026-12-29: these page ids
+  // were missing from the QUOTE map (the chart map carried them), so no
+  // transport ever fired and the rows rendered "— UNAVAILABLE". Worse,
+  // isEquitySymbol (quotePath) classified the unmapped ids as NSE equities
+  // and the research fill lane passed them to US-market endpoints — CORN
+  // came back $16.72 (the Teucrium CORN ETF) instead of the 441.25c/bu
+  // future (C34 instrument identity). All symbols below verified live
+  // (HTTP 200, ~65 ms): NG=F, ALI=F, ZW=F, ZC=F, ZS=F, CT=F.
+  NATGAS:     'NG=F',
+  ALUMINUM:   'ALI=F',
+  ALUMINIUM:  'ALI=F',
+  WHEAT:      'ZW=F',
+  CORN:       'ZC=F',
+  SOYBEAN:    'ZS=F',
+  SOYBEANS:   'ZS=F',
+  COTTON:     'CT=F',
+  COFFEE:     'KC=F',
+  SUGAR:      'SB=F',
+  COCOA:      'CC=F',
+  // ZINC: the COMEX contract exists — ZNC=F 'Zinc Futures' (verified live
+  // 2026-12-29: 4050.0 USD/ton, metadata shortName 'Zinc Futures,Sep-2026').
+  // An earlier probe missed it (only 'ALUMINUM=F'-style guesses were tried);
+  // caught by the parallel lane's #634 and re-verified against the
+  // provider's own metadata before wiring.
+  ZINC:       'ZNC=F',
+};
+
+/**
+ * #619 P1-9 (parallel-lane catch #634, re-verified 2026-12-29): the CBOT
+ * grains and ICE cotton quote in US CENTS on Yahoo — the chart meta's own
+ * `currency: "USX"` field says so (ZC=F 'Corn Futures' 441.25 = 441.25
+ * cents/bu = $4.41/bu; the /commodities units in data/markets.ts are
+ * $/bu and ¢/lb-dollar). The conversion is a disclosed UNIT change on a
+ * real observation: price and absolute change divide by 100, the percent
+ * change rides unchanged (it is unit-free).
+ */
+const YAHOO_FUTURES_QUOTED_IN_CENTS = new Set(['ZC=F', 'ZW=F', 'ZS=F', 'CT=F']);
+
+/** Pure: convert a raw future observation to dollars when the contract
+ *  quotes in cents; identity otherwise. */
+export function normalizeFutureUnits(
+  yahooSymbol: string,
+  obs: { price: number; change: number | null; changeAbs?: number | null },
+): { price: number; change: number | null; changeAbs?: number | null } {
+  if (!YAHOO_FUTURES_QUOTED_IN_CENTS.has(yahooSymbol)) return obs;
+  return {
+    price: obs.price / 100,
+    change: obs.change === null ? null : obs.change / 100,
+    changeAbs: obs.changeAbs === null || obs.changeAbs === undefined ? obs.changeAbs : obs.changeAbs / 100,
+  };
+}
+
+/**
+ * #619 P1-9: MCX India tiles — no configured key carries MCX futures, so
+ * these derive HONESTLY from the two live legs both Yahoo serves: the
+ * international future (USD) and the USD/INR spot. The DERIVED status
+ * is preserved (never presented as an observation); the page units are
+ * the MCX quoting conventions — gold ₹/10g, silver ₹/kg, crude ₹/bbl.
+ */
+export interface McxDerivation {
+  /** The Yahoo future symbol for the USD leg. */
+  future: string;
+  /** Grams of metal one quoted lot covers (gold 10 g, silver 1 kg);
+   *  undefined for flat per-barrel conversions. */
+  grams?: number;
+  /** Troy-ounce conversion (only for the metal legs). */
+  troyOunceGrams?: number;
+}
+
+export const MCX_DERIVED_SYMBOLS: Record<string, McxDerivation> = {
+  GOLDMCX:      { future: 'GC=F', grams: 10, troyOunceGrams: 31.1034768 },
+  SILVERMCX:    { future: 'SI=F', grams: 1000, troyOunceGrams: 31.1034768 },
+  CRUDEOILMCX:  { future: 'CL=F' },
 };
 
 /**
@@ -1180,6 +1253,43 @@ async function attempt(
   }
 }
 
+/**
+ * #619 P1-9: the MCX derived quotes — international future × USD/INR spot,
+ * both legs from the Yahoo transports that already work. DERIVED status
+ * (never presented as a direct observation); the observation time is the
+ * futures leg's (the dominant price input), and a failed leg yields null
+ * (an honest UNAVAILABLE, never a one-legged invention).
+ */
+async function fetchMcxDerived(symbol: string): Promise<PricePoint | null> {
+  const spec = MCX_DERIVED_SYMBOLS[symbol];
+  if (!spec) return null;
+  const [future, usdinr] = await Promise.all([
+    fetchYahooQuote(spec.future),
+    getForexRate('USD/INR'),
+  ]);
+  if (!future || !usdinr || !(future.price > 0) || !(usdinr.price > 0)) return null;
+  const usd = future.price;
+  const inr = usd * usdinr.price;
+  let price: number;
+  if (spec.grams && spec.troyOunceGrams) {
+    // Metals: the future is USD per troy ounce; the MCX quote is ₹ per
+    // `grams` (gold 10 g, silver 1 kg).
+    price = (inr / spec.troyOunceGrams) * spec.grams;
+  } else {
+    // Flat per-unit conversion (crude: ₹ per barrel).
+    price = inr;
+  }
+  return {
+    price,
+    change: null, // a two-legged derivation discloses no native change
+    changePercent24h: null,
+    changeAbs: null,
+    source: 'mcx-derived',
+    status: 'DERIVED',
+    observedAt: future.observedAt,
+  };
+}
+
 async function fetchLivePriceInner(
   symbol: string
 ): Promise<PricePoint | null> {
@@ -1206,9 +1316,17 @@ async function fetchLivePriceInner(
   if (symbol.includes('/')) {
     return attempt(PROVIDER_IDS.EXCHANGERATE_API, () => getForexRate(symbol));
   }
-  // 4. Commodities via Yahoo Finance futures
+  // 4. Commodities via Yahoo Finance futures. The CBOT/ICE contracts that
+  //    quote in US cents (YAHOO_FUTURES_QUOTED_IN_CENTS — the chart meta's
+  //    own currency field) convert to the page's dollar units here, the
+  //    ONE place the conversion lives (Rule 14).
   if (YAHOO_COMMODITY_SYMBOLS[symbol]) {
-    return attempt(PROVIDER_IDS.YAHOO, () => fetchYahooQuote(YAHOO_COMMODITY_SYMBOLS[symbol]));
+    const yahooSymbol = YAHOO_COMMODITY_SYMBOLS[symbol];
+    return attempt(PROVIDER_IDS.YAHOO, async () => {
+      const raw = await fetchYahooQuote(yahooSymbol);
+      if (!raw) return null;
+      return { ...raw, ...normalizeFutureUnits(yahooSymbol, raw) };
+    });
   }
   // 4b. MCX Commodities on NSE derivatives (fallback)
   if (COMMODITY_NSE_SYMBOLS[symbol]) {
@@ -1218,6 +1336,12 @@ async function fetchLivePriceInner(
     );
     if (viaYahoo) return viaYahoo;
     return attempt(PROVIDER_IDS.NSE, () => getNSEDerivativePrice(COMMODITY_NSE_SYMBOLS[symbol]));
+  }
+  // 4c. #619 P1-9: MCX India tiles derive from the international future ×
+  //     USD/INR (both legs Yahoo, both live) — status DERIVED, the
+  //     derivation disclosed, never presented as a direct observation.
+  if (MCX_DERIVED_SYMBOLS[symbol]) {
+    return attempt(PROVIDER_IDS.YAHOO, () => fetchMcxDerived(symbol));
   }
   // 5. Static commodity reference values — served but honestly labelled
   //    STATIC (T47: never presented as live). A reference table has no

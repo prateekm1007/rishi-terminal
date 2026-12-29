@@ -5,7 +5,9 @@ import { BONDS } from "@/data/bonds";
 import { SITE_URL } from "@/lib/seo/site";
 import { BondDetailClient } from "@/components/bonds/BondDetailClient";
 import { NamespaceProvider } from "@/components/shared/NamespaceProvider";
-import { chart } from "@/messages/en.json";
+import { chart, storybook } from "@/messages/en.json";
+import { StorybookIsland } from '@/components/storybook/StorybookIsland';
+import { ProDetails } from '@/components/storybook/ProDetails';
 
 // X4 (Round 11): the bond detail tree's dictionary namespace (the chart
 // labels under AssetPriceChart) arrives as an RSC prop — see the homepage's
@@ -65,8 +67,14 @@ export default async function BondPage({
   }
 
   return (
-    <NamespaceProvider ns={{ chart }}>
+    <NamespaceProvider ns={{ chart, storybook }}>
+      {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
+          modules, which stay mounted below inside the OPEN "Pro details"
+          disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}
+      <StorybookIsland asset="bonds" symbol={bond.symbol} name={bond.name} aliases={[bond.name]} />
+      <ProDetails>
       <BondDetailClient bond={bond} />
+      </ProDetails>
     </NamespaceProvider>
   );
 }

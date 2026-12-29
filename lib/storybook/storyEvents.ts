@@ -1,0 +1,109 @@
+// P2-STORYBOOK-DOCK: pure Story-Strip maths. Dots come from exactly two
+// real sources: (1) turning points computed over the fetched series and
+// (2) dated news records the SAME /api/news aggregation already carries,
+// matched to the symbol. Nothing is fabricated; no clock, no randomness.
+import { istDate } from './facts';
+import type { FeedCategory, StorybookAsset } from './assetConfig';
+import { rollUpAskRishiContext } from './askRishi';
+
+export interface TurnPoint { t: number; v: number; kind: 'high' | 'low' }
+/** Local extrema of a series (strict on the left, non-strict on the right so
+ *  a flat run yields one point). The neighbourhood is bounded by the series
+ *  length so a short series still yields honest points. */
+export function turningPoints(points: ReadonlyArray<{ t: number; v: number }>, window = 5): TurnPoint[] {
+  const valid = (Array.isArray(points) ? points : []).filter((p) => p && Number.isFinite(p.t) && Number.isFinite(p.v));
+  const n = valid.length;
+  if (n < 3) return [];
+  const k = Math.max(1, Math.min(window, Math.floor((n - 1) / 2)));
+  const out: TurnPoint[] = [];
+  for (let i = k; i + k < n; i++) {
+    const v = valid[i].v;
+    let high = true, low = true;
+    for (let j = 1; j <= k; j++) {
+      const a = valid[i - j].v, b = valid[i + j].v;
+      if (!(v > a && v >= b)) high = false;
+      if (!(v < a && v <= b)) low = false;
+    }
+    if (high) out.push({ t: valid[i].t, v, kind: 'high' });
+    else if (low) out.push({ t: valid[i].t, v, kind: 'low' });
+  }
+  return out;
+}
+
+export interface NewsItemLike {
+  id: string; headline: string; summary?: string | null; source: string;
+  tags?: string[] | null; pubDate: string; url?: string | null;
+}
+export interface StoryEvent {
+  id: string; headline: string; source: string; url: string | null;
+  /** Verbatim upstream pubDate. */
+  pubDate: string | null;
+  /** Parsed epoch ms, or null when the upstream disclosed no parsable date. */
+  t: number | null;
+  category: FeedCategory;
+}
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const CLASSIFIERS: Record<Exclude<FeedCategory, 'News'>, RegExp> = {
+  Filings: /filing|annual report|exchange filing|disclosure|prospectus/i,
+  Dividend: /dividend|buyback/i,
+  Earnings: /\bQ[1-4]\b|quarter|results?|earnings|\bPAT\b|net profit|revenue/i,
+  Macro: /\bFed\b|rate hike|rate cut|inflation|\bETF\b|\bSEC\b|regulat|macro|treasury|\bCPI\b|\bFOMC\b/i,
+  'On-Chain': /on-chain|onchain|whale|supply|halving|hashrate|wallet|staking|network|validator/i,
+  Sentiment: /fear|greed|sentiment|momentum|rally|sell-?off|liquidat/i,
+};
+/** Classify a headline into the class's feed pill. Order matters within a class. */
+export function classifyHeadline(asset: StorybookAsset, text: string): FeedCategory {
+  const order: Record<StorybookAsset, Exclude<FeedCategory, 'News'>[]> = {
+    stocks: ['Filings', 'Dividend', 'Earnings'],
+    crypto: ['Macro', 'On-Chain', 'Sentiment'],
+    forex: [], commodities: [], bonds: [],
+  };
+  for (const c of order[asset]) if (CLASSIFIERS[c].test(text)) return c;
+  return 'News';
+}
+/** Dated news records about THIS symbol (tag match, or a whole-word mention of
+ *  the symbol / an asset name in the headline or summary). */
+export function filterNewsForAsset(
+  asset: StorybookAsset,
+  items: ReadonlyArray<NewsItemLike> | null | undefined,
+  symbol: string,
+  names: readonly string[] = [],
+): StoryEvent[] {
+  const list: ReadonlyArray<NewsItemLike> = Array.isArray(items) ? (items as ReadonlyArray<NewsItemLike>) : [];
+  const tokens = [symbol, ...names].map((s) => s.toLowerCase()).filter(Boolean);
+  const sym = symbol.toLowerCase();
+  const out: StoryEvent[] = [];
+  for (const it of list) {
+    if (!it || typeof it.headline !== 'string' || !it.headline) continue;
+    const tagged = Array.isArray(it.tags) && it.tags.some((t) => typeof t === 'string' && t.toLowerCase() === sym);
+    const text = `${it.headline} ${(it.summary ?? '')}`;
+    const mentioned = tokens.some((tok) => new RegExp(`(^|[^a-z0-9])${escapeRe(tok)}([^a-z0-9]|$)`, 'i').test(text));
+    if (!tagged && !mentioned) continue;
+    const ms = typeof it.pubDate === 'string' && it.pubDate ? Date.parse(it.pubDate) : NaN;
+    out.push({
+      id: it.id, headline: it.headline, source: it.source ?? '—',
+      url: typeof it.url === 'string' ? it.url : null,
+      pubDate: typeof it.pubDate === 'string' && it.pubDate ? it.pubDate : null,
+      t: Number.isFinite(ms) ? ms : null,
+      category: classifyHeadline(asset, text),
+    });
+  }
+  return out;
+}
+/** The verbatim handoff for a dated event (numbers/units untouched). */
+export function storyEventContext(ev: Pick<StoryEvent, 'headline' | 'source' | 't' | 'pubDate'>, label: string): string {
+  return rollUpAskRishiContext({ tag: label, date: istDate(ev.t) ?? ev.pubDate, numbers: [], source: `${ev.headline} — ${ev.source}` });
+}
+/** SVG path pieces for one series inside a box. */
+export function seriesPath(points: ReadonlyArray<{ t: number; v: number }>, w: number, h: number, pad = 6): { line: string; area: string; xs: (t: number) => number; ys: (v: number) => number } | null {
+  const f = points.length >= 2 ? points : [];
+  if (f.length < 2) return null;
+  let t0 = Infinity, t1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+  for (const p of f) { t0 = Math.min(t0, p.t); t1 = Math.max(t1, p.t); v0 = Math.min(v0, p.v); v1 = Math.max(v1, p.v); }
+  const tw = t1 - t0 || 1, vw = v1 - v0 || 1;
+  const xs = (t: number) => pad + ((t - t0) / tw) * (w - 2 * pad);
+  const ys = (v: number) => h - pad - ((v - v0) / vw) * (h - 2 * pad);
+  const line = f.map((p, i) => `${i ? 'L' : 'M'}${xs(p.t).toFixed(1)},${ys(p.v).toFixed(1)}`).join(' ');
+  const area = `${line} L${xs(f[f.length - 1].t).toFixed(1)},${h} L${xs(f[0].t).toFixed(1)},${h} Z`;
+  return { line, area, xs, ys };
+}

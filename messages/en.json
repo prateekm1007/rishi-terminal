@@ -750,5 +750,244 @@
     "volatility": "VOLATILITY",
     "ppp": "PPP",
     "pppValue": "PPP Value"
+  },
+  "storybook": {
+    "shell": {
+      "label": "Storyboard"
+    },
+    "mode": {
+      "label": "Reading mode",
+      "story": "Story",
+      "pro": "Pro"
+    },
+    "tab": {
+      "label": "Advisor dock tabs",
+      "ask": "Ask Rishi",
+      "brief": "AI Brief & Risks"
+    },
+    "dock": {
+      "label": "Advisor dock"
+    },
+    "persona": {
+      "label": "Persona",
+      "lensSuffix": "lens",
+      "group": {
+        "class": "Class lenses",
+        "registry": "Rishis (chat registry)"
+      },
+      "notResolvable": "{name} is a simulated lens on this page — the chat route's persona registry does not resolve this id, so nothing is sent as this persona. Pick a Rishi from the chat registry.",
+      "quick": "Quick select"
+    },
+    "chips": {
+      "label": "Starters (prefill only — never auto-send)",
+      "stocks": [
+        "Explain today's price move in plain words",
+        "What does the debt and cash-flow picture look like on the numbers?",
+        "Which chapter of this company's story is weakest on the data?"
+      ],
+      "crypto": [
+        "What does the dominance figure say about this asset's cycle?",
+        "How far is the price from its 200-D MA and all-time high?",
+        "Which supply-policy facts are on record and which are not?"
+      ],
+      "forex": [
+        "Explain the rate gap between the two sovereign 10Y yields",
+        "Where does this pair sit in its 52-week window?",
+        "What do the INR crosses say this session?"
+      ],
+      "commodities": [
+        "Explain today's metals move and the Brent–WTI spread",
+        "Which quote sources and observation times are on record?",
+        "Where does this commodity sit in its 52-week window?"
+      ],
+      "bonds": [
+        "Walk me through the US curve and a 10Y shock",
+        "How steep is the curve on the observed tenors?",
+        "What does the US–India 10Y gap look like on the numbers?"
+      ]
+    },
+    "ask": {
+      "placeholder": "Ask {name} anything…",
+      "send": "Ask Rishi",
+      "asking": "Asking…",
+      "oneShot": "One question per ask — the conversation lives on the Chat with Rishis page.",
+      "unavailable": "Rishi could not be reached right now — try again on the Chat with Rishis page.",
+      "detail": "Show detail ▾",
+      "challenge": "Human verification is required — continue on the Chat with Rishis page."
+    },
+    "honesty": "Rishis are AI simulations inspired by famous investors and are not affiliated with any real person. Replies describe live data; never a real person's quote. Not investment advice.",
+    "hero": {
+      "label": "Story hero"
+    },
+    "c": {
+      "observedUtc": "Observation time (UTC, verbatim):",
+      "noObservedTime": "No observation time disclosed",
+      "price": "{name} was observed at {price} ({change}) as of {time} · {source}.",
+      "priceNoChange": "{name} was observed at {price} as of {time} · {source}.",
+      "noQuote": "{name}: no live price observation on record — price not observed.",
+      "range52": "Over the 52-week window the series ranged {low}–{high}; the last observation sits at {pos}% of that range.",
+      "dominanceLive": "Dominance {value}% ({source}, as of {date}).",
+      "dominanceRef": "Dominance {value}% — REFERENCE, derived from the static registry market caps (not an observation).",
+      "ath": "{fromAth}% from the all-time high ({ath}), as observed by the analytics lane.",
+      "ma200": "The price sits {side} the 200-D MA ({ma}).",
+      "above": "above",
+      "below": "below",
+      "usCurve": "US Treasury curve: 2Y {y2} · 5Y {y5} · 10Y {y10} · 30Y {y30} (observed).",
+      "slope": "10Y minus 2Y slope: {slope} pts.",
+      "inrCross": "INR crosses observed: USD/INR {usd} · EUR/INR {eur} · GBP/INR {gbp}.",
+      "spread": "Brent–WTI spread {spread} USD/bbl.",
+      "metals": "Metals 1D move: gold {gold} · silver {silver}."
+    },
+    "v": {
+      "label": "Verdict",
+      "scores": "Rishis",
+      "noVerdict": "No Verdict",
+      "ledgerNote": "This page's inputs are seed data; the permanent ledger's own record for this symbol is rendered by the page below.",
+      "forexReason": "The carry, volatility and PPP inputs are static reference data — no verdict is produced.",
+      "bondsReason": "The duration, credit and spread inputs are static reference data — no verdict is produced.",
+      "heuristicNote": "Heuristic reference scores — not the canonical Rishi consensus engine."
+    },
+    "b": {
+      "label": "Chapter beats",
+      "stand": "Where it stands",
+      "cycle": "Where it sits in its cycle",
+      "risk": "What the numbers say about risk",
+      "notObserved": "Not observed — this input is not on record for {name}.",
+      "standText": "Last observed {price} ({change}) as of {time}.",
+      "rangeText": "The 52-week window ran {low}–{high}; the last point sits at {pos}% of it.",
+      "dominanceText": "Dominance {value}% ({source}).",
+      "ma200Text": "Price versus the 200-D MA: {side} ({ma}).",
+      "slopeText": "Yield curve slope (10Y − 2Y): {slope} pts.",
+      "deText": "Debt-to-equity {de} · ROCE {roce}% · revenue CAGR {rev}%.",
+      "athText": "Drawdown from the all-time high: {fromAth}%.",
+      "changeText": "24h move {change}.",
+      "spreadText": "Brent–WTI spread {spread} USD/bbl.",
+      "metalsText": "Gold 1D {gold} · silver 1D {silver}.",
+      "gapText": "Sovereign 10Y gap (US − IN): {gap} pts."
+    },
+    "k": {
+      "signal": "Signal (live data)",
+      "risk": "Near-term risk",
+      "check": "Filing / protocol check",
+      "notObserved": "not observed — no input on record.",
+      "roce": "ROCE {roce}% · revenue CAGR {rev}% · D/E {de}.",
+      "de": "Debt-to-equity {de} (0.00 = debt-free on the feed).",
+      "drawdown": "Drawdown from the 52-week high: {dd}%.",
+      "windowHigh": "Last point sits at {pos}% of the 52-week range {low}–{high}.",
+      "dominance": "Dominance {value}% ({source}).",
+      "athRisk": "Drawdown from ATH {fromAth}% · 24h {change}.",
+      "slopeRisk": "Curve slope 10Y−2Y {slope} pts; 10Y at {y10}%.",
+      "slopeShort": "Slope 10Y−2Y:",
+      "filingNotWired": "No filings feed is wired to this page — filing check not observed.",
+      "fundamentalsStamp": "Fundamentals observed {date} · source {source}.",
+      "supplyNotInDataset": "Supply policy is not in the repo's static crypto dataset — UNAVAILABLE.",
+      "policy": "Observed policy rates: USD {usd}% as of {usdDate} · INR 10Y {inr}% as of {inrDate} (FRED).",
+      "provenance": "Quote {state} · {source} · observed {time}.",
+      "yieldsStamp": "Tenor observations: {lines}.",
+      "change": "24h move {change}.",
+      "rate": "24h move {change}.",
+      "gold": "Gold 1D {gold} · Brent–WTI spread {spread} USD/bbl.",
+      "yieldLevel": "{tenor} yield {y}% · slope 10Y−2Y {slope} pts.",
+      "inGap": "US 10Y minus IN 10Y: {gap} pts.",
+      "metalsMove": "Metals 1D move: gold {gold} · silver {silver}."
+    },
+    "chart": {
+      "label": "Story chart",
+      "pills": "Timeframe",
+      "loading": "Loading series…",
+      "error": "The series could not be loaded.",
+      "noData": "No series on record for this timeframe — nothing is drawn.",
+      "slot": "TOUCH ANY DOT FOR THE STORY",
+      "noEvents": "No dated events on record",
+      "seriesPoint": "series point",
+      "simulated": "simulated",
+      "replayNote": "Bar Replay arrives with P3",
+      "replayDetail": "intraday candles, VWAP, support/resistance and volume panes are not drawn here"
+    },
+    "story": {
+      "turn": "Turning point",
+      "high": "local high",
+      "low": "local low",
+      "event": "Dated event",
+      "openSource": "Open source",
+      "ask": "Ask Rishi →",
+      "feedItem": "Feed item"
+    },
+    "pro": {
+      "kpi": "Live KPI strip",
+      "compare": "Comparative chart",
+      "normalised": "each series scaled to its own window (values not comparable across series)",
+      "feed": "Feed",
+      "feedFilter": "Feed filter",
+      "noFeed": "No feed items on record",
+      "evidence": "Evidence / filings: no filings feed is wired to this page — the page's own Evidence tab carries the provenance.",
+      "details": "Pro details — the page's existing modules (always reachable)",
+      "jump": "Jump to Pro details ↓"
+    },
+    "poll": {
+      "q": "Your turn: which chapter mattered most to you?",
+      "saved": "Recorded on this device only — nothing is sent to a server.",
+      "stocks": [
+        "Quality & debt",
+        "Growth & cash flow",
+        "Price & cycle"
+      ],
+      "crypto": [
+        "Supply policy",
+        "Dominance",
+        "Drawdown"
+      ],
+      "forex": [
+        "Rate gap",
+        "Trend",
+        "Volatility"
+      ],
+      "commodities": [
+        "Price move",
+        "Spread",
+        "52-week band"
+      ],
+      "bonds": [
+        "Yield level",
+        "Curve slope",
+        "Shock sensitivity"
+      ]
+    },
+    "fng": {
+      "lastMonth": "Last month",
+      "lastWeek": "Last week",
+      "yesterday": "Yesterday",
+      "today": "Today"
+    },
+    "supply": {
+      "sector": "Sector (static registry)",
+      "moving200d": "200-D MA (static registry)",
+      "fromAth": "From ATH (static registry)"
+    },
+    "modules": {
+      "peerRoe": "Peer ROE (%)",
+      "notObserved": "not observed",
+      "radar": "Quality radar — 5 existing pillar scores",
+      "fy": "FY Annual Report Intelligence",
+      "auditAbsent": "No audit field on the fundamentals feed — no audit badge.",
+      "segmentsAbsent": "No segment data on the feed — no segment table.",
+      "risksAbsent": "No real risk source is wired — no risk callouts.",
+      "dominance": "Dominance",
+      "reference": "REFERENCE",
+      "fng": "Fear & Greed trend",
+      "fngUnavailable": "UNAVAILABLE — no Fear & Greed observation on record",
+      "supply": "Protocol & Supply Disclosure Digest",
+      "supplyAbsent": "Supply policy is not in the repo's static crypto dataset — UNAVAILABLE.",
+      "crosses": "INR crosses (4 decimals)",
+      "yieldGap": "Sovereign 10Y yield gaps",
+      "metals": "Metals 1D move",
+      "spread": "Brent/WTI spread",
+      "globalYields": "Global 10Y yields (only real feeds: IN, US)",
+      "shock": "Simulate US 10Y Shock",
+      "simulatedLabel": "SIMULATED",
+      "shockBps": "Shock (basis points, −100…+100)",
+      "curve": "US Treasury yield curve — live vs shocked",
+      "liveVsShocked": "Live vs shocked per tenor"
+    }
   }
 }

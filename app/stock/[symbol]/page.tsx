@@ -33,7 +33,9 @@ import { NamespaceProvider } from '../../../components/shared/NamespaceProvider'
 // `stock as stockNs`: this page's OWN `stock` binding (the resolved Stock
 // record) shadows the namespace identifier inside the component scope —
 // the alias keeps the two apart.
-import { stock as stockNs, chart, kg, rishiGrid } from '../../../messages/en.json';
+import { stock as stockNs, chart, kg, rishiGrid, storybook } from '../../../messages/en.json';
+import { StorybookIsland } from '@/components/storybook/StorybookIsland';
+import { ProDetails } from '@/components/storybook/ProDetails';
 
 /** P0 (Round 52): the ISR generation clock. Reads the time once per
  *  regeneration — the same server-render pattern marketState() served
@@ -319,8 +321,23 @@ export default async function StockPage({ params }: StockPageProps) {
   const ledgerVerdict = isBuildPhase() ? null : await readVerdictForSymbol(key);
   const showLedgerVerdict = ledgerVerdict !== null && !verdictsAllowed(consensus.dataQuality);
 
+  // P2-STORYBOOK-DOCK: the Quality Radar's five axes are the page's own
+  // computed QVPS pillar scores (empty — "not observed" — when the licence
+  // gate withholds the dual result).
+  const radarAxes = (qvpsDual?.long.pillars ?? []).slice(0, 5).map((p) => ({ label: p.name, score: p.score }));
+
   return (
-    <NamespaceProvider ns={{ stock: stockNs, chart, kg, rishiGrid }}>
+    <NamespaceProvider ns={{ stock: stockNs, chart, kg, rishiGrid, storybook }}>
+      {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
+          modules, which stay mounted below inside the OPEN "Pro details"
+          disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}
+      <StorybookIsland asset="stocks" symbol={key} name={stock.name} sector={stock.sector} aliases={[stock.name]}
+        verdict={{ score: sanitized.consensus, allowed: verdictsAllowed(consensus.dataQuality), scoresCount: sanitized.scoresCount, hasLedgerVerdict: showLedgerVerdict }}
+        peerSymbols={peerSymbols}
+        radarAxes={radarAxes}
+        initialPrices={initialPeerPrices[key] ? { [key]: { price: initialPeerPrices[key].price, change: initialPeerPrices[key].change ?? null, changePercent24h: initialPeerPrices[key].changePercent24h ?? null, changeAbs: initialPeerPrices[key].changeAbs ?? null, volume24h: initialPeerPrices[key].volume24h ?? null, lastUpdated: initialPeerPrices[key].lastUpdated ?? null, status: initialPeerPrices[key].status ?? null, source: initialPeerPrices[key].source ?? null } } : null}
+      />
+      <ProDetails>
       <StockPageClient
         stock={stock}
         consensus={sanitized}
@@ -339,6 +356,7 @@ export default async function StockPage({ params }: StockPageProps) {
       {showLedgerVerdict && ledgerVerdict !== null && <LedgerVerdictCard verdict={ledgerVerdict} />}
       {/* P0-1: the council is verdict content — suppressed on seed data. */}
       {verdictsAllowed(consensus.dataQuality) && <RishiCouncil council={council} />}
+      </ProDetails>
     </NamespaceProvider>
   );
 }

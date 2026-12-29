@@ -1,0 +1,14 @@
+# desktop (final build, port 3102): status console/pageerr per route
+200  desktop /stock/RELIANCE h=3075   console=1 pageerr=0 failedReq=5 bad4xx5xx=0
+200  desktop /crypto/BTC    h=2462   console=1 pageerr=0 failedReq=5 bad4xx5xx=0
+200  desktop /forex/EURUSD  h=2235   console=1 pageerr=0 failedReq=6 bad4xx5xx=0
+200  desktop /commodities/GOLD h=2910   console=1 pageerr=0 failedReq=4 bad4xx5xx=0
+200  desktop /bonds/US10Y   h=3209   console=1 pageerr=0 failedReq=6 bad4xx5xx=0
+# mobile (FIRST build — predates the 52-week float-formatting fix; the final build's mobile re-probe could not complete: the background server was SIGTERM'd twice)
+200  mobile  /stock/RELIANCE h=5295   console=0 pageerr=0 failedReq=0 bad4xx5xx=0
+200  mobile  /crypto/BTC    h=4257   console=0 pageerr=0 failedReq=0 bad4xx5xx=0
+200  mobile  /forex/EURUSD  h=3564   console=0 pageerr=0 failedReq=2 bad4xx5xx=0
+200  mobile  /commodities/GOLD h=4360   console=0 pageerr=0 failedReq=1 bad4xx5xx=0
+200  mobile  /bonds/US10Y   h=6067   console=0 pageerr=0 failedReq=3 bad4xx5xx=0
+# dock body [data-advisor-dock-body] measured boxes (first run, both viewports)
+"x": 1061, "y": 327, "w": 338, "h": 521, "clippedRight": false, "x": 1061, "y": 327, "w": 338, "h": 509, "clippedRight": false, "x": 1061, "y": 327, "w": 338, "h": 497, "clippedRight": false, "x": 1061, "y": 327, "w": 338, "h": 497, "clippedRight": false, "x": 1061, "y": 327, "w": 338, "h": 497, "clippedRight": false, "x": 25, "y": 1349, "w": 340, "h": 521, "clippedRight": false, "x": 25, "y": 1442, "w": 340, "h": 509, "clippedRight": false, "x": 25, "y": 1365, "w": 340, "h": 497, "clippedRight": false, "x": 25, "y": 1560, "w": 340, "h": 497, "clippedRight": false, "x": 25, "y": 1259, "w": 340, "h": 497, "clippedRight": false, 

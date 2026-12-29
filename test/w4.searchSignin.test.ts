@@ -25,7 +25,10 @@ describe("W4.4 — global search empty state", () => {
 });
 
 describe("W4.4 — signin copy polish", () => {
-  const page = readFileSync("app/auth/signin/page.tsx", "utf8");
+  // The interactive card lives in components/auth/SignInForm (the page is
+  // a server wrapper since the Google-provider flag split — issue #619
+  // item 5); the copy contract follows the card.
+  const page = readFileSync("components/auth/SignInForm.tsx", "utf8");
 
   it("the sentence-ending period binds to 'Privacy Policy' (no orphan wrap)", () => {
     expect(page).toContain("Privacy Policy</a>{'\\u00A0'}.");

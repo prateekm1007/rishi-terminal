@@ -39,7 +39,10 @@ describe("U3 — AuthProvider lazy-loads the browser supabase client", () => {
 });
 
 describe("U3 — dedicated auth surfaces keep the eager client", () => {
-  for (const page of ["app/auth/signin/page.tsx", "app/auth/callback/page.tsx"]) {
+  // The signin card moved to components/auth/SignInForm when the page
+  // became a server wrapper (issue #619 item 5); the eager-client
+  // contract follows the client component.
+  for (const page of ["components/auth/SignInForm.tsx", "app/auth/callback/page.tsx"]) {
     it(`${page} still imports the client statically`, () => {
       const src = readFileSync(path.join(REPO, page), "utf8");
       expect(src).toMatch(/from\s+['"]@\/lib\/supabase\/client['"]/);

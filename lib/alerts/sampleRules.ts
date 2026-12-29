@@ -45,6 +45,32 @@ export function describeSampleRule(rule: SampleRuleInput): string | null {
   return `Alert when ${symbol} ${VERB[rule.kind]} ${target}`;
 }
 
+export interface ReplayDraft {
+  /** Symbol-shaped token, rendered as text only (never resolved by the public page). */
+  symbol: string;
+  /** The bar's close as the query carried it — a positive number under the API cap. */
+  threshold: number;
+}
+
+/** P4-SECONDARY-ROUTES: "set an alert from a Replay bar" lands on the public
+ *  /alerts page as `?symbol=<NSE symbol>&price=<the selected STOCK bar's close>`.
+ *  This is a TRUST BOUNDARY: only a symbol-shaped token and a positive price
+ *  under the alerts API's cap (z.number().min(0).max(1e9); price kinds need > 0)
+ *  become a draft; anything else → null → the plain sample view. The symbol is
+ *  FORMAT-checked only — the public page renders it as text and never resolves
+ *  or fetches it (the registry stays out of that page's import tree); the server
+ *  registry-checks it again when a signed-in user creates the alert. */
+export function parseReplayDraft(q: Record<string, string | string[] | undefined>): ReplayDraft | null {
+  const s = q.symbol, p = q.price;
+  if (typeof s !== 'string' || typeof p !== 'string') return null;
+  if (!/^[A-Z0-9][A-Z0-9._&-]{0,19}$/.test(s)) return null;
+  // Plain decimal only: no sign, no exponent, no leading zeros ("00.5"), ≤ 4 decimals.
+  if (!/^(?:0|[1-9]\d{0,8})(?:\.\d{1,4})?$/.test(p)) return null;
+  const threshold = Number(p);
+  if (!Number.isFinite(threshold) || threshold <= 0 || threshold >= 1e9) return null;
+  return { symbol: s, threshold };
+}
+
 /** The macro sample: a bps move from a yield the caller observed (else "—"). */
 export function describeMacroRule(
   label: string,

@@ -82,13 +82,23 @@ describe("P4 — /alerts: the PAGE is public, the API stays 401 anonymous", () =
     expect(page).toContain("if (!user)");
     expect(page).not.toContain("redirect(");
     expect(page).toContain("<AlertsSamplePreview");
-    expect(page).toContain("<AlertsClient />");
+    expect(page).toMatch(/<AlertsClient draft=\{draft\} \/>/); // re-pinned: the signed-in view receives the Replay hand-off
     expect(page).toContain('const sampleSymbol = "TCS"');
     expect(resolveTickerSymbol("TCS")).toBe("TCS"); // the sample symbol is registry-checked
     const preview = read("components/secondary/AlertsSamplePreview.tsx");
     expect(preview).toContain('next=/alerts');
     expect(preview).toContain("SAMPLE_RULES_LABEL");
-    expect(preview).toContain("P4_ALERTS_REPLAY_MARKER");
+    // P4_ALERTS_REPLAY_MARKER is gone: "set an alert from a Replay bar" ships in this phase.
+    expect(preview).not.toContain("P4_ALERTS_REPLAY_MARKER");
+    expect(preview).toContain("replayDraft");
+    expect(page).toContain("parseReplayDraft(");
+    expect(page).toMatch(/<AlertsSamplePreview\s+sampleSymbol=\{sampleSymbol\}\s+replayDraft=\{draft\}/);
+    expect(page).toMatch(/<AlertsClient draft=\{draft\}/);
+    expect(read("app/alerts/AlertsClient.tsx")).toContain("draft?.symbol ?? ''");
+    const panel = read("components/replay/BarReplayPanel.tsx");
+    expect(panel).toContain("asset === 'stocks'"); // the server's alert kinds are NSE price rules — no alert is offered on other asset classes
+    expect(panel).toContain("data-alert-from-bar");
+    expect(panel).toContain("/alerts?symbol=");
     expect(preview).toContain("describeSampleRule(");
   });
 });
@@ -140,6 +150,7 @@ describe("P4 — i18n: every new string exists in BOTH en.json and hi.json", () 
     ["news", "revealTwist"], ["news", "hideTwist"], ["news", "askRishi"],
     ["rishis", "debateTitle"], ["rishis", "stance"], ["rishis", "blindSpot"], ["rishis", "notDocumented"], ["rishis", "sendDebate"],
     ["alerts", "sampleTitle"], ["alerts", "sampleBody"], ["alerts", "signInCta"],
+    ["alerts", "fromReplay"], ["replay", "alertAt"], // the Replay-bar → /alerts hand-off
     ["overview", "shieldTitle"], ["overview", "shieldAssumption"], ["overview", "shieldYield"], ["overview", "shieldGold"], ["overview", "convictionTitle"],
     ["pricing", "free", "barReplay"],
   ];

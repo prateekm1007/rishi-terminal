@@ -130,6 +130,8 @@
 .p3-replay__row { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; color: var(--text-muted, #94a3b8); }
 .p3-replay__row strong { color: var(--text-primary, #e5e7eb); font-weight: 600; text-align: left; }
 .p3-replay__ask { margin-top: 6px; color: var(--accent-gold, #d4af37); }
+/* P4-SECONDARY-ROUTES: the Replay-bar → /alerts hand-off link (stock bars only). */
+.p3-replay__alert { display: inline-block; margin-top: 6px; margin-left: 6px; color: var(--accent-gold, #d4af37); text-decoration: none; }
 
 .p3-replay__state {
   min-height: 120px;

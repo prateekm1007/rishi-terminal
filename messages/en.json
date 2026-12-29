@@ -721,7 +721,8 @@
     "targetValue": "TARGET VALUE",
     "sampleTitle": "What an alert looks like",
     "sampleBody": "These mirror the kinds the server really checks once each trading day after the NSE close. Thresholds show \u2014 because no price is made up here.",
-    "signInCta": "Sign in to create your own alerts"
+    "signInCta": "Sign in to create your own alerts",
+    "fromReplay": "From Bar Replay — the selected bar's close (delayed data, not a live quote)"
   },
   "bonds": {
     "breadcrumb": "BONDS",
@@ -1058,6 +1059,7 @@
     "above": "above",
     "below": "below",
     "pricesIn": "Prices in",
-    "ask": "Ask what changed"
+    "ask": "Ask what changed",
+    "alertAt": "Set alert at"
   }
 }

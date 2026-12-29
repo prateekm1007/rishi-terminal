@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest";
 import { askRishiHref, askRishiQuestion, twistRevealState } from "@/lib/news/twist";
 import { extractSnippetXml } from "@/lib/news/server";
 import { buildLabHeadline, clampShieldPct, convictionRead, mapShieldSleeves, pickConviction, SHIELD_GSEC_SHARE, SHIELD_GOLD_SHARE } from "@/lib/lab/labStory";
-import { describeMacroRule, describeSampleRule, SAMPLE_RULES_LABEL } from "@/lib/alerts/sampleRules";
+import { describeMacroRule, describeSampleRule, parseReplayDraft, SAMPLE_RULES_LABEL } from "@/lib/alerts/sampleRules";
 import { PERSONA_DISPLAY } from "@/lib/chat/registryDisplay";
 import { buildDebateCards, buildDebateMessages, NOT_DOCUMENTED, sectionText } from "@/lib/investors/debateCards";
 import { parseMarkdown } from "@/lib/methodology/markdown";
@@ -164,6 +164,32 @@ describe("P4 /alerts — sample rule text (pure)", () => {
   it("macro rule renders '—' for a yield nobody observed", () => {
     expect(describeMacroRule("US 10Y", 15, null)).toBe("Alert when US 10Y moves +15 bps from —");
     expect(describeMacroRule("US 10Y", null, 4.123)).toBe("Alert when US 10Y moves — from 4.12%");
+  });
+});
+
+describe("P4 /alerts — hand-off from a Bar Replay bar (the public /alerts query, pure)", () => {
+  it("a STOCK symbol and a positive price under the API cap become a draft", () => {
+    expect(parseReplayDraft({ symbol: "RELIANCE", price: "2861.05" })).toEqual({ symbol: "RELIANCE", threshold: 2861.05 });
+    expect(parseReplayDraft({ symbol: "TCS", price: "4000" })).toEqual({ symbol: "TCS", threshold: 4000 });
+    expect(parseReplayDraft({ symbol: "M&M", price: "0.01" })).toEqual({ symbol: "M&M", threshold: 0.01 });
+  });
+
+  it("everything else is refused (array, missing, non-numeric, zero, exponent, cap, odd or overlong input)", () => {
+    for (const q of [
+      {}, { symbol: "RELIANCE" }, { price: "10" },
+      { symbol: ["RELIANCE"], price: "10" }, { symbol: "RELIANCE", price: ["10"] },
+      { symbol: "reliance", price: "10" }, { symbol: "<script>", price: "5" }, { symbol: "A".repeat(21), price: "5" }, { symbol: "", price: "5" },
+      { symbol: "TCS", price: "abc" }, { symbol: "TCS", price: "" }, { symbol: "TCS", price: "-5" }, { symbol: "TCS", price: "0" }, { symbol: "TCS", price: "00.5" },
+      { symbol: "TCS", price: "1e3" }, { symbol: "TCS", price: "NaN" }, { symbol: "TCS", price: "Infinity" }, { symbol: "TCS", price: "1000000000" },
+      { symbol: "TCS", price: "12; drop" }, { symbol: "TCS", price: "1.23456789" }, { symbol: "TCS", price: " 10" },
+    ]) expect(parseReplayDraft(q), JSON.stringify(q)).toBeNull();
+  });
+
+  it("the draft renders as SAMPLE rules that carry the symbol and the bar's price (price kinds only — no new kind)", () => {
+    const d = parseReplayDraft({ symbol: "RELIANCE", price: "2861.05" });
+    if (!d) throw new Error("unreachable — asserted above");
+    expect(describeSampleRule({ kind: "price_above", symbol: d.symbol, threshold: d.threshold })).toBe("Alert when RELIANCE is at or above ₹2,861.05");
+    expect(describeSampleRule({ kind: "price_below", symbol: d.symbol, threshold: d.threshold })).toBe("Alert when RELIANCE is at or below ₹2,861.05");
   });
 });
 

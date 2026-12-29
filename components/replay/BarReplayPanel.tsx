@@ -19,6 +19,7 @@
 // Unit/currency: PRICE_CONTRACT per class + the registry unit prop (never a
 // hard-coded price). Yahoo data is DELAYED — the sourceLabel says so verbatim.
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useLanguage } from '@/lib/language';
 import { BARS_TIMEFRAMES, barsInHour, type Bar, type BarsAsset, type BarsResponse, type BarsSource, type BarsTimeframe } from '@/lib/bars/types';
 import { formatInstrumentPrice, formatSignedPercent } from '@/lib/priceChartContract';
@@ -179,6 +180,17 @@ export function BarReplayPanel({
     }
   }
 
+  // P4-SECONDARY-ROUTES: "set an alert from a Replay bar". Offered for STOCK
+  // bars only — the server's alert kinds are NSE price rules in ₹, so no alert
+  // is offered (or invented) for other asset classes. The SELECTED bar's close
+  // — the same bars[0..replayIdx] slice the Delta Card reads — is handed to
+  // the public /alerts page as a prefilled SAMPLE rule + Sign-In CTA. Nothing
+  // is created here; the server validates the alert when the user does.
+  const alertClose = asset === 'stocks' && delta?.selectedClose != null && Number.isFinite(delta.selectedClose)
+    && delta.selectedClose > 0 && delta.selectedClose < 1e9 ? delta.selectedClose : null;
+  const alertHref = alertClose !== null
+    ? `/alerts?symbol=${encodeURIComponent(symbol)}&price=${encodeURIComponent(String(alertClose))}`
+    : null;
   const controlsDisabled = !hasBars;
   const lastIdx = Math.max(0, bars.length - 1);
   const activeLabel = bars[replay.replayIdx]?.label ?? '—';
@@ -325,6 +337,11 @@ export function BarReplayPanel({
             <button type="button" className="p3-replay__btn p3-replay__ask" disabled={!askContext} onClick={onAsk}>
               {t('replay.ask')} →
             </button>
+            {alertHref && (
+              <Link href={alertHref} className="p3-replay__btn p3-replay__alert" data-alert-from-bar={symbol} data-alert-price={alertClose}>
+                {t('replay.alertAt')} {priceText(alertClose)} →
+              </Link>
+            )}
           </div>
         </div>
       )}

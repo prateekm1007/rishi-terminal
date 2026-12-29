@@ -1,6 +1,7 @@
 import { getSessionUser } from "@/lib/auth/session";
 import AlertsClient from "./AlertsClient";
 import AlertsSamplePreview from "@/components/secondary/AlertsSamplePreview";
+import { parseReplayDraft } from "@/lib/alerts/sampleRules";
 import { StatusBadge } from "@/components/StatusBadge";
 
 // P4-SECONDARY-ROUTES: the /alerts PAGE is public. An anonymous visitor
@@ -10,7 +11,15 @@ import { StatusBadge } from "@/components/StatusBadge";
 // server-side alerts UI unchanged. The API is NOT weakened: /api/alerts*
 // answers an anonymous caller with 401 in every handler (fail closed), and
 // proxy.ts exempts only this page path from the sign-in redirect.
-export default async function AlertsPage() {
+export default async function AlertsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  // P4-SECONDARY-ROUTES: "set an alert from a Replay bar" lands here with the
+  // selected STOCK bar's symbol + close. The query is a trust boundary:
+  // parseReplayDraft accepts only a symbol-shaped token and a positive price
+  // under the API cap (anything else → null → the plain sample view). The
+  // symbol is displayed, never resolved or fetched here (the registry module
+  // stays out of this page's import tree — see below); the server
+  // registry-checks it again when a signed-in user creates the alert.
+  const draft = parseReplayDraft(await searchParams);
   let user = null;
   let sessionUnreadable = false;
   try {
@@ -33,7 +42,7 @@ export default async function AlertsPage() {
             Server-checked alerts are saved to your account. Sign in to create one — the rules below are only a preview.
             {sessionUnreadable ? ' Your session could not be read, so nothing of yours is shown.' : ''}
           </p>
-          <AlertsSamplePreview sampleSymbol={sampleSymbol} />
+          <AlertsSamplePreview sampleSymbol={sampleSymbol} replayDraft={draft} />
         </div>
       </div>
     );
@@ -43,7 +52,7 @@ export default async function AlertsPage() {
       <div style={{ padding: "8px 0 0" }}>
         <StatusBadge axis="readiness" state={{ kind: "VERIFIED" }} />
       </div>
-      <AlertsClient />
+      <AlertsClient draft={draft} />
     </div>
   );
 }

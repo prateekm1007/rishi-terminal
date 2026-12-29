@@ -7,6 +7,8 @@ import { tickerRowFace } from "@/lib/markets/sourcedRow";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { LiveMacro } from "@/lib/macro/liveMacro";
 import { selectMarketMood, type MarketMoodScore } from "@/lib/pulse/marketMood";
+import { EconomistLens } from "@/components/dashboard/p1/EconomistLens";
+import "./p1-today.css"; // P1-GLOBAL-COMMAND: equal-height top row + lens styles
 
 const INDEX_ROWS = [
   { label: "NIFTY 50", sym: "NIFTY50", usd: false },
@@ -115,10 +117,21 @@ export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<stri
     })
     .filter((y): y is { tenor: string; value: number } => y !== null);
 
+  // P1-GLOBAL-COMMAND: the Economist Lens reuses THIS component's macro state
+  // (no third fetcher). USD/INR comes from the same server snapshot when it
+  // carries a sourced row; otherwise the lens read says it is not observed.
+  const fx = tickerRowFace(initialPrices?.["INR=X"], { usd: false });
+  const lensInput = {
+    us2y: typeof macro?.usYields?.US2Y?.value === "number" ? macro.usYields.US2Y.value : null,
+    us10y: typeof macro?.usYields?.US10Y?.value === "number" ? macro.usYields.US10Y.value : null,
+    usdInr: fx.value !== "—" && typeof initialPrices?.["INR=X"]?.price === "number" ? initialPrices["INR=X"].price : null,
+  };
+
   return (
-    <div className="home-bento-row" data-home-top-row>
+    <>
+    <div className="home-bento-row p1-top-row" data-home-top-row>
       <section className="bento-card" data-home-indices>
-        <div className="kpi-label">Session &amp; Indices</div>
+        <div className="kpi-label">India Benchmarks</div>
         <div style={{ display: "grid", gap: 10, marginTop: 8 }}>
           {INDEX_ROWS.map((row) => {
             const face = tickerRowFace(prices[row.sym], { usd: row.usd });
@@ -162,7 +175,7 @@ export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<stri
       </section>
 
       <section className="bento-card" data-home-yield-curve>
-        <div className="kpi-label">Cross-Asset Snapshot (US Yield Curve)</div>
+        <div className="kpi-label">US Treasury Yield Curve</div>
         {yields.length >= 2 ? (
           <>
             <YieldSpark yields={yields} />
@@ -181,5 +194,8 @@ export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<stri
         <Link href="/bonds" style={{ fontSize: 12, color: "var(--accent)", fontWeight: 600 }}>Bonds →</Link>
       </section>
     </div>
+
+    <EconomistLens input={lensInput} />
+    </>
   );
 }

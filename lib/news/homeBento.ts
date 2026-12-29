@@ -13,6 +13,12 @@ export interface HomeNewsBentoData {
   sports: HomeNewsHeadline[];
 }
 
+export interface HomeNewsBundle extends HomeNewsBentoData {
+  /** P1-GLOBAL-COMMAND: "5 Things Moving Markets Today" — picked from the SAME
+   *  four regional aggregations the bento reads (never a second fetcher). */
+  fiveThings: FiveThing[];
+}
+
 export const EMPTY_HOME_NEWS_BENTO: HomeNewsBentoData = {
   market: [],
   finance: [],
@@ -41,6 +47,52 @@ function takeHeadlines(items: LiveNewsItem[], limit = 3): HomeNewsHeadline[] {
   return out;
 }
 
+export interface FiveThing extends HomeNewsHeadline {
+  region: 'INDIA' | 'GLOBAL' | 'CRYPTO';
+}
+
+/** P1: pick the five things from the SAME live rows the bento splits —
+ *  round-robin INDIA → GLOBAL → CRYPTO, freshest first inside each region,
+ *  deduped by headline key. SPORTS is never a market mover; blank headlines
+ *  are dropped, never invented. Pure. */
+export function selectFiveThings(
+  india: LiveNewsItem[],
+  global: LiveNewsItem[],
+  crypto: LiveNewsItem[],
+  limit = 5,
+): FiveThing[] {
+  // Freshest first inside every region — the selector never assumes its
+  // caller sorted (the aggregation does; the contract stays local and pure).
+  const byAge = (rows: LiveNewsItem[]) => [...rows].sort((x, y) => x.minutesAgo - y.minutesAgo);
+  const pools: Array<{ region: FiveThing['region']; rows: LiveNewsItem[] }> = [
+    { region: 'INDIA', rows: byAge(india) },
+    { region: 'GLOBAL', rows: byAge(global) },
+    { region: 'CRYPTO', rows: byAge(crypto) },
+  ];
+  const cursors = [0, 0, 0];
+  const seen = new Set<string>();
+  const out: FiveThing[] = [];
+  let progressed = true;
+  while (out.length < limit && progressed) {
+    progressed = false;
+    for (let p = 0; p < pools.length && out.length < limit; p++) {
+      while (cursors[p] < pools[p].rows.length) {
+        const item = pools[p].rows[cursors[p]];
+        cursors[p] += 1;
+        progressed = true;
+        const row = toHeadline(item);
+        if (!row) continue;
+        const key = (item.headline ?? '').trim().toLowerCase();
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        out.push({ ...row, region: pools[p].region });
+        break;
+      }
+    }
+  }
+  return out;
+}
+
 /** Split live RSS rows into the homepage's three public columns. */
 export function splitHomeNewsBento(
   india: LiveNewsItem[],
@@ -56,7 +108,9 @@ export function splitHomeNewsBento(
   };
 }
 
-export async function loadHomeNewsBento(): Promise<HomeNewsBentoData> {
+export const EMPTY_HOME_NEWS_BUNDLE: HomeNewsBundle = { ...EMPTY_HOME_NEWS_BENTO, fiveThings: [] };
+
+export async function loadHomeNewsBento(): Promise<HomeNewsBundle> {
   try {
     const [india, global, crypto, sports] = await Promise.all([
       aggregateLiveNews("INDIA"),
@@ -64,8 +118,11 @@ export async function loadHomeNewsBento(): Promise<HomeNewsBentoData> {
       aggregateLiveNews("CRYPTO"),
       aggregateLiveNews("SPORTS"),
     ]);
-    return splitHomeNewsBento(india, global, crypto, sports);
+    return {
+      ...splitHomeNewsBento(india, global, crypto, sports),
+      fiveThings: selectFiveThings(india, global, crypto),
+    };
   } catch {
-    return EMPTY_HOME_NEWS_BENTO;
+    return EMPTY_HOME_NEWS_BUNDLE;
   }
 }

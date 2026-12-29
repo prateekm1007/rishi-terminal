@@ -1,0 +1,83 @@
+/* P1-GLOBAL-COMMAND: Today page styles (app/globals.css is a hot file shared
+   by parallel phases — this file is the phase's own home). */
+
+/* Deliverable 2: the 3-card top row stretches to one equal height. */
+.home-bento-row.p1-top-row { align-items: stretch; }
+.home-bento-row.p1-top-row > * { height: 100%; }
+
+.p1-section { display: grid; gap: 0; }
+.p1-section-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 10px; flex-wrap: wrap; margin: 0 0 10px;
+}
+.p1-section-head h2 {
+  margin: 0; font-size: 17px; font-weight: 800; letter-spacing: 0.01em;
+  color: var(--text-primary);
+}
+.p1-section-head .p1-sub { font-size: 11px; color: var(--text-muted); }
+.p1-section-head a { font-size: 12px; font-weight: 600; color: var(--accent); }
+
+.p1-tile-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.p1-desk-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.p1-tile {
+  display: block; height: 100%; text-decoration: none; color: var(--text-primary);
+  border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px 14px;
+  background: var(--bg-surface);
+}
+.p1-tile:hover { border-color: rgba(212, 175, 55, 0.4); }
+.p1-tile-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--text-muted);
+}
+.p1-tile-value { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.p1-tile-change { font-size: 12px; font-weight: 700; margin-top: 2px; }
+.p1-tile-change--up { color: var(--accent); }
+.p1-tile-change--down { color: var(--neg-fg); }
+.p1-tile-attr { font-size: 10.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.4; }
+.p1-empty { font-size: 12.5px; color: var(--text-muted); line-height: 1.7; margin: 0; }
+
+.p1-hero-brief {
+  margin: 2px 0 0; font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--accent);
+}
+.p1-hero-headline { margin: 6px 0 0; font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--text-secondary); }
+.p1-hero-sources { margin: 2px 0 0; font-size: 11px; line-height: 1.5; color: var(--text-muted); }
+
+.p1-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.p1-thing {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  border: 1px solid var(--border-subtle); border-radius: 10px; padding: 10px 12px;
+}
+.p1-thing-body { min-width: 0; }
+.p1-thing-headline { font-size: 13px; font-weight: 600; line-height: 1.45; color: var(--text-primary); overflow-wrap: anywhere; }
+.p1-thing-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.p1-ask { font-size: 12px; font-weight: 700; color: var(--accent); text-decoration: none; white-space: nowrap; }
+.p1-ask:hover, .p1-ask:focus-visible { text-decoration: underline; }
+
+.p1-conviction-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.p1-conviction-row {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  border: 1px solid var(--border-subtle); border-radius: 10px; padding: 10px 12px;
+}
+.p1-conviction-row a { color: var(--accent); font-weight: 700; text-decoration: none; font-size: 14px; }
+.p1-conviction-basis { font-size: 11px; color: var(--text-muted); line-height: 1.5; margin: 0; }
+
+.p1-lens {
+  margin-top: 12px; border: 1px solid var(--border-subtle); border-radius: 12px;
+  padding: 12px 14px; background: var(--bg-surface);
+}
+.p1-lens-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.p1-lens-btn {
+  font: inherit; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  border: 1px solid var(--border-subtle); background: transparent; color: var(--text-secondary); cursor: pointer;
+}
+.p1-lens-btn:hover { border-color: var(--accent); }
+.p1-lens-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: rgba(212, 175, 55, 0.12); }
+.p1-lens-read { margin: 8px 0 0; font-size: 13px; line-height: 1.6; color: var(--text-secondary); }
+
+@media (max-width: 1024px) {
+  .p1-tile-grid, .p1-desk-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .p1-tile-grid, .p1-desk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

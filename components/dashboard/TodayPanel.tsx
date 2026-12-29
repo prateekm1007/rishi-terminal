@@ -1,9 +1,23 @@
 import 'server-only';
 
+// components/dashboard/TodayPanel.tsx — SERVER component (zero JS).
+//
+// P1-GLOBAL-COMMAND (round 63): the "Unified Global Command Today page" is
+// LAYERED on top of this panel — the hero, the 3-card row, the movers, the
+// SotD / verdicts rows, the news bento and the tracking footer all stay as
+// they were; the new sections (data-backed hero headline, World Markets, the
+// Multi-Asset Desk, 5 Things Moving Markets) are server components fed by the
+// same props the page's ISR regeneration already loaded. The macro-briefing
+// date is the SAME en-CA Asia/Kolkata date the subtitle prints.
+
 import Link from 'next/link';
 import { trackingStatusFor, trackingFactsFor } from '@/lib/demoState';
 import { MoversPanel } from '@/components/dashboard/MoversPanel';
 import { HomeMarketCards } from '@/components/dashboard/HomeMarketCards';
+import { HeroBriefing, WorldMarketsRow, MoversHeading, DeskGrid, FiveThings } from '@/components/dashboard/p1/TodayCommand';
+import { buildHeroHeadline } from '@/lib/today/heroHeadline';
+import { tickerRowFace } from '@/lib/markets/sourcedRow';
+import { STATS } from '@/lib/dashboardSymbols';
 import { livePickFace } from '@/lib/movers/presentation';
 import { verdictsRowText } from '@/lib/verdicts/presentation';
 import { marketState } from '@/lib/marketHours';
@@ -12,6 +26,7 @@ import type { IndexStripSnapshot } from '@/lib/markets/indexStrip';
 import type { IndexStripRowFace } from '@/lib/markets/indexStrip';
 import type { TrackingState, VerdictsTodayFace } from '@/lib/verdicts/types';
 import type { PriceData } from '@/hooks/useLivePrices';
+import type { FiveThing } from '@/lib/news/homeBento';
 import { StatusBadge } from '@/components/StatusBadge';
 import { HomeNewsBento } from '@/components/dashboard/HomeNewsBento';
 import { EMPTY_HOME_NEWS_BENTO, type HomeNewsBentoData } from '@/lib/news/homeBento';
@@ -25,6 +40,7 @@ export function TodayPanel({
   indexStripFallback = [],
   initialPrices = null,
   universeCount = 0,
+  fiveThings = [],
 }: {
   movers: GatedMovers;
   newsBento?: HomeNewsBentoData;
@@ -34,6 +50,8 @@ export function TodayPanel({
   indexStripFallback?: IndexStripRowFace[];
   initialPrices?: Record<string, PriceData> | null;
   universeCount?: number;
+  /** P1: "5 Things Moving Markets Today" — the same ONE news load. */
+  fiveThings?: FiveThing[];
 }) {
   const istDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   const pick = movers.snapshot?.pick ? livePickFace(movers.snapshot.pick) : null;
@@ -57,11 +75,22 @@ export function TodayPanel({
   void indices;
   void indexStripFallback;
 
+  // P1: the hero headline — PURE over data this panel already holds: the
+  // India index faces (the SAME snapshot the 3-card row hydrates from), the
+  // USD/INR row when the snapshot carries one, and the freshest market/
+  // finance headline of the news store. Each clause drops when unobserved.
+  const hero = buildHeroHeadline({
+    indices: STATS.filter((s) => !s.usd).map((s) => ({ label: s.label, face: tickerRowFace(initialPrices?.[s.sym], { usd: s.usd }) })),
+    usdInr: tickerRowFace(initialPrices?.["INR=X"], { usd: false }),
+    headline: [...newsBento.market, ...newsBento.finance].sort((a, b) => a.minutesAgo - b.minutesAgo)[0] ?? null,
+  });
+
   return (
     <section data-today-panel aria-label="Today" style={{ display: "grid", gap: 16 }}>
       <div className="home-hero-row">
-        <div>
+        <div data-p1-hero>
           <div className="kpi-label">Rishi Terminal / Dashboard</div>
+          <HeroBriefing istDate={istDate} text={hero.text} clauses={hero.clauses} />
           <h1 style={{ fontSize: 28, fontWeight: 800, margin: "4px 0", color: "var(--text-primary)" }}>
             Today — Market Overview
           </h1>
@@ -83,7 +112,14 @@ export function TodayPanel({
 
       <HomeMarketCards initialPrices={initialPrices} />
 
+      <WorldMarketsRow prices={initialPrices} />
+
+      <MoversHeading />
       <MoversPanel movers={movers} screenedUniverse={universeCount} />
+
+      <DeskGrid prices={initialPrices} />
+
+      <FiveThings items={fiveThings} />
 
       {pick && movers.snapshot?.pick ? (
         <div data-today-sod-row className="bento-card">

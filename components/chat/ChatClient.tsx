@@ -3,12 +3,27 @@
 // N1 (round 3): interactive half of /chat. Receives the slim index via
 // RSC props; fetches the selected symbol's free display record from
 // GET /api/stock/[symbol] (the seed dataset is server-only now).
-import { useState, useMemo, useEffect } from 'react';
+import { Suspense, useState, useMemo, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import type { Stock } from '@/lib/types';
 import type { ScreenerPickerRow } from '@/lib/transport/slimWire';
 import RishiChat from './RishiChat';
 import SeedDataBanner from '@/components/shared/SeedDataBanner'; // N3: seed-derived context in chat
 import { DataValue } from '@/components/DataValue'; // P0-06: provenance for the displayed metrics
+
+// P1-GLOBAL-COMMAND: the ONLY reader of /chat?q=. Isolated under Suspense so
+// useSearchParams cannot deopt the page's first-byte HTML (the repo's own
+// StockTabSync pattern). It PREFILLS the composer and never sends — the user
+// does. Pricing / auth / quota logic is untouched.
+function ChatDraftSync({ onDraft }: { onDraft: (draft: string) => void }) {
+  const searchParams = useSearchParams();
+  const raw = searchParams.get('q');
+  const draft = raw ? raw.slice(0, 2000) : '';
+  useEffect(() => {
+    onDraft(draft);
+  }, [draft, onDraft]);
+  return null;
+}
 
 interface Props {
   rows: ScreenerPickerRow[];
@@ -17,6 +32,7 @@ interface Props {
 export function ChatClient({ rows }: Props) {
   const [selectedSymbol, setSelectedSymbol] = useState('TCS');
   const [searchQuery, setSearchQuery] = useState('');
+  const [draft, setDraft] = useState(''); // P1: the ?q= prefill, handed to the composer
   // Keyed by symbol so a stale record never renders for a new selection
   // without a synchronous setState in the effect.
   const [record, setRecord] = useState<{ symbol: string; stock: Stock } | null>(null);
@@ -55,6 +71,10 @@ export function ChatClient({ rows }: Props) {
   return (
     <main style={{ minHeight: '100vh', background: 'var(--bg-primary)', padding: '32px 24px', color: 'var(--text-primary)' }}>
       <div style={{ maxWidth: 1400, margin: '0 auto' }}>
+
+        <Suspense fallback={null}>
+          <ChatDraftSync onDraft={setDraft} />
+        </Suspense>
 
         {/* Header */}
         <div style={{ marginBottom: 28 }}>
@@ -142,7 +162,7 @@ export function ChatClient({ rows }: Props) {
               </div>
 
               {/* Chat Component */}
-              <RishiChat stock={selectedRecord} />
+              <RishiChat stock={selectedRecord} initialDraft={draft} />
             </div>
           )}
 

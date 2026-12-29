@@ -572,10 +572,16 @@ jobs:
           if not rb:
               print("RESULT rollback-alarm: NO metric alarm named *rollback* exists in this region — the 5XX-only check has no subject")
           for a in rb:
-              m = (a.get("MetricName") or "") + " " + json.dumps(a.get("Dimensions", []))
-              five_xx = ("5XX" in m.upper()) or ("5XX" in (a.get("MetricName") or "").upper())
-              print("RESULT rollback-alarm 5xx-only=%s (metric=%s dims=%s)" % (
-                  "yes" if five_xx else "NO", a.get("MetricName"), json.dumps(a.get("Dimensions", []))))
+              metric_name = a.get("MetricName")
+              if metric_name:
+                  five_xx = "5XX" in metric_name.upper()
+                  print("RESULT rollback-alarm 5xx-only=%s (metric=%s dims=%s)" % (
+                      "yes" if five_xx else "NO", metric_name, json.dumps(a.get("Dimensions", []))))
+              else:
+                  # A metric-math alarm carries no top-level MetricName, so
+                  # the LIST call cannot answer the 5XX-only question for it
+                  # (the old bare "NO" read as a verdict; it is not one).
+                  print("RESULT rollback-alarm 5xx-only=undetermined-from-list (metric=None — metric-math alarm; the by-name dump below is the subject)")
           PY
           # Runs #8/#9 found the alarm as "rishi-terminal/rishi-terminal/
           # RollbackAlarm" but the LIST call returns empty namespace/metric/
@@ -593,8 +599,21 @@ jobs:
               raise SystemExit(0)
           for a in alarms:
               print(f"RESULT rollback-alarm-by-name {rn} RAW: {json.dumps(a)}"[:3000])
-              blob = json.dumps(a).upper()
-              verdict = "yes" if ("5XX" in blob or "HTTPCODE_TARGET_5XX" in blob) else "insufficient-5XX-evidence"
+              # The verdict must read the METRIC MATH, never the whole blob:
+              # "5XX" is a substring of a mixed 4XX+5XX alarm too (its
+              # description and its HTTPCode_Target_4XX_Count/5XX_Count
+              # pair), so a bare "5XX in blob" test labelled such an alarm
+              # "5xx-only=yes" (run #10 defect — the alarm is 4XX floored at
+              # 5/min + 5XX). Decide on the 4XX metric's PRESENCE.
+              metrics_blob = (json.dumps(a.get("Metrics") or []) + " " + (a.get("MetricName") or "")).upper()
+              has_4xx = "HTTPCODE_TARGET_4XX" in metrics_blob
+              has_5xx = "HTTPCODE_TARGET_5XX" in metrics_blob
+              if has_4xx:
+                  verdict = "no (HTTPCode_Target_4XX_Count participates alongside 5XX — a 4XX storm above the expression floor trips it too)"
+              elif has_5xx:
+                  verdict = "yes (HTTPCode_Target_5XX_Count referenced; no HTTPCode_Target_4XX_Count in the metric math)"
+              else:
+                  verdict = "insufficient-5XX-evidence (neither HTTPCode_Target_4XX_Count nor HTTPCode_Target_5XX_Count referenced)"
               print(f"RESULT rollback-alarm-by-name {rn} 5xx-only={verdict}")
           PY
             else

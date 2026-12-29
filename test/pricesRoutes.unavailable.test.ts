@@ -125,7 +125,9 @@ describe("Phase 5.1 — /api/prices/batch honest unavailable contract", () => {
     // The route reads the REAL clock — the values themselves are the pure
     // marketHours module's contract. Here: the state rides, fully shaped.
     const m = json.market as Record<string, unknown>;
-    expect(Object.keys(m).sort()).toEqual(["freshness", "open", "sessionDate", "ttlSeconds"]);
+    // #619 P0-4: `closing` rides top-level too (the post-close persist
+    // window — clients and audits can see when the closing sweep is on).
+    expect(Object.keys(m).sort()).toEqual(["closing", "freshness", "open", "sessionDate", "ttlSeconds"]);
     expect(typeof m.open).toBe("boolean");
     expect(["live-delayed", "close"]).toContain(m.freshness);
     expect(String(m.sessionDate)).toMatch(/^\d{4}-\d{2}-\d{2}$/);

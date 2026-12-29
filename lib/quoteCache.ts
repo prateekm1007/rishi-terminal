@@ -25,7 +25,7 @@
 // concurrent DIFFERENT symbols never contend: pg_try_advisory_lock(hash).
 
 import { getAdminSupabase } from "@/lib/services/supabaseAdmin";
-import { istParts, marketState, type MarketState } from "@/lib/marketHours";
+import { istParts, marketState, NSE_CLOSE_MIN, type MarketState } from "@/lib/marketHours";
 import {
   appendStateTransitions,
   buildQuoteTransitions,
@@ -229,18 +229,45 @@ async function writeRows(
  */
 export const CLOSED_MARKET_FRESH_MS = 30 * 60 * 1000;
 
+/** #619 P0-4 — the close-observation tolerance, in IST minutes-from-midnight
+ *  terms. An observation made on the session date counts as the close only
+ *  from 15:25 IST (the closing-auction band; upstream close stamps land
+ *  ~15:29–15:31). The 28 Dec defects served pre-close observations as "the
+ *  close": stock pages held 14:49 quotes at 18:00, and SENSEX carried a
+ *  ~40-point pre-close value against the official 82,519.08. */
+export const CLOSE_OBSERVATION_TOLERANCE_MIN = 5;
+
 /** PURE: does a cached row meet the closed-market freshness rule? */
 export function closedMarketRowFresh(
   row: { observedAt: string | null; refreshedAt: string },
   sessionDate: string,
   nowMs: number,
+  closing = false,
 ): boolean {
   // The observation's IST calendar date matching the market's session
-  // date is the session-match clause (an NSE close observed on that date).
+  // date AND landing at/after the closing-auction band is the
+  // session-match clause — a CLOSE observation of that session (#619
+  // P0-4 narrowed it: same-date alone let a 14:49 intraday quote serve
+  // as the close all evening).
   if (row.observedAt) {
     const ms = Date.parse(row.observedAt);
-    if (Number.isFinite(ms) && istParts(ms).isoDate === sessionDate) return true;
+    if (Number.isFinite(ms)) {
+      const p = istParts(ms);
+      if (
+        p.isoDate === sessionDate &&
+        p.minutesFromMidnight >= NSE_CLOSE_MIN - CLOSE_OBSERVATION_TOLERANCE_MIN
+      ) {
+        return true;
+      }
+    }
   }
+  // #619 P0-4: DURING the closing sweep the fresh-window clause is
+  // suspended — a row refreshed minutes before the close is exactly what
+  // the sweep exists to re-observe; serving it from the window would keep
+  // the pre-close price as the close. Outside the sweep the window keeps
+  // its original job (bounding 24/7-asset re-fetches to one claim per 30
+  // minutes).
+  if (closing) return false;
   // The fresh-window clause anchors on refreshedAt (cache metadata): a
   // re-observed row stays serveable for the window without another
   // upstream call, whatever the asset class's trading calendar.
@@ -291,7 +318,7 @@ export async function cachedQuote(
   const fresh =
     row != null &&
     (market.freshness === "close"
-      ? closedMarketRowFresh(row, market.sessionDate, now())
+      ? closedMarketRowFresh(row, market.sessionDate, now(), market.closing)
       : rowAgeMs < (ttl ?? 60) * 1000);
 
   if (row && fresh) {
@@ -479,7 +506,7 @@ export async function cachedQuoteBatch(
       const ageMs = now() - Date.parse(real.refreshedAt);
       const fresh =
         market.freshness === "close"
-          ? closedMarketRowFresh(real, market.sessionDate, now())
+          ? closedMarketRowFresh(real, market.sessionDate, now(), market.closing)
           : ageMs < (ttl ?? 60) * 1000;
       if (fresh) {
         result(symbol, real, "fresh");

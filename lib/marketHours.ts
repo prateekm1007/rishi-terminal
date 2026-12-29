@@ -37,6 +37,16 @@ import holidaysData from "@/data/nse-holidays.json";
 export const NSE_OPEN_MIN = 9 * 60 + 15; // 09:15 IST
 export const NSE_CLOSE_MIN = 15 * 60 + 30; // 15:30 IST
 
+/** #619 P0-4 — the post-close persist window, in minutes. The official
+ *  close is only observable AFTER 15:30 IST, and EventBridge warm-c fires
+ *  15:30:00 exactly — where `withinSession` (minutes < NSE_CLOSE_MIN) is
+ *  already false, so without this window the close tick no-ops forever and
+ *  the last observation stays ~15:15 (the 28 Dec sighting: 14:49 quotes
+ *  served as "the close" at 18:00). During [15:30, 15:30+this) on a
+ *  TRADING day the warm route runs the closing sweep and the cache
+ *  re-observes at the close (see quoteCache.closePersist). */
+export const NSE_CLOSE_PERSIST_MIN = 20;
+
 /** The sourced NSE closed days for ONE calendar year — built from the
  *  per-year arrays in data/nse-holidays.json (2026 + 2027 adopted; the
  *  same file the post-deploy probe reads). A year with no adopted facts
@@ -78,6 +88,12 @@ export function istParts(nowMs: number = Date.now()): {
 
 export interface MarketState {
   open: boolean;
+  /** #619 P0-4: true only on a trading day inside the post-close persist
+   *  window — the closing sweep runs then (the warm route gates on it and
+   *  the quote cache suspends its fresh-window clause so pre-close rows
+   *  re-observe at the official close). Never true on weekends/holidays:
+   *  no session, no close to persist. */
+  closing: boolean;
   /** How long a quote may be served from the shared cache before one
    *  refresher may re-fetch. `null` when the market is closed: the last
    *  close IS the observation — no refresh is warranted. */
@@ -99,9 +115,15 @@ export function marketState(nowMs: number = Date.now()): MarketState {
   const withinSession =
     ist.minutesFromMidnight >= NSE_OPEN_MIN && ist.minutesFromMidnight < NSE_CLOSE_MIN;
   const open = tradingDay && withinSession;
+  // #619 P0-4: the closing-persist window — a trading day's [close,
+  // close + NSE_CLOSE_PERSIST_MIN) band.
+  const closing =
+    tradingDay &&
+    ist.minutesFromMidnight >= NSE_CLOSE_MIN &&
+    ist.minutesFromMidnight < NSE_CLOSE_MIN + NSE_CLOSE_PERSIST_MIN;
 
   if (open) {
-    return { open, ttlSeconds: 60, freshness: "live-delayed", sessionDate: ist.isoDate };
+    return { open, closing: false, ttlSeconds: 60, freshness: "live-delayed", sessionDate: ist.isoDate };
   }
   // Closed: walk back to the most recent trading day for the session label.
   const back = new Date(nowMs);
@@ -113,11 +135,11 @@ export function marketState(nowMs: number = Date.now()): MarketState {
       // trading day; after the close, it is today.
       const beforeOpen = tradingDay && ist.minutesFromMidnight < NSE_OPEN_MIN;
       if (!(beforeOpen && p.isoDate === ist.isoDate)) {
-        return { open, ttlSeconds: null, freshness: "close", sessionDate: p.isoDate };
+        return { open, closing, ttlSeconds: null, freshness: "close", sessionDate: p.isoDate };
       }
     }
     back.setTime(back.getTime() - 24 * 60 * 60 * 1000);
   }
   // Unreachable (7-day walk always finds a weekday) — kept total for types.
-  return { open, ttlSeconds: null, freshness: "close", sessionDate: ist.isoDate };
+  return { open, closing, ttlSeconds: null, freshness: "close", sessionDate: ist.isoDate };
 }

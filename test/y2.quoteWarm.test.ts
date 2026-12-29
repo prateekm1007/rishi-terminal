@@ -94,10 +94,14 @@ function warmReq(query = "", bearer: string | null = `Bearer ${SECRET}`): never 
 }
 
 function openMarket() {
-  return { open: true, ttlSeconds: 60, freshness: "live-delayed" as const, sessionDate: "2026-10-05" };
+  return { open: true, closing: false, ttlSeconds: 60, freshness: "live-delayed" as const, sessionDate: "2026-10-05" };
 }
 function closedMarket() {
-  return { open: false, ttlSeconds: null, freshness: "close" as const, sessionDate: "2026-10-02" };
+  return { open: false, closing: false, ttlSeconds: null, freshness: "close" as const, sessionDate: "2026-10-02" };
+}
+// #619 P0-4: the post-close persist window — the closing sweep runs.
+function closingMarket() {
+  return { open: false, closing: true, ttlSeconds: null, freshness: "close" as const, sessionDate: "2026-10-05" };
 }
 
 beforeEach(() => {
@@ -190,6 +194,26 @@ describe("Y2 — market-hours gate (endpoint gates precisely)", () => {
     expect(logged.status).toBe("partial"); // every tile serve missed
   });
 
+  // #619 P0-4: the closing sweep — a tick inside the post-close persist
+  // window RUNS (not skipped), needs no force flag, and DISCLOSES closing.
+  it("closing window (open=false, closing=true) -> the sweep runs, no force needed, closing disclosed", async () => {
+    marketStateMock.mockReturnValue(closingMarket());
+    cachedQuoteBatchForEquitiesMock.mockResolvedValue({
+      quotes: Object.fromEntries(Object.keys(FAKE_STOCKS).map((s) => [s, { quote: { price: 1 } }])),
+    });
+    serveQuoteMock.mockResolvedValue({ price: 1, status: "CACHED" });
+    const res = await POST(warmReq(""));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.skipped).toBeUndefined();
+    expect(body.forced).toBe(false);
+    expect(body.closing).toBe(true);
+    expect(body.market.closing).toBe(true);
+    expect(cachedQuoteBatchForEquitiesMock).toHaveBeenCalled();
+    expect(serveQuoteMock).toHaveBeenCalled();
+    expect(logIngestionMock).toHaveBeenCalledTimes(1);
+  });
+
   it("market open -> no force flag needed, forced stays false", async () => {
     const res = await POST(warmReq(""));
     const body = await res.json();
@@ -227,9 +251,11 @@ describe("Y2 — slice partitioning (deterministic, exhaustive, exclusive)", () 
     const body = await res.json();
     expect(body.inSlice).toBe(3);
     expect(got).toEqual(["BBB", "EEE", "HHH"]);
-    // non-zero slices never warm tiles
-    expect(body.tiles).toEqual({ skipped: "non-zero slice" });
-    expect(serveQuoteMock).not.toHaveBeenCalled();
+    // #619 P1-6: non-zero slices DO warm tiles now (every tick) — serveQuote
+    // is unmocked here so they count as misses in the honest report.
+    expect(body.tiles.served).toBe(0);
+    expect(body.tiles.misses).toBe(nonEquityTileSymbols().length);
+    expect(serveQuoteMock).toHaveBeenCalledTimes(nonEquityTileSymbols().length);
   });
 
   it("defaults to the whole universe in one request (slice=0&of=1)", async () => {
@@ -296,16 +322,20 @@ describe("Y2 — honesty of the warm report", () => {
     expect(body.equities.served).toBe(10);
   });
 
-  it("tiles ride slice 0 only, through serveQuote, with the canonical tile set", async () => {
+  // #619 P1-6: the contract CHANGED — tiles warm on EVERY tick (the old
+  // slice-0-only ride left SENSEX fifteen minutes stale intraday; the
+  // minute-cadence scheduler lane now carries the tiles under two minutes
+  // of age). Same derivation as before: quotePath.nonEquityTileSymbols.
+  it("tiles warm on EVERY tick (any slice), through serveQuote, with the canonical tile set", async () => {
     serveQuoteMock.mockResolvedValue({ price: 1, status: "CACHED" });
-    await POST(warmReq("?slice=0&of=2"));
+    await POST(warmReq("?slice=1&of=2")); // a NON-zero slice still warms tiles
     const warmed = serveQuoteMock.mock.calls.map((c) => c[0]);
     expect(warmed.sort()).toEqual([...nonEquityTileSymbols()].sort());
     // determinism: same derivation every call (one source of truth, Rule 14)
     expect(nonEquityTileSymbols()).toEqual(nonEquityTileSymbols());
-    const res2 = await POST(warmReq("?slice=1&of=2"));
-    const body2 = await res2.json();
-    expect(body2.tiles).toEqual({ skipped: "non-zero slice" });
+    const body1 = await POST(warmReq("?slice=1&of=2")).then(r => r.json());
+    expect(body1.tiles.served).toBe(nonEquityTileSymbols().length);
+    expect(body1.tiles.skipped).toBeUndefined();
   });
 
   it("tile misses are reported, not fabricated", async () => {

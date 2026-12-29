@@ -120,7 +120,9 @@ describe("U2 — /api/prices/batch serves equities from the shared quote cache",
     // the pure marketHours tests; here we pin the CONTRACT: the state
     // object rides with its full shape, at any time of day.
     const m = json.market as Record<string, unknown>;
-    expect(Object.keys(m).sort()).toEqual(["freshness", "open", "sessionDate", "ttlSeconds"]);
+    // #619 P0-4: `closing` rides top-level too (the post-close persist
+    // window — clients and audits can see when the closing sweep is on).
+    expect(Object.keys(m).sort()).toEqual(["closing", "freshness", "open", "sessionDate", "ttlSeconds"]);
     expect(typeof m.open).toBe("boolean");
     expect(["live-delayed", "close"]).toContain(m.freshness);
     expect(String(m.sessionDate)).toMatch(/^\d{4}-\d{2}-\d{2}$/);

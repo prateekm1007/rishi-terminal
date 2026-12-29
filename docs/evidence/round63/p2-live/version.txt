@@ -1,0 +1,2 @@
+# GET /api/version — 2026-12-29T19:21:10Z
+{"sha":"3af5c6ba7e973ffa6e65bc6cd22a3792db9f1da2","shaSource":"VERCEL_GIT_COMMIT_SHA","host":"aws-ecs","now":"2026-12-29T19:21:11.178Z","node":"v22.24.0"}

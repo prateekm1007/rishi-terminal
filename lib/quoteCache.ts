@@ -213,6 +213,65 @@ async function writeRows(
   if (first.error) throw new Error(first.error.message);
 }
 
+/**
+ * FOUNDER ORDER 2026-12-29 (data-wiring audit): write a GENUINE observation
+ * into the shared quote cache from a surface that fetched it directly.
+ *
+ * The /api/prices route serves non-equity classes (crypto, indices,
+ * commodities) through fetchLivePrice WITHOUT the cache write that
+ * serveQuote performs. The result: the SSR snapshot peeks an older cached
+ * row while the client's fresh read-through (e.g. a live CoinMarketCap
+ * observation) never lands in the cache — the same symbol rendered two
+ * different prices on one page (live audit 2026-12-29: BTC $48,546 SSR vs
+ * $48,641 client). Writing the observation here makes the fresh value the
+ * ONE cached row, so the next SSR peek and the client agree.
+ *
+ * Rules (fail-closed, mirroring fetchLivePriceAsCached):
+ *   - ONLY genuine observations are written — status LIVE or CACHED with a
+ *     positive finite price. STATIC/DERIVED/UNAVAILABLE never enter the
+ *     cache (they would masquerade as market observations for a full TTL
+ *     window);
+ *   - an entry with no disclosed observation time is never written
+ *     (migration 009 observed_at NOT NULL — never manufactured);
+ *   - never throws: a cache-write failure leaves the direct answer
+ *     serving (the route's own response is unaffected).
+ */
+export async function writeObservationQuote(
+  symbol: string,
+  point: {
+    price: number;
+    change?: number | null;
+    changeAbs?: number | null;
+    changePercent24h?: number | null;
+    source: string;
+    status?: string;
+    observedAt?: string | null;
+    volume24h?: number | null;
+  } | null,
+  opts: { currency?: string; ttlSeconds?: number } = {},
+): Promise<void> {
+  try {
+    if (!point) return;
+    if (point.status !== "LIVE" && point.status !== "CACHED") return;
+    if (!Number.isFinite(point.price) || point.price <= 0) return;
+    if (!point.observedAt) return;
+    const quote: CachedQuote = {
+      symbol,
+      price: point.price,
+      change: point.change ?? null,
+      changeAbs: point.changeAbs ?? null,
+      currency: opts.currency ?? "INR",
+      source: point.source,
+      observedAt: point.observedAt,
+      refreshedAt: new Date().toISOString(),
+      volume24h: point.volume24h ?? null,
+    };
+    await writeRow(symbol, quote, opts.ttlSeconds ?? 0, quote.refreshedAt);
+  } catch (e) {
+    console.error("[quoteCache] observation write-through failed:", e instanceof Error ? e.message : e);
+  }
+}
+
 /** P0 (live audit 2026-12-28): the closed-market freshness rule.
  *
  *  The old rule served ANY existing row without a refresh while the NSE

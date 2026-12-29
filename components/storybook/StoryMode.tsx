@@ -31,7 +31,9 @@ const W = 600, H = 220;
 export function StoryMode({ asset, symbol, name, tr, accent, tf, onTf, chart, hero, verdict, verdictNote, events, beats, poll, onHandoff }: StoryModeProps) {
   const [sel, setSel] = useState<Selection | null>(null);
   const points = chart.points;
-  const path = seriesPath(points, W, H);
+  // 22 viewBox units ≈ 12.5 CSS px at the dock's 340px width: the 24x24 dot targets
+  // (see .sb-dot) at the series' extreme points stay inside the chart box's clip.
+  const path = seriesPath(points, W, H, 22);
   const turns = turningPoints(points);
   const firstT = points.length ? points[0].t : null, lastT = points.length ? points[points.length - 1].t : null;
   const dated = events.filter((e) => e.t !== null);
@@ -68,7 +70,8 @@ export function StoryMode({ asset, symbol, name, tr, accent, tf, onTf, chart, he
     <div className="sb-story" data-storybook-mode-panel="story">
       <section className="sb-hero" aria-label={tr('hero.label')}>
         <p className="sb-hero-headline">{hero.headline}</p>
-        {hero.clauses.length > 0 && <ul className="sb-hero-clauses">{hero.clauses.map((c, i) => <li key={i}>{c}</li>)}</ul>}
+        {/* Always rendered (min-height = one clause line) so late live clauses never reflow the hero. */}
+        <ul className="sb-hero-clauses" data-hero-clauses={hero.clauses.length}>{hero.clauses.map((c, i) => <li key={i}>{c}</li>)}</ul>
         <div className="sb-verdict-row">
           <span className={`sb-verdict sb-verdict-${verdict.tone}`} data-verdict-badge={verdict.tone}>
             <span className="sb-verdict-label">{tr('v.label')}</span>

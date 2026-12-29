@@ -381,7 +381,7 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
       data-symbol={symbol}
       data-mode={mode}
       data-verdict={verdictBadge.tone}
-      style={{ '--sb-accent': accent } as CSSProperties}
+      style={{ '--sb-accent': accent, '--sb-accent-ink-light': ASSET_ACCENTS[asset].inkLight } as CSSProperties}
       role="region"
       aria-label={`${tr('shell.label')} — ${ASSET_ACCENTS[asset].badge}`}
     >

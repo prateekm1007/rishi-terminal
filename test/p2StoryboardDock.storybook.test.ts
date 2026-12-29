@@ -17,11 +17,11 @@ const honest = (strings: string[]) => strings.forEach((s) => expect(s).not.toMat
 
 describe('A — accents, badges, pills, personas', () => {
   it('accent/badge table is exact', () => {
-    expect(ASSET_ACCENTS.stocks).toEqual({ accent: '#00d07a', badge: 'COMPANY BIOGRAPHY' });
-    expect(ASSET_ACCENTS.crypto).toEqual({ accent: '#f59e0b', badge: 'CYCLE ARENA' });
-    expect(ASSET_ACCENTS.forex).toEqual({ accent: '#60a5fa', badge: 'CURRENCY TUG-OF-WAR' });
-    expect(ASSET_ACCENTS.commodities).toEqual({ accent: '#eab308', badge: 'WORLD FORCES BOARD' });
-    expect(ASSET_ACCENTS.bonds).toEqual({ accent: '#a78bfa', badge: 'GRAVITY MACHINE' });
+    expect(ASSET_ACCENTS.stocks).toEqual({ accent: '#00d07a', inkLight: '#047857', badge: 'COMPANY BIOGRAPHY' });
+    expect(ASSET_ACCENTS.crypto).toEqual({ accent: '#f59e0b', inkLight: '#92400e', badge: 'CYCLE ARENA' });
+    expect(ASSET_ACCENTS.forex).toEqual({ accent: '#60a5fa', inkLight: '#1e40af', badge: 'CURRENCY TUG-OF-WAR' });
+    expect(ASSET_ACCENTS.commodities).toEqual({ accent: '#eab308', inkLight: '#854d0e', badge: 'WORLD FORCES BOARD' });
+    expect(ASSET_ACCENTS.bonds).toEqual({ accent: '#a78bfa', inkLight: '#5b21b6', badge: 'GRAVITY MACHINE' });
   });
   it('timeframe pills: 10m disabled (P3), the rest drive the existing history path', () => {
     expect(STORYBOOK_TIMEFRAMES.map((p) => p.id)).toEqual(['10m', '1D', '1W', '1M', '6M', '1Y', '5Y', 'MAX']);

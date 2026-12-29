@@ -20,13 +20,13 @@ import { FOREX_MACRO_RISHIS } from '@/lib/forex/roster';
 export type StorybookAsset = 'stocks' | 'crypto' | 'forex' | 'commodities' | 'bonds';
 export const STORYBOOK_ASSETS: readonly StorybookAsset[] = ['stocks', 'crypto', 'forex', 'commodities', 'bonds'];
 
-export interface AssetAccent { accent: string; badge: string }
+export interface AssetAccent { accent: string; badge: string; inkLight: string }
 export const ASSET_ACCENTS: Record<StorybookAsset, AssetAccent> = {
-  stocks: { accent: '#00d07a', badge: 'COMPANY BIOGRAPHY' },
-  crypto: { accent: '#f59e0b', badge: 'CYCLE ARENA' },
-  forex: { accent: '#60a5fa', badge: 'CURRENCY TUG-OF-WAR' },
-  commodities: { accent: '#eab308', badge: 'WORLD FORCES BOARD' },
-  bonds: { accent: '#a78bfa', badge: 'GRAVITY MACHINE' },
+  stocks: { accent: '#00d07a', badge: 'COMPANY BIOGRAPHY', inkLight: '#047857' },
+  crypto: { accent: '#f59e0b', badge: 'CYCLE ARENA', inkLight: '#92400e' },
+  forex: { accent: '#60a5fa', badge: 'CURRENCY TUG-OF-WAR', inkLight: '#1e40af' },
+  commodities: { accent: '#eab308', badge: 'WORLD FORCES BOARD', inkLight: '#854d0e' },
+  bonds: { accent: '#a78bfa', badge: 'GRAVITY MACHINE', inkLight: '#5b21b6' },
 };
 
 export type StorybookTimeframe = '1D' | '1W' | '1M' | '6M' | '1Y' | '5Y' | 'MAX';

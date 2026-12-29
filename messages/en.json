@@ -237,7 +237,21 @@
     "tied": "TIED",
     "wins": "WINS",
     "all": "All",
-    "deepDive": "Deep Analyze"
+    "deepDive": "Deep Analyze",
+    "debateTitle": "Live Debate Arena",
+    "stance": "Stance",
+    "blindSpot": "Blind spot",
+    "notDocumented": "(no limitation is recorded for this Rishi)",
+    "sendDebate": "Send Debate",
+    "debateSelect": "Choose a Rishi",
+    "debateNote": "SIMULATED personas \u2014 documented frameworks only; not the real investors, not advice. No score is shown: none exists in data.",
+    "debatePlaceholder": "Debate topic (e.g. banks in a rate-cut cycle)",
+    "debatePair": "Pick two different Rishis to debate.",
+    "debatePartial": "One Rishi did not answer \u2014 the reply that arrived is shown; nothing is filled in.",
+    "stanceSource": "Stance: persona record (philosophy + formula)",
+    "starter1": "Explain your scoring framework with one concrete example",
+    "starter2": "Where does this framework have blind spots?",
+    "starter3": "How would this framework read a bank or a lender?"
   },
   "pricing": {
     "breadcrumb": "Pricing",
@@ -253,7 +267,8 @@
       "portfolio": "Portfolio, watchlist and lab analytics",
       "knowledgeGraph": "Stock and macro knowledge graphs (bulls-vs-bears views)",
       "livePrices": "Delayed equity quotes and live crypto/FX where labelled LIVE",
-      "signUpNote": "Sign-in is optional — it only persists your own data. Not investment advice; educational tool only."
+      "signUpNote": "Sign-in is optional — it only persists your own data. Not investment advice; educational tool only.",
+      "barReplay": "10m Bar Replay (Story \u2194 Pro)"
     }
   },
   "news": {
@@ -293,7 +308,10 @@
     "todaysPulse": "TODAY'S PULSE",
     "total": "Total",
     "noMatch": "No stories match your filters",
-    "clearFilters": "Clear filters"
+    "clearFilters": "Clear filters",
+    "revealTwist": "Reveal the twist",
+    "hideTwist": "Hide the twist",
+    "askRishi": "Ask Rishi"
   },
   "crypto": {
     "title": "Crypto Markets",
@@ -594,7 +612,16 @@
     "symbol": "Symbol",
     "newPortfolioValue": "New Portfolio Value",
     "newRishiScore": "New Rishi Score",
-    "scoreImpact": "Score Impact"
+    "scoreImpact": "Score Impact",
+      "shieldTitle": "Diversification Shield",
+      "shieldAssumption": "Slide a share of your book into G-Secs & Gold to see how the sleeves re-balance.",
+      "shieldSlider": "Shield share",
+      "shieldYield": "India 10Y G-Sec yield",
+      "shieldGold": "Gold",
+      "shieldUnavailable": "Sleeve weights unavailable \u2014 add and price your holdings first.",
+      "convictionTitle": "Munger vs Greenblatt conviction",
+      "convictionSource": "scores from the existing scoring engine",
+      "convictionRead": "Read"
   },
   "compare": {
     "arenaEmpty": "The Arena is Empty",
@@ -691,7 +718,11 @@
   "alerts": {
     "symbol": "SYMBOL",
     "alertType": "ALERT TYPE",
-    "targetValue": "TARGET VALUE"
+    "targetValue": "TARGET VALUE",
+    "sampleTitle": "What an alert looks like",
+    "sampleBody": "These mirror the kinds the server really checks once each trading day after the NSE close. Thresholds show \u2014 because no price is made up here.",
+    "signInCta": "Sign in to create your own alerts",
+    "fromReplay": "From Bar Replay — the selected bar's close (delayed data, not a live quote)"
   },
   "bonds": {
     "breadcrumb": "BONDS",
@@ -1028,6 +1059,7 @@
     "above": "above",
     "below": "below",
     "pricesIn": "Prices in",
-    "ask": "Ask what changed"
+    "ask": "Ask what changed",
+    "alertAt": "Set alert at"
   }
 }

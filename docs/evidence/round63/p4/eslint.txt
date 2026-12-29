@@ -1,0 +1,4 @@
+errors 0 warnings 228
+Baseline: 236
+Count (228) is below the baseline (236).
+Lock it in explicitly with: npm run lint:ratchet -- --update-baseline

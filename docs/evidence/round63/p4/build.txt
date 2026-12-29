@@ -1,0 +1,30 @@
+├   /methodology/[scorer]
+│ ├ ● /methodology/basant                    1h      1y
+│ ├ ● /methodology/buffett                   1h      1y
+│ ├ ● /methodology/damani                    1h      1y
+│ └ ● [+18 more paths]
+├ ○ /news
+├ ƒ /news/[id]
+├ ○ /offline
+├ ○ /pricing
+├ ○ /privacy
+├ ○ /pulse
+├ ○ /pulse/markets
+├ ƒ /rishis
+├ ○ /robots.txt
+├ ○ /sitemap.xml
+├   /stock/[symbol]
+│ ├ ● /stock/360ONE                          1m      1y
+│ ├ ● /stock/3MINDIA                         1m      1y
+│ ├ ● /stock/5PAISA                          1m      1y
+│ └ ● [+895 more paths]
+├ ƒ /stocks
+└ ○ /terms
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+

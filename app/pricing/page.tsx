@@ -25,6 +25,9 @@ export default function PricingPage() {
     { icon: '📈', label: t('pricing.free.portfolio') },
     { icon: '🧠', label: t('pricing.free.knowledgeGraph') },
     { icon: '⚡', label: t('pricing.free.livePrices') },
+    // P4-SECONDARY-ROUTES: 10m Bar Replay (Story ↔ Pro) ships live before
+    // this phase merges — named on the free card.
+    { icon: '🎬', label: t('pricing.free.barReplay') },
   ];
 
   return (

@@ -1,0 +1,60 @@
++             </div>
++           </div>
++         )}
++       </div>
++
++       {histLoading && <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>Loading historical data...</div>}
++       {histError && <div style={{ padding: 20, textAlign: 'center', color: 'var(--neg-fg)', fontSize: 12 }}>Error: {histError}</div>}
++     </div>
++   );
++ }
++
+
+ ❯ test/p4SecondaryRoutes.sourcePins.test.ts:119:17
+    117|   });
+    118|   it("headline + shield + conviction are mounted through the pure help…
+    119|     expect(tab).toContain("buildLabHeadline(");
+       |                 ^
+    120|     expect(tab).toContain("<DiversificationShield");
+    121|     expect(tab).toContain("<ConvictionDuel");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/30]⎯
+
+ FAIL  test/p4SecondaryRoutes.sourcePins.test.ts > P4 — i18n: every new string exists in BOTH en.json and hi.json > news.revealTwist is non-empty real text in en and hi
+ FAIL  test/p4SecondaryRoutes.sourcePins.test.ts > P4 — i18n: every new string exists in BOTH en.json and hi.json > news.hideTwist is non-empty real text in en and hi
+ FAIL  test/p4SecondaryRoutes.sourcePins.test.ts > P4 — i18n: every new string exists in BOTH en.json and hi.json > news.askRishi is non-empty real text in en and hi
+ FAIL  test/p4SecondaryRoutes.sourcePins.test.ts > P4 — i18n: every new string exists in BOTH en.json and hi.json > rishis.debateTitle is non-empty real text in en and hi
+ FAIL  test/p4SecondaryRoutes.sourcePins.test.ts > P4 — i18n: every new string exists in BOTH en.json and hi.json > rishis.stance is non-empty real text in en and hi
+ FAIL  test/p4SecondaryRoutes.sourcePins.test.ts > P4 — i18n: every new string exists in BOTH en.json and hi.json > rishis.blindSpot is non-empty real text in en and hi
+ FAIL  test/p4SecondaryRoutes.sourcePins.test.ts > P4 — i18n: every new string exists in BOTH en.json and hi.json > rishis.notDocumented is non-empty real text in en and hi
+ FAIL  test/p4SecondaryRoutes.sourcePins.test.ts > P4 — i18n: every new string exists in BOTH en.json and hi.json > rishis.sendDebate is non-empty real text in en and hi
+ FAIL  test/p4SecondaryRoutes.sourcePins.test.ts > P4 — i18n: every new string exists in BOTH en.json and hi.json > alerts.sampleTitle is non-empty real text in en and hi
+ FAIL  test/p4SecondaryRoutes.sourcePins.test.ts > P4 — i18n: every new string exists in BOTH en.json and hi.json > alerts.sampleBody is non-empty real text in en and hi
+ FAIL  test/p4SecondaryRoutes.sourcePins.test.ts > P4 — i18n: every new string exists in BOTH en.json and hi.json > alerts.signInCta is non-empty real text in en and hi
+ FAIL  test/p4SecondaryRoutes.sourcePins.test.ts > P4 — i18n: every new string exists in BOTH en.json and hi.json > overview.shieldTitle is non-empty real text in en and hi
+ FAIL  test/p4SecondaryRoutes.sourcePins.test.ts > P4 — i18n: every new string exists in BOTH en.json and hi.json > overview.shieldAssumption is non-empty real text in en and hi
+ FAIL  test/p4SecondaryRoutes.sourcePins.test.ts > P4 — i18n: every new string exists in BOTH en.json and hi.json > overview.shieldYield is non-empty real text in en and hi
+ FAIL  test/p4SecondaryRoutes.sourcePins.test.ts > P4 — i18n: every new string exists in BOTH en.json and hi.json > overview.shieldGold is non-empty real text in en and hi
+ FAIL  test/p4SecondaryRoutes.sourcePins.test.ts > P4 — i18n: every new string exists in BOTH en.json and hi.json > overview.convictionTitle is non-empty real text in en and hi
+ FAIL  test/p4SecondaryRoutes.sourcePins.test.ts > P4 — i18n: every new string exists in BOTH en.json and hi.json > pricing.free.barReplay is non-empty real text in en and hi
+AssertionError: expected 'undefined' to be 'string' // Object.is equality
+
+Expected: "string"
+Received: "undefined"
+
+ ❯ test/p4SecondaryRoutes.sourcePins.test.ts:145:24
+    143|     it(`${k.join(".")} is non-empty real text in en and hi`, () => {
+    144|       const e = get(en, k); const h = get(hi, k);
+    145|       expect(typeof e).toBe("string"); expect((e as string).length).to…
+       |                        ^
+    146|       expect(typeof h).toBe("string"); expect((h as string).length).to…
+    147|       if (k.join(".").startsWith("pricing")) expect(h).toMatch(/[\u090…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/30]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  30 failed | 33 passed (63)
+   Start at  00:40:44
+   Duration  581ms (transform 48%, tests 30%, import 14%, setup 4%, worker 4%)
+

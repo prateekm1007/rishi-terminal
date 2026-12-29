@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } 
 import Link from 'next/link';
 import { useLanguage } from '../../lib/language';
 import { KIND_OFF_REASON, OFFERED_KINDS, type TriggerKind } from '../../lib/alerts/kinds';
+import type { ReplayDraft } from '../../lib/alerts/sampleRules';
 import { LEGACY_ALERTS_KEY, splitLegacyAlerts, type MovableAlert } from '../../lib/alerts/legacyBrowserAlerts';
 import type { LastCheck } from '../../lib/alerts/runLog';
 import { formatIstStamp, sourceDisplayName } from '../../lib/pricePresentation';
@@ -89,14 +90,17 @@ const smallButton: CSSProperties = {
   background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-secondary)',
 };
 
-export default function AlertsPage() {
+export default function AlertsPage({ draft }: { draft?: ReplayDraft | null }) {
   const { t } = useLanguage();
   const [view, setView] = useState<View>({ state: 'loading' });
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [symbol, setSymbol] = useState('');
+  // P4-SECONDARY-ROUTES: a Replay hand-off (parseReplayDraft, server-validated
+  // shape) prefills the form's symbol and price — the alert kind stays the
+  // user's choice and the server re-validates everything on POST.
+  const [symbol, setSymbol] = useState(draft?.symbol ?? '');
   const [kind, setKind] = useState<TriggerKind>(OFFERED_KINDS[0]);
-  const [price, setPrice] = useState('');
+  const [price, setPrice] = useState(draft ? String(draft.threshold) : '');
   const [legacy, setLegacy] = useState<{ movable: MovableAlert[]; unsupported: number }>({ movable: [], unsupported: 0 });
 
   const load = useCallback(async () => {
@@ -226,6 +230,11 @@ export default function AlertsPage() {
                     inputMode="decimal" onChange={(e) => setPrice(e.target.value)} />
                 </div>
               </div>
+              {draft && (
+                <p data-replay-draft={draft.symbol} style={{ margin: '12px 0 0', ...small }}>
+                  {t('alerts.fromReplay')} · {draft.symbol} · {CONDITION.price_above} {rupees(draft.threshold)}
+                </p>
+              )}
               {problem && <p role="alert" style={{ margin: '12px 0 0', fontSize: 13, color: 'var(--red)' }}>{problem}</p>}
               <button type="submit" disabled={busy} style={{
                 marginTop: 14, padding: '10px 20px', borderRadius: 8, border: 'none', cursor: 'pointer',

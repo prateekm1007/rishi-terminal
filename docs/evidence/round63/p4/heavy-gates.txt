@@ -1,0 +1,14 @@
+# heavy gates at a0d43640 (local chain)
+### HEAD a0d43640 on feat/p4-secondary-routes
+      Tests  3895 passed (3895)
+VITEST_EXIT=0
+BUILD_EXIT=0
+ISR_EXIT=0
+/                       157.8 kB    200 kB   159.1 kB   OK  (11 scripts)
+/stocks                 159.9 kB    200 kB   162.9 kB   OK  (11 scripts)
+/stock/[symbol]         171.5 kB    200 kB   171.2 kB   OK  (13 scripts)
+BUDGET_EXIT=0
+server on 3104 status=200
+SMOKE_EXIT=0
+GATES_SCRIPT_EXIT=0
+  92 passed (1.6m)

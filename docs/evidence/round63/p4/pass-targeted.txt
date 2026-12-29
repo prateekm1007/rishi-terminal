@@ -1,0 +1,40 @@
+Received: "undefined"
+
+ ❯ test/p4SecondaryRoutes.sourcePins.test.ts:146:24
+    144|     it(`${k.join(".")} is non-empty real text in en and hi`, () => {
+    145|       const e = get(en, k); const h = get(hi, k);
+    146|       expect(typeof e).toBe("string"); expect((e as string).length).to…
+       |                        ^
+    147|       expect(typeof h).toBe("string"); expect((h as string).length).to…
+    148|       if (k.join(".").startsWith("pricing")) expect(h).toMatch(/[\u090…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  test/p4SecondaryRoutes.sourcePins.test.ts > P4 — i18n: every new string exists in BOTH en.json and hi.json > pricing.free.barReplay is non-empty real text in en and hi
+AssertionError: expected '10m Bar Replay (Story ↔ Pro)' to match /[\u0900-\u097F]/
+
+- Expected:
+/[\u0900-\u097F]/
+
++ Received:
+"10m Bar Replay (Story ↔ Pro)"
+
+ ❯ test/p4SecondaryRoutes.sourcePins.test.ts:148:56
+    146|       expect(typeof e).toBe("string"); expect((e as string).length).to…
+    147|       expect(typeof h).toBe("string"); expect((h as string).length).to…
+    148|       if (k.join(".").startsWith("pricing")) expect(h).toMatch(/[\u090…
+       |                                                        ^
+    149|     });
+    150|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+
+ Test Files  2 failed | 13 passed (15)
+      Tests  12 failed | 264 passed (276)
+   Start at  00:47:23
+   Duration  7.19s (transform 40%, import 29%, tests 28%, setup 2%, worker 1%)
+
+    Isolate  15 workers spawned · ~136ms startup each (spawn + environment, per file)
+             at least ~1.90s faster with isolate: false — reuses workers across files instead of one per file
+

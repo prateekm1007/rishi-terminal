@@ -1,0 +1,5 @@
+core-flow ( nav, common, header, language, dashboard, screener, stock, portfolio, rishis, chat, legal, pricing ): 266/266 keys (100.0%)
+all namespaces:                    678/678 keys (100.0%)
+i18n-coverage: hi — 100% of core-flow keys translated, 0 missing
+
+✅ Encoding validation passed — no mojibake detected

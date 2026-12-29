@@ -22,6 +22,12 @@ import InfoTip from '@/components/lab/InfoTip';
 import { CouncilVerdictCard } from '@/components/lab/CouncilVerdictCard';
 import { computePortfolioCouncil } from '@/lib/lab/portfolioCouncil';
 import { MACRO_REGIME } from '@/data/economyPlus/macroData';
+// P4-SECONDARY-ROUTES: story-arc headline, Diversification Shield and the
+// Munger-vs-Greenblatt conviction table (all pure helpers in lib/lab/labStory).
+import { buildLabHeadline } from '@/lib/lab/labStory';
+import DiversificationShield from '@/components/secondary/DiversificationShield';
+import ConvictionDuel from '@/components/secondary/ConvictionDuel';
+import '@/components/secondary/p4.css';
 
 // W3.4d: the count-up animation on CURRENT VALUE was removed — it
 // rendered intermediate wrong totals (0 -> ... -> total over 650ms, so
@@ -517,8 +523,16 @@ const [beta, setBeta] = useState<number | null>(null);
     ? Math.round(((totals.avgScore * totals.totalCurrent) + (whatIfScore * whatIfAmount)) / whatIfNewValue)
     : null;
 
+  // P4-SECONDARY-ROUTES: story-arc headline from the portfolio's own data
+  // (top winner + concentration risk; honest fallbacks in the pure helper —
+  // the Empty state above is unchanged).
+  const headline = buildLabHeadline({ holdingsCount: holdings.length, best: totals.best ?? null, top5Pct: concentration.top5 });
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
+      <div data-testid="lab-headline" style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.45, color: 'var(--text-primary)', borderLeft: '3px solid var(--accent)', paddingLeft: 14 }}>
+        {headline.text}
+      </div>
       {/* Hero Cards Row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
         <div style={card}>
@@ -562,7 +576,7 @@ const [beta, setBeta] = useState<number | null>(null);
           "MACRO REGIME FIT" alone on row 3. Breakpoints live in globals.css
           (.lab-kpi-grid). */}
       <div className="lab-kpi-grid" style={{ gap: 16 }}>
-        <div style={card}>
+        <div style={{ ...card, height: '100%' }}>
           <div style={label}>Today P&L</div>
           <div style={{ fontSize: 22, fontWeight: 700, color: plColor(totals.todayPL), fontFamily: 'monospace' }}>
             {formatCurrency(totals.todayPL)}
@@ -571,31 +585,31 @@ const [beta, setBeta] = useState<number | null>(null);
             {fmtPct(totals.todayPLPct)}
           </div>
         </div>
-        <div style={card}>
+        <div style={{ ...card, height: '100%' }}>
           <div style={label}><InfoTip term="XIRR" icon={true} /></div>
           <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--accent)', fontFamily: 'monospace' }}>
             {xirrPct != null ? fmtPct(xirrPct) : '—'}
           </div>
         </div>
-        <div style={card}>
+        <div style={{ ...card, height: '100%' }}>
           <div style={label}><InfoTip term="TWRR" icon={true}>{t("overview.twrrTotal")}</InfoTip></div>
           <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--info-cyan)', fontFamily: 'monospace' }}>
             {twrrTotalPct != null ? fmtPct(twrrTotalPct) : '—'}
           </div>
         </div>
-        <div style={card}>
+        <div style={{ ...card, height: '100%' }}>
           <div style={label}>{t("overview.holdings")}</div>
           <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'monospace' }}>
             {holdings.length}
           </div>
         </div>
-        <div style={card}>
+        <div style={{ ...card, height: '100%' }}>
           <div style={label}>{t("overview.avgHoldingPeriod")}</div>
           <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
             {avgHoldingPeriodDays}d
           </div>
         </div>
-        <div style={card}>
+        <div style={{ ...card, height: '100%' }}>
           <div style={label}>Macro Regime Fit</div>
           {MACRO_REGIME.label.toLowerCase().includes('not established') ? (
             <>
@@ -648,6 +662,20 @@ const [beta, setBeta] = useState<number | null>(null);
       {/* Task 3: the card renders BOTH states — a suppressed council is
           stated ("No Council Verdict"), never hidden and never a verdict. */}
       <CouncilVerdictCard reading={rishiCouncil} />
+
+      {/* P4-SECONDARY-ROUTES: Diversification Shield — ILLUSTRATIVE simulation of
+          the portfolio's own weights; sleeves come from the live-priced
+          holdings (unpriced → "—", never 0). */}
+      <div style={card}>
+        <DiversificationShield holdings={enriched.map(h => ({ label: h.symbol, value: h.current }))} t={t} />
+      </div>
+
+      {/* P4-SECONDARY-ROUTES: Munger vs Greenblatt conviction per holding —
+          ONLY the scores the existing engine serves; anything else renders
+          "not available". */}
+      <div style={card}>
+        <ConvictionDuel symbols={symbols} />
+      </div>
 
       {/* What-If Simulator */}
       <div style={{ ...card, background: 'var(--bg-surface)' }}>

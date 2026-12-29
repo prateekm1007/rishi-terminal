@@ -94,8 +94,8 @@ begin
   ti_fresh := (cov->'tiles'->>'fresh')::int;
   ti_total := (cov->'tiles'->>'total')::int;
 
-  if eq_total <> 4 or ti_total <> 2 then
-    raise exception 'Y2 coverage: totals must be the PARAMETER cardinalities, got equities=% tiles=%', eq_total, ti_total;
+  if eq_total <> 5 or ti_total <> 2 then
+    raise exception 'Y2 coverage: totals must be the PARAMETER cardinalities (5 equity fixture symbols incl. COV-PREV-DATE), got equities=% tiles=%', eq_total, ti_total;
   end if;
   if eq_fresh <> 1 then
     raise exception 'Y2 coverage: equities fresh must be 1 (stale observed_at and NULL observed_at are not fresh), got %', eq_fresh;

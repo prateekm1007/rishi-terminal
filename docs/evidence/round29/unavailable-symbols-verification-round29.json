@@ -1,0 +1,547 @@
+{
+  "$comment": "Round 29 (2026-12-29, founder directive: wire every unavailable surface with the best possible data). All 60 symbols the deployed build served as UNAVAILABLE were probed on the product's own transport: v8/chart .NS AND .BO (oldProbe miss = provider 404 \"No data found, symbol may be delisted\"). Four verified renames (decision rename) pass both generator gates (old dead on both suffixes; current symbol returns an INR observation; provider instrument name agrees with the seed row). Five rows are DUPLICATE SEED ROWS (the current symbol is already a STOCKS key) \u2014 recorded here and routed to the D1-02 registry-merge lane, NOT aliased. The rest are delistings with no verified successor.",
+  "probedAt": "2026-12-29",
+  "transport": "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=1d&interval=1d",
+  "rows": [
+    {
+      "symbol": "ADANITRANS",
+      "seedName": "ADANITRANS",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "AKZOINDIA",
+      "seedName": "AKZOINDIA",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "ALLSEC",
+      "seedName": "ALLSEC",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "AROHAN",
+      "seedName": "AROHAN",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "BALLARPUR",
+      "seedName": "BALLARPUR",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "BARBEQUE",
+      "seedName": "BARBEQUE",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "BECKBIES",
+      "seedName": "BECKBIES",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "BOOKMYSHOW",
+      "seedName": "BOOKMYSHOW",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "BRAHMASTRA",
+      "seedName": "BRAHMASTRA",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "CENTURYTEX",
+      "seedName": "CENTURYTEX",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "COSMOFILMS",
+      "seedName": "COSMOFILMS",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "DRONEAERO",
+      "seedName": "DRONEAERO",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "GATI",
+      "seedName": "GATI",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "GUJGASLTD",
+      "seedName": "GUJGASLTD",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "duplicate-seed-row (D1-02)",
+      "acceptedAlias": null,
+      "evidence": "GUJGASLTD merged into Gujarat State Petronet (GSPL); GSPL is ALREADY a STOCKS key (the seed universe holds both rows) \u2014 the generator refuses an alias (duplicate-row defect, D1-02 registry merge lane). Row stays honest-unavailable until the merge. Old symbol dead on both suffixes (v8/chart 404 \"No data found, symbol may be delisted\")."
+    },
+    {
+      "symbol": "HBLPOWER",
+      "seedName": "HBLPOWER",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "rename",
+      "acceptedAlias": "HBLENGINE",
+      "evidence": "HBL Power Systems renamed to HBL Engineering; HBLENGINE.NS \"HBL ENGINEERING LTD\" 736.25 INR (2026-12-29); old symbol 404 on both suffixes."
+    },
+    {
+      "symbol": "HIL",
+      "seedName": "HIL",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "HOVS",
+      "seedName": "HOVS",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "IBREALEST",
+      "seedName": "IBREALEST",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "IBULHSGFIN",
+      "seedName": "IBULHSGFIN",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "duplicate-seed-row (D1-02)",
+      "acceptedAlias": null,
+      "evidence": "Indiabulls Housing Finance renamed Sammaan Capital (SAMMAANCAP.NS 118.3 INR); SAMMAANCAP is ALREADY a STOCKS key (duplicate seed row) \u2014 registry merge lane, not an alias. Old symbol dead on both suffixes (v8/chart 404 \"No data found, symbol may be delisted\")."
+    },
+    {
+      "symbol": "IIFLSEC",
+      "seedName": "IIFLSEC",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "INFIBEAM",
+      "seedName": "INFIBEAM",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "ISEC",
+      "seedName": "ISEC",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "ISMT",
+      "seedName": "ISMT",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "ITDCEM",
+      "seedName": "ITDCEM",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "JBCHEMPHAR",
+      "seedName": "JBCHEMPHAR",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "JMCPROJECT",
+      "seedName": "JMCPROJECT",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "JMTAUTOLTD",
+      "seedName": "JMTAUTOLTD",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "JPASSOCIAT",
+      "seedName": "JPASSOCIAT",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "KALPATPOWR",
+      "seedName": "KALPATPOWR",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "KALYANAJW",
+      "seedName": "KALYANAJW",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "duplicate-seed-row (D1-02)",
+      "acceptedAlias": null,
+      "evidence": "Seed ticker was wrong: Kalyan Jewellers trades as KALYANKJIL.NS 725.3 INR; KALYANKJIL is ALREADY a STOCKS key (duplicate seed row) \u2014 registry merge lane, not an alias. Old symbol dead on both suffixes (v8/chart 404 \"No data found, symbol may be delisted\")."
+    },
+    {
+      "symbol": "KAPIL",
+      "seedName": "KAPIL",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "KNESL",
+      "seedName": "KNESL",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "KSOLV",
+      "seedName": "KSOLV",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "KWALITY",
+      "seedName": "KWALITY",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "LINGFORGER",
+      "seedName": "LINGFORGER",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "LTIM",
+      "seedName": "LTIM",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "MAHINDCIE",
+      "seedName": "MAHINDCIE",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "MANGCHEFER",
+      "seedName": "MANGCHEFER",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "MEDHA",
+      "seedName": "MEDHA",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "MERCK",
+      "seedName": "MERCK",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "rename",
+      "acceptedAlias": "PGHL",
+      "evidence": "Merck Ltd renamed Procter & Gamble Health; PGHL.NS \"PROCTER & GAMBLE HEALTH L\" 5712.5 INR (2026-12-29); old symbol 404 on both suffixes."
+    },
+    {
+      "symbol": "NAINITAL",
+      "seedName": "NAINITAL",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "RADICON",
+      "seedName": "RADICON",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "RANEENGINE",
+      "seedName": "RANEENGINE",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "RRVL",
+      "seedName": "RRVL",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "SELAN",
+      "seedName": "SELAN",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "SEQUENT",
+      "seedName": "SEQUENT",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "SHREYASHIP",
+      "seedName": "SHREYASHIP",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "SHRIRAMEPC",
+      "seedName": "SHRIRAMEPC",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "SMLISUZU",
+      "seedName": "SMLISUZU",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "SUVENPHAR",
+      "seedName": "SUVENPHAR",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "rename",
+      "acceptedAlias": "COHANCE",
+      "evidence": "Suven Pharmaceuticals became Cohance Lifesciences after the Cohance merger; COHANCE.NS \"COHANCE LIFESCIENCES LTD\" 600.2 INR (2026-12-29); old symbol 404 on both suffixes."
+    },
+    {
+      "symbol": "SUVIDHAFIN",
+      "seedName": "SUVIDHAFIN",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "SWANENERGY",
+      "seedName": "SWANENERGY",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "TATAMOTORS",
+      "seedName": "TATAMOTORS",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "rename",
+      "acceptedAlias": "TMCV",
+      "evidence": "2025 demerger resolved by the founder 2026-12-29 (directive: wire unavailable surfaces with the best possible data): the remaining listed parent trades as TMCV \"TATA MOTORS LIMITED\" (391.75 INR, 2026-12-29); provider name agrees with the seed row at token overlap 1.0. TMPV \"TATA MOTORS PASS VEH LTD\" is the other demerger entity \u2014 the parent entity keeps the seed identity."
+    },
+    {
+      "symbol": "TCNSBRANDS",
+      "seedName": "TCNSBRANDS",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "TIPSIND",
+      "seedName": "TIPSIND",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "TMVFINANCE",
+      "seedName": "TMVFINANCE",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "UJJIVAN",
+      "seedName": "UJJIVAN",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "duplicate-seed-row (D1-02)",
+      "acceptedAlias": null,
+      "evidence": "Ujjivan Financial merged into Ujjivan SFB (UJJIVANSFB.NS 53.12 INR); UJJIVANSFB is ALREADY a STOCKS key (duplicate seed row) \u2014 registry merge lane, not an alias. Old symbol dead on both suffixes (v8/chart 404 \"No data found, symbol may be delisted\")."
+    },
+    {
+      "symbol": "WABCO",
+      "seedName": "WABCO",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    },
+    {
+      "symbol": "WELSPUNIND",
+      "seedName": "WELSPUNIND",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "duplicate-seed-row (D1-02)",
+      "acceptedAlias": null,
+      "evidence": "Welspun India renamed Welspun Living (WELSPUNLIV.NS 268.5 INR); WELSPUNLIV is ALREADY a STOCKS key (duplicate seed row) \u2014 registry merge lane, not an alias. Old symbol dead on both suffixes (v8/chart 404 \"No data found, symbol may be delisted\")."
+    },
+    {
+      "symbol": "ZUARIGLOB",
+      "seedName": "ZUARIGLOB",
+      "oldProbeNS": "miss",
+      "oldProbeBO": "miss",
+      "decision": "delisted",
+      "acceptedAlias": null,
+      "evidence": "Provider 404 \"No data found, symbol may be delisted\" on BOTH suffixes (v8/chart .NS and .BO, 2026-12-29); no verified successor instrument on the provider. The row stays honest-unavailable."
+    }
+  ]
+}

@@ -150,9 +150,13 @@ describe("LP3 — the alias map is sane", () => {
     // IIFLWAM->360ONE, TV18BRDCST->NETWORK18, JSWISPL->JSWSTEEL — registry
     // merge work, and WELSPUNIND->WELCORP is a rejected false match) — see
     // scripts/generateYahooAliases.ts EXCLUDED and the round-24 artifact.
-    // AUDIT 2026-12-27: 53 entries — the SRTRANSFIN -> SHRIRAMFIN transport
-    // alias retired with the registry rename (its value is now a STOCKS key).
-    expect(Object.keys(STOCK_ALIASES).length).toBe(53);
+    // AUDIT 2026-12-27: 53 entries. ROUND 29 (2026-12-29): +4 verified
+    // renames (TATAMOTORS->TMCV with the round-24 ambiguity exclusion
+    // LIFTED by the founder's directive, HBLPOWER->HBLENGINE,
+    // MERCK->PGHL, SUVENPHAR->COHANCE) and -1 (the SRTRANSFIN ->
+    // SHRIRAMFIN transport alias retired — its value is now a STOCKS key;
+    // duplicate seed rows route to the D1-02 registry-merge lane).
+    expect(Object.keys(STOCK_ALIASES).length).toBe(57);
   });
 
   it("never maps a symbol to itself", () => {

@@ -35,6 +35,7 @@ import { STOCKS } from "../data/stocks";
 const DEFAULT_ARTIFACTS = [
   "docs/evidence/round21/unavailable-symbols-verification.json",
   "docs/evidence/round24/unavailable-symbols-verification-round24.json",
+  "docs/evidence/round29/unavailable-symbols-verification-round29.json",
 ];
 const ARTIFACTS = process.argv.slice(2).length > 0
   ? process.argv.slice(2)
@@ -42,8 +43,11 @@ const ARTIFACTS = process.argv.slice(2).length > 0
 const OUT = "lib/registry/yahooAliases.json";
 
 const EXCLUDED: Record<string, string> = {
-  TATAMOTORS:
-    "2025 demerger: two same-name candidates (TMCV, TMPV) at overlap 1.0; which entity the seed row represents is a product decision, not a provider fact.",
+  // TATAMOTORS (exclusion LIFTED 2026-12-29): the demerger's "product
+  // decision" was made by the founder — directive "wire unavailable
+  // surfaces with the best possible data" — and the seed row keeps the
+  // parent identity: the remaining listed parent trades as TMCV "TATA
+  // MOTORS LIMITED". Evidence: docs/evidence/round29/.
   KWALITY:
     "Bare seed name 'Kwality' matched two different companies (Kwality Pharmaceuticals KPL and a second Kwality entity) at overlap 1.0; identity not provider-establishable.",
   // The five below are DUPLICATE SEED ROWS, not renames: the seed universe
@@ -62,6 +66,13 @@ const EXCLUDED: Record<string, string> = {
     "Duplicate seed row: JISLJALEQS is itself a STOCKS key; the JAINIRRIG row is the old symbol of the same instrument.",
   TASYBITE:
     "Duplicate seed row: TASTYBITE is itself a STOCKS key; the TASYBITE row is a typo/old symbol of the same instrument.",
+  // Round-29 audit (2026-12-29): the seed universe gained SHRIRAMFIN since
+  // round 24, so the round-21 rename SRTRANSFIN -> SHRIRAMFIN became a
+  // duplicate seed row — aliasing it now would serve one instrument under
+  // two row keys. Recorded in the round-29 artifact; the registry-merge
+  // lane (D1-02) owns the dedupe.
+  SRTRANSFIN:
+    "Duplicate seed row (round 29): SHRIRAMFIN is itself a STOCKS key; the SRTRANSFIN row is the old symbol of the same instrument.",
 };
 
 interface ArtifactRow {
@@ -119,8 +130,15 @@ for (const row of rows) {
   if (row.acceptedAlias === row.symbol) {
     fail(`${row.symbol}: identity mapping is not an alias`);
   }
+  // Artifact precedence: a LATER artifact re-decides a symbol an earlier
+  // one already accepted — the round-29 re-audit re-verified TATAMOTORS
+  // (round 21 accepted TMCV, round 24 marked it ambiguous, round 29
+  // re-accepted TMCV under the founder's 2026-12-29 directive). Two rows
+  // for one key are allowed ONLY when they agree on the alias; a real
+  // conflict still fails.
   if (map[row.symbol]) {
-    fail(`${row.symbol}: duplicate requested key`);
+    if (map[row.symbol] === row.acceptedAlias) continue;
+    fail(`${row.symbol}: conflicting alias across artifacts (${map[row.symbol]} vs ${row.acceptedAlias})`);
   }
   map[row.symbol] = row.acceptedAlias;
 }

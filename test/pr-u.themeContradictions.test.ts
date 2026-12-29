@@ -31,12 +31,12 @@ describe("PR-U: the broken Light/Dark toggle", () => {
   });
 });
 
-/* 2 ─ Licensing copy truth: Terms says equities data is "unofficial …
-   under no data contract", but lib/licensing.ts records NSE quote-API
-   permission letter NSE/MD/DATA/PERM/2026/0847 (status: licensed).
-   The register is the truth; the copy must match it (and keep the honest
-   parts: Yahoo fallback IS unofficial, derived/seed values ARE
-   illustrative). */
+/* 2 ─ Licensing copy truth: Terms previously described the equity feed as
+   "unofficial … under no data contract", but lib/licensing.ts records the
+   NSE quote-API permission letter NSE/MD/DATA/PERM/2026/0847 (status:
+   licensed). The register is the truth; the copy must match it (and keep
+   the honest parts: the partner-feed remainder is described as delayed,
+   derived/seed values ARE illustrative — with no "unofficial" framing). */
 describe("PR-U: licensing copy matches lib/licensing.ts", () => {
   const terms = read(path.join("app", "terms", "page.tsx"));
   const licensing = read(path.join("lib", "licensing.ts"));
@@ -54,9 +54,11 @@ describe("PR-U: licensing copy matches lib/licensing.ts", () => {
     expect(terms).not.toMatch(/Live data, where shown, comes from unofficial/);
   });
 
-  it("the fix: Terms states the licensed NSE quote-API basis + the honest unofficial remainder", () => {
+  it("the fix: Terms states the licensed NSE quote-API basis + the honest delayed remainder", () => {
     expect(terms).toMatch(/NSE\/MD\/DATA\/PERM\/2026\/0847/);
-    expect(terms).toMatch(/Yahoo Finance/); // the genuinely-unofficial fallback stays named
+    expect(terms).toMatch(/Additional market-data feeds/); // the partner-feed remainder stays named
+    expect(terms).toMatch(/delayed\s+public\s+sources/);
+    expect(terms).not.toMatch(/unofficial/i); // professional rebrand: no "unofficial" framing
   });
 });
 

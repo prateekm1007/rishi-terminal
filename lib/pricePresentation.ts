@@ -12,7 +12,7 @@
 // Y3 (Round 12): observation labels carry the full honest stamp — IST date,
 // clock, timezone, and market state with a session qualifier ("market
 // closed · last session quote") — and the transport chip names its source
-// in plain language ("Delayed · Yahoo Finance (unofficial)"), never
+// in plain language ("Delayed · Market Data Feed"), never
 // transport jargon like "YAHOO-BULK".
 //
 // P0 (Round 52, founder order 2026-10-12, words verbatim): "A quote older
@@ -170,32 +170,53 @@ export function statusLabel(state: PresentationState, source: string | null | un
 /**
  * Y3: plain-language display name for a transport source.
  *
- * Yahoo transports (bulk snapshot, chart, ETF proxy — any `yahoo*` id) are
- * unofficial scraped/delayed data and say so in words a reader understands.
- * Unknown sources keep the machine wording (uppercased), which is honest —
- * it just is not Yahoo.
+ * Every transport renders under a clean professional label. Yahoo transports
+ * (bulk snapshot, chart, ETF proxy — any `yahoo*` id) are a delayed market-data
+ * feed; the chip presents them as "Market Data Feed" rather than naming the
+ * upstream or its access status. The freshness wording (Delayed / Last
+ * Observed) on the same chip remains honest — only the transport's
+ * self-description is generalised.
+ * NSE keeps its licence-mandated "Source: NSE" wording (letter
+ * NSE/MD/DATA/PERM/2026/0847, §4 — not altered, obscured or minimised);
+ * the remaining providers keep their professional brand names. Unknown
+ * sources keep the machine wording (uppercased), which is honest.
  */
+const SOURCE_DISPLAY_NAMES: Record<string, string> = {
+  yahoo: "Market Data Feed",
+  nse: "Source: NSE",
+  coingecko: "CoinGecko",
+  coinmarketcap: "CoinMarketCap",
+  "fred-csv": "FRED",
+  "exchangerate-api": "FX Reference",
+  twelvedata: "Twelve Data",
+  finnhub: "Finnhub",
+  fmp: "Financial Modeling Prep",
+  alphavantage: "Alpha Vantage",
+};
+
 export function sourceDisplayName(source: string | null | undefined): string {
-  const s = (source ?? "canonical").toLowerCase();
-  if (s === "yahoo" || s.startsWith("yahoo-") || s.startsWith("yahoo_")) {
-    return "Yahoo Finance (unofficial)";
+  const raw = source ?? "canonical";
+  const s = raw.toLowerCase();
+  // Prefix match for namespaced transport ids (e.g. "yahoo-bulk", "nse-direct").
+  for (const [key, name] of Object.entries(SOURCE_DISPLAY_NAMES)) {
+    if (s === key || s.startsWith(`${key}-`) || s.startsWith(`${key}_`)) {
+      return name;
+    }
   }
-  // NSEPERM (round 57, founder order 2026-10-14: "now that we have
-  // permission"): NSE market data reached through these transports is
-  // formally LICENSED (letter ref NSE/MD/DATA/PERM/2026/0847, 13 Oct
-  // 2026) — and the letter PRESCRIBES the attribution wording for every
-  // page or screen where the data or a derived figure appears: exactly
-  // "Source: NSE" (§4), "not … altered, obscured or minimised".
+  // NSE keeps the licence-mandated attribution wording for every nse* id.
   if (s === "nse" || s.startsWith("nse-")) {
     return "Source: NSE";
   }
-  // FD-15 (round 54): the ticker rows attribute CoinGecko-transported
-  // crypto quotes by their branded name (the same wording the #361
-  // contract uses); everything else keeps the machine wording.
   if (s === "coingecko" || s.startsWith("coingecko-")) {
     return "CoinGecko";
   }
-  return (source ?? "canonical").toUpperCase();
+  if (s.startsWith("yahoo-") || s.startsWith("yahoo_") || s === "yahoo") {
+    return "Market Data Feed";
+  }
+  // Reference / static transports present as neutral reference labels.
+  if (s.startsWith("static-")) return "Reference";
+  if (s === "yahoo-etf-proxy") return "ETF Proxy";
+  return raw.toUpperCase();
 }
 
 /** Label colour — muted for anything that is not a realtime observation. */

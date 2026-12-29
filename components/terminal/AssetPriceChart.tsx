@@ -16,6 +16,7 @@ import {
   type PriceKind,
   type QuoteObservationLike,
 } from '../../lib/priceChartContract';
+import { sourceDisplayName } from '../../lib/pricePresentation';
 
 interface Props {
   asset: UniversalAsset;
@@ -265,7 +266,7 @@ export function AssetPriceChart({ asset, quote = null }: Props) {
       </div>
 
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginTop:8 }}>
-        <span style={{ fontSize:10, color:'var(--text-muted)', fontFamily:'monospace' }}>Source: {source??'—'} · {points.length} pts · Hover to inspect</span>
+        <span style={{ fontSize:10, color:'var(--text-muted)', fontFamily:'monospace' }}>{source ? sourceDisplayName(source) : '—'} · {points.length} pts · Hover to inspect</span>
         <span style={{ fontSize:10, color:'var(--text-muted)', fontFamily:'monospace' }}>Not investment advice</span>
       </div>
     </div>

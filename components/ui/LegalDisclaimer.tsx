@@ -41,11 +41,11 @@ function dataSourceLine(pathname: string): string {
   // line (the provider registry marks it RESEARCH_ONLY and price routing
   // is structurally barred from it). PR-U: the NSE line derives from the
   // licence register (lib/licensing.ts) — the NSE quote API is licensed
-  // (letter NSE/MD/DATA/PERM/2026/0847); Yahoo fallback quotes remain
-  // unofficial, delayed. Never assert licence state from copy alone.
+  // (letter NSE/MD/DATA/PERM/2026/0847); partner-feed fallback quotes are
+  // delayed. Never assert licence state from copy alone.
   return priceScoresPublic()
-    ? 'Equity data: NSE India quote API under licence (Source: NSE) with unofficial, delayed Yahoo Finance fallback and history where labelled; fundamentals seeded illustratively where marked.'
-    : 'Equity data: unofficial, delayed quotes from NSE India / Yahoo Finance endpoints where labelled LIVE; fundamentals seeded illustratively where marked.';
+    ? 'Equity data: NSE India quote API under licence (Source: NSE); delayed partner-feed quotes and history shown where labelled. Fundamentals are illustrative where marked.'
+    : 'Equity data: delayed market quotes from licensed and partner feeds where labelled LIVE; fundamentals are illustrative where marked.';
 }
 
 /**

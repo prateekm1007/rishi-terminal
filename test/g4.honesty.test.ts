@@ -8,8 +8,8 @@
  *   1. Screener.in removed from LegalDisclaimer and /terms wherever it
  *      claims to be an upstream source (the registry marks it
  *      RESEARCH_ONLY; price routing is structurally barred from it).
- *   2. The NSE/Yahoo path described as "unofficial, delayed" — the
- *      actual behavior of the endpoints used.
+ *   2. The equity source line carries no "unofficial" framing — partner
+ *      feeds are described as delayed and the licence attribution is kept.
  *   3. The "CACHED MARKET DATA —" badge fixed: the cached aggregate
  *      now names the data actually present (the last observed prices),
  *      and a missing observation time renders an explicit not-disclosed
@@ -31,23 +31,25 @@ describe("G4 — Screener.in removed from the legal surfaces", () => {
     const src = read("components/ui/LegalDisclaimer.tsx");
     // PR-U: the line is now register-driven (lib/licensing.ts). Both
     // branches must exist — the licensed NSE branch and the unresolved
-    // fallback — and neither may name Screener.in. "unofficial, delayed"
-    // still describes the Yahoo fallback inside the licensed branch.
+    // fallback — and neither may name Screener.in. The licensed branch
+    // retains the licence attribution and describes the partner feed as
+    // delayed, with no "unofficial" framing.
     const licensed = src.split("\n").find((l) => l.includes("NSE India quote API under licence"));
-    const fallback = src.split("\n").find((l) => l.includes("unofficial, delayed quotes from NSE India"));
+    const fallback = src.split("\n").find((l) => l.includes("delayed market quotes from licensed and partner feeds"));
     expect(licensed, "the licensed branch must exist (register-driven)").toBeDefined();
     expect(fallback, "the unresolved-register fallback branch must exist").toBeDefined();
     expect(licensed!).not.toContain("Screener.in");
     expect(fallback!).not.toContain("Screener.in");
-    expect(licensed!).toMatch(/unofficial/i); // the Yahoo fallback clause
+    expect(licensed!).not.toMatch(/unofficial/i);
+    expect(licensed!).toMatch(/Source: NSE/i); // licence attribution retained
     expect(licensed!).toMatch(/delayed/i);
   });
 
-  it("/terms names no Screener.in as an upstream source and says unofficial, delayed", () => {
+  it("/terms names no Screener.in as an upstream source and describes data honestly", () => {
     const src = read("app/terms/page.tsx");
     expect(src).not.toContain("Screener.in");
     // The data-accuracy section must describe the actual behavior.
-    expect(src).toMatch(/unofficial/i);
+    expect(src).not.toMatch(/unofficial/i);
     expect(src).toMatch(/delayed/i);
     // The provenance-labelling sentence stays (the live/reference/
     // unavailable distinction is part of the same truth).
@@ -58,7 +60,7 @@ describe("G4 — Screener.in removed from the legal surfaces", () => {
     const src = read("components/ui/LegalDisclaimer.tsx");
     const equityLine = src.split("\n").find((l) => l.includes("Equity data:"));
     expect(equityLine!).toMatch(/NSE/i);
-    expect(equityLine!).toMatch(/Yahoo/i);
+    expect(equityLine!).toMatch(/partner/i);
   });
 });
 

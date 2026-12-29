@@ -137,16 +137,16 @@ describe("Y3/P0 — observationLabel (stamp + freshness + market state at displa
 });
 
 describe("Y3 — statusLabel: jargon replaced by the plain source label", () => {
-  it("cached yahoo-bulk renders 'Delayed · Yahoo Finance (unofficial)'", () => {
-    expect(statusLabel("cached", "yahoo-bulk")).toBe("Delayed · Yahoo Finance (unofficial)");
+  it("cached yahoo-bulk renders 'Delayed · Market Data Feed'", () => {
+    expect(statusLabel("cached", "yahoo-bulk")).toBe("Delayed · Market Data Feed");
   });
 
   it("live yahoo renders the same plain transport label (delayed, not realtime)", () => {
-    expect(statusLabel("live", "yahoo")).toBe("Delayed · Yahoo Finance (unofficial)");
+    expect(statusLabel("live", "yahoo")).toBe("Delayed · Market Data Feed");
   });
 
   it("derived yahoo names its transport without a realtime claim", () => {
-    expect(statusLabel("derived", "yahoo-etf-proxy")).toBe("Derived · Yahoo Finance (unofficial)");
+    expect(statusLabel("derived", "yahoo-etf-proxy")).toBe("Derived · Market Data Feed");
   });
 
   it("non-delayed sources keep the machine wording (unchanged)", () => {

@@ -66,7 +66,7 @@ describe('movers provenance — one source per rendered list', () => {
     expect(lines[0]).toContain('412 tracked symbols observed');
     expect(lines[1]).toContain('836 tracked symbols observed');
     // Audit 2026-12-27: the transport is credited from the rows shown.
-    expect(lines[1]).toContain('Yahoo Finance (unofficial)');
+    expect(lines[1]).toContain('Market Data Feed');
   });
 
   it('a null observation count is reported as absent, never as zero performed work', () => {

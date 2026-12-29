@@ -23,6 +23,7 @@ import {
   seriesSummary,
   type QuoteObservationLike,
 } from '../../lib/priceChartContract';
+import { sourceDisplayName } from '../../lib/pricePresentation';
 
 // The lightweight-charts adapter loads as an async chunk after hydration —
 // never in the first-load script tags.
@@ -109,7 +110,7 @@ export function PriceChart({ stock, quote = null }: Props) {
       </div>
 
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginTop:8, flexWrap:'wrap', gap:4 }}>
-        <span style={{ fontSize:10, color:'var(--text-muted)', fontFamily:'monospace' }}>Source: {source??'—'} · {points.length} pts · {summary.lastT != null ? `As of ${formatIstDateTime(summary.lastT)} · ` : ''}Hover to inspect</span>
+        <span style={{ fontSize:10, color:'var(--text-muted)', fontFamily:'monospace' }}>{source ? sourceDisplayName(source) : '—'} · {points.length} pts · {summary.lastT != null ? `As of ${formatIstDateTime(summary.lastT)} · ` : ''}Hover to inspect</span>
         <span style={{ fontSize:10, color:'var(--text-muted)', fontFamily:'monospace' }}>Not investment advice</span>
       </div>
       <div style={{ marginTop:4 }}>

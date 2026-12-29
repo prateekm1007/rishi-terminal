@@ -16,7 +16,7 @@
  *   1. POSITIVE CONTROL (B-18): with a snapshot, all three named panels
  *      render with symbols, prices, change pairs, and per-row
  *      "Source · IST stamp" attributions (FD-15 wording — "Source: NSE"
- *      for the licensed NSE rows, "Yahoo Finance (unofficial)" for the
+ *      for the licensed NSE rows, "Market Data Feed" for the
  *      computed path's rows);
  *   2. the derivation line discloses HOW the list was produced — the
  *      NSE line carries the universe scope and the licensed-use note;
@@ -122,7 +122,7 @@ describe("LIVE-TODAY — MoversPanel render (B-18 positive control)", () => {
     // per-row attribution: the licensed NSE wording (the letter's §4
     // prescription) + the Yahoo path, each with the IST stamp
     expect(html).toContain("Source: NSE · Tue 13 Oct, 15:45 IST");
-    expect(html).toContain("Yahoo Finance (unofficial) · Tue 13 Oct, 15:45 IST");
+    expect(html).toContain("Market Data Feed · Tue 13 Oct, 15:45 IST");
     // the OLD unlicensed wording is gone (the letter supersedes it)
     expect(html).not.toContain("NSE (unofficial)");
   });
@@ -151,7 +151,7 @@ describe("LIVE-TODAY — MoversPanel render (B-18 positive control)", () => {
     expect(html).toContain("412 tracked symbols observed");
     // Audit 2026-12-27: the credit follows the rows shown (NSE + Yahoo here),
     // never a hardcoded provider name.
-    expect(html).toContain("via NSE and Yahoo Finance (unofficial)");
+    expect(html).toContain("via NSE and Market Data Feed");
   });
 
   it("a null snapshot renders the honest not-generated state with ZERO fabricated numbers", () => {
@@ -192,7 +192,7 @@ describe("TODAY-MOVERS — the third panel (biggest absolute swings, founder ord
     expect(html).toContain("TCS");
     expect(html).toContain("INFY");
     // the FD-15 attribution rides the mover rows too
-    expect(html).toContain("Yahoo Finance (unofficial) · Tue 13 Oct, 15:45 IST");
+    expect(html).toContain("Market Data Feed · Tue 13 Oct, 15:45 IST");
     // registry names + links work for movers as well
     expect(html).toContain('href="/stock/TCS"');
     expect(html).toContain('href="/stock/INFY"');
@@ -295,7 +295,7 @@ describe("TODAY-FULL — the LIVE Stock of the Day row (founder order, 2026-10-1
         indices: null,
       }),
     );
-    expect(html).toContain("Yahoo Finance (unofficial) · Tue 13 Oct, 15:45 IST");
+    expect(html).toContain("Market Data Feed · Tue 13 Oct, 15:45 IST");
   });
 });
 

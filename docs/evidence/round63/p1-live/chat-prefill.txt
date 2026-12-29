@@ -1,0 +1,5 @@
+# live /chat?q= prefill probe (headless Chromium, composer = input[placeholder^=Ask])
+URL: https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/chat?q=What%20moved%20NIFTY%20today%3F
+composer mounted after ms: 745
+composer values: [{"tag":"INPUT","type":"text","placeholder":"","value":""},{"tag":"INPUT","type":"text","placeholder":"TCS, RELIANCE, INFY...","value":""},{"tag":"INPUT","type":"text","placeholder":"Ask Damani TCS...","value":"What moved NIFTY today?"}]
+POST /api/chat count: 0

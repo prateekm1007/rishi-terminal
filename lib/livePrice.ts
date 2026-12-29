@@ -483,7 +483,12 @@ export const YAHOO_COMMODITY_SYMBOLS: Record<string, string> = {
  * real observation: price and absolute change divide by 100, the percent
  * change rides unchanged (it is unit-free).
  */
-const YAHOO_FUTURES_QUOTED_IN_CENTS = new Set(['ZC=F', 'ZW=F', 'ZS=F', 'CT=F']);
+// Verified per contract against the chart meta's own `currency` field
+// (2026-12-29): USX (cents) = ZC/ZW/ZS (CBOT grains, ¢/bu), CT (ICE
+// cotton, ¢/lb), KC (ICE coffee, ¢/lb), SB (ICE sugar #11, ¢/lb). Cocoa
+// CC=F quotes USD per metric ton — NOT in the set. NG/ALI/ZNC/COMEX
+// metals and the energy complex quote USD.
+const YAHOO_FUTURES_QUOTED_IN_CENTS = new Set(['ZC=F', 'ZW=F', 'ZS=F', 'CT=F', 'KC=F', 'SB=F']);
 
 /** Pure: convert a raw future observation to dollars when the contract
  *  quotes in cents; identity otherwise. */
@@ -492,9 +497,14 @@ export function normalizeFutureUnits(
   obs: { price: number; change: number | null; changeAbs?: number | null },
 ): { price: number; change: number | null; changeAbs?: number | null } {
   if (!YAHOO_FUTURES_QUOTED_IN_CENTS.has(yahooSymbol)) return obs;
+  // C36: the price and its ABSOLUTE move are the same quantity in dollars;
+  // the `change` field is the PERCENT channel (PricePoint contract) and is
+  // unit-free — it must NOT scale with the unit conversion (the first
+  // version divided it by 100, printing +8.5% moves as +0.085% — caught
+  // by the round-29 conversion review).
   return {
     price: obs.price / 100,
-    change: obs.change === null ? null : obs.change / 100,
+    change: obs.change,
     changeAbs: obs.changeAbs === null || obs.changeAbs === undefined ? obs.changeAbs : obs.changeAbs / 100,
   };
 }

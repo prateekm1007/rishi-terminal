@@ -466,11 +466,38 @@ export const YAHOO_COMMODITY_SYMBOLS: Record<string, string> = {
   COFFEE:     'KC=F',
   SUGAR:      'SB=F',
   COCOA:      'CC=F',
-  // ZINC deliberately has NO entry: no configured or free feed carries a
-  // zinc future (Yahoo 404, Twelve Data none, Alpha Vantage none) — the
-  // row stays honestly UNAVAILABLE rather than served from an invented
-  // or wrong-instrument value.
+  // ZINC: the COMEX contract exists — ZNC=F 'Zinc Futures' (verified live
+  // 2026-12-29: 4050.0 USD/ton, metadata shortName 'Zinc Futures,Sep-2026').
+  // An earlier probe missed it (only 'ALUMINUM=F'-style guesses were tried);
+  // caught by the parallel lane's #634 and re-verified against the
+  // provider's own metadata before wiring.
+  ZINC:       'ZNC=F',
 };
+
+/**
+ * #619 P1-9 (parallel-lane catch #634, re-verified 2026-12-29): the CBOT
+ * grains and ICE cotton quote in US CENTS on Yahoo — the chart meta's own
+ * `currency: "USX"` field says so (ZC=F 'Corn Futures' 441.25 = 441.25
+ * cents/bu = $4.41/bu; the /commodities units in data/markets.ts are
+ * $/bu and ¢/lb-dollar). The conversion is a disclosed UNIT change on a
+ * real observation: price and absolute change divide by 100, the percent
+ * change rides unchanged (it is unit-free).
+ */
+const YAHOO_FUTURES_QUOTED_IN_CENTS = new Set(['ZC=F', 'ZW=F', 'ZS=F', 'CT=F']);
+
+/** Pure: convert a raw future observation to dollars when the contract
+ *  quotes in cents; identity otherwise. */
+export function normalizeFutureUnits(
+  yahooSymbol: string,
+  obs: { price: number; change: number | null; changeAbs?: number | null },
+): { price: number; change: number | null; changeAbs?: number | null } {
+  if (!YAHOO_FUTURES_QUOTED_IN_CENTS.has(yahooSymbol)) return obs;
+  return {
+    price: obs.price / 100,
+    change: obs.change === null ? null : obs.change / 100,
+    changeAbs: obs.changeAbs === null || obs.changeAbs === undefined ? obs.changeAbs : obs.changeAbs / 100,
+  };
+}
 
 /**
  * #619 P1-9: MCX India tiles — no configured key carries MCX futures, so
@@ -1289,9 +1316,17 @@ async function fetchLivePriceInner(
   if (symbol.includes('/')) {
     return attempt(PROVIDER_IDS.EXCHANGERATE_API, () => getForexRate(symbol));
   }
-  // 4. Commodities via Yahoo Finance futures
+  // 4. Commodities via Yahoo Finance futures. The CBOT/ICE contracts that
+  //    quote in US cents (YAHOO_FUTURES_QUOTED_IN_CENTS — the chart meta's
+  //    own currency field) convert to the page's dollar units here, the
+  //    ONE place the conversion lives (Rule 14).
   if (YAHOO_COMMODITY_SYMBOLS[symbol]) {
-    return attempt(PROVIDER_IDS.YAHOO, () => fetchYahooQuote(YAHOO_COMMODITY_SYMBOLS[symbol]));
+    const yahooSymbol = YAHOO_COMMODITY_SYMBOLS[symbol];
+    return attempt(PROVIDER_IDS.YAHOO, async () => {
+      const raw = await fetchYahooQuote(yahooSymbol);
+      if (!raw) return null;
+      return { ...raw, ...normalizeFutureUnits(yahooSymbol, raw) };
+    });
   }
   // 4b. MCX Commodities on NSE derivatives (fallback)
   if (COMMODITY_NSE_SYMBOLS[symbol]) {

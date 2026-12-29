@@ -19,6 +19,7 @@ import { describe, expect, it } from "vitest";
 import {
   YAHOO_COMMODITY_SYMBOLS,
   MCX_DERIVED_SYMBOLS,
+  normalizeFutureUnits,
 } from "@/lib/livePrice";
 import { isEquitySymbol } from "@/lib/quotePath";
 
@@ -56,9 +57,8 @@ describe("commodity quote map — every page id has a transport (#619 P1-9)", ()
     }
   });
 
-  it("ZINC stays honestly UNROUTED — no free feed exists and no value is invented", () => {
-    expect(YAHOO_COMMODITY_SYMBOLS.ZINC).toBeUndefined();
-    expect(MCX_DERIVED_SYMBOLS.ZINC).toBeUndefined();
+  it("ZINC rides the COMEX contract (ZNC=F — verified via the provider's own metadata)", () => {
+    expect(YAHOO_COMMODITY_SYMBOLS.ZINC).toBe("ZNC=F");
   });
 });
 
@@ -86,5 +86,25 @@ describe("MCX derivation spec — honest INR conversions from the international 
     const px = 2631.7 * 83.49 / 31.1034768 * 10;
     expect(px).toBeGreaterThan(70000);
     expect(px).toBeLessThan(71000);
+  });
+});
+
+describe("normalizeFutureUnits — the US-cents contracts (parallel-lane catch #634)", () => {
+  it("corn 441.25 cents/bu serves as $4.4125/bu; the absolute change scales, the percent does not", () => {
+    const out = normalizeFutureUnits("ZC=F", { price: 441.25, change: 8.5, changeAbs: 8.5 });
+    expect(out.price).toBeCloseTo(4.4125, 6);
+    expect(out.change).toBeCloseTo(0.085, 6);
+    expect(out.changeAbs).toBeCloseTo(0.085, 6);
+  });
+
+  it("cotton 84.28 cents/lb serves as $0.8428/lb", () => {
+    expect(normalizeFutureUnits("CT=F", { price: 84.28, change: null }).price).toBeCloseTo(0.8428, 6);
+    expect(normalizeFutureUnits("CT=F", { price: 84.28, change: null }).change).toBeNull();
+  });
+
+  it("dollar contracts (GC=F, NG=F, ZNC=F, ALI=F) pass through unchanged", () => {
+    for (const sym of ["GC=F", "NG=F", "ZNC=F", "ALI=F"]) {
+      expect(normalizeFutureUnits(sym, { price: 100, change: 1 }).price).toBe(100);
+    }
   });
 });

@@ -1,0 +1,60 @@
+### HEAD f3d79ac9 on feat/p2-storybook-dock
+### evidence dir /home/z/projects/draft-8a9e1264-de54-478a-ad6e-d964b710e9af/evidence/p2
+### npx vitest run
+ Test Files  369 passed (369)
+      Tests  3744 passed (3744)
+VITEST_EXIT=0
+### npm run build
+BUILD_EXIT=0
+├ ○ /commodities                             1m      1y
+├ ƒ /stocks
+### npm run verify:isr
+ISR manifest gate: PASS — / initialRevalidateSeconds=60s, /commodities initialRevalidateSeconds=60s, /stock/[symbol] template present, 898 baked stock routes (cap 60s)
+ISR_EXIT=0
+### npm run bundle:budget
+/                       157.8 kB    200 kB   159.1 kB   OK  (11 scripts)
+/stocks                 159.9 kB    200 kB   162.9 kB   OK  (11 scripts)
+/stock/[symbol]         171.5 kB    200 kB   171.2 kB   OK  (13 scripts)
+Ratchet: fails on increase beyond +2 kB, and the 200 kB hard budget stays fatal alongside it (C3, founder Round 16).
+BUDGET_EXIT=0
+server on 3102 status=200
+### npx playwright test (SMOKE_BASE_URL=http://localhost:3102)
+SMOKE_EXIT=0
+### done
+GATES_SCRIPT_EXIT=0
+### smoke count
+  92 passed (1.7m)
+### axe (wcag2a, wcag2aa, wcag22aa) on the five detail routes — final build
+/stock/RELIANCE    status=200 shell=mounted axe violations=0 dock=340x589 @x=900 pageErrors=1 
+/crypto/BTC        status=200 shell=mounted axe violations=1 dock=340x577 @x=900 pageErrors=1 color-contrast(5)
+/forex/EURUSD      status=200 shell=mounted axe violations=1 dock=340x565 @x=900 pageErrors=1 color-contrast(3)
+/commodities/GOLD  status=200 shell=mounted axe violations=1 dock=340x565 @x=900 pageErrors=1 color-contrast(8)
+/bonds/IN10YS      status=200 shell=mounted axe violations=1 dock=340x565 @x=900 pageErrors=1 color-contrast(20)
+### shell attribution of the remaining contrast nodes
+### functional probe (scripts/storybook_func.mjs)
+/stock/RELIANCE    root=stocks/story/none dockTabAsk=true boxOnLoad="" handoffs=0
+   after first handoff: null
+   pro mode: handoffs=6 dockTabAsk=true
+   pro handoff → {"askTabSelected":"true","box":"KPI · 29 Dec 2026 · Price ₹1,221.00","posts":0}
+   console/page errors: 0
+/crypto/BTC        root=crypto/story/none dockTabAsk=true boxOnLoad="" handoffs=0
+   after first handoff: null
+   pro mode: handoffs=29 dockTabAsk=true
+   pro handoff → {"askTabSelected":"true","box":"KPI · Price —","posts":0}
+   console/page errors: 0
+/forex/EURUSD      root=forex/story/none dockTabAsk=true boxOnLoad="" handoffs=0
+   after first handoff: null
+   pro mode: handoffs=7 dockTabAsk=true
+   pro handoff → {"askTabSelected":"true","box":"KPI · 30 Dec 2026 · Rate 1.0633","posts":0}
+   console/page errors: 0
+/commodities/GOLD  root=commodities/story/none dockTabAsk=true boxOnLoad="" handoffs=0
+   after first handoff: null
+   pro mode: handoffs=19 dockTabAsk=true
+   pro handoff → {"askTabSelected":"true","box":"KPI · 29 Dec 2026 · Price 3,563.20 $/oz","posts":0}
+   console/page errors: 0
+/bonds/IN10YS      root=bonds/story/none dockTabAsk=true boxOnLoad="" handoffs=0
+   after first handoff: null
+   pro mode: handoffs=6 dockTabAsk=true
+   pro handoff → {"askTabSelected":"true","box":"KPI · IN10YS —","posts":0}
+   bonds shock (mode=pro): load={"bps":"0","output":"0 bps","value":"0"} End={"bps":"100","output":"+100 bps","value":"100"} Home={"bps":"-100","output":"-100 bps","value":"-100"} +5×ArrowRight={"bps":"-75","output":"-75 bps","value":"-75"}
+   console/page errors: 0

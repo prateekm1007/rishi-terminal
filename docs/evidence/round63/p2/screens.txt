@@ -1,0 +1,10 @@
+200 desktop /stock/RELIANCE      console=3 pageerr=0 failedReq=3 bad4xx5xx=0
+200 desktop /crypto/BTC          console=3 pageerr=0 failedReq=6 bad4xx5xx=0
+200 desktop /forex/EURUSD        console=2 pageerr=0 failedReq=7 bad4xx5xx=0
+200 desktop /commodities/GOLD    console=2 pageerr=0 failedReq=5 bad4xx5xx=0
+200 desktop /bonds/IN10YS        console=3 pageerr=0 failedReq=8 bad4xx5xx=0
+200 mobile  /stock/RELIANCE      console=1 pageerr=0 failedReq=0 bad4xx5xx=0
+200 mobile  /crypto/BTC          console=1 pageerr=0 failedReq=1 bad4xx5xx=0
+200 mobile  /forex/EURUSD        console=1 pageerr=0 failedReq=2 bad4xx5xx=0
+200 mobile  /commodities/GOLD    console=1 pageerr=0 failedReq=1 bad4xx5xx=0
+200 mobile  /bonds/IN10YS        console=1 pageerr=0 failedReq=3 bad4xx5xx=0

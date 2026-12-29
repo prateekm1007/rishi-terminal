@@ -3,7 +3,9 @@ import type { Metadata } from 'next';
 import { CRYPTO_ASSETS } from '../../../data/crypto';
 import { CryptoDetailClient } from '../../../components/crypto/CryptoDetailClient';
 import { NamespaceProvider } from '../../../components/shared/NamespaceProvider';
-import { chart, kg } from '../../../messages/en.json';
+import { chart, kg, storybook } from '../../../messages/en.json';
+import { StorybookIsland } from '@/components/storybook/StorybookIsland';
+import { ProDetails } from '@/components/storybook/ProDetails';
 
 // X4 (Round 11): the crypto detail tree's namespaces (chart labels +
 // knowledge-graph strings) arrive as RSC props — see the homepage's note
@@ -53,8 +55,14 @@ export default async function CryptoPage({ params }: PageProps) {
   }
 
   return (
-    <NamespaceProvider ns={{ chart, kg }}>
+    <NamespaceProvider ns={{ chart, kg, storybook }}>
+      {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
+          modules, which stay mounted below inside the OPEN "Pro details"
+          disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}
+      <StorybookIsland asset="crypto" symbol={asset.symbol} name={asset.name} sector={asset.sector} aliases={[asset.name]} />
+      <ProDetails>
       <CryptoDetailClient asset={asset} />
+      </ProDetails>
     </NamespaceProvider>
   );
 }

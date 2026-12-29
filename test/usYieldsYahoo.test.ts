@@ -26,8 +26,23 @@ describe("YAHOO_YIELD_SYMBOLS — the treasury yield indices (#619)", () => {
     expect(YAHOO_YIELD_SYMBOLS.US30Y).toBe("^TYX");
   });
 
-  it("US2Y has no Yahoo symbol (none exists) — it keeps the FRED/stored lane only", () => {
+  it("US2Y has no Yahoo symbol (none exists) — the official Treasury feed and the FRED/stored lanes carry it", () => {
     expect(YAHOO_YIELD_SYMBOLS.US2Y).toBeUndefined();
+  });
+
+  it("the OFFICIAL Treasury feed is tried FIRST (founder directive 2026-12-29), CBOE indices second", () => {
+    const src = read("lib/livePrice.ts");
+    const fn = src.indexOf("async function fetchUSBondYield");
+    const body = src.slice(fn, fn + 3000);
+    const official = body.indexOf("fetchOfficialTreasuryYield(symbol)");
+    const yahooYield = body.indexOf("YAHOO_YIELD_SYMBOLS[symbol]");
+    expect(official).toBeGreaterThan(-1);
+    expect(yahooYield).toBeGreaterThan(official);
+    // The official feed maps every tenor by HEADER NAME, never position.
+    expect(src).toContain('US10Y:  "10 Yr"');
+    expect(src).toContain("daily-treasury-rates.csv");
+    // Egress caveat recorded in code (treasury.gov 404s from the ops sandbox).
+    expect(src).toContain("egress-level");
   });
 
   it("fetchUSBondYield consults the yield indices BEFORE the FRED CSV (Yahoo-first)", () => {

@@ -863,7 +863,7 @@ const BOND_YIELDS_STATIC: Record<string, number> = {
 // Bond yield cache — `observedAt` is the ORIGINAL upstream observation
 // time (FRED's own DATE column) so cache replays preserve provenance
 // instead of substituting the cache-fill time (corrective gate 3).
-const bondYieldCache: Record<string, { yield: number; change: number | null; changePercent24h: number | null; observedAt: string | null; fetchedAt: number; source: "yahoo" | "fred-csv" }> = {};
+const bondYieldCache: Record<string, { yield: number; change: number | null; changePercent24h: number | null; observedAt: string | null; fetchedAt: number; source: "us-treasury" | "yahoo" | "fred-csv" }> = {};
 const BOND_CACHE_TTL = 300_000; // 5 minutes
 
 /**
@@ -901,6 +901,92 @@ async function fetchFREDYield(fredSeries: string): Promise<number | null> {
   }
 }
 
+/**
+ * FOUNDER DIRECTIVE 2026-12-29: the OFFICIAL US Treasury par-yield curve
+ * (home.treasury.gov daily CSV — the primary source for US yields).
+ *
+ * One request names every tenor; the CSV header carries the tenor names
+ * ("3 Mo", "2 Yr", "5 Yr", "10 Yr", "30 Yr", …), parsed by header NAME —
+ * never by position. The latest row's Date column is the observation
+ * date, carried verbatim; the previous row gives the pp change (C36:
+ * absolute points, never a percent alias). Egress caveat: treasury.gov
+ * 404s from the ops sandbox (2026-12-29) — the caller falls through to
+ * the CBOE indices when this lane cannot answer, and every observation
+ * discloses its lane.
+ */
+const US_TREASURY_CSV_URL =
+  "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv";
+
+/** Map this repo's bond symbols to the official CSV's header names. */
+const US_TREASURY_TENOR_BY_SYMBOL: Record<string, string> = {
+  US3MTB: "3 Mo",
+  US2Y:   "2 Yr",
+  US5Y:   "5 Yr",
+  US10Y:  "10 Yr",
+  US30Y:  "30 Yr",
+};
+
+interface TreasuryYield {
+  price: number;
+  change: number | null;
+  observedAt: string | null;
+}
+
+/** One shared read per window — the whole curve rides a single CSV. */
+let treasuryCurveMemo: {
+  at: number;
+  date: string | null;
+  byTenor: Record<string, number>;
+  prevByTenor: Record<string, number>;
+} | null = null;
+const TREASURY_MEMO_MS = 15 * 60 * 1000;
+
+async function fetchOfficialTreasuryYield(symbol: string): Promise<TreasuryYield | null> {
+  const tenor = US_TREASURY_TENOR_BY_SYMBOL[symbol];
+  if (!tenor) return null;
+  const now = Date.now();
+  if (!treasuryCurveMemo || now - treasuryCurveMemo.at > TREASURY_MEMO_MS) {
+    try {
+      const res = await fetch(US_TREASURY_CSV_URL, {
+        headers: { "User-Agent": "Mozilla/5.0" },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) return null;
+      const text = await res.text();
+      const lines = text.trim().split("\n").filter((l) => l.trim());
+      if (lines.length < 2) return null;
+      const header = lines[0].split(",").map((h) => h.trim().replace(/^"|"$/g, ""));
+      const rows = lines.slice(1).filter((l) => l.split(",")[1] !== ".");
+      const parseRow = (row: string): Record<string, number> => {
+        const cells = row.split(",").map((c) => c.trim());
+        const out: Record<string, number> = {};
+        for (let i = 1; i < header.length; i++) {
+          const v = Number(cells[i]);
+          if (Number.isFinite(v)) out[header[i]] = v;
+        }
+        return out;
+      };
+      treasuryCurveMemo = {
+        at: now,
+        date: rows[0]?.split(",")[0]?.trim() || null,
+        byTenor: rows[0] ? parseRow(rows[0]) : {},
+        prevByTenor: rows[1] ? parseRow(rows[1]) : {},
+      };
+    } catch {
+      return null; // egress/transport failure — the caller falls through
+    }
+  }
+  const memo = treasuryCurveMemo!;
+  const value = memo.byTenor[tenor];
+  if (!Number.isFinite(value)) return null;
+  const prevValue = memo.prevByTenor[tenor];
+  return {
+    price: value,
+    change: Number.isFinite(prevValue) ? value - prevValue : null,
+    observedAt: memo.date,
+  };
+}
+
 async function fetchUSBondYield(symbol: string): Promise<{ price: number; change: number | null; changePercent24h: number | null; source?: string; status?: "LIVE" | "CACHED" | "STATIC" | "DERIVED" | "UNAVAILABLE"; observedAt?: string | null } | null> {
   const now = Date.now();
   const cached = bondYieldCache[symbol];
@@ -917,6 +1003,19 @@ async function fetchUSBondYield(symbol: string): Promise<{ price: number; change
   // out from the ECS egress entirely. The index quotes the yield in
   // percentage points directly; the change is the pp delta (C36: never a
   // percent alias).
+  // FOUNDER DIRECTIVE 2026-12-29: the OFFICIAL US Treasury feed comes
+  // first. Reachability caveat, recorded honestly: home.treasury.gov
+  // answered HTTP 404 from the ops sandbox on 2026-12-29 (an egress-level
+  // block — every treasury.gov path 404s in ~0.5 s), so this primary is
+  // verified by CODE PATH only until an ECS-side probe confirms egress; on
+  // any failure the chain falls to the verified CBOE indices, then FRED,
+  // then the stored rows — each observation discloses which lane served.
+  const official = await fetchOfficialTreasuryYield(symbol);
+  if (official) {
+    bondYieldCache[symbol] = { yield: official.price, change: official.change, changePercent24h: null, observedAt: official.observedAt, fetchedAt: now, source: "us-treasury" };
+    return { ...official, changePercent24h: null, status: "CACHED", source: "us-treasury" };
+  }
+
   const yahooYield = YAHOO_YIELD_SYMBOLS[symbol];
   if (yahooYield) {
     try {

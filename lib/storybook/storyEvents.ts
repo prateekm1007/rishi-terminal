@@ -134,19 +134,28 @@ function prominence(valid: ReadonlyArray<{ t: number; v: number }>, at: TurnPoin
  *  first (in order), then the MOST PROMINENT local extrema — each only where its 24x24
  *  target clears every dot already placed (TURN_MIN_SEP_UNITS on at least one axis),
  *  at most TURN_MAX_DOTS. Pure: every position comes from the series' own scale. */
+export interface PlaceStoryDotsOptions {
+  /** Extremum window for turningPoints (default 5). */
+  window?: number;
+  /** Clearance in viewBox units — pass the value derived from the REAL chart
+   *  width (StoryMode measures its box); the default is the 308px assumption. */
+  minSepUnits?: number;
+}
 export function placeStoryDots<E extends { id: string; t: number }>(
   points: ReadonlyArray<{ t: number; v: number }> | null | undefined,
   events: ReadonlyArray<E> | null | undefined,
   layout: { w: number; h: number; pad: number } = STORY_CHART_LAYOUT,
-  window = 5,
+  opts: PlaceStoryDotsOptions = {},
 ): { turns: TurnPoint[]; events: E[] } {
+  const window = opts.window ?? 5;
+  const minSep = Math.max(1, Math.round(opts.minSepUnits ?? TURN_MIN_SEP_UNITS));
   const valid = (Array.isArray(points) ? points : []).filter((p) => p && Number.isFinite(p.t) && Number.isFinite(p.v));
   const scale = valid.length ? seriesPath(valid, layout.w, layout.h, layout.pad) : null;
   if (!scale) return { turns: [], events: [] };
   const firstT = valid[0].t, lastT = valid[valid.length - 1].t;
   const nearest = (t: number) => { let bi = 0, bd = Infinity; valid.forEach((p, i) => { const d = Math.abs(p.t - t); if (d < bd) { bd = d; bi = i; } }); return valid[bi]; };
   const taken: Array<{ x: number; y: number }> = [];
-  const free = (x: number, y: number) => taken.every((o) => Math.abs(x - o.x) >= TURN_MIN_SEP_UNITS || Math.abs(y - o.y) >= TURN_MIN_SEP_UNITS);
+  const free = (x: number, y: number) => taken.every((o) => Math.abs(x - o.x) >= minSep || Math.abs(y - o.y) >= minSep);
   const kept: E[] = [];
   for (const e of Array.isArray(events) ? events : []) {
     if (!e || !Number.isFinite(e.t) || e.t < firstT || e.t > lastT) continue;

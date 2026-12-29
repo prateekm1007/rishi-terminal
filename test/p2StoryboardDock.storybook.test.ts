@@ -280,3 +280,27 @@ describe('H — live-data defects fixed on main (follow-up fix on the merged pha
     expect(none.clauses.join(' | ')).toContain('55.26%');
   });
 });
+
+describe('I — dot clearance follows the REAL chart width (on the live 390px view the smallest gap was exactly 24px)', () => {
+  const noisy = Array.from({ length: 120 }, (_, i) => ({ t: i + 1, v: 100 + 8 * Math.sin(i / 1.5) + ((i * 7919) % 13) + i / 10 }));
+  const apart = (a: { t: number; v: number }, b: { t: number; v: number }) => { const s = seriesPath(noisy, STORY_CHART_LAYOUT.w, STORY_CHART_LAYOUT.h, STORY_CHART_LAYOUT.pad); if (!s) throw new Error('scale'); const pa = { x: s.xs(a.t), y: s.ys(a.v) }, pb = { x: s.xs(b.t), y: s.ys(b.v) }; return Math.max(Math.abs(pa.x - pb.x), Math.abs(pa.y - pb.y)); };
+  it('placeStoryDots honours an explicit clearance (a 360px phone needs ≥ 52 units for 24 CSS px)', () => {
+    for (const minSepUnits of [47, 54, 61]) {
+      const dots = placeStoryDots(noisy, [], STORY_CHART_LAYOUT, { minSepUnits });
+      expect(dots.turns.length).toBeGreaterThan(0);
+      expect(dots.turns.length).toBeLessThanOrEqual(TURN_MAX_DOTS);
+      for (let i = 0; i < dots.turns.length; i += 1) for (let j = i + 1; j < dots.turns.length; j += 1) expect(apart(dots.turns[i], dots.turns[j]), `clearance ${minSepUnits}: ${dots.turns[i].t}/${dots.turns[j].t}`).toBeGreaterThanOrEqual(minSepUnits);
+    }
+  });
+  it('the default clearance stays the 308px assumption (47 units)', () => {
+    expect(TURN_MIN_SEP_UNITS).toBe(47);
+  });
+  it('StoryMode measures its chart box and passes the derived clearance — no dots before the first measure', () => {
+    const story = read('components/storybook/StoryMode.tsx');
+    expect(story).toContain('clientWidth');
+    expect(story).toMatch(/Math\.ceil\(\(24 \* W\) \/ Math\.max\(1, el\.clientWidth\)\) \+ 2/);
+    expect(story).toContain('placeStoryDots(points, dated, STORY_CHART_LAYOUT, { minSepUnits: minSep })');
+    expect(story).toMatch(/minSep === null \? \{ turns: \[\], events: \[\] \}/);
+    expect(story).toMatch(/ref=\{boxRef\}/);
+  });
+});

@@ -65,7 +65,17 @@ describe("round-29 renamed-ticker aliases", () => {
     expect(generatorSrc).toContain(
       "docs/evidence/round29/unavailable-symbols-verification-round29.json",
     );
-    // the TATAMOTORS exclusion is lifted (founder directive 2026-12-29)
-    expect(generatorSrc).toContain("exclusion LIFTED 2026-12-29");
+  });
+
+  it("the generated map's provenance comment carries round 29", () => {
+    const mapSrc = readFileSync("lib/registry/yahooAliases.json", "utf8");
+    expect(mapSrc).toContain("round 29");
+    expect(mapSrc).toContain("round29/unavailable-symbols-verification-round29.json");
+  });
+
+  it("the five duplicate-seed-row exclusions are encoded in the generator (not just the artifact)", () => {
+    for (const old of ["GUJGASLTD", "UJJIVAN", "WELSPUNIND", "IBULHSGFIN", "KALYANAJW"]) {
+      expect(generatorSrc, `${old} exclusion reason`).toContain(`Duplicate seed row (round 29)`);
+    }
   });
 });

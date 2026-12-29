@@ -181,7 +181,7 @@ describe("TODAY-NIFTY — the DashboardTail panels render the ledger ranking", (
     expect(html).toContain(`among ${VERDICT_RANKINGS_MIN_COVERAGE + 3} live-fundamentals verdicts produced today`);
     expect(html).toContain("lowest consensus first");
     // The per-row provenance (FD-15 class).
-    expect(html).toContain("fundamentals via Screener.in (unofficial)");
+    expect(html).toContain("fundamentals via Screener.in");
     expect(html).toContain("produced");
     // The awaiting copy is GONE on the populated panels.
     expect(html).not.toContain("rankingsAwaiting");

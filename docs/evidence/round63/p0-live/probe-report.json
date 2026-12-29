@@ -1,0 +1,1032 @@
+[
+  {
+    "route": "/",
+    "viewport": "desktop",
+    "status": 200,
+    "finalUrl": "/",
+    "title": "Rishi Terminal - Sacred Investment Intelligence",
+    "grep": [
+      "Market Mood",
+      "28 / 100 · Bearish",
+      "— UNAVAILABLE",
+      "— UNAVAILABLE",
+      "— UNAVAILABLE"
+    ],
+    "pageHeight": 1790,
+    "measure": [
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 1109,
+        "h": 19,
+        "clippedRight": false,
+        "right": 1424
+      },
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 1109,
+        "h": 19,
+        "clippedRight": false,
+        "right": 1424
+      },
+      {
+        "text": "‹",
+        "x": 1380,
+        "y": 60,
+        "w": 20,
+        "h": 20,
+        "clippedRight": false,
+        "right": 1400
+      },
+      {
+        "text": "›",
+        "x": 1402,
+        "y": 60,
+        "w": 20,
+        "h": 20,
+        "clippedRight": false,
+        "right": 1422
+      },
+      {
+        "text": "Session & Indices NIFTY 50 25,274.85 Yah",
+        "x": 16,
+        "y": 259,
+        "w": 1408,
+        "h": 297,
+        "clippedRight": false,
+        "right": 1424
+      },
+      {
+        "text": "Session & Indices NIFTY 50 25,274.85 Yah",
+        "x": 16,
+        "y": 259,
+        "w": 459,
+        "h": 297,
+        "clippedRight": false,
+        "right": 475
+      },
+      {
+        "text": "Market Mood 28 / 100 · Bearish ◐ DELAYED",
+        "x": 491,
+        "y": 259,
+        "w": 459,
+        "h": 297,
+        "clippedRight": false,
+        "right": 949
+      },
+      {
+        "text": "Cross-Asset Snapshot (US Yield Curve) 2Y",
+        "x": 965,
+        "y": 259,
+        "w": 459,
+        "h": 297,
+        "clippedRight": false,
+        "right": 1424
+      }
+    ],
+    "viewportWidth": 1440,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks?_rsc=5CB68i4pnAekjehf :: net::ERR_ABORTED",
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks?_rsc=tXyZJ52UQVBCVsD3 :: net::ERR_ABORTED",
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/rishis?_rsc=tXyZJ52UQVBCVsD3 :: net::ERR_ABORTED"
+    ],
+    "badResponses": []
+  },
+  {
+    "route": "/pulse",
+    "viewport": "desktop",
+    "status": 200,
+    "finalUrl": "/pulse",
+    "title": "Market Pulse — India macro dashboard | Rishi Terminal",
+    "grep": [
+      "· Macro indicators: editorial reference; reserves / current account / 10Y G-Sec overlay live World Bank + FRED stored observations (— until stored) — as-of shown per row",
+      "MARKET MOOD",
+      "BEARISH",
+      "Score: 28/100",
+      "CURRENT MACRO REGIME",
+      "— UNAVAILABLE"
+    ],
+    "pageHeight": 2233,
+    "measure": [
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 1109,
+        "h": 19,
+        "clippedRight": false,
+        "right": 1424
+      },
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 1109,
+        "h": 19,
+        "clippedRight": false,
+        "right": 1424
+      },
+      {
+        "text": "‹",
+        "x": 1380,
+        "y": 60,
+        "w": 20,
+        "h": 20,
+        "clippedRight": false,
+        "right": 1400
+      },
+      {
+        "text": "›",
+        "x": 1402,
+        "y": 60,
+        "w": 20,
+        "h": 20,
+        "clippedRight": false,
+        "right": 1422
+      }
+    ],
+    "viewportWidth": 1440,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks?_rsc=EI15jo14pcl9f1Ic :: net::ERR_ABORTED",
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/rishis?_rsc=EI15jo14pcl9f1Ic :: net::ERR_ABORTED",
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks?_rsc=qdjrkUeW4f1pnVGc :: net::ERR_ABORTED",
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/rishis?_rsc=qdjrkUeW4f1pnVGc :: net::ERR_ABORTED",
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/api/news :: net::ERR_ABORTED",
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/api/news :: net::ERR_ABORTED",
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/api/news :: net::ERR_ABORTED"
+    ],
+    "badResponses": []
+  },
+  {
+    "route": "/commodities",
+    "viewport": "desktop",
+    "status": 200,
+    "finalUrl": "/commodities",
+    "title": "Commodities — gold, silver, crude, base metals | Rishi Terminal",
+    "grep": [
+      "GOLD (XAU/USD)",
+      "SILVER (XAG/USD)",
+      "WTI CRUDE",
+      "BRENT CRUDE",
+      "Brent Crude"
+    ],
+    "pageHeight": 2106,
+    "measure": [
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 1109,
+        "h": 19,
+        "clippedRight": false,
+        "right": 1424
+      },
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 1109,
+        "h": 19,
+        "clippedRight": false,
+        "right": 1424
+      },
+      {
+        "text": "‹",
+        "x": 1380,
+        "y": 60,
+        "w": 20,
+        "h": 20,
+        "clippedRight": false,
+        "right": 1400
+      },
+      {
+        "text": "›",
+        "x": 1402,
+        "y": 60,
+        "w": 20,
+        "h": 20,
+        "clippedRight": false,
+        "right": 1422
+      }
+    ],
+    "viewportWidth": 1440,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/rishis?_rsc=JWjSjMVp0crHJK0q :: net::ERR_ABORTED",
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks?_rsc=DmmbMBzdsB8sBoim :: net::ERR_ABORTED"
+    ],
+    "badResponses": []
+  },
+  {
+    "route": "/news",
+    "viewport": "desktop",
+    "status": 200,
+    "finalUrl": "/news",
+    "title": "Market Intelligence — aggregated headlines | Rishi Terminal",
+    "grep": [
+      "All (333)",
+      "NEUTRAL",
+      "BEARISH",
+      "NEUTRAL",
+      "BULLISH",
+      "NEUTRAL",
+      "BEARISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BEARISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BULLISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BULLISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BULLISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BULLISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BULLISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BEARISH",
+      "BEARISH",
+      "NEUTRAL",
+      "BULLISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BEARISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BULLISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BEARISH",
+      "NEUTRAL",
+      "BEARISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BULLISH",
+      "Mukul Agrawal portfolio stock up 440% in 5 years, SBI Sec bullish on Daawat rice maker, LT Foods | Check target price",
+      "BULLISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL"
+    ],
+    "pageHeight": 26854,
+    "measure": [
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 1109,
+        "h": 19,
+        "clippedRight": false,
+        "right": 1424
+      },
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 1109,
+        "h": 19,
+        "clippedRight": false,
+        "right": 1424
+      },
+      {
+        "text": "‹",
+        "x": 1380,
+        "y": 60,
+        "w": 20,
+        "h": 20,
+        "clippedRight": false,
+        "right": 1400
+      },
+      {
+        "text": "›",
+        "x": 1402,
+        "y": 60,
+        "w": 20,
+        "h": 20,
+        "clippedRight": false,
+        "right": 1422
+      },
+      {
+        "text": "ALL MARKETS (333) INDIA (122) GLOBAL (15",
+        "x": 144,
+        "y": 313,
+        "w": 1152,
+        "h": 40,
+        "clippedRight": false,
+        "right": 1296
+      },
+      {
+        "text": "All (333) Markets (158) Economy (37) Ear",
+        "x": 144,
+        "y": 365,
+        "w": 1152,
+        "h": 40,
+        "clippedRight": false,
+        "right": 1296
+      },
+      {
+        "text": "‹",
+        "x": 1252,
+        "y": 375,
+        "w": 20,
+        "h": 20,
+        "clippedRight": false,
+        "right": 1272
+      },
+      {
+        "text": "›",
+        "x": 1274,
+        "y": 375,
+        "w": 20,
+        "h": 20,
+        "clippedRight": false,
+        "right": 1294
+      }
+    ],
+    "viewportWidth": 1440,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/rishis?_rsc=ZT0-uqATtlNBUI5v :: net::ERR_ABORTED",
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/rishis?_rsc=6P1f3JukG51t9aLB :: net::ERR_ABORTED"
+    ],
+    "badResponses": []
+  },
+  {
+    "route": "/stocks",
+    "viewport": "desktop",
+    "status": 200,
+    "finalUrl": "/stocks",
+    "title": "Stocks — India equities | Rishi Terminal",
+    "grep": [
+      "1 of 898 rows are screenable — the other 897 carry seed data or no live observation",
+      "UNAVAILABLE",
+      "UNAVAILABLE",
+      "UNAVAILABLE",
+      "UNAVAILABLE",
+      "UNAVAILABLE",
+      "UNAVAILABLE"
+    ],
+    "pageHeight": 4902,
+    "measure": [
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 1109,
+        "h": 19,
+        "clippedRight": false,
+        "right": 1424
+      },
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 1109,
+        "h": 19,
+        "clippedRight": false,
+        "right": 1424
+      },
+      {
+        "text": "‹",
+        "x": 1380,
+        "y": 60,
+        "w": 20,
+        "h": 20,
+        "clippedRight": false,
+        "right": 1400
+      },
+      {
+        "text": "›",
+        "x": 1402,
+        "y": 60,
+        "w": 20,
+        "h": 20,
+        "clippedRight": false,
+        "right": 1422
+      }
+    ],
+    "viewportWidth": 1440,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/rishis?_rsc=Lq_p5_lNsN2EIpge :: net::ERR_ABORTED"
+    ],
+    "badResponses": []
+  },
+  {
+    "route": "/lab",
+    "viewport": "desktop",
+    "status": 200,
+    "finalUrl": "/lab",
+    "title": "Portfolio Lab — compare, watchlist, journal | Rishi Terminal",
+    "grep": [],
+    "pageHeight": 1166,
+    "measure": [
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 1109,
+        "h": 19,
+        "clippedRight": false,
+        "right": 1424
+      },
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 1109,
+        "h": 19,
+        "clippedRight": false,
+        "right": 1424
+      },
+      {
+        "text": "‹",
+        "x": 1380,
+        "y": 60,
+        "w": 20,
+        "h": 20,
+        "clippedRight": false,
+        "right": 1400
+      },
+      {
+        "text": "›",
+        "x": 1402,
+        "y": 60,
+        "w": 20,
+        "h": 20,
+        "clippedRight": false,
+        "right": 1422
+      }
+    ],
+    "viewportWidth": 1440,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks?_rsc=nYt5IVJKmqZVPrBG :: net::ERR_ABORTED",
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks?_rsc=ZrJ5VoaZ0mb_Tnrm :: net::ERR_ABORTED",
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/rishis?_rsc=ZrJ5VoaZ0mb_Tnrm :: net::ERR_ABORTED"
+    ],
+    "badResponses": []
+  },
+  {
+    "route": "/",
+    "viewport": "mobile",
+    "status": 200,
+    "finalUrl": "/",
+    "title": "Rishi Terminal - Sacred Investment Intelligence",
+    "grep": [
+      "Market Mood",
+      "28 / 100 · Bearish"
+    ],
+    "pageHeight": 5985,
+    "measure": [
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 59,
+        "h": 19,
+        "clippedRight": false,
+        "right": 374
+      },
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 59,
+        "h": 19,
+        "clippedRight": false,
+        "right": 374
+      },
+      {
+        "text": "‹",
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "clippedRight": false,
+        "right": 0
+      },
+      {
+        "text": "›",
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "clippedRight": false,
+        "right": 0
+      },
+      {
+        "text": "Session & Indices NIFTY 50 25,274.85 Yah",
+        "x": 12,
+        "y": 366,
+        "w": 366,
+        "h": 727,
+        "clippedRight": false,
+        "right": 378
+      },
+      {
+        "text": "Session & Indices NIFTY 50 25,274.85 Yah",
+        "x": 12,
+        "y": 366,
+        "w": 366,
+        "h": 297,
+        "clippedRight": false,
+        "right": 378
+      },
+      {
+        "text": "Market Mood 28 / 100 · Bearish ◐ DELAYED",
+        "x": 12,
+        "y": 679,
+        "w": 366,
+        "h": 165,
+        "clippedRight": false,
+        "right": 378
+      },
+      {
+        "text": "Cross-Asset Snapshot (US Yield Curve) 2Y",
+        "x": 12,
+        "y": 859,
+        "w": 366,
+        "h": 233,
+        "clippedRight": false,
+        "right": 378
+      }
+    ],
+    "viewportWidth": 390,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks?_rsc=5CB68i4pnAekjehf :: net::ERR_ABORTED",
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks?_rsc=tXyZJ52UQVBCVsD3 :: net::ERR_ABORTED"
+    ],
+    "badResponses": []
+  },
+  {
+    "route": "/pulse",
+    "viewport": "mobile",
+    "status": 200,
+    "finalUrl": "/pulse",
+    "title": "Market Pulse — India macro dashboard | Rishi Terminal",
+    "grep": [
+      "· Macro indicators: editorial reference; reserves / current account / 10Y G-Sec overlay live World Bank + FRED stored observations (— until stored) — as-of shown per row",
+      "MARKET MOOD",
+      "BEARISH",
+      "Score: 28/100",
+      "CURRENT MACRO REGIME",
+      "— UNAVAILABLE"
+    ],
+    "pageHeight": 4816,
+    "measure": [
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 59,
+        "h": 19,
+        "clippedRight": false,
+        "right": 374
+      },
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 59,
+        "h": 19,
+        "clippedRight": false,
+        "right": 374
+      },
+      {
+        "text": "‹",
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "clippedRight": false,
+        "right": 0
+      },
+      {
+        "text": "›",
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "clippedRight": false,
+        "right": 0
+      }
+    ],
+    "viewportWidth": 390,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/api/news :: net::ERR_ABORTED",
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/api/news :: net::ERR_ABORTED",
+      "GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/api/news :: net::ERR_ABORTED"
+    ],
+    "badResponses": []
+  },
+  {
+    "route": "/commodities",
+    "viewport": "mobile",
+    "status": 200,
+    "finalUrl": "/commodities",
+    "title": "Commodities — gold, silver, crude, base metals | Rishi Terminal",
+    "grep": [
+      "GOLD (XAU/USD)",
+      "SILVER (XAG/USD)",
+      "WTI CRUDE",
+      "BRENT CRUDE",
+      "Brent Crude"
+    ],
+    "pageHeight": 5366,
+    "measure": [
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 59,
+        "h": 19,
+        "clippedRight": false,
+        "right": 374
+      },
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 59,
+        "h": 19,
+        "clippedRight": false,
+        "right": 374
+      },
+      {
+        "text": "‹",
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "clippedRight": false,
+        "right": 0
+      },
+      {
+        "text": "›",
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "clippedRight": false,
+        "right": 0
+      }
+    ],
+    "viewportWidth": 390,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [],
+    "badResponses": []
+  },
+  {
+    "route": "/news",
+    "viewport": "mobile",
+    "status": 200,
+    "finalUrl": "/news",
+    "title": "Market Intelligence — aggregated headlines | Rishi Terminal",
+    "grep": [
+      "All (235)",
+      "NEUTRAL",
+      "BEARISH",
+      "NEUTRAL",
+      "BULLISH",
+      "NEUTRAL",
+      "BEARISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BEARISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BULLISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BULLISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BULLISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BULLISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BULLISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BEARISH",
+      "BEARISH",
+      "NEUTRAL",
+      "BULLISH",
+      "NEUTRAL",
+      "BEARISH",
+      "NEUTRAL",
+      "BULLISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BEARISH",
+      "NEUTRAL",
+      "BEARISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BULLISH",
+      "Mukul Agrawal portfolio stock up 440% in 5 years, SBI Sec bullish on Daawat rice maker, LT Foods | Check target price",
+      "BULLISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BEARISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BULLISH",
+      "BULLISH",
+      "NEUTRAL",
+      "BULLISH",
+      "BULLISH",
+      "NEUTRAL",
+      "NEUTRAL",
+      "NEUTRAL",
+      "BULLISH",
+      "NEUTRAL",
+      "BEARISH",
+      "Indian markets fell Tuesday as escalating Middle East tensions and attacks on Strait of Hormuz shipping lifted Brent crude near $91 a barrel. The Nifty 50 lost 0.46% and the Sensex 0.41%, while broad sectoral weakness and oil-related economic concerns weighed on sentiment.",
+      "NEUTRAL"
+    ],
+    "pageHeight": 53350,
+    "measure": [
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 59,
+        "h": 19,
+        "clippedRight": false,
+        "right": 374
+      },
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 59,
+        "h": 19,
+        "clippedRight": false,
+        "right": 374
+      },
+      {
+        "text": "‹",
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "clippedRight": false,
+        "right": 0
+      },
+      {
+        "text": "›",
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "clippedRight": false,
+        "right": 0
+      },
+      {
+        "text": "ALL MARKETS (235) INDIA (122) GLOBAL (56",
+        "x": 36,
+        "y": 299,
+        "w": 318,
+        "h": 40,
+        "clippedRight": false,
+        "right": 354
+      },
+      {
+        "text": "‹",
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "clippedRight": false,
+        "right": 0
+      },
+      {
+        "text": "›",
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "clippedRight": false,
+        "right": 0
+      },
+      {
+        "text": "All (235) Markets (65) Economy (36) Earn",
+        "x": 36,
+        "y": 351,
+        "w": 318,
+        "h": 40,
+        "clippedRight": false,
+        "right": 354
+      },
+      {
+        "text": "‹",
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "clippedRight": false,
+        "right": 0
+      },
+      {
+        "text": "›",
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "clippedRight": false,
+        "right": 0
+      }
+    ],
+    "viewportWidth": 390,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [],
+    "badResponses": []
+  },
+  {
+    "route": "/stocks",
+    "viewport": "mobile",
+    "status": 200,
+    "finalUrl": "/stocks",
+    "title": "Stocks — India equities | Rishi Terminal",
+    "grep": [
+      "1 of 898 rows are screenable — the other 897 carry seed data or no live observation",
+      "UNAVAILABLE",
+      "UNAVAILABLE",
+      "UNAVAILABLE",
+      "UNAVAILABLE",
+      "UNAVAILABLE",
+      "UNAVAILABLE"
+    ],
+    "pageHeight": 19979,
+    "measure": [
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 59,
+        "h": 19,
+        "clippedRight": false,
+        "right": 374
+      },
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 59,
+        "h": 19,
+        "clippedRight": false,
+        "right": 374
+      },
+      {
+        "text": "‹",
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "clippedRight": false,
+        "right": 0
+      },
+      {
+        "text": "›",
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "clippedRight": false,
+        "right": 0
+      }
+    ],
+    "viewportWidth": 390,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [],
+    "badResponses": []
+  },
+  {
+    "route": "/lab",
+    "viewport": "mobile",
+    "status": 200,
+    "finalUrl": "/lab",
+    "title": "Portfolio Lab — compare, watchlist, journal | Rishi Terminal",
+    "grep": [],
+    "pageHeight": 1167,
+    "measure": [
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 59,
+        "h": 19,
+        "clippedRight": false,
+        "right": 374
+      },
+      {
+        "text": "NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance",
+        "x": 315,
+        "y": 60,
+        "w": 59,
+        "h": 19,
+        "clippedRight": false,
+        "right": 374
+      },
+      {
+        "text": "‹",
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "clippedRight": false,
+        "right": 0
+      },
+      {
+        "text": "›",
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "clippedRight": false,
+        "right": 0
+      }
+    ],
+    "viewportWidth": 390,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [],
+    "badResponses": []
+  }
+]

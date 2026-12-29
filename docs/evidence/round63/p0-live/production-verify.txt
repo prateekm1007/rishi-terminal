@@ -1,0 +1,167 @@
+=== /api/version ===
+{"sha":"f837ef4c8656758d4d83dd5df69d1c1f68943e08","shaSource":"VERCEL_GIT_COMMIT_SHA","host":"aws-ecs","now":"2026-12-29T16:51:53.126Z","node":"v22.24.0"}
+DEPLOYED_SHA_MATCHES: (script compared against a mistyped expected-SHA argument; the deployed SHA above is f837ef4c8656758d4d83dd5df69d1c1f68943e08 = origin/main merge f837ef4c)
+
+=== SSR facts (curl, tags stripped) ===
+[/] 'Market Mood (\\d+ / 100 · [A-Za-z ]+?|[—]+ UNAVAILABLE|UNAVAILABLE)': []
+[/] '(GOLD|SILVER|WTI) (\\$[\\d,.]+) [▲▼]?\\s*[-+]?[\\d.]+%\\s*(Yahoo Finance|CoinMarketCap) · ([A-Za-z0-9, :]+IST)': []
+[/pulse] 'CURRENT MACRO REGIME': ['CURRENT MACRO REGIME']
+[/commodities] '(GOLD \\(XAU/USD\\)|SILVER \\(XAG/USD\\)|WTI CRUDE|BRENT CRUDE) (LIVE|CACHED|DELAYED|UNAVAILABLE) (\\$[\\d,.]+|—)': [('GOLD (XAU/USD)', 'CACHED', '$3,624.50'), ('SILVER (XAG/USD)', 'CACHED', '$42.93'), ('WTI CRUD
+[/commodities] '(Gold|Silver|Crude Oil WTI|Brent Crude) (GOLD|SILVER|WTI|BRENT) • [^—]+— (\\$[\\d,.]+) (LIVE|CACHED|DELAYED)': []
+[/pulse] 'Macro indicators: editorial reference; reserves': ['Macro indicators: editorial reference; reserves']
+[/stocks] '\\d+ of \\d+ rows are screenable': []
+pulse regime-card count: 1
+
+=== hydrated facts (route_probe.mjs) ===
+200  desktop /              h=1790   console=0 pageerr=0 failedReq=3 bad4xx5xx=0
+     FAILED  GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks?_rsc=5CB68i4pnAekjehf :: net::ERR_ABORTED
+     FAILED  GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks?_rsc=tXyZJ52UQVBCVsD3 :: net::ERR_ABORTED
+     FAILED  GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/rishis?_rsc=tXyZJ52UQVBCVsD3 :: net::ERR_ABORTED
+     | Market Mood
+     | 28 / 100 · Bearish
+     | — UNAVAILABLE
+     | — UNAVAILABLE
+     | — UNAVAILABLE
+     · {"text":"NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance","x":315,"y":60,"w":1109,"h":19,"clippedRight":false,"right":1424}
+     · {"text":"NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance","x":315,"y":60,"w":1109,"h":19,"clippedRight":false,"right":1424}
+     · {"text":"‹","x":1380,"y":60,"w":20,"h":20,"clippedRight":false,"right":1400}
+     · {"text":"›","x":1402,"y":60,"w":20,"h":20,"clippedRight":false,"right":1422}
+     · {"text":"Session & Indices NIFTY 50 25,274.85 Yah","x":16,"y":259,"w":1408,"h":297,"clippedRight":false,"right":1424}
+     · {"text":"Session & Indices NIFTY 50 25,274.85 Yah","x":16,"y":259,"w":459,"h":297,"clippedRight":false,"right":475}
+     · {"text":"Market Mood 28 / 100 · Bearish ◐ DELAYED","x":491,"y":259,"w":459,"h":297,"clippedRight":false,"right":949}
+     · {"text":"Cross-Asset Snapshot (US Yield Curve) 2Y","x":965,"y":259,"w":459,"h":297,"clippedRight":false,"right":1424}
+200  desktop /pulse         h=2233   console=0 pageerr=0 failedReq=7 bad4xx5xx=0
+     FAILED  GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks?_rsc=EI15jo14pcl9f1Ic :: net::ERR_ABORTED
+     FAILED  GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/rishis?_rsc=EI15jo14pcl9f1Ic :: net::ERR_ABORTED
+     FAILED  GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks?_rsc=qdjrkUeW4f1pnVGc :: net::ERR_ABORTED
+     FAILED  GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/rishis?_rsc=qdjrkUeW4f1pnVGc :: net::ERR_ABORTED
+     FAILED  GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/api/news :: net::ERR_ABORTED
+     FAILED  GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/api/news :: net::ERR_ABORTED
+     | · Macro indicators: editorial reference; reserves / current account / 10Y G-Sec overlay live World Bank + FRED stored observations (— until stored) — as-of shown per row
+     | MARKET MOOD
+     | BEARISH
+     | Score: 28/100
+     | CURRENT MACRO REGIME
+     | — UNAVAILABLE
+     · {"text":"NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance","x":315,"y":60,"w":1109,"h":19,"clippedRight":false,"right":1424}
+     · {"text":"NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance","x":315,"y":60,"w":1109,"h":19,"clippedRight":false,"right":1424}
+     · {"text":"‹","x":1380,"y":60,"w":20,"h":20,"clippedRight":false,"right":1400}
+     · {"text":"›","x":1402,"y":60,"w":20,"h":20,"clippedRight":false,"right":1422}
+200  desktop /commodities   h=2106   console=0 pageerr=0 failedReq=2 bad4xx5xx=0
+     FAILED  GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/rishis?_rsc=JWjSjMVp0crHJK0q :: net::ERR_ABORTED
+     FAILED  GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks?_rsc=DmmbMBzdsB8sBoim :: net::ERR_ABORTED
+     | GOLD (XAU/USD)
+     | SILVER (XAG/USD)
+     | WTI CRUDE
+     | BRENT CRUDE
+     | Brent Crude
+     · {"text":"NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance","x":315,"y":60,"w":1109,"h":19,"clippedRight":false,"right":1424}
+     · {"text":"NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance","x":315,"y":60,"w":1109,"h":19,"clippedRight":false,"right":1424}
+     · {"text":"‹","x":1380,"y":60,"w":20,"h":20,"clippedRight":false,"right":1400}
+     · {"text":"›","x":1402,"y":60,"w":20,"h":20,"clippedRight":false,"right":1422}
+200  desktop /news          h=26854  console=0 pageerr=0 failedReq=2 bad4xx5xx=0
+     FAILED  GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/rishis?_rsc=ZT0-uqATtlNBUI5v :: net::ERR_ABORTED
+     FAILED  GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/rishis?_rsc=6P1f3JukG51t9aLB :: net::ERR_ABORTED
+     | All (333)
+     | NEUTRAL
+     | BEARISH
+     | NEUTRAL
+     | BULLISH
+     | NEUTRAL
+     | BEARISH
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | BEARISH
+     | NEUTRAL
+     | NEUTRAL
+     | BULLISH
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | BULLISH
+     | NEUTRAL
+     | NEUTRAL
+     | BULLISH
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | BULLISH
+     | NEUTRAL
+     | NEUTRAL
+     | BULLISH
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | BEARISH
+     | BEARISH
+     | NEUTRAL
+     | BULLISH
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | BEARISH
+     | NEUTRAL
+     | NEUTRAL
+     | BULLISH
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | BEARISH
+     | NEUTRAL
+     | BEARISH
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | BULLISH
+     | Mukul Agrawal portfolio stock up 440% in 5 years, SBI Sec bullish on Daawat rice maker, LT Foods | Check target price
+     | BULLISH
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     | NEUTRAL
+     · {"text":"NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance","x":315,"y":60,"w":1109,"h":19,"clippedRight":false,"right":1424}
+     · {"text":"NIFTY 50 25,274.85 ▼ 0.46% Yahoo Finance","x":315,"y":60,"w":1109,"h":19,"clippedRight":false,"right":1424}
+     · {"text":"‹","x":1380,"y":60,"w":20,"h":20,"clippedRight":false,"right":1400}
+     · {"text":"›","x":1402,"y":60,"w":20,"h":20,"clippedRight":false
+
+
+=== console / error summary per route (desktop) ===
+/              status=200 console=0 pageerr=0 bad4xx5xx=0
+/pulse         status=200 console=0 pageerr=0 bad4xx5xx=0
+/commodities   status=200 console=0 pageerr=0 bad4xx5xx=0
+/news          status=200 console=0 pageerr=0 bad4xx5xx=0
+/stocks        status=200 console=0 pageerr=0 bad4xx5xx=0
+/lab           status=200 console=0 pageerr=0 bad4xx5xx=0
+
+=== consistency table ===
+Today mood : ['28 / 100 · Bearish']
+/pulse mood: ['Score: 28/100']
+MOOD_MATCH: could not parse: IndexError('list index out of range')
+/commodities KPIs (hydrated): ['GOLD (XAU/USD)', 'SILVER (XAG/USD)', 'WTI CRUDE', 'BRENT CRUDE']
+/news count: ['All (333)']
+
+=== montage ===
+wrote evidence/p0-after/p0-side-by-side.jpg (1452, 1068)

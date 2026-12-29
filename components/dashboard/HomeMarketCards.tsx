@@ -169,7 +169,7 @@ export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<stri
           <>
             <YieldSpark yields={yields} />
             <StatusBadge axis="observation" status="CACHED" />
-            <p style={{ fontSize: 11, color: "var(--text-muted)" }}>FRED stored yields · percent per annum</p>
+            <p style={{ fontSize: 11, color: "var(--text-muted)" }}>US Treasury yields · percent per annum · FRED</p>
           </>
         ) : (
           <div className="bento-card bento-card--dashed" style={{ marginTop: 12 }}>

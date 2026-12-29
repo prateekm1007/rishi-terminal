@@ -35,6 +35,7 @@ import {
   YAHOO_COMMODITY_SYMBOLS,
   COMMODITY_NSE_SYMBOLS,
   COMMODITY_STATIC_USD,
+  MCX_DERIVED_SYMBOLS,
   STOCK_ALIASES,
 } from "@/lib/livePrice";
 
@@ -48,6 +49,7 @@ export function isEquitySymbol(symbol: string): boolean {
     !CRYPTO_SYMBOL_SET.has(symbol) &&
     !YAHOO_COMMODITY_SYMBOLS[symbol] &&
     !COMMODITY_NSE_SYMBOLS[symbol] &&
+    !MCX_DERIVED_SYMBOLS[symbol] &&
     !COMMODITY_STATIC_USD[symbol] &&
     !isBondSymbol(symbol)
   );

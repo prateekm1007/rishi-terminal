@@ -43,6 +43,12 @@ function displayUnit(unit: string): string {
   }
 }
 
+/** Founder order 2026-12-29: the value prefix must match the unit's
+ *  currency. The MCX India rows are INR — never a hard-coded `$`. */
+function currencyPrefix(unit: string): string {
+  return unit.startsWith('/') ? '₹' : '$';
+}
+
 export default function CommoditiesPage() {
   const initialPrices = useCommoditiesInitialPrices();
   const { t } = useLanguage();
@@ -124,21 +130,35 @@ export default function CommoditiesPage() {
   // no-live fallback keeps the STATIC reference price but is explicitly
   // labelled — and the change renders '—' (unavailable), not a fabricated
   // 0% move on a reference price.
+  //
+  // FOUNDER ORDER 2026-12-29 (data-wiring audit): a DERIVED observation
+  // (the MCX India rows — cross-asset quotes built from live
+  // international + FX observations, labelled DERIVED) RENDERS its value
+  // with the DERIVED chip. It is not a live quote and never enters the
+  // live/cached counts; the 52W-range bar stays gated on a genuine
+  // observation (observedPrice), never on a derived figure.
   const enrichedCommodities = useMemo(() => {
     return COMMODITIES.map(c => {
       const live = prices[c.symbol];
+      const state = live ? presentationState(live) : 'unavailable';
       // G6: a live entry without a price observation is NOT a live quote —
       // the static reference price stays and is labelled reference below.
       const observed = observedPrice(live);
-      if (observed !== null) {
+      const derivedValue =
+        state === 'derived' && typeof live?.price === 'number' && Number.isFinite(live.price) && live.price > 0
+          ? live.price
+          : null;
+      const renderable = observed ?? derivedValue;
+      if (renderable !== null) {
         return {
           ...c,
-          price:           observed,
+          price:           renderable,
           changePercent:   live.changePercent24h,
           change24h:       live.changePercent24h,
+          isDerived:       observed === null && derivedValue !== null,
         };
       }
-      return { ...c, changePercent: null, change24h: null };
+      return { ...c, changePercent: null, change24h: null, isDerived: false };
     });
   }, [prices]);
 
@@ -314,6 +334,14 @@ export default function CommoditiesPage() {
             const liveEntry = prices[commodity.symbol];
             const cardState = presentationState(liveEntry);
             const observed = observedPrice(liveEntry);
+            // FOUNDER ORDER 2026-12-29: DERIVED observations (MCX India
+            // cross-asset quotes) render their value with the DERIVED
+            // chip — never as a live quote, never in the 52W range bar.
+            const derivedValue =
+              cardState === 'derived' && typeof liveEntry?.price === 'number' && Number.isFinite(liveEntry.price) && liveEntry.price > 0
+                ? liveEntry.price
+                : null;
+            const renderable = observed ?? derivedValue;
             const hasObservation = observed !== null;
             // S0G audit sweep: an unobserved change is null (muted '—'),
             // never coerced to a fabricated 0 for colour or text.
@@ -377,13 +405,13 @@ export default function CommoditiesPage() {
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}>
-                  <div style={{ fontSize: 28, fontFamily: 'monospace', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                    {loading && !prices[commodity.symbol]
-                      ? '—'
-                        : hasObservation
-                        ? <>{'$' + observed!.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state={chipStateForPresentation(cardState)} title={cardState === 'research' ? 'Research-only observation' : cardState === 'delayed' ? 'Delayed observation' : cardState === 'cached' ? 'Cached observation — a replay, not a fresh quote' : 'Live quote'} /></>
-                        : <>{'—'}<ProvenanceChip state="unavailable" title="No observation for this symbol" /></>}
-                  </div>
+                <div style={{ fontSize: 28, fontFamily: 'monospace', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                  {loading && !prices[commodity.symbol]
+                    ? '—'
+                    : renderable !== null
+                    ? <>{currencyPrefix(commodity.unit) + renderable.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<ProvenanceChip state={chipStateForPresentation(cardState)} title={cardState === 'research' ? 'Research-only observation' : cardState === 'delayed' ? 'Delayed observation' : cardState === 'cached' ? 'Cached observation — a replay, not a fresh quote' : cardState === 'derived' ? 'Derived cross-asset quote — computed from live international and FX observations, not a direct print' : 'Live quote'} /></>
+                    : <>{'—'}<ProvenanceChip state="unavailable" title="No observation for this symbol" /></>}
+                </div>
                   <div style={{ fontSize: 13, fontFamily: 'monospace', color: liveChange === null ? 'var(--text-muted)' : changeColor(liveChange), fontWeight: 700 }}>
                     {liveChange === null
                       ? '—'
@@ -395,9 +423,9 @@ export default function CommoditiesPage() {
                 {hasObservation && commodity.high52w && commodity.low52w && (
                   <div style={{ marginBottom: 12 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9, color: 'var(--text-muted)', fontFamily: 'monospace', marginBottom: 4 }}>
-                      <span>${commodity.low52w.toLocaleString()}</span>
+                      <span>{currencyPrefix(commodity.unit) + commodity.low52w.toLocaleString()}</span>
                       <span>52W RANGE</span>
-                      <span>${commodity.high52w.toLocaleString()}</span>
+                      <span>{currencyPrefix(commodity.unit) + commodity.high52w.toLocaleString()}</span>
                     </div>
                     <div style={{ height: 3, background: 'var(--bg-secondary)', borderRadius: 2 }}>
                       <div style={{

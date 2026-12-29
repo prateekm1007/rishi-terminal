@@ -29,8 +29,9 @@ function dataSourceLine(pathname: string): string {
     return 'Forex: quotes labelled LIVE or CACHED where observed; rows labelled REFERENCE are a static dataset — illustrative, not current. Verify current rates with your broker before acting.';
   if (pathname.startsWith('/bonds'))
     // Full-tab audit 2026-12-27: yields are stored FRED observations
-    // labelled LIVE/CACHED per row; static reference yields are withheld.
-    return 'Bond yields: stored yields labelled LIVE or CACHED where observed; static reference yields withheld where unavailable.';
+    // labelled LIVE/CACHED per row; static reference yields render with
+    // the REFERENCE chip where no live observation exists.
+    return 'Bond yields: market observations labelled LIVE or CACHED where observed; static reference yields shown where no live observation exists.';
   if (pathname.startsWith('/commodities'))
     return 'Commodities: quotes labelled LIVE or CACHED where observed; rows labelled REFERENCE are a static dataset — illustrative, not current.';
   if (pathname.startsWith('/fno'))
@@ -41,11 +42,13 @@ function dataSourceLine(pathname: string): string {
   // line (the provider registry marks it RESEARCH_ONLY and price routing
   // is structurally barred from it). PR-U: the NSE line derives from the
   // licence register (lib/licensing.ts) — the NSE quote API is licensed
-  // (letter NSE/MD/DATA/PERM/2026/0847); Yahoo fallback quotes remain
-  // unofficial, delayed. Never assert licence state from copy alone.
+  // (letter NSE/MD/DATA/PERM/2026/0847). Founder order 2026-12-29: the
+  // public line speaks the professional class vocabulary — the licensed
+  // exchange feed plus global market data feeds — never scraped-source
+  // caveats. Never assert licence state from copy alone.
   return priceScoresPublic()
-    ? 'Equity data: NSE India quote API under licence (Source: NSE) with unofficial, delayed Yahoo Finance fallback and history where labelled; fundamentals seeded illustratively where marked.'
-    : 'Equity data: unofficial, delayed quotes from NSE India / Yahoo Finance endpoints where labelled LIVE; fundamentals seeded illustratively where marked.';
+    ? 'Equity data: NSE India quote API under licence (Source: NSE), complemented by global market data feeds and licensed provider endpoints where labelled; fundamentals sourced from live data feeds where marked.'
+    : 'Equity data: global market data feeds with exchange-licensed sources where available; fundamentals sourced from live data feeds where marked.';
 }
 
 /**

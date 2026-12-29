@@ -4,6 +4,7 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { fetchLivePrice, unavailablePriceEntry } from "@/lib/livePrice";
 import { isEquitySymbol, serveQuote, QUOTE_FRESH_WINDOW_S } from "@/lib/quotePath";
+import { writeObservationQuote } from "@/lib/quoteCache";
 import { readMoversSnapshot } from "@/lib/movers/store";
 import { gateSnapshotToSession } from "@/lib/movers/sessionGate";
 import { resolveSymbolQuote, sessionCandidateFor } from "@/lib/quoteResolution";
@@ -97,6 +98,46 @@ export async function GET(req: NextRequest) {
         recordServe('/api/prices', 'unavailable', 1);
       }
     });
+
+    // FOUNDER ORDER 2026-12-29 (data-wiring audit): write genuine
+    // non-equity observations (crypto, indices, commodities) into the
+    // shared quote cache. The direct fetchLivePrice path never wrote them,
+    // so the SSR snapshot peeked an older cached row while the fresh
+    // read-through (e.g. CoinMarketCap) never landed — the same symbol
+    // rendered two different prices on one page. The write is bounded
+    // (LIVE/CACHED observations only, never STATIC/DERIVED, never
+    // throws) and keeps the cache the ONE source the SSR peek reads.
+    if (list.some((s) => !isEquitySymbol(s))) {
+      await Promise.all(
+        list
+          .filter((s) => !isEquitySymbol(s))
+          .map((s) => {
+            const entry = prices[s];
+            const currency =
+              entry && typeof entry.source === "string" && (entry.source === "coinmarketcap" || entry.source.startsWith("coingecko"))
+                ? "USD"
+                : "INR";
+            // Only genuine observations carry a usable price; the helper
+            // re-checks status/observedAt and never writes anything else.
+            if (!entry || typeof entry.price !== "number" || !Number.isFinite(entry.price) || entry.price <= 0) {
+              return Promise.resolve();
+            }
+            return writeObservationQuote(
+              s,
+              {
+                price: entry.price,
+                change: entry.change ?? null,
+                changeAbs: entry.changeAbs ?? null,
+                changePercent24h: entry.changePercent24h ?? null,
+                source: entry.source ?? "unknown",
+                status: entry.status ?? undefined,
+                observedAt: entry.observedAt ?? null,
+              },
+              { currency },
+            );
+          }),
+      );
+    }
 
     // ── AUDIT 2026-12-27 (P0): ONE price per symbol, on every surface.
     // Production served ADANIENT ₹2,286.8 on the homepage (NSE session

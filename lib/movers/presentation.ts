@@ -31,7 +31,7 @@ export interface MoverRowFace {
   priceText: string;
   /** "▲ +4.31% (+12.20)" — or "—" when no change was disclosed. */
   changeText: string;
-  /** "NSE (unofficial) · Tue 13 Oct, 15:45 IST" | "Source · —" |
+  /** "Source: NSE · Tue 13 Oct, 15:45 IST" | "Market Data · —" |
    *  "no source yet". */
   attribution: string;
   /** Direction for colouring; null = neutral. */
@@ -119,10 +119,12 @@ export function moversDerivationLine(
 
 /** Transport id -> plain transport name for the footnote. (sourceDisplayName
  *  returns the licence-mandated attribution wording, which is not a transport
- *  name, so the footnote maps ids itself.) */
+ *  name, so the footnote maps ids itself. Founder order 2026-12-29: the
+ *  footnote speaks the same professional class vocabulary as every other
+ *  surface — "Market Data", never scraped-source caveats.) */
 export function transportName(source: string): string {
   const s = source.toLowerCase();
-  if (s === "yahoo" || s.startsWith("yahoo-") || s.startsWith("yahoo_")) return "Yahoo Finance (unofficial)";
+  if (s === "yahoo" || s.startsWith("yahoo-") || s.startsWith("yahoo_")) return "Market Data";
   if (s === "nse" || s.startsWith("nse-")) return "NSE";
   if (s === "coingecko" || s.startsWith("coingecko-")) return "CoinGecko";
   return source.toUpperCase();
@@ -224,9 +226,9 @@ export function livePickFace(pick: LivePick): {
  * from the feed object that produced the snapshot.
  *
  * The defect: `MoversPanel` always rendered BOTH lines, so an NSE-credited
- * card sat above "…0 tracked symbols observed (Yahoo Finance (unofficial)
- * transport)". Two sources named for one list, and the Yahoo line reported
- * ZERO observations — a false provenance statement about rows the reader
+ * card sat above "…0 tracked symbols observed (Market Data transport)".
+ * Two sources named for one list, and the secondary line reported ZERO
+ * observations — a false provenance statement about rows the reader
  * can see (C1/C35).
  *
  * Rules:

@@ -447,7 +447,111 @@ export const YAHOO_COMMODITY_SYMBOLS: Record<string, string> = {
   PALLADIUM:  'PA=F',
   COPPER:     'HG=F',
   NATURALGAS: 'NG=F',
+  // FOUNDER ORDER 2026-12-29 (data-wiring audit): the agriculture and
+  // base-metal rows were never in this routing map, so the commodities
+  // page rendered them UNAVAILABLE even though the Yahoo continuous-
+  // futures transport serves every one of these symbols (verified live
+  // against query1.finance.yahoo.com, 2026-12-29: PL=F, PA=F, NG=F,
+  // HG=F, ALI=F, ZW=F, ZC=F, ZS=F, CT=F all return dated observations).
+  ALUMINUM:   'ALI=F',
+  WHEAT:      'ZW=F',
+  CORN:       'ZC=F',
+  SOYBEAN:    'ZS=F',
+  COTTON:     'CT=F',
 };
+
+/**
+ * FOUNDER ORDER 2026-12-29 (data-wiring audit): quote-unit scaling for
+ * the Yahoo commodity transports above.
+ *
+ * The page's display units are DOLLARS per the seed table (data/markets.ts
+ * COMMODITIES): $/oz, $/bbl, $/MMBtu, $/lb, $/ton, $/bu. Two CBOT/ICE
+ * families quote in CENTS on the wire and must be scaled to the display
+ * unit — the same defect class the COTTON-STATIC fix (AUDIT-13 STEP 2b)
+ * caught in the reference table (68 cents rendered as "$68.00/lb", ~77×
+ * the real price):
+ *   - CBOT grains (ZW=F wheat, ZC=F corn, ZS=F soybeans) quote CENTS per
+ *     bushel → /100 yields $/bu.
+ *   - ICE Cotton No.2 (CT=F) quotes CENTS per pound → /100 yields $/lb.
+ * Everything else (metals, energy, ALI=F) is already quoted in the
+ * display unit and scales by 1. ALI=F is quoted USD per ton, matching the
+ * ALUMINUM seed unit ($/ton).
+ *
+ * The percent change is scale-invariant and rides unchanged. Fails closed:
+ * a symbol with no declared scale serves at face value (the transport's
+ * own number), never a guessed conversion.
+ */
+export const COMMODITY_YAHOO_QUOTE_SCALE: Record<string, number> = {
+  WHEAT:    0.01,
+  CORN:     0.01,
+  SOYBEAN:  0.01,
+  COTTON:   0.01,
+};
+
+/**
+ * FOUNDER ORDER 2026-12-29 (data-wiring audit): MCX India commodities.
+ *
+ * The three MCX rows (GOLDMCX INR/10g, SILVERMCX INR/kg, CRUDEOILMCX
+ * INR/bbl) have NO direct provider — Yahoo does not list MCX India, and
+ * none of the six configured provider keys (Alpha Vantage, Twelve Data,
+ * Finnhub, CoinGecko, FMP, CoinMarketCap) serves Indian commodity
+ * futures. The best available data is a DERIVED cross-asset quote built
+ * from LIVE observations of the international benchmark and the USD/INR
+ * rate — the same DERIVED class the India-bond ETF-proxy path uses:
+ *
+ *   GOLDMCX     = goldUSD/oz × USDINR ÷ 31.1035 g/oz × 10 g
+ *   SILVERMCX   = silverUSD/oz × USDINR ÷ 31.1035 g/oz × 1000 g
+ *   CRUDEOILMCX = wtiUSD/bbl × USDINR
+ *
+ * Both inputs must be GENUINE observations (the driver commodity via the
+ * Yahoo futures transport, USD/INR via the FX chain); any missing input
+ * fails closed to null — never a partial or fabricated figure. Status
+ * DERIVED (never LIVE), source "mcx-derived", and NO single observation
+ * time is claimed (the derivation has none — the ETF-proxy precedent
+ * stores null, and the UI renders no clock for it). The percent change
+ * carries the DRIVER's disclosed 24h move (the MCX contract moves with
+ * its international benchmark), labelled DERIVED.
+ */
+export const MCX_DERIVED_SYMBOLS: Record<string, { driver: string; gramsPerUnit: number }> = {
+  GOLDMCX:     { driver: "GOLD",     gramsPerUnit: 10 },    // INR per 10 g
+  SILVERMCX:   { driver: "SILVER",   gramsPerUnit: 1000 },  // INR per kg
+  CRUDEOILMCX: { driver: "WTI",      gramsPerUnit: 0 },     // INR per bbl (per-barrel, no mass step)
+};
+
+const GRAMS_PER_TROY_OUNCE = 31.1034768;
+
+/** The MCX derived quote for a symbol, or null when any input is missing.
+ *  Inputs are fetched through the SAME canonical chain (fetchLivePrice),
+ *  so a driver miss is the honest null — never a substituted constant. */
+async function getMcxDerivedPrice(
+  symbol: string,
+): Promise<{ price: number; change: number | null; changePercent24h: number | null; source: string; status: "DERIVED"; observedAt: string | null } | null> {
+  const spec = MCX_DERIVED_SYMBOLS[symbol];
+  if (!spec) return null;
+  const [driverPoint, fxPoint] = await Promise.all([
+    fetchLivePrice(spec.driver),
+    fetchLivePrice("USD/INR"),
+  ]);
+  const driver = driverPoint && Number.isFinite(driverPoint.price) && driverPoint.price > 0 ? driverPoint : null;
+  const fx = fxPoint && Number.isFinite(fxPoint.price) && fxPoint.price > 0 ? fxPoint : null;
+  if (!driver || !fx) return null;
+  const inrPerUsd = fx.price;
+  // Per-gram USD price → INR per display unit. CRUDEOILMCX is per-barrel
+  // on both sides (gramsPerUnit 0 → no mass step).
+  const perGramUsd = driver.price / GRAMS_PER_TROY_OUNCE;
+  const price = spec.gramsPerUnit > 0
+    ? perGramUsd * inrPerUsd * spec.gramsPerUnit
+    : driver.price * inrPerUsd;
+  if (!Number.isFinite(price) || price <= 0) return null;
+  return {
+    price: Number(price.toFixed(2)),
+    change: driver.change,
+    changePercent24h: driver.changePercent24h,
+    source: "mcx-derived",
+    status: "DERIVED",
+    observedAt: null,
+  };
+}
 
 /**
  * Legacy v8 chart quote (indices, commodity futures, FX ETF proxies).
@@ -789,6 +893,18 @@ const FRED_SERIES: Record<string, string> = {
   US5Y:   'DGS5',
   US10Y:  'DGS10',
   US30Y:  'DGS30',
+  // FOUNDER ORDER 2026-12-29 (data-wiring audit): India 10Y G-Sec. The
+  // Yahoo ETF proxy for the India curve (0P0001JM69.BO) does not resolve
+  // (verified live 2026-12-29) and the licence-safe store held no
+  // INDIRLTLT01STM observation, so every India G-Sec row rendered "—".
+  // FRED's keyless CSV serves the OECD-sourced India 10-Year Government
+  // Bond Yield series (INDIRLTLT01STM, monthly) — a REAL observed yield
+  // with FRED's own date column. Routing IN10YS through the same
+  // fetchUSBondYield path as the US tenors gives it one honest pipeline
+  // (LIVE on FRED's publication date, CACHED otherwise) and adds it to
+  // REFERENCE_SYMBOLS, so the licence-safe ingest persists it for the
+  // store-first fallback like every other FRED series.
+  IN10YS: 'INDIRLTLT01STM',
 };
 
 // India G-Sec yield curve (RBI reference via Yahoo Finance bond fund proxy)
@@ -1208,7 +1324,21 @@ async function fetchLivePriceInner(
   }
   // 4. Commodities via Yahoo Finance futures
   if (YAHOO_COMMODITY_SYMBOLS[symbol]) {
-    return attempt(PROVIDER_IDS.YAHOO, () => fetchYahooQuote(YAHOO_COMMODITY_SYMBOLS[symbol]));
+    // FOUNDER ORDER 2026-12-29: cents-quoted CBOT/ICE families (wheat,
+    // corn, soybeans, cotton) scale to the display unit; the percent
+    // change is scale-invariant and rides unchanged.
+    const scale = COMMODITY_YAHOO_QUOTE_SCALE[symbol] ?? 1;
+    return attempt(PROVIDER_IDS.YAHOO, async () => {
+      const q = await fetchYahooQuote(YAHOO_COMMODITY_SYMBOLS[symbol]);
+      if (!q) return null;
+      return { ...q, price: q.price * scale };
+    });
+  }
+  // 4c. MCX India commodities — DERIVED cross-asset quotes (no direct
+  //     provider serves MCX; built from live international + FX
+  //     observations, labelled DERIVED, never LIVE).
+  if (MCX_DERIVED_SYMBOLS[symbol]) {
+    return getMcxDerivedPrice(symbol);
   }
   // 4b. MCX Commodities on NSE derivatives (fallback)
   if (COMMODITY_NSE_SYMBOLS[symbol]) {

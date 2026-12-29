@@ -193,7 +193,7 @@ describe("COTTON with a reference range — the observation and the range are di
     expect(html).toContain("0.68");
     // Yahoo-transported observations are delayed data — the state word says
     // "Delayed", never a realtime LIVE claim (docs/DATA_PROVIDER_MATRIX).
-    expect(html).toContain("Delayed · Yahoo Finance (unofficial)");
+    expect(html).toContain("Delayed · Market Data");
     expect(html).not.toMatch(RANGE_SENTENCE);
     expect(html).not.toContain("-310%");
     // Containment, not a magnitude window: both numbers are shown and the
@@ -251,7 +251,7 @@ describe("GOLD — a CACHED replay is an observation but never labelled LIVE", (
     expect(html).toContain("2,648");
     expect(html).toContain('data-testid="asset-terminal"');
     // A Yahoo-transported replay is DELAYED data (docs/DATA_PROVIDER_MATRIX).
-    expect(html).toContain("Delayed · Yahoo Finance (unofficial)");
+    expect(html).toContain("Delayed · Market Data");
     expect(html).not.toContain("LIVE PRICE CHART");
     expect(html).not.toContain("LIVE · ");
     expect(html).toContain("LAST OBSERVED PRICE CHART");

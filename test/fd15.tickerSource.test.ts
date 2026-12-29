@@ -67,13 +67,13 @@ describe("FD-15 — the dashboard ticker's sourced-rows contract (round 54)", ()
     const face = tickerRowFace(WITH_SOURCE, { usd: false });
     expect(face.value).toBe("24,350.1");
     expect(face.change).toBe("▲ 0.42%");
-    expect(face.attribution).toContain("Yahoo Finance (unofficial)");
+    expect(face.attribution).toContain("Market Data");
     expect(face.attribution).toContain("Mon 12 Oct, 15:15 IST");
   });
 
   it("a source that disclosed no observation time keeps an em-dash as-of — never a fabricated time", () => {
     const face = tickerRowFace({ ...WITH_SOURCE, lastUpdated: null }, { usd: true });
-    expect(face.attribution).toBe("Yahoo Finance (unofficial) · —");
+    expect(face.attribution).toBe("Market Data · —");
     // the value still renders: the SOURCE is the gate, the time is a
     // disclosed-or-em-dash datum (Rule 3)
     expect(face.value).toBe("$24,350.1");
@@ -81,14 +81,14 @@ describe("FD-15 — the dashboard ticker's sourced-rows contract (round 54)", ()
 
   it("an unparsable lastUpdated is an em-dash, not a crash, not a guess", () => {
     const face = tickerRowFace({ ...WITH_SOURCE, lastUpdated: "not-a-date" }, { usd: false });
-    expect(face.attribution).toBe("Yahoo Finance (unofficial) · —");
+    expect(face.attribution).toBe("Market Data · —");
   });
 
   it("a sourced row with an unusable price shows the attribution and no value", () => {
     for (const price of [null, 0, -5, Number.NaN]) {
       const face = tickerRowFace({ ...WITH_SOURCE, price }, { usd: false });
       expect(face.value).toBe("—");
-      expect(face.attribution).toContain("Yahoo Finance (unofficial)");
+      expect(face.attribution).toContain("Market Data");
     }
   });
 

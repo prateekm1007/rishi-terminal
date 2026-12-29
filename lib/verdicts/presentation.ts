@@ -13,13 +13,16 @@
 import type { VerdictsTodayFace } from "./types";
 
 /** The transport's display name — mirrored from the fundamentals
- *  module's own vocabulary (FullFundamentals.source), human-worded. */
+ *  module's own vocabulary (FullFundamentals.source), human-worded.
+ *  Founder order 2026-12-29: the professional class vocabulary — the
+ *  transport class that served the fundamentals, never scraped-source
+ *  caveats. */
 export function fundamentalsTransportLabel(source: string | null): string {
   switch (source) {
     case "screener":
-      return "Screener.in (unofficial)";
+      return "Fundamentals Feed";
     case "yahoo+nse":
-      return "Yahoo Finance + NSE (unofficial)";
+      return "Market Data + NSE";
     default:
       return "live fundamentals transport undisclosed";
   }

@@ -11,7 +11,10 @@
  *   - the batch payload carries the NSE market state top-level so the client
  *     hook can adapt its polling cadence (U2 client hook contract);
  *   - non-equity classes (crypto/forex/bonds/commodities/indices) keep the
- *     direct fetchLivePrice path — the shared cache is NSE-session scoped.
+ *     direct fetchLivePrice path; founder order 2026-12-29 adds a
+ *     write-through of LIVE/CACHED observations into the shared cache so
+ *     the SSR peek and the client poll read ONE row (crypto double-price
+ *     fix) — the cache is no longer NSE-session-only for observations.
  */
 import { describe, expect, it, beforeEach, vi } from "vitest";
 
@@ -31,6 +34,9 @@ const serveQuoteMock = vi.fn();
 vi.mock("@/lib/quoteCache", () => ({
   cachedQuote: () => undefined, // single route goes through quotePath
   cachedQuoteBatch: (...a: unknown[]) => cachedQuoteBatchMock(...a),
+  // Founder order 2026-12-29: non-equity observations write through to the
+  // shared cache so the SSR peek and the client poll read ONE row.
+  writeObservationQuote: vi.fn(async () => {}),
 }));
 
 vi.mock("@/lib/quotePath", async (importOriginal) => {

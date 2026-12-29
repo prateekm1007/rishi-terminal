@@ -1,0 +1,36 @@
+# live 3a097c9d — 12 routes x desktop(1280)+mobile(390), scripts/route_probe.mjs --wait 9000
+200 desktop /             pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=1
+200 desktop /stocks       pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=4
+200 desktop /lab          pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=1
+200 desktop /alerts       pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=1
+200 desktop /crypto       pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=2
+200 desktop /forex        pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=2
+200 desktop /commodities  pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=2
+200 desktop /bonds        pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=2
+200 desktop /pulse        pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=2
+200 desktop /rishis       pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=1
+200 desktop /news         pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=1
+200 desktop /pricing      pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=2
+200 mobile  /             pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=1
+200 mobile  /stocks       pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=4
+200 mobile  /lab          pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=1
+200 mobile  /alerts       pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=1
+200 mobile  /crypto       pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=1
+200 mobile  /forex        pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=1
+200 mobile  /commodities  pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=1
+200 mobile  /bonds        pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=2
+200 mobile  /pulse        pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=1
+200 mobile  /rishis       pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=1
+200 mobile  /news         pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=2
+200 mobile  /pricing      pageErrors=0 badHTTP=0 consoleErrors=0 preloadWarnings=1
+clean 24 of 24
+
+# final main tree (3a097c9d) locally
+
+# final main tree (3a097c9d) locally
+ Test Files  374 passed (374)
+      Tests  3898 passed (3898)
+VITEST_EXIT=0
+ESLint ratchet: 0 errors, 228 warnings (total 228)
+  docs/PROVENANCE.md written
+0

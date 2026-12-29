@@ -127,13 +127,15 @@ const mono  = 'JetBrains Mono, monospace';
 
 // PR-U: /commodities and /bonds are HIDDEN from the product navigation
 // until their prices/yields render from live sources (AUDIT P0, 24 Dec
-// 2026 — the Sidebar comment is the recorded rationale). The homepage
-// cards keep the routes reachable but carry the SAME gate state instead
-// of implying live coverage: reference data, live pricing pending.
+// 2026 — the Sidebar comment is the recorded rationale). Founder order
+// 2026-12-29: the homepage cards keep the routes reachable and now
+// carry the ACTUAL coverage the wiring delivers — live commodity quotes
+// across metals, energy and agriculture, and observed bond yields —
+// never a "pricing pending" state that the pages no longer match.
 const MARKETS = [
   { href: '/forex',            icon: '💱', label: 'Forex',        desc: '10 currency pairs' },
-  { href: '/commodities',      icon: '🥇', label: 'Commodities',  desc: 'Reference data — live pricing pending' },
-  { href: '/bonds',            icon: '📜', label: 'Bonds',        desc: 'Reference data — live pricing pending' },
+  { href: '/commodities',      icon: '🥇', label: 'Commodities',  desc: 'Live quotes · metals, energy, agriculture' },
+  { href: '/bonds',            icon: '📜', label: 'Bonds',        desc: 'Observed yields · US Treasuries & India G-Sec' },
   { href: '/pulse?tab=macro',  icon: '📡', label: 'Economy Plus', desc: 'Macro regime & rotation' },
   // Commit O (#18): /compare never existed — the real compare surface is the Lab's Compare tab.
   { href: '/lab?tab=compare', icon: '⚖️', label: 'Compare',      desc: 'Side-by-side analysis' },

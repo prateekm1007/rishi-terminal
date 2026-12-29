@@ -31,7 +31,7 @@ function dataSourceLine(pathname: string): string {
     // Full-tab audit 2026-12-27: yields are stored FRED observations
     // labelled LIVE/CACHED per row; static reference yields render with
     // the REFERENCE chip where no live observation exists.
-    return 'Bond yields: stored yields labelled LIVE or CACHED where observed; static reference yields shown where no live observation exists.';
+    return 'Bond yields: market observations labelled LIVE or CACHED where observed; static reference yields shown where no live observation exists.';
   if (pathname.startsWith('/commodities'))
     return 'Commodities: quotes labelled LIVE or CACHED where observed; rows labelled REFERENCE are a static dataset — illustrative, not current.';
   if (pathname.startsWith('/fno'))

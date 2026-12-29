@@ -64,9 +64,10 @@ describe("PR-U: licensing copy matches lib/licensing.ts", () => {
 });
 
 /* 3 ─ Homepage vs menu parity: the homepage EXPLORE MARKETS grid promotes
-   /commodities and /bonds, but the Sidebar HIDES them (AUDIT P0 24 Dec:
-   hidden until prices/yields render from live sources). The homepage must
-   not advertise what the navigation withholds. */
+   /commodities and /bonds. Founder order 2026-12-29 wired both surfaces
+   with live data (commodity futures + MCX derived quotes; FRED-observed
+   bond yields), so the homepage cards now state the ACTUAL coverage —
+   the "pricing pending" gate copy no longer matches the pages. */
 describe("PR-U: homepage/menu parity for /commodities and /bonds", () => {
   const tail = read(path.join("components", "dashboard", "DashboardTail.tsx"));
   const sidebar = read(path.join("components", "Sidebar.tsx"));
@@ -78,16 +79,19 @@ describe("PR-U: homepage/menu parity for /commodities and /bonds", () => {
     expect(sidebar).toMatch(/PRIMARY_ROUTES/);
   });
 
-  it("RED-first: the homepage MARKETS grid promotes both hidden routes", () => {
+  it("RED-first: the homepage MARKETS grid promotes both routes", () => {
     expect(tail).toMatch(/href: '\/commodities'/);
     expect(tail).toMatch(/href: '\/bonds'/);
   });
 
-  it("the fix: the homepage cards carry the same live-data gate state as the nav (labelled, not silently advertised)", () => {
-    // chosen: keep the cards but label the data state exactly as the
-    // sidebar comment does — the routes render honest unavailable states,
-    // and the card says so instead of implying live coverage
-    expect(tail).toMatch(/Reference data — live pricing pending|LIVE PRICING PENDING/);
+  it("the fix: the homepage cards state the wired coverage, never the stale pricing-pending gate", () => {
+    // Founder order 2026-12-29: both routes now serve live observations
+    // (commodity futures + MCX derived quotes; FRED-observed yields), so
+    // the cards say what the pages actually deliver — never implying
+    // coverage the wiring does not provide.
+    expect(tail).toMatch(/Live quotes · metals, energy, agriculture/);
+    expect(tail).toMatch(/Observed yields · US Treasuries & India G-Sec/);
+    expect(tail).not.toMatch(/Reference data — live pricing pending|LIVE PRICING PENDING/);
   });
 });
 

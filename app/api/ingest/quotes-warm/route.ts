@@ -48,7 +48,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { requireQuotesWarmAuth } from "@/lib/auth/cron";
-import { marketState } from "@/lib/marketHours";
+import { isPostCloseCaptureWindow, marketState } from "@/lib/marketHours";
 import { STOCKS } from "@/data/stocks";
 import { logIngestion } from "@/lib/services/ingestion";
 import {
@@ -95,7 +95,16 @@ export async function POST(req: NextRequest) {
     );
   }
   const ms = marketState();
-  if (!ms.open && !force) {
+  // POST-CLOSE CAPTURE (issue #619 item 4 — "closing prices are not
+  // captured"): the 15:30:00 IST closing tick (EventBridge warm-c) lands
+  // exactly on the close boundary, where marketState is already closed —
+  // the old gate no-op'd it ("skipped: market closed") and the last
+  // snapshot stayed at the previous in-session tick. The capture window
+  // (lib/marketHours isPostCloseCaptureWindow) keeps the warmer working
+  // for 30 minutes past the close so the closing tick — and any serve in
+  // the window — persists the session's final prices across the universe.
+  const closingCapture = !ms.open && isPostCloseCaptureWindow();
+  if (!ms.open && !force && !closingCapture) {
     // G6: an off-session no-op ingests nothing, so it logs nothing — a
     // zero-records "ingestion" row would keep the health price signal
     // green through a weekend of no-ops (Rule 3: label data by what it
@@ -104,7 +113,7 @@ export async function POST(req: NextRequest) {
       warmed: 0,
       skipped: "market closed",
       market: ms,
-      note: "no-op outside the NSE session (Mon-Fri 09:15-15:30 IST); force=1 with the same Bearer secret overrides for verification runs",
+      note: "no-op outside the NSE session (Mon-Fri 09:15-15:30 IST) and the 30-minute post-close capture window; force=1 with the same Bearer secret overrides for verification runs",
     });
   }
 
@@ -301,5 +310,8 @@ export async function POST(req: NextRequest) {
     verdicts: verdictsOutcome,
     market: ms,
     forced: force && !ms.open,
+    // Disclosed when the tick ran in the post-close capture window (the
+    // closing snapshot — the session's final prices, not an off-hours no-op).
+    closingCapture,
   });
 }

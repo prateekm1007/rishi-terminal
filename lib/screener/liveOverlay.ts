@@ -158,7 +158,32 @@ export function overlaySnapshot(): Map<string, FullFundamentals> {
  * refresh when it is stale (never blocking the render on it — the seed
  * path renders meanwhile and the next generation picks the data up).
  */
+let timerStarted = false;
+
+/**
+ * Time-driven refresh (issue #619 — the "/stocks screenable count mutating
+ * on filter" defect): the overlay used to advance as a side effect of PAGE
+ * RENDERS — every /stocks navigation kicked a bounded batch, so the
+ * screenable count changed under the user's clicks (0 → 12 → 24 ...) and a
+ * filter looked like it edited the dataset. The trigger is now a clock,
+ * not a read: one bounded batch per politeness gap, started once per
+ * process. The EventBridge warm tick's fundamentals leg (the
+ * warm-aws-probe warmloop payload) calls the same guarded refresh, so the
+ * two drivers coalesce and screener.in sees one batch per gap, never a
+ * burst. Reads stay pure: `getFundamentalsOverlay` returns the snapshot
+ * and starts the timer at most once — it never fetches inline.
+ */
+function ensureRefreshTimer(): void {
+  if (timerStarted) return;
+  timerStarted = true;
+  const t = setInterval(() => {
+    void refreshFundamentalsOverlay().catch(() => {});
+  }, REFRESH_MIN_GAP_MS);
+  // Never hold the process open for a background refresh (tests, drains).
+  if (typeof t.unref === "function") t.unref();
+}
+
 export async function getFundamentalsOverlay(): Promise<Map<string, FullFundamentals>> {
-  void refreshFundamentalsOverlay().catch(() => {});
+  ensureRefreshTimer();
   return overlaySnapshot();
 }

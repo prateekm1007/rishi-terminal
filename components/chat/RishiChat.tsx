@@ -12,6 +12,9 @@ import {
 
 interface Props {
   stock: Stock;
+  /** P1-GLOBAL-COMMAND: the /chat?q= prefill — seeds the composer once; the
+   *  user sends. Never auto-sent. */
+  initialDraft?: string | null;
 }
 
 // Audit 2026-10-02 (P0): the local "static fallback" answers (English and
@@ -28,9 +31,9 @@ interface Props {
 // registry validation lives server-side); this component only projects
 // that server answer.
 
-export default function RishiChat({ stock }: Props) {
+export default function RishiChat({ stock, initialDraft }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(initialDraft ?? "");
   const [selectedRishi, setSelectedRishi] = useState("damani");
   const [debateMode, setDebateMode] = useState(false);
   const [debateRishis, setDebateRishis] = useState<[string, string]>(["jhunjhunwala", "damani"]);

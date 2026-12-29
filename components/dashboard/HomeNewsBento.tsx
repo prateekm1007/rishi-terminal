@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { HomeNewsBentoData, HomeNewsHeadline } from "@/lib/news/homeBento";
 
-function ageLabel(minutesAgo: number): string {
+export function ageLabel(minutesAgo: number): string {
   if (minutesAgo < 1) return "just now";
   if (minutesAgo < 60) return `${minutesAgo}m ago`;
   if (minutesAgo < 1440) return `${Math.floor(minutesAgo / 60)}h ago`;

@@ -46,7 +46,8 @@ import { rankVerdictTopBuy, rankVerdictShortRadar } from '@/lib/verdicts/rank'; 
 import { readIndexStripSnapshot } from '@/lib/markets/indexStripStore'; // INDEXSTRIP: the index strip's snapshot (the same cache-read class, Y1-safe)
 import { indexStripFallbackFace } from '@/lib/markets/indexStrip'; // AUDIT 2026-12-27: one NIFTY 50 level per page
 import { TodayPanel } from '@/components/dashboard/TodayPanel'; // DEMO-4 + LIVE-TODAY + TODAY-MOVERS: the honest Today view (server component, zero JS)
-import { EMPTY_HOME_NEWS_BENTO, loadHomeNewsBento } from '@/lib/news/homeBento';
+import { EMPTY_HOME_NEWS_BUNDLE, loadHomeNewsBento } from '@/lib/news/homeBento';
+import { ConvictionPreview } from '@/components/dashboard/p1/TodayCommand'; // P1-GLOBAL-COMMAND: server, zero JS
 import { TICKER_SYMS, TOP_CRYPTO, WORLD_MARKETS } from '@/lib/dashboardSymbols';
 import { STOCKS } from '@/data/stocks';
 import DashboardClient from '@/components/dashboard/DashboardClient';
@@ -106,6 +107,7 @@ export default async function Page() {
     ...WORLD_MARKETS.map(m => m.sym),
     ...TOP_CRYPTO.map(c => c.symbol),
     ...(stockOfDay ? [stockOfDay.symbol] : []),
+    'USD/INR', // P1-GLOBAL-COMMAND: USD/INR for the hero clause + the lens read (same ONE batch read)
   ]);
 
   // LIVE-TODAY: the movers snapshot — ONE cheap read of market_movers
@@ -168,13 +170,17 @@ export default async function Page() {
   // /api/news route serves). Build stays hermetic: no RSS fetch during
   // prerender (CI has no upstream network) — the honest empty wording
   // covers the build bake.
-  const newsBento = isBuildPhase() ? EMPTY_HOME_NEWS_BENTO : await loadHomeNewsBento();
+  // P1-GLOBAL-COMMAND: the same ONE load now also carries the five things.
+  const newsBundle = isBuildPhase() ? EMPTY_HOME_NEWS_BUNDLE : await loadHomeNewsBento();
+  const newsBento = newsBundle;
+  const fiveThings = newsBundle.fiveThings;
 
   return (
     <NamespaceProvider ns={{ dashboard, dashboard2 }}>
       <TodayPanel
         movers={moversGate}
         newsBento={newsBento}
+        fiveThings={fiveThings}
         verdicts={verdicts}
         tracking={tracking}
         indices={indices}
@@ -182,6 +188,8 @@ export default async function Page() {
         initialPrices={initialPrices}
         universeCount={Object.keys(STOCKS).length}
       />
+      {/* P1-GLOBAL-COMMAND: server preview; the gold-glow 21 Legendary Investors card stays in the tail below it */}
+      <ConvictionPreview ranking={verdictBuy} />
       <DashboardClient
         rankingsEnabled={rankings}
         rotatingStocks={rotatingStocks}

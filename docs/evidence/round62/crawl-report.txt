@@ -1,0 +1,31 @@
+=== home : / ===
+--- console errors ---
+
+=== stocks : /stocks ===
+--- console errors ---
+
+=== stock-tcs : /stock/TCS ===
+--- console errors ---
+
+=== stock-drreddy : /stock/DRREDDY ===
+--- console errors ---
+
+=== lab-intelligence : /lab?tab=intelligence ===
+--- console errors ---
+
+=== pulse-breadth : /pulse?tab=breadth ===
+--- console errors ---
+
+=== crypto-btc : /crypto/BTC ===
+--- console errors ---
+
+=== forex-usdinr : /forex/USDINR ===
+--- console errors ---
+
+=== bonds : /bonds ===
+--- console errors ---
+
+=== news : /news ===
+--- console errors ---
+
+DONE

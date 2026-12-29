@@ -213,11 +213,15 @@ describe("probeResearchProvider — operator diagnostics (statuses only)", () =>
 
 describe("FEED_LICENCE_REGISTER honesty for research-only tiers", () => {
   const ids = ["fmp-quotes", "finnhub-quotes", "alphavantage-quotes", "twelvedata-quotes", "coingecko-demo-crypto"];
-  it("each research feed is unlicensed, non-public, non-storage", () => {
+  it("each research feed is founder-confirmed (letter pending), non-public, non-storage", () => {
+    // RECONCILIATION (2026-12-29, owner order): the rows carry the
+    // founder-confirmed status — agreeing with the recorded general
+    // permission — while NOTHING is promoted to licensed (publicSurface
+    // false, storage false, the public gate still excludes them).
     for (const id of ids) {
       const row = FEED_LICENCE_REGISTER.find((r) => r.id === id);
       expect(row, id).toBeDefined();
-      expect(row?.display).toBe("unlicensed");
+      expect(row?.display).toBe("founder-confirmed; letter pending archive");
       expect(row?.publicSurface).toBe(false);
       expect(row?.storage).toBe(false);
       // 2026-12-28 founder gate lift: notes now describe the research-tier

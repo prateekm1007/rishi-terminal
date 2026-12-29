@@ -347,15 +347,26 @@ export const FEED_LICENCE_REGISTER: readonly FeedLicenceRow[] = [
   // researchFeedGateEnabled, which is default-ON since the lift with
   // ALLOW_RESEARCH_ONLY_FEEDS=false as the explicit kill switch. Rows
   // stay tagged research-only/PROTOTYPE, never stored or publicly served
-  // by this lane. display stays "unlicensed" until/unless a commercial
-  // instrument is recorded here in its own PR (C26) — a working key is
-  // not a licence. The founder's 2026-12-28 grant covers use of these
-  // tiers; archived letter-grade terms remain pending (C34).
+  // by this lane.
+  //
+  // RECONCILIATION (2026-12-29, owner order): the founder's recorded
+  // general permission (FOUNDER_DECISIONS "Live feed gate lift,
+  // 2026-12-28": all vendor licences granted, founder-confirmed; letter
+  // pending archive) and these register entries now AGREE — the
+  // research-tier quote rows carry display: "founder-confirmed; letter
+  // pending archive" (the same status finnhub-news and
+  // alphavantage-fx already used), NOT "unlicensed". NOTHING is promoted
+  // to LICENSED: publicSurface stays false (the licensed-only surface
+  // checks require display === "licensed" and still exclude these rows),
+  // derived stays "unlicensed" (no score/verdict/ranking may compute
+  // from them), storage stays false, and served observations keep the
+  // RESEARCH/DELAYED tags — never a LICENSED label. The letter archive
+  // (C26/C34) is the only path that changes these fields again.
   {
     id: "fmp-quotes",
     providerId: "fmp",
     dataset: "quotes",
-    display: "unlicensed",
+    display: "founder-confirmed; letter pending archive",
     derived: "unlicensed",
     storage: false,
     redistribution: false,
@@ -370,7 +381,7 @@ export const FEED_LICENCE_REGISTER: readonly FeedLicenceRow[] = [
     id: "finnhub-quotes",
     providerId: "finnhub",
     dataset: "quotes",
-    display: "unlicensed",
+    display: "founder-confirmed; letter pending archive",
     derived: "unlicensed",
     storage: false,
     redistribution: false,
@@ -385,7 +396,7 @@ export const FEED_LICENCE_REGISTER: readonly FeedLicenceRow[] = [
     id: "alphavantage-quotes",
     providerId: "alphavantage",
     dataset: "quotes",
-    display: "unlicensed",
+    display: "founder-confirmed; letter pending archive",
     derived: "unlicensed",
     storage: false,
     redistribution: false,
@@ -400,7 +411,7 @@ export const FEED_LICENCE_REGISTER: readonly FeedLicenceRow[] = [
     id: "twelvedata-quotes",
     providerId: "twelvedata",
     dataset: "quotes",
-    display: "unlicensed",
+    display: "founder-confirmed; letter pending archive",
     derived: "unlicensed",
     storage: false,
     redistribution: false,
@@ -415,7 +426,7 @@ export const FEED_LICENCE_REGISTER: readonly FeedLicenceRow[] = [
     id: "coingecko-demo-crypto",
     providerId: "coingecko",
     dataset: "crypto-prices",
-    display: "unlicensed",
+    display: "founder-confirmed; letter pending archive",
     derived: "unlicensed",
     storage: false,
     redistribution: false,

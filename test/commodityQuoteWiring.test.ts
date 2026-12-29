@@ -60,6 +60,31 @@ describe("commodity quote map — every page id has a transport (#619 P1-9)", ()
   it("ZINC rides the COMEX contract (ZNC=F — verified via the provider's own metadata)", () => {
     expect(YAHOO_COMMODITY_SYMBOLS.ZINC).toBe("ZNC=F");
   });
+
+  it("the coffee/sugar/cocoa ids carry transports too (verified live 2026-12-29)", () => {
+    expect(YAHOO_COMMODITY_SYMBOLS.COFFEE).toBe("KC=F"); // ICE coffee, ¢/lb
+    expect(YAHOO_COMMODITY_SYMBOLS.SUGAR).toBe("SB=F");  // ICE sugar #11, ¢/lb
+    expect(YAHOO_COMMODITY_SYMBOLS.COCOA).toBe("CC=F");  // ICE cocoa, USD/t
+  });
+});
+
+describe("normalizeFutureUnits — the USX cents set (verified per contract against the chart meta's currency field)", () => {
+  it("converts EVERY USX-quoted contract: grains, cotton, coffee, sugar", () => {
+    for (const t of ['ZC=F', 'ZW=F', 'ZS=F', 'CT=F', 'KC=F', 'SB=F']) {
+      const out = normalizeFutureUnits(t, { price: 441.25, change: -1.1, changeAbs: -4.9 });
+      expect(out.price, t).toBeCloseTo(4.4125, 6);
+      expect(out.changeAbs, t).toBeCloseTo(-0.049, 6);
+      // the percent change is unit-free and rides unchanged
+      expect(out.change, t).toBe(-1.1);
+    }
+  });
+
+  it("does NOT convert USD-quoted contracts (cocoa $/t, metals, energy)", () => {
+    for (const t of ['CC=F', 'HG=F', 'GC=F', 'CL=F', 'NG=F', 'ZNC=F', 'ALI=F', 'BZ=F']) {
+      const obs = { price: 1000, change: 0.5, changeAbs: 5 };
+      expect(normalizeFutureUnits(t, obs), t).toEqual(obs);
+    }
+  });
 });
 
 describe("MCX derivation spec — honest INR conversions from the international futures", () => {
@@ -90,10 +115,11 @@ describe("MCX derivation spec — honest INR conversions from the international 
 });
 
 describe("normalizeFutureUnits — the US-cents contracts (parallel-lane catch #634)", () => {
-  it("corn 441.25 cents/bu serves as $4.4125/bu; the absolute change scales, the percent does not", () => {
+  it("corn 441.25 cents/bu serves as $4.4125/bu; the absolute change scales, the percent DOES NOT (C36)", () => {
     const out = normalizeFutureUnits("ZC=F", { price: 441.25, change: 8.5, changeAbs: 8.5 });
     expect(out.price).toBeCloseTo(4.4125, 6);
-    expect(out.change).toBeCloseTo(0.085, 6);
+    // the percent channel is unit-free — a +8.5% move stays +8.5%
+    expect(out.change).toBe(8.5);
     expect(out.changeAbs).toBeCloseTo(0.085, 6);
   });
 

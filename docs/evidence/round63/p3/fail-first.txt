@@ -1,0 +1,55 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/projects/draft-8a9e1264-de54-478a-ad6e-d964b710e9af/work/wt-p3
+
+ ❯ test/p3BarsReplay.route.test.ts (0 test)
+ ❯ test/p3BarsReplay.replay.test.ts (0 test)
+ ❯ test/p3BarsReplay.rollup.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/p3BarsReplay.replay.test.ts [ test/p3BarsReplay.replay.test.ts ]
+Error: Cannot find package '@/lib/replay/reducer' imported from /home/z/projects/draft-8a9e1264-de54-478a-ad6e-d964b710e9af/work/wt-p3/test/p3BarsReplay.replay.test.ts
+ ❯ test/p3BarsReplay.replay.test.ts:11:1
+      9|  */
+     10| import { describe, it, expect } from "vitest";
+     11| import { initialReplayState, replayReducer, visibleWindow, type Replay…
+       | ^
+     12| import { vwap, vwapSeries, supportResistance, volumeRatio, deltaCard, …
+     13| import { buildAskContext } from "@/lib/replay/askContext";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/p3BarsReplay.rollup.test.ts [ test/p3BarsReplay.rollup.test.ts ]
+Error: Cannot find package '@/lib/bars/rollup' imported from /home/z/projects/draft-8a9e1264-de54-478a-ad6e-d964b710e9af/work/wt-p3/test/p3BarsReplay.rollup.test.ts
+ ❯ test/p3BarsReplay.rollup.test.ts:16:1
+     14|  */
+     15| import { describe, it, expect } from "vitest";
+     16| import { rollup, barLabel, TF_MINUTES, type RollupContext } from "@/li…
+       | ^
+     17| import type { Bar, BarsTimeframe } from "@/lib/bars/types";
+     18| import { marketState, istParts, holidaysForYear } from "@/lib/marketHo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/p3BarsReplay.route.test.ts [ test/p3BarsReplay.route.test.ts ]
+Error: Cannot find package '@/app/api/v1/bars/route' imported from /home/z/projects/draft-8a9e1264-de54-478a-ad6e-d964b710e9af/work/wt-p3/test/p3BarsReplay.route.test.ts
+ ❯ test/p3BarsReplay.route.test.ts:16:1
+     14| vi.mock("@/lib/rateLimit", () => ({ checkRateLimit: vi.fn(async () => …
+     15|
+     16| import { GET } from "@/app/api/v1/bars/route";
+       | ^
+     17| import { checkRateLimit } from "@/lib/rateLimit";
+     18| import { resetBarsCacheForTests, barsCacheSize } from "@/lib/bars/yaho…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  no tests
+   Start at  00:46:14
+   Duration  509ms (setup 36%, transform 34%, worker 29%, environment 1%)
+
+EXIT=1

@@ -29,6 +29,7 @@ import { buildChapterBeats, buildHero, buildVerdictBadge, type AthFacts, type Ch
 import { filterNewsForAsset, storyEventContext, type NewsItemLike } from '@/lib/storybook/storyEvents';
 import type { Curve } from '@/lib/storybook/yieldShock';
 import { AdvisorDock, type DockTab } from './AdvisorDock';
+import { RISHI_ASK_EVENT } from '@/components/replay/BarReplayPanel';
 import { StoryMode } from './StoryMode';
 import { ProMode, type FeedItem, type Kpi } from './ProMode';
 import {
@@ -370,6 +371,18 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
     });
   }, []);
   const ctx = useMemo(() => ({ askRishiWithContext }), [askRishiWithContext]);
+  // P3-BARS-REPLAY: the Bar Replay panel's "Ask what changed →" broadcasts its
+  // VERBATIM context on window ("rishi:ask"); the dock receives it on the Ask
+  // tab with the selected persona preserved — the same one handoff every other
+  // `Ask Rishi →` uses.
+  useEffect(() => {
+    const onAsk = (e: Event) => {
+      const context = (e as CustomEvent<{ context?: unknown }>).detail?.context;
+      if (typeof context === 'string' && context) askRishiWithContext(context);
+    };
+    window.addEventListener(RISHI_ASK_EVENT, onAsk);
+    return () => window.removeEventListener(RISHI_ASK_EVENT, onAsk);
+  }, [askRishiWithContext]);
   const onVote = (i: number) => { setVote(i); try { window.localStorage.setItem(pollKey, String(i)); } catch { /* storage unavailable — UI state only */ } };
   const chips = [0, 1, 2].map((i) => tr(`chips.${asset}.${i}`));
 
@@ -407,7 +420,7 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
               />
             ) : (
               <ProMode
-                asset={asset} symbol={symbol} tr={tr} accent={accent} kpis={kpis}
+                asset={asset} symbol={symbol} name={name} tr={tr} accent={accent} kpis={kpis}
                 compare={{ label: COMPARATIVE[asset].label, note: COMPARATIVE[asset].note, points: compare.points, loading: compare.loading, error: compare.error !== null }}
                 selfPoints={chart.points} feed={{ items: shownFeed, filter: feedFilter, onFilter: setFeedFilter }}
                 extras={extras} evidenceNote={evidenceNote} onHandoff={askRishiWithContext}

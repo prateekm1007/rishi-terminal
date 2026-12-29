@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { CRYPTO_ASSETS } from '../../../data/crypto';
 import { CryptoDetailClient } from '../../../components/crypto/CryptoDetailClient';
 import { NamespaceProvider } from '../../../components/shared/NamespaceProvider';
-import { chart, kg, storybook } from '../../../messages/en.json';
+import { chart, kg, storybook, replay } from '../../../messages/en.json';
 import { StorybookIsland } from '@/components/storybook/StorybookIsland';
 import { ProDetails } from '@/components/storybook/ProDetails';
 
@@ -55,7 +55,7 @@ export default async function CryptoPage({ params }: PageProps) {
   }
 
   return (
-    <NamespaceProvider ns={{ chart, kg, storybook }}>
+    <NamespaceProvider ns={{ chart, kg, storybook, replay }}>
       {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
           modules, which stay mounted below inside the OPEN "Pro details"
           disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}

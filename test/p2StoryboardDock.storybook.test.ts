@@ -23,10 +23,16 @@ describe('A — accents, badges, pills, personas', () => {
     expect(ASSET_ACCENTS.commodities).toEqual({ accent: '#eab308', inkLight: '#854d0e', badge: 'WORLD FORCES BOARD' });
     expect(ASSET_ACCENTS.bonds).toEqual({ accent: '#a78bfa', inkLight: '#5b21b6', badge: 'GRAVITY MACHINE' });
   });
-  it('timeframe pills: 10m disabled (P3), the rest drive the existing history path', () => {
-    expect(STORYBOOK_TIMEFRAMES.map((p) => p.id)).toEqual(['10m', '1D', '1W', '1M', '6M', '1Y', '5Y', 'MAX']);
-    expect(STORYBOOK_TIMEFRAMES[0]).toMatchObject({ disabled: true, note: 'ships with Bar Replay (P3)' });
-    STORYBOOK_TIMEFRAMES.slice(1).forEach((p) => expect(p.disabled).toBe(false));
+  // P3-BARS-REPLAY re-pin: the disabled "ships with Bar Replay (P3)" entry is gone —
+  // 10m is now a Story-Mode action pill that jumps to the mounted Bar Replay panel,
+  // and the history-driving list holds only the seven real timeframes (none disabled).
+  it('timeframe pills: the 10m pill jumps to Bar Replay (P3), the rest drive the existing history path', () => {
+    expect(STORYBOOK_TIMEFRAMES.map((p) => p.id)).toEqual(['1D', '1W', '1M', '6M', '1Y', '5Y', 'MAX']);
+    STORYBOOK_TIMEFRAMES.forEach((p) => expect(p.disabled).toBe(false));
+    const story = read('components/storybook/StoryMode.tsx');
+    expect(story).toMatch(/data-tf="10m" data-replay-jump="true"/);
+    expect(story).toContain("tr('chart.jumpReplay')");
+    expect(T('chart.jumpReplay')).toContain('Bar Replay');
   });
   it('filter pills per class', () => {
     expect(FEED_FILTERS.stocks).toEqual(['All', 'Filings', 'Earnings', 'Dividend']);
@@ -216,10 +222,14 @@ describe('G — source pins: five pages mount the shell; existing modules stay',
     expect(shell).toContain('data-storybook-chart-slot');
     expect(shell).toContain("tr('chart.slot')");
     expect(shell).toContain("tr('chart.noEvents')");
-    expect(shell).toContain("tr('chart.replayNote')");
+    // P3-BARS-REPLAY re-pin: the "Bar Replay arrives with P3" note is now the panel
+    // itself, mounted in BOTH modes, and the shell receives its rishi:ask handoff.
+    expect(shell.match(/<BarReplayPanel asset=\{asset\} symbol=\{symbol\} name=\{name\} \/>/g)?.length).toBe(2);
+    expect(shell).toContain('window.addEventListener(RISHI_ASK_EVENT, onAsk)');
+    expect(shell).toContain('askRishiWithContext(context)');
     expect((en.storybook as Record<string, Record<string, string>>).chart.slot).toBe('TOUCH ANY DOT FOR THE STORY');
     expect((en.storybook as Record<string, Record<string, string>>).chart.noEvents).toBe('No dated events on record');
-    expect((en.storybook as Record<string, Record<string, string>>).chart.replayNote).toBe('Bar Replay arrives with P3');
+    expect((en.storybook as Record<string, Record<string, string>>).chart.replayNote).toBeUndefined();
     expect(shell).toContain('data-ask-rishi-handoff');
     expect(shell).not.toMatch(/insightRef\s*:/);
   });

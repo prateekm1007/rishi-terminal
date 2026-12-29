@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { YAHOO_SPECIAL } from "@/lib/livePrice";
 import { normalizeSymbolInput } from "@/lib/registry/validateInput";
 import { checkRateLimit } from "@/lib/rateLimit";
 
@@ -62,32 +61,13 @@ function parseTf(input: string | null): Timeframe {
 }
 
 // PR-L: bond registry symbols have NO instrument price history. The old
-// YAHOO_SPECIAL mapping served the ISSUER'S EQUITY candles as the bond's
-// chart (RELIANCE.NS on /bonds/RELIANCE_CORP — a different instrument).
-// Bonds answer "no instrument history" instead: the registry yield is a
-// level, not a series, and an equity proxy is not a bond history.
-import { BONDS } from "@/data/bonds";
-const BOND_SYMBOLS = new Set(BONDS.map((b) => b.symbol.toUpperCase()));
-
-function yahooTickerFromSymbol(symbolRaw: string): string {
-  const symbol = symbolRaw.toUpperCase().trim();
-
-  // Special mappings (bonds excluded — no proxy histories)
-  if (BOND_SYMBOLS.has(symbol)) return "";
-  if (YAHOO_SPECIAL[symbol]) return YAHOO_SPECIAL[symbol];
-
-  // Forex like USD/INR -> USDINR=X
-  if (symbol.includes("/")) {
-    const pair = symbol.replace("/", "");
-    return `${pair}=X`;
-  }
-
-  // If already a Yahoo ticker format, leave it
-  if (symbol.includes(".") || symbol.includes("=") || symbol.startsWith("^")) return symbol;
-
-  // Default: assume NSE stock
-  return `${symbol}.NS`;
-}
+// mapping served the ISSUER'S EQUITY candles as the bond's chart
+// (RELIANCE.NS on /bonds/RELIANCE_CORP — a different instrument). Bonds
+// answer "no instrument history" instead: the registry yield is a level,
+// not a series, and an equity proxy is not a bond history.
+// P3-BARS-REPLAY: the mapping now lives in lib/registry/yahooTicker (one
+// mapping, shared with /api/v1/bars) — this route imports it.
+import { yahooTickerFromSymbol } from "@/lib/registry/yahooTicker";
 
 async function fetchYahooSeries(ticker: string, tf: Timeframe) {
   const { yahooRange, yahooInterval } = TF[tf];

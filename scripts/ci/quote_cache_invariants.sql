@@ -127,10 +127,13 @@ begin
   if ti_session <> 1 then
     raise exception '045 session split: tiles session must be 1, got %', ti_session;
   end if;
+  -- NULL session date via the DEFAULT (the 4-arg form with the date
+  -- omitted — the 3-arg overload no longer exists after 045).
   cov := quote_cache_coverage(
     array['COV-FRESH-EQ', 'COV-STALE-EQ', 'COV-NULL-OBS', 'COV-NOT-PRESENT', 'COV-PREV-DATE'],
     array['COV-FRESH-TILE', 'COV-STALE-TILE'],
-    1800
+    1800,
+    NULL
   );
   if (cov->'equities'->>'session') is not null then
     raise exception '045 session split: a NULL p_session_date must yield NULL session counts (absent, never zero)';

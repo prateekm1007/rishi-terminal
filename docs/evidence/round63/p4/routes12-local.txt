@@ -1,0 +1,31 @@
+# local build a0d43640 (CI env: no database) — 12 routes x desktop+mobile, scripts/route_probe.mjs
+200 desktop /             pageerr=0 console(beyond CSS-preload warning)=1 bad4xx5xx=['500 http://localhost:3104/api/pulse/breadth']
+    CONSOLE [error] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+200 desktop /stocks       pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]
+200 desktop /lab          pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]
+200 desktop /alerts       pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]
+200 desktop /crypto       pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]
+200 desktop /forex        pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]
+200 desktop /commodities  pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]
+200 desktop /bonds        pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]
+200 desktop /pulse        pageerr=0 console(beyond CSS-preload warning)=2 bad4xx5xx=['500 http://localhost:3104/api/pulse/blocks', '500 http://localhost:3104/api/pulse/breadth']
+    CONSOLE [error] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+    CONSOLE [error] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+200 desktop /rishis       pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]
+200 desktop /news         pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]
+200 desktop /pricing      pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]
+200 mobile  /             pageerr=0 console(beyond CSS-preload warning)=1 bad4xx5xx=['500 http://localhost:3104/api/pulse/breadth']
+    CONSOLE [error] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+200 mobile  /stocks       pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]
+200 mobile  /lab          pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]
+200 mobile  /alerts       pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]
+200 mobile  /crypto       pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]
+200 mobile  /forex        pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]
+200 mobile  /commodities  pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]
+200 mobile  /bonds        pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]
+200 mobile  /pulse        pageerr=0 console(beyond CSS-preload warning)=2 bad4xx5xx=['500 http://localhost:3104/api/pulse/breadth', '500 http://localhost:3104/api/pulse/blocks']
+    CONSOLE [error] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+    CONSOLE [error] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+200 mobile  /rishis       pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]
+200 mobile  /news         pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]
+200 mobile  /pricing      pageerr=0 console(beyond CSS-preload warning)=0 bad4xx5xx=[]

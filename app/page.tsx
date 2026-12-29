@@ -107,7 +107,7 @@ export default async function Page() {
     ...WORLD_MARKETS.map(m => m.sym),
     ...TOP_CRYPTO.map(c => c.symbol),
     ...(stockOfDay ? [stockOfDay.symbol] : []),
-    'INR=X', // P1-GLOBAL-COMMAND: USD/INR for the hero clause + the lens read (same ONE batch read)
+    'USD/INR', // P1-GLOBAL-COMMAND: USD/INR for the hero clause + the lens read (same ONE batch read)
   ]);
 
   // LIVE-TODAY: the movers snapshot — ONE cheap read of market_movers

@@ -11,18 +11,18 @@ import RishiChat from './RishiChat';
 import SeedDataBanner from '@/components/shared/SeedDataBanner'; // N3: seed-derived context in chat
 import { DataValue } from '@/components/DataValue'; // P0-06: provenance for the displayed metrics
 
-// P1-GLOBAL-COMMAND: the ONLY reader of /chat?q=. Isolated under Suspense so
-// useSearchParams cannot deopt the page's first-byte HTML (the repo's own
-// StockTabSync pattern). It PREFILLS the composer and never sends — the user
-// does. Pricing / auth / quota logic is untouched.
-function ChatDraftSync({ onDraft }: { onDraft: (draft: string) => void }) {
+// P1-GLOBAL-COMMAND: the ONLY reader of /chat?q=. It mounts the chat with the
+// URL's question ALREADY in hand (useSearchParams is synchronous inside a
+// client-rendered Suspense boundary), so RishiChat's initial state carries
+// the draft on its FIRST render — an effect-delivered draft would arrive after
+// mount and never land. Isolated under Suspense so useSearchParams cannot
+// deopt the page's first-byte HTML (the repo's own StockTabSync pattern). It
+// PREFILLS the composer and never sends — the user does. Pricing / auth /
+// quota logic is untouched.
+function PrefilledChat({ stock }: { stock: Stock }) {
   const searchParams = useSearchParams();
   const raw = searchParams.get('q');
-  const draft = raw ? raw.slice(0, 2000) : '';
-  useEffect(() => {
-    onDraft(draft);
-  }, [draft, onDraft]);
-  return null;
+  return <RishiChat stock={stock} initialDraft={raw ? raw.slice(0, 2000) : null} />;
 }
 
 interface Props {
@@ -32,7 +32,6 @@ interface Props {
 export function ChatClient({ rows }: Props) {
   const [selectedSymbol, setSelectedSymbol] = useState('TCS');
   const [searchQuery, setSearchQuery] = useState('');
-  const [draft, setDraft] = useState(''); // P1: the ?q= prefill, handed to the composer
   // Keyed by symbol so a stale record never renders for a new selection
   // without a synchronous setState in the effect.
   const [record, setRecord] = useState<{ symbol: string; stock: Stock } | null>(null);
@@ -72,9 +71,6 @@ export function ChatClient({ rows }: Props) {
     <main style={{ minHeight: '100vh', background: 'var(--bg-primary)', padding: '32px 24px', color: 'var(--text-primary)' }}>
       <div style={{ maxWidth: 1400, margin: '0 auto' }}>
 
-        <Suspense fallback={null}>
-          <ChatDraftSync onDraft={setDraft} />
-        </Suspense>
 
         {/* Header */}
         <div style={{ marginBottom: 28 }}>
@@ -162,7 +158,12 @@ export function ChatClient({ rows }: Props) {
               </div>
 
               {/* Chat Component */}
-              <RishiChat stock={selectedRecord} initialDraft={draft} />
+              {/* P1-GLOBAL-COMMAND: the server render and the client fallback both
+                  show the EMPTY composer; on the client the boundary resolves with
+                  the /chat?q= draft applied at mount. */}
+              <Suspense fallback={<RishiChat stock={selectedRecord} />}>
+                <PrefilledChat stock={selectedRecord} />
+              </Suspense>
             </div>
           )}
 

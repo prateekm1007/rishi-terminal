@@ -124,7 +124,7 @@ export function DeskGrid({ prices }: { prices: Record<string, PriceData> | null 
 
 const REGION_LABEL: Record<FiveThing['region'], string> = { INDIA: 'India', GLOBAL: 'Global', CRYPTO: 'Crypto' };
 
-/** P1 deliverable 6: 5 Things Moving Markets Today — the SAME live news
+/** P1 deliverable 6: 5 Things Moving Markets Today — the SAME aggregated news
  *  aggregation /api/news serves. The Ask Rishi link PREFILLS /chat's
  *  composer; the user sends. */
 export function FiveThings({ items }: { items: FiveThing[] | null | undefined }) {
@@ -137,7 +137,7 @@ export function FiveThings({ items }: { items: FiveThing[] | null | undefined })
       </div>
       {rows.length === 0 ? (
         <p className="p1-empty" data-p1-five-things-empty style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          — <StatusBadge axis="observation" status="UNAVAILABLE" /> No articles from the live news feeds right now — nothing is estimated in the meantime.
+          — <StatusBadge axis="observation" status="UNAVAILABLE" /> No articles from the news feeds right now — nothing is estimated in the meantime.
         </p>
       ) : (
         <ul className="p1-list">

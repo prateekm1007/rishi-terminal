@@ -120,11 +120,11 @@ export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<stri
   // P1-GLOBAL-COMMAND: the Economist Lens reuses THIS component's macro state
   // (no third fetcher). USD/INR comes from the same server snapshot when it
   // carries a sourced row; otherwise the lens read says it is not observed.
-  const fx = tickerRowFace(initialPrices?.["INR=X"], { usd: false });
+  const fx = tickerRowFace(initialPrices?.["USD/INR"], { usd: false });
   const lensInput = {
     us2y: typeof macro?.usYields?.US2Y?.value === "number" ? macro.usYields.US2Y.value : null,
     us10y: typeof macro?.usYields?.US10Y?.value === "number" ? macro.usYields.US10Y.value : null,
-    usdInr: fx.value !== "—" && typeof initialPrices?.["INR=X"]?.price === "number" ? initialPrices["INR=X"].price : null,
+    usdInr: fx.value !== "—" && typeof initialPrices?.["USD/INR"]?.price === "number" ? initialPrices["USD/INR"].price : null,
   };
 
   return (

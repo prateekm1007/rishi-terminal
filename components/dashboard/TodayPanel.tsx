@@ -81,7 +81,7 @@ export function TodayPanel({
   // finance headline of the news store. Each clause drops when unobserved.
   const hero = buildHeroHeadline({
     indices: STATS.filter((s) => !s.usd).map((s) => ({ label: s.label, face: tickerRowFace(initialPrices?.[s.sym], { usd: s.usd }) })),
-    usdInr: tickerRowFace(initialPrices?.["INR=X"], { usd: false }),
+    usdInr: tickerRowFace(initialPrices?.["USD/INR"], { usd: false }),
     headline: [...newsBento.market, ...newsBento.finance].sort((a, b) => a.minutesAgo - b.minutesAgo)[0] ?? null,
   });
 

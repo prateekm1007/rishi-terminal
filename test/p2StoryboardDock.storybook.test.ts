@@ -8,7 +8,7 @@ import { buildBriefCards, type BriefFacts } from '@/lib/storybook/brief';
 import { shiftYieldCurve, shiftYield, clampShockBps, SHOCK_MIN_BPS, SHOCK_MAX_BPS } from '@/lib/storybook/yieldShock';
 import { rollUpAskRishiContext, buildChatRequestBody, parseChatResponse } from '@/lib/storybook/askRishi';
 import { commodityFace, windowFacts, istStamp, pctOrDash } from '@/lib/storybook/facts';
-import { turningPoints, filterNewsForAsset } from '@/lib/storybook/storyEvents';
+import { turningPoints, placeStoryDots, filterNewsForAsset, seriesPath, STORY_CHART_LAYOUT, TURN_MAX_DOTS, TURN_MIN_SEP_UNITS } from '@/lib/storybook/storyEvents';
 
 const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Record<string, unknown>;
 const T = (key: string, params: Record<string, string> = {}): string => { let o: unknown = (en.storybook as Record<string, unknown>); for (const k of key.split('.')) o = (o as Record<string, unknown> | null)?.[k]; return String(o ?? key).replace(/\{(\w+)\}/g, (_m, k: string) => params[k] ?? ''); };
@@ -222,5 +222,51 @@ describe('G — source pins: five pages mount the shell; existing modules stay',
     expect((en.storybook as Record<string, Record<string, string>>).chart.replayNote).toBe('Bar Replay arrives with P3');
     expect(shell).toContain('data-ask-rishi-handoff');
     expect(shell).not.toMatch(/insightRef\s*:/);
+  });
+});
+
+describe('H — live-data defects fixed on main (follow-up fix on the merged phase)', () => {
+  // The live BTC 1M chart rendered 90+ overlapping turning-point dots (desktop AND
+  // mobile): every local extremum of a noisy series became a 24x24 button that
+  // partially covered its neighbours (axe target-size: 93 nodes, all inside the shell).
+  const empty: QuoteFacts = { price: null, changePct: null, changeAbs: null, observedAt: null, source: null, state: 'unavailable' };
+  const noisy = Array.from({ length: 120 }, (_, i) => ({ t: i + 1, v: 100 + 8 * Math.sin(i / 1.5) + ((i * 7919) % 13) + i / 10 }));
+  const pos = (p: { t: number; v: number }) => { const s = seriesPath(noisy, STORY_CHART_LAYOUT.w, STORY_CHART_LAYOUT.h, STORY_CHART_LAYOUT.pad); if (!s) throw new Error('scale'); return { x: s.xs(p.t), y: s.ys(p.v) }; };
+  const apart = (a: { t: number; v: number }, b: { t: number; v: number }) => { const pa = pos(a), pb = pos(b); return Math.max(Math.abs(pa.x - pb.x), Math.abs(pa.y - pb.y)); };
+
+  it('placeStoryDots: at most TURN_MAX_DOTS dots, chronological, none overlapping another', () => {
+    expect(turningPoints(noisy).length).toBeGreaterThan(20); // positive control: the raw extrema are many
+    const dots = placeStoryDots(noisy, [], STORY_CHART_LAYOUT);
+    expect(dots.turns.length).toBe(TURN_MAX_DOTS);
+    expect(dots.turns.map((d) => d.t)).toEqual([...dots.turns].map((d) => d.t).sort((a, b) => a - b));
+    for (let i = 0; i < dots.turns.length; i += 1) for (let j = i + 1; j < dots.turns.length; j += 1) {
+      expect(apart(dots.turns[i], dots.turns[j])).toBeGreaterThanOrEqual(TURN_MIN_SEP_UNITS);
+    }
+  });
+
+  it('placeStoryDots: dated events keep their dots first; turning dots stay clear of them; out-of-range events get none', () => {
+    const events = [{ id: 'a', t: 10 }, { id: 'b', t: 11 }, { id: 'out', t: 999 }];
+    const dots = placeStoryDots(noisy, events, STORY_CHART_LAYOUT);
+    expect(dots.events.map((e) => e.id)).toContain('a');
+    expect(dots.events.map((e) => e.id)).not.toContain('out');
+    expect(dots.events.length).toBeLessThanOrEqual(2); // two events on neighbouring bars cannot both keep a 24px target
+    for (const e of dots.events) for (const d of dots.turns) expect(apart({ t: e.t, v: noisy[e.t - 1].v }, d)).toBeGreaterThanOrEqual(TURN_MIN_SEP_UNITS);
+  });
+
+  it('short or empty series place no dots and never throw', () => {
+    expect(placeStoryDots([], [], STORY_CHART_LAYOUT)).toEqual({ turns: [], events: [] });
+    expect(placeStoryDots([{ t: 1, v: 1 }], [{ id: 'a', t: 1 }], STORY_CHART_LAYOUT).turns).toEqual([]);
+  });
+
+  it('turningPoints itself is unchanged — every local extremum (the cap lives in placeStoryDots)', () => {
+    expect(turningPoints([{ t: 1, v: 10 }, { t: 2, v: 20 }, { t: 3, v: 15 }, { t: 4, v: 5 }, { t: 5, v: 12 }], 1).map((p) => p.t)).toEqual([2, 4]);
+  });
+
+  it('the hero prints dominance with two decimals (live showed "55.26182769183%")', () => {
+    const h = buildHero('crypto', { name: 'Bitcoin', symbol: 'BTC', quote: empty, window: null, dominance: { value: 55.26182769183, live: true, source: 'coinmarketcap-global-metrics', asOf: '2026-12-29T19:09:59.999Z' } }, T);
+    expect(h.clauses.join(' | ')).toContain('55.26%');
+    expect(h.clauses.join(' | ')).not.toMatch(/\d+\.\d{3,}/);
+    const none = buildHero('crypto', { name: 'Bitcoin', symbol: 'BTC', quote: empty, window: null, dominance: { value: 55.26182769183, live: false, source: null, asOf: null } }, T);
+    expect(none.clauses.join(' | ')).toContain('55.26%');
   });
 });

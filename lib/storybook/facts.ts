@@ -24,6 +24,11 @@ export function signedPct(p: number | null | undefined, digits = 2): string | nu
 export function pctOrDash(p: number | null | undefined, digits = 2): string {
   return signedPct(p, digits) ?? '—';
 }
+/** A plain (unsigned, no unit) percentage at `digits` decimals — "55.26"; a missing
+ *  value reads "—". (Dominance and other level percentages; the templates add %.) */
+export function plainPct(p: number | null | undefined, digits = 2): string {
+  return typeof p === 'number' && Number.isFinite(p) ? p.toFixed(digits) : '—';
+}
 /** Deterministic IST stamp from a disclosed observation ISO string. */
 export function istStamp(iso: string | null | undefined): string | null {
   return typeof iso === 'string' && iso ? formatIstStamp(new Date(Date.parse(iso))) : null;

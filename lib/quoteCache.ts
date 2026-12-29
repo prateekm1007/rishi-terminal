@@ -25,7 +25,13 @@
 // concurrent DIFFERENT symbols never contend: pg_try_advisory_lock(hash).
 
 import { getAdminSupabase } from "@/lib/services/supabaseAdmin";
-import { istParts, marketState, type MarketState } from "@/lib/marketHours";
+import {
+  istParts,
+  isPostCloseCaptureWindow,
+  marketState,
+  NSE_CLOSE_MIN,
+  type MarketState,
+} from "@/lib/marketHours";
 import {
   appendStateTransitions,
   buildQuoteTransitions,
@@ -239,7 +245,22 @@ export function closedMarketRowFresh(
   // date is the session-match clause (an NSE close observed on that date).
   if (row.observedAt) {
     const ms = Date.parse(row.observedAt);
-    if (Number.isFinite(ms) && istParts(ms).isoDate === sessionDate) return true;
+    if (Number.isFinite(ms)) {
+      const obs = istParts(ms);
+      if (obs.isoDate === sessionDate) {
+        // POST-CLOSE CAPTURE (issue #619 item 4 — "closing prices are not
+        // captured"): while the closing snapshot is being captured
+        // (15:30–16:00 IST on the session day), a same-session observation
+        // taken BEFORE the close is not the close — the row must be
+        // re-observed once. Outside the window the session-match clause is
+        // unchanged (the close serves all evening). An observation at or
+        // after the close IS the close.
+        if (isPostCloseCaptureWindow(nowMs) && obs.minutesFromMidnight < NSE_CLOSE_MIN) {
+          return false;
+        }
+        return true;
+      }
+    }
   }
   // The fresh-window clause anchors on refreshedAt (cache metadata): a
   // re-observed row stays serveable for the window without another

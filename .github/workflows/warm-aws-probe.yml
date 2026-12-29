@@ -248,6 +248,28 @@ jobs:
                 process.exit(7);
               }
             }
+            // Index strip + fundamentals overlay legs (issue #619): both
+            // lost their scheduled driver when the GitHub cron was retired
+            // (the warmloop ran quote slices only), so the SENSEX/NIFTY
+            // strip went stale between manual runs and the screener's
+            // overlay filled only as a side effect of page views. They
+            // ride the same EventBridge tick now, with the CRON_SECRET
+            // bearer. A non-200 leg is DISCLOSED but does not fail the
+            // tick — the six quote slices are the tick's core contract.
+            for (const leg of ["index-strip", "fundamentals"]) {
+              const t2 = Date.now();
+              try {
+                const r = await fetch(BASE + "/api/ingest/" + leg, {
+                  method: "POST",
+                  headers: { Authorization: "Bearer " + (process.env.CRON_SECRET || "") },
+                  signal: AbortSignal.timeout(120000),
+                });
+                const body = await r.text();
+                console.log("RESULT warmleg=" + leg + " http=" + r.status + " ms=" + (Date.now() - t2) + " body=" + body.slice(0, 200));
+              } catch (e) {
+                console.log("RESULT warmleg=" + leg + " error=" + e.message);
+              }
+            }
             console.log("RESULT warmloop complete 6/6 http=200");
             process.exit(0);
           })();

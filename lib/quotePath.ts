@@ -36,6 +36,7 @@ import {
   COMMODITY_NSE_SYMBOLS,
   COMMODITY_STATIC_USD,
   STOCK_ALIASES,
+  MCX_DERIVED_SYMBOLS,
 } from "@/lib/livePrice";
 
 /** NSE-equity predicate: everything fetchLivePrice would NOT route to a
@@ -49,6 +50,9 @@ export function isEquitySymbol(symbol: string): boolean {
     !YAHOO_COMMODITY_SYMBOLS[symbol] &&
     !COMMODITY_NSE_SYMBOLS[symbol] &&
     !COMMODITY_STATIC_USD[symbol] &&
+    // #619 P1-9: MCX ids derive from futures × USD/INR (livePrice 4c) —
+    // they must never fall through to the equity research fills.
+    !MCX_DERIVED_SYMBOLS[symbol] &&
     !isBondSymbol(symbol)
   );
 }

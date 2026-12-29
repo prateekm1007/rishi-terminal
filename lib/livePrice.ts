@@ -447,6 +447,52 @@ export const YAHOO_COMMODITY_SYMBOLS: Record<string, string> = {
   PALLADIUM:  'PA=F',
   COPPER:     'HG=F',
   NATURALGAS: 'NG=F',
+  // #619 P1-9 / professional-data diagnosis 2026-12-29: these page ids
+  // were missing from the QUOTE map (the chart map carried them), so no
+  // transport ever fired and the rows rendered "— UNAVAILABLE". Worse,
+  // isEquitySymbol (quotePath) classified the unmapped ids as NSE equities
+  // and the research fill lane passed them to US-market endpoints — CORN
+  // came back $16.72 (the Teucrium CORN ETF) instead of the 441.25c/bu
+  // future (C34 instrument identity). All symbols below verified live
+  // (HTTP 200, ~65 ms): NG=F, ALI=F, ZW=F, ZC=F, ZS=F, CT=F.
+  NATGAS:     'NG=F',
+  ALUMINUM:   'ALI=F',
+  ALUMINIUM:  'ALI=F',
+  WHEAT:      'ZW=F',
+  CORN:       'ZC=F',
+  SOYBEAN:    'ZS=F',
+  SOYBEANS:   'ZS=F',
+  COTTON:     'CT=F',
+  COFFEE:     'KC=F',
+  SUGAR:      'SB=F',
+  COCOA:      'CC=F',
+  // ZINC deliberately has NO entry: no configured or free feed carries a
+  // zinc future (Yahoo 404, Twelve Data none, Alpha Vantage none) — the
+  // row stays honestly UNAVAILABLE rather than served from an invented
+  // or wrong-instrument value.
+};
+
+/**
+ * #619 P1-9: MCX India tiles — no configured key carries MCX futures, so
+ * these derive HONESTLY from the two live legs both Yahoo serves: the
+ * international future (USD) and the USD/INR spot. The DERIVED status
+ * is preserved (never presented as an observation); the page units are
+ * the MCX quoting conventions — gold ₹/10g, silver ₹/kg, crude ₹/bbl.
+ */
+export interface McxDerivation {
+  /** The Yahoo future symbol for the USD leg. */
+  future: string;
+  /** Grams of metal one quoted lot covers (gold 10 g, silver 1 kg);
+   *  undefined for flat per-barrel conversions. */
+  grams?: number;
+  /** Troy-ounce conversion (only for the metal legs). */
+  troyOunceGrams?: number;
+}
+
+export const MCX_DERIVED_SYMBOLS: Record<string, McxDerivation> = {
+  GOLDMCX:      { future: 'GC=F', grams: 10, troyOunceGrams: 31.1034768 },
+  SILVERMCX:    { future: 'SI=F', grams: 1000, troyOunceGrams: 31.1034768 },
+  CRUDEOILMCX:  { future: 'CL=F' },
 };
 
 /**
@@ -1180,6 +1226,43 @@ async function attempt(
   }
 }
 
+/**
+ * #619 P1-9: the MCX derived quotes — international future × USD/INR spot,
+ * both legs from the Yahoo transports that already work. DERIVED status
+ * (never presented as a direct observation); the observation time is the
+ * futures leg's (the dominant price input), and a failed leg yields null
+ * (an honest UNAVAILABLE, never a one-legged invention).
+ */
+async function fetchMcxDerived(symbol: string): Promise<PricePoint | null> {
+  const spec = MCX_DERIVED_SYMBOLS[symbol];
+  if (!spec) return null;
+  const [future, usdinr] = await Promise.all([
+    fetchYahooQuote(spec.future),
+    getForexRate('USD/INR'),
+  ]);
+  if (!future || !usdinr || !(future.price > 0) || !(usdinr.price > 0)) return null;
+  const usd = future.price;
+  const inr = usd * usdinr.price;
+  let price: number;
+  if (spec.grams && spec.troyOunceGrams) {
+    // Metals: the future is USD per troy ounce; the MCX quote is ₹ per
+    // `grams` (gold 10 g, silver 1 kg).
+    price = (inr / spec.troyOunceGrams) * spec.grams;
+  } else {
+    // Flat per-unit conversion (crude: ₹ per barrel).
+    price = inr;
+  }
+  return {
+    price,
+    change: null, // a two-legged derivation discloses no native change
+    changePercent24h: null,
+    changeAbs: null,
+    source: 'mcx-derived',
+    status: 'DERIVED',
+    observedAt: future.observedAt,
+  };
+}
+
 async function fetchLivePriceInner(
   symbol: string
 ): Promise<PricePoint | null> {
@@ -1218,6 +1301,12 @@ async function fetchLivePriceInner(
     );
     if (viaYahoo) return viaYahoo;
     return attempt(PROVIDER_IDS.NSE, () => getNSEDerivativePrice(COMMODITY_NSE_SYMBOLS[symbol]));
+  }
+  // 4c. #619 P1-9: MCX India tiles derive from the international future ×
+  //     USD/INR (both legs Yahoo, both live) — status DERIVED, the
+  //     derivation disclosed, never presented as a direct observation.
+  if (MCX_DERIVED_SYMBOLS[symbol]) {
+    return attempt(PROVIDER_IDS.YAHOO, () => fetchMcxDerived(symbol));
   }
   // 5. Static commodity reference values — served but honestly labelled
   //    STATIC (T47: never presented as live). A reference table has no

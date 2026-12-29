@@ -9,6 +9,7 @@ import { istDate, quoteText, type Pt } from '@/lib/storybook/facts';
 import type { HeroNarrative, Tr } from '@/lib/storybook/hero';
 import { rollUpAskRishiContext } from '@/lib/storybook/askRishi';
 import { placeStoryDots, seriesPath, STORY_CHART_LAYOUT, storyEventContext, type StoryEvent } from '@/lib/storybook/storyEvents';
+import { BarReplayPanel } from '@/components/replay/BarReplayPanel'; // P3-BARS-REPLAY
 
 export interface ChartFacts { points: Pt[]; loading: boolean; error: string | null; source: string | null }
 export interface StoryModeProps {
@@ -87,9 +88,13 @@ export function StoryMode({ asset, symbol, name, tr, accent, tf, onTf, chart, he
 
       <section className="sb-chart" aria-label={tr('chart.label')}>
         <div className="sb-pills" role="group" aria-label={tr('chart.pills')}>
+          {/* P3-BARS-REPLAY: the 10m pill lives in Story Mode — it jumps to the Bar
+              Replay panel mounted in the chart slot below (10m–4H candles). */}
+          <button type="button" className="sb-pill" data-tf="10m" data-replay-jump="true" title={tr('chart.jumpReplay')}
+            onClick={() => document.querySelector('.p3-replay')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>10m</button>
           {STORYBOOK_TIMEFRAMES.map((p) => (
             <button key={p.id} type="button" className="sb-pill" aria-pressed={p.id === tf} disabled={p.disabled}
-              title={p.note ?? undefined} data-tf={p.id} data-replay-p3={p.note ? 'true' : undefined}
+              title={p.note ?? undefined} data-tf={p.id}
               onClick={() => { if (!p.disabled) onTf(p.id as StorybookTimeframe); }}>
               {p.label}{p.note ? <small> {p.note}</small> : null}
             </button>
@@ -120,6 +125,12 @@ export function StoryMode({ asset, symbol, name, tr, accent, tf, onTf, chart, he
             </div>
           )}
         </div>
+        {/* P3-BARS-REPLAY: the real intraday Bar Replay (strictly closed 10m–4H bars,
+            zero-hindsight VWAP / S-R / volume, the 10m-before Delta Card). Its "Ask what
+            changed →" hands the verbatim context to the dock via the shell's rishi:ask
+            listener. Yahoo data renders with its own delayed observation label; no
+            upstream → the honest unavailable state. */}
+        <BarReplayPanel asset={asset} symbol={symbol} name={name} />
         <div className="sb-strip" data-story-strip data-event-count={dated.length}>
           <span className="sb-strip-hint">{tr('chart.slot')}</span>
           {dated.length === 0 && <span className="sb-muted" data-story-strip-empty="true">{tr('chart.noEvents')}</span>}

@@ -5,7 +5,7 @@ import { BONDS } from "@/data/bonds";
 import { SITE_URL } from "@/lib/seo/site";
 import { BondDetailClient } from "@/components/bonds/BondDetailClient";
 import { NamespaceProvider } from "@/components/shared/NamespaceProvider";
-import { chart, storybook } from "@/messages/en.json";
+import { chart, storybook, replay } from "@/messages/en.json";
 import { StorybookIsland } from '@/components/storybook/StorybookIsland';
 import { ProDetails } from '@/components/storybook/ProDetails';
 
@@ -67,7 +67,7 @@ export default async function BondPage({
   }
 
   return (
-    <NamespaceProvider ns={{ chart, storybook }}>
+    <NamespaceProvider ns={{ chart, storybook, replay }}>
       {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
           modules, which stay mounted below inside the OPEN "Pro details"
           disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}

@@ -34,7 +34,6 @@ export interface TimeframePill { id: string; label: string; disabled: boolean; n
 /** 10m is a P3 (Bar Replay) pill — disabled here; the rest drive the page's
  *  EXISTING /api/history path through hooks/usePriceHistory (same ids). */
 export const STORYBOOK_TIMEFRAMES: readonly TimeframePill[] = [
-  { id: '10m', label: '10m', disabled: true, note: 'ships with Bar Replay (P3)' },
   { id: '1D', label: '1D', disabled: false, note: null },
   { id: '1W', label: '1W', disabled: false, note: null },
   { id: '1M', label: '1M', disabled: false, note: null },

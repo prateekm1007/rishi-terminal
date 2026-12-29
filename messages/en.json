@@ -901,8 +901,7 @@
       "noEvents": "No dated events on record",
       "seriesPoint": "series point",
       "simulated": "simulated",
-      "replayNote": "Bar Replay arrives with P3",
-      "replayDetail": "intraday candles, VWAP, support/resistance and volume panes are not drawn here"
+      "jumpReplay": "10-minute bars live in the Bar Replay panel below"
     },
     "story": {
       "turn": "Turning point",
@@ -989,5 +988,46 @@
       "curve": "US Treasury yield curve — live vs shocked",
       "liveVsShocked": "Live vs shocked per tenor"
     }
+  },
+  "replay": {
+    "title": "Intraday bar replay",
+    "unavailable": "UNAVAILABLE — intraday bars not observed",
+    "loading": "LOADING BARS…",
+    "noClosedBars": "no closed bar in this timeframe yet",
+    "controlsDisabled": "replay controls stay disabled until closed bars are observed",
+    "source": "Source",
+    "tfLabel": "Timeframe",
+    "controls": "Replay controls",
+    "replay": "Replay",
+    "back1h": "−1H",
+    "backBar": "Back one bar",
+    "fwdBar": "Forward one bar",
+    "play": "Play",
+    "pause": "Pause",
+    "speed": "Playback speed",
+    "live": "Live",
+    "goTo": "GO TO",
+    "view": "VIEW",
+    "all": "All",
+    "panLeft": "Pan to older bars",
+    "panRight": "Pan to newer bars",
+    "scrubber": "Range scrubber — active bar",
+    "activeBar": "Active bar",
+    "watermark": "REPLAY · FUTURE HIDDEN",
+    "support": "Support",
+    "resistance": "Resistance",
+    "vwapLabel": "VWAP (session so far)",
+    "chartLabel": "Candlestick chart — bars up to the active bar, with VWAP, support/resistance and volume",
+    "deltaTitle": "BEFORE VS. SELECTED",
+    "prev": "Prev",
+    "selected": "Selected",
+    "dPrice": "Δ price",
+    "dPct": "Δ %",
+    "volumeRatio": "Volume ratio ×",
+    "vwapPct": "Above/Below VWAP %",
+    "above": "above",
+    "below": "below",
+    "pricesIn": "Prices in",
+    "ask": "Ask what changed"
   }
 }

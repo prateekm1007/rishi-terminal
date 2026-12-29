@@ -33,7 +33,7 @@ import { NamespaceProvider } from '../../../components/shared/NamespaceProvider'
 // `stock as stockNs`: this page's OWN `stock` binding (the resolved Stock
 // record) shadows the namespace identifier inside the component scope —
 // the alias keeps the two apart.
-import { stock as stockNs, chart, kg, rishiGrid, storybook } from '../../../messages/en.json';
+import { stock as stockNs, chart, kg, rishiGrid, storybook, replay } from '../../../messages/en.json';
 import { StorybookIsland } from '@/components/storybook/StorybookIsland';
 import { ProDetails } from '@/components/storybook/ProDetails';
 
@@ -327,7 +327,7 @@ export default async function StockPage({ params }: StockPageProps) {
   const radarAxes = (qvpsDual?.long.pillars ?? []).slice(0, 5).map((p) => ({ label: p.name, score: p.score }));
 
   return (
-    <NamespaceProvider ns={{ stock: stockNs, chart, kg, rishiGrid, storybook }}>
+    <NamespaceProvider ns={{ stock: stockNs, chart, kg, rishiGrid, storybook, replay }}>
       {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
           modules, which stay mounted below inside the OPEN "Pro details"
           disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}

@@ -1,0 +1,75 @@
+##### _stock_3MINDIA
+panel /stock/3MINDIA: {"source":"delayed","barCount":"38","idx":"37"} deltaCard=true
+after GO TO 31 (last − 6): {"idx":"31","replayOn":"true"}
+   card: 10m BEFORE VS. SELECTED | Prev → Selected | 14:15 → 14:25 | Prev → Selected | ₹27,175.00 → ₹27,140.00 | Δ price · Δ % | -₹35.00 · ▼ -0.13% | Volume ratio × | ×0.81 | Above/Below VWAP % | below ▲ +0.98% | Prices in | INR | Ask what changed →
+   chart: {"candles":18,"levels":["Support 27140","Resistance 27590","VWAP (session so far)"],"watermark":"↺ REPLAY · FUTURE HIDDEN","ticks":["11:35","12:05","12:35","13:05","13:35","14:05","14:25"]}
+   api: bars=38 source=delayed label=Yahoo Finance · delayed · 5m bars rolled to 10m
+   independent (bars[0..31] of 38): {"prevLabel":"14:15","prevClose":27175,"selectedLabel":"14:25","selectedClose":27140,"dPrice":-35,"dPct":-0.12879484820607176,"volRatio":0.8095238095238095,"vwap":27409.33962264151,"vwapPct":-0.982656373154724,"support":27140,"resistance":27690,"fullVwap":27305.779831932774}
+   visible window=18 of past 32 bars → support 27140 resistance 27590
+   parsed rows: {"closes":"₹27,175.00 → ₹27,140.00","d":"-₹35.00 · ▼ -0.13%","vr":"×0.81","vwapRow":"below ▲ +0.98%"}
+   checks: {"idxApplied":true,"replayOnFlag":true,"futureHiddenCandles":true,"lastTickIsSelectedBar":true,"watermark":true,"vwapPastOnly":true,"vwapDiffersFromFull":true,"dPrice":true,"dPct":true,"volRatio":true,"selectedClose":true,"support":true,"resistance":true,"srFromPastOnly":true}
+   handoff: askTabSelected=true box===data-ask-context: true posts=0
+   verbatim context: "What changed for 3MINDIA between 14:15 and 14:25 (10m bars)? Close moved from ₹27,175.00 to ₹27,140.00 (-₹35.00, -0.13%). Volume ratio vs the previous bar: ×0.81. Price is -0.98% below the session VWAP so far (₹27,409.34). Prices in INR. Source: Yahoo Finance · delayed · 5m bars rolled to 10m."
+REPLAY_PROBE_PASS
+
+##### _crypto_BTC
+panel /crypto/BTC: {"source":"delayed","barCount":"42","idx":"41"} deltaCard=true
+after GO TO 35 (last − 6): {"idx":"35","replayOn":"true"}
+   card: 10m BEFORE VS. SELECTED | Prev → Selected | 29 Dec 22:50 → 29 Dec 23:00 | Prev → Selected | $48,155.98 → $48,160.83 | Δ price · Δ % | +$4.85 · ▲ +0.01% | Volume ratio × | ×0.66 | Above/Below VWAP % | below ▲ +0.14% | Prices in | USD | Ask what changed →
+   chart: {"candles":18,"levels":["Support 47876.8515625","Resistance 48410.48046875","VWAP (session so far)"],"watermark":"↺ REPLAY · FUTURE HIDDEN","ticks":["29 Dec 20:10","29 Dec 20:40","29 Dec 21:10","29 Dec 21:40","29 Dec 22:10","29 Dec 22:40","29 Dec 23:00"]}
+   api: bars=42 source=delayed label=Yahoo Finance · delayed · 5m bars rolled to 10m
+   independent (bars[0..35] of 42): {"prevLabel":"29 Dec 22:50","prevClose":48155.98046875,"selectedLabel":"29 Dec 23:00","selectedClose":48160.828125,"dPrice":4.84765625,"dPct":0.010066571592589219,"volRatio":0.6593398659102631,"vwap":48226.8849495587,"vwapPct":-0.13697095432928794,"support":47876.8515625,"resistance":48578.46875,"fullVwap":48186.70390644417}
+   visible window=18 of past 36 bars → support 47876.8515625 resistance 48410.48046875
+   parsed rows: {"closes":"$48,155.98 → $48,160.83","d":"+$4.85 · ▲ +0.01%","vr":"×0.66","vwapRow":"below ▲ +0.14%"}
+   checks: {"idxApplied":true,"replayOnFlag":true,"futureHiddenCandles":true,"lastTickIsSelectedBar":true,"watermark":true,"vwapPastOnly":true,"vwapDiffersFromFull":true,"dPrice":true,"dPct":true,"volRatio":true,"selectedClose":true,"support":true,"resistance":true,"srFromPastOnly":true}
+   handoff: askTabSelected=true box===data-ask-context: true posts=0
+   verbatim context: "What changed for BTC between 29 Dec 22:50 and 29 Dec 23:00 (10m bars)? Close moved from $48,155.98 to $48,160.83 (+$4.85, +0.01%). Volume ratio vs the previous bar: ×0.66. Price is -0.14% below the session VWAP so far ($48,226.88). Prices in USD. Source: Yahoo Finance · delayed · 5m bars rolled to 10m."
+REPLAY_PROBE_PASS
+
+##### _forex_EURUSD
+panel /forex/EURUSD: {"source":"delayed","barCount":"42","idx":"41"} deltaCard=true
+after GO TO 35 (last − 6): {"idx":"35","replayOn":"true"}
+   card: 10m BEFORE VS. SELECTED | Prev → Selected | 29 Dec 22:50 → 29 Dec 23:00 | Prev → Selected | 1.0642 → 1.0641 | Δ price · Δ % | -0.0001 · ▼ -0.01% | Volume ratio × | — | Above/Below VWAP % | — | Prices in | USD per EUR | Ask what changed →
+   chart: {"candles":18,"levels":["Support 1.063829779624939","Resistance 1.0680338144302368"],"watermark":"↺ REPLAY · FUTURE HIDDEN","ticks":["29 Dec 20:10","29 Dec 20:40","29 Dec 21:10","29 Dec 21:40","29 Dec 22:10","29 Dec 22:40","29 Dec 23:00"]}
+   api: bars=42 source=delayed label=Yahoo Finance · delayed · 5m bars rolled to 10m
+   independent (bars[0..35] of 42): {"prevLabel":"29 Dec 22:50","prevClose":1.0641694068908691,"selectedLabel":"29 Dec 23:00","selectedClose":1.064056158065796,"dPrice":-0.00011324882507324219,"dPct":-0.01064199218093627,"volRatio":null,"vwap":null,"vwapPct":null,"support":1.063829779624939,"resistance":1.069290041923523,"fullVwap":null}
+   visible window=18 of past 36 bars → support 1.063829779624939 resistance 1.0680338144302368
+   parsed rows: {"closes":"1.0642 → 1.0641","d":"-0.0001 · ▼ -0.01%","vr":"—","vwapRow":"—"}
+   checks: {"idxApplied":true,"replayOnFlag":true,"futureHiddenCandles":true,"lastTickIsSelectedBar":true,"watermark":true,"vwapPastOnly":true,"vwapDiffersFromFull":true,"dPrice":true,"dPct":true,"volRatio":true,"selectedClose":true,"support":true,"resistance":true,"srFromPastOnly":true}
+   handoff: askTabSelected=true box===data-ask-context: true posts=0
+   verbatim context: "What changed for EUR/USD between 29 Dec 22:50 and 29 Dec 23:00 (10m bars)? Close moved from 1.0642 to 1.0641 (-0.0001, -0.01%). Volume ratio vs the previous bar: not observed. Price position vs session VWAP: not observed. Prices in USD per EUR. Source: Yahoo Finance · delayed · 5m bars rolled to 10m."
+REPLAY_PROBE_PASS
+
+##### _commodities_GOLD
+panel /commodities/GOLD: {"source":"delayed","barCount":"42","idx":"41"} deltaCard=true
+after GO TO 35 (last − 6): {"idx":"35","replayOn":"true"}
+   card: 10m BEFORE VS. SELECTED | Prev → Selected | 29 Dec 22:50 → 29 Dec 23:00 | Prev → Selected | 3,568.30 → 3,566.60 | Δ price · Δ % | -1.70 · ▼ -0.05% | Volume ratio × | ×2.25 | Above/Below VWAP % | below ▲ +0.59% | Prices in | unit not observed | Ask what changed →
+   chart: {"candles":18,"levels":["Support 3565.199951171875","Resistance 3595.699951171875","VWAP (session so far)"],"watermark":"↺ REPLAY · FUTURE HIDDEN","ticks":["29 Dec 20:10","29 Dec 20:40","29 Dec 21:10","29 Dec 21:40","29 Dec 22:10","29 Dec 22:40","29 Dec 23:00"]}
+   api: bars=42 source=delayed label=Yahoo Finance · delayed · 5m bars rolled to 10m
+   independent (bars[0..35] of 42): {"prevLabel":"29 Dec 22:50","prevClose":3568.300048828125,"selectedLabel":"29 Dec 23:00","selectedClose":3566.60009765625,"dPrice":-1.699951171875,"dPct":-0.04764036512101289,"volRatio":2.2460850111856825,"vwap":3587.7340838758632,"vwapPct":-0.589062224945668,"support":3565.199951171875,"resistance":3612,"fullVwap":3584.6204620254266}
+   visible window=18 of past 36 bars → support 3565.199951171875 resistance 3595.699951171875
+   parsed rows: {"closes":"3,568.30 → 3,566.60","d":"-1.70 · ▼ -0.05%","vr":"×2.25","vwapRow":"below ▲ +0.59%"}
+   checks: {"idxApplied":true,"replayOnFlag":true,"futureHiddenCandles":true,"lastTickIsSelectedBar":true,"watermark":true,"vwapPastOnly":true,"vwapDiffersFromFull":true,"dPrice":true,"dPct":true,"volRatio":true,"selectedClose":true,"support":true,"resistance":true,"srFromPastOnly":true}
+   handoff: askTabSelected=true box===data-ask-context: true posts=0
+   verbatim context: "What changed for GOLD between 29 Dec 22:50 and 29 Dec 23:00 (10m bars)? Close moved from 3,568.30 to 3,566.60 (-1.70, -0.05%). Volume ratio vs the previous bar: ×2.25. Price is -0.59% below the session VWAP so far (3,587.73). Prices in unit not observed. Source: Yahoo Finance · delayed · 5m bars rolled to 10m."
+REPLAY_PROBE_PASS
+
+##### _stock_RELIANCE
+panel /stock/RELIANCE: {"source":"delayed","barCount":"38","idx":"37"} deltaCard=true
+after GO TO 27 (last − 10): {"idx":"27","replayOn":"true"}
+   card: 10m BEFORE VS. SELECTED | Prev → Selected | 13:35 → 13:45 | Prev → Selected | ₹1,216.30 → ₹1,219.50 | Δ price · Δ % | +₹3.20 · ▲ +0.26% | Volume ratio × | ×1.98 | Above/Below VWAP % | above ▲ +0.00% | Prices in | INR | Ask what changed →
+   chart: {"candles":18,"levels":["Support 1212.9000244140625","Resistance 1221.699951171875","VWAP (session so far)"],"watermark":"↺ REPLAY · FUTURE HIDDEN","ticks":["10:55","11:25","11:55","12:25","12:55","13:25","13:45"]}
+   api: bars=38 source=delayed label=Yahoo Finance · delayed · 5m bars rolled to 10m
+   independent (bars[0..27] of 38): {"prevLabel":"13:35","prevClose":1216.300048828125,"selectedLabel":"13:45","selectedClose":1219.5,"dPrice":3.199951171875,"dPct":0.26308896188552106,"volRatio":1.9753845684287632,"vwap":1219.45396178705,"vwapPct":0.003775313738165678,"support":1212.9000244140625,"resistance":1230.699951171875,"fullVwap":1218.7169225124014}
+   visible window=18 of past 28 bars → support 1212.9000244140625 resistance 1221.699951171875
+   parsed rows: {"closes":"₹1,216.30 → ₹1,219.50","d":"+₹3.20 · ▲ +0.26%","vr":"×1.98","vwapRow":"above ▲ +0.00%"}
+   checks: {"idxApplied":true,"replayOnFlag":true,"futureHiddenCandles":true,"lastTickIsSelectedBar":true,"watermark":true,"vwapPastOnly":true,"vwapDiffersFromFull":true,"dPrice":true,"dPct":true,"volRatio":true,"selectedClose":true,"support":true,"resistance":true,"srFromPastOnly":true}
+   handoff: askTabSelected=true box===data-ask-context: true posts=0
+   verbatim context: "What changed for RELIANCE between 13:35 and 13:45 (10m bars)? Close moved from ₹1,216.30 to ₹1,219.50 (+₹3.20, +0.26%). Volume ratio vs the previous bar: ×1.98. Price is +0.00% above the session VWAP so far (₹1,219.45). Prices in INR. Source: Yahoo Finance · delayed · 5m bars rolled to 10m."
+REPLAY_PROBE_PASS
+
+##### _bonds_IN10YS
+panel /bonds/IN10YS: {"source":"unavailable","barCount":"0","idx":""} deltaCard=false
+   honest state text: "INTRADAY BAR REPLAY · INDIA 10Y G-SEC\nUNAVAILABLE — intraday bars not observed · no mapped intraday instrument — intraday bars are not observed for this symbol\n10m\n15m\n30m\n1H\n4H\n↺ Replay\n⏮ −1H\n◂\n▶\n1×\n2×\n4×\n▸\nLive ⏭\nGO TO\nVIEW\n12\n18\nAll\n◂\n▸\nActive bar: —\n— UNAVAILABLE — intraday bars not observed · n"
+REPLAY_PROBE_UNAVAILABLE
+

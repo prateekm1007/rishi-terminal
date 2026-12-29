@@ -1,0 +1,148 @@
+/* components/replay/p3-replay.css — P3-BAR-REPLAY: the BarReplayPanel.
+   Scoped under .p3-replay; the terminal's own tokens only (no globals.css edit). */
+
+.p3-replay {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  border-radius: 12px;
+  background: var(--bg-secondary, #0b0f17);
+  font-family: monospace;
+  color: var(--text-primary, #e5e7eb);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.p3-replay--loading { min-height: 120px; }
+
+.p3-replay__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.p3-replay__heading { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.p3-replay__title {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent-gold, #d4af37);
+}
+.p3-replay__source { color: var(--text-muted, #94a3b8); font-size: 10px; }
+
+.p3-replay__tf,
+.p3-replay__speed,
+.p3-replay__view { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.p3-replay__tf { color: var(--text-muted, #94a3b8); }
+.p3-replay__speed,
+.p3-replay__view { margin-left: 6px; padding-left: 8px; border-left: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08)); }
+
+.p3-replay__pill {
+  padding: 2px 6px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted, #94a3b8);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+.p3-replay__pill[aria-pressed="true"] {
+  color: var(--accent-gold, #d4af37);
+  border-color: rgba(212, 175, 55, 0.6);
+  background: rgba(212, 175, 55, 0.08);
+}
+.p3-replay__pill:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.p3-replay__controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.p3-replay__btn {
+  padding: 3px 8px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  border-radius: 4px;
+  background: var(--bg-elevated, #111827);
+  color: var(--text-primary, #e5e7eb);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+.p3-replay__btn[aria-pressed="true"] { color: var(--accent-gold, #d4af37); border-color: rgba(212, 175, 55, 0.6); }
+.p3-replay__btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.p3-replay__btn:focus-visible,
+.p3-replay__pill:focus-visible,
+.p3-replay select:focus-visible,
+.p3-replay input[type="range"]:focus-visible { outline: 2px solid var(--accent-gold, #d4af37); outline-offset: 1px; }
+
+.p3-replay__goto { display: inline-flex; align-items: center; gap: 4px; color: var(--text-muted, #94a3b8); font-size: 10px; }
+.p3-replay select {
+  max-width: 150px;
+  padding: 2px 4px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  border-radius: 4px;
+  background: var(--bg-elevated, #111827);
+  color: var(--text-primary, #e5e7eb);
+  font: inherit;
+  font-size: 10px;
+}
+
+.p3-replay__scrub { display: flex; align-items: center; gap: 10px; }
+.p3-replay__scrub input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent-gold, #d4af37); }
+.p3-replay__active { color: var(--text-muted, #94a3b8); font-size: 10px; white-space: nowrap; }
+
+.p3-replay__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 760px) { .p3-replay__body { grid-template-columns: minmax(0, 1fr); } }
+
+.p3-replay__chart { width: 100%; height: auto; display: block; }
+.p3-replay__chart--empty { height: 160px; display: flex; align-items: center; justify-content: center; color: var(--text-muted, #94a3b8); }
+.p3-replay__level, .p3-replay__tick { fill: rgba(148, 163, 184, 0.85); font-size: 9px; font-family: monospace; }
+.p3-replay__watermark {
+  fill: rgba(212, 175, 55, 0.55);
+  font-size: 20px;
+  font-family: monospace;
+  letter-spacing: 3px;
+  pointer-events: none;
+}
+
+.p3-replay__delta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  border-radius: 8px;
+  background: var(--bg-elevated, #111827);
+}
+.p3-replay__delta-title { font-size: 9px; letter-spacing: 1.5px; color: var(--accent-gold, #d4af37); margin-bottom: 4px; }
+/* The Delta Card is a 220px column inside the shell's left pane: label and value
+   stack (a side-by-side row wrapped "Above/Below VWAP" and "%" mid-label). */
+.p3-replay__row { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; color: var(--text-muted, #94a3b8); }
+.p3-replay__row strong { color: var(--text-primary, #e5e7eb); font-weight: 600; text-align: left; }
+.p3-replay__ask { margin-top: 6px; color: var(--accent-gold, #d4af37); }
+
+.p3-replay__state {
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px;
+  border: 1px dashed var(--border-subtle, rgba(255, 255, 255, 0.08));
+  border-radius: 8px;
+  color: var(--text-muted, #94a3b8);
+  text-align: center;
+}
+.p3-replay__state--unavailable { color: var(--text-muted, #94a3b8); }
+.p3-replay__note { color: var(--text-muted, #94a3b8); font-size: 10px; }

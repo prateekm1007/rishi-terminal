@@ -1,0 +1,114 @@
+200  desktop /stock/RELIANCE h=2476   console=1 pageerr=0 failedReq=3 bad4xx5xx=0
+     CONSOLE [error] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR
+     FAILED  GET http://localhost:3103/stocks?_rsc=JVfyDZULzV3QRJ1q :: net::ERR_ABORTED
+     FAILED  GET https://localhost:3103/auth/signin?next=%2Falerts :: net::ERR_SSL_PROTOCOL_ERROR
+     FAILED  GET http://localhost:3103/rishis?_rsc=JVfyDZULzV3QRJ1q :: net::ERR_ABORTED
+     | INTRADAY BAR REPLAY · RELIANCE INDUSTRIES
+     · {"text":"INTRADAY BAR REPLAY · RELIANCE INDUSTRIE","x":144,"y":486,"w":828,"h":359,"clippedRight":false,"right":972}
+200  desktop /crypto/BTC    h=1989   console=1 pageerr=0 failedReq=4 bad4xx5xx=0
+     CONSOLE [error] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR
+     FAILED  GET http://localhost:3103/stocks?_rsc=z5giJPUo0icjqTaA :: net::ERR_ABORTED
+     FAILED  GET https://localhost:3103/auth/signin?next=%2Falerts :: net::ERR_SSL_PROTOCOL_ERROR
+     FAILED  GET http://localhost:3103/rishis?_rsc=z5giJPUo0icjqTaA :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3103/stocks?_rsc=hepX5v384wgVqehI :: net::ERR_ABORTED
+     | UNAVAILABLE
+     | INTRADAY BAR REPLAY · BITCOIN
+     | UNAVAILABLE
+     · {"text":"INTRADAY BAR REPLAY · BITCOIN Source: Ya","x":144,"y":443,"w":1152,"h":471,"clippedRight":false,"right":1296}
+200  desktop /forex/EURUSD  h=1705   console=1 pageerr=0 failedReq=4 bad4xx5xx=0
+     CONSOLE [error] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR
+     FAILED  GET https://localhost:3103/auth/signin?next=%2Falerts :: net::ERR_SSL_PROTOCOL_ERROR
+     FAILED  GET http://localhost:3103/rishis?_rsc=1JbRqbG3X0MyzPWL :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3103/stocks?_rsc=eZluAIC1DEzs5NZr :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3103/rishis?_rsc=eZluAIC1DEzs5NZr :: net::ERR_ABORTED
+     | INTRADAY BAR REPLAY · EURO / US DOLLAR
+     · {"text":"INTRADAY BAR REPLAY · EURO / US DOLLAR S","x":144,"y":603,"w":1152,"h":471,"clippedRight":false,"right":1296}
+404  desktop /forex/EUR/USD h=1166   console=11 pageerr=1 failedReq=4 bad4xx5xx=10
+     PAGEERR Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+     CONSOLE [error] Failed to load resource: the server responded with a status of 404 (Not Found)
+     CONSOLE [error] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR
+     CONSOLE [error] Failed to load resource: the server responded with a status of 404 (Not Found)
+     CONSOLE [error] Failed to load resource: the server responded with a status of 404 (Not Found)
+     CONSOLE [error] Failed to load resource: the server responded with a status of 404 (Not Found)
+     CONSOLE [error] Failed to load resource: the server responded with a status of 404 (Not Found)
+     FAILED  GET https://localhost:3103/auth/signin?next=%2Falerts :: net::ERR_SSL_PROTOCOL_ERROR
+     FAILED  GET http://localhost:3103/rishis?_rsc=OXEfaXsCQr9qpu4a :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3103/stocks?_rsc=242tnRB5_IlegzMX :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3103/rishis?_rsc=242tnRB5_IlegzMX :: net::ERR_ABORTED
+     HTTP    404 http://localhost:3103/forex/EUR/USD
+     HTTP    404 http://localhost:3103/forex/EUR/USD?tab=overview&_rsc=OXEfaXsCQr9qpu4a
+     HTTP    404 http://localhost:3103/forex/EUR/USD?tab=fundamentals&_rsc=OXEfaXsCQr9qpu4a
+     HTTP    404 http://localhost:3103/forex/EUR/USD?tab=technicals&_rsc=OXEfaXsCQr9qpu4a
+     HTTP    404 http://localhost:3103/forex/EUR/USD?tab=indicators&_rsc=OXEfaXsCQr9qpu4a
+     HTTP    404 http://localhost:3103/forex/EUR/USD?tab=wisdom&_rsc=OXEfaXsCQr9qpu4a
+     HTTP    404 http://localhost:3103/forex/EUR/USD?tab=central-bank&_rsc=OXEfaXsCQr9qpu4a
+     HTTP    404 http://localhost:3103/forex/EUR/USD?tab=bulls-bears&_rsc=OXEfaXsCQr9qpu4a
+200  desktop /commodities/GOLD h=2240   console=1 pageerr=0 failedReq=5 bad4xx5xx=0
+     CONSOLE [error] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR
+     FAILED  GET http://localhost:3103/stocks?_rsc=E1c2kng-4lTDQIEd :: net::ERR_ABORTED
+     FAILED  GET https://localhost:3103/auth/signin?next=%2Falerts :: net::ERR_SSL_PROTOCOL_ERROR
+     FAILED  GET http://localhost:3103/rishis?_rsc=E1c2kng-4lTDQIEd :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3103/stocks?_rsc=w--ZAwPbrfUcSiXA :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3103/rishis?_rsc=w--ZAwPbrfUcSiXA :: net::ERR_ABORTED
+     | INTRADAY BAR REPLAY · GOLD
+     | Low: Unavailable
+     | High: Unavailable
+     · {"text":"INTRADAY BAR REPLAY · GOLD Source: Yahoo","x":144,"y":458,"w":1152,"h":471,"clippedRight":false,"right":1296}
+200  desktop /bonds/IN10YS  h=2071   console=1 pageerr=0 failedReq=5 bad4xx5xx=0
+     CONSOLE [error] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR
+     FAILED  GET http://localhost:3103/stocks?_rsc=ip6UkMkYD7hD133G :: net::ERR_ABORTED
+     FAILED  GET https://localhost:3103/auth/signin?next=%2Falerts :: net::ERR_SSL_PROTOCOL_ERROR
+     FAILED  GET http://localhost:3103/rishis?_rsc=ip6UkMkYD7hD133G :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3103/stocks?_rsc=ZjKlXN2VuiTvcTSr :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3103/rishis?_rsc=ZjKlXN2VuiTvcTSr :: net::ERR_ABORTED
+     | Price chart unavailable — no observed bond price (live or cached); static registry prices are withheld (AUDIT P0).
+     | INTRADAY BAR REPLAY · INDIA 10Y G-SEC
+     | UNAVAILABLE — intraday bars not observed · no mapped intraday instrument — intraday bars are not observed for this symbol
+     | — UNAVAILABLE — intraday bars not observed · no mapped intraday instrument — intraday bars are not observed for this symbol
+     | PRICE UNAVAILABLE
+     | UNAVAILABLE
+     | YTM · UNAVAILABLE
+     | Unavailable — static reference duration withheld
+     | ⚠️ NOT INVESTMENT ADVICE · Educational research tool only. Bond yields: stored yields labelled LIVE or CACHED where observed; static reference yields withheld where unavailable. · Past performance ≠ f
+     · {"text":"INTRADAY BAR REPLAY · INDIA 10Y G-SEC UN","x":44,"y":314,"w":1352,"h":246,"clippedRight":false,"right":1396}
+200  mobile  /stock/RELIANCE h=4094   console=0 pageerr=0 failedReq=0 bad4xx5xx=0
+     | INTRADAY BAR REPLAY · RELIANCE INDUSTRIES
+     · {"text":"INTRADAY BAR REPLAY · RELIANCE INDUSTRIE","x":36,"y":683,"w":318,"h":579,"clippedRight":false,"right":354}
+200  mobile  /crypto/BTC    h=2941   console=0 pageerr=0 failedReq=0 bad4xx5xx=0
+     | UNAVAILABLE
+     | INTRADAY BAR REPLAY · BITCOIN
+     | UNAVAILABLE
+     · {"text":"INTRADAY BAR REPLAY · BITCOIN Source: Ya","x":36,"y":592,"w":318,"h":565,"clippedRight":false,"right":354}
+200  mobile  /forex/EURUSD  h=2351   console=0 pageerr=0 failedReq=0 bad4xx5xx=0
+     | INTRADAY BAR REPLAY · EURO / US DOLLAR
+     · {"text":"INTRADAY BAR REPLAY · EURO / US DOLLAR S","x":36,"y":680,"w":318,"h":579,"clippedRight":false,"right":354}
+404  mobile  /forex/EUR/USD h=1182   console=6 pageerr=1 failedReq=0 bad4xx5xx=6
+     PAGEERR Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+     CONSOLE [error] Failed to load resource: the server responded with a status of 404 (Not Found)
+     CONSOLE [error] Failed to load resource: the server responded with a status of 404 (Not Found)
+     CONSOLE [error] Failed to load resource: the server responded with a status of 404 (Not Found)
+     CONSOLE [error] Failed to load resource: the server responded with a status of 404 (Not Found)
+     CONSOLE [error] Failed to load resource: the server responded with a status of 404 (Not Found)
+     CONSOLE [error] Failed to load resource: the server responded with a status of 404 (Not Found)
+     HTTP    404 http://localhost:3103/forex/EUR/USD
+     HTTP    404 http://localhost:3103/forex/EUR/USD?tab=overview&_rsc=OXEfaXsCQr9qpu4a
+     HTTP    404 http://localhost:3103/forex/EUR/USD?tab=fundamentals&_rsc=OXEfaXsCQr9qpu4a
+     HTTP    404 http://localhost:3103/forex/EUR/USD?tab=technicals&_rsc=OXEfaXsCQr9qpu4a
+     HTTP    404 http://localhost:3103/forex/EUR/USD?tab=indicators&_rsc=OXEfaXsCQr9qpu4a
+     HTTP    404 http://localhost:3103/forex/EUR/USD?_rsc=OXEfaXsCQr9qpu4a
+200  mobile  /commodities/GOLD h=2938   console=0 pageerr=0 failedReq=0 bad4xx5xx=0
+     | INTRADAY BAR REPLAY · GOLD
+     | Low: Unavailable
+     | High: Unavailable
+     · {"text":"INTRADAY BAR REPLAY · GOLD Source: Yahoo","x":36,"y":611,"w":318,"h":565,"clippedRight":false,"right":354}
+200  mobile  /bonds/IN10YS  h=4257   console=0 pageerr=0 failedReq=0 bad4xx5xx=0
+     | Price chart unavailable — no observed bond price (live or cached); static registry prices are withheld (AUDIT P0).
+     | INTRADAY BAR REPLAY · INDIA 10Y G-SEC
+     | UNAVAILABLE — intraday bars not observed · no mapped intraday instrument — intraday bars are not observed for this symbol
+     | — UNAVAILABLE — intraday bars not observed · no mapped intraday instrument — intraday bars are not observed for this symbol
+     | PRICE UNAVAILABLE
+     | UNAVAILABLE
+     | YTM · UNAVAILABLE
+     | Unavailable — static reference duration withheld
+     | ⚠️ NOT INVESTMENT ADVICE · Educational research tool only. Bond yields: stored yields labelled LIVE or CACHED where observed; static reference yields withheld where unavailable. · Past performance ≠ f
+     · {"text":"INTRADAY BAR REPLAY · INDIA 10Y G-SEC UN","x":36,"y":342,"w":318,"h":386,"clippedRight":false,"right":354}

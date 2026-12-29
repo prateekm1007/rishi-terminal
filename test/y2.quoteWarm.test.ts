@@ -39,6 +39,14 @@ vi.mock("@/lib/marketHours", async (importOriginal) => {
   return {
     ...actual,
     marketState: (...a: unknown[]) => marketStateMock(...a),
+    // #627 added the clock-based post-close capture window to the warm
+    // route's gate. UNMOCKED, it made these suites TIME-DEPENDENT: any CI
+    // run inside 15:30-16:00 IST saw the "market closed" fixture fail
+    // (skipped: undefined — the capture window admitted the tick). The
+    // window is pinned to false here so the market-hours gate tests stay
+    // deterministic; the window's own boundaries are pinned at the unit
+    // level in test/marketHours.postclose.test.ts.
+    isPostCloseCaptureWindow: () => false,
   };
 });
 

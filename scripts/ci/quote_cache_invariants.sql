@@ -72,6 +72,7 @@ begin
   values
     ('COV-FRESH-EQ',  100, 1, 'INR', 'probe', now() - interval '5 minutes',  now(), 60),
     ('COV-STALE-EQ',  100, 1, 'INR', 'probe', now() - interval '2 hours',    now(), 60),
+    ('COV-PREV-DATE', 100, 1, 'INR', 'probe', now() - interval '26 hours',   now(), 60),
     ('COV-NULL-OBS',  100, 1, 'INR', 'probe', null,                          now(), 60),
     ('COV-FRESH-TILE', 100, 1, 'INR', 'probe', now() - interval '5 minutes', now(), 60)
   on conflict (symbol) do update
@@ -79,8 +80,10 @@ begin
 
   -- refreshed_at is NOW even for the stale/null rows — a re-served stale
   -- row must not count as fresh.
+  -- session date = TODAY (IST); the COV-PREV-DATE row (26 hours old) is
+  -- pinned to YESTERDAY's IST date regardless of when CI runs.
   cov := quote_cache_coverage(
-    array['COV-FRESH-EQ', 'COV-STALE-EQ', 'COV-NULL-OBS', 'COV-NOT-PRESENT'],
+    array['COV-FRESH-EQ', 'COV-STALE-EQ', 'COV-NULL-OBS', 'COV-NOT-PRESENT', 'COV-PREV-DATE'],
     array['COV-FRESH-TILE', 'COV-STALE-TILE'],
     1800,
     to_char((now() AT TIME ZONE 'Asia/Kolkata')::date, 'YYYY-MM-DD')
@@ -101,19 +104,31 @@ begin
     raise exception 'Y2 coverage: tiles fresh must be 1 (only the 5-minute-old row), got %', ti_fresh;
   end if;
 
-  -- 045 session split: the two TODAY rows (COV-FRESH-EQ at now()-5min,
-  -- COV-FRESH-TILE) count on the session date; the 26-hour-old row does
-  -- not; a NULL session date yields NULL session counts (absent ≠ zero).
+  -- 045 session split: today's IST rows count on the session date — the
+  -- 5-minute row AND the 2-hour row are both TODAY (CI may run any hour);
+  -- the 26-hour row is pinned to YESTERDAY's IST date and must NOT count;
+  -- the NULL-observed row must not count. A NULL session date yields
+  -- NULL session counts (absent ≠ zero).
+  -- CI runs at arbitrary hours: the 2-hour-old row crosses the IST
+  -- midnight only when CI runs before 02:00 IST, so the expectation is
+  -- COMPUTED from the same timestamps (relative, never a fixed count);
+  -- the 26-hour row is always a PRIOR IST date and must never count.
   eq_session := (cov->'equities'->>'session')::int;
   ti_session := (cov->'tiles'->>'session')::int;
-  if eq_session <> 1 then
-    raise exception '045 session split: equities session must be 1 (only today-observed rows), got %', eq_session;
+  if eq_session <> (
+    select count(*) from (
+      select now() - interval '5 minutes' as t
+      union all select now() - interval '2 hours'
+    ) x
+    where (x.t AT TIME ZONE 'Asia/Kolkata')::date = (now() AT TIME ZONE 'Asia/Kolkata')::date
+  ) then
+    raise exception '045 session split: equities session must equal the today-observed fixture rows (the 26h row never counts), got %', eq_session;
   end if;
   if ti_session <> 1 then
     raise exception '045 session split: tiles session must be 1, got %', ti_session;
   end if;
   cov := quote_cache_coverage(
-    array['COV-FRESH-EQ', 'COV-STALE-EQ', 'COV-NULL-OBS', 'COV-NOT-PRESENT'],
+    array['COV-FRESH-EQ', 'COV-STALE-EQ', 'COV-NULL-OBS', 'COV-NOT-PRESENT', 'COV-PREV-DATE'],
     array['COV-FRESH-TILE', 'COV-STALE-TILE'],
     1800
   );

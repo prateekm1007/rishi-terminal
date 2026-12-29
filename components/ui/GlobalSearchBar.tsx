@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useActivationEvents } from "@/hooks/useActivationEvents"; // DEMO-5: consent-gated activation events
+import { slashShortcutIgnored } from "@/lib/keyboard/slashShortcut";
 
 type Category = "stock" | "crypto" | "commodity" | "forex" | "bond";
 
@@ -116,13 +117,18 @@ export function GlobalSearchBar() {
     return () => document.removeEventListener("mousedown", onDown);
   }, []);
 
-  // Keyboard shortcut "/" focuses
+  // Keyboard shortcut "/" focuses — unless the keystroke belongs to a
+  // text-entry context. Issue #619 item 2 ("Chat cannot take '/'"): the
+  // old guard excluded only HTMLInputElement, so typing "P/E" in the chat
+  // (a TEXTAREA) jumped focus to search mid-sentence. INPUT, TEXTAREA,
+  // SELECT and contentEditable hosts now own their keystrokes; the guard
+  // is pure and unit-tested (lib/keyboard/slashShortcut).
   useEffect(() => {
     function onSlash(e: KeyboardEvent) {
-      if (e.key === "/" && !(document.activeElement instanceof HTMLInputElement)) {
-        e.preventDefault();
-        inputRef.current?.focus();
-      }
+      if (e.key !== "/") return;
+      if (slashShortcutIgnored(document.activeElement)) return;
+      e.preventDefault();
+      inputRef.current?.focus();
     }
     document.addEventListener("keydown", onSlash);
     return () => document.removeEventListener("keydown", onSlash);

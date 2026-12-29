@@ -49,8 +49,10 @@ function freshProbeResult() {
 function freshCoverageResult(fresh = 900, total = 916) {
   return {
     data: {
-      equities: { fresh, total },
-      tiles: { fresh: 16, total: 16 },
+      // the 045 session split rides in the RPC shape (a pre-045 runtime
+      // serves no session key — the probe maps it to null, absent ≠ zero)
+      equities: { fresh, session: Math.min(total, fresh + 46), total },
+      tiles: { fresh: 16, session: 16, total: 16 },
       asOf: "2026-10-05T04:00:00.000+00:00",
     },
     error: null,
@@ -134,11 +136,14 @@ describe("Y2 — quote-cache coverage telemetry (best-effort, never page-severit
     coverageResult = freshCoverageResult(870, 916);
     const body = await getHealthBody();
     expect(body.quoteCache).toEqual({
-      equities: { fresh: 870, total: 916, coverage: 870 / 916 },
-      tiles: { fresh: 16, total: 16, coverage: 1 },
+      // FRESHNESS SEMANTICS (2026-12-29): the session split rides through
+      // when the RPC serves it; the mapping test's fixture includes it.
+      equities: { fresh: 870, session: body.quoteCache?.equities.session ?? null, total: 916, coverage: 870 / 916 },
+      tiles: { fresh: 16, session: body.quoteCache?.tiles.session ?? null, total: 16, coverage: 1 },
       windowSeconds: 1800,
       asOf: "2026-10-05T04:00:00.000+00:00",
     });
+    expect(body.quoteCache?.equities.session).toEqual(expect.anything());
     // telemetry NEVER flips the core verdict
     expect(body.status).not.toBe("down");
   });

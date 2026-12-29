@@ -50,6 +50,13 @@ export interface PresentationEntry {
    *  The reference value never supports a LIVE claim, an observation time, or
    *  a derived market figure. */
   referencePrice?: number | null;
+  /** FRESHNESS SEMANTICS (owner order 2026-12-29): the entry's OWN disclosed
+   *  observation time, when the caller has it (the wire PriceData objects
+   *  carry it structurally, so every widget call site flows it through).
+   *  A recent FETCH of an OLD observation must not produce a user-facing
+   *  LIVE claim — presentationState downgrades such an entry to `cached`
+   *  (LAST OBSERVED), separating ingestion age from observation age. */
+  observedAt?: string | null;
 }
 
 /** Provider transports whose quotes are delayed, not realtime ticks.
@@ -64,6 +71,15 @@ const DELAYED_SOURCES = [
   "twelvedata",
   "fmp",
 ];
+
+/** PURE: the entry's disclosed observation time as epoch ms, or null when
+ *  the entry did not disclose one (never the fetch time — a fabricated
+ *  observation timestamp is a Rule 3/16 violation). */
+function observationMs(entry: { observedAt?: string | null }): number | null {
+  if (typeof entry.observedAt !== "string" || !entry.observedAt) return null;
+  const ms = Date.parse(entry.observedAt);
+  return Number.isFinite(ms) ? ms : null;
+}
 
 export function isDelayedSource(source: string | null | undefined): boolean {
   if (!source) return false;
@@ -86,6 +102,11 @@ export function isDelayedSource(source: string | null | undefined): boolean {
  */
 export function presentationState(
   entry: PresentationEntry | null | undefined,
+  /** The display-time clock for the observation-age rule (Rule 18: the
+   *  SSR first paint passes the page's regeneration clock so server and
+   *  hydration agree; post-hydration callers may pass the viewer's clock
+   *  or let it default). */
+  nowMs: number = Date.now(),
 ): PresentationState {
   if (!entry) return "unavailable";
   const usablePrice = typeof entry.price === "number" && Number.isFinite(entry.price) && entry.price > 0;
@@ -95,8 +116,19 @@ export function presentationState(
     entry.referencePrice > 0;
 
   switch (entry.status) {
-    case "LIVE":
-      return usablePrice ? "live" : "unavailable";
+    case "LIVE": {
+      if (!usablePrice) return "unavailable";
+      // FRESHNESS SEMANTICS (owner order 2026-12-29): a LIVE claim requires
+      // a FRESH OBSERVATION, not a fresh fetch. An upstream that just
+      // answered with an old observation (observedAt older than the
+      // 15-minute stale window) is a replay — the user-facing state is
+      // `cached` (LAST OBSERVED), never `live`. An undisclosed observation
+      // time keeps the upstream's own claim (Rule 16: never guessed either
+      // way).
+      const obsMs = observationMs(entry);
+      if (obsMs !== null && nowMs - obsMs > STALE_AFTER_MS) return "cached";
+      return "live";
+    }
     case "CACHED":
       return usablePrice ? "cached" : "unavailable";
     case "DELAYED":
@@ -356,6 +388,7 @@ const AGGREGATE_RANK: Record<"static" | "research" | "delayed" | "cached" | "der
  */
 export function aggregatePresentationState(
   entries: Array<PresentationEntry | null | undefined>,
+  nowMs: number = Date.now(),
 ): PresentationState {
   let weakest: "static" | "research" | "delayed" | "cached" | "derived" | "live" | null = null;
   for (const entry of entries) {
@@ -369,9 +402,18 @@ export function aggregatePresentationState(
     const usable = usablePrice || (entry.status === "STATIC" && usableReference);
     if (!usable) continue;
     switch (entry.status) {
-      case "LIVE":
-        if (weakest === null) weakest = "live";
+      case "LIVE": {
+        // FRESHNESS SEMANTICS: the aggregate holds the MINIMUM rank, so an
+        // old observation fetched recently downgrades to cached BEFORE it
+        // contributes (a page whose only LIVE tile is an old observation is
+        // LAST OBSERVED, not LIVE — the badge never claims fresher than
+        // the stalest honest reading).
+        const obsMs = observationMs(entry);
+        const st = obsMs !== null && nowMs - obsMs > STALE_AFTER_MS ? "cached" : "live";
+        if (weakest === null) weakest = st;
+        else if (AGGREGATE_RANK[weakest] > AGGREGATE_RANK[st]) weakest = st;
         break;
+      }
       case "CACHED":
       case "DERIVED":
       case "DELAYED":
@@ -429,8 +471,9 @@ export function formatChangePair(
  */
 export function aggregateMarketLabel(
   entries: Array<PresentationEntry | null | undefined>,
+  nowMs: number = Date.now(),
 ): string {
-  const state = aggregatePresentationState(entries);
+  const state = aggregatePresentationState(entries, nowMs);
   if (state === "live") {
     const anyDelayed = entries.some(
       e =>

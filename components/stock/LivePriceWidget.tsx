@@ -84,7 +84,10 @@ export function LivePriceWidget({ stock, initialEntry = null, renderedAtMs }: Li
       ? displayedAbsChange(initialPrice, initialPct, initialEntry?.changeAbs)
       : null,
   );
-  const [state, setState]                     = useState<PresentationState>(presentationState(initialEntry));
+  // FRESHNESS SEMANTICS (2026-12-29): the LIVE claim requires a fresh
+  // OBSERVATION — the initial state derives from the page's regeneration
+  // clock (SSR + hydration agree, Rule 18), refetches from the then-clock.
+  const [state, setState]                     = useState<PresentationState>(presentationState(initialEntry, renderedAtMs));
   const [source, setSource]                   = useState<string | undefined>(initialEntry?.source);
   const [loading, setLoading]                 = useState(false);
   // Y3/P0: the observed-at ISO string is kept so the observation line renders
@@ -134,7 +137,7 @@ export function LivePriceWidget({ stock, initialEntry = null, renderedAtMs }: Li
         return;
       }
 
-      const next = presentationState(entry);
+      const next = presentationState(entry, Date.now());
       setSource(entry.source);
       setState(next);
 

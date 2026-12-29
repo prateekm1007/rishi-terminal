@@ -66,6 +66,7 @@ do $$
 declare
   cov jsonb;
   eq_fresh int; eq_total int; ti_fresh int; ti_total int;
+  eq_session int; ti_session int;
 begin
   insert into quote_cache (symbol, price, change, currency, source, observed_at, refreshed_at, ttl_seconds)
   values
@@ -81,7 +82,8 @@ begin
   cov := quote_cache_coverage(
     array['COV-FRESH-EQ', 'COV-STALE-EQ', 'COV-NULL-OBS', 'COV-NOT-PRESENT'],
     array['COV-FRESH-TILE', 'COV-STALE-TILE'],
-    1800
+    1800,
+    to_char((now() AT TIME ZONE 'Asia/Kolkata')::date, 'YYYY-MM-DD')
   );
 
   eq_fresh := (cov->'equities'->>'fresh')::int;
@@ -99,17 +101,37 @@ begin
     raise exception 'Y2 coverage: tiles fresh must be 1 (only the 5-minute-old row), got %', ti_fresh;
   end if;
 
+  -- 045 session split: the two TODAY rows (COV-FRESH-EQ at now()-5min,
+  -- COV-FRESH-TILE) count on the session date; the 26-hour-old row does
+  -- not; a NULL session date yields NULL session counts (absent ≠ zero).
+  eq_session := (cov->'equities'->>'session')::int;
+  ti_session := (cov->'tiles'->>'session')::int;
+  if eq_session <> 1 then
+    raise exception '045 session split: equities session must be 1 (only today-observed rows), got %', eq_session;
+  end if;
+  if ti_session <> 1 then
+    raise exception '045 session split: tiles session must be 1, got %', ti_session;
+  end if;
+  cov := quote_cache_coverage(
+    array['COV-FRESH-EQ', 'COV-STALE-EQ', 'COV-NULL-OBS', 'COV-NOT-PRESENT'],
+    array['COV-FRESH-TILE', 'COV-STALE-TILE'],
+    1800
+  );
+  if (cov->'equities'->>'session') is not null then
+    raise exception '045 session split: a NULL p_session_date must yield NULL session counts (absent, never zero)';
+  end if;
+
   delete from quote_cache where symbol like 'COV-%';
 end $$;
 
 -- ── Y2: the coverage RPC is service-role-only (fail closed) ──
 do $$
 begin
-  if has_function_privilege('anon', 'public.quote_cache_coverage(text[], text[], integer)', 'EXECUTE')
-     or has_function_privilege('authenticated', 'public.quote_cache_coverage(text[], text[], integer)', 'EXECUTE') then
+  if has_function_privilege('anon', 'public.quote_cache_coverage(text[], text[], integer, text)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.quote_cache_coverage(text[], text[], integer, text)', 'EXECUTE') then
     raise exception 'Y2 coverage: anon/authenticated can EXECUTE quote_cache_coverage — the revokes in 022 did not bite';
   end if;
-  if not has_function_privilege('service_role', 'public.quote_cache_coverage(text[], text[], integer)', 'EXECUTE') then
+  if not has_function_privilege('service_role', 'public.quote_cache_coverage(text[], text[], integer, text)', 'EXECUTE') then
     raise exception 'Y2 coverage: service_role lost EXECUTE on quote_cache_coverage — the health probe is broken';
   end if;
 end $$;

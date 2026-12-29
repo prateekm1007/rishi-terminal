@@ -59,6 +59,7 @@ import {
 } from "@/lib/quotePath";
 import { refreshMovers } from "@/lib/movers/warm";
 import { refreshVerdicts } from "@/lib/verdicts/warm"; // TODAY-VERDICTS: the verdicts-ledger step
+import { refreshFundamentalsOverlay } from "@/lib/screener/liveOverlay"; // P1-1: the pages-bundle overlay pre-warm
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -115,6 +116,22 @@ export async function POST(req: NextRequest) {
   const { of } = parsed;
   const slice = rotate ? rotateSlice(of) : parsed.slice;
   const mine = universe.filter((_, i) => i % of === slice);
+
+  // P1-1 (pages-bundle overlay pre-warm): slice 0 of each scheduled tick
+  // also advances the ONE shared live-fundamentals overlay
+  // (lib/screener/liveOverlay — the same store every list surface and the
+  // stock detail page resolve through). The retired GitHub cron carried
+  // this leg (quotes-warm.yml -> POST /api/ingest/fundamentals); the
+  // EventBridge warm loop only pings the slices, so after the cutover the
+  // overlay had NO scheduled caller and the initial SSR render of a list
+  // surface popped from seed to live values once the page bundle's own
+  // refresh filled its (previously per-bundle) Map. Fire-and-forget: the
+  // refresh is politeness-bounded (60 s gap, 12 symbols per tick) and
+  // never blocks or fails the price tick.
+  if (slice === 0) {
+    void refreshFundamentalsOverlay().catch(() => {});
+  }
+
 
   // Equity slice: the existing claim+bulk path, chunked so one slice's
   // wall time stays bounded even when the whole universe is stale.

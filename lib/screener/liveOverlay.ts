@@ -44,11 +44,37 @@ interface OverlayEntry {
   fetchedAt: number;
 }
 
-const overlay = new Map<string, OverlayEntry>();
+/**
+ * P1-1 (pages-bundle overlay pre-warm): the overlay state lives on
+ * globalThis, NOT at module scope. Next.js instantiates a server module
+ * once PER BUNDLE — the ingest route handler and the page SSR bundles do
+ * not share module instances — so a module-level Map gave every bundle its
+ * OWN overlay: a pre-warm written through the ingest route's bundle never
+ * reached the pages, and the initial SSR render popped from seed to live
+ * values once the page bundle's private Map filled itself. The repo's
+ * established pattern for cross-bundle server state (lib/health/probe.ts,
+ * lib/registry/providerHealth.ts): one globalThis-held store.
+ */
+interface OverlayState {
+  overlay: Map<string, OverlayEntry>;
+  refreshInFlight: Promise<number> | null;
+  lastRefreshAt: number;
+  cursor: number;
+}
 
-let refreshInFlight: Promise<number> | null = null;
-let lastRefreshAt = 0;
-let cursor = 0;
+const g = globalThis as unknown as { __rishiFundamentalsOverlay?: OverlayState };
+
+function state(): OverlayState {
+  if (!g.__rishiFundamentalsOverlay) {
+    g.__rishiFundamentalsOverlay = {
+      overlay: new Map<string, OverlayEntry>(),
+      refreshInFlight: null,
+      lastRefreshAt: 0,
+      cursor: 0,
+    };
+  }
+  return g.__rishiFundamentalsOverlay;
+}
 
 /** Universe order: founder-curated large caps first, then the registry. */
 function universe(): string[] {
@@ -69,29 +95,29 @@ async function refreshBatch(): Promise<number> {
   const now = Date.now();
   // Pick the next batch: expired entries first, then never-fetched.
   const expired = syms.filter((s) => {
-    const e = overlay.get(s);
+    const e = state().overlay.get(s);
     return !e || now - e.fetchedAt > OVERLAY_TTL_MS;
   });
   if (expired.length === 0) return 0;
   const batch: string[] = [];
   for (let i = 0; i < syms.length && batch.length < REFRESH_BATCH_SIZE; i++) {
-    const sym = syms[(cursor + i) % syms.length];
+    const sym = syms[(state().cursor + i) % syms.length];
     if (expired.includes(sym) && !batch.includes(sym)) batch.push(sym);
   }
-  cursor = (cursor + batch.length) % Math.max(syms.length, 1);
+  state().cursor = (state().cursor + batch.length) % Math.max(syms.length, 1);
   let ok = 0;
   for (const sym of batch) {
     try {
       const fund = await fetchFullFundamentals(sym);
       if (fund && fund.source !== 'static') {
-        overlay.set(sym, { fund, fetchedAt: Date.now() });
+        state().overlay.set(sym, { fund, fetchedAt: Date.now() });
         ok += 1;
       }
     } catch {
       // A failed scrape is a miss, not a seed downgrade — leave as-is.
     }
   }
-  lastRefreshAt = Date.now();
+  state().lastRefreshAt = Date.now();
   return ok;
 }
 
@@ -102,14 +128,16 @@ async function refreshBatch(): Promise<number> {
  */
 export function refreshFundamentalsOverlay(): Promise<number> {
   const now = Date.now();
-  if (refreshInFlight) return refreshInFlight;
-  if (now - lastRefreshAt < REFRESH_MIN_GAP_MS) {
+  const inflight = state().refreshInFlight;
+  if (inflight) return inflight;
+  if (now - state().lastRefreshAt < REFRESH_MIN_GAP_MS) {
     return Promise.resolve(0);
   }
-  refreshInFlight = refreshBatch().finally(() => {
-    refreshInFlight = null;
+  const p = refreshBatch().finally(() => {
+    state().refreshInFlight = null;
   });
-  return refreshInFlight;
+  state().refreshInFlight = p;
+  return p;
 }
 
 /**
@@ -123,23 +151,23 @@ export async function refreshSymbols(symbols: readonly string[]): Promise<number
     try {
       const fund = await fetchFullFundamentals(sym);
       if (fund && fund.source !== 'static') {
-        overlay.set(sym, { fund, fetchedAt: Date.now() });
+        state().overlay.set(sym, { fund, fetchedAt: Date.now() });
         ok += 1;
       }
     } catch {
       // A failed scrape is a miss, not a seed downgrade — leave as-is.
     }
   }
-  lastRefreshAt = Date.now();
+  state().lastRefreshAt = Date.now();
   return ok;
 }
 
 /** Current overlay size (diagnostics + ingest status). */
 export function fundamentalsOverlayStats(): { size: number; lastRefreshAt: number | null; refreshing: boolean } {
   return {
-    size: overlay.size,
-    lastRefreshAt: lastRefreshAt || null,
-    refreshing: refreshInFlight !== null,
+    size: state().overlay.size,
+    lastRefreshAt: state().lastRefreshAt || null,
+    refreshing: state().refreshInFlight !== null,
   };
 }
 
@@ -149,7 +177,7 @@ export function fundamentalsOverlayStats(): { size: number; lastRefreshAt: numbe
  */
 export function overlaySnapshot(): Map<string, FullFundamentals> {
   const out = new Map<string, FullFundamentals>();
-  for (const [sym, e] of overlay) out.set(sym, e.fund);
+  for (const [sym, e] of state().overlay) out.set(sym, e.fund);
   return out;
 }
 

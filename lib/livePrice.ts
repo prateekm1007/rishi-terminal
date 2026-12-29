@@ -791,6 +791,23 @@ const FRED_SERIES: Record<string, string> = {
   US30Y:  'DGS30',
 };
 
+/**
+ * #619 P1 / professional-data diagnosis 2026-12-29: the CBOE treasury
+ * yield indices on Yahoo — the FRESH source for the US yields. The FRED
+ * CSV endpoint times out from the ECS egress (verified 2026-12-29 from
+ * both ECS and the ops sandbox), so that lane serves day-old stored
+ * rows at best and never refreshes. The Yahoo indices quote the yield in
+ * percentage points directly and answer in ~70 ms (all verified 200).
+ * US2Y has NO Yahoo symbol (no 2-year index exists) — it keeps the FRED/
+ * stored lane only, honestly.
+ */
+export const YAHOO_YIELD_SYMBOLS: Record<string, string> = {
+  US3MTB: '^IRX',
+  US5Y:   '^FVX',
+  US10Y:  '^TNX',
+  US30Y:  '^TYX',
+};
+
 // India G-Sec yield curve (RBI reference via Yahoo Finance bond fund proxy)
 const INDIA_GSEC_ETF: Record<string, string> = {
   IN2YS:   '0P0001JM69.BO',
@@ -846,7 +863,7 @@ const BOND_YIELDS_STATIC: Record<string, number> = {
 // Bond yield cache — `observedAt` is the ORIGINAL upstream observation
 // time (FRED's own DATE column) so cache replays preserve provenance
 // instead of substituting the cache-fill time (corrective gate 3).
-const bondYieldCache: Record<string, { yield: number; change: number | null; changePercent24h: number | null; observedAt: string | null; fetchedAt: number }> = {};
+const bondYieldCache: Record<string, { yield: number; change: number | null; changePercent24h: number | null; observedAt: string | null; fetchedAt: number; source: "yahoo" | "fred-csv" }> = {};
 const BOND_CACHE_TTL = 300_000; // 5 minutes
 
 /**
@@ -892,7 +909,32 @@ async function fetchUSBondYield(symbol: string): Promise<{ price: number; change
     // never the cache-fill time.
     // C36: FRED's change is an absolute delta in yield POINTS (pp) —
     // changePercent24h stays null; a percent display must not alias it.
-    return { price: cached.yield, change: cached.change, changePercent24h: null, source: "fred-csv", status: "CACHED", observedAt: cached.observedAt };
+    return { price: cached.yield, change: cached.change, changePercent24h: null, source: cached.source ?? "fred-csv", status: "CACHED", observedAt: cached.observedAt };
+  }
+
+  // #619 P1 (professional-data diagnosis 2026-12-29): Yahoo FIRST — the
+  // CBOE yield indices answer in ~70 ms while the FRED CSV endpoint times
+  // out from the ECS egress entirely. The index quotes the yield in
+  // percentage points directly; the change is the pp delta (C36: never a
+  // percent alias).
+  const yahooYield = YAHOO_YIELD_SYMBOLS[symbol];
+  if (yahooYield) {
+    try {
+      const y = await fetchYahooQuote(yahooYield);
+      if (y && typeof y.price === "number" && Number.isFinite(y.price) && y.price > 0) {
+        bondYieldCache[symbol] = { yield: y.price, change: y.change, changePercent24h: null, observedAt: y.observedAt, fetchedAt: now, source: "yahoo" };
+        return {
+          price: y.price,
+          change: y.change,
+          changePercent24h: null,
+          source: "yahoo",
+          status: "LIVE",
+          observedAt: y.observedAt,
+        };
+      }
+    } catch {
+      // fall through to the FRED lane
+    }
   }
 
   const fredSeries = FRED_SERIES[symbol];
@@ -919,7 +961,7 @@ async function fetchUSBondYield(symbol: string): Promise<{ price: number; change
             // possible without ever fabricating a timestamp.
             const fredDate = last.split(',')[0]?.trim();
             const observedAt = fredDate && /^\d{4}-\d{2}-\d{2}$/.test(fredDate) ? fredDate : null;
-            bondYieldCache[symbol] = { yield: yieldVal, change, changePercent24h: null, observedAt, fetchedAt: now };
+            bondYieldCache[symbol] = { yield: yieldVal, change, changePercent24h: null, observedAt, fetchedAt: now, source: "fred-csv" };
             console.log(`[FRED] ${symbol} -> ${yieldVal}%`);
             // FRED's daily series publishes the previous business day's
             // close; a row dated before today is a REPLAY of that close, not a
@@ -952,7 +994,7 @@ async function fetchUSBondYield(symbol: string): Promise<{ price: number; change
   if (fredSeries) {
     const stored = await fetchStoredFredYield(fredSeries);
     if (stored) {
-      bondYieldCache[symbol] = { yield: stored.value, change: null, changePercent24h: null, observedAt: stored.observedAt, fetchedAt: now };
+      bondYieldCache[symbol] = { yield: stored.value, change: null, changePercent24h: null, observedAt: stored.observedAt, fetchedAt: now, source: "fred-csv" };
       return { price: stored.value, change: null, changePercent24h: null, source: "fred-csv", status: "CACHED", observedAt: stored.observedAt };
     }
   }
@@ -983,7 +1025,7 @@ async function fetchIndiaBondYield(symbol: string): Promise<{ price: number; cha
       change: null,
       changePercent24h: null,
       observedAt: storedYield.observedAt,
-      fetchedAt: now,
+      fetchedAt: now, source: "fred-csv",
     };
     return {
       price: storedYield.value,
@@ -1015,7 +1057,7 @@ async function fetchIndiaBondYield(symbol: string): Promise<{ price: number; cha
         const liveYield = Number((staticYield + yieldChange).toFixed(3));
         // Corrective gate 3: the ETF's own observation time is NOT the
         // observation time of this DERIVED yield — store null, never now.
-        bondYieldCache[symbol] = { yield: liveYield, change: yieldChange, changePercent24h: null, observedAt: null, fetchedAt: now };
+        bondYieldCache[symbol] = { yield: liveYield, change: yieldChange, changePercent24h: null, observedAt: null, fetchedAt: now, source: "yahoo" };
         console.log(`[India-Bond] ${symbol} -> ${liveYield}% (ETF proxy)`);
         // T47: static base + inverse ETF change = DERIVED, never LIVE.
         return { price: liveYield, change: yieldChange, changePercent24h: null, source: "yahoo-etf-proxy", status: "DERIVED", observedAt: null };

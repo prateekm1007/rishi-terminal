@@ -44,10 +44,10 @@ function YieldSpark({ yields }: { yields: Array<{ tenor: string; value: number }
   );
 }
 
-export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<string, PriceData> | null }) {
+export function HomeMarketCards({ initialPrices, initialMacro = null }: { initialPrices?: Record<string, PriceData> | null; initialMacro?: LiveMacro | null }) {
   const symbols = useMemo(() => INDEX_ROWS.map((r) => r.sym), []);
   const { prices } = useLivePrices(symbols, 60000, initialPrices);
-  const [macro, setMacro] = useState<LiveMacro | null>(null);
+  const [macro, setMacro] = useState<LiveMacro | null>(initialMacro); // SSR seed (2026-12-29): the server render carries the macro
   const [mood, setMood] = useState<MarketMoodScore | null>(null);
 
   useEffect(() => {

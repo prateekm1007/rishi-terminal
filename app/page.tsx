@@ -45,7 +45,8 @@ import { readVerdictsToday, readTrackingState } from '@/lib/verdicts/store'; // 
 import { rankVerdictTopBuy, rankVerdictShortRadar } from '@/lib/verdicts/rank'; // TODAY-NIFTY: the ledger-sourced panel rankings
 import { readIndexStripSnapshot } from '@/lib/markets/indexStripStore'; // INDEXSTRIP: the index strip's snapshot (the same cache-read class, Y1-safe)
 import { indexStripFallbackFace } from '@/lib/markets/indexStrip'; // AUDIT 2026-12-27: one NIFTY 50 level per page
-import { TodayPanel } from '@/components/dashboard/TodayPanel'; // DEMO-4 + LIVE-TODAY + TODAY-MOVERS: the honest Today view (server component, zero JS)
+import { TodayPanel } from '@/components/dashboard/TodayPanel';
+import { fetchLiveMacro } from '@/lib/macro/liveMacroServer'; // DEMO-4 + LIVE-TODAY + TODAY-MOVERS: the honest Today view (server component, zero JS)
 import { EMPTY_HOME_NEWS_BENTO, loadHomeNewsBento } from '@/lib/news/homeBento';
 import { TICKER_SYMS, TOP_CRYPTO, WORLD_MARKETS } from '@/lib/dashboardSymbols';
 import { STOCKS } from '@/data/stocks';
@@ -97,6 +98,12 @@ export default async function Page() {
     : null;
 
   // U2: the SSR snapshot covers exactly the symbols the dashboard renders —
+  // #619 P1 (professional-data diagnosis 2026-12-29): the macro rides the
+  // SERVER render (one fail-closed read; the cards keep their honest
+  // placeholder states on failure) so the home yield-curve/mood cards
+  // paint numbers on the FIRST byte.
+  const initialMacro = await fetchLiveMacro().catch(() => null);
+
   // the list lives in lib/dashboardSymbols (one source of truth with the
   // client component), plus the rotating rankings symbols below.
   const initialPrices = await initialPriceSnapshot([
@@ -180,6 +187,7 @@ export default async function Page() {
         indices={indices}
         indexStripFallback={indexStripFallback}
         initialPrices={initialPrices}
+        initialMacro={initialMacro}
         universeCount={Object.keys(STOCKS).length}
       />
       <DashboardClient

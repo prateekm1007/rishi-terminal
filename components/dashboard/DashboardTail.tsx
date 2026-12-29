@@ -519,8 +519,11 @@ export function DashboardTail({ prices, rankingsEnabled, stockOfDay, sodCommenta
         <SectionHeader title={'🌐 ' + t('dashboard2.sections.allMarkets')} />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px,1fr))', gap: '14px' }}>
           {MARKETS.map(({ href, icon, label, desc }) => (
-            <Link href={href} key={href} style={{ textDecoration: 'none' }}>
-              <div style={{ ...card(), textAlign: 'center', padding: '28px 16px', cursor: 'pointer' }}
+            <Link href={href} key={href} style={{ textDecoration: 'none', display: 'block', height: '100%' }}>
+              {/* P0-PARITY: every card stretches to the row's tallest card —
+                  unequal one-line vs two-line descriptions used to leave the
+                  All Markets cards ragged. */}
+              <div style={{ ...card(), textAlign: 'center', padding: '28px 16px', cursor: 'pointer', height: '100%' }}
                 onMouseEnter={e => {
                   (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(212,175,55,0.4)';
                   (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-3px)';

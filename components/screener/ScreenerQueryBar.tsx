@@ -17,6 +17,7 @@
 // mode that produced them — a saved screen replays in expression mode.
 
 import { useCallback, useEffect, useState } from 'react';
+import { useSupabaseAuth } from '@/components/auth/AuthProvider';
 import type { ScreenerPickerRow } from '@/lib/transport/slimWire';
 
 interface SavedScreen {
@@ -61,26 +62,35 @@ export function ScreenerQueryBar({ onQueryResult }: Props) {
   const [saved, setSaved] = useState<SavedScreen[]>([]);
   const [saveName, setSaveName] = useState('');
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
-  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  // P0-PARITY (live audit 2026-12-29): the signed-in state is the root
+  // layout's Supabase session (AuthProvider), not a probe request. The bar
+  // used to GET /api/screens on every mount and read its 401 as "signed
+  // out" — every anonymous visitor's console logged "Failed to load resource:
+  // 401". An anonymous visitor now issues NO request; the server route is
+  // unchanged and still answers 401 to a direct anonymous call (fail closed).
+  const { user, loading: authLoading } = useSupabaseAuth();
 
   const loadSaved = useCallback(async () => {
+    if (!user) {
+      setSaved([]);
+      return;
+    }
     try {
       const res = await fetch('/api/screens');
       if (res.status === 401) {
-        setSignedIn(false);
+        // The session ended between the gate and this answer.
         setSaved([]);
         return;
       }
       const data = await res.json();
       if (data.ok) {
-        setSignedIn(true);
         setSaved(data.screens);
       }
     } catch {
       // Network hiccup: leave the list as-is (the panel shows nothing
       // misleading — an empty list only appears after a 200).
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     // Async deferral: setState only ever runs in the fetch continuation,
@@ -318,7 +328,7 @@ export function ScreenerQueryBar({ onQueryResult }: Props) {
           ) : (
             <code style={{ color: 'var(--text-muted)' }}>{active}</code>
           )}
-          {signedIn && (
+          {user && (
             <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
               <input
                 value={saveName}
@@ -348,7 +358,7 @@ export function ScreenerQueryBar({ onQueryResult }: Props) {
         </div>
       )}
 
-      {signedIn === false && (
+      {!authLoading && !user && (
         <div style={{ marginTop: 10, fontSize: 11, color: 'var(--text-muted)' }}>
           Sign in to save screens. Queries and CSV export work without an account.
         </div>

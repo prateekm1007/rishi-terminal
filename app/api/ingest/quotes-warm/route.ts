@@ -236,12 +236,18 @@ export async function POST(req: NextRequest) {
     }
   }
   revalidatePaths.push("/");
+  // P0-PARITY: /commodities rides the same 60 s regeneration contract —
+  // its ISR layout peeks the GOLD / SILVER / WTI / BRENT cache rows the
+  // ticks above just wrote, so the first byte matches the home ticker
+  // instead of rendering "— UNAVAILABLE" until the client fetch lands.
+  revalidatePaths.push("/commodities");
   for (const p of revalidatePaths) {
     revalidatePath(p);
   }
   const pingTargets: string[] = [
     ...quick.map((sym) => `/stock/${encodeURIComponent(sym)}`),
     "/",
+    "/commodities",
   ];
   if (pingTargets.length > 0) {
     const origin = req.nextUrl.origin;

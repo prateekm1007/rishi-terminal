@@ -8,6 +8,7 @@ import { WorldMarketsGrid } from '../../components/markets/WorldMarketsGrid';
 import Link from 'next/link';
 import { useLanguage } from '../../lib/language';
 import { computePulseMood, breadthCountsFace } from '../../lib/pulse/mood';
+import { selectMarketMood } from '../../lib/pulse/marketMood';
 import { formatSignedPctSmart } from '../../lib/pulse/pctFormat';
 import {
   MACRO_REGIME as MACRO_REGIME_EN,
@@ -116,17 +117,6 @@ function getPct(x: any): number {
   if (typeof x.pChange === 'number') return x.pChange;
   if (typeof x.change === 'number' && typeof x.price === 'number' && x.price !== 0) return (x.change / x.price) * 100;
   return 0;
-}
-
-/** AUDIT P0: the mood's index leg must distinguish "unobserved" (null)
- *  from a real 0% move — getPct's 0 default is for the other consumers. */
-function getPctObserved(x: any): number | null {
-  if (!x) return null;
-  if (typeof x.changePercent === 'number') return x.changePercent;
-  if (typeof x.percentChange === 'number') return x.percentChange;
-  if (typeof x.pChange === 'number') return x.pChange;
-  if (typeof x.change === 'number' && typeof x.price === 'number' && x.price !== 0) return (x.change / x.price) * 100;
-  return null;
 }
 
 function clamp(n: number, lo: number, hi: number) {
@@ -430,15 +420,15 @@ export default function MarketPulsePage() {
   }, [prices, breadth, hist30d]);
 
   const mood = useMemo(() => {
-    // AUDIT P0: with no current breadth ratio and no observed index move
-    // the mood is unavailable (score null) — never a default NEUTRAL 50.
-    // The descriptive readout strings live in lib/pulse/mood.ts.
-    const computed = computePulseMood({
-      adRatio: safeNum(breadth?.breadth?.advanceDeclineRatio),
-      niftyChangePct: getPctObserved(prices?.['NIFTY50']),
-    });
+    // P0-PARITY: the SAME selector the home page's Market Mood card reads
+    // (lib/pulse/marketMood.ts — NSE constituent advances/declines), so
+    // /pulse and / print one score for one breadth payload. AUDIT P0 holds:
+    // with no observed constituent A/D the mood is unavailable (score null)
+    // — never a default NEUTRAL 50. The descriptive readout strings live in
+    // lib/pulse/mood.ts.
+    const computed = computePulseMood(selectMarketMood(breadth));
     return { mood: computed.label, score: computed.score, color: computed.color, description: computed.description };
-  }, [breadth, prices]);
+  }, [breadth]);
 
   const dynamicStances = useMemo(() => PHILOSOPHER_STANCES.map((ph: any) => ({
     ...ph,
@@ -513,7 +503,7 @@ export default function MarketPulsePage() {
           <div>
             <h1 className="page-title" style={{ color: 'var(--accent-gold)' }}>
               🌐 {t('pulse.title')}
-              <span style={{ fontSize: 10, color: 'var(--text-muted)', marginLeft: 12, fontFamily: 'var(--font-mono)' }}>· Macro indicators: editorial reference; reserves / current account / 10Y G-Sec overlay live World Bank + FRED stored observations (— until stored) — as-of shown per row</span>
+              <span className="page-title-note">· Macro indicators: editorial reference; reserves / current account / 10Y G-Sec overlay live World Bank + FRED stored observations (— until stored) — as-of shown per row</span>
             </h1>
             <p className="page-subtitle">
               {t('pulse.subtitle')}
@@ -549,6 +539,14 @@ export default function MarketPulsePage() {
               </div>
               <div style={{ marginTop: 6, fontSize: 12, color: 'var(--text-muted)' }}>Macro Regime: {regime.label || 'Not established'}</div>
               <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 6 }}>{regime.sublabel}</div>
+              {/* P0-PARITY: the regime description and its historical analog
+                  used to render ONLY in a second "CURRENT MACRO REGIME" card
+                  under the lens bar — a duplicate of this banner. That card
+                  is gone; both lines now live here, so no content was lost. */}
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6, marginTop: 6 }}>{regime.description}</div>
+              <div style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 4 }}>
+                {t('pulse.macro.historicalAnalog')}: {regime.historicalAnalog} ({regime.analogPeriod})
+              </div>
             </div>
 
             <div style={{ textAlign: 'right' }}>
@@ -659,18 +657,10 @@ export default function MarketPulsePage() {
         {/* MACRO */}
         {tab === 'macro' && (
           <div>
-            <div className="card-unified" style={{ borderColor: 'var(--border-gold)', marginBottom: 24 }}>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 6, fontFamily: 'var(--font-mono)' }}>{t('pulse.currentMacroRegime')}</div>
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: 20, color: 'var(--accent-gold)', letterSpacing: 2, fontWeight: 700 }}>
-                {regime.label}
-              </div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>{regime.sublabel}</div>
-              <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7, marginTop: 14 }}>{regime.description}</div>
-              <div style={{ marginTop: 14, fontSize: 11, color: 'var(--text-muted)' }}>
-                {t('pulse.macro.historicalAnalog')}: {regime.historicalAnalog} ({regime.analogPeriod})
-              </div>
-            </div>
-
+            {/* P0-PARITY: the duplicate "CURRENT MACRO REGIME" card that stood
+                here (below the lens bar) is removed — the regime banner above
+                the lens bar now carries its label, sublabel, description and
+                historical analog. The indicator grid below is unchanged. */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12, marginBottom: 24 }}>
               {MACRO_INDICATORS_LIVE.map((ind: any) => (
                 <div key={ind.label} className="card-unified" style={{ padding: 16 }}>

@@ -8,6 +8,18 @@ import type { PriceData } from '@/hooks/useLivePrices';
 
 // Round-5 audit (finding 18): client pages cannot export metadata —
 // this server layout carries the per-route title/description.
+//
+// P0-PARITY (founder order, 29 Dec 2026): this route is ISR (60 s — the
+// same cadence as the home page). It was static, so the quote-cache peek
+// below was baked {} at build time and never regenerated: every KPI tile
+// and grid card rendered "— UNAVAILABLE" on first paint while the home
+// ticker strip carried the same GOLD / SILVER / WTI rows from the same
+// `quote_cache` table (live probe at main @ 818502d8). With ISR the peek
+// runs at REGENERATION, never per request; the build-time prerender stays
+// hermetic (initialPriceSnapshot returns {} during `next build`), and every
+// served row keeps its own observation time and CACHED state — nothing is
+// fetched from a vendor in the render path (the Y1 contract).
+export const revalidate = 60;
 export const metadata = routeMetadata({
   path: "/commodities",
   title: "Commodities — gold, silver, crude, base metals | Rishi Terminal",

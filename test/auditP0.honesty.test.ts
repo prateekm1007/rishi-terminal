@@ -7,6 +7,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { computePulseMood } from "@/lib/pulse/mood";
+import { selectMarketMood } from "@/lib/pulse/marketMood";
 import { GET as historyBreadth } from "@/app/api/history/breadth/route";
 
 function text(path: string) {
@@ -14,24 +15,32 @@ function text(path: string) {
 }
 
 describe("AUDIT P0 — pulse mood needs current inputs", () => {
-  it("is unavailable (no score) when breadth and index change are both missing", () => {
-    const mood = computePulseMood({ adRatio: null, niftyChangePct: null });
+  // P0-PARITY (founder order, 29 Dec 2026): the pulse mood is the ONE shared
+  // selector (lib/pulse/marketMood.ts — NSE constituent advances/declines),
+  // the same score the home Market Mood card prints. The honesty rule this
+  // block has always pinned is unchanged: no observed inputs ⇒ no score.
+  // What changed: a sector-index ratio or an index move ALONE is not
+  // constituent A/D, so it no longer scores (the retired two-leg formula
+  // printed 75 / 60 from those single legs).
+  it("is unavailable (no score) when NSE constituent advances/declines are not observed", () => {
+    const sectorRatioAndIndexMoveOnly = {
+      breadth: { advances: 2, declines: 0, advanceDeclineRatio: 2 },
+      nifty: { changePct: 1 },
+    };
+    const mood = computePulseMood(selectMarketMood(null));
     expect(mood.available).toBe(false);
     expect(mood.score).toBeNull();
     expect(mood.label).toBe("UNAVAILABLE");
+    const fromSectorOnly = computePulseMood(selectMarketMood(sectorRatioAndIndexMoveOnly));
+    expect(fromSectorOnly.available).toBe(false);
+    expect(fromSectorOnly.score).toBeNull();
   });
 
-  it("scores from a current breadth ratio when one is present", () => {
-    const mood = computePulseMood({ adRatio: 2, niftyChangePct: null });
+  it("scores from current constituent advances/declines when observed", () => {
+    const mood = computePulseMood(selectMarketMood({ equityBreadth: { advances: 28, declines: 12 } }));
     expect(mood.available).toBe(true);
-    expect(mood.score).toBe(75);
+    expect(mood.score).toBe(70);
     expect(mood.label).toBe("BULLISH");
-  });
-
-  it("scores from a current index move when breadth is missing", () => {
-    const mood = computePulseMood({ adRatio: null, niftyChangePct: 1 });
-    expect(mood.available).toBe(true);
-    expect(mood.score).toBe(60);
   });
 });
 

@@ -557,7 +557,11 @@ const [beta, setBeta] = useState<number | null>(null);
       </div>
 
       {/* Metrics Row 2 */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
+      {/* P0-PARITY: six cards in a fixed 3-column grid (two equal rows). The
+          old auto-fit layout gave 5 columns at common widths and orphaned
+          "MACRO REGIME FIT" alone on row 3. Breakpoints live in globals.css
+          (.lab-kpi-grid). */}
+      <div className="lab-kpi-grid" style={{ gap: 16 }}>
         <div style={card}>
           <div style={label}>Today P&L</div>
           <div style={{ fontSize: 22, fontWeight: 700, color: plColor(totals.todayPL), fontFamily: 'monospace' }}>

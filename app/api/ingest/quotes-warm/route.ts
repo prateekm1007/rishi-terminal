@@ -58,6 +58,7 @@ import {
   serveQuote,
 } from "@/lib/quotePath";
 import { refreshMovers } from "@/lib/movers/warm";
+import { refreshIndexStrip } from "@/lib/markets/indexStripWarm"; // #619 P1-6: the strip lost its scheduled driver at the cutover
 import { refreshVerdicts } from "@/lib/verdicts/warm"; // TODAY-VERDICTS: the verdicts-ledger step
 
 export const dynamic = "force-dynamic";
@@ -121,6 +122,15 @@ export async function POST(req: NextRequest) {
   const { of } = parsed;
   const slice = rotate ? rotateSlice(of) : parsed.slice;
   const mine = universe.filter((_, i) => i % of === slice);
+
+  // #619 P1-6 (parallel-lane finding): the index strip lost its scheduled
+  // driver at the EventBridge cutover. Slice 0 of each tick kicks its
+  // coalesced refresh (lib/markets/indexStripWarm — NSE allIndices +
+  // BSE realtime, the strip's own licensed sources). Fire-and-forget: a
+  // dead leg is the strip's honest absent row and never fails the tick.
+  if (slice === 0) {
+    void refreshIndexStrip().catch(() => {});
+  }
 
   // Equity slice: the existing claim+bulk path, chunked so one slice's
   // wall time stays bounded even when the whole universe is stale.

@@ -54,7 +54,7 @@ export default function TermsPage() {
               permission letter Ref. No. NSE/MD/DATA/PERM/2026/0847 (13 October 2026) — public
               display, commercial use and derived figures authorised; attribution &quot;Source: NSE&quot;
               appears wherever it or a derived figure is shown. Yahoo Finance endpoints (fallback
-              quotes and historical series) and CoinGecko (crypto) are unofficial, delayed public
+              quotes and historical series) and CoinGecko (crypto) are delayed public
               sources with no data contract, and may be delayed or incomplete. Analytical values
               derived from our static reference datasets are illustrative placeholders. We label
               the provenance of displayed values, and

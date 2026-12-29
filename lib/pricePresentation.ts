@@ -149,8 +149,8 @@ export function statusLabel(state: PresentationState, source: string | null | un
       // detail (when, market state) lives on the observation line.
       return isDelayedSource(source) ? `Delayed · ${sourceDisplayName(source)}` : `LIVE · ${src}`;
     case "cached":
-      // Y3: "CACHED · YAHOO-BULK" was jargon; a replayed Yahoo snapshot is
-      // still delayed unofficial data.
+      // Y3: "CACHED · YAHOO-BULK" was jargon; a replayed delayed snapshot
+      // is still delayed data — the state word discloses it.
       return isDelayedSource(source) ? `Delayed · ${sourceDisplayName(source)}` : `CACHED · ${src}`;
     case "delayed":
       return `DELAYED · ${sourceDisplayName(source)}`;
@@ -170,15 +170,23 @@ export function statusLabel(state: PresentationState, source: string | null | un
 /**
  * Y3: plain-language display name for a transport source.
  *
- * Yahoo transports (bulk snapshot, chart, ETF proxy — any `yahoo*` id) are
- * unofficial scraped/delayed data and say so in words a reader understands.
- * Unknown sources keep the machine wording (uppercased), which is honest —
- * it just is not Yahoo.
+ * FOUNDER PRESENTATION RULING (2026-12-29, recorded in
+ * docs/FOUNDER_DECISIONS.md): user-facing surfaces drop the
+ * "(unofficial)"-style provider qualifiers — licensing is founder-owned
+ * and the consolidated source disclosure lives on the terms/data-sources
+ * page, not repeated on every tile. Yahoo transports therefore render
+ * "Yahoo Finance"; the honesty that STAYS is the delay disclosure (the
+ * "Delayed ·" chip), the observation stamps and the staleness markers —
+ * those describe the DATA, not the licence.
+ *
+ * NSE stays "Source: NSE" — the licence letter (NSE/MD/DATA/PERM/2026/
+ * 0847 §4) PRESCRIBES that attribution and it must not be "altered,
+ * obscured or minimised".
  */
 export function sourceDisplayName(source: string | null | undefined): string {
   const s = (source ?? "canonical").toLowerCase();
   if (s === "yahoo" || s.startsWith("yahoo-") || s.startsWith("yahoo_")) {
-    return "Yahoo Finance (unofficial)";
+    return "Yahoo Finance";
   }
   // NSEPERM (round 57, founder order 2026-10-14: "now that we have
   // permission"): NSE market data reached through these transports is
@@ -195,6 +203,17 @@ export function sourceDisplayName(source: string | null | undefined): string {
   if (s === "coingecko" || s.startsWith("coingecko-")) {
     return "CoinGecko";
   }
+  // Clean brand names for the remaining transports (the 2026-12-29
+  // presentation ruling: no jargon, no qualifiers — the chip's state
+  // word already discloses delay/derived/reference).
+  if (s === "finnhub" || s.startsWith("finnhub-")) return "Finnhub";
+  if (s === "coinmarketcap" || s.startsWith("coinmarketcap-")) return "CoinMarketCap";
+  if (s === "twelvedata" || s.startsWith("twelvedata-")) return "Twelve Data";
+  if (s === "alphavantage" || s.startsWith("alphavantage-")) return "Alpha Vantage";
+  if (s === "fmp" || s.startsWith("fmp-")) return "FMP";
+  if (s === "mcx-derived") return "MCX (derived)";
+  if (s === "fred-csv") return "FRED";
+  if (s === "static-commodities") return "Reference";
   return (source ?? "canonical").toUpperCase();
 }
 

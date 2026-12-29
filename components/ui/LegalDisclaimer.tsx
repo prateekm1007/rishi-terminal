@@ -44,8 +44,8 @@ function dataSourceLine(pathname: string): string {
   // (letter NSE/MD/DATA/PERM/2026/0847); Yahoo fallback quotes remain
   // unofficial, delayed. Never assert licence state from copy alone.
   return priceScoresPublic()
-    ? 'Equity data: NSE India quote API under licence (Source: NSE) with unofficial, delayed Yahoo Finance fallback and history where labelled; fundamentals seeded illustratively where marked.'
-    : 'Equity data: unofficial, delayed quotes from NSE India / Yahoo Finance endpoints where labelled LIVE; fundamentals seeded illustratively where marked.';
+    ? 'Equity data: NSE India quote API under licence (Source: NSE) with delayed Yahoo Finance fallback and history where labelled; fundamentals seeded illustratively where marked.'
+    : 'Equity data: delayed quotes from NSE India / Yahoo Finance endpoints where labelled LIVE; fundamentals seeded illustratively where marked.';
 }
 
 /**

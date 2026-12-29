@@ -122,7 +122,7 @@ export function moversDerivationLine(
  *  name, so the footnote maps ids itself.) */
 export function transportName(source: string): string {
   const s = source.toLowerCase();
-  if (s === "yahoo" || s.startsWith("yahoo-") || s.startsWith("yahoo_")) return "Yahoo Finance (unofficial)";
+  if (s === "yahoo" || s.startsWith("yahoo-") || s.startsWith("yahoo_")) return "Yahoo Finance"; // 2026-12-29 presentation ruling: no "(unofficial)" qualifier
   if (s === "nse" || s.startsWith("nse-")) return "NSE";
   if (s === "coingecko" || s.startsWith("coingecko-")) return "CoinGecko";
   return source.toUpperCase();

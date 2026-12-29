@@ -33,21 +33,26 @@ describe("G4 — Screener.in removed from the legal surfaces", () => {
     // branches must exist — the licensed NSE branch and the unresolved
     // fallback — and neither may name Screener.in. "unofficial, delayed"
     // still describes the Yahoo fallback inside the licensed branch.
+    // FOUNDER PRESENTATION RULING (2026-12-29, docs/FOUNDER_DECISIONS.md)
+    // supersedes G4 round-23's "unofficial, delayed" wording on the legal
+    // surfaces: the "(unofficial)" qualifier is retired product-wide; the
+    // DELAY disclosure stays (it describes the data, not the licence).
     const licensed = src.split("\n").find((l) => l.includes("NSE India quote API under licence"));
-    const fallback = src.split("\n").find((l) => l.includes("unofficial, delayed quotes from NSE India"));
+    const fallback = src.split("\n").find((l) => l.includes("delayed quotes from NSE India"));
     expect(licensed, "the licensed branch must exist (register-driven)").toBeDefined();
     expect(fallback, "the unresolved-register fallback branch must exist").toBeDefined();
     expect(licensed!).not.toContain("Screener.in");
     expect(fallback!).not.toContain("Screener.in");
-    expect(licensed!).toMatch(/unofficial/i); // the Yahoo fallback clause
-    expect(licensed!).toMatch(/delayed/i);
+    expect(licensed!).not.toMatch(/unofficial/i); // retired by the 2026-12-29 ruling
+    expect(licensed!).toMatch(/delayed/i); // the honest delay disclosure stays
   });
 
   it("/terms names no Screener.in as an upstream source and says unofficial, delayed", () => {
     const src = read("app/terms/page.tsx");
     expect(src).not.toContain("Screener.in");
-    // The data-accuracy section must describe the actual behavior.
-    expect(src).toMatch(/unofficial/i);
+    // The data-accuracy section must describe the actual behavior. The
+    // 2026-12-29 presentation ruling retired "unofficial"; "delayed" stays.
+    expect(src).not.toMatch(/unofficial/i);
     expect(src).toMatch(/delayed/i);
     // The provenance-labelling sentence stays (the live/reference/
     // unavailable distinction is part of the same truth).

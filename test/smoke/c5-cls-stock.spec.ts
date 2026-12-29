@@ -3,7 +3,7 @@
  *
  * Founder Round-16 C5 (Lighthouse, mobile): /stock/BANKBARODA CLS 0.053 —
  * the Lighthouse layout-shift trace names the cause: the price tile's
- * observation line ("Delayed · Yahoo Finance (unofficial)") and the 52W
+ * observation line ("Delayed · Yahoo Finance") and the 52W
  * range bar render only once the client price fetch lands, so the tile
  * GROWS and pushes the whole content-wrapper down.
  *
@@ -59,7 +59,7 @@ test("stock page: late price attribution does not shift layout (CLS < 0.01)", as
   // price tile really did receive the late observation.
   await expect(page.locator("main.shell-main")).toBeVisible();
   const sawAttribution = await page.evaluate(() =>
-    document.body.innerText.includes("Yahoo Finance (unofficial)"),
+    document.body.innerText.includes("Yahoo Finance"),
   );
   expect(sawAttribution).toBe(true);
 

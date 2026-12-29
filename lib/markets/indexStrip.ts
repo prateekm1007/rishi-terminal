@@ -287,7 +287,7 @@ export function indexStripFallbackFace(
   };
 }
 
-/** "yahoo-bulk" → "Source: Yahoo Finance (unofficial)"; already-prefixed
+/** "yahoo-bulk" → "Source: Yahoo Finance"; already-prefixed
  *  labels pass through unchanged. */
 function attributionLabel(source: string): string {
   const display = sourceDisplayName(source);

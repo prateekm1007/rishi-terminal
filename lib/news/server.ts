@@ -306,6 +306,26 @@ function extractTag(xml: string, tag: string): string {
   return content;
 }
 
+// P4-SECONDARY-ROUTES: snippet backfill. The normaliser parsed only
+// <description>; when a feed leaves it empty (ET video items carry
+// <![CDATA[]]>) or omits it, other text fields the SAME item carries were
+// dropped. This reads them THROUGH (no page scrape — only the item XML the
+// aggregator already fetched). A present <description> is returned verbatim,
+// so every existing summary and the item count path are unchanged.
+// Live probe 2026-12-30 (30 feeds): no reachable feed carried one of these on
+// an item that lacked <description> — the backfill is wired for when one does.
+const SNIPPET_FALLBACK_TAGS = ['media:description', 'content:encoded', 'dc:description', 'summary', 'atom:summary'];
+
+export function extractSnippetXml(itemXml: string): string {
+  const primary = extractTag(itemXml, 'description');
+  if (primary) return primary;
+  for (const tag of SNIPPET_FALLBACK_TAGS) {
+    const alt = extractTag(itemXml, tag);
+    if (alt) return alt;
+  }
+  return '';
+}
+
 // W4.1.5 (master brief PR-W4): token/stem matching, not raw substrings.
 // The pre-fix `t.includes(w)` counted 'up' inside "group"/"update" as a
 // positive hit — a cyberattack headline could read BULLISH. A lexicon
@@ -396,7 +416,7 @@ async function fetchFeed(feed: typeof RSS_FEEDS[0]): Promise<LiveNewsItem[]> {
       const itemXml = closeIdx !== -1 ? chunk.slice(0, closeIdx) : chunk;
 
       const title = extractTag(itemXml, 'title');
-      const desc = extractTag(itemXml, 'description').slice(0, 350);
+      const desc = extractSnippetXml(itemXml).slice(0, 350);
       const pubDate = extractTag(itemXml, 'pubDate') || extractTag(itemXml, 'dc:date');
 
       // Extract link with raw regex to avoid URL stripping in extractTag

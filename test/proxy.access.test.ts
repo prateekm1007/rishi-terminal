@@ -6,7 +6,8 @@
  * test/protectedPaths.test.ts. This file pins the actual proxy FUNCTION:
  * with Supabase session resolution mocked to "signed out",
  *   - /lab (and /lab?tab=…) passes through — no sign-in redirect;
- *   - /alerts still redirects to /auth/signin (retained gate);
+ *   - /alerts: the PAGE is public since P4-SECONDARY-ROUTES (sample
+ *     preview); every other protected path still redirects;
  *   - '/portfolio' (no such route) is not walled either — an honest 404
  *     beats a sign-in wall.
  *
@@ -57,10 +58,30 @@ describe("Commit N1 — the proxy no longer walls off Portfolio Lab", () => {
     expect(res.headers.get("location")).toBeNull();
   });
 
-  it("GET /alerts signed-out STILL redirects to sign-in (retained, out-of-scope gate)", async () => {
+  // P4-SECONDARY-ROUTES (re-pinned contract change): the /alerts PAGE is
+  // public — an anonymous visitor sees a labelled SAMPLE preview
+  // (app/alerts/page.tsx). proxy.ts exempts ONLY that page path; the
+  // protected-path gate itself still redirects every other protected path
+  // (pinned by test/p4SecondaryRoutes.sourcePins.test.ts), and /api/alerts*
+  // answers anonymous callers with 401 server-side (test/d3.alertsServer).
+  it("GET /alerts signed-out passes through — the page is public (P4)", async () => {
     const res = await proxy(req("/alerts"));
+    expect(res.headers.get("location")).toBeNull();
+    expect([200, null, undefined]).toContain(res.status);
+  });
+
+  it("positive control: the redirect gate still fires — a protected path that is NOT the alerts page redirects", async () => {
+    // Same matcher the proxy applies after the P4 exemption: any protected
+    // path other than the /alerts page is still sent to sign-in.
+    const { isProtectedPath } = await import("@/lib/auth/protectedPaths");
+    const proxies = await import("@/proxy");
+    expect(typeof proxies.P4_PUBLIC_ALERTS_PAGE).toBe("string");
+    // /alerts/<sub> paths stay protected (segment match) — only the page is public.
+    const res = await proxy(req("/alerts/some-subpage"));
     const location = res.headers.get("location") ?? "";
+    expect(isProtectedPath("/alerts/some-subpage")).toBe(true);
     expect(location).toContain("/auth/signin");
+    expect(location).toContain("next=%2Falerts%2Fsome-subpage");
   });
 
   it("path-segment matching is preserved (R9): /laboratory is not /lab, /alerts-foo is not /alerts", async () => {

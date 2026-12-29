@@ -1,0 +1,215 @@
+200  desktop /alerts        h=1108   console=0 pageerr=0 failedReq=4 bad4xx5xx=0
+     FAILED  GET http://localhost:3104/stocks?_rsc=JF0E-R0oFR3BR0MY :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/rishis?_rsc=JF0E-R0oFR3BR0MY :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/stocks?_rsc=9ZC8VOswwzw7omIf :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/rishis?_rsc=9ZC8VOswwzw7omIf :: net::ERR_ABORTED
+     | Sample rules — illustration, not active
+     · {"text":"SAMPLE Sample rules — illustration, not ","x":340,"y":305,"w":760,"h":423,"clippedRight":false,"right":1100}
+200  desktop /rishis        h=1422   console=0 pageerr=0 failedReq=3 bad4xx5xx=0
+     FAILED  GET http://localhost:3104/stocks?_rsc=Thbzsb6ezhOiAwXp :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/alerts?_rsc=Thbzsb6ezhOiAwXp :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/alerts?_rsc=_7f1AyF5W5ttXrRc :: net::ERR_ABORTED
+     | Where does this framework have blind spots?
+     | ⚔️ Live Debate Arena
+     | BLIND SPOT
+     | BLIND SPOT
+     · {"text":"⚔️ Live Debate Arena SIMULATED personas ","x":28,"y":375,"w":1384,"h":450,"clippedRight":false,"right":1412}
+200  desktop /pricing       h=1231   console=1 pageerr=0 failedReq=5 bad4xx5xx=0
+     CONSOLE [warning] The resource http://localhost:3104/_next/static/chunks/048f9dd7kz5kv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+     FAILED  GET http://localhost:3104/stocks?_rsc=bME4Q4px3YJ1rAzL :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/alerts?_rsc=bME4Q4px3YJ1rAzL :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/rishis?_rsc=bME4Q4px3YJ1rAzL :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/alerts?_rsc=4uavnN5mX1q-K87W :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/stocks?_rsc=4uavnN5mX1q-K87W :: net::ERR_ABORTED
+     | 10m Bar Replay (Story ↔ Pro)
+200  desktop /lab           h=1166   console=0 pageerr=0 failedReq=6 bad4xx5xx=0
+     FAILED  GET http://localhost:3104/stocks?_rsc=nYt5IVJKmqZVPrBG :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/alerts?_rsc=nYt5IVJKmqZVPrBG :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/rishis?_rsc=nYt5IVJKmqZVPrBG :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/alerts?_rsc=ZrJ5VoaZ0mb_Tnrm :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/stocks?_rsc=ZrJ5VoaZ0mb_Tnrm :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/rishis?_rsc=ZrJ5VoaZ0mb_Tnrm :: net::ERR_ABORTED
+     | Your Portfolio is Empty
+200  desktop /news          h=17777  console=0 pageerr=0 failedReq=6 bad4xx5xx=0
+     FAILED  GET http://localhost:3104/stocks?_rsc=ZT0-uqATtlNBUI5v :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/alerts?_rsc=ZT0-uqATtlNBUI5v :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/rishis?_rsc=ZT0-uqATtlNBUI5v :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/alerts?_rsc=6P1f3JukG51t9aLB :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/stocks?_rsc=6P1f3JukG51t9aLB :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/rishis?_rsc=6P1f3JukG51t9aLB :: net::ERR_ABORTED
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+200  mobile  /alerts        h=1109   console=0 pageerr=0 failedReq=0 bad4xx5xx=0
+     | Sample rules — illustration, not active
+     · {"text":"SAMPLE Sample rules — illustration, not ","x":36,"y":313,"w":318,"h":532,"clippedRight":false,"right":354}
+200  mobile  /rishis        h=2205   console=0 pageerr=0 failedReq=0 bad4xx5xx=0
+     | Where does this framework have blind spots?
+     | ⚔️ Live Debate Arena
+     | BLIND SPOT
+     | BLIND SPOT
+     · {"text":"⚔️ Live Debate Arena SIMULATED personas ","x":24,"y":420,"w":342,"h":1232,"clippedRight":false,"right":366}
+200  mobile  /pricing       h=1843   console=0 pageerr=0 failedReq=2 bad4xx5xx=0
+     FAILED  GET http://localhost:3104/rishis?_rsc=bME4Q4px3YJ1rAzL :: net::ERR_ABORTED
+     FAILED  GET http://localhost:3104/rishis?_rsc=4uavnN5mX1q-K87W :: net::ERR_ABORTED
+     | 10m Bar Replay (Story ↔ Pro)
+200  mobile  /lab           h=1167   console=0 pageerr=0 failedReq=0 bad4xx5xx=0
+     | Your Portfolio is Empty
+200  mobile  /news          h=49443  console=0 pageerr=0 failedReq=0 bad4xx5xx=0
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →
+     | Ask Rishi →

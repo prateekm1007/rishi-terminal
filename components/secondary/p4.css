@@ -1,0 +1,159 @@
+/* P4-SECONDARY-ROUTES: secondary-route polish (news twist, rishis chips +
+   debate arena, lab shield/conviction, alerts sample preview). Scoped by class
+   prefix p4-; app/globals.css is a hot file and is never touched. */
+
+/* ── /rishis: the send button is a solid Emerald pill ── */
+.p4-send-pill {
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: none;
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+  background: #059669; /* emerald-600 */
+  color: #ffffff;
+  box-shadow: 0 0 0 1px rgba(6, 95, 70, 0.35);
+}
+.p4-send-pill:hover:not(:disabled) { background: #047857; }
+.p4-send-pill:disabled { background: var(--bg-elevated); color: var(--text-muted); cursor: not-allowed; box-shadow: none; }
+
+/* ── /rishis: starter prompt chips ── */
+.p4-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-primary, var(--border));
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-family: monospace;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.p4-chip:hover { border-color: var(--accent-gold, var(--gold)); color: var(--text-primary); }
+.p4-chip:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── /rishis: Live Debate Arena ── */
+.p4-arena {
+  border: 1px solid var(--border-subtle, var(--border));
+  border-radius: 12px;
+  background: var(--bg-surface, var(--bg-secondary));
+  padding: 16px 20px;
+  margin: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.p4-arena-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.p4-arena-card {
+  border: 1px solid var(--border-primary, var(--border));
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: var(--bg-card, var(--bg-primary));
+  min-width: 0;
+}
+.p4-arena-label {
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.p4-arena-text { font-size: 12px; line-height: 1.6; color: var(--text-secondary); margin-bottom: 10px; overflow-wrap: anywhere; }
+.p4-arena-text.p4-muted { color: var(--text-muted); font-style: italic; }
+.p4-arena-select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary, var(--border));
+  color: var(--text-primary);
+  font-family: monospace;
+}
+.p4-arena-source { font-size: 9.5px; color: var(--text-muted); font-family: monospace; margin-top: 6px; overflow-wrap: anywhere; }
+.p4-arena-input {
+  flex: 1;
+  min-width: 200px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  background: var(--bg-card, var(--bg-primary));
+  border: 1px solid var(--border-primary, var(--border));
+  color: var(--text-primary);
+}
+.p4-reply { border-left: 3px solid var(--accent-gold, var(--gold)); padding: 8px 12px; margin: 0; white-space: pre-wrap; font-size: 12.5px; line-height: 1.6; color: var(--text-primary); }
+.p4-prov { font-size: 9px; color: var(--text-muted); font-family: monospace; margin-top: 4px; }
+.p4-note { font-size: 10px; color: var(--text-muted); font-family: monospace; line-height: 1.5; }
+
+/* ── /news: Reveal the twist ── */
+.p4-twist {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0 0 8px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: monospace;
+  color: var(--accent-gold, var(--accent));
+  letter-spacing: 0.3px;
+}
+.p4-twist:hover { text-decoration: underline; }
+.p4-twist-body { font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin: 0 0 10px; overflow-wrap: anywhere; }
+.p4-ask { font-size: 11px; font-weight: 700; font-family: monospace; color: var(--accent-green, var(--accent)); text-decoration: none; white-space: nowrap; }
+.p4-ask:hover { text-decoration: underline; }
+
+/* ── /lab: shield + conviction ── */
+.p4-shield-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; align-items: center; }
+.p4-shield-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); font-family: monospace; }
+.p4-legend { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; font-family: monospace; color: var(--text-secondary); }
+.p4-legend li { display: flex; align-items: center; gap: 8px; }
+.p4-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; background: var(--swatch, var(--border-primary)); }
+.p4-unavailable { color: var(--text-muted); font-size: 10px; letter-spacing: 1px; }
+.p4-callout {
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--text-muted);
+  border: 1px dashed var(--border-primary, var(--border));
+  border-radius: 6px;
+  padding: 4px 10px;
+  display: inline-block;
+}
+.p4-conviction { width: 100%; border-collapse: collapse; font-size: 12px; font-family: monospace; }
+.p4-conviction th, .p4-conviction td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border-subtle, var(--border)); }
+.p4-conviction th { color: var(--text-muted); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
+.p4-conviction td.p4-na { color: var(--text-muted); font-style: italic; }
+
+/* ── /alerts: sample preview ── */
+.p4-sample {
+  border: 1px dashed var(--border-primary, var(--border));
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-top: 24px;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.p4-sample-tag {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 8px;
+}

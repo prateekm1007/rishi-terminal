@@ -1,0 +1,8 @@
+> tsx scripts/bundleBudget.ts
+
+── bundleBudget (200 kB budgets — founder-confirmed in Round-15 B4; first-load = scripts a module-capable browser downloads, nomodule polyfills excluded) ──
+route                first-load   budget   ratchet   verdict
+/                       155.8 kB    200 kB   159.1 kB   OK  (10 scripts)
+/stocks                 159.2 kB    200 kB   162.9 kB   OK  (10 scripts)
+/stock/[symbol]         170.5 kB    200 kB   171.2 kB   OK  (12 scripts)
+Ratchet: fails on increase beyond +2 kB, and the 200 kB hard budget stays fatal alongside it (C3, founder Round 16).

@@ -12,6 +12,10 @@ import { NewsItem } from '../../data/news';
 import { fetchAllNews, formatAbsoluteNewsTime, isPublicNewsItem, sanitizeNewsText, LiveNewsItem } from '../../lib/newsApi';
 import { minutesAgoFromPubDate } from '../../lib/news/classify';
 import { useLanguage } from '../../lib/language';
+// P4-SECONDARY-ROUTES: per-card "Reveal the twist" (reveals ONLY the
+// snippet the feed carried) + an Ask-Rishi link on every card.
+import { askRishiHref, twistRevealState } from '../../lib/news/twist';
+import '../../components/secondary/p4.css';
 type Region   = 'ALL' | 'INDIA' | 'GLOBAL' | 'CRYPTO' | 'SPORTS';
 type Category = 'All' | 'Markets' | 'Economy' | 'Earnings' | 'Tech' | 'Regulation' | 'Corporate' | 'Crypto' | 'Sports' | 'Cricket' | 'IPL';
 
@@ -77,6 +81,14 @@ function NewsCard({ news, saved, toggleSave, t }: {
 }) {
   const router  = useRouter();
   const isSaved = saved.includes(news.id);
+  // P4-SECONDARY-ROUTES: the toggle expands the card's OWN summary beyond its
+  // 3-line clamp (the clamped snippet above stays exactly as before). It is
+  // offered only when the feed carried a real snippet long enough to be cut —
+  // never when the "summary" is the headline repeated or a link description.
+  const [revealed, setRevealed] = useState(false);
+  const twist = twistRevealState(news);
+  const askHref = askRishiHref(news.headline);
+  const showTwist = twist.available && (news.summary ?? '').length > 160;
 
   const handleClick = () => {
     if (news.url && news.url !== '#') {
@@ -143,8 +155,16 @@ function NewsCard({ news, saved, toggleSave, t }: {
           sanitizeNewsText(news.headline)
         )}
       </h3>
+      {showTwist && (
+        <button type="button" className="p4-twist" aria-expanded={revealed} data-testid="news-twist-toggle"
+          onClick={e => { e.stopPropagation(); setRevealed(v => !v); }}>
+          {revealed ? `${t('news.hideTwist')} ▴` : `${t('news.revealTwist')} ▾`}
+        </button>
+      )}
       {news.summary && news.summary !== news.headline && news.summary.length > 30 && (
-        <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 10, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{sanitizeNewsText(news.summary)}</p>
+        revealed && showTwist
+          ? <p className="p4-twist-body" data-testid="news-twist-body" style={{ display: '-webkit-box', WebkitLineClamp: 'unset', WebkitBoxOrient: 'vertical', overflow: 'visible' }}>{sanitizeNewsText(news.summary)}</p>
+          : <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 10, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{sanitizeNewsText(news.summary)}</p>
       )}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
         <div style={{ display: 'flex', gap: 8, fontSize: 10, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
@@ -159,6 +179,11 @@ function NewsCard({ news, saved, toggleSave, t }: {
             (verified against the route's response type), so the `any`-cast
             access was always undefined and the chips could never render.
             Deleted, not typed (rule 17). */}
+          {/* P4-SECONDARY-ROUTES: Ask-Rishi link on every card (the /chat
+              prefill is another phase's — this only carries the question). */}
+          <Link href={askHref} className="p4-ask" data-testid="news-ask-rishi" onClick={e => e.stopPropagation()} style={{ marginLeft: 12 }}>
+            {t('news.askRishi')} →
+          </Link>
       </div>
     </div>
   );

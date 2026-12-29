@@ -1,0 +1,6 @@
+
+> rishi-terminal@0.1.0 routeAudit
+> node scripts/routeIntegrityAudit.mjs
+
+routeIntegrity: 86 filesystem routes · 109 internal hrefs scanned
+routeIntegrity: PASS — every internal link resolves to a real route

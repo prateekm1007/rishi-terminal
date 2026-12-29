@@ -11,6 +11,9 @@ import { resolveTickerSymbol } from '@/lib/registry/registryAudit';
  * Verified against node_modules/next/dist/docs: in Next.js 16 the
  * `middleware` file convention is deprecated and renamed to `proxy`.
  */
+/** P4-SECONDARY-ROUTES: the ONE page the redirect exempts (see below). */
+export const P4_PUBLIC_ALERTS_PAGE = '/alerts';
+
 export async function proxy(request: NextRequest) {
   // ── U5 (founder round 6): unknown stock symbols return a REAL 404. ──
   // The page component calls notFound(), but the segment's loading.tsx
@@ -57,11 +60,16 @@ export async function proxy(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
 
   // Protected routes: signed-out users are sent to sign-in.
-  // R9: match on PATH SEGMENTS — a prefix like '/alerts' must not also
-  // match '/alerts-foo', redirecting legitimate public pages.
-  // Founder decision 2026-10-02: /lab is PUBLIC (the Portfolio Lab is
-  // browser-local data; no sign-in required) — see lib/auth/protectedPaths.
-  const isProtected = isProtectedPath(pathname);
+  // P4-SECONDARY-ROUTES: the /alerts PAGE is public for anonymous visitors —
+  // it renders a clearly-labelled SAMPLE rule preview and a Sign-In CTA
+  // (app/alerts/page.tsx decides by session). ONLY that page path is exempted
+  // from the redirect BELOW; the protected-path gate itself is untouched, and
+  // /api/alerts* was never in this list — each handler refuses an anonymous
+  // caller with 401 server-side (fail closed). lib/auth/protectedPaths is a
+  // hot file and still lists '/alerts'; this exemption is the one documented
+  // place where the page and the list disagree.
+  const alertsPage = pathname === '/alerts' || pathname === '/alerts/'; // === P4_PUBLIC_ALERTS_PAGE
+  const isProtected = isProtectedPath(pathname) && !alertsPage;
   if (!user && isProtected) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = '/auth/signin';

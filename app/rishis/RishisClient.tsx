@@ -5,6 +5,19 @@ import Link from 'next/link';
 import { ALL_RISHIS } from '../../lib/chat/personas';
 import { CHAT_NOTICES, readChatReply } from '../../lib/chat/failureNotice';
 import SeedDataBanner from '../../components/shared/SeedDataBanner';
+// P4-SECONDARY-ROUTES: starter chips + Live Debate Arena layer on top of
+// the existing chat; every existing element above is unchanged.
+import DebateArena from '../../components/secondary/DebateArena';
+import type { DebateCard } from '../../lib/investors/debateCards';
+import { useLanguage } from '../../lib/language';
+import '../../components/secondary/p4.css';
+
+/** Starter prompts that prefill the ask box (not persona-flavoured sentences). */
+const P4_STARTER_PROMPTS: Array<{ key: string; text: string }> = [
+  { key: 'rishis.starter1', text: 'Explain your scoring framework with one concrete example' },
+  { key: 'rishis.starter2', text: 'Where does this framework have blind spots?' },
+  { key: 'rishis.starter3', text: 'How would this framework read a bank or a lender?' },
+];
 
 
 interface Message {
@@ -36,7 +49,8 @@ const RANK_COLORS: Record<string, string> = {
   Master: 'var(--info-cyan)',
 };
 
-export default function ChatWithRishisPage({ providerOnline: initialOnline = false }: { providerOnline?: boolean }) {
+export default function ChatWithRishisPage({ providerOnline: initialOnline = false, debateCards }: { providerOnline?: boolean; debateCards?: Record<string, DebateCard> }) {
+  const { t } = useLanguage();
   const [providerOnline, setProviderOnline] = useState(initialOnline);
   useEffect(() => {
     let cancelled = false;
@@ -60,6 +74,15 @@ export default function ChatWithRishisPage({ providerOnline: initialOnline = fal
     };
   }, []);
   const [selectedRishi, setSelectedRishi] = useState(ALL_RISHIS[0]);
+  // P4-SECONDARY-ROUTES: chips prefill the ask box (three starters); the
+  // arena's documented cards come from the server page.
+  const prefills = P4_STARTER_PROMPTS.map(p => t(p.key));
+  const debateCardsSafe = debateCards ?? {};
+  const fill = (text: string) => {
+    setInput(text);
+    setError(null);
+    setTimeout(() => inputRef.current?.focus(), 100);
+  };
   const [chatHistories, setChatHistories]   = useState<ChatHistory>({});
   const [input, setInput]                   = useState('');
   const [isLoading, setIsLoading]           = useState(false);
@@ -179,6 +202,7 @@ export default function ChatWithRishisPage({ providerOnline: initialOnline = fal
   const rankColor = RANK_COLORS[selectedRishi.rank] || 'var(--text-secondary)';
 
   return (
+    <>
     <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 160px)', background: 'var(--bg-canvas)', color: 'var(--text-primary)', overflow: 'hidden' }}>
       <SeedDataBanner suffix="persona cards are simulated frameworks, not live market observations" />
       <div style={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'hidden' }}>
@@ -401,6 +425,12 @@ export default function ChatWithRishisPage({ providerOnline: initialOnline = fal
 
         {/* Input */}
         <div style={{ padding: '14px 20px', borderTop: '1px solid var(--border-primary)', background: 'var(--bg-secondary)' }}>
+          {/* P4-SECONDARY-ROUTES: three starter prompt chips that prefill the box. */}
+          <div data-testid="starter-chips" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+            {prefills.map((text, i) => (
+              <button key={i} type="button" className="p4-chip" disabled={isLoading} onClick={() => fill(text)}>{text}</button>
+            ))}
+          </div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end' }}>
             <textarea
               ref={inputRef}
@@ -420,13 +450,8 @@ export default function ChatWithRishisPage({ providerOnline: initialOnline = fal
             <button
               onClick={sendMessage}
               disabled={isLoading || !input.trim() || !providerOnline}
-              style={{
-                padding: '10px 22px', borderRadius: 8, fontWeight: 700, fontSize: 13,
-                background: isLoading || !input.trim() || !providerOnline ? 'var(--bg-elevated)' : 'var(--btn-bg)',
-                color: isLoading || !input.trim() || !providerOnline ? 'var(--text-muted)' : 'var(--btn-fg)',
-                border: 'none', cursor: isLoading || !input.trim() || !providerOnline ? 'not-allowed' : 'pointer',
-                transition: 'all 0.2s', whiteSpace: 'nowrap', height: 'fit-content',
-              }}
+              className="p4-send-pill"
+              style={{ height: 'fit-content' }}
             >
               {isLoading ? '...' : 'Send →'}
             </button>
@@ -452,5 +477,9 @@ export default function ChatWithRishisPage({ providerOnline: initialOnline = fal
         ::-webkit-scrollbar-thumb { background: var(--border-primary); border-radius: 2px; }
       `}</style>
     </div>
+    {/* P4-SECONDARY-ROUTES: Live Debate Arena — layered BELOW the chat, which
+        keeps its exact fixed-height layout above (nothing hidden/regressed). */}
+    <DebateArena cards={debateCardsSafe} ids={ALL_RISHIS.map(r => r.id)} providerOnline={providerOnline} />
+    </>
   );
 }

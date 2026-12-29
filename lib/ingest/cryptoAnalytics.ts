@@ -159,6 +159,25 @@ function cgKey(): string {
   return (process.env.COINGECKO_DEMO_API_KEY ?? process.env.COINGECKO_API_KEY ?? "").trim();
 }
 
+/**
+ * LICENSING RECONCILIATION (founder directive 2026-12-29): an API key
+ * proves ACCESS, not commercial display rights. The CoinGecko Demo terms
+ * are attribution-only and grant no commercial use (register row
+ * `coingecko-crypto-public`: publicSurface false — "this lane never
+ * persists or newly serves CoinGecko data" on a public surface), and the
+ * paid-plan-vs-CMC decision (FOUNDER_DECISIONS OA-3) is still open. The
+ * Demo-history indicators (RSI/MACD/SMA/Bollinger from the 365-day
+ * market_chart, plus the CoinGecko markets fallback and ATH) therefore
+ * stay OUT of public analytics until commercial rights are documented:
+ * the operator sets COINGECKO_COMMERCIAL_LICENSE_CONFIRMED to the exact
+ * string "true" in the same change that archives the commercial
+ * instrument (C26). CMC quote-level and global fields are unaffected —
+ * the CMC Basic tier's commercial-use rights are documented in-register.
+ */
+export function coingeckoCommercialRightsConfirmed(): boolean {
+  return process.env.COINGECKO_COMMERCIAL_LICENSE_CONFIRMED === "true";
+}
+
 // ---------------------------------------------------------------------------
 // CMC per-coin quotes (one call for every symbol): price, 24h change,
 // market cap, 24h volume — the quote-level fields from the SAME
@@ -217,7 +236,10 @@ async function fetchCmcQuotes(): Promise<Record<string, CmcQuoteRow> | null> {
 // ---------------------------------------------------------------------------
 async function fetchMarkets(): Promise<Record<string, MarketsRow> | null> {
   if (marketsCache && Date.now() - marketsCache.ts < MARKETS_TTL_MS) return marketsCache.data;
-  const key = cgKey();
+  // 2026-12-29 rights gate (see coingeckoCommercialRightsConfirmed): the
+  // public analytics surface does not newly serve CoinGecko data without
+  // documented commercial rights.
+  const key = coingeckoCommercialRightsConfirmed() ? cgKey() : "";
   if (!key) return null;
   const ids = Object.values(COINGECKO_IDS).join(",");
   const url = `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${ids}&price_change_percentage=24h%2C7d`;
@@ -257,7 +279,10 @@ function sma(closes: number[], period: number): number | null {
 async function fetchCoinHistoryAnalytics(symbol: string, now: number): Promise<CryptoCoinAnalytics | null> {
   const cached = coinCache.get(symbol);
   if (cached && now - cached.ts < COIN_TTL_MS) return cached.data;
-  const cg = cgKey();
+  // 2026-12-29 rights gate: without documented commercial rights the
+  // CoinGecko lanes (markets fallback, ATH, 365-day history indicators)
+  // stay dark on this PUBLIC surface — the key alone is not a rights claim.
+  const cg = coingeckoCommercialRightsConfirmed() ? cgKey() : "";
   const id = COINGECKO_IDS[symbol];
   // AUDIT 2026-12-27 (production coverage): a row is served whenever ANY
   // lane can serve ANY field — the CoinGecko key being absent (or its

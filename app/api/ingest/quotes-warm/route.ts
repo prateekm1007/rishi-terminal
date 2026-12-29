@@ -170,22 +170,23 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Non-equity tiles ride slice 0 only (small fixed set, no partitioning).
-  // The set itself is quotePath.nonEquityTileSymbols — the SAME derivation
-  // /api/health counts as its coverage denominator (Rule 14).
+  // Non-equity tiles warm on EVERY tick (#619 P1-6: the minute-cadence
+  // scheduler lane keeps the index/crypto/gold tiles under two minutes
+  // old intraday — the old slice-0-only ride left SENSEX fifteen minutes
+  // stale, stamped 10:00 at a 10:16 read). The set itself is
+  // quotePath.nonEquityTileSymbols — the SAME derivation /api/health
+  // counts as its coverage denominator (Rule 14).
   let tileWrites = 0;
   let tilesServed = 0;
   let tileMisses = 0;
-  if (slice === 0) {
-    for (const sym of nonEquityTileSymbols()) {
-      const q = await serveQuote(sym);
-      if (q) {
-        tilesServed++;
-        // serveQuote maps a this-request revalidation to status LIVE.
-        if (q.status === "LIVE") tileWrites++;
-      } else {
-        tileMisses++;
-      }
+  for (const sym of nonEquityTileSymbols()) {
+    const q = await serveQuote(sym);
+    if (q) {
+      tilesServed++;
+      // serveQuote maps a this-request revalidation to status LIVE.
+      if (q.status === "LIVE") tileWrites++;
+    } else {
+      tileMisses++;
     }
   }
 
@@ -301,11 +302,11 @@ export async function POST(req: NextRequest) {
   // above deliberately does NOT log (nothing was ingested). ISR60: the
   // quick set's writes and misses are folded into the same row — one
   // ingestion per tick, whatever it warmed.
-  const totalMisses = misses + quickMisses + (slice === 0 ? tileMisses : 0);
+  const totalMisses = misses + quickMisses + tileMisses;
   await logIngestion({
     job_name: "quotes_warm",
     status: totalMisses > 0 ? "partial" : "success",
-    records_out: upstreamWrites + quickUpstreamWrites + (slice === 0 ? tileWrites : 0),
+    records_out: upstreamWrites + quickUpstreamWrites + tileWrites,
     source: "quotes-cache-warmer",
     started_at,
   });
@@ -317,7 +318,7 @@ export async function POST(req: NextRequest) {
     universe: universe.length,
     inSlice: mine.length,
     equities: { upstreamWrites, served, misses },
-    tiles: slice === 0 ? { upstreamWrites: tileWrites, served: tilesServed, misses: tileMisses } : { skipped: "non-zero slice" },
+    tiles: { upstreamWrites: tileWrites, served: tilesServed, misses: tileMisses },
     isr60: {
       quick: { upstreamWrites: quickUpstreamWrites, served: quickServed, misses: quickMisses },
       revalidated: revalidatePaths.length,

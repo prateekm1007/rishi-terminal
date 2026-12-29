@@ -227,9 +227,11 @@ describe("Y2 — slice partitioning (deterministic, exhaustive, exclusive)", () 
     const body = await res.json();
     expect(body.inSlice).toBe(3);
     expect(got).toEqual(["BBB", "EEE", "HHH"]);
-    // non-zero slices never warm tiles
-    expect(body.tiles).toEqual({ skipped: "non-zero slice" });
-    expect(serveQuoteMock).not.toHaveBeenCalled();
+    // #619 P1-6: non-zero slices DO warm tiles now (every tick) — serveQuote
+    // is unmocked here so they count as misses in the honest report.
+    expect(body.tiles.served).toBe(0);
+    expect(body.tiles.misses).toBe(nonEquityTileSymbols().length);
+    expect(serveQuoteMock).toHaveBeenCalledTimes(nonEquityTileSymbols().length);
   });
 
   it("defaults to the whole universe in one request (slice=0&of=1)", async () => {
@@ -296,16 +298,20 @@ describe("Y2 — honesty of the warm report", () => {
     expect(body.equities.served).toBe(10);
   });
 
-  it("tiles ride slice 0 only, through serveQuote, with the canonical tile set", async () => {
+  // #619 P1-6: the contract CHANGED — tiles warm on EVERY tick (the old
+  // slice-0-only ride left SENSEX fifteen minutes stale intraday; the
+  // minute-cadence scheduler lane now carries the tiles under two minutes
+  // of age). Same derivation as before: quotePath.nonEquityTileSymbols.
+  it("tiles warm on EVERY tick (any slice), through serveQuote, with the canonical tile set", async () => {
     serveQuoteMock.mockResolvedValue({ price: 1, status: "CACHED" });
-    await POST(warmReq("?slice=0&of=2"));
+    await POST(warmReq("?slice=1&of=2")); // a NON-zero slice still warms tiles
     const warmed = serveQuoteMock.mock.calls.map((c) => c[0]);
     expect(warmed.sort()).toEqual([...nonEquityTileSymbols()].sort());
     // determinism: same derivation every call (one source of truth, Rule 14)
     expect(nonEquityTileSymbols()).toEqual(nonEquityTileSymbols());
-    const res2 = await POST(warmReq("?slice=1&of=2"));
-    const body2 = await res2.json();
-    expect(body2.tiles).toEqual({ skipped: "non-zero slice" });
+    const body1 = await POST(warmReq("?slice=1&of=2")).then(r => r.json());
+    expect(body1.tiles.served).toBe(nonEquityTileSymbols().length);
+    expect(body1.tiles.skipped).toBeUndefined();
   });
 
   it("tile misses are reported, not fabricated", async () => {

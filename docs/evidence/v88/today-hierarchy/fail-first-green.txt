@@ -1,0 +1,17 @@
+# GREEN run — same four files, same expectations, FINAL tree
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy
+
+
+ Test Files  4 passed (4)
+      Tests  39 passed (39)
+   Start at  01:28:39
+   Duration  1.55s (transform 66%, import 20%, tests 11%, setup 2%, worker 1%)
+
+    Isolate  4 workers spawned · ~92ms startup each (spawn + environment, per file)
+             at least ~277ms faster with isolate: false — reuses workers across files instead of one per file
+
+EXIT=0

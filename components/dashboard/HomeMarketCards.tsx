@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useLivePrices, type PriceData } from "@/hooks/useLivePrices";
 import { tickerRowFace } from "@/lib/markets/sourcedRow";
@@ -8,6 +8,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import type { LiveMacro } from "@/lib/macro/liveMacro";
 import { selectMarketMood, type MarketMoodScore } from "@/lib/pulse/marketMood";
 import { EconomistLens } from "@/components/dashboard/p1/EconomistLens";
+import { TodayHeading } from "@/components/dashboard/p1/TodayHeading";
 import "./p1-today.css"; // P1-GLOBAL-COMMAND: equal-height top row + lens styles
 
 const INDEX_ROWS = [
@@ -46,7 +47,20 @@ function YieldSpark({ yields }: { yields: Array<{ tenor: string; value: number }
   );
 }
 
-export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<string, PriceData> | null }) {
+export function HomeMarketCards({
+  initialPrices,
+  children,
+}: {
+  initialPrices?: Record<string, PriceData> | null;
+  /**
+   * v88 Today hierarchy: the panel's sections between the three KPI cards
+   * and the Economist Lens. The lens reads THIS component's macro state (no
+   * third fetcher), so it renders last here — anchored lowest — with the
+   * intermediate sections passed through this slot. Layout only: the fetch,
+   * the retry ladder, the selector and the yield derivation are untouched.
+   */
+  children?: ReactNode;
+}) {
   const symbols = useMemo(() => INDEX_ROWS.map((r) => r.sym), []);
   const { prices } = useLivePrices(symbols, 60000, initialPrices);
   const [macro, setMacro] = useState<LiveMacro | null>(null);
@@ -130,8 +144,8 @@ export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<stri
   return (
     <>
     <div className="home-bento-row p1-top-row" data-home-top-row>
-      <section className="bento-card" data-home-indices>
-        <div className="kpi-label">India Benchmarks</div>
+      <section className="bento-card" data-home-indices aria-labelledby="today-heading-india-benchmarks">
+        <TodayHeading id="today-heading-india-benchmarks" title="today.indiaBenchmarks" purpose="today.indiaBenchmarksPurpose" />
         <div style={{ display: "grid", gap: 10, marginTop: 8 }}>
           {INDEX_ROWS.map((row) => {
             const face = tickerRowFace(prices[row.sym], { usd: row.usd });
@@ -153,8 +167,12 @@ export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<stri
         </div>
       </section>
 
-      <section className="bento-card" data-home-mood>
-        <div className="kpi-label">Market Mood</div>
+      <section className="bento-card" data-home-mood aria-labelledby="today-heading-market-mood">
+        {/* v88: the card's derivation sentence (advances vs declines,
+            separate from Council Consensus — both labels kept) is the
+            section's purpose line, worded for both the scored and the
+            unavailable state; the state line stays with the value. */}
+        <TodayHeading id="today-heading-market-mood" title="today.marketMood" purpose="today.marketMoodPurpose" />
         {mood === null ? (
           <>
             <div className="kpi-value" style={{ marginTop: 12 }}>—</div>
@@ -167,15 +185,12 @@ export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<stri
           <>
             <div className="kpi-value" style={{ marginTop: 12 }}>{mood.score} / 100 · {mood.label}</div>
             <StatusBadge axis="observation" status="DELAYED" />
-            <p style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 8 }}>
-              Derived from observed NSE advances vs declines. Separate from Council Consensus.
-            </p>
           </>
         )}
       </section>
 
-      <section className="bento-card" data-home-yield-curve>
-        <div className="kpi-label">US Treasury Yield Curve</div>
+      <section className="bento-card" data-home-yield-curve aria-labelledby="today-heading-yield-curve">
+        <TodayHeading id="today-heading-yield-curve" title="today.yieldCurve" purpose="today.yieldCurvePurpose" />
         {yields.length >= 2 ? (
           <>
             <YieldSpark yields={yields} />
@@ -194,6 +209,8 @@ export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<stri
         <Link href="/bonds" style={{ fontSize: 12, color: "var(--accent)", fontWeight: 600 }}>Bonds →</Link>
       </section>
     </div>
+
+    {children}
 
     <EconomistLens input={lensInput} />
     </>

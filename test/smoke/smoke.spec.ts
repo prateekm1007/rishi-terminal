@@ -22,7 +22,7 @@ test.describe("smoke — core surfaces", () => {
     // which NSE-PERM recorded on 13 Oct 2026), and no
     // seed-derived ranking is shown. The old "switched off" note would
     // now be a false statement (C1) and must NOT render here.
-    await expect(page.getByRole("heading", { name: /Today — Market Overview/i })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("heading", { level: 1, name: "Today", exact: true })).toBeVisible({ timeout: 20_000 }); // v88: the page's ONE h1 (identity block)
     await expect(page.getByText(/Rankings are on/i)).toHaveCount(0);
     await expect(page.getByText(/P0-1/i)).toHaveCount(0);
     await expect(page.getByText(/NSE permission letter/i)).toHaveCount(0);

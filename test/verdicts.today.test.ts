@@ -158,6 +158,13 @@ function depsWith(
 // A. The producer gate
 // ---------------------------------------------------------------------
 
+// v88 (Today hierarchy): the panel's headings read the `today` catalog through
+// the shell's language provider; these bare-mount render pins use the same
+// test double commodityDetailObservationGate.test.ts uses (keys, not copy).
+vi.mock("@/lib/language", () => ({
+  useLanguage: () => ({ t: (k: string) => k, locale: "en", setLocale: () => {}, isLoading: false, messages: {}, en: {} }),
+}));
+
 describe("TODAY-VERDICTS — the producer gate (the P0-1 gate upstream of every row)", () => {
   it("all-live Screener fundamentals (the derived D/E included) PRODUCE a verdict: delayed class, consensus number, baseline from the same quote cache", async () => {
     const { verdict, refusal } = await produceVerdictFor(

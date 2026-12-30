@@ -1,0 +1,1687 @@
+# RED run — the new hierarchy spec and the three re-pinned files, with their NEW expectations, against the UNTOUCHED origin/main tree
+# base=6c1c6ca7244d4b05294a569b7793f0b058c45711; components/, app/, messages/ unmodified: yes
+# command: npx vitest run test/v88.todayHierarchy.test.ts test/p1GlobalCommand.pins.test.ts test/v3zg.zeroGap.test.ts test/v81.phase4.today.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy
+
+ ❯ test/v88.todayHierarchy.test.ts (15 tests | 12 failed) 130ms
+   ❯ v88 — ONE identity block (5)
+     × (a) exactly one <h1>, and it reads Today 45ms
+     × (a) CONTROL — the tail and the conviction preview carry no second h1 (source level) 2ms
+     × (a) one as-of line: the identity block renders once, with the state chip and ONE source disclosure 7ms
+     × (b) the GLOBAL COMMAND BRIEFING strip is gone — with the benchmark values as positive control 12ms
+   ❯ v88 — titled sections in spec order, the Economist Lens anchored lowest (7)
+     × every section heading renders as an h2 in the spec order 5ms
+     × each titled section is a labelled region (aria-labelledby resolves to its h2) 12ms
+     × the Lens sits after the movers and the news drivers in DOM order (anchored lowest of the Today sections) 10ms
+     × the mood card keeps BOTH labels — Council Consensus and the observed advances vs declines 5ms
+     × CONTROL — the retired headings are gone; nothing was renamed in the data layer 6ms
+   ❯ v88 — i18n: the Today copy lives in every catalog (3)
+     × the today namespace carries every key in ALL eight locales 2ms
+     × the home page provides the today namespace to its tree (no humanize fallback) 1ms
+     × no hard-coded copy in the new heading components — every string is a catalog key 1ms
+ ❯ test/p1GlobalCommand.pins.test.ts (8 tests | 3 failed) 30ms
+   ❯ P1 — every PRESERVED section marker is still rendered (4)
+     × the Today panel keeps its baseline hooks, CTAs and rows 10ms
+     × the 3-card row, the news bento and the below-fold tail are intact 12ms
+   ❯ P1 — each new section carries a stable data-* hook (2)
+     × identity, world markets, desk, five things, lens, conviction 4ms
+ ❯ test/v3zg.zeroGap.test.ts (4 tests | 1 failed) 13ms
+   ❯ V3ZG zero-gap contracts (4)
+     × homepage opening view matches Slide 03 markers and omits the deleted chrome 9ms
+ ❯ test/v81.phase4.today.test.ts (12 tests | 1 failed) 15ms
+   ❯ Today "Your Portfolio Lab" card — figures locked to the saved book via the Phase 0 modules (4)
+     × TodayPanel renders the card above the index cards, and the card reads the same storage key as the Lab 5ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/p1GlobalCommand.pins.test.ts > P1 — every PRESERVED section marker is still rendered > the Today panel keeps its baseline hooks, CTAs and rows
+AssertionError: data-today-identity: expected 'import \'server-only\';\n\n// compone…' to contain 'data-today-identity'
+
+- Expected
++ Received
+
+- data-today-identity
++ import 'server-only';
++
++ // components/dashboard/TodayPanel.tsx — SERVER component (zero JS).
++ //
++ // P1-GLOBAL-COMMAND (round 63): the "Unified Global Command Today page" is
++ // LAYERED on top of this panel — the hero, the 3-card row, the movers, the
++ // SotD / verdicts rows, the news bento and the tracking footer all stay as
++ // they were; the new sections (data-backed hero headline, World Markets, the
++ // Multi-Asset Desk, 5 Things Moving Markets) are server components fed by the
++ // same props the page's ISR regeneration already loaded. The macro-briefing
++ // date is the SAME en-CA Asia/Kolkata date the subtitle prints.
++
++ import Link from 'next/link';
++ import { trackingStatusFor, trackingFactsFor } from '@/lib/demoState';
++ import { MoversPanel } from '@/components/dashboard/MoversPanel';
++ import { HomeMarketCards } from '@/components/dashboard/HomeMarketCards';
++ import { HeroBriefing, WorldMarketsRow, MoversHeading, DeskGrid, FiveThings } from '@/components/dashboard/p1/TodayCommand';
++ import { buildHeroHeadline } from '@/lib/today/heroHeadline';
++ import { buildAskChips } from '@/lib/today/askChips';
++ import { TodayAskBar } from '@/components/dashboard/p1/TodayAskBar';
++ import { TodayLabCardLazy } from '@/components/dashboard/p1/TodayLabCardLazy';
++ import { tickerRowFace } from '@/lib/markets/sourcedRow';
++ import { STATS } from '@/lib/dashboardSymbols';
++ import { livePickFace } from '@/lib/movers/presentation';
++ import { verdictsRowText } from '@/lib/verdicts/presentation';
++ import { marketState } from '@/lib/marketHours';
++ import type { GatedMovers } from '@/lib/movers/sessionGate';
++ import type { IndexStripSnapshot } from '@/lib/markets/indexStrip';
++ import type { IndexStripRowFace } from '@/lib/markets/indexStrip';
++ import type { TrackingState, VerdictsTodayFace } from '@/lib/verdicts/types';
++ import type { PriceData } from '@/hooks/useLivePrices';
++ import type { FiveThing } from '@/lib/news/homeBento';
++ import { StatusBadge } from '@/components/StatusBadge';
++ import { HomeNewsBento } from '@/components/dashboard/HomeNewsBento';
++ import { EMPTY_HOME_NEWS_BENTO, type HomeNewsBentoData } from '@/lib/news/homeBento';
++
++ export function TodayPanel({
++   movers,
++   newsBento = EMPTY_HOME_NEWS_BENTO,
++   verdicts,
++   tracking,
++   indices,
++   indexStripFallback = [],
++   initialPrices = null,
++   universeCount = 0,
++   fiveThings = [],
++ }: {
++   movers: GatedMovers;
++   newsBento?: HomeNewsBentoData;
++   verdicts: VerdictsTodayFace | null;
++   tracking: TrackingState | null;
++   indices: IndexStripSnapshot | null;
++   indexStripFallback?: IndexStripRowFace[];
++   initialPrices?: Record<string, PriceData> | null;
++   universeCount?: number;
++   /** P1: "5 Things Moving Markets Today" — the same ONE news load. */
++   fiveThings?: FiveThing[];
++ }) {
++   const istDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
++   const pick = movers.snapshot?.pick ? livePickFace(movers.snapshot.pick) : null;
++   const sessionDate = movers.labelText ?? "—";
++   // P0 (live audit 2026-12-28, 13:02 IST): the subtitle hard-coded "last
++   // completed NSE session" while NSE was OPEN and the movers carried
++   // 13:29 intraday observations — a live market described as finished.
++   // The wording now follows the display-time market state (P0 Round 52
++   // discipline: market status derives from IST trading hours at display
++   // time) plus the read-time session gate the snapshot already carries.
++   const marketOpen = marketState().open;
++   // NOTE: the session freshness gate reads `movers.stale` — the same flag
++   // the badge below uses (its semantics equal the read-time gate's
++   // current-session answer, and test/pr-t.falseSignals.test.ts keeps the
++   // gate object's other accessor out of this file, because the old
++   // empty-SOD dashed box keyed off it; the flag's meaning is identical,
++   // the leaked UI it once drove is what the pin guards against).
++   const sessionLine = marketOpen && !movers.stale
++     ? `Live intraday NSE session (${sessionDate})`
++     : `Showing last completed NSE session (${sessionDate})`;
++   void indices;
++   void indexStripFallback;
++
++   // P1: the hero headline — PURE over data this panel already holds: the
++   // India index faces (the SAME snapshot the 3-card row hydrates from), the
++   // USD/INR row when the snapshot carries one, and the freshest market/
++   // finance headline of the news store. Each clause drops when unobserved.
++   const hero = buildHeroHeadline({
++     indices: STATS.filter((s) => !s.usd).map((s) => ({ label: s.label, face: tickerRowFace(initialPrices?.[s.sym], { usd: s.usd }) })),
++     usdInr: tickerRowFace(initialPrices?.["USD/INR"], { usd: false }),
++     headline: [...newsBento.market, ...newsBento.finance].sort((a, b) => a.minutesAgo - b.minutesAgo)[0] ?? null,
++   });
++
++   // v8.7 §01: the hero's prompt chips carry what THIS render observed — the
++   // pick's disclosed change, the first hero clause, the USD/INR face. Each
++   // drops when unobserved; the stress-test chip needs no observation.
++   const usdInr = tickerRowFace(initialPrices?.["USD/INR"], { usd: false });
++   const askChips = buildAskChips({
++     // A STALE movers snapshot carries the last session's move — never a "today" chip.
++     pick: pick && pick.symbol && !movers.stale ? { symbol: pick.symbol, changePct: movers.snapshot?.pick?.changePct ?? null } : null,
++     heroClauses: hero.clauses.map((c) => c.text),
++     usdInrValue: usdInr.value && usdInr.value !== "—" ? usdInr.value : null,
++   });
++
++   return (
++     <section data-today-panel aria-label="Today" style={{ display: "grid", gap: 16 }}>
++       <div className="home-hero-row">
++         <div data-p1-hero>
++           <div className="kpi-label">Rishi Terminal / Dashboard</div>
++           <HeroBriefing istDate={istDate} text={hero.text} clauses={hero.clauses} />
++           <h1 style={{ fontSize: 28, fontWeight: 800, margin: "4px 0", color: "var(--text-primary)" }}>
++             Today — Market Overview
++           </h1>
++           <p data-today-subtitle style={{ margin: 0, color: "var(--text-secondary)", fontSize: 13 }}>
++             {istDate} IST · {sessionLine}
++             {" "}
++             {movers.stale ? (
++               <StatusBadge axis="observation" status="STALE" />
++             ) : (
++               <StatusBadge axis="observation" status="DELAYED" />
++             )}
++           </p>
++           {/* v8.7 §01: the command bar sits under the session line — date, then
++               headline, then the way to ask about it. */}
++           <TodayAskBar chips={askChips} />
++         </div>
++         <div className="home-hero-actions">
++           <Link href="/lab?tab=compare" className="home-btn-secondary">Compare Stocks</Link>
++           <Link href="/stocks" className="home-btn-primary">Screen {universeCount} Stocks</Link>
++         </div>
++       </div>
++
++       {/* v8.7.1 blueprint P0: the Lab figures on Today are locked to the user's
++           SAVED holdings — never a hypothetical or a sample book. */}
++       <TodayLabCardLazy initialPrices={initialPrices} />
++
++       <HomeMarketCards initialPrices={initialPrices} />
++
++       <WorldMarketsRow prices={initialPrices} />
++
++       <MoversHeading />
++       <MoversPanel movers={movers} screenedUniverse={universeCount} />
++
++       <DeskGrid prices={initialPrices} />
++
++       <FiveThings items={fiveThings} />
++
++       {pick && movers.snapshot?.pick ? (
++         <div data-today-sod-row className="bento-card">
++           <span style={{ color: "var(--text-secondary)" }}>Stock of the Day: </span>
++           {pick.href ? (
++             <Link href={pick.href} data-today-sod style={{ color: "var(--accent)", fontWeight: 600 }}>
++               {pick.symbol}
++             </Link>
++           ) : (
++             <span data-today-sod style={{ color: "var(--accent)", fontWeight: 600 }}>{pick.symbol}</span>
++           )}
++           <span style={{ color: "var(--text-muted)" }}>
++             {" — "}
++             {pick.name ?? "untracked symbol"} · {pick.priceText} {pick.changeText} ·{" "}
++             {movers.pickIsToday
++               ? `${pick.turnoverText} traded today — the session's most-traded stock by value (live market data, not a verdict)`
++               : `${pick.turnoverText} traded in the labelled session — the most-traded stock by value in that session's data (labelled history, not a verdict)`}
++           </span>
++           <span data-today-sod-attribution style={{ display: "block", fontSize: 10.5, color: "var(--text-muted)" }}>
++             {pick.attribution} · top of {movers.snapshot?.pick?.universeObserved ?? 0} symbols observed with {movers.pickIsToday ? "today's" : "that session's"} session data{universeCount > 0 ? ` (of ${universeCount} screened symbols)` : ""}
++           </span>
++         </div>
++       ) : null}
++
++       {verdicts && verdicts.count > 0 ? (
++         <div data-today-verdicts-row style={{ color: "var(--text-muted)" }}>
++           Verdicts produced today:{" "}
++           <strong style={{ color: "var(--text-secondary)" }} data-today-verdicts-count>
++             {verdicts.count}
++           </strong>{" "}
++           — {verdictsRowText(verdicts)}
++         </div>
++       ) : null}
++
++       <HomeNewsBento news={newsBento} />
++
++       <div data-today-tracking-footer style={{ color: "var(--text-muted)", fontSize: 12 }}>
++         Forward-return tracking:{" "}
++         <strong data-tracking-status style={{ color: "var(--text-secondary)" }}>
++           {trackingStatusFor(tracking)}
++         </strong>{" "}
++         ({trackingFactsFor(tracking)}) —{" "}
++         <Link href="/methodology" style={{ color: "var(--text-secondary)", textDecoration: "underline" }}>methodology</Link> carries the
++         same line.
++       </div>
++     </section>
++   );
++ }
++
+
+ ❯ test/p1GlobalCommand.pins.test.ts:27:29
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯
+
+ FAIL  test/p1GlobalCommand.pins.test.ts > P1 — every PRESERVED section marker is still rendered > the 3-card row, the news bento and the below-fold tail are intact
+AssertionError: title="today.indiaBenchmarks": expected '"use client";\n\nimport { useEffect, …' to contain 'title="today.indiaBenchmarks"'
+
+- Expected
++ Received
+
+- title="today.indiaBenchmarks"
++ "use client";
++
++ import { useEffect, useMemo, useState } from "react";
++ import Link from "next/link";
++ import { useLivePrices, type PriceData } from "@/hooks/useLivePrices";
++ import { tickerRowFace } from "@/lib/markets/sourcedRow";
++ import { StatusBadge } from "@/components/StatusBadge";
++ import type { LiveMacro } from "@/lib/macro/liveMacro";
++ import { selectMarketMood, type MarketMoodScore } from "@/lib/pulse/marketMood";
++ import { EconomistLens } from "@/components/dashboard/p1/EconomistLens";
++ import "./p1-today.css"; // P1-GLOBAL-COMMAND: equal-height top row + lens styles
++
++ const INDEX_ROWS = [
++   { label: "NIFTY 50", sym: "NIFTY50", usd: false },
++   { label: "SENSEX", sym: "SENSEX", usd: false },
++   { label: "BANK NIFTY", sym: "BANK_NIFTY", usd: false },
++ ] as const;
++
++ function YieldSpark({ yields }: { yields: Array<{ tenor: string; value: number }> }) {
++   if (yields.length < 2) return null;
++   const w = 280;
++   const h = 88;
++   const min = Math.min(...yields.map((y) => y.value));
++   const max = Math.max(...yields.map((y) => y.value));
++   const span = max - min || 1;
++   const pts = yields.map((y, i) => {
++     const x = 16 + (i * (w - 32)) / (yields.length - 1);
++     const yv = h - 16 - ((y.value - min) / span) * (h - 32);
++     return `${x},${yv}`;
++   });
++   return (
++     <svg viewBox={`0 0 ${w} ${h}`} width="100%" height="88" role="img" aria-label="US Treasury yield curve">
++       <polyline fill="none" stroke="var(--accent)" strokeWidth="2" points={pts.join(" ")} />
++       {yields.map((y, i) => {
++         const x = 16 + (i * (w - 32)) / (yields.length - 1);
++         const yv = h - 16 - ((y.value - min) / span) * (h - 32);
++         return (
++           <g key={y.tenor}>
++             <circle cx={x} cy={yv} r="3.5" fill="var(--accent)" />
++             <text x={x} y={h - 2} textAnchor="middle" fontSize="9" fill="var(--text-muted)">{y.tenor}</text>
++             <text x={x} y={yv - 8} textAnchor="middle" fontSize="9" fill="var(--text-secondary)">{y.value.toFixed(2)}</text>
++           </g>
++         );
++       })}
++     </svg>
++   );
++ }
++
++ export function HomeMarketCards({ initialPrices }: { initialPrices?: Record<string, PriceData> | null }) {
++   const symbols = useMemo(() => INDEX_ROWS.map((r) => r.sym), []);
++   const { prices } = useLivePrices(symbols, 60000, initialPrices);
++   const [macro, setMacro] = useState<LiveMacro | null>(null);
++   const [mood, setMood] = useState<MarketMoodScore | null>(null);
++
++   useEffect(() => {
++     let cancelled = false;
++     // P0 (live audit 2026-12-28, 13:02 IST): the mood and yield cards used
++     // to fire ONE fetch on mount — a single failure (a slow NSE upstream,
++     // a cold route, a rate-limited window) left "— UNAVAILABLE" on the
++     // page forever while the quote cache held 827 live symbols. Bounded
++     // retry with backoff, then a slow 5-minute re-poll: the panel
++     // recovers on its own and the wording stays honest in between.
++     const RETRIES = 3;
++     const RETRY_DELAY_MS = 3000;
++     const POLL_MS = 300_000;
++     const pollTimer = setInterval(() => { void run(); }, POLL_MS);
++     let attempt = 0;
++
++     const loadOnce = async (): Promise<boolean> => {
++       try {
++         const [macroRes, breadthRes] = await Promise.all([
++           fetch("/api/macro/live", { cache: "no-store" }),
++           fetch("/api/pulse/breadth", { cache: "no-store" }),
++         ]);
++         const macroData = macroRes.ok ? await macroRes.json() : null;
++         const breadthData = breadthRes.ok ? await breadthRes.json() : null;
++         if (cancelled) return true;
++         if (macroData) setMacro(macroData as LiveMacro);
++         // Market Mood uses NSE constituent A/D only — enforced by the ONE
++         // shared selector (lib/pulse/marketMood.ts), which /pulse reads too:
++         // one breadth payload prints the same score and label on both pages
++         // (P0-PARITY). Sector-index percentChange counts (breadth.advances)
++         // are not stock A/D and never yield a score.
++         const equity = breadthData?.equityBreadth;
++         setMood(selectMarketMood(breadthData));
++         // A payload that answers the card's question is success even when
++         // the breadth upstream was unreachable (mood stays honestly null).
++         return macroData != null || equity != null;
++       } catch {
++         return false;
++       }
++     };
++
++     const run = async () => {
++       attempt = 0;
++       for (;;) {
++         const ok = await loadOnce();
++         if (cancelled || ok) return;
++         attempt += 1;
++         if (attempt >= RETRIES) return;
++         await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
++         if (cancelled) return;
++       }
++     };
++
++     void run();
++     return () => {
++       cancelled = true;
++       clearInterval(pollTimer);
++     };
++   }, []);
++
++   const yields = (["US2Y", "US5Y", "US10Y", "US30Y"] as const)
++     .map((tenor) => {
++       const row = macro?.usYields?.[tenor];
++       return row && typeof row.value === "number" ? { tenor: tenor.replace("US", ""), value: row.value } : null;
++     })
++     .filter((y): y is { tenor: string; value: number } => y !== null);
++
++   // P1-GLOBAL-COMMAND: the Economist Lens reuses THIS component's macro state
++   // (no third fetcher). USD/INR comes from the same server snapshot when it
++   // carries a sourced row; otherwise the lens read says it is not observed.
++   const fx = tickerRowFace(initialPrices?.["USD/INR"], { usd: false });
++   const lensInput = {
++     us2y: typeof macro?.usYields?.US2Y?.value === "number" ? macro.usYields.US2Y.value : null,
++     us10y: typeof macro?.usYields?.US10Y?.value === "number" ? macro.usYields.US10Y.value : null,
++     usdInr: fx.value !== "—" && typeof initialPrices?.["USD/INR"]?.price === "number" ? initialPrices["USD/INR"].price : null,
++   };
++
++   return (
++     <>
++     <div className="home-bento-row p1-top-row" data-home-top-row>
++       <section className="bento-card" data-home-indices>
++         <div className="kpi-label">India Benchmarks</div>
++         <div style={{ display: "grid", gap: 10, marginTop: 8 }}>
++           {INDEX_ROWS.map((row) => {
++             const face = tickerRowFace(prices[row.sym], { usd: row.usd });
++             const observed = face.value !== "—";
++             return (
++               <div key={row.sym} data-index-card={row.sym} style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
++                 <div>
++                   <div style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 700 }}>{row.label}</div>
++                   <div style={{ fontSize: 22, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{face.value}</div>
++                   <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{face.attribution}</div>
++                 </div>
++                 <div style={{ textAlign: "right" }}>
++                   <div style={{ fontWeight: 700 }}>{face.change}</div>
++                   {!observed ? <StatusBadge axis="observation" status="UNAVAILABLE" /> : null}
++                 </div>
++               </div>
++             );
++           })}
++         </div>
++       </section>
++
++       <section className="bento-card" data-home-mood>
++         <div className="kpi-label">Market Mood</div>
++         {mood === null ? (
++           <>
++             <div className="kpi-value" style={{ marginTop: 12 }}>—</div>
++             <StatusBadge axis="observation" status="UNAVAILABLE" />
++             <p style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 8 }}>
++               Breadth is unavailable until NSE advances/declines are observed.
++             </p>
++           </>
++         ) : (
++           <>
++             <div className="kpi-value" style={{ marginTop: 12 }}>{mood.score} / 100 · {mood.label}</div>
++             <StatusBadge axis="observation" status="DELAYED" />
++             <p style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 8 }}>
++               Derived from observed NSE advances vs declines. Separate from Council Consensus.
++             </p>
++           </>
++         )}
++       </section>
++
++       <section className="bento-card" data-home-yield-curve>
++         <div className="kpi-label">US Treasury Yield Curve</div>
++         {yields.length >= 2 ? (
++           <>
++             <YieldSpark yields={yields} />
++             <StatusBadge axis="observation" status="CACHED" />
++             <p style={{ fontSize: 11, color: "var(--text-muted)" }}>FRED stored yields · percent per annum</p>
++           </>
++         ) : (
++           <div className="bento-card bento-card--dashed" style={{ marginTop: 12 }}>
++             <div className="kpi-value">—</div>
++             <StatusBadge axis="observation" status="UNAVAILABLE" />
++             <p style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 8 }}>
++               Yield curve withheld until live or stored FRED observations exist.
++             </p>
++           </div>
++         )}
++         <Link href="/bonds" style={{ fontSize: 12, color: "var(--accent)", fontWeight: 600 }}>Bonds →</Link>
++       </section>
++     </div>
++
++     <EconomistLens input={lensInput} />
++     </>
++   );
++ }
++
+
+ ❯ test/p1GlobalCommand.pins.test.ts:48:29
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/17]⎯
+
+ FAIL  test/p1GlobalCommand.pins.test.ts > P1 — each new section carries a stable data-* hook > identity, world markets, desk, five things, lens, conviction
+AssertionError: expected 'import \'server-only\';\n\n// compone…' to contain 'data-today-identity'
+
+- Expected
++ Received
+
+- data-today-identity
++ import 'server-only';
++
++ // components/dashboard/TodayPanel.tsx — SERVER component (zero JS).
++ //
++ // P1-GLOBAL-COMMAND (round 63): the "Unified Global Command Today page" is
++ // LAYERED on top of this panel — the hero, the 3-card row, the movers, the
++ // SotD / verdicts rows, the news bento and the tracking footer all stay as
++ // they were; the new sections (data-backed hero headline, World Markets, the
++ // Multi-Asset Desk, 5 Things Moving Markets) are server components fed by the
++ // same props the page's ISR regeneration already loaded. The macro-briefing
++ // date is the SAME en-CA Asia/Kolkata date the subtitle prints.
++
++ import Link from 'next/link';
++ import { trackingStatusFor, trackingFactsFor } from '@/lib/demoState';
++ import { MoversPanel } from '@/components/dashboard/MoversPanel';
++ import { HomeMarketCards } from '@/components/dashboard/HomeMarketCards';
++ import { HeroBriefing, WorldMarketsRow, MoversHeading, DeskGrid, FiveThings } from '@/components/dashboard/p1/TodayCommand';
++ import { buildHeroHeadline } from '@/lib/today/heroHeadline';
++ import { buildAskChips } from '@/lib/today/askChips';
++ import { TodayAskBar } from '@/components/dashboard/p1/TodayAskBar';
++ import { TodayLabCardLazy } from '@/components/dashboard/p1/TodayLabCardLazy';
++ import { tickerRowFace } from '@/lib/markets/sourcedRow';
++ import { STATS } from '@/lib/dashboardSymbols';
++ import { livePickFace } from '@/lib/movers/presentation';
++ import { verdictsRowText } from '@/lib/verdicts/presentation';
++ import { marketState } from '@/lib/marketHours';
++ import type { GatedMovers } from '@/lib/movers/sessionGate';
++ import type { IndexStripSnapshot } from '@/lib/markets/indexStrip';
++ import type { IndexStripRowFace } from '@/lib/markets/indexStrip';
++ import type { TrackingState, VerdictsTodayFace } from '@/lib/verdicts/types';
++ import type { PriceData } from '@/hooks/useLivePrices';
++ import type { FiveThing } from '@/lib/news/homeBento';
++ import { StatusBadge } from '@/components/StatusBadge';
++ import { HomeNewsBento } from '@/components/dashboard/HomeNewsBento';
++ import { EMPTY_HOME_NEWS_BENTO, type HomeNewsBentoData } from '@/lib/news/homeBento';
++
++ export function TodayPanel({
++   movers,
++   newsBento = EMPTY_HOME_NEWS_BENTO,
++   verdicts,
++   tracking,
++   indices,
++   indexStripFallback = [],
++   initialPrices = null,
++   universeCount = 0,
++   fiveThings = [],
++ }: {
++   movers: GatedMovers;
++   newsBento?: HomeNewsBentoData;
++   verdicts: VerdictsTodayFace | null;
++   tracking: TrackingState | null;
++   indices: IndexStripSnapshot | null;
++   indexStripFallback?: IndexStripRowFace[];
++   initialPrices?: Record<string, PriceData> | null;
++   universeCount?: number;
++   /** P1: "5 Things Moving Markets Today" — the same ONE news load. */
++   fiveThings?: FiveThing[];
++ }) {
++   const istDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
++   const pick = movers.snapshot?.pick ? livePickFace(movers.snapshot.pick) : null;
++   const sessionDate = movers.labelText ?? "—";
++   // P0 (live audit 2026-12-28, 13:02 IST): the subtitle hard-coded "last
++   // completed NSE session" while NSE was OPEN and the movers carried
++   // 13:29 intraday observations — a live market described as finished.
++   // The wording now follows the display-time market state (P0 Round 52
++   // discipline: market status derives from IST trading hours at display
++   // time) plus the read-time session gate the snapshot already carries.
++   const marketOpen = marketState().open;
++   // NOTE: the session freshness gate reads `movers.stale` — the same flag
++   // the badge below uses (its semantics equal the read-time gate's
++   // current-session answer, and test/pr-t.falseSignals.test.ts keeps the
++   // gate object's other accessor out of this file, because the old
++   // empty-SOD dashed box keyed off it; the flag's meaning is identical,
++   // the leaked UI it once drove is what the pin guards against).
++   const sessionLine = marketOpen && !movers.stale
++     ? `Live intraday NSE session (${sessionDate})`
++     : `Showing last completed NSE session (${sessionDate})`;
++   void indices;
++   void indexStripFallback;
++
++   // P1: the hero headline — PURE over data this panel already holds: the
++   // India index faces (the SAME snapshot the 3-card row hydrates from), the
++   // USD/INR row when the snapshot carries one, and the freshest market/
++   // finance headline of the news store. Each clause drops when unobserved.
++   const hero = buildHeroHeadline({
++     indices: STATS.filter((s) => !s.usd).map((s) => ({ label: s.label, face: tickerRowFace(initialPrices?.[s.sym], { usd: s.usd }) })),
++     usdInr: tickerRowFace(initialPrices?.["USD/INR"], { usd: false }),
++     headline: [...newsBento.market, ...newsBento.finance].sort((a, b) => a.minutesAgo - b.minutesAgo)[0] ?? null,
++   });
++
++   // v8.7 §01: the hero's prompt chips carry what THIS render observed — the
++   // pick's disclosed change, the first hero clause, the USD/INR face. Each
++   // drops when unobserved; the stress-test chip needs no observation.
++   const usdInr = tickerRowFace(initialPrices?.["USD/INR"], { usd: false });
++   const askChips = buildAskChips({
++     // A STALE movers snapshot carries the last session's move — never a "today" chip.
++     pick: pick && pick.symbol && !movers.stale ? { symbol: pick.symbol, changePct: movers.snapshot?.pick?.changePct ?? null } : null,
++     heroClauses: hero.clauses.map((c) => c.text),
++     usdInrValue: usdInr.value && usdInr.value !== "—" ? usdInr.value : null,
++   });
++
++   return (
++     <section data-today-panel aria-label="Today" style={{ display: "grid", gap: 16 }}>
++       <div className="home-hero-row">
++         <div data-p1-hero>
++           <div className="kpi-label">Rishi Terminal / Dashboard</div>
++           <HeroBriefing istDate={istDate} text={hero.text} clauses={hero.clauses} />
++           <h1 style={{ fontSize: 28, fontWeight: 800, margin: "4px 0", color: "var(--text-primary)" }}>
++             Today — Market Overview
++           </h1>
++           <p data-today-subtitle style={{ margin: 0, color: "var(--text-secondary)", fontSize: 13 }}>
++             {istDate} IST · {sessionLine}
++             {" "}
++             {movers.stale ? (
++               <StatusBadge axis="observation" status="STALE" />
++             ) : (
++               <StatusBadge axis="observation" status="DELAYED" />
++             )}
++           </p>
++           {/* v8.7 §01: the command bar sits under the session line — date, then
++               headline, then the way to ask about it. */}
++           <TodayAskBar chips={askChips} />
++         </div>
++         <div className="home-hero-actions">
++           <Link href="/lab?tab=compare" className="home-btn-secondary">Compare Stocks</Link>
++           <Link href="/stocks" className="home-btn-primary">Screen {universeCount} Stocks</Link>
++         </div>
++       </div>
++
++       {/* v8.7.1 blueprint P0: the Lab figures on Today are locked to the user's
++           SAVED holdings — never a hypothetical or a sample book. */}
++       <TodayLabCardLazy initialPrices={initialPrices} />
++
++       <HomeMarketCards initialPrices={initialPrices} />
++
++       <WorldMarketsRow prices={initialPrices} />
++
++       <MoversHeading />
++       <MoversPanel movers={movers} screenedUniverse={universeCount} />
++
++       <DeskGrid prices={initialPrices} />
++
++       <FiveThings items={fiveThings} />
++
++       {pick && movers.snapshot?.pick ? (
++         <div data-today-sod-row className="bento-card">
++           <span style={{ color: "var(--text-secondary)" }}>Stock of the Day: </span>
++           {pick.href ? (
++             <Link href={pick.href} data-today-sod style={{ color: "var(--accent)", fontWeight: 600 }}>
++               {pick.symbol}
++             </Link>
++           ) : (
++             <span data-today-sod style={{ color: "var(--accent)", fontWeight: 600 }}>{pick.symbol}</span>
++           )}
++           <span style={{ color: "var(--text-muted)" }}>
++             {" — "}
++             {pick.name ?? "untracked symbol"} · {pick.priceText} {pick.changeText} ·{" "}
++             {movers.pickIsToday
++               ? `${pick.turnoverText} traded today — the session's most-traded stock by value (live market data, not a verdict)`
++               : `${pick.turnoverText} traded in the labelled session — the most-traded stock by value in that session's data (labelled history, not a verdict)`}
++           </span>
++           <span data-today-sod-attribution style={{ display: "block", fontSize: 10.5, color: "var(--text-muted)" }}>
++             {pick.attribution} · top of {movers.snapshot?.pick?.universeObserved ?? 0} symbols observed with {movers.pickIsToday ? "today's" : "that session's"} session data{universeCount > 0 ? ` (of ${universeCount} screened symbols)` : ""}
++           </span>
++         </div>
++       ) : null}
++
++       {verdicts && verdicts.count > 0 ? (
++         <div data-today-verdicts-row style={{ color: "var(--text-muted)" }}>
++           Verdicts produced today:{" "}
++           <strong style={{ color: "var(--text-secondary)" }} data-today-verdicts-count>
++             {verdicts.count}
++           </strong>{" "}
++           — {verdictsRowText(verdicts)}
++         </div>
++       ) : null}
++
++       <HomeNewsBento news={newsBento} />
++
++       <div data-today-tracking-footer style={{ color: "var(--text-muted)", fontSize: 12 }}>
++         Forward-return tracking:{" "}
++         <strong data-tracking-status style={{ color: "var(--text-secondary)" }}>
++           {trackingStatusFor(tracking)}
++         </strong>{" "}
++         ({trackingFactsFor(tracking)}) —{" "}
++         <Link href="/methodology" style={{ color: "var(--text-secondary)", textDecoration: "underline" }}>methodology</Link> carries the
++         same line.
++       </div>
++     </section>
++   );
++ }
++
+
+ ❯ test/p1GlobalCommand.pins.test.ts:77:19
+     75|     // duplicate global headers) — asserted ABSENT, with the surviving
+     76|     // section hooks as the positive control.
+     77|     expect(today).toContain("data-today-identity");
+       |                   ^
+     78|     expect(today).not.toContain("data-p1-hero");
+     79|     expect(command).toContain("data-p1-world-markets");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/17]⎯
+
+ FAIL  test/v3zg.zeroGap.test.ts > V3ZG zero-gap contracts > homepage opening view matches Slide 03 markers and omits the deleted chrome
+AssertionError: expected 'import \'server-only\';\n\n// compone…' not to contain 'Market Overview'
+
+- Expected
++ Received
+
+- Market Overview
++ import 'server-only';
++
++ // components/dashboard/TodayPanel.tsx — SERVER component (zero JS).
++ //
++ // P1-GLOBAL-COMMAND (round 63): the "Unified Global Command Today page" is
++ // LAYERED on top of this panel — the hero, the 3-card row, the movers, the
++ // SotD / verdicts rows, the news bento and the tracking footer all stay as
++ // they were; the new sections (data-backed hero headline, World Markets, the
++ // Multi-Asset Desk, 5 Things Moving Markets) are server components fed by the
++ // same props the page's ISR regeneration already loaded. The macro-briefing
++ // date is the SAME en-CA Asia/Kolkata date the subtitle prints.
++
++ import Link from 'next/link';
++ import { trackingStatusFor, trackingFactsFor } from '@/lib/demoState';
++ import { MoversPanel } from '@/components/dashboard/MoversPanel';
++ import { HomeMarketCards } from '@/components/dashboard/HomeMarketCards';
++ import { HeroBriefing, WorldMarketsRow, MoversHeading, DeskGrid, FiveThings } from '@/components/dashboard/p1/TodayCommand';
++ import { buildHeroHeadline } from '@/lib/today/heroHeadline';
++ import { buildAskChips } from '@/lib/today/askChips';
++ import { TodayAskBar } from '@/components/dashboard/p1/TodayAskBar';
++ import { TodayLabCardLazy } from '@/components/dashboard/p1/TodayLabCardLazy';
++ import { tickerRowFace } from '@/lib/markets/sourcedRow';
++ import { STATS } from '@/lib/dashboardSymbols';
++ import { livePickFace } from '@/lib/movers/presentation';
++ import { verdictsRowText } from '@/lib/verdicts/presentation';
++ import { marketState } from '@/lib/marketHours';
++ import type { GatedMovers } from '@/lib/movers/sessionGate';
++ import type { IndexStripSnapshot } from '@/lib/markets/indexStrip';
++ import type { IndexStripRowFace } from '@/lib/markets/indexStrip';
++ import type { TrackingState, VerdictsTodayFace } from '@/lib/verdicts/types';
++ import type { PriceData } from '@/hooks/useLivePrices';
++ import type { FiveThing } from '@/lib/news/homeBento';
++ import { StatusBadge } from '@/components/StatusBadge';
++ import { HomeNewsBento } from '@/components/dashboard/HomeNewsBento';
++ import { EMPTY_HOME_NEWS_BENTO, type HomeNewsBentoData } from '@/lib/news/homeBento';
++
++ export function TodayPanel({
++   movers,
++   newsBento = EMPTY_HOME_NEWS_BENTO,
++   verdicts,
++   tracking,
++   indices,
++   indexStripFallback = [],
++   initialPrices = null,
++   universeCount = 0,
++   fiveThings = [],
++ }: {
++   movers: GatedMovers;
++   newsBento?: HomeNewsBentoData;
++   verdicts: VerdictsTodayFace | null;
++   tracking: TrackingState | null;
++   indices: IndexStripSnapshot | null;
++   indexStripFallback?: IndexStripRowFace[];
++   initialPrices?: Record<string, PriceData> | null;
++   universeCount?: number;
++   /** P1: "5 Things Moving Markets Today" — the same ONE news load. */
++   fiveThings?: FiveThing[];
++ }) {
++   const istDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
++   const pick = movers.snapshot?.pick ? livePickFace(movers.snapshot.pick) : null;
++   const sessionDate = movers.labelText ?? "—";
++   // P0 (live audit 2026-12-28, 13:02 IST): the subtitle hard-coded "last
++   // completed NSE session" while NSE was OPEN and the movers carried
++   // 13:29 intraday observations — a live market described as finished.
++   // The wording now follows the display-time market state (P0 Round 52
++   // discipline: market status derives from IST trading hours at display
++   // time) plus the read-time session gate the snapshot already carries.
++   const marketOpen = marketState().open;
++   // NOTE: the session freshness gate reads `movers.stale` — the same flag
++   // the badge below uses (its semantics equal the read-time gate's
++   // current-session answer, and test/pr-t.falseSignals.test.ts keeps the
++   // gate object's other accessor out of this file, because the old
++   // empty-SOD dashed box keyed off it; the flag's meaning is identical,
++   // the leaked UI it once drove is what the pin guards against).
++   const sessionLine = marketOpen && !movers.stale
++     ? `Live intraday NSE session (${sessionDate})`
++     : `Showing last completed NSE session (${sessionDate})`;
++   void indices;
++   void indexStripFallback;
++
++   // P1: the hero headline — PURE over data this panel already holds: the
++   // India index faces (the SAME snapshot the 3-card row hydrates from), the
++   // USD/INR row when the snapshot carries one, and the freshest market/
++   // finance headline of the news store. Each clause drops when unobserved.
++   const hero = buildHeroHeadline({
++     indices: STATS.filter((s) => !s.usd).map((s) => ({ label: s.label, face: tickerRowFace(initialPrices?.[s.sym], { usd: s.usd }) })),
++     usdInr: tickerRowFace(initialPrices?.["USD/INR"], { usd: false }),
++     headline: [...newsBento.market, ...newsBento.finance].sort((a, b) => a.minutesAgo - b.minutesAgo)[0] ?? null,
++   });
++
++   // v8.7 §01: the hero's prompt chips carry what THIS render observed — the
++   // pick's disclosed change, the first hero clause, the USD/INR face. Each
++   // drops when unobserved; the stress-test chip needs no observation.
++   const usdInr = tickerRowFace(initialPrices?.["USD/INR"], { usd: false });
++   const askChips = buildAskChips({
++     // A STALE movers snapshot carries the last session's move — never a "today" chip.
++     pick: pick && pick.symbol && !movers.stale ? { symbol: pick.symbol, changePct: movers.snapshot?.pick?.changePct ?? null } : null,
++     heroClauses: hero.clauses.map((c) => c.text),
++     usdInrValue: usdInr.value && usdInr.value !== "—" ? usdInr.value : null,
++   });
++
++   return (
++     <section data-today-panel aria-label="Today" style={{ display: "grid", gap: 16 }}>
++       <div className="home-hero-row">
++         <div data-p1-hero>
++           <div className="kpi-label">Rishi Terminal / Dashboard</div>
++           <HeroBriefing istDate={istDate} text={hero.text} clauses={hero.clauses} />
++           <h1 style={{ fontSize: 28, fontWeight: 800, margin: "4px 0", color: "var(--text-primary)" }}>
++             Today — Market Overview
++           </h1>
++           <p data-today-subtitle style={{ margin: 0, color: "var(--text-secondary)", fontSize: 13 }}>
++             {istDate} IST · {sessionLine}
++             {" "}
++             {movers.stale ? (
++               <StatusBadge axis="observation" status="STALE" />
++             ) : (
++               <StatusBadge axis="observation" status="DELAYED" />
++             )}
++           </p>
++           {/* v8.7 §01: the command bar sits under the session line — date, then
++               headline, then the way to ask about it. */}
++           <TodayAskBar chips={askChips} />
++         </div>
++         <div className="home-hero-actions">
++           <Link href="/lab?tab=compare" className="home-btn-secondary">Compare Stocks</Link>
++           <Link href="/stocks" className="home-btn-primary">Screen {universeCount} Stocks</Link>
++         </div>
++       </div>
++
++       {/* v8.7.1 blueprint P0: the Lab figures on Today are locked to the user's
++           SAVED holdings — never a hypothetical or a sample book. */}
++       <TodayLabCardLazy initialPrices={initialPrices} />
++
++       <HomeMarketCards initialPrices={initialPrices} />
++
++       <WorldMarketsRow prices={initialPrices} />
++
++       <MoversHeading />
++       <MoversPanel movers={movers} screenedUniverse={universeCount} />
++
++       <DeskGrid prices={initialPrices} />
++
++       <FiveThings items={fiveThings} />
++
++       {pick && movers.snapshot?.pick ? (
++         <div data-today-sod-row className="bento-card">
++           <span style={{ color: "var(--text-secondary)" }}>Stock of the Day: </span>
++           {pick.href ? (
++             <Link href={pick.href} data-today-sod style={{ color: "var(--accent)", fontWeight: 600 }}>
++               {pick.symbol}
++             </Link>
++           ) : (
++             <span data-today-sod style={{ color: "var(--accent)", fontWeight: 600 }}>{pick.symbol}</span>
++           )}
++           <span style={{ color: "var(--text-muted)" }}>
++             {" — "}
++             {pick.name ?? "untracked symbol"} · {pick.priceText} {pick.changeText} ·{" "}
++             {movers.pickIsToday
++               ? `${pick.turnoverText} traded today — the session's most-traded stock by value (live market data, not a verdict)`
++               : `${pick.turnoverText} traded in the labelled session — the most-traded stock by value in that session's data (labelled history, not a verdict)`}
++           </span>
++           <span data-today-sod-attribution style={{ display: "block", fontSize: 10.5, color: "var(--text-muted)" }}>
++             {pick.attribution} · top of {movers.snapshot?.pick?.universeObserved ?? 0} symbols observed with {movers.pickIsToday ? "today's" : "that session's"} session data{universeCount > 0 ? ` (of ${universeCount} screened symbols)` : ""}
++           </span>
++         </div>
++       ) : null}
++
++       {verdicts && verdicts.count > 0 ? (
++         <div data-today-verdicts-row style={{ color: "var(--text-muted)" }}>
++           Verdicts produced today:{" "}
++           <strong style={{ color: "var(--text-secondary)" }} data-today-verdicts-count>
++             {verdicts.count}
++           </strong>{" "}
++           — {verdictsRowText(verdicts)}
++         </div>
++       ) : null}
++
++       <HomeNewsBento news={newsBento} />
++
++       <div data-today-tracking-footer style={{ color: "var(--text-muted)", fontSize: 12 }}>
++         Forward-return tracking:{" "}
++         <strong data-tracking-status style={{ color: "var(--text-secondary)" }}>
++           {trackingStatusFor(tracking)}
++         </strong>{" "}
++         ({trackingFactsFor(tracking)}) —{" "}
++         <Link href="/methodology" style={{ color: "var(--text-secondary)", textDecoration: "underline" }}>methodology</Link> carries the
++         same line.
++       </div>
++     </section>
++   );
++ }
++
+
+ ❯ test/v3zg.zeroGap.test.ts:32:23
+     30|     // catalog's "Today"; the "Today — Market Overview" title is retir…
+     31|     const en = JSON.parse(readFileSync("messages/en.json", "utf8")) as…
+     32|     expect(today).not.toContain("Market Overview");
+       |                       ^
+     33|     expect(today).toMatch(/<TodayHeading[^>]*level=\{1\}[^>]*title="to…
+     34|     expect(en.today.title).toBe("Today");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/17]⎯
+
+ FAIL  test/v81.phase4.today.test.ts > Today "Your Portfolio Lab" card — figures locked to the saved book via the Phase 0 modules > TodayPanel renders the card above the index cards, and the card reads the same storage key as the Lab
+AssertionError: expected 'import \'server-only\';\n\n// compone…' to match /<section[^>]*aria-labelledby="today-h…/
+
+- Expected:
+/<section[^>]*aria-labelledby="today-heading-your-book"[^>]*>\s*<TodayHeading[^>]*title="today\.yourBook"/
+
++ Received:
+"import 'server-only';
+
+// components/dashboard/TodayPanel.tsx — SERVER component (zero JS).
+//
+// P1-GLOBAL-COMMAND (round 63): the \"Unified Global Command Today page\" is
+// LAYERED on top of this panel — the hero, the 3-card row, the movers, the
+// SotD / verdicts rows, the news bento and the tracking footer all stay as
+// they were; the new sections (data-backed hero headline, World Markets, the
+// Multi-Asset Desk, 5 Things Moving Markets) are server components fed by the
+// same props the page's ISR regeneration already loaded. The macro-briefing
+// date is the SAME en-CA Asia/Kolkata date the subtitle prints.
+
+import Link from 'next/link';
+import { trackingStatusFor, trackingFactsFor } from '@/lib/demoState';
+import { MoversPanel } from '@/components/dashboard/MoversPanel';
+import { HomeMarketCards } from '@/components/dashboard/HomeMarketCards';
+import { HeroBriefing, WorldMarketsRow, MoversHeading, DeskGrid, FiveThings } from '@/components/dashboard/p1/TodayCommand';
+import { buildHeroHeadline } from '@/lib/today/heroHeadline';
+import { buildAskChips } from '@/lib/today/askChips';
+import { TodayAskBar } from '@/components/dashboard/p1/TodayAskBar';
+import { TodayLabCardLazy } from '@/components/dashboard/p1/TodayLabCardLazy';
+import { tickerRowFace } from '@/lib/markets/sourcedRow';
+import { STATS } from '@/lib/dashboardSymbols';
+import { livePickFace } from '@/lib/movers/presentation';
+import { verdictsRowText } from '@/lib/verdicts/presentation';
+import { marketState } from '@/lib/marketHours';
+import type { GatedMovers } from '@/lib/movers/sessionGate';
+import type { IndexStripSnapshot } from '@/lib/markets/indexStrip';
+import type { IndexStripRowFace } from '@/lib/markets/indexStrip';
+import type { TrackingState, VerdictsTodayFace } from '@/lib/verdicts/types';
+import type { PriceData } from '@/hooks/useLivePrices';
+import type { FiveThing } from '@/lib/news/homeBento';
+import { StatusBadge } from '@/components/StatusBadge';
+import { HomeNewsBento } from '@/components/dashboard/HomeNewsBento';
+import { EMPTY_HOME_NEWS_BENTO, type HomeNewsBentoData } from '@/lib/news/homeBento';
+
+export function TodayPanel({
+  movers,
+  newsBento = EMPTY_HOME_NEWS_BENTO,
+  verdicts,
+  tracking,
+  indices,
+  indexStripFallback = [],
+  initialPrices = null,
+  universeCount = 0,
+  fiveThings = [],
+}: {
+  movers: GatedMovers;
+  newsBento?: HomeNewsBentoData;
+  verdicts: VerdictsTodayFace | null;
+  tracking: TrackingState | null;
+  indices: IndexStripSnapshot | null;
+  indexStripFallback?: IndexStripRowFace[];
+  initialPrices?: Record<string, PriceData> | null;
+  universeCount?: number;
+  /** P1: \"5 Things Moving Markets Today\" — the same ONE news load. */
+  fiveThings?: FiveThing[];
+}) {
+  const istDate = new Intl.DateTimeFormat(\"en-CA\", { timeZone: \"Asia/Kolkata\" }).format(new Date());
+  const pick = movers.snapshot?.pick ? livePickFace(movers.snapshot.pick) : null;
+  const sessionDate = movers.labelText ?? \"—\";
+  // P0 (live audit 2026-12-28, 13:02 IST): the subtitle hard-coded \"last
+  // completed NSE session\" while NSE was OPEN and the movers carried
+  // 13:29 intraday observations — a live market described as finished.
+  // The wording now follows the display-time market state (P0 Round 52
+  // discipline: market status derives from IST trading hours at display
+  // time) plus the read-time session gate the snapshot already carries.
+  const marketOpen = marketState().open;
+  // NOTE: the session freshness gate reads `movers.stale` — the same flag
+  // the badge below uses (its semantics equal the read-time gate's
+  // current-session answer, and test/pr-t.falseSignals.test.ts keeps the
+  // gate object's other accessor out of this file, because the old
+  // empty-SOD dashed box keyed off it; the flag's meaning is identical,
+  // the leaked UI it once drove is what the pin guards against).
+  const sessionLine = marketOpen && !movers.stale
+    ? `Live intraday NSE session (${sessionDate})`
+    : `Showing last completed NSE session (${sessionDate})`;
+  void indices;
+  void indexStripFallback;
+
+  // P1: the hero headline — PURE over data this panel already holds: the
+  // India index faces (the SAME snapshot the 3-card row hydrates from), the
+  // USD/INR row when the snapshot carries one, and the freshest market/
+  // finance headline of the news store. Each clause drops when unobserved.
+  const hero = buildHeroHeadline({
+    indices: STATS.filter((s) => !s.usd).map((s) => ({ label: s.label, face: tickerRowFace(initialPrices?.[s.sym], { usd: s.usd }) })),
+    usdInr: tickerRowFace(initialPrices?.[\"USD/INR\"], { usd: false }),
+    headline: [...newsBento.market, ...newsBento.finance].sort((a, b) => a.minutesAgo - b.minutesAgo)[0] ?? null,
+  });
+
+  // v8.7 §01: the hero's prompt chips carry what THIS render observed — the
+  // pick's disclosed change, the first hero clause, the USD/INR face. Each
+  // drops when unobserved; the stress-test chip needs no observation.
+  const usdInr = tickerRowFace(initialPrices?.[\"USD/INR\"], { usd: false });
+  const askChips = buildAskChips({
+    // A STALE movers snapshot carries the last session's move — never a \"today\" chip.
+    pick: pick && pick.symbol && !movers.stale ? { symbol: pick.symbol, changePct: movers.snapshot?.pick?.changePct ?? null } : null,
+    heroClauses: hero.clauses.map((c) => c.text),
+    usdInrValue: usdInr.value && usdInr.value !== \"—\" ? usdInr.value : null,
+  });
+
+  return (
+    <section data-today-panel aria-label=\"Today\" style={{ display: \"grid\", gap: 16 }}>
+      <div className=\"home-hero-row\">
+        <div data-p1-hero>
+          <div className=\"kpi-label\">Rishi Terminal / Dashboard</div>
+          <HeroBriefing istDate={istDate} text={hero.text} clauses={hero.clauses} />
+          <h1 style={{ fontSize: 28, fontWeight: 800, margin: \"4px 0\", color: \"var(--text-primary)\" }}>
+            Today — Market Overview
+          </h1>
+          <p data-today-subtitle style={{ margin: 0, color: \"var(--text-secondary)\", fontSize: 13 }}>
+            {istDate} IST · {sessionLine}
+            {\" \"}
+            {movers.stale ? (
+              <StatusBadge axis=\"observation\" status=\"STALE\" />
+            ) : (
+              <StatusBadge axis=\"observation\" status=\"DELAYED\" />
+            )}
+          </p>
+          {/* v8.7 §01: the command bar sits under the session line — date, then
+              headline, then the way to ask about it. */}
+          <TodayAskBar chips={askChips} />
+        </div>
+        <div className=\"home-hero-actions\">
+          <Link href=\"/lab?tab=compare\" className=\"home-btn-secondary\">Compare Stocks</Link>
+          <Link href=\"/stocks\" className=\"home-btn-primary\">Screen {universeCount} Stocks</Link>
+        </div>
+      </div>
+
+      {/* v8.7.1 blueprint P0: the Lab figures on Today are locked to the user's
+          SAVED holdings — never a hypothetical or a sample book. */}
+      <TodayLabCardLazy initialPrices={initialPrices} />
+
+      <HomeMarketCards initialPrices={initialPrices} />
+
+      <WorldMarketsRow prices={initialPrices} />
+
+      <MoversHeading />
+      <MoversPanel movers={movers} screenedUniverse={universeCount} />
+
+      <DeskGrid prices={initialPrices} />
+
+      <FiveThings items={fiveThings} />
+
+      {pick && movers.snapshot?.pick ? (
+        <div data-today-sod-row className=\"bento-card\">
+          <span style={{ color: \"var(--text-secondary)\" }}>Stock of the Day: </span>
+          {pick.href ? (
+            <Link href={pick.href} data-today-sod style={{ color: \"var(--accent)\", fontWeight: 600 }}>
+              {pick.symbol}
+            </Link>
+          ) : (
+            <span data-today-sod style={{ color: \"var(--accent)\", fontWeight: 600 }}>{pick.symbol}</span>
+          )}
+          <span style={{ color: \"var(--text-muted)\" }}>
+            {\" — \"}
+            {pick.name ?? \"untracked symbol\"} · {pick.priceText} {pick.changeText} ·{\" \"}
+            {movers.pickIsToday
+              ? `${pick.turnoverText} traded today — the session's most-traded stock by value (live market data, not a verdict)`
+              : `${pick.turnoverText} traded in the labelled session — the most-traded stock by value in that session's data (labelled history, not a verdict)`}
+          </span>
+          <span data-today-sod-attribution style={{ display: \"block\", fontSize: 10.5, color: \"var(--text-muted)\" }}>
+            {pick.attribution} · top of {movers.snapshot?.pick?.universeObserved ?? 0} symbols observed with {movers.pickIsToday ? \"today's\" : \"that session's\"} session data{universeCount > 0 ? ` (of ${universeCount} screened symbols)` : \"\"}
+          </span>
+        </div>
+      ) : null}
+
+      {verdicts && verdicts.count > 0 ? (
+        <div data-today-verdicts-row style={{ color: \"var(--text-muted)\" }}>
+          Verdicts produced today:{\" \"}
+          <strong style={{ color: \"var(--text-secondary)\" }} data-today-verdicts-count>
+            {verdicts.count}
+          </strong>{\" \"}
+          — {verdictsRowText(verdicts)}
+        </div>
+      ) : null}
+
+      <HomeNewsBento news={newsBento} />
+
+      <div data-today-tracking-footer style={{ color: \"var(--text-muted)\", fontSize: 12 }}>
+        Forward-return tracking:{\" \"}
+        <strong data-tracking-status style={{ color: \"var(--text-secondary)\" }}>
+          {trackingStatusFor(tracking)}
+        </strong>{\" \"}
+        ({trackingFactsFor(tracking)}) —{\" \"}
+        <Link href=\"/methodology\" style={{ color: \"var(--text-secondary)\", textDecoration: \"underline\" }}>methodology</Link> carries the
+        same line.
+      </div>
+    </section>
+  );
+}
+"
+
+ ❯ test/v81.phase4.today.test.ts:138:19
+    136|     expect(labAt).toBeGreaterThan(-1); // positive control: the lazy m…
+    137|     expect(panel.indexOf('<HomeMarketCards')).toBeGreaterThan(labAt); …
+    138|     expect(panel).toMatch(/<section[^>]*aria-labelledby="today-heading…
+       |                   ^
+    139|     const lazy = read('components/dashboard/p1/TodayLabCardLazy.tsx');
+    140|     expect(lazy).toMatch(/dynamic\(\s*\(\) => import\("\.\/TodayLabCar…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/17]⎯
+
+ FAIL  test/v88.todayHierarchy.test.ts > v88 — ONE identity block > (a) exactly one <h1>, and it reads Today
+AssertionError: expected 'Today — Market Overview' to be 'Today' // Object.is equality
+
+Expected: "Today"
+Received: "Today — Market Overview"
+
+ ❯ test/v88.todayHierarchy.test.ts:132:27
+    130|     const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
+    131|     expect(h1, "an h1 must render").not.toBeNull();
+    132|     expect(text(h1![1]!)).toBe("Today");
+       |                           ^
+    133|     expect(html).not.toContain("Market Overview");
+    134|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/17]⎯
+
+ FAIL  test/v88.todayHierarchy.test.ts > v88 — ONE identity block > (a) CONTROL — the tail and the conviction preview carry no second h1 (source level)
+AssertionError: expected 'import \'server-only\';\n\n// compone…' to match /<TodayHeading[^>]*level=\{1\}/
+
+- Expected:
+/<TodayHeading[^>]*level=\{1\}/
+
++ Received:
+"import 'server-only';
+
+// components/dashboard/TodayPanel.tsx — SERVER component (zero JS).
+//
+// P1-GLOBAL-COMMAND (round 63): the \"Unified Global Command Today page\" is
+// LAYERED on top of this panel — the hero, the 3-card row, the movers, the
+// SotD / verdicts rows, the news bento and the tracking footer all stay as
+// they were; the new sections (data-backed hero headline, World Markets, the
+// Multi-Asset Desk, 5 Things Moving Markets) are server components fed by the
+// same props the page's ISR regeneration already loaded. The macro-briefing
+// date is the SAME en-CA Asia/Kolkata date the subtitle prints.
+
+import Link from 'next/link';
+import { trackingStatusFor, trackingFactsFor } from '@/lib/demoState';
+import { MoversPanel } from '@/components/dashboard/MoversPanel';
+import { HomeMarketCards } from '@/components/dashboard/HomeMarketCards';
+import { HeroBriefing, WorldMarketsRow, MoversHeading, DeskGrid, FiveThings } from '@/components/dashboard/p1/TodayCommand';
+import { buildHeroHeadline } from '@/lib/today/heroHeadline';
+import { buildAskChips } from '@/lib/today/askChips';
+import { TodayAskBar } from '@/components/dashboard/p1/TodayAskBar';
+import { TodayLabCardLazy } from '@/components/dashboard/p1/TodayLabCardLazy';
+import { tickerRowFace } from '@/lib/markets/sourcedRow';
+import { STATS } from '@/lib/dashboardSymbols';
+import { livePickFace } from '@/lib/movers/presentation';
+import { verdictsRowText } from '@/lib/verdicts/presentation';
+import { marketState } from '@/lib/marketHours';
+import type { GatedMovers } from '@/lib/movers/sessionGate';
+import type { IndexStripSnapshot } from '@/lib/markets/indexStrip';
+import type { IndexStripRowFace } from '@/lib/markets/indexStrip';
+import type { TrackingState, VerdictsTodayFace } from '@/lib/verdicts/types';
+import type { PriceData } from '@/hooks/useLivePrices';
+import type { FiveThing } from '@/lib/news/homeBento';
+import { StatusBadge } from '@/components/StatusBadge';
+import { HomeNewsBento } from '@/components/dashboard/HomeNewsBento';
+import { EMPTY_HOME_NEWS_BENTO, type HomeNewsBentoData } from '@/lib/news/homeBento';
+
+export function TodayPanel({
+  movers,
+  newsBento = EMPTY_HOME_NEWS_BENTO,
+  verdicts,
+  tracking,
+  indices,
+  indexStripFallback = [],
+  initialPrices = null,
+  universeCount = 0,
+  fiveThings = [],
+}: {
+  movers: GatedMovers;
+  newsBento?: HomeNewsBentoData;
+  verdicts: VerdictsTodayFace | null;
+  tracking: TrackingState | null;
+  indices: IndexStripSnapshot | null;
+  indexStripFallback?: IndexStripRowFace[];
+  initialPrices?: Record<string, PriceData> | null;
+  universeCount?: number;
+  /** P1: \"5 Things Moving Markets Today\" — the same ONE news load. */
+  fiveThings?: FiveThing[];
+}) {
+  const istDate = new Intl.DateTimeFormat(\"en-CA\", { timeZone: \"Asia/Kolkata\" }).format(new Date());
+  const pick = movers.snapshot?.pick ? livePickFace(movers.snapshot.pick) : null;
+  const sessionDate = movers.labelText ?? \"—\";
+  // P0 (live audit 2026-12-28, 13:02 IST): the subtitle hard-coded \"last
+  // completed NSE session\" while NSE was OPEN and the movers carried
+  // 13:29 intraday observations — a live market described as finished.
+  // The wording now follows the display-time market state (P0 Round 52
+  // discipline: market status derives from IST trading hours at display
+  // time) plus the read-time session gate the snapshot already carries.
+  const marketOpen = marketState().open;
+  // NOTE: the session freshness gate reads `movers.stale` — the same flag
+  // the badge below uses (its semantics equal the read-time gate's
+  // current-session answer, and test/pr-t.falseSignals.test.ts keeps the
+  // gate object's other accessor out of this file, because the old
+  // empty-SOD dashed box keyed off it; the flag's meaning is identical,
+  // the leaked UI it once drove is what the pin guards against).
+  const sessionLine = marketOpen && !movers.stale
+    ? `Live intraday NSE session (${sessionDate})`
+    : `Showing last completed NSE session (${sessionDate})`;
+  void indices;
+  void indexStripFallback;
+
+  // P1: the hero headline — PURE over data this panel already holds: the
+  // India index faces (the SAME snapshot the 3-card row hydrates from), the
+  // USD/INR row when the snapshot carries one, and the freshest market/
+  // finance headline of the news store. Each clause drops when unobserved.
+  const hero = buildHeroHeadline({
+    indices: STATS.filter((s) => !s.usd).map((s) => ({ label: s.label, face: tickerRowFace(initialPrices?.[s.sym], { usd: s.usd }) })),
+    usdInr: tickerRowFace(initialPrices?.[\"USD/INR\"], { usd: false }),
+    headline: [...newsBento.market, ...newsBento.finance].sort((a, b) => a.minutesAgo - b.minutesAgo)[0] ?? null,
+  });
+
+  // v8.7 §01: the hero's prompt chips carry what THIS render observed — the
+  // pick's disclosed change, the first hero clause, the USD/INR face. Each
+  // drops when unobserved; the stress-test chip needs no observation.
+  const usdInr = tickerRowFace(initialPrices?.[\"USD/INR\"], { usd: false });
+  const askChips = buildAskChips({
+    // A STALE movers snapshot carries the last session's move — never a \"today\" chip.
+    pick: pick && pick.symbol && !movers.stale ? { symbol: pick.symbol, changePct: movers.snapshot?.pick?.changePct ?? null } : null,
+    heroClauses: hero.clauses.map((c) => c.text),
+    usdInrValue: usdInr.value && usdInr.value !== \"—\" ? usdInr.value : null,
+  });
+
+  return (
+    <section data-today-panel aria-label=\"Today\" style={{ display: \"grid\", gap: 16 }}>
+      <div className=\"home-hero-row\">
+        <div data-p1-hero>
+          <div className=\"kpi-label\">Rishi Terminal / Dashboard</div>
+          <HeroBriefing istDate={istDate} text={hero.text} clauses={hero.clauses} />
+          <h1 style={{ fontSize: 28, fontWeight: 800, margin: \"4px 0\", color: \"var(--text-primary)\" }}>
+            Today — Market Overview
+          </h1>
+          <p data-today-subtitle style={{ margin: 0, color: \"var(--text-secondary)\", fontSize: 13 }}>
+            {istDate} IST · {sessionLine}
+            {\" \"}
+            {movers.stale ? (
+              <StatusBadge axis=\"observation\" status=\"STALE\" />
+            ) : (
+              <StatusBadge axis=\"observation\" status=\"DELAYED\" />
+            )}
+          </p>
+          {/* v8.7 §01: the command bar sits under the session line — date, then
+              headline, then the way to ask about it. */}
+          <TodayAskBar chips={askChips} />
+        </div>
+        <div className=\"home-hero-actions\">
+          <Link href=\"/lab?tab=compare\" className=\"home-btn-secondary\">Compare Stocks</Link>
+          <Link href=\"/stocks\" className=\"home-btn-primary\">Screen {universeCount} Stocks</Link>
+        </div>
+      </div>
+
+      {/* v8.7.1 blueprint P0: the Lab figures on Today are locked to the user's
+          SAVED holdings — never a hypothetical or a sample book. */}
+      <TodayLabCardLazy initialPrices={initialPrices} />
+
+      <HomeMarketCards initialPrices={initialPrices} />
+
+      <WorldMarketsRow prices={initialPrices} />
+
+      <MoversHeading />
+      <MoversPanel movers={movers} screenedUniverse={universeCount} />
+
+      <DeskGrid prices={initialPrices} />
+
+      <FiveThings items={fiveThings} />
+
+      {pick && movers.snapshot?.pick ? (
+        <div data-today-sod-row className=\"bento-card\">
+          <span style={{ color: \"var(--text-secondary)\" }}>Stock of the Day: </span>
+          {pick.href ? (
+            <Link href={pick.href} data-today-sod style={{ color: \"var(--accent)\", fontWeight: 600 }}>
+              {pick.symbol}
+            </Link>
+          ) : (
+            <span data-today-sod style={{ color: \"var(--accent)\", fontWeight: 600 }}>{pick.symbol}</span>
+          )}
+          <span style={{ color: \"var(--text-muted)\" }}>
+            {\" — \"}
+            {pick.name ?? \"untracked symbol\"} · {pick.priceText} {pick.changeText} ·{\" \"}
+            {movers.pickIsToday
+              ? `${pick.turnoverText} traded today — the session's most-traded stock by value (live market data, not a verdict)`
+              : `${pick.turnoverText} traded in the labelled session — the most-traded stock by value in that session's data (labelled history, not a verdict)`}
+          </span>
+          <span data-today-sod-attribution style={{ display: \"block\", fontSize: 10.5, color: \"var(--text-muted)\" }}>
+            {pick.attribution} · top of {movers.snapshot?.pick?.universeObserved ?? 0} symbols observed with {movers.pickIsToday ? \"today's\" : \"that session's\"} session data{universeCount > 0 ? ` (of ${universeCount} screened symbols)` : \"\"}
+          </span>
+        </div>
+      ) : null}
+
+      {verdicts && verdicts.count > 0 ? (
+        <div data-today-verdicts-row style={{ color: \"var(--text-muted)\" }}>
+          Verdicts produced today:{\" \"}
+          <strong style={{ color: \"var(--text-secondary)\" }} data-today-verdicts-count>
+            {verdicts.count}
+          </strong>{\" \"}
+          — {verdictsRowText(verdicts)}
+        </div>
+      ) : null}
+
+      <HomeNewsBento news={newsBento} />
+
+      <div data-today-tracking-footer style={{ color: \"var(--text-muted)\", fontSize: 12 }}>
+        Forward-return tracking:{\" \"}
+        <strong data-tracking-status style={{ color: \"var(--text-secondary)\" }}>
+          {trackingStatusFor(tracking)}
+        </strong>{\" \"}
+        ({trackingFactsFor(tracking)}) —{\" \"}
+        <Link href=\"/methodology\" style={{ color: \"var(--text-secondary)\", textDecoration: \"underline\" }}>methodology</Link> carries the
+        same line.
+      </div>
+    </section>
+  );
+}
+"
+
+ ❯ test/v88.todayHierarchy.test.ts:142:57
+    140|     // the panel's mount is the ONE place the page renders its h1 comp…
+    141|     expect(read("app/page.tsx")).toContain("<TodayPanel");
+    142|     expect(read("components/dashboard/TodayPanel.tsx")).toMatch(/<Toda…
+       |                                                         ^
+    143|   });
+    144|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/17]⎯
+
+ FAIL  test/v88.todayHierarchy.test.ts > v88 — ONE identity block > (a) one as-of line: the identity block renders once, with the state chip and ONE source disclosure
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ test/v88.todayHierarchy.test.ts:147:48
+    145|   it("(a) one as-of line: the identity block renders once, with the st…
+    146|     const html = renderToday();
+    147|     expect(count(html, "data-today-identity")).toBe(1);
+       |                                                ^
+    148|     expect(count(html, "data-today-subtitle")).toBe(1);
+    149|     expect(html).toContain('data-badge-kind="DELAYED"');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯
+
+ FAIL  test/v88.todayHierarchy.test.ts > v88 — ONE identity block > (b) the GLOBAL COMMAND BRIEFING strip is gone — with the benchmark values as positive control
+AssertionError: expected '<section data-today-panel="true" aria…' not to contain 'GLOBAL COMMAND BRIEFING'
+
+Expected: "GLOBAL COMMAND BRIEFING"
+Received: "<section data-today-panel="true" aria-label="Today" style="display:grid;gap:16px"><div class="home-hero-row"><div data-p1-hero="true"><div class="kpi-label">Rishi Terminal / Dashboard</div><div data-p1-hero-headline="true"><p class="p1-hero-brief">GLOBAL COMMAND BRIEFING · 2026-12-30 IST</p><p class="p1-hero-headline">NIFTY 50 ▼ 0.50% · SENSEX ▼ 0.65% · BANK NIFTY ▼ 0.21% · USD/INR ₹93.57 ▼ 0.09% · Top story: “RBI holds rates, flags inflation risks” — Mint Markets</p><p class="p1-hero-sources">Observed: Yahoo Finance · Wed 30 Dec, 15:15 IST · Yahoo Finance · Wed 30 Dec, 15:15 IST · Yahoo Finance · Wed 30 Dec, 15:15 IST · Yahoo Finance · Wed 30 Dec, 15:15 IST · Mint Markets (news headline)</p></div><h1 style="font-size:28px;font-weight:800;margin:4px 0;color:var(--text-primary)">Today — Market Overview</h1><p data-today-subtitle="true" style="margin:0;color:var(--text-secondary);font-size:13px">2026-12-30 IST · Showing last completed NSE session (Today) <span class="status-badge status-badge--dashed status-badge--delayed" data-badge-axis="observation" data-badge-kind="DELAYED"><span aria-hidden="true">◐</span><span>DELAYED</span></span></p><div data-today-ask-bar="true"><div class="ask-bar v81"><input type="text" class="ask-input" maxLength="2000" placeholder="Ask Rishi: explain a market move, a stock, a macro theme, or your book…" aria-label="Ask Rishi" value=""/><button type="button" class="btn-primary" disabled="" data-today-ask-submit="true">Ask Rishi ↵</button></div><div class="chip-row" role="group" aria-label="Suggested questions"><span class="lbl">Try:</span><button type="button" class="prompt-chip" data-today-ask-chip="RELIANCE +3.25%">RELIANCE +3.25%</button><button type="button" class="prompt-chip" data-today-ask-chip="Explain: NIFTY 50 ▼ 0.50%">Explain: NIFTY 50 ▼ 0.50%</button><button type="button" class="prompt-chip" data-today-ask-chip="USD/INR ₹93.57">USD/INR ₹93.57</button><button type="button" class="prompt-chip" data-today-ask-chip="Stress-test my book">Stress-test my book</button></div></div></div><div class="home-hero-actions"><a class="home-btn-secondary" href="/lab?tab=compare">Compare Stocks</a><a class="home-btn-primary" href="/stocks">Screen 898 Stocks</a></div></div><div class="card v81" data-today-lab-card="true" data-lab-state="loading" aria-label="Your Portfolio Lab" style="min-height:96px"></div><div class="home-bento-row p1-top-row" data-home-top-row="true"><section class="bento-card" data-home-indices="true"><div class="kpi-label">India Benchmarks</div><div style="display:grid;gap:10px;margin-top:8px"><div data-index-card="NIFTY50" style="display:flex;justify-content:space-between;gap:8px"><div><div style="font-size:11px;color:var(--text-muted);font-weight:700">NIFTY 50</div><div style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">25,280.4</div><div style="font-size:11px;color:var(--text-muted)">Yahoo Finance · Wed 30 Dec, 15:15 IST</div></div><div style="text-align:right"><div style="font-weight:700">▼ 0.50%</div></div></div><div data-index-card="SENSEX" style="display:flex;justify-content:space-between;gap:8px"><div><div style="font-size:11px;color:var(--text-muted);font-weight:700">SENSEX</div><div style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">82,918.6</div><div style="font-size:11px;color:var(--text-muted)">Yahoo Finance · Wed 30 Dec, 15:15 IST</div></div><div style="text-align:right"><div style="font-weight:700">▼ 0.65%</div></div></div><div data-index-card="BANK_NIFTY" style="display:flex;justify-content:space-between;gap:8px"><div><div style="font-size:11px;color:var(--text-muted);font-weight:700">BANK NIFTY</div><div style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">58,012.1</div><div style="font-size:11px;color:var(--text-muted)">Yahoo Finance · Wed 30 Dec, 15:15 IST</div></div><div style="text-align:right"><div style="font-weight:700">▼ 0.21%</div></div></div></div></section><section class="bento-card" data-home-mood="true"><div class="kpi-label">Market Mood</div><div class="kpi-value" style="margin-top:12px">—</div><span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span><p style="font-size:12px;color:var(--text-muted);margin-top:8px">Breadth is unavailable until NSE advances/declines are observed.</p></section><section class="bento-card" data-home-yield-curve="true"><div class="kpi-label">US Treasury Yield Curve</div><div class="bento-card bento-card--dashed" style="margin-top:12px"><div class="kpi-value">—</div><span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span><p style="font-size:12px;color:var(--text-muted);margin-top:8px">Yield curve withheld until live or stored FRED observations exist.</p></div><a style="font-size:12px;color:var(--accent);font-weight:600" href="/bonds">Bonds →</a></section></div><section class="p1-lens" data-p1-lens="true" data-p1-lens-active="hayek" aria-label="Economist Lens"><div class="p1-lens-bar"><span class="p1-tile-label">Economist Lens</span><button type="button" class="p1-lens-btn" aria-pressed="true">Hayek</button><button type="button" class="p1-lens-btn" aria-pressed="false">Friedman</button><button type="button" class="p1-lens-btn" aria-pressed="false">Keynes</button><span data-testid="simulated-persona-chip" style="display:inline-block;font-size:8px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-muted);background:var(--bg-secondary);border:1px solid var(--border-primary);border-radius:4px;padding:2px 6px;margin-left:8px;vertical-align:middle">Simulated Persona</span></div><p class="p1-lens-read">The US 2Y and 10Y yields are not observed right now — no curve, money-price or expectation read is made. USD/INR at ₹93.57 is the rupee&#x27;s observed exchange price in this read.</p><p class="p1-tile-attr">Simulated illustrative persona read of live macro data — a description of observed values, not a real person’s view and not advice.</p></section><section class="p1-section" data-p1-world-markets="true" aria-label="World Markets"><div class="p1-section-head"><h2>World Markets</h2><span class="p1-sub">Index levels in points · each tile carries its source and observation time</span><a href="/pulse/markets">Open World Markets →</a></div><div class="p1-tile-grid"><a class="p1-tile" data-p1-tile="S&amp;P 500" data-p1-observed="no" href="/pulse/markets"><div class="p1-tile-label">S&amp;P 500</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">index points</div></a><a class="p1-tile" data-p1-tile="Dow Jones" data-p1-observed="no" href="/pulse/markets"><div class="p1-tile-label">Dow Jones</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">index points</div></a><a class="p1-tile" data-p1-tile="Nasdaq" data-p1-observed="no" href="/pulse/markets"><div class="p1-tile-label">Nasdaq</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">index points</div></a><a class="p1-tile" data-p1-tile="DAX" data-p1-observed="no" href="/pulse/markets"><div class="p1-tile-label">DAX</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">index points</div></a><a class="p1-tile" data-p1-tile="FTSE 100" data-p1-observed="no" href="/pulse/markets"><div class="p1-tile-label">FTSE 100</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">index points</div></a><a class="p1-tile" data-p1-tile="Hang Seng" data-p1-observed="no" href="/pulse/markets"><div class="p1-tile-label">Hang Seng</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">index points</div></a></div></section><div class="p1-section-head" data-p1-movers="true" style="margin-top:2px"><h2>India Market Movers</h2><span class="p1-sub">Top gainers and losers of the labelled session</span></div><section data-movers-panel="true" aria-label="Top movers" style="margin-top:14px"><div style="display:flex;flex-wrap:wrap;gap:12px"><div data-movers-kind="gainer" style="flex:1 1 300px;min-width:260px;border:1px solid var(--accent);border-radius:16px;padding:14px 16px;background:var(--bg-surface)"><h3 data-movers-title="true" style="font-size:14px;font-weight:700;color:var(--accent);margin:0 0 10px;letter-spacing:0.02em">Today Top 5 Winners</h3><div data-movers-empty="true" style="font-size:12.5px;color:var(--text-muted);line-height:1.7">No winners yet — nothing is shown rather than estimated.</div></div><div data-movers-kind="loser" style="flex:1 1 300px;min-width:260px;border:1px solid var(--neg-fg);border-radius:16px;padding:14px 16px;background:var(--bg-surface)"><h3 data-movers-title="true" style="font-size:14px;font-weight:700;color:var(--neg-fg);margin:0 0 10px;letter-spacing:0.02em">Today Top 5 Losers</h3><div data-movers-empty="true" style="font-size:12.5px;color:var(--text-muted);line-height:1.7">No losers yet — nothing is shown rather than estimated.</div></div><div data-movers-kind="mover" style="flex:1 1 300px;min-width:260px;border:1px solid var(--border-subtle);border-radius:16px;padding:14px 16px;background:var(--bg-surface)"><h3 data-movers-title="true" style="font-size:14px;font-weight:700;color:var(--accent);margin:0 0 10px;letter-spacing:0.02em">Today Top 5 Movers</h3><div data-movers-empty="true" style="font-size:12.5px;color:var(--text-muted);line-height:1.7">No movers to list yet — nothing is shown rather than estimated.</div></div></div><div style="margin-top:8px;font-size:10.5px;color:var(--text-muted);line-height:1.6"><span data-movers-derivation="">List: computed from this session&#x27;s cached observations — 827 tracked symbols observed of 898 screened symbols (no source on any listed row). </span><span>Movers list: no tracked symbols were observed this session, so that list is empty — nothing is estimated. </span>Market data — may be delayed, incomplete, or wrong; each row carries its own source and observation time. Not investment advice.</div></section><section class="p1-section" data-p1-desk="true" aria-label="Global Multi-Asset Desk"><div class="p1-section-head"><h2>Global Multi-Asset Desk</h2><span class="p1-sub">USD quotes · source and observation time per card</span></div><div class="p1-desk-grid"><a class="p1-tile" data-p1-tile="Bitcoin" data-p1-observed="no" href="/crypto"><div class="p1-tile-label">Bitcoin</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">USD</div></a><a class="p1-tile" data-p1-tile="Ethereum" data-p1-observed="no" href="/crypto"><div class="p1-tile-label">Ethereum</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">USD</div></a><a class="p1-tile" data-p1-tile="Gold" data-p1-observed="no" href="/commodities"><div class="p1-tile-label">Gold</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">USD</div></a><a class="p1-tile" data-p1-tile="Silver" data-p1-observed="no" href="/commodities"><div class="p1-tile-label">Silver</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">USD</div></a><a class="p1-tile" data-p1-tile="WTI Crude" data-p1-observed="no" href="/commodities"><div class="p1-tile-label">WTI Crude</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">USD</div></a></div></section><section class="p1-section" data-p1-five-things="true" aria-label="5 Things Moving Markets Today"><div class="p1-section-head"><h2>5 Things Moving Markets Today</h2><a href="/news">All news →</a></div><p class="p1-empty" data-p1-five-things-empty="true" style="display:flex;gap:8px;align-items:center">— <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span> No articles from the news feeds right now — nothing is estimated in the meantime.</p></section><div data-today-sod-row="true" class="bento-card"><span style="color:var(--text-secondary)">Stock of the Day: </span><a data-today-sod="true" style="color:var(--accent);font-weight:600" href="/stock/RELIANCE">RELIANCE</a><span style="color:var(--text-muted)"> — Reliance Industries · ₹1,218.5 ▲ +3.25% · ₹11,00,00,00,000 traded today — the session&#x27;s most-traded stock by value (live market data, not a verdict)</span><span data-today-sod-attribution="true" style="display:block;font-size:10.5px;color:var(--text-muted)">Source: NSE · Wed 30 Dec, 13:10 IST · top of 827 symbols observed with today&#x27;s session data (of 898 screened symbols)</span></div><section class="home-news-bento" data-home-news-bento="true" aria-label="News"><div class="home-news-bento-head"><h2 class="home-news-bento-title">News</h2><a class="home-news-view-all" href="/news">View All News →</a></div><div class="home-news-grid"><section class="home-news-col home-news-col--market" data-home-news-col="market"><div class="home-news-col-bar" aria-hidden="true"></div><div class="home-news-col-head"><span class="home-news-pill home-news-pill--market">Market News</span></div><ul class="home-news-list"><li class="home-news-card"><a href="https://example.com/rbi" target="_blank" rel="noopener noreferrer" class="home-news-link"><span class="home-news-headline">RBI holds rates, flags inflation risks</span><span class="home-news-meta"><span class="home-news-source">Mint Markets</span><span aria-hidden="true"> · </span><span>12m ago</span></span></a></li></ul></section><section class="home-news-col home-news-col--finance" data-home-news-col="finance"><div class="home-news-col-bar" aria-hidden="true"></div><div class="home-news-col-head"><span class="home-news-pill home-news-pill--finance">Finance News</span></div><p class="home-news-empty" data-home-news-empty="finance">— UNAVAILABLE</p></section><section class="home-news-col home-news-col--sports" data-home-news-col="sports"><div class="home-news-col-bar" aria-hidden="true"></div><div class="home-news-col-head"><span class="home-news-pill home-news-pill--sports">Sports News</span></div><p class="home-news-empty" data-home-news-empty="sports">— UNAVAILABLE</p></section></div></section><div data-today-tracking-footer="true" style="color:var(--text-muted);font-size:12px">Forward-return tracking: <strong data-tracking-status="true" style="color:var(--text-secondary)">not started</strong> (no baselines recorded) — <a style="color:var(--text-secondary);text-decoration:underline" href="/methodology">methodology</a> carries the same line.</div></section>"
+
+ ❯ test/v88.todayHierarchy.test.ts:163:22
+    161|   it("(b) the GLOBAL COMMAND BRIEFING strip is gone — with the benchma…
+    162|     const html = renderToday();
+    163|     expect(html).not.toContain("GLOBAL COMMAND BRIEFING");
+       |                      ^
+    164|     expect(html).not.toContain("Rishi Terminal / Dashboard");
+    165|     expect(html).not.toContain("data-p1-hero-headline");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯
+
+ FAIL  test/v88.todayHierarchy.test.ts > v88 — titled sections in spec order, the Economist Lens anchored lowest > every section heading renders as an h2 in the spec order
+AssertionError: Your book must render as a titled section: expected -1 to be greater than -1
+ ❯ test/v88.todayHierarchy.test.ts:196:62
+    194|     for (const title of ORDER) {
+    195|       const at = html.indexOf(`<h2 id="today-heading-`, cursor + 1);
+    196|       expect(at, `${title} must render as a titled section`).toBeGreat…
+       |                                                              ^
+    197|       expect(text(html.slice(at, html.indexOf("</h2>", at)))).toBe(tit…
+    198|       cursor = at;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/17]⎯
+
+ FAIL  test/v88.todayHierarchy.test.ts > v88 — titled sections in spec order, the Economist Lens anchored lowest > each titled section is a labelled region (aria-labelledby resolves to its h2)
+AssertionError: expected '<section data-today-panel="true" aria…' to contain 'aria-labelledby="today-heading-your-b…'
+
+Expected: "aria-labelledby="today-heading-your-book""
+Received: "<section data-today-panel="true" aria-label="Today" style="display:grid;gap:16px"><div class="home-hero-row"><div data-p1-hero="true"><div class="kpi-label">Rishi Terminal / Dashboard</div><div data-p1-hero-headline="true"><p class="p1-hero-brief">GLOBAL COMMAND BRIEFING · 2026-12-30 IST</p><p class="p1-hero-headline">NIFTY 50 ▼ 0.50% · SENSEX ▼ 0.65% · BANK NIFTY ▼ 0.21% · USD/INR ₹93.57 ▼ 0.09% · Top story: “RBI holds rates, flags inflation risks” — Mint Markets</p><p class="p1-hero-sources">Observed: Yahoo Finance · Wed 30 Dec, 15:15 IST · Yahoo Finance · Wed 30 Dec, 15:15 IST · Yahoo Finance · Wed 30 Dec, 15:15 IST · Yahoo Finance · Wed 30 Dec, 15:15 IST · Mint Markets (news headline)</p></div><h1 style="font-size:28px;font-weight:800;margin:4px 0;color:var(--text-primary)">Today — Market Overview</h1><p data-today-subtitle="true" style="margin:0;color:var(--text-secondary);font-size:13px">2026-12-30 IST · Showing last completed NSE session (Today) <span class="status-badge status-badge--dashed status-badge--delayed" data-badge-axis="observation" data-badge-kind="DELAYED"><span aria-hidden="true">◐</span><span>DELAYED</span></span></p><div data-today-ask-bar="true"><div class="ask-bar v81"><input type="text" class="ask-input" maxLength="2000" placeholder="Ask Rishi: explain a market move, a stock, a macro theme, or your book…" aria-label="Ask Rishi" value=""/><button type="button" class="btn-primary" disabled="" data-today-ask-submit="true">Ask Rishi ↵</button></div><div class="chip-row" role="group" aria-label="Suggested questions"><span class="lbl">Try:</span><button type="button" class="prompt-chip" data-today-ask-chip="RELIANCE +3.25%">RELIANCE +3.25%</button><button type="button" class="prompt-chip" data-today-ask-chip="Explain: NIFTY 50 ▼ 0.50%">Explain: NIFTY 50 ▼ 0.50%</button><button type="button" class="prompt-chip" data-today-ask-chip="USD/INR ₹93.57">USD/INR ₹93.57</button><button type="button" class="prompt-chip" data-today-ask-chip="Stress-test my book">Stress-test my book</button></div></div></div><div class="home-hero-actions"><a class="home-btn-secondary" href="/lab?tab=compare">Compare Stocks</a><a class="home-btn-primary" href="/stocks">Screen 898 Stocks</a></div></div><div class="card v81" data-today-lab-card="true" data-lab-state="loading" aria-label="Your Portfolio Lab" style="min-height:96px"></div><div class="home-bento-row p1-top-row" data-home-top-row="true"><section class="bento-card" data-home-indices="true"><div class="kpi-label">India Benchmarks</div><div style="display:grid;gap:10px;margin-top:8px"><div data-index-card="NIFTY50" style="display:flex;justify-content:space-between;gap:8px"><div><div style="font-size:11px;color:var(--text-muted);font-weight:700">NIFTY 50</div><div style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">25,280.4</div><div style="font-size:11px;color:var(--text-muted)">Yahoo Finance · Wed 30 Dec, 15:15 IST</div></div><div style="text-align:right"><div style="font-weight:700">▼ 0.50%</div></div></div><div data-index-card="SENSEX" style="display:flex;justify-content:space-between;gap:8px"><div><div style="font-size:11px;color:var(--text-muted);font-weight:700">SENSEX</div><div style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">82,918.6</div><div style="font-size:11px;color:var(--text-muted)">Yahoo Finance · Wed 30 Dec, 15:15 IST</div></div><div style="text-align:right"><div style="font-weight:700">▼ 0.65%</div></div></div><div data-index-card="BANK_NIFTY" style="display:flex;justify-content:space-between;gap:8px"><div><div style="font-size:11px;color:var(--text-muted);font-weight:700">BANK NIFTY</div><div style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">58,012.1</div><div style="font-size:11px;color:var(--text-muted)">Yahoo Finance · Wed 30 Dec, 15:15 IST</div></div><div style="text-align:right"><div style="font-weight:700">▼ 0.21%</div></div></div></div></section><section class="bento-card" data-home-mood="true"><div class="kpi-label">Market Mood</div><div class="kpi-value" style="margin-top:12px">—</div><span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span><p style="font-size:12px;color:var(--text-muted);margin-top:8px">Breadth is unavailable until NSE advances/declines are observed.</p></section><section class="bento-card" data-home-yield-curve="true"><div class="kpi-label">US Treasury Yield Curve</div><div class="bento-card bento-card--dashed" style="margin-top:12px"><div class="kpi-value">—</div><span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span><p style="font-size:12px;color:var(--text-muted);margin-top:8px">Yield curve withheld until live or stored FRED observations exist.</p></div><a style="font-size:12px;color:var(--accent);font-weight:600" href="/bonds">Bonds →</a></section></div><section class="p1-lens" data-p1-lens="true" data-p1-lens-active="hayek" aria-label="Economist Lens"><div class="p1-lens-bar"><span class="p1-tile-label">Economist Lens</span><button type="button" class="p1-lens-btn" aria-pressed="true">Hayek</button><button type="button" class="p1-lens-btn" aria-pressed="false">Friedman</button><button type="button" class="p1-lens-btn" aria-pressed="false">Keynes</button><span data-testid="simulated-persona-chip" style="display:inline-block;font-size:8px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-muted);background:var(--bg-secondary);border:1px solid var(--border-primary);border-radius:4px;padding:2px 6px;margin-left:8px;vertical-align:middle">Simulated Persona</span></div><p class="p1-lens-read">The US 2Y and 10Y yields are not observed right now — no curve, money-price or expectation read is made. USD/INR at ₹93.57 is the rupee&#x27;s observed exchange price in this read.</p><p class="p1-tile-attr">Simulated illustrative persona read of live macro data — a description of observed values, not a real person’s view and not advice.</p></section><section class="p1-section" data-p1-world-markets="true" aria-label="World Markets"><div class="p1-section-head"><h2>World Markets</h2><span class="p1-sub">Index levels in points · each tile carries its source and observation time</span><a href="/pulse/markets">Open World Markets →</a></div><div class="p1-tile-grid"><a class="p1-tile" data-p1-tile="S&amp;P 500" data-p1-observed="no" href="/pulse/markets"><div class="p1-tile-label">S&amp;P 500</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">index points</div></a><a class="p1-tile" data-p1-tile="Dow Jones" data-p1-observed="no" href="/pulse/markets"><div class="p1-tile-label">Dow Jones</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">index points</div></a><a class="p1-tile" data-p1-tile="Nasdaq" data-p1-observed="no" href="/pulse/markets"><div class="p1-tile-label">Nasdaq</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">index points</div></a><a class="p1-tile" data-p1-tile="DAX" data-p1-observed="no" href="/pulse/markets"><div class="p1-tile-label">DAX</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">index points</div></a><a class="p1-tile" data-p1-tile="FTSE 100" data-p1-observed="no" href="/pulse/markets"><div class="p1-tile-label">FTSE 100</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">index points</div></a><a class="p1-tile" data-p1-tile="Hang Seng" data-p1-observed="no" href="/pulse/markets"><div class="p1-tile-label">Hang Seng</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">index points</div></a></div></section><div class="p1-section-head" data-p1-movers="true" style="margin-top:2px"><h2>India Market Movers</h2><span class="p1-sub">Top gainers and losers of the labelled session</span></div><section data-movers-panel="true" aria-label="Top movers" style="margin-top:14px"><div style="display:flex;flex-wrap:wrap;gap:12px"><div data-movers-kind="gainer" style="flex:1 1 300px;min-width:260px;border:1px solid var(--accent);border-radius:16px;padding:14px 16px;background:var(--bg-surface)"><h3 data-movers-title="true" style="font-size:14px;font-weight:700;color:var(--accent);margin:0 0 10px;letter-spacing:0.02em">Today Top 5 Winners</h3><div data-movers-empty="true" style="font-size:12.5px;color:var(--text-muted);line-height:1.7">No winners yet — nothing is shown rather than estimated.</div></div><div data-movers-kind="loser" style="flex:1 1 300px;min-width:260px;border:1px solid var(--neg-fg);border-radius:16px;padding:14px 16px;background:var(--bg-surface)"><h3 data-movers-title="true" style="font-size:14px;font-weight:700;color:var(--neg-fg);margin:0 0 10px;letter-spacing:0.02em">Today Top 5 Losers</h3><div data-movers-empty="true" style="font-size:12.5px;color:var(--text-muted);line-height:1.7">No losers yet — nothing is shown rather than estimated.</div></div><div data-movers-kind="mover" style="flex:1 1 300px;min-width:260px;border:1px solid var(--border-subtle);border-radius:16px;padding:14px 16px;background:var(--bg-surface)"><h3 data-movers-title="true" style="font-size:14px;font-weight:700;color:var(--accent);margin:0 0 10px;letter-spacing:0.02em">Today Top 5 Movers</h3><div data-movers-empty="true" style="font-size:12.5px;color:var(--text-muted);line-height:1.7">No movers to list yet — nothing is shown rather than estimated.</div></div></div><div style="margin-top:8px;font-size:10.5px;color:var(--text-muted);line-height:1.6"><span data-movers-derivation="">List: computed from this session&#x27;s cached observations — 827 tracked symbols observed of 898 screened symbols (no source on any listed row). </span><span>Movers list: no tracked symbols were observed this session, so that list is empty — nothing is estimated. </span>Market data — may be delayed, incomplete, or wrong; each row carries its own source and observation time. Not investment advice.</div></section><section class="p1-section" data-p1-desk="true" aria-label="Global Multi-Asset Desk"><div class="p1-section-head"><h2>Global Multi-Asset Desk</h2><span class="p1-sub">USD quotes · source and observation time per card</span></div><div class="p1-desk-grid"><a class="p1-tile" data-p1-tile="Bitcoin" data-p1-observed="no" href="/crypto"><div class="p1-tile-label">Bitcoin</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">USD</div></a><a class="p1-tile" data-p1-tile="Ethereum" data-p1-observed="no" href="/crypto"><div class="p1-tile-label">Ethereum</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">USD</div></a><a class="p1-tile" data-p1-tile="Gold" data-p1-observed="no" href="/commodities"><div class="p1-tile-label">Gold</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">USD</div></a><a class="p1-tile" data-p1-tile="Silver" data-p1-observed="no" href="/commodities"><div class="p1-tile-label">Silver</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">USD</div></a><a class="p1-tile" data-p1-tile="WTI Crude" data-p1-observed="no" href="/commodities"><div class="p1-tile-label">WTI Crude</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">USD</div></a></div></section><section class="p1-section" data-p1-five-things="true" aria-label="5 Things Moving Markets Today"><div class="p1-section-head"><h2>5 Things Moving Markets Today</h2><a href="/news">All news →</a></div><p class="p1-empty" data-p1-five-things-empty="true" style="display:flex;gap:8px;align-items:center">— <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span> No articles from the news feeds right now — nothing is estimated in the meantime.</p></section><div data-today-sod-row="true" class="bento-card"><span style="color:var(--text-secondary)">Stock of the Day: </span><a data-today-sod="true" style="color:var(--accent);font-weight:600" href="/stock/RELIANCE">RELIANCE</a><span style="color:var(--text-muted)"> — Reliance Industries · ₹1,218.5 ▲ +3.25% · ₹11,00,00,00,000 traded today — the session&#x27;s most-traded stock by value (live market data, not a verdict)</span><span data-today-sod-attribution="true" style="display:block;font-size:10.5px;color:var(--text-muted)">Source: NSE · Wed 30 Dec, 13:10 IST · top of 827 symbols observed with today&#x27;s session data (of 898 screened symbols)</span></div><section class="home-news-bento" data-home-news-bento="true" aria-label="News"><div class="home-news-bento-head"><h2 class="home-news-bento-title">News</h2><a class="home-news-view-all" href="/news">View All News →</a></div><div class="home-news-grid"><section class="home-news-col home-news-col--market" data-home-news-col="market"><div class="home-news-col-bar" aria-hidden="true"></div><div class="home-news-col-head"><span class="home-news-pill home-news-pill--market">Market News</span></div><ul class="home-news-list"><li class="home-news-card"><a href="https://example.com/rbi" target="_blank" rel="noopener noreferrer" class="home-news-link"><span class="home-news-headline">RBI holds rates, flags inflation risks</span><span class="home-news-meta"><span class="home-news-source">Mint Markets</span><span aria-hidden="true"> · </span><span>12m ago</span></span></a></li></ul></section><section class="home-news-col home-news-col--finance" data-home-news-col="finance"><div class="home-news-col-bar" aria-hidden="true"></div><div class="home-news-col-head"><span class="home-news-pill home-news-pill--finance">Finance News</span></div><p class="home-news-empty" data-home-news-empty="finance">— UNAVAILABLE</p></section><section class="home-news-col home-news-col--sports" data-home-news-col="sports"><div class="home-news-col-bar" aria-hidden="true"></div><div class="home-news-col-head"><span class="home-news-pill home-news-pill--sports">Sports News</span></div><p class="home-news-empty" data-home-news-empty="sports">— UNAVAILABLE</p></section></div></section><div data-today-tracking-footer="true" style="color:var(--text-muted);font-size:12px">Forward-return tracking: <strong data-tracking-status="true" style="color:var(--text-secondary)">not started</strong> (no baselines recorded) — <a style="color:var(--text-secondary);text-decoration:underline" href="/methodology">methodology</a> carries the same line.</div></section>"
+
+ ❯ test/v88.todayHierarchy.test.ts:207:18
+    205|       expect(html, `${id} must resolve`).toContain(`id="${id}"`);
+    206|     }
+    207|     expect(html).toContain('aria-labelledby="today-heading-your-book"'…
+       |                  ^
+    208|     expect(html).toContain('aria-labelledby="today-heading-economist-l…
+    209|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/17]⎯
+
+ FAIL  test/v88.todayHierarchy.test.ts > v88 — titled sections in spec order, the Economist Lens anchored lowest > the Lens sits after the movers and the news drivers in DOM order (anchored lowest of the Today sections)
+AssertionError: expected 5117 to be greater than 9690
+ ❯ test/v88.todayHierarchy.test.ts:218:18
+    216|     const five = html.indexOf("data-p1-five-things");
+    217|     expect(lens).toBeGreaterThan(mood);
+    218|     expect(lens).toBeGreaterThan(movers);
+       |                  ^
+    219|     expect(lens).toBeGreaterThan(five);
+    220|     // the Lens is the panel's LAST section (nothing but the closing t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/17]⎯
+
+ FAIL  test/v88.todayHierarchy.test.ts > v88 — titled sections in spec order, the Economist Lens anchored lowest > the mood card keeps BOTH labels — Council Consensus and the observed advances vs declines
+AssertionError: expected 'data-home-mood="true"> Market Mood — …' to contain 'Council Consensus'
+
+Expected: "Council Consensus"
+Received: "data-home-mood="true"> Market Mood — — UNAVAILABLE Breadth is unavailable until NSE advances/declines are observed. <section class="bento-card""
+
+ ❯ test/v88.todayHierarchy.test.ts:255:24
+    253|     expect(text(mood)).toContain("advances");
+    254|     expect(text(mood)).toContain("declines");
+    255|     expect(text(mood)).toContain("Council Consensus");
+       |                        ^
+    256|   });
+    257|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/17]⎯
+
+ FAIL  test/v88.todayHierarchy.test.ts > v88 — titled sections in spec order, the Economist Lens anchored lowest > CONTROL — the retired headings are gone; nothing was renamed in the data layer
+AssertionError: India Market Movers: expected '<section data-today-panel="true" aria…' not to contain 'India Market Movers'
+
+Expected: "India Market Movers"
+Received: "<section data-today-panel="true" aria-label="Today" style="display:grid;gap:16px"><div class="home-hero-row"><div data-p1-hero="true"><div class="kpi-label">Rishi Terminal / Dashboard</div><div data-p1-hero-headline="true"><p class="p1-hero-brief">GLOBAL COMMAND BRIEFING · 2026-12-30 IST</p><p class="p1-hero-headline">NIFTY 50 ▼ 0.50% · SENSEX ▼ 0.65% · BANK NIFTY ▼ 0.21% · USD/INR ₹93.57 ▼ 0.09% · Top story: “RBI holds rates, flags inflation risks” — Mint Markets</p><p class="p1-hero-sources">Observed: Yahoo Finance · Wed 30 Dec, 15:15 IST · Yahoo Finance · Wed 30 Dec, 15:15 IST · Yahoo Finance · Wed 30 Dec, 15:15 IST · Yahoo Finance · Wed 30 Dec, 15:15 IST · Mint Markets (news headline)</p></div><h1 style="font-size:28px;font-weight:800;margin:4px 0;color:var(--text-primary)">Today — Market Overview</h1><p data-today-subtitle="true" style="margin:0;color:var(--text-secondary);font-size:13px">2026-12-30 IST · Showing last completed NSE session (Today) <span class="status-badge status-badge--dashed status-badge--delayed" data-badge-axis="observation" data-badge-kind="DELAYED"><span aria-hidden="true">◐</span><span>DELAYED</span></span></p><div data-today-ask-bar="true"><div class="ask-bar v81"><input type="text" class="ask-input" maxLength="2000" placeholder="Ask Rishi: explain a market move, a stock, a macro theme, or your book…" aria-label="Ask Rishi" value=""/><button type="button" class="btn-primary" disabled="" data-today-ask-submit="true">Ask Rishi ↵</button></div><div class="chip-row" role="group" aria-label="Suggested questions"><span class="lbl">Try:</span><button type="button" class="prompt-chip" data-today-ask-chip="RELIANCE +3.25%">RELIANCE +3.25%</button><button type="button" class="prompt-chip" data-today-ask-chip="Explain: NIFTY 50 ▼ 0.50%">Explain: NIFTY 50 ▼ 0.50%</button><button type="button" class="prompt-chip" data-today-ask-chip="USD/INR ₹93.57">USD/INR ₹93.57</button><button type="button" class="prompt-chip" data-today-ask-chip="Stress-test my book">Stress-test my book</button></div></div></div><div class="home-hero-actions"><a class="home-btn-secondary" href="/lab?tab=compare">Compare Stocks</a><a class="home-btn-primary" href="/stocks">Screen 898 Stocks</a></div></div><div class="card v81" data-today-lab-card="true" data-lab-state="loading" aria-label="Your Portfolio Lab" style="min-height:96px"></div><div class="home-bento-row p1-top-row" data-home-top-row="true"><section class="bento-card" data-home-indices="true"><div class="kpi-label">India Benchmarks</div><div style="display:grid;gap:10px;margin-top:8px"><div data-index-card="NIFTY50" style="display:flex;justify-content:space-between;gap:8px"><div><div style="font-size:11px;color:var(--text-muted);font-weight:700">NIFTY 50</div><div style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">25,280.4</div><div style="font-size:11px;color:var(--text-muted)">Yahoo Finance · Wed 30 Dec, 15:15 IST</div></div><div style="text-align:right"><div style="font-weight:700">▼ 0.50%</div></div></div><div data-index-card="SENSEX" style="display:flex;justify-content:space-between;gap:8px"><div><div style="font-size:11px;color:var(--text-muted);font-weight:700">SENSEX</div><div style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">82,918.6</div><div style="font-size:11px;color:var(--text-muted)">Yahoo Finance · Wed 30 Dec, 15:15 IST</div></div><div style="text-align:right"><div style="font-weight:700">▼ 0.65%</div></div></div><div data-index-card="BANK_NIFTY" style="display:flex;justify-content:space-between;gap:8px"><div><div style="font-size:11px;color:var(--text-muted);font-weight:700">BANK NIFTY</div><div style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">58,012.1</div><div style="font-size:11px;color:var(--text-muted)">Yahoo Finance · Wed 30 Dec, 15:15 IST</div></div><div style="text-align:right"><div style="font-weight:700">▼ 0.21%</div></div></div></div></section><section class="bento-card" data-home-mood="true"><div class="kpi-label">Market Mood</div><div class="kpi-value" style="margin-top:12px">—</div><span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span><p style="font-size:12px;color:var(--text-muted);margin-top:8px">Breadth is unavailable until NSE advances/declines are observed.</p></section><section class="bento-card" data-home-yield-curve="true"><div class="kpi-label">US Treasury Yield Curve</div><div class="bento-card bento-card--dashed" style="margin-top:12px"><div class="kpi-value">—</div><span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span><p style="font-size:12px;color:var(--text-muted);margin-top:8px">Yield curve withheld until live or stored FRED observations exist.</p></div><a style="font-size:12px;color:var(--accent);font-weight:600" href="/bonds">Bonds →</a></section></div><section class="p1-lens" data-p1-lens="true" data-p1-lens-active="hayek" aria-label="Economist Lens"><div class="p1-lens-bar"><span class="p1-tile-label">Economist Lens</span><button type="button" class="p1-lens-btn" aria-pressed="true">Hayek</button><button type="button" class="p1-lens-btn" aria-pressed="false">Friedman</button><button type="button" class="p1-lens-btn" aria-pressed="false">Keynes</button><span data-testid="simulated-persona-chip" style="display:inline-block;font-size:8px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-muted);background:var(--bg-secondary);border:1px solid var(--border-primary);border-radius:4px;padding:2px 6px;margin-left:8px;vertical-align:middle">Simulated Persona</span></div><p class="p1-lens-read">The US 2Y and 10Y yields are not observed right now — no curve, money-price or expectation read is made. USD/INR at ₹93.57 is the rupee&#x27;s observed exchange price in this read.</p><p class="p1-tile-attr">Simulated illustrative persona read of live macro data — a description of observed values, not a real person’s view and not advice.</p></section><section class="p1-section" data-p1-world-markets="true" aria-label="World Markets"><div class="p1-section-head"><h2>World Markets</h2><span class="p1-sub">Index levels in points · each tile carries its source and observation time</span><a href="/pulse/markets">Open World Markets →</a></div><div class="p1-tile-grid"><a class="p1-tile" data-p1-tile="S&amp;P 500" data-p1-observed="no" href="/pulse/markets"><div class="p1-tile-label">S&amp;P 500</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">index points</div></a><a class="p1-tile" data-p1-tile="Dow Jones" data-p1-observed="no" href="/pulse/markets"><div class="p1-tile-label">Dow Jones</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">index points</div></a><a class="p1-tile" data-p1-tile="Nasdaq" data-p1-observed="no" href="/pulse/markets"><div class="p1-tile-label">Nasdaq</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">index points</div></a><a class="p1-tile" data-p1-tile="DAX" data-p1-observed="no" href="/pulse/markets"><div class="p1-tile-label">DAX</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">index points</div></a><a class="p1-tile" data-p1-tile="FTSE 100" data-p1-observed="no" href="/pulse/markets"><div class="p1-tile-label">FTSE 100</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">index points</div></a><a class="p1-tile" data-p1-tile="Hang Seng" data-p1-observed="no" href="/pulse/markets"><div class="p1-tile-label">Hang Seng</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">index points</div></a></div></section><div class="p1-section-head" data-p1-movers="true" style="margin-top:2px"><h2>India Market Movers</h2><span class="p1-sub">Top gainers and losers of the labelled session</span></div><section data-movers-panel="true" aria-label="Top movers" style="margin-top:14px"><div style="display:flex;flex-wrap:wrap;gap:12px"><div data-movers-kind="gainer" style="flex:1 1 300px;min-width:260px;border:1px solid var(--accent);border-radius:16px;padding:14px 16px;background:var(--bg-surface)"><h3 data-movers-title="true" style="font-size:14px;font-weight:700;color:var(--accent);margin:0 0 10px;letter-spacing:0.02em">Today Top 5 Winners</h3><div data-movers-empty="true" style="font-size:12.5px;color:var(--text-muted);line-height:1.7">No winners yet — nothing is shown rather than estimated.</div></div><div data-movers-kind="loser" style="flex:1 1 300px;min-width:260px;border:1px solid var(--neg-fg);border-radius:16px;padding:14px 16px;background:var(--bg-surface)"><h3 data-movers-title="true" style="font-size:14px;font-weight:700;color:var(--neg-fg);margin:0 0 10px;letter-spacing:0.02em">Today Top 5 Losers</h3><div data-movers-empty="true" style="font-size:12.5px;color:var(--text-muted);line-height:1.7">No losers yet — nothing is shown rather than estimated.</div></div><div data-movers-kind="mover" style="flex:1 1 300px;min-width:260px;border:1px solid var(--border-subtle);border-radius:16px;padding:14px 16px;background:var(--bg-surface)"><h3 data-movers-title="true" style="font-size:14px;font-weight:700;color:var(--accent);margin:0 0 10px;letter-spacing:0.02em">Today Top 5 Movers</h3><div data-movers-empty="true" style="font-size:12.5px;color:var(--text-muted);line-height:1.7">No movers to list yet — nothing is shown rather than estimated.</div></div></div><div style="margin-top:8px;font-size:10.5px;color:var(--text-muted);line-height:1.6"><span data-movers-derivation="">List: computed from this session&#x27;s cached observations — 827 tracked symbols observed of 898 screened symbols (no source on any listed row). </span><span>Movers list: no tracked symbols were observed this session, so that list is empty — nothing is estimated. </span>Market data — may be delayed, incomplete, or wrong; each row carries its own source and observation time. Not investment advice.</div></section><section class="p1-section" data-p1-desk="true" aria-label="Global Multi-Asset Desk"><div class="p1-section-head"><h2>Global Multi-Asset Desk</h2><span class="p1-sub">USD quotes · source and observation time per card</span></div><div class="p1-desk-grid"><a class="p1-tile" data-p1-tile="Bitcoin" data-p1-observed="no" href="/crypto"><div class="p1-tile-label">Bitcoin</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">USD</div></a><a class="p1-tile" data-p1-tile="Ethereum" data-p1-observed="no" href="/crypto"><div class="p1-tile-label">Ethereum</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">USD</div></a><a class="p1-tile" data-p1-tile="Gold" data-p1-observed="no" href="/commodities"><div class="p1-tile-label">Gold</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">USD</div></a><a class="p1-tile" data-p1-tile="Silver" data-p1-observed="no" href="/commodities"><div class="p1-tile-label">Silver</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">USD</div></a><a class="p1-tile" data-p1-tile="WTI Crude" data-p1-observed="no" href="/commodities"><div class="p1-tile-label">WTI Crude</div><div class="p1-tile-value">—</div><div class="p1-tile-change">—</div><div class="p1-tile-attr">no source yet · <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span></div><div class="p1-tile-attr">USD</div></a></div></section><section class="p1-section" data-p1-five-things="true" aria-label="5 Things Moving Markets Today"><div class="p1-section-head"><h2>5 Things Moving Markets Today</h2><a href="/news">All news →</a></div><p class="p1-empty" data-p1-five-things-empty="true" style="display:flex;gap:8px;align-items:center">— <span class="status-badge status-badge--dotted status-badge--unavailable" data-badge-axis="observation" data-badge-kind="UNAVAILABLE"><span aria-hidden="true">—</span><span>UNAVAILABLE</span></span> No articles from the news feeds right now — nothing is estimated in the meantime.</p></section><div data-today-sod-row="true" class="bento-card"><span style="color:var(--text-secondary)">Stock of the Day: </span><a data-today-sod="true" style="color:var(--accent);font-weight:600" href="/stock/RELIANCE">RELIANCE</a><span style="color:var(--text-muted)"> — Reliance Industries · ₹1,218.5 ▲ +3.25% · ₹11,00,00,00,000 traded today — the session&#x27;s most-traded stock by value (live market data, not a verdict)</span><span data-today-sod-attribution="true" style="display:block;font-size:10.5px;color:var(--text-muted)">Source: NSE · Wed 30 Dec, 13:10 IST · top of 827 symbols observed with today&#x27;s session data (of 898 screened symbols)</span></div><section class="home-news-bento" data-home-news-bento="true" aria-label="News"><div class="home-news-bento-head"><h2 class="home-news-bento-title">News</h2><a class="home-news-view-all" href="/news">View All News →</a></div><div class="home-news-grid"><section class="home-news-col home-news-col--market" data-home-news-col="market"><div class="home-news-col-bar" aria-hidden="true"></div><div class="home-news-col-head"><span class="home-news-pill home-news-pill--market">Market News</span></div><ul class="home-news-list"><li class="home-news-card"><a href="https://example.com/rbi" target="_blank" rel="noopener noreferrer" class="home-news-link"><span class="home-news-headline">RBI holds rates, flags inflation risks</span><span class="home-news-meta"><span class="home-news-source">Mint Markets</span><span aria-hidden="true"> · </span><span>12m ago</span></span></a></li></ul></section><section class="home-news-col home-news-col--finance" data-home-news-col="finance"><div class="home-news-col-bar" aria-hidden="true"></div><div class="home-news-col-head"><span class="home-news-pill home-news-pill--finance">Finance News</span></div><p class="home-news-empty" data-home-news-empty="finance">— UNAVAILABLE</p></section><section class="home-news-col home-news-col--sports" data-home-news-col="sports"><div class="home-news-col-bar" aria-hidden="true"></div><div class="home-news-col-head"><span class="home-news-pill home-news-pill--sports">Sports News</span></div><p class="home-news-empty" data-home-news-empty="sports">— UNAVAILABLE</p></section></div></section><div data-today-tracking-footer="true" style="color:var(--text-muted);font-size:12px">Forward-return tracking: <strong data-tracking-status="true" style="color:var(--text-secondary)">not started</strong> (no baselines recorded) — <a style="color:var(--text-secondary);text-decoration:underline" href="/methodology">methodology</a> carries the same line.</div></section>"
+
+ ❯ test/v88.todayHierarchy.test.ts:261:29
+    259|     const html = renderToday();
+    260|     for (const old of ["India Market Movers", "5 Things Moving Markets…
+    261|       expect(html, old).not.toContain(old);
+       |                             ^
+    262|     }
+    263|     expect(read("components/dashboard/HomeMarketCards.tsx")).toContain…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/17]⎯
+
+ FAIL  test/v88.todayHierarchy.test.ts > v88 — i18n: the Today copy lives in every catalog > the today namespace carries every key in ALL eight locales
+AssertionError: bn.json: today namespace: expected undefined to be type of 'object'
+
+Expected: "object"
+Received: "undefined"
+
+ ❯ test/v88.todayHierarchy.test.ts:285:46
+    283|       const d = JSON.parse(read(`messages/${f}`)) as Record<string, Re…
+    284|       const today = d.today;
+    285|       expect(today, `${f}: today namespace`).toBeTypeOf("object");
+       |                                              ^
+    286|       for (const k of KEYS) expect(today?.[k], `${f}: today.${k}`).toB…
+    287|       if (f !== "pseudo.json") expect(Object.keys(today ?? {})).toEqua…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/17]⎯
+
+ FAIL  test/v88.todayHierarchy.test.ts > v88 — i18n: the Today copy lives in every catalog > the home page provides the today namespace to its tree (no humanize fallback)
+AssertionError: expected '// N1 (round 3): the home page is a S…' to match /import \{[^}]*\btoday\b[^}]*…/messages\
+
+- Expected:
+/import \{[^}]*\btoday\b[^}]*\} from ['"]@\/messages\/en\.json['"]/
+
++ Received:
+"// N1 (round 3): the home page is a SERVER component.
+//
+// All ranking calls run here, on the single engine: Top Buys, the Short
+// Radar, and the deterministic IST-date Stock of the Day. The interactive
+// half (ticker, price hydration, live overlays) lives in
+// components/dashboard/DashboardClient.tsx and receives these results as
+// RSC props — the 944-record seed dataset and the scoring engine never
+// enter the client bundle.
+//
+// Y1 (Round 12): the homepage is ISR again (revalidate 60 s). The W5
+// defect was the hourly-ISR bake serving an EMPTY build-time price
+// snapshot as \"fresh\" for up to an hour after every deploy; X3 answered
+// with per-request dynamic rendering, which measured on production as
+// warm page TTFB p95 ~0.36 s (cache-control: no-store on every hit) —
+// the opposite of the latency goal. The Y1 contract keeps both honest:
+//   - the build phase fetches NOTHING (initialPriceSnapshot returns {}
+//     while NEXT_PHASE marks a build — CI has no database);
+//   - every ISR regeneration (at most 60 s apart, under traffic) takes
+//     ONE cheap batch read of the shared quote cache (never a vendor
+//     fetch) for the symbols the page renders;
+//   - every value keeps its own observation-time label, and a symbol
+//     with no cached observation renders the honest \"price unavailable\"
+//     state — never \"Connecting…\", never a fabricated number.
+//   - the IST-date daily pick stays exact (deterministic, Rule 18): a
+//     60 s revalidate rotates it within a minute of IST midnight.
+//   - rankings only run when the flag is on (below).
+//
+// U2 (founder round 7): the initial-price snapshot rides the SAME price
+// path the client endpoints use (lib/dashboardSnapshot → the shared quote
+// cache). The client hook hydrates from it and revalidates on mount.
+// Every value keeps its own observation-time label.
+//
+// U4 (founder round 7): the ranked widgets (Top Buy Signals, Short Radar,
+// Stock of the Day) are gated behind RANKINGS_ENABLED (lib/featureFlags,
+// fail-closed). When the flag is off the ranking calls DO NOT RUN — the
+// dashboard renders an honest disabled state instead of seed-derived
+// rankings. FD-22.
+import { rankTopBuy, computeShortRadar, pickStockOfTheDay } from '@/lib/scoring/rankings'; // T13: real rankings
+import { resolveStockMetrics, getQvps } from '@/lib/scoring'; // T10: single scoring surface
+import { rankingsEnabled } from '@/lib/featureFlags'; // U4: the ONE flag source
+import { initialPriceSnapshot, isBuildPhase } from '@/lib/dashboardSnapshot';
+import { readMoversSnapshot } from '@/lib/movers/store'; // LIVE-TODAY: the Top Winners / Top Losers snapshot
+import { gateSnapshotToSession, type GatedMovers } from '@/lib/movers/sessionGate'; // P0: read-time session gate
+import { readVerdictsToday, readTrackingState } from '@/lib/verdicts/store'; // TODAY-VERDICTS: the verdicts ledger + the tracking state (one read each, the same cache-read class)
+import { rankVerdictTopBuy, rankVerdictShortRadar } from '@/lib/verdicts/rank'; // TODAY-NIFTY: the ledger-sourced panel rankings
+import { readIndexStripSnapshot } from '@/lib/markets/indexStripStore'; // INDEXSTRIP: the index strip's snapshot (the same cache-read class, Y1-safe)
+import { indexStripFallbackFace } from '@/lib/markets/indexStrip'; // AUDIT 2026-12-27: one NIFTY 50 level per page
+import { TodayPanel } from '@/components/dashboard/TodayPanel'; // DEMO-4 + LIVE-TODAY + TODAY-MOVERS: the honest Today view (server component, zero JS)
+import { EMPTY_HOME_NEWS_BUNDLE, loadHomeNewsBento } from '@/lib/news/homeBento';
+import { ConvictionPreview } from '@/components/dashboard/p1/TodayCommand'; // P1-GLOBAL-COMMAND: server, zero JS
+import { TICKER_SYMS, TOP_CRYPTO, WORLD_MARKETS } from '@/lib/dashboardSymbols';
+import { STOCKS } from '@/data/stocks';
+import DashboardClient from '@/components/dashboard/DashboardClient';
+import { NamespaceProvider } from '@/components/shared/NamespaceProvider';
+import { dashboard, dashboard2 } from '@/messages/en.json';
+
+// X4 (Round 11): this page's dictionary namespaces are imported on the
+// server and handed to the client tree via <NamespaceProvider> — they ride
+// the streamed flight payload instead of the blocking JS chunks, and the
+// dashboard carries only its own strings (the shell namespaces every route
+// needs come from the root layout's shell prop).
+
+export const revalidate = 60;
+
+// TODAY-VERDICTS: the ISR generation clock — the same sanctioned
+// helper pattern the stock page uses (P0, Round 52): the helper body
+// keeps the react-compiler impure-call rule (a CLIENT render purity
+// guard) from misfiring on a server component's once-per-generation
+// clock read, which the verdicts ledger's today-slice read needs.
+function isrRenderClock(): number {
+  return Date.now();
+}
+
+export default async function Page() {
+  // U4: the flag decides whether the ranking engine runs at all. Off → no
+  // ranked picks are computed and the dashboard shows the disabled state.
+  const rankings = rankingsEnabled();
+
+  // T13: Top Buy = top-N by consensus among verdict-allowed stocks (P0-1:
+  // getStockScore nulls every seed/missing consensus, so the null filter
+  // is the verdict gate), deterministic tie-breaks. Shorts = actual
+  // trigger flags with reasons derived from those flags, ranked by the
+  // (unvalidated) QVPS short model. Stock of the Day = deterministic
+  // IST-date pick from the ranked pool — null (the honest disabled panel)
+  // when no verdict-allowed record exists.
+  const rotatingStocks = rankings ? rankTopBuy(6) : [];
+  const rotatingShorts = rankings ? computeShortRadar(3) : [];
+  const stockOfDay = rankings ? pickStockOfTheDay() : null;
+
+  // N1: QVPS commentary for the daily pick, computed server-side from the
+  // seed baseline (labelled as the QVPS model, never \"the Rishi Score\").
+  // Live fundamentals still hydrate the display cards client-side.
+  const sodCommentary = stockOfDay
+    ? (() => {
+        const resolved = resolveStockMetrics(stockOfDay.symbol);
+        return resolved ? getQvps(resolved, 'UPSIDE').commentary : stockOfDay.why;
+      })()
+    : null;
+
+  // U2: the SSR snapshot covers exactly the symbols the dashboard renders —
+  // the list lives in lib/dashboardSymbols (one source of truth with the
+  // client component), plus the rotating rankings symbols below.
+  const initialPrices = await initialPriceSnapshot([
+    ...TICKER_SYMS,
+    ...rotatingStocks.map(s => s.symbol),
+    ...rotatingShorts.map(s => s.symbol),
+    ...WORLD_MARKETS.map(m => m.sym),
+    ...TOP_CRYPTO.map(c => c.symbol),
+    ...(stockOfDay ? [stockOfDay.symbol] : []),
+    'USD/INR', // P1-GLOBAL-COMMAND: USD/INR for the hero clause + the lens read (same ONE batch read)
+  ]);
+
+  // LIVE-TODAY: the movers snapshot — ONE cheap read of market_movers
+  // (migration 033), the same cache-read class as initialPriceSnapshot:
+  // never a vendor fetch in the render path (the Y1 contract), and the
+  // build phase fetches NOTHING (prerender stays hermetic — the panel
+  // renders its honest not-generated state until the first ISR
+  // regeneration after a warmer tick).
+  const movers = isBuildPhase() ? null : await readMoversSnapshot();
+  // P0 (auditor 2026-12-25): gate the snapshot to the expected NSE session
+  // at READ time. The warmer failed for a month (HTTP 402) and the frozen
+  // 23-Nov snapshot rendered as \"Today's\" — a month-old session must never
+  // carry today wording again, whatever the warmer does or fails to do.
+  const moversGate: GatedMovers = gateSnapshotToSession(movers, isrRenderClock());
+
+  // TODAY-VERDICTS: the verdicts ledger's today slice + the calibration
+  // track's state — ONE cheap read each (migration 036), the same
+  // cache-read class as readMoversSnapshot: never a vendor fetch in the
+  // render path (the Y1 contract), and the build phase fetches NOTHING
+  // (prerender stays hermetic — both rows render their honest empty
+  // state until the first ISR regeneration after a warmer tick).
+  const verdicts = isBuildPhase() ? null : await readVerdictsToday(isrRenderClock());
+  const tracking = isBuildPhase() ? null : await readTrackingState();
+
+  // TODAY-NIFTY (founder order, 2026-10-14: \"eventually rank 'Top Buy
+  // Signals / Short Radar' from the verdicts ledger as coverage
+  // grows\"): the two ranked panels rank TODAY'S produced verdicts when
+  // the day's pool reaches the coverage gate (the registry path above
+  // stays the seed-gated engine it is — its pools are honestly empty,
+  // which is what the awaiting copy disclosed until now). The same ONE
+  // ledger read the Today row uses — no second query, no vendor fetch.
+  const verdictBuy = rankVerdictTopBuy(verdicts, 6);
+  const verdictShorts = rankVerdictShortRadar(verdicts, 3);
+  // INDEXSTRIP: the strip's snapshot — ONE cheap read (migration 041),
+  // the same cache-read class as the movers read; the build phase
+  // fetches NOTHING (hermetic prerender — the strip renders its honest
+  // empty state until the first ISR regeneration after a warmer tick).
+  let indices = null;
+  if (!isBuildPhase()) {
+    try {
+      indices = await readIndexStripSnapshot();
+    } catch {
+      indices = null; // missing DB → honest empty strip, never a 500
+    }
+  }
+
+  // AUDIT 2026-12-27 (P0, \"Nifty 50 reads 25,280.40 in one slot and 'no source
+  // yet' in another on the same render\"): the strip's slots fall back to the
+  // SAME quote the stats tiles render, attributed to the transport that served
+  // it. A slot is filled only when the quote discloses a level AND a source;
+  // otherwise the strip keeps its honest empty state.
+  const indexStripFallback = ['NIFTY 50', 'SENSEX']
+    .map((label) =>
+      indexStripFallbackFace(label, initialPrices[label === 'NIFTY 50' ? 'NIFTY50' : 'SENSEX']),
+    )
+    .filter((f): f is NonNullable<typeof f> => f !== null);
+
+  // TODAY-MOVERS (founder order, 2026-10-13): the Today panel's news row
+  // renders the live aggregation's ACTUAL state (the same ONE source the
+  // /api/news route serves). Build stays hermetic: no RSS fetch during
+  // prerender (CI has no upstream network) — the honest empty wording
+  // covers the build bake.
+  // P1-GLOBAL-COMMAND: the same ONE load now also carries the five things.
+  const newsBundle = isBuildPhase() ? EMPTY_HOME_NEWS_BUNDLE : await loadHomeNewsBento();
+  const newsBento = newsBundle;
+  const fiveThings = newsBundle.fiveThings;
+
+  return (
+    <NamespaceProvider ns={{ dashboard, dashboard2 }}>
+      <TodayPanel
+        movers={moversGate}
+        newsBento={newsBento}
+        fiveThings={fiveThings}
+        verdicts={verdicts}
+        tracking={tracking}
+        indices={indices}
+        indexStripFallback={indexStripFallback}
+        initialPrices={initialPrices}
+        universeCount={Object.keys(STOCKS).length}
+      />
+      {/* P1-GLOBAL-COMMAND: server preview; the gold-glow 21 Legendary Investors card stays in the tail below it */}
+      <ConvictionPreview ranking={verdictBuy} />
+      <DashboardClient
+        rankingsEnabled={rankings}
+        rotatingStocks={rotatingStocks}
+        rotatingShorts={rotatingShorts}
+        stockOfDay={stockOfDay}
+        sodCommentary={sodCommentary}
+        verdictBuy={verdictBuy}
+        verdictShorts={verdictShorts}
+        initialPrices={initialPrices}
+        moversSnapshot={moversGate.snapshot}
+      />
+    </NamespaceProvider>
+  );
+}
+"
+
+ ❯ test/v88.todayHierarchy.test.ts:294:18
+    292|   it("the home page provides the today namespace to its tree (no human…
+    293|     const page = read("app/page.tsx");
+    294|     expect(page).toMatch(/import \{[^}]*\btoday\b[^}]*\} from ['"]@\/m…
+       |                  ^
+    295|     expect(page).toMatch(/ns=\{\{[^}]*\btoday\b[^}]*\}\}/);
+    296|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/17]⎯
+
+ FAIL  test/v88.todayHierarchy.test.ts > v88 — i18n: the Today copy lives in every catalog > no hard-coded copy in the new heading components — every string is a catalog key
+Error: ENOENT: no such file or directory, open 'components/dashboard/p1/TodayHeading.tsx'
+ ❯ read test/v88.todayHierarchy.test.ts:59:29
+     57| import type { PriceData } from "@/hooks/useLivePrices";
+     58|
+     59| const read = (p: string) => readFileSync(p, "utf8");
+       |                             ^
+     60| const en = JSON.parse(read("messages/en.json")) as Record<string, unkn…
+     61|
+ ❯ test/v88.todayHierarchy.test.ts:300:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/17]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  17 failed | 22 passed (39)
+   Start at  01:02:17
+   Duration  1.72s (transform 63%, import 19%, tests 15%, setup 2%, worker 1%)
+
+    Isolate  4 workers spawned · ~95ms startup each (spawn + environment, per file)
+             at least ~285ms faster with isolate: false — reuses workers across files instead of one per file
+
+EXIT=1

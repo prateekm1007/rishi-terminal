@@ -1,0 +1,12 @@
+# npm run bundle:budget (after npm run build) — baseline bundle-budget-baseline.json: / = 159.09 kB, tolerance +2 kB
+
+> rishi-terminal@0.1.0 bundle:budget
+> tsx scripts/bundleBudget.ts
+
+── bundleBudget (200 kB budgets — founder-confirmed in Round-15 B4; first-load = scripts a module-capable browser downloads, nomodule polyfills excluded) ──
+route                first-load   budget   ratchet   verdict
+/                       159.7 kB    200 kB   159.1 kB   OK  (11 scripts)
+/stocks                 161.0 kB    200 kB   162.9 kB   OK  (11 scripts)
+/stock/[symbol]         172.6 kB    200 kB   171.2 kB   OK  (13 scripts)
+Ratchet: fails on increase beyond +2 kB, and the 200 kB hard budget stays fatal alongside it (C3, founder Round 16).
+EXIT=0

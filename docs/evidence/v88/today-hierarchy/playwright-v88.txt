@@ -1,0 +1,241 @@
+
+
+Running 11 tests using 1 worker
+
+
+
+[1/11] test/smoke/v88-today-hierarchy.spec.ts:49:7 › v88 Today hierarchy — one identity, titled sections, the Lens last › exactly one h1 and it reads Today; the Ask Rishi bar is present; zero page errors
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+
+[WebServer] [verdicts/store] readVerdictsToday failed: Missing Supabase URL or service-role key environment variables
+
+[WebServer] [verdicts/store] readTrackingState failed: Missing Supabase URL or service-role key environment variables
+
+[WebServer] Feed failed (Mint Economy): Error: HTTP 403
+
+[WebServer] Feed failed (Mint Markets): Error: HTTP 403
+
+[WebServer] Feed failed (CoinDesk): Error: HTTP 403
+
+[WebServer] Feed failed (Mint Companies): Error: HTTP 403
+
+[WebServer] Feed failed (Investing Stocks): Error: HTTP 404
+
+[2/11] test/smoke/v88-today-hierarchy.spec.ts:61:7 › v88 Today hierarchy — one identity, titled sections, the Lens last › the duplicate identity is gone — the benchmark card still renders every value with its source
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1837:24)
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[3/11] test/smoke/v88-today-hierarchy.spec.ts:88:7 › v88 Today hierarchy — one identity, titled sections, the Lens last › the titled sections render in spec order as labelled regions; the Lens follows Market mood and the moves
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1837:24)
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[4/11] test/smoke/v88-today-hierarchy.spec.ts:139:7 › v88 Today hierarchy — one identity, titled sections, the Lens last › the Ask bar hands its question to the shell's ONE Ask sheet, prefilled (PR #676 behaviour intact)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1837:24)
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1837:24)
+
+[5/11] test/smoke/v88-today-hierarchy.spec.ts:163:9 › v88 Today hierarchy @ mobile-390 (390x844) › no horizontal overflow; the panel's descendants stay inside the viewport
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1837:24)
+
+[6/11] test/smoke/v88-today-hierarchy.spec.ts:188:11 › v88 Today hierarchy @ mobile-390 (390x844) › primary targets reach 44px on mobile
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1837:24)
+
+[7/11] test/smoke/v88-today-hierarchy.spec.ts:200:9 › v88 Today hierarchy @ mobile-390 (390x844) › light and dark: the identity text keeps its contrast tokens (no transparent heading)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1837:24)
+
+[8/11] test/smoke/v88-today-hierarchy.spec.ts:163:9 › v88 Today hierarchy @ tablet-768 (768x1024) › no horizontal overflow; the panel's descendants stay inside the viewport
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1837:24)
+
+[WebServer] Feed failed (Investing Economy): Error: HTTP 404
+
+[WebServer] Feed failed (Investing Forex): Error: HTTP 404
+
+[9/11] test/smoke/v88-today-hierarchy.spec.ts:200:9 › v88 Today hierarchy @ tablet-768 (768x1024) › light and dark: the identity text keeps its contrast tokens (no transparent heading)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1837:24)
+
+[10/11] test/smoke/v88-today-hierarchy.spec.ts:163:9 › v88 Today hierarchy @ desktop-1440 (1440x900) › no horizontal overflow; the panel's descendants stay inside the viewport
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1837:24)
+
+[11/11] test/smoke/v88-today-hierarchy.spec.ts:200:9 › v88 Today hierarchy @ desktop-1440 (1440x900) › light and dark: the identity text keeps its contrast tokens (no transparent heading)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-today-hierarchy/node_modules/next/dist/server/base-server.js:1837:24)
+
+  11 passed (8.3s)
+EXIT=0

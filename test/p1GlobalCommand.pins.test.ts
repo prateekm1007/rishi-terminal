@@ -12,12 +12,23 @@ function source(p: string): string {
   return src;
 }
 
+// v88 (founder order 2026-12-30, Today hierarchy): the page's copy moved
+// into the `today` catalog namespace (i18n in all eight locales); the source
+// pins assert the catalog KEY the component renders, then the en text.
+const en = JSON.parse(read("messages/en.json")) as { today: Record<string, string> };
+
 describe("P1 — every PRESERVED section marker is still rendered", () => {
   it("the Today panel keeps its baseline hooks, CTAs and rows", () => {
     const today = source("components/dashboard/TodayPanel.tsx");
-    for (const marker of ["data-today-panel", "data-today-subtitle", "data-today-sod-row", "data-today-verdicts-row", "data-today-tracking-footer", "Today — Market Overview", "Compare Stocks", "Screen {universeCount} Stocks"]) {
+    // v88: the H1 is the catalog's "Today" (ONE identity block — the
+    // "Today — Market Overview" literal is gone); the subtitle hook lives on
+    // the as-of component, the hero hook on the identity <header>.
+    for (const marker of ["data-today-panel", "data-today-sod-row", "data-today-verdicts-row", "data-today-tracking-footer", "Compare Stocks", "Screen {universeCount} Stocks", "data-today-identity"]) {
       expect(today, marker).toContain(marker);
     }
+    expect(today).toMatch(/<TodayHeading[^>]*level=\{1\}[^>]*title="today\.title"/);
+    expect(en.today.title).toBe("Today");
+    expect(source("components/dashboard/p1/TodayAsOf.tsx")).toContain("data-today-subtitle");
     expect(today).toContain("<HomeNewsBento");
     expect(today).toContain("<MoversPanel");
     expect(today).toContain("<HomeMarketCards");
@@ -32,9 +43,13 @@ describe("P1 — every PRESERVED section marker is still rendered", () => {
 
   it("the 3-card row, the news bento and the below-fold tail are intact", () => {
     const cards = source("components/dashboard/HomeMarketCards.tsx");
-    for (const marker of ["data-home-top-row", "data-home-indices", "data-home-mood", "data-home-yield-curve", "selectMarketMood(", "US Treasury Yield Curve", "India Benchmarks", "Bonds →"]) {
+    // v88: the card titles render the catalog's keys (text unchanged)
+    for (const marker of ["data-home-top-row", "data-home-indices", "data-home-mood", "data-home-yield-curve", "selectMarketMood(", 'title="today.indiaBenchmarks"', 'title="today.marketMood"', 'title="today.yieldCurve"', "Bonds →"]) {
       expect(cards, marker).toContain(marker);
     }
+    expect(en.today.indiaBenchmarks).toBe("India Benchmarks");
+    expect(en.today.marketMood).toBe("Market Mood");
+    expect(en.today.yieldCurve).toBe("US Treasury Yield Curve");
     expect(source("components/dashboard/HomeNewsBento.tsx")).toContain("data-home-news-bento");
     const tail = source("components/dashboard/DashboardTail.tsx");
     for (const marker of ["allMarkets", "cryptocurrency", "Meet the Rishis", "data-verdict-buy-panel", "snapshotPriceFace(moversSnapshot"]) {
@@ -52,14 +67,20 @@ describe("P1 — every PRESERVED section marker is still rendered", () => {
 });
 
 describe("P1 — each new section carries a stable data-* hook", () => {
-  it("hero, world markets, desk, five things, lens, conviction", () => {
+  it("identity, world markets, desk, five things, lens, conviction", () => {
     const today = source("components/dashboard/TodayPanel.tsx");
     const command = source("components/dashboard/p1/TodayCommand.tsx");
-    expect(today).toContain("data-p1-hero");
+    // v88: ONE identity block (data-today-identity) replaced the P1 hero
+    // hook; the "GLOBAL COMMAND BRIEFING" strip is retired (spec §02: no
+    // duplicate global headers) — asserted ABSENT, with the surviving
+    // section hooks as the positive control.
+    expect(today).toContain("data-today-identity");
+    expect(today).not.toContain("data-p1-hero");
     expect(command).toContain("data-p1-world-markets");
     expect(command).toContain("data-p1-desk");
     expect(command).toContain("data-p1-five-things");
-    expect(command).toContain("GLOBAL COMMAND BRIEFING · ");
+    expect(command).not.toContain("GLOBAL COMMAND BRIEFING");
+    expect(command).not.toContain("HeroBriefing");
     expect(source("components/dashboard/p1/EconomistLens.tsx")).toContain("data-p1-lens");
     expect(command).toContain("data-p1-conviction");
   });

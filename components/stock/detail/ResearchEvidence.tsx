@@ -73,7 +73,7 @@ export function ResearchEvidence({ resolved, consensus }: { resolved: ResolvedSt
   return (
     <EvidenceDrawer open={group !== null} title={group ? `Metric evidence · ${GROUP_LABEL[group]}` : "Evidence"} onClose={() => setGroup(null)}>
       <div className="tbl-wrap">
-        <table className="tbl" data-sd-evidence-table={group ?? undefined}>
+        <table className="tbl sd-evidence-table" data-sd-evidence-table={group ?? undefined}>
           <thead><tr><th>Metric</th><th>Value</th><th>State</th><th>Provenance</th><th>Value type</th><th>Observation</th><th>Calculation</th></tr></thead>
           <tbody>
             {current.map((row) => (

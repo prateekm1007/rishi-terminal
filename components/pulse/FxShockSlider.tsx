@@ -40,7 +40,7 @@ export function FxShockSlider({ matrix, baseUsdInr, baseObservedAt }: { matrix: 
         {FX_SHOCK_RANGE.min}% … 0 … +{FX_SHOCK_RANGE.max}% · positive = rupee weaker
       </div>
       <div className="tbl-wrap" style={{ marginTop: 8 }}>
-        <table className="tbl">
+        <table className="tbl" style={{ minWidth: 420 }}>
           <thead>
             <tr>
               <th>Sector</th>

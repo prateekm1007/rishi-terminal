@@ -1,0 +1,54 @@
+FD-34 live acceptance — raw probe output
+Target: ECS production https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws
+Expected sha: f3f8cbbefe0b34bb114b3cb9d26840c4a5ab52a5
+Script: scripts/fd34-acceptance.sh (curl + grep; canonical/og:url extracted from the fetched HTML)
+Note: the two lines "FAIL 2. canonical /" and "FAIL 3. og:url /" are the script's expectation of a
+trailing slash; the rendered value is the bare ECS origin (correct for the root). Check 7 is a real
+failure — see gate-closing-2026-12-29.md.
+
+08:21:57Z FD-34 live acceptance · expect sha f3f8cbbefe0b34bb114b3cb9d26840c4a5ab52a5 · ECS https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws
+08:21:58Z waited 1s · /api/version sha=f3f8cbbefe0b34bb114b3cb9d26840c4a5ab52a5
+08:21:58Z PASS  1. /api/version sha equals deployed main head
+08:21:59Z FAIL  2. canonical / — href="https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws" (expected to contain: href="https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/")
+08:21:59Z FAIL  3. og:url / — content="https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws" (expected to contain: content="https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/")
+08:21:59Z PASS  6. zero 'vercel.app' in rendered HTML of / (found 0)
+08:22:03Z PASS  2. canonical /stocks — href="https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks"
+08:22:03Z PASS  3. og:url /stocks — content="https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks"
+08:22:03Z PASS  6. zero 'vercel.app' in rendered HTML of /stocks (found 0)
+08:22:04Z PASS  2. canonical /stock/RELIANCE — href="https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stock/RELIANCE"
+08:22:04Z PASS  3. og:url /stock/RELIANCE — content="https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stock/RELIANCE"
+08:22:04Z PASS  6. zero 'vercel.app' in rendered HTML of /stock/RELIANCE (found 0)
+08:22:05Z PASS  2. canonical /pulse — href="https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/pulse"
+08:22:05Z PASS  3. og:url /pulse — content="https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/pulse"
+08:22:05Z PASS  6. zero 'vercel.app' in rendered HTML of /pulse (found 0)
+08:22:07Z PASS  2. canonical /lab — href="https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/lab"
+08:22:07Z PASS  3. og:url /lab — content="https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/lab"
+08:22:07Z PASS  6. zero 'vercel.app' in rendered HTML of /lab (found 0)
+08:22:08Z PASS  2. canonical /news — href="https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/news"
+08:22:08Z PASS  3. og:url /news — content="https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/news"
+08:22:08Z PASS  6. zero 'vercel.app' in rendered HTML of /news (found 0)
+08:22:09Z PASS  2. canonical /commodities — href="https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/commodities"
+08:22:09Z PASS  3. og:url /commodities — content="https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/commodities"
+08:22:09Z PASS  6. zero 'vercel.app' in rendered HTML of /commodities (found 0)
+08:22:10Z PASS  2. canonical /bonds — href="https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/bonds"
+08:22:10Z PASS  3. og:url /bonds — content="https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/bonds"
+08:22:10Z PASS  6. zero 'vercel.app' in rendered HTML of /bonds (found 0)
+08:22:11Z robots.txt:
+      User-Agent: *
+      Allow: /
+      Disallow: /api/
+      Disallow: /lab
+      Disallow: /alerts
+      Disallow: /evidence-fixtures
+      
+      Sitemap: https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/sitemap.xml
+08:22:11Z PASS  4. robots Sitemap: line is the ECS origin — Sitemap: https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/sitemap.xml
+08:22:12Z sitemap: <loc> total=940 · ECS=940 · vercel=0 · bytes=195770
+08:22:12Z PASS  5. every sitemap <loc> uses the ECS origin (940/940), zero vercel.app
+08:22:17Z legacy / → HTTP 200 
+08:22:17Z FAIL  7. Vercel legacy host 301 → ECS for /
+08:22:17Z legacy /stocks → HTTP 200 
+08:22:17Z FAIL  7. Vercel legacy host 301 → ECS for /stocks
+08:22:18Z legacy /stock/RELIANCE → HTTP 200 
+08:22:18Z FAIL  7. Vercel legacy host 301 → ECS for /stock/RELIANCE
+08:22:18Z done

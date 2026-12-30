@@ -1,7 +1,8 @@
+import fs from 'node:fs';
 // Phase -1 gate measurement: 10 consecutive cold /lab loads, 0 timeouts.
 // Cold = a fresh chromium process each load (no shared caches/warm workers).
 // Usage: node scripts/phase-minus-one/measure-lab-cold.cjs [baseUrl] [count]
-const { chromium } = require('playwright');
+import { chromium } from 'playwright';
 const BASE = process.argv[2] || 'https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws';
 const COUNT = Math.max(10, parseInt(process.argv[3] || '10', 10));
 const TIMEOUT = 30000;
@@ -40,5 +41,5 @@ const TIMEOUT = 30000;
     at: new Date().toISOString(),
   };
   console.log(JSON.stringify(out, null, 2));
-  require('fs').writeFileSync(__dirname + '/lab-cold-loads.json', JSON.stringify(out, null, 2));
+  fs.writeFileSync(import.meta.dirname + '/lab-cold-loads.json', JSON.stringify(out, null, 2));
 })();

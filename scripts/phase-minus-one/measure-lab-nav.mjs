@@ -1,6 +1,7 @@
+import fs from 'node:fs';
 // Phase -1 gate measurement: >=100 warm /lab navigations, P95 target < 2.5s.
 // Usage: node scripts/phase-minus-one/measure-lab-nav.cjs [baseUrl] [count]
-const { chromium } = require('playwright');
+import { chromium } from 'playwright';
 const BASE = process.argv[2] || 'https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws';
 const COUNT = Math.max(100, parseInt(process.argv[3] || '100', 10));
 const TIMEOUT = 30000; // 30 s navigation budget; anything longer is a failure
@@ -44,8 +45,8 @@ const TIMEOUT = 30000; // 30 s navigation budget; anything longer is a failure
     at: new Date().toISOString(),
   };
   console.log(JSON.stringify({ ...out, allTimesMs: undefined }, null, 2));
-  require('fs').writeFileSync(
-    __dirname + '/lab-nav-times.json',
+  fs.writeFileSync(
+    import.meta.dirname + '/lab-nav-times.json',
     JSON.stringify(out, null, 2)
   );
 })();

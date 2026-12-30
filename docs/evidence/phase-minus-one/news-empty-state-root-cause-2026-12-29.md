@@ -49,6 +49,6 @@ gate; the measurement contract is "count after settle > 0", which holds.
 ## Raw evidence
 
 - `news-count-2026-12-29.json` — gate JSON (domCards 332, PASS).
-- `scripts/phase-minus-one/news-count.cjs` + `news-probe.cjs` — reproducers.
-- Repro: `node scripts/phase-minus-one/news-probe.cjs` (console + request
+- `scripts/phase-minus-one/news-count.mjs` + `news-probe.cjs` — reproducers.
+- Repro: `node scripts/phase-minus-one/news-probe.mjs` (console + request
   trace, three settle windows).

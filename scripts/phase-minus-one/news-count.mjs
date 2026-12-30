@@ -1,6 +1,7 @@
+import fs from 'node:fs';
 // Phase -1: /news empty-state root cause + verified count > 0 in the live DOM.
 // Usage: node scripts/phase-minus-one/news-count.cjs [baseUrl]
-const { chromium } = require('playwright');
+import { chromium } from 'playwright';
 const BASE = process.argv[2] || 'https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws';
 
 (async () => {
@@ -58,5 +59,5 @@ const BASE = process.argv[2] || 'https://ri-2ee86e92ce714a90a2695afa519769ee.ecs
   }
   await browser.close();
   console.log(JSON.stringify(out, null, 2));
-  require('fs').writeFileSync(__dirname + '/news-count.json', JSON.stringify(out, null, 2));
+  fs.writeFileSync(import.meta.dirname + '/news-count.json', JSON.stringify(out, null, 2));
 })();

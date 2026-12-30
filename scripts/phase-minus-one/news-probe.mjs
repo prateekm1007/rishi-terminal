@@ -1,5 +1,5 @@
 // Probe: why only 12 .card-sacred in the DOM when /api/news?region=ALL returns 332?
-const { chromium } = require('playwright');
+import { chromium } from 'playwright';
 const BASE = process.argv[2] || 'https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws';
 (async () => {
   const browser = await chromium.launch();

@@ -1,11 +1,11 @@
 // Phase -1: verification screenshots at 390 / 768 / 1440 x light / dark.
 // Theme presets: emerald-light (default) and emerald-dark (localStorage "rishi.theme").
 // Usage: node scripts/phase-minus-one/screenshots.cjs [baseUrl] [outDir]
-const fs = require('fs');
-const path = require('path');
-const { chromium } = require('playwright');
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium } from 'playwright';
 const BASE = process.argv[2] || 'https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws';
-const OUT = path.resolve(process.argv[3] || __dirname);
+const OUT = path.resolve(process.argv[3] || import.meta.dirname);
 
 const ROUTES = [
   '/', '/lab', '/pulse', '/pulse/markets', '/stocks', '/rishis', '/news',

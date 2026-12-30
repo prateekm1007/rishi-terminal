@@ -10,11 +10,25 @@ import { ThemeToggle } from "./ThemeToggle";
 import { SubTabStrip } from "./SubTabStrip";
 import { TickerStrip } from "./TickerStrip";
 import LazyGlobalSearchBar from "@/components/ui/LazyGlobalSearchBar";
-import { FullAuditDrawer } from "@/components/v81/FullAuditDrawer";
-import { MetricRegistryDrawer } from "@/components/v81/MetricRegistryDrawer";
-import { AskRishiSheet } from "@/components/v81/AskRishiSheet";
+import dynamic from "next/dynamic";
 import { useMetricRegistry } from "@/components/v81/RegistryProvider";
-import { AUDIT_ITEM_COUNT } from "@/components/v81/auditItems";
+import { AUDIT_ITEM_COUNT } from "@/components/v81/auditCount";
+
+// The three drawers ship on every route through the shell, so they are
+// loaded on demand (first open) rather than in every page's first-load JS —
+// the bundle ratchet (E6-02) is the paired guard on this shell (C9).
+const FullAuditDrawer = dynamic(
+  () => import("@/components/v81/FullAuditDrawer").then((m) => m.FullAuditDrawer),
+  { ssr: false },
+);
+const MetricRegistryDrawer = dynamic(
+  () => import("@/components/v81/MetricRegistryDrawer").then((m) => m.MetricRegistryDrawer),
+  { ssr: false },
+);
+const AskRishiSheet = dynamic(
+  () => import("@/components/v81/AskRishiSheet").then((m) => m.AskRishiSheet),
+  { ssr: false },
+);
 import type { PriceData } from "@/hooks/useLivePrices";
 
 function isActive(pathname: string, href: string): boolean {
@@ -186,9 +200,9 @@ export function AppShell({
 
       <main className="shell-main">{children}</main>
 
-      <FullAuditDrawer open={auditOpen} onClose={() => setAuditOpen(false)} />
-      <MetricRegistryDrawer open={registryOpen} onClose={() => setRegistryOpen(false)} entries={registryEntries} />
-      <AskRishiSheet open={askOpen} onClose={() => setAskOpen(false)} />
+      {auditOpen ? <FullAuditDrawer open onClose={() => setAuditOpen(false)} /> : null}
+      {registryOpen ? <MetricRegistryDrawer open onClose={() => setRegistryOpen(false)} entries={registryEntries} /> : null}
+      {askOpen ? <AskRishiSheet open onClose={() => setAskOpen(false)} /> : null}
     </div>
   );
 }

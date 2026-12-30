@@ -91,6 +91,29 @@ touches `postDeploySmoke.mjs`, `recordClass.mjs`, or
 adds no migration (`DEPLOY_ORDER: n/a`; next free remains 046). Token
 `smoke762498` absent from all remote branches/PRs at claim time.
 
+## Follow-up (founder order post-#681) — workflow_run trigger + encoding
+
+- Trigger rewritten: `post-deploy-smoke.yml` now runs on
+  `workflow_run` of **successful `deploy-aws-ecs` runs on `main`**
+  (`types:[completed]`, job condition checks `conclusion == 'success'`
+  and `head_branch == 'main'`), checks out
+  `github.event.workflow_run.head_sha`, and passes that exact SHA as
+  `--expect-sha`. Manual `workflow_dispatch` is retained (optional
+  `expect_sha`). The `deployment_status` trigger and all references to it
+  were removed.
+- New fail-first spec `test/postDeploySmoke.workflowTrigger.test.ts`
+  pins the trigger contract (workflow_run + deploy-aws-ecs + head_sha
+  checkout/expect + dispatch retained + deployment_status absent +
+  workflow linter clean). RED captured in
+  `fail-first-workflow-red.txt` (3 failed against the old YAML); after
+  the rewrite the combined run
+  `workflowTrigger + workflows.shape + recordClass + selfTest` =
+  **4 files / 27 tests passed** (`green-workflow.txt`).
+- All six `.txt` captures in this directory were re-saved as **UTF-8
+  without BOM** (the first commit had PowerShell Tee UTF-16LE files);
+  byte heads verified (`6e 6f 64` / `50 41 53`, no `ff fe`/`ef bb bf`).
+- `tsc --noEmit` exit 0; eslint on the new spec 0 problems.
+
 ## Risk / rollback
 
 CI-script + workflow only; no app/runtime/schema change. Rollback:

@@ -16,6 +16,9 @@ import { MoversPanel } from '@/components/dashboard/MoversPanel';
 import { HomeMarketCards } from '@/components/dashboard/HomeMarketCards';
 import { HeroBriefing, WorldMarketsRow, MoversHeading, DeskGrid, FiveThings } from '@/components/dashboard/p1/TodayCommand';
 import { buildHeroHeadline } from '@/lib/today/heroHeadline';
+import { buildAskChips } from '@/lib/today/askChips';
+import { TodayAskBar } from '@/components/dashboard/p1/TodayAskBar';
+import { TodayLabCardLazy } from '@/components/dashboard/p1/TodayLabCardLazy';
 import { tickerRowFace } from '@/lib/markets/sourcedRow';
 import { STATS } from '@/lib/dashboardSymbols';
 import { livePickFace } from '@/lib/movers/presentation';
@@ -85,6 +88,17 @@ export function TodayPanel({
     headline: [...newsBento.market, ...newsBento.finance].sort((a, b) => a.minutesAgo - b.minutesAgo)[0] ?? null,
   });
 
+  // v8.7 §01: the hero's prompt chips carry what THIS render observed — the
+  // pick's disclosed change, the first hero clause, the USD/INR face. Each
+  // drops when unobserved; the stress-test chip needs no observation.
+  const usdInr = tickerRowFace(initialPrices?.["USD/INR"], { usd: false });
+  const askChips = buildAskChips({
+    // A STALE movers snapshot carries the last session's move — never a "today" chip.
+    pick: pick && pick.symbol && !movers.stale ? { symbol: pick.symbol, changePct: movers.snapshot?.pick?.changePct ?? null } : null,
+    heroClauses: hero.clauses.map((c) => c.text),
+    usdInrValue: usdInr.value && usdInr.value !== "—" ? usdInr.value : null,
+  });
+
   return (
     <section data-today-panel aria-label="Today" style={{ display: "grid", gap: 16 }}>
       <div className="home-hero-row">
@@ -103,12 +117,19 @@ export function TodayPanel({
               <StatusBadge axis="observation" status="DELAYED" />
             )}
           </p>
+          {/* v8.7 §01: the command bar sits under the session line — date, then
+              headline, then the way to ask about it. */}
+          <TodayAskBar chips={askChips} />
         </div>
         <div className="home-hero-actions">
           <Link href="/lab?tab=compare" className="home-btn-secondary">Compare Stocks</Link>
           <Link href="/stocks" className="home-btn-primary">Screen {universeCount} Stocks</Link>
         </div>
       </div>
+
+      {/* v8.7.1 blueprint P0: the Lab figures on Today are locked to the user's
+          SAVED holdings — never a hypothetical or a sample book. */}
+      <TodayLabCardLazy initialPrices={initialPrices} />
 
       <HomeMarketCards initialPrices={initialPrices} />
 

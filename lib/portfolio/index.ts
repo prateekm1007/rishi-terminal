@@ -23,7 +23,8 @@ export interface Portfolio {
   updatedAt: string;
 }
 
-const STORAGE_KEY = 'rishi_portfolio_v1';
+export const PORTFOLIO_STORAGE_KEY = 'rishi_portfolio_v1';
+const STORAGE_KEY = PORTFOLIO_STORAGE_KEY;
 
 /**
  * Load portfolio from localStorage (client-side only)

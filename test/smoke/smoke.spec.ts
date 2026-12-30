@@ -1,3 +1,4 @@
+import { SITE_URL } from "../../lib/seo/site";
 /**
  * T16 smoke: the four core surfaces render (against `npm run start`).
  * Run: npx playwright install chromium && npx playwright test
@@ -106,7 +107,7 @@ test.describe("smoke — core surfaces", () => {
     // trailing slash — assert the emitted form, not a hand-written one.
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
-      "https://rishi-terminal.vercel.app"
+      SITE_URL // FD-34: the ECS origin is canonical
     );
     await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
     await expect(page.locator('meta[property="og:url"]')).toHaveCount(1);
@@ -114,7 +115,7 @@ test.describe("smoke — core surfaces", () => {
     await page.goto("/stock/RELIANCE");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
-      "https://rishi-terminal.vercel.app/stock/RELIANCE"
+      `${SITE_URL}/stock/RELIANCE`
     );
     await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
   });

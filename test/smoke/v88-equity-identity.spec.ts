@@ -1,0 +1,137 @@
+/**
+ * V88 Phase 1 smoke — canonical equity identity in the chart-first
+ * workspace, plus the nine-interval control contract (incl. 3Y) and
+ * per-symbol isolation in a real browser.
+ *
+ * The stock-detail BUNDLE is mocked at the network boundary so the spec is
+ * deterministic and never depends on Yahoo/CI egress; the identity fields
+ * under test are the production contract fields the server builder emits
+ * from the generated identity table. The first-visit disclaimer is
+ * pre-accepted (same pattern as every other smoke spec).
+ */
+import { test, expect, type Page } from "@playwright/test";
+import type { StockDetailBundle } from "../../lib/stockDetail/bundle";
+
+const NOW = Date.UTC(2026, 11, 30, 10, 0);
+
+function bundleFor(symbol: "TCS" | "LUPIN"): StockDetailBundle {
+  const isin = symbol === "TCS" ? "INE467B01029" : "INE326A01037";
+  const name = symbol === "TCS" ? "Tata Consultancy Services" : "Lupin Limited";
+  const base = symbol === "TCS" ? 2400 : 2100;
+  const n = 60;
+  const timestamps = Array.from({ length: n }, (_, i) => NOW - (n - 1 - i) * 7 * 86_400_000);
+  const close = timestamps.map((_, i) => base + (i % 7) * 3);
+  const open = close.map((c) => c - 1);
+  const high = close.map((c) => c + 2);
+  const low = close.map((c) => c - 3);
+  const volume = timestamps.map((_, i) => 10000 + i * 137);
+  const flat = (v: number) => timestamps.map(() => v);
+  return {
+    symbol,
+    instrument: {
+      symbol,
+      instrument_id: `NSE:${symbol}:${isin}`,
+      isin,
+      identity_status: "OFFICIAL",
+      identity_source: "nse:equity_l:2026-10-01",
+      listed_on: symbol === "TCS" ? "2004-08-25" : "2001-09-10",
+      company_name: name,
+      exchange: "NSE",
+      currency: "INR",
+      instrument_type: "EQUITY",
+      identifiers: { symbol, yahoo_symbol: `${symbol}.NS`, yahoo_meta_symbol: `${symbol}.NS` },
+    },
+    quote: {
+      symbol, status: "DELAYED", observed_at: timestamps[n - 1]!, ltp: close[n - 1]!,
+      previous_close: close[n - 2]!, absolute_change: 3, percentage_change: 0.12, limitations: [],
+    },
+    range: {
+      symbol, status: "DELAYED", low_52w: base - 200, high_52w: base + 300, as_of: timestamps[n - 1]!,
+      bars_used: n, adjustment_basis: "unadjusted", range_position_pct: 55, limitations: [],
+    },
+    price_series: {
+      symbol, provider_meta: null, yahoo_symbol: `${symbol}.NS`, timeframe: "1Y", interval: "1wk",
+      range: "3y", cadence: "weekly", adjustment_basis: "unadjusted", dividend_adjusted: false,
+      adjustment_note: "test fixture", adjclose_parity: { present: false, last_adjclose: null, last_close: null, identical: null },
+      warm_up: 0, visible_bars: n, bars_dropped: 0, observed_at: timestamps[n - 1]!, fetched_at: NOW,
+      source: "yahoo", status: "DELAYED", timestamps, open, high, low, close, volume,
+      freshness: { state: "DELAYED", expires_at: null }, limitations: [],
+    },
+    technicals: {
+      symbol, timeframe: "1Y", status: "DELAYED", observed_at: timestamps[n - 1]!, bars: n,
+      parameters: {} as never,
+      series: {
+        sma20: flat(base + 5),
+        bollinger: { upper: flat(base + 20), middle: flat(base + 5), lower: flat(base - 10) },
+        rsi14: flat(52),
+        macd: { macd: flat(1.2), signal: flat(1.0), histogram: flat(0.2) },
+        adx14: { adx: flat(22), plus_di: flat(20), minus_di: flat(18) },
+      },
+      last_valid_value: {
+        sma20: base + 5, bollinger_upper: base + 20, bollinger_middle: base + 5, bollinger_lower: base - 10,
+        rsi14: 52, macd: 1.2, macd_signal: 1.0, macd_histogram: 0.2, adx14: 22, plus_di14: 20, minus_di14: 18,
+      },
+      warm_up_policy: {} as never,
+    },
+    evidence: [
+      {
+        symbol, metric_id: "quote.ltp", value: close[n - 1]!, unit: "INR", source: "test fixture",
+        limitations: [], status: "DELAYED", provenance: "test", freshness: "delayed", valueType: "observed",
+        cadence: "ok", derivation: { kind: "DIRECT", lineage: null },
+        observationAge: new Date(timestamps[n - 1]!).toISOString(), expiry: null,
+      },
+    ],
+    generated_at: new Date(NOW).toISOString(),
+  } as unknown as StockDetailBundle;
+}
+
+async function installBundleRoute(page: Page) {
+  await page.route("**/api/stock-detail/**", async (route) => {
+    const url = new URL(route.request().url());
+    const symbol = url.pathname.split("/").pop()?.toUpperCase() === "LUPIN" ? "LUPIN" : "TCS";
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(bundleFor(symbol)) });
+  });
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try { window.localStorage.setItem("rishi_disclaimer_v2", "accepted"); } catch { /* noop */ }
+  });
+  await installBundleRoute(page);
+});
+
+test("identity card shows the canonical instrument id/ISIN and all nine intervals work", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (e) => pageErrors.push(e.message));
+
+  await page.goto("/stock/TCS", { waitUntil: "domcontentloaded" });
+  const card = page.getByTestId("sdw-identity-card");
+  await expect(card).toBeVisible({ timeout: 30000 });
+  await expect(card).toContainText("NSE:TCS:INE467B01029");
+  await expect(card).toContainText("INE467B01029");
+  await expect(page.getByTestId("sdw-identity-status")).toHaveText("OFFICIAL");
+
+  const labels = await page.locator('.sdw-controls[aria-label="Chart timeframe"] button').allInnerTexts();
+  expect(labels).toEqual(["1D", "1W", "1M", "3M", "6M", "1Y", "3Y", "5Y", "MAX"]);
+
+  const threeY = page.locator('.sdw-controls[aria-label="Chart timeframe"] button', { hasText: "3Y" });
+  const respP = page.waitForRequest((r) => r.url().includes("tf=3Y"), { timeout: 15000 });
+  await threeY.click();
+  await respP;
+  await expect(threeY).toHaveAttribute("aria-pressed", "true");
+
+  expect(pageErrors).toEqual([]);
+});
+
+test("switching symbols replaces identity — TCS ISIN never leaks onto LUPIN", async ({ page }) => {
+  await page.goto("/stock/TCS", { waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("sdw-identity-card")).toContainText("INE467B01029", { timeout: 30000 });
+
+  await page.goto("/stock/LUPIN", { waitUntil: "domcontentloaded" });
+  const card = page.getByTestId("sdw-identity-card");
+  await expect(card).toBeVisible({ timeout: 30000 });
+  await expect(card).toContainText("NSE:LUPIN:INE326A01037");
+  await expect(card).toContainText("INE326A01037");
+  await expect(card).not.toContainText("INE467B01029");
+  await expect(card).not.toContainText("Tata Consultancy");
+});

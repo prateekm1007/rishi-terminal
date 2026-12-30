@@ -1,0 +1,237 @@
+{
+  "base": "https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws",
+  "startedAt": "2026-12-30T20:46:21.921Z",
+  "checks": [
+    {
+      "id": "stocks registry links >= 800",
+      "ok": false,
+      "details": "unique /stock hrefs=50"
+    },
+    {
+      "id": "LUPIN workspace identity",
+      "ok": true,
+      "details": "Lupin Limited LUPIN"
+    },
+    {
+      "id": "nine timeframe buttons exact order",
+      "ok": true,
+      "details": "[\"1D\",\"1W\",\"1M\",\"3M\",\"6M\",\"1Y\",\"3Y\",\"5Y\",\"MAX\"]"
+    },
+    {
+      "id": "LUPIN quote rendered",
+      "ok": true,
+      "details": "2,122.80"
+    },
+    {
+      "id": "no NaN in LUPIN workspace",
+      "ok": true,
+      "details": "NaN found in .sdw text"
+    },
+    {
+      "id": "LUPIN workspace flow",
+      "ok": false,
+      "details": "locator.click: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.sdw-controls[aria-label=\"Chart timeframe\"] button').filter({ hasText: '3Y' })\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" class=\"sdw-btn\" aria-pressed=\"false\" aria-label=\"Show 3Y chart\">3Y</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <p>…</p> from <div>…</div> subtree intercepts po"
+    },
+    {
+      "id": "TCS identity",
+      "ok": true,
+      "details": "Tata Consultancy Services TCS"
+    },
+    {
+      "id": "TCS price is TCS-scale (~2400), not LUPIN (~2122)",
+      "ok": true,
+      "details": "price=2,470.70"
+    },
+    {
+      "id": "TCS workspace has no LUPIN name leak",
+      "ok": true,
+      "details": "Lupin string present in TCS workspace"
+    },
+    {
+      "id": "TCS no NaN",
+      "ok": true,
+      "details": null
+    },
+    {
+      "id": "RELIANCE absent from every detected peer group",
+      "ok": false,
+      "details": "[{\"heading\":\"Peer Comparison\",\"symbols\":[\"RELIANCE\",\"TORNTPOWER\",\"GSPL\",\"ONGC\",\"NTPC\",\"ADANIGREEN\"]}]"
+    },
+    {
+      "id": "ABBOTINDIA workspace opens",
+      "ok": true,
+      "details": "Abbott India ABBOTINDIA"
+    },
+    {
+      "id": "ZYDUSLIFE workspace opens",
+      "ok": true,
+      "details": "Zydus Lifesciences ZYDUSLIFE"
+    },
+    {
+      "id": "unknown stock route 404",
+      "ok": false,
+      "details": "page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stock/NOPE999XYZ\", waiting until \"domcontentloaded\"\u001b[22m\n"
+    },
+    {
+      "id": "home renders",
+      "ok": false,
+      "details": "page.goto: Navigation to \"https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/\" is interrupted by another navigation to \"chrome-error://chromewebdata/\"\nCall log:\n\u001b[2m  - navigating to \"https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/\", waiting until \"domcontentloaded\"\u001b[22m\n"
+    },
+    {
+      "id": "390px no horizontal overflow",
+      "ok": true,
+      "details": "{\"sw\":390,\"iw\":390,\"body\":390}"
+    },
+    {
+      "id": "timeframe touch targets >= 36px (44 ideal)",
+      "ok": true,
+      "details": "minH=44; [{\"t\":\"1D\",\"w\":44,\"h\":44},{\"t\":\"1W\",\"w\":46,\"h\":44},{\"t\":\"1M\",\"w\":44,\"h\":44}]"
+    },
+    {
+      "id": "/bonds loads 200",
+      "ok": true,
+      "details": "h1=\"BONDS\""
+    },
+    {
+      "id": "/crypto loads 200",
+      "ok": true,
+      "details": "h1=\"Crypto Markets\""
+    },
+    {
+      "id": "/commodities loads 200",
+      "ok": true,
+      "details": "h1=\"Commodity Markets\""
+    },
+    {
+      "id": "/forex loads 200",
+      "ok": true,
+      "details": "h1=\"FOREX\""
+    }
+  ],
+  "errors": [
+    {
+      "where": "lupin",
+      "kind": "lupin",
+      "text": "locator.click: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.sdw-controls[aria-label=\"Chart timeframe\"] button').filter({ hasText: '3Y' })\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" class=\"sdw-btn\" aria-pressed=\"false\" aria-label=\"Show 3Y chart\">3Y</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if need"
+    },
+    {
+      "where": "desktop",
+      "kind": "pageerror",
+      "text": "Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+    },
+    {
+      "where": "desktop",
+      "kind": "pageerror",
+      "text": "Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+    },
+    {
+      "where": "unknown",
+      "kind": "unknown",
+      "text": "page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stock/NOPE999XYZ\", waiting until \"domcontentloaded\"\u001b[22m\n"
+    },
+    {
+      "where": "desktop",
+      "kind": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+      "where": "home",
+      "kind": "home",
+      "text": "page.goto: Navigation to \"https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/\" is interrupted by another navigation to \"chrome-error://chromewebdata/\"\nCall log:\n\u001b[2m  - navigating to \"https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/\", waiting until \"domcontentloaded\"\u001b[22m\n"
+    },
+    {
+      "where": "mobile",
+      "kind": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 429 ()"
+    },
+    {
+      "where": "mobile",
+      "kind": "console.error",
+      "text": "[LivePriceWidget] fetch error: Error: API error\n    at https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/_next/static/chunks/3l-vdk06uz91b.js:1:4311"
+    },
+    {
+      "where": "mobile",
+      "kind": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 429 ()"
+    },
+    {
+      "where": "mobile",
+      "kind": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 429 ()"
+    },
+    {
+      "where": "mobile",
+      "kind": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 429 ()"
+    },
+    {
+      "where": "mobile",
+      "kind": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 429 ()"
+    },
+    {
+      "where": "assets",
+      "kind": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 429 ()"
+    },
+    {
+      "where": "assets",
+      "kind": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 429 ()"
+    },
+    {
+      "where": "assets",
+      "kind": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 429 ()"
+    },
+    {
+      "where": "assets",
+      "kind": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 429 ()"
+    },
+    {
+      "where": "assets",
+      "kind": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 429 ()"
+    },
+    {
+      "where": "assets",
+      "kind": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 429 ()"
+    },
+    {
+      "where": "assets",
+      "kind": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 429 ()"
+    },
+    {
+      "where": "assets",
+      "kind": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 429 ()"
+    },
+    {
+      "where": "assets",
+      "kind": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 429 ()"
+    }
+  ],
+  "scenarios": {
+    "stocksLinkCount": 50,
+    "coverageSnippet": "TOTAL COVERAGE\n898\nNSE / BSE stocks\nRISHI SCREENING MODES\nAll Stocks\n🦁\nJhunjhunwala Mode\n🧘\nDamani Mode\n🎩\nBuffett Mode\n📘\nGraham Mod",
+    "reliancePeerGroups": [
+      {
+        "heading": "Peer Comparison",
+        "symbols": [
+          "RELIANCE",
+          "TORNTPOWER",
+          "GSPL",
+          "ONGC",
+          "NTPC",
+          "ADANIGREEN"
+        ]
+      }
+    ]
+  },
+  "finishedAt": "2026-12-30T20:47:38.153Z",
+  "errorCount": 21
+}

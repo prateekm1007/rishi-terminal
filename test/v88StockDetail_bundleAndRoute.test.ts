@@ -231,7 +231,7 @@ describe("V88 bundle — positive snapshot (one symbol, one series)", () => {
     for (const e of b.evidence as Array<Record<string, unknown>>) expect(e.symbol).toBe("TCS");
   });
 
-  it("instrument: registry identity + Yahoo's own meta, nothing invented", async () => {
+  it("instrument: registry identity + canonical instrument_id/ISIN + Yahoo's own meta, nothing invented", async () => {
     const b = (await call("TCS", "tf=1Y")).body;
     expect(b.instrument).toEqual({
       symbol: "TCS",
@@ -239,6 +239,11 @@ describe("V88 bundle — positive snapshot (one symbol, one series)", () => {
       exchange: "NSE",
       currency: "INR",
       instrument_type: "EQUITY",
+      instrument_id: "NSE:TCS:INE467B01029",
+      isin: "INE467B01029",
+      identity_status: "OFFICIAL",
+      identity_source: "nse:equity_l:2026-10-01",
+      listed_on: "2004-08-25",
       identifiers: { symbol: "TCS", yahoo_symbol: "TCS.NS", yahoo_meta_symbol: "TCS.NS" },
     });
   });

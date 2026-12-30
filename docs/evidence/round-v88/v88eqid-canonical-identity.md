@@ -1,0 +1,223 @@
+# v88eqid — Canonical equity identity across the 898-stock registry
+
+Session `[builder-v88eqid]` · token `v88eqid` · branch
+`feat/v88eqid-canonical-equity-identity` · base `origin/main@3782f74408ec1d262f6dfda8acc87369600a8c3e`
+(merge #681, 2026-12-30T20:15:52Z). One token / one branch / one PR (C7/C11).
+This is a **Phase 1 identity slice**; it does not bundle Phase 2 (Today) or
+Phase 3 (cross-asset) work.
+
+## A. Implementation
+
+### Phase 1 criterion addressed
+
+"Implement canonical instrument identity. NSE and BSE listings of the same
+company must remain distinct instruments where appropriate, with correct
+exchange-specific resolution and no ambiguous symbol lookup." The merged
+#678/#681 v88 workspace keyed the bundle by symbol and carried **no
+`instrument_id`/ISIN**; this slice closes that identity gap and adds the
+whole-universe identity gate.
+
+### Authoritative registry identified (not invented)
+
+- Authoritative listing: `data/security-master/nse_equity_l_2026-10-01.csv`
+  — the official NSE EQUITY_L snapshot, **2,593 rows**, SHA-256
+  `95f0d731f5858f71e876c45377dcefa79bc7a8db1e8161d0c92320252af4aa8f`
+  (recorded in `data/security-master/SOURCES.md`).
+- Product screener universe: the **898** `STOCKS` records
+  (`data/stocks/index.ts`), all `exchange: "NSE"` after the one data fix below.
+- The 17-row v8.8.4 HTML demo fixtures are **not** used as a registry; the
+  production workspace has no LUPIN special case (unchanged from #681).
+
+### Files changed / added
+
+- `lib/registry/equityIdentity.ts` (new, pure/client-safe): identity
+  vocabulary, ISO-7812 ISIN check, `EXCHANGE:SYMBOL:ISIN` id builder,
+  `buildCanonicalRegistry` (duplicate-id and same-exchange-symbol/conflicting-ISIN
+  rejection) and `resolveIdentity` — exchange-scoped resolution; bare-symbol
+  lookup returns `ambiguous` when NSE and BSE both list the ticker.
+- `lib/registry/equityIdentityBuild.ts` (new, pure): CSV parser + the
+  documented resolution order (exact → punctuation-normalized → reviewed
+  alias reverse lookup → `agreesEnough` name match → fail-closed
+  UNRESOLVED), plus the whole-universe ISIN-collision downgrade pass.
+- `scripts/generateEquityIdentity.ts` (new): deterministic generator for the
+  committed table (no wall-clock field).
+- `lib/registry/equityIdentity.generated.json` (new, generated, 271 KB):
+  one identity record per 898 symbols.
+- `lib/registry/equityIdentityTable.ts` (new, server-only): table accessor +
+  lazy production canonical registry.
+- `lib/stockDetail/bundle.ts`: `InstrumentBlock` gains required
+  `instrument_id`, `isin`, `identity_status`, `identity_source`, `listed_on`;
+  both the 200 and the fail-closed 503 bundles carry them from the table.
+  Symbol-isolation assertions are unchanged.
+- `components/stockDetail/StockDetailWorkspaceView.tsx`: identity line under
+  the title (`id · ISIN · status`) and an **Identity & registry** rail card
+  with the BSE-not-connected honest state. No new data fetch.
+- `data/stocks/index.ts`: one data fix — `CHEMFAB` exchange was the literal
+  string `"undefined"`; corrected to `"NSE"` (verified in the official CSV,
+  ISIN `INE783X01023`).
+- `test/v88EquityIdentity.test.ts` (new): 20 tests — ISIN vectors, NSE/BSE
+  distinct identity + ambiguity + duplicate rejection, whole-898 coverage,
+  unique ids/ISINs, UNRESOLVED honesty, pinned LUPIN/ABCL/CHEMFAB rows, and
+  the generator drift gate.
+- `test/smoke/v88-equity-identity.spec.ts` (new): 2 browser tests — identity
+  card + nine-interval (incl. 3Y) click/request/aria-pressed, and TCS→LUPIN
+  identity replacement (no ISIN leak).
+- `test/v88StockDetail_bundleAndRoute.test.ts`: the exact instrument-shape
+  assertion extended with the five new fields (strengthened, not weakened).
+- Screenshots: `v88eqid-tcs-desktop-1440-light.png`,
+  `v88eqid-tcs-desktop-1440-dark.png`, `v88eqid-tcs-3y-desktop-light.png`,
+  `v88eqid-tcs-identity-card.png`, `v88eqid-lupin-mobile-390-identity.png`,
+  `v88eqid-lupin-mobile-390-card.png`.
+- Raw pre-change live audit: `v88eqid-live-audit-pre-report.json`.
+
+### Whole-universe identity result (verbatim generator output)
+
+```
+seeds=898 official=772 alias=3 name=48 unresolved=75 invalidIsin=0 exchangeCorrections=0
+```
+
+After the collision pass: **0 shared ISIN groups**. The one collision,
+`KAPIL` ("Kapil Raj Feeds (Avanti)") name-matched Avanti Feeds and borrowed
+`INE871C01038`; the weaker NAME_RESOLVED binding was downgraded to
+UNRESOLVED (borrowed ISIN/name/date removed) while `AVANTIFEED` keeps the
+official row. The 75 UNRESOLVED rows (renamed/delisted/name-mismatch pending
+the same curation as `name_overrides.json`) carry `isin: null`,
+`exchangeSymbol: null` and an explicit reason — no ISIN is invented.
+
+### Explicit remaining limitations (not claimed done)
+
+1. **BSE registry not connected.** No authoritative BSE equity list exists in
+   the repo; production instruments are NSE. The exchange-aware resolver and
+   the NSE/BSE regression prove the behaviour with injected registries; the
+   UI states BSE is unconnected rather than implying dual coverage. The
+   `/stocks` subtitle still says "NSE / BSE stocks" — a copy correction is
+   queued with the separate 404/copy PR.
+2. The v88 bundle still carries no fundamentals/shareholding/peers/Rishi
+   blocks (the #681 named follow-up); those sections remain on the legacy
+   page paths. They are the next Phase 1 slices.
+3. The proxy's empty-body 404 for unknown `/stock/<symbol>` (browser
+   download) and the Peer Comparison self-anchor row are **separate narrow
+   PRs** (`v88nf404`, `v88peer`) — not bundled here.
+4. 75 identity rows await curation; this is disclosed per row, not hidden.
+
+## B. Evidence
+
+### Base / head
+
+- Base SHA: `3782f74408ec1d262f6dfda8acc87369600a8c3e` (`origin/main`).
+- Final head SHA: recorded on the PR (the evidence file is part of that
+  commit; the PR head equals the pushed commit).
+- Live pre-change production parity: `GET /api/version` →
+  `{"sha":"3782f74408ec1d262f6dfda8acc87369600a8c3e","host":"aws-ecs",...}`.
+
+### Tests actually executed (this checkout, Windows + Node 26; CI is Linux/Node 22)
+
+Targeted v88 + identity (command, exit 0):
+
+```
+node node_modules/vitest/vitest.mjs run test/v88EquityIdentity.test.ts \
+  test/v88StockDetail_bundleAndRoute.test.ts test/v88StockDetail_clientBundle.test.ts \
+  test/v88StockDetail_workspaceView.test.ts test/v88StockDetail_indicatorSeries.test.ts \
+  test/v88StockDetail_vwap.test.ts
+→ Test Files  6 passed (6)   Tests  113 passed (113)   exit 0
+```
+
+Full unit suite (verbatim summary):
+
+```
+Test Files  11 failed | 387 passed (398)
+     Tests  35 failed | 4257 passed (4292)
+  Duration  224.31s
+```
+
+The 35 failures are the pre-existing Windows-environment classes already
+documented by the #681 lane (bash `ss`/`lsof`/vercel-ignore/cadence scripts
+and path-separator static scans). Proof they are not introduced here: with
+this branch stashed INCLUDING untracked files (`git stash -u`), the six
+static-scan files produce the **identical** result on pristine main:
+
+```
+test/clientBoundary · test/provenance · test/screener.nl ·
+test/chat.route.insightContext · test/rishis.route · test/deployEcsPaths
+→ Test Files  6 failed (6)   Tests  8 failed | 74 passed (82)
+```
+
+The branch run of the same six files is also `8 failed | 74 passed`; the
+full-suite failed-file list contains none of the new/changed identity
+files. CI (Linux) is the authoritative full gate.
+
+Other gates (all executed, exit 0 unless noted):
+
+```
+tsc --noEmit                                              → exit 0
+eslint <8 changed/new ts/tsx files>                       → 0 problems
+npm run validate:encoding                                 → PASS
+node scripts/routeIntegrityAudit.mjs                      → PASS (89 routes, 125 hrefs)
+node scripts/aiLoopAudit.mjs                              → OK (8/8)
+node scripts/freeAccessAudit.mjs                          → PASS
+node scripts/ci/workflowLint.mjs                          → PASS (14 workflows)
+npm run build (placeholder Supabase env)                  → exit 0; /stock/[symbol] SSG 898 paths
+npx playwright test test/smoke/v88-equity-identity.spec.ts
+                                                          → 2 passed (12.3s)
+npx playwright test c5-cls-stock + v88-equity-identity    → 3 passed (9.5s)
+```
+
+### Live provider evidence (pre-change production, read-only probes)
+
+`GET /api/stock-detail/LUPIN?tf=1Y` → 200, real Yahoo-delayed OHLCV,
+`ltp 2122.80`, 246 daily bars in the 52W window; `?tf=3Y` → 200 with
+`timeframe:"3Y", interval:"1wk", range:"5y"` (the nine intervals, incl. 3Y,
+already exist end-to-end on main — the directive §3 gap was closed by #678/#681;
+this PR adds the identity contract and browser regression around it).
+TCS `ltp 2470.70` and RELIANCE `ltp 1221.00` bundles are symbol-bound.
+`/api/health`: `db:true`, `quoteCache.equities {fresh:0,total:898}` at
+20:36 UTC (post-close; freshness window 1800 s — 0 fresh is the honest
+closed-session state, not an outage).
+
+### Browser evidence (local production build of THIS commit, real bundle)
+
+- TCS desktop 1440 light/dark: identity line + Identity card render
+  `NSE:TCS:INE467B01029`, `INE467B01029`, `NSE · OFFICIAL`, listed
+  `2004-08-25`, source `nse:equity_l:2026-10-01`.
+- 3Y click → `tf=3Y` request 200, `aria-pressed=true`, HUD updates to
+  157 weekly bars; 1D → 76 intraday bars; no `NaN`.
+- LUPIN mobile 390: card renders `NSE:LUPIN:INE326A01037`;
+  `documentElement.scrollWidth <= 390` (no horizontal overflow); zero
+  `pageerror` in the screenshot run.
+- First-visit disclaimer modal is the legal gate and intercepts clicks until
+  accepted (the exploratory audit's initial "3Y click timeout" was the
+  un-dismissed modal, not a product defect; re-run with
+  `rishi_disclaimer_v2=accepted` passed).
+
+### Security / secret handling
+
+No credential, token or secret is added to source, fixtures, screenshots or
+this document. The PAT was used only for git/HTTPS owner actions and is not
+written into the remote URL config or any committed file. The generated
+table contains only public exchange reference data.
+
+## C. Regression and risk
+
+- Preserved: all nine timeframes, indicator math, symbol-isolation discard,
+  fail-closed 503 shape, the existing peer/quote/evidence paths, the
+  disclaimer gate, 44 px targets and the 390 px no-overflow behaviour.
+- Contract change: `InstrumentBlock` gains five REQUIRED fields. The one
+  exact-shape test was extended with the exact expected values; any external
+  bundle consumer reads additive fields only.
+- Risk: low — additive server fields + one presentational card + generated
+  static JSON; no migration, no new env, no workflow change, no dependency.
+- Known defects / dependencies: BSE registry connection (external data
+  decision), 75 unresolved identities (curation), proxy empty 404 and peer
+  self-anchor (separate PRs), C38–C41 production certification unchanged.
+- Rollback: revert the single PR merge. No schema/data migration to reverse;
+  remove the generated JSON and the five bundle fields (additive only).
+
+## D. Builder declaration
+
+The evidence above is what was executed and observed on this branch and on
+the pre-change live deployment. It establishes the identity slice and its
+regression coverage; it does **not** establish full Phase 1 completion
+(research sections, BSE registry, 75-row curation remain), Phase 2/3,
+independent audit approval, or C38–C41 production readiness. CI and the
+independent Auditor lane remain the acceptance gates; the Builder does not
+self-certify.

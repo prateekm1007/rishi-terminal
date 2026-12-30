@@ -30,6 +30,8 @@ import { STOCKS } from "@/data/stocks";
 import type { ProvenanceState } from "@/lib/lab/metricRegistry";
 import { yahooTickerFromSymbol } from "@/lib/registry/yahooTicker";
 import { isValidSymbolInput, normalizeSymbolInput } from "@/lib/registry/validateInput";
+import { buildInstrumentId, type IdentityStatus } from "@/lib/registry/equityIdentity";
+import { getIdentityRecord } from "@/lib/registry/equityIdentityTable";
 import {
   TIMEFRAMES,
   adxSeries,
@@ -90,6 +92,15 @@ export function parseStockDetailRequest(rawSymbol: unknown, tfParam: unknown): P
 
 export interface InstrumentBlock {
   symbol: string;
+  /** Stable primary key `EXCHANGE:SYMBOL:ISIN` (or `EXCHANGE:SYMBOL` when the ISIN is unconfirmed). */
+  instrument_id: string;
+  /** Official ISIN from the authoritative listing; null when identity is UNRESOLVED. */
+  isin: string | null;
+  /** Confidence/provenance of the identity binding (OFFICIAL/ALIAS/NAME/UNRESOLVED). */
+  identity_status: IdentityStatus;
+  /** Provenance token for the identity row (e.g. nse:equity_l:2026-10-01). */
+  identity_source: string;
+  listed_on: string | null;
   /** The registry's name for the symbol (never the upstream's long name). */
   company_name: string | null;
   exchange: string | null;
@@ -99,6 +110,28 @@ export interface InstrumentBlock {
     symbol: string;
     yahoo_symbol: string | null;
     yahoo_meta_symbol: string | null;
+  };
+}
+
+/**
+ * Canonical identity fields for one requested symbol. The generated identity
+ * table is the source; a symbol missing from it fails closed to an
+ * UNRESOLVED exchange-scoped id rather than borrowing another instrument's
+ * ISIN (C34, C1).
+ */
+function instrumentIdentityFields(symbol: string, exchange: string | null): Pick<
+  InstrumentBlock,
+  "instrument_id" | "isin" | "identity_status" | "identity_source" | "listed_on"
+> {
+  const identity = getIdentityRecord(symbol);
+  const ex = exchange ?? identity?.exchange ?? "NSE";
+  const isin = identity?.isin ?? null;
+  return {
+    instrument_id: buildInstrumentId(ex, symbol, isin),
+    isin,
+    identity_status: identity?.status ?? "UNRESOLVED",
+    identity_source: identity?.source ?? "seed:placeholder",
+    listed_on: identity?.listedOn ?? null,
   };
 }
 
@@ -260,6 +293,7 @@ function unavailableBundle(args: {
         exchange: exchangeOrNull(registry?.exchange),
         currency: null,
         instrument_type: null,
+        ...instrumentIdentityFields(symbol, exchangeOrNull(registry?.exchange)),
         identifiers: { symbol, yahoo_symbol: args.yahooSymbol, yahoo_meta_symbol: null },
       },
       quote: { ...base, observed_at: null, ...nullQuote, limitations: [`unavailable: ${reason}`] },
@@ -407,14 +441,16 @@ export async function buildStockDetailBundle(args: {
   ];
 
 
+  const exchange = exchangeOrNull(registry?.exchange);
   const bundle: StockDetailBundle = {
     symbol,
     instrument: {
       symbol,
       company_name: registry?.name ?? null,
-      exchange: exchangeOrNull(registry?.exchange),
+      exchange,
       currency: daily.provider_meta?.currency ?? null,
       instrument_type: daily.provider_meta?.instrument_type ?? null,
+      ...instrumentIdentityFields(symbol, exchange),
       identifiers: {
         symbol,
         yahoo_symbol: yahooSymbol,

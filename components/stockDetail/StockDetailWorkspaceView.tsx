@@ -196,6 +196,14 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
               </>
             )}
           </p>
+          {bundle?.instrument.instrument_id && (
+            <p className="sdw-sub" data-testid="sdw-identity-line">
+              <code>{bundle.instrument.instrument_id}</code>
+              {bundle.instrument.isin ? <> · ISIN {bundle.instrument.isin}</> : null}
+              {" · "}
+              <span data-testid="sdw-identity-status">{bundle.instrument.identity_status}</span>
+            </p>
+          )}
           {quote && (
             <p className="sdw-sub">
               {quote.observed_at !== null && Number.isFinite(quote.observed_at) ? (
@@ -428,6 +436,43 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
                   <span className="sdw-rangefill" style={{ width: `${pinPct ?? 0}%` }} />
                   {pinPct !== null && <span className="sdw-rangepin" style={{ left: `${pinPct}%` }} />}
                 </div>
+              </div>
+
+              <div className="sdw-card" data-testid="sdw-identity-card">
+                <h3>Identity &amp; registry</h3>
+                <dl>
+                  <div>
+                    <dt>Instrument ID</dt>
+                    <dd><code>{bundle.instrument.instrument_id}</code></dd>
+                  </div>
+                  <div>
+                    <dt>ISIN</dt>
+                    <dd>{bundle.instrument.isin ?? "Unavailable — identity unconfirmed"}</dd>
+                  </div>
+                  <div>
+                    <dt>Exchange / status</dt>
+                    <dd>{bundle.instrument.exchange ?? "—"} · {bundle.instrument.identity_status}</dd>
+                  </div>
+                  <div>
+                    <dt>Listed</dt>
+                    <dd>{bundle.instrument.listed_on ?? "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Identity source</dt>
+                    <dd><code>{bundle.instrument.identity_source}</code></dd>
+                  </div>
+                </dl>
+                {bundle.instrument.identity_status === "UNRESOLVED" && (
+                  <p className="sdw-note">
+                    No authoritative exchange listing is bound to this symbol yet, so no ISIN is inferred.
+                    Quotes and charts stay provider-labelled and never borrow another instrument&apos;s identity.
+                  </p>
+                )}
+                <p className="sdw-note">
+                  NSE and BSE listings of one company are distinct instruments. The BSE equity registry is not
+                  connected in this build — BSE resolution is an explicit unavailable state, never guessed from a
+                  shared ticker.
+                </p>
               </div>
 
               <div className="sdw-card">

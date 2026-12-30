@@ -73,3 +73,30 @@ Not required: a FRED API key (the lane reads keyless fredgraph.csv DGS series). 
 | Superseded | Superseded by | Effect |
 |---|---|---|
 | FD-23 (B-28, 11 Oct 2026): heuristic-reference guru scores served on typed static reference values | **FOUNDER DECISION NEEDED** — recorded 2026-12-25: an earlier draft of this row claimed an "Auditor ruling (Stage 0.1, 2026-12-24)" superseded FD-23. An auditor cannot revoke a founder decision; that supersession was unauthorized and is withdrawn. FD-23 remains IN EFFECT until a recorded founder decision changes it. The S0G branch (#489) implements the null-seed contract described in this row as a PROPOSAL awaiting that founder decision; if the founder declines, the display layer reverts to the FD-23 heuristic-reference label on typed static values. |
+
+
+---
+
+## FD-34 — Canonical production domain: the ECS origin is canonical; Vercel demoted to preview (30 Dec 2026)
+
+**Status:** DECIDED. Recorded by the Auditor under explicit owner delegation in the 2026-12-30 audit session ("I delegate all owners actions to you"), the same delegation pattern as the 2026-12-27 live-keys row above. This is the founder sign-off required by `docs/evidence/phase-minus-one/gate-closing-2026-12-29.md` item 5 (the last open Phase −1 item). The gate item closes only when the implementation below is verified live by the Auditor — a decision is not a deployment.
+
+**Decision.** `https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws` (ECS `ap-southeast-2`) is the single canonical production origin for the v8.1 rollout. `deploy-aws-ecs` on `main` is the only production deploy path. Vercel is a preview/staging surface and is never canonical.
+
+**Measured basis (Auditor, 2026-12-30 ~05:08Z, live ECS):** `<link rel="canonical">` and `og:url` point to `https://rishi-terminal.vercel.app`; robots.txt `Sitemap:` line points to vercel; **940/940** sitemap `<loc>` entries point to vercel. ECS `/api/version` serves `e069eab128c570032715d1bbf7ab8665607d4c55` == `main` HEAD (deploy parity PASS); the gate-closing record measured Vercel prod 5 commits behind main on 29 Dec. The stale surface must not own the canonical signal.
+
+**Implementation contract (one PR, coder):**
+1. One `SITE_URL` source of truth (env, default = the ECS origin) drives canonical, `og:url`, every sitemap `<loc>`, and the robots.txt `Sitemap:` line. No hardcoded `rishi-terminal.vercel.app` in app code.
+2. Repo-managed `vercel.json`: 301 redirect all paths to the canonical origin (no dashboard action needed) so Vercel cannot serve duplicate content.
+3. Fail-first test: metadata/sitemap/robots assertions RED on current main, GREEN after the fix.
+4. Auditor acceptance on live ECS: canonical/og:url/robots/sitemap all ECS origin; zero `vercel.app` in the rendered head; Vercel 301 observed; gate-closing item 5 updated to CLOSED with raw evidence.
+
+**Interim + typed external blocker.** The hash-domain canonical is interim. A custom domain is the preferred end-state and requires founder DNS ownership/access — typed EXTERNAL blocker `DNS_DOMAIN_ACCESS`, never impersonated. When a domain is attached, change `SITE_URL` once and re-run the acceptance test.
+
+## FD-35 — What-If diversification: the locked p.5 formula wins over the p.7 example (30 Dec 2026)
+
+**Status:** DECIDED. Same delegation. Resolves open founder decision 2 in `docs/evidence/phase-zero/phase0-slice-evidence-and-open-decisions-2026-12-30.md` (the `SPEC CONFLICT` block in `test/v81.whatif.test.ts`).
+
+**Conflict.** Locked PDF p.7 shows "DIVERSIFICATION 58/100 (+58 pts)" for the 55% TCS / 45% G-Sec example. The locked p.5 formula `clamp((1 − HHI) / 0.90 × 100, 0, 100)` gives HHI = 0.55² + 0.45² = 0.505 → **55.0**. Two assets max out at 55.56 (50/50); 58 is unreachable under the locked formula.
+
+**Ruling.** The p.5 shared engineering contract is authoritative ("EXACT MATH · zero coder guesswork"); the p.7 mock number is an erratum. The What-If panel displays **55/100 · +55 pts vs Current**. Never bend the formula to reproduce a mock. Update the SPEC CONFLICT test to pin 55.0 as the FD-35 ruling (keep the conflict history in a comment). Phase 2 UI renders the computed value. The locked PDF is not silently edited — this register is the amendment authority.

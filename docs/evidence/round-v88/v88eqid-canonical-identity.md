@@ -50,39 +50,48 @@ whole-universe identity gate.
   both the 200 and the fail-closed 503 bundles carry them from the table.
   Symbol-isolation assertions are unchanged.
 - `components/stockDetail/StockDetailWorkspaceView.tsx`: identity line under
-  the title (`id · ISIN · status`) and an **Identity & registry** rail card
-  with the BSE-not-connected honest state. No new data fetch.
+  the title (`id · ISIN · status`, fed by a server prop so it paints with the
+  workspace shell) and an **Identity & registry** section inside the shared
+  Evidence drawer (overlay — zero CLS contribution) with the
+  BSE-not-connected honest state. No new client data fetch.
+- `app/stock/[symbol]/page.tsx`, `StockDetailWorkspace.tsx`,
+  `StockDetailWorkspaceLazy.tsx`: resolve the identity on the server and
+  thread the prop through; the dynamic fallback reserves the identity line.
 - `data/stocks/index.ts`: one data fix — `CHEMFAB` exchange was the literal
   string `"undefined"`; corrected to `"NSE"` (verified in the official CSV,
   ISIN `INE783X01023`).
-- `test/v88EquityIdentity.test.ts` (new): 20 tests — ISIN vectors, NSE/BSE
-  distinct identity + ambiguity + duplicate rejection, whole-898 coverage,
-  unique ids/ISINs, UNRESOLVED honesty, pinned LUPIN/ABCL/CHEMFAB rows, and
-  the generator drift gate.
+- `test/v88EquityIdentity.test.ts` (new): 19 tests — ISIN vectors, NSE/BSE
+  distinct identity + ambiguity + duplicate/exchange-symbol rejection +
+  de-duplication, whole-898 coverage, unique ids/ISINs, UNRESOLVED honesty,
+  pinned LUPIN/ABCL/CHEMFAB rows, the RRVL/JSLHISAR/MAHINDCIE/LTIM/KAPIL
+  false-friend regression, the strict name-containment invariant,
+  status/ISIN consistency, and the generator drift gate.
 - `test/smoke/v88-equity-identity.spec.ts` (new): 2 browser tests — identity
   card + nine-interval (incl. 3Y) click/request/aria-pressed, and TCS→LUPIN
   identity replacement (no ISIN leak).
 - `test/v88StockDetail_bundleAndRoute.test.ts`: the exact instrument-shape
   assertion extended with the five new fields (strengthened, not weakened).
-- Screenshots: `v88eqid-tcs-desktop-1440-light.png`,
-  `v88eqid-tcs-desktop-1440-dark.png`, `v88eqid-tcs-3y-desktop-light.png`,
-  `v88eqid-tcs-identity-card.png`, `v88eqid-lupin-mobile-390-identity.png`,
-  `v88eqid-lupin-mobile-390-card.png`.
+- Screenshots (final fix head): `v88eqid-tcs-desktop-1440-light.png`
+  (header identity line), `v88eqid-tcs-identity-drawer.png` (full identity
+  evidence), `v88eqid-tcs-3y-desktop-light.png`,
+  `v88eqid-lupin-mobile-390.png`, `v88eqid-lupin-mobile-390-drawer.png`.
 - Raw pre-change live audit: `v88eqid-live-audit-pre-report.json`.
 
 ### Whole-universe identity result (verbatim generator output)
 
 ```
-seeds=898 official=772 alias=3 name=48 unresolved=75 invalidIsin=0 exchangeCorrections=0
+seeds=898 official=772 alias=3 name=50 unresolved=73 invalidIsin=0 exchangeCorrections=0
 ```
 
 After the collision pass: **0 shared ISIN groups**. The one collision,
 `KAPIL` ("Kapil Raj Feeds (Avanti)") name-matched Avanti Feeds and borrowed
 `INE871C01038`; the weaker NAME_RESOLVED binding was downgraded to
 UNRESOLVED (borrowed ISIN/name/date removed) while `AVANTIFEED` keeps the
-official row. The 75 UNRESOLVED rows (renamed/delisted/name-mismatch pending
+official row. The 73 UNRESOLVED rows (renamed/delisted/name-mismatch pending
 the same curation as `name_overrides.json`) carry `isin: null`,
-`exchangeSymbol: null` and an explicit reason — no ISIN is invented.
+`exchangeSymbol: null`, `companyName: null` (seed name retained as
+`seedName`) and an explicit reason — no ISIN is invented. The independent
+audit's RRVL finding tightened the name rule; see §E.
 
 ### Explicit remaining limitations (not claimed done)
 
@@ -112,15 +121,18 @@ the same curation as `name_overrides.json`) carry `isin: null`,
 
 ### Tests actually executed (this checkout, Windows + Node 26; CI is Linux/Node 22)
 
-Targeted v88 + identity (command, exit 0):
+Targeted v88 + identity on the FINAL fix head (command, exit 0):
 
 ```
 node node_modules/vitest/vitest.mjs run test/v88EquityIdentity.test.ts \
   test/v88StockDetail_bundleAndRoute.test.ts test/v88StockDetail_clientBundle.test.ts \
   test/v88StockDetail_workspaceView.test.ts test/v88StockDetail_indicatorSeries.test.ts \
   test/v88StockDetail_vwap.test.ts
-→ Test Files  6 passed (6)   Tests  113 passed (113)   exit 0
+→ Test Files  6 passed (6)   Tests  119 passed (119)   exit 0
 ```
+
+(`v88EquityIdentity.test.ts` alone: 19/19. The first PR head `e237c78`
+ran the same six files at 113/113 before the audit-driven additions.)
 
 Full unit suite (verbatim summary):
 
@@ -221,3 +233,68 @@ regression coverage; it does **not** establish full Phase 1 completion
 independent audit approval, or C38–C41 production readiness. CI and the
 independent Auditor lane remain the acceptance gates; the Builder does not
 self-certify.
+
+## E. Correction round — independent audit FAIL (B1) + first-CI CLS failure, fixed
+
+### E.1 First CI run on `e237c78` (run 52849550170)
+
+Quality ✅ (lint/typecheck/full vitest/ratchet/build/gitleaks), Migrations ✅,
+Docker ✅, Lighthouse ✅; **Playwright ❌ 121 passed / 1 failed**. The single
+failure was the pre-existing `c5-cls-stock` gate: CLS **0.011089** vs
+`< 0.01`. Root cause: the Identity & registry **rail card** mounted only when
+the async bundle arrived, adding height and shifting below-fold content.
+Fix (no threshold weakened):
+
+- Identity is static reference data: `app/stock/[symbol]/page.tsx` resolves it
+  server-side and passes a new `identity` prop through the Lazy wrapper and
+  container to the view.
+- The header identity line now renders on the first workspace paint (the
+  dynamic fallback reserves the extra line).
+- The full Identity & registry detail moved from the late rail card into the
+  shared **Evidence drawer** (an overlay — zero document-flow shift).
+- Local re-verification on the rebuilt app: `c5-cls-stock` + the identity spec
+  → **3 passed**; identity/view/bundle/client suites → **79 passed** (4 files),
+  full v88 group **119/119**; `tsc` 0; changed-file ESLint 0 errors (the one
+  `Date.now` purity warning is the pre-existing page warning, shifted line).
+
+### E.2 Independent Auditor verdict on `e237c78`: FAIL → B1 fixed
+
+A fresh-context reviewer agent audited the committed diff and a separate
+clean clone at `e237c78` re-ran the gates (**78/78** across the four
+identity/bundle/view/client files; `tsc` 0; clean tree). The blocking finding:
+
+- **B1 (C1/C34/C35):** the loose symmetric `agreesEnough` name fallback bound
+  `RRVL` ("Reliance Retail Ventures", unlisted) to an unrelated micro-cap
+  `RETAIL` / "JHS Svendgaard Retail Ventures" (`INE03DD01011`); only generic
+  tokens were shared. The collision pass could not catch it because the true
+  company is not in the 898. The same rule diverged from `populate.sql` for
+  `JSLHISAR` and `MAHINDCIE`.
+
+Fix:
+
+- Name-only resolution now implements **SOURCES.md rule 2 exactly**: EVERY
+  seed name token must be contained in the official name tokens and the
+  candidate must be unique. The direct-symbol gate is unchanged (the exchange
+  symbol is itself authoritative; the CSV row is the symbol's official identity).
+- Regenerated table: `RRVL`, `JSLHISAR`, `MAHINDCIE`, `LTIM`, `KAPIL` are
+  `UNRESOLVED` with null ISIN (matching `populate.sql`); `TATAMOTORS` binds
+  `TMPV` under the current "Tata Motors Passenger Vehicles" seed name;
+  `NAMINDIA` keeps the auditor-verified punctuation-normalized `NAM-INDIA`
+  match (`INE298J01013`), a deliberate improvement over the stale SQL
+  snapshot. Final counts: **772 OFFICIAL · 3 ALIAS · 50 NAME · 73 UNRESOLVED**.
+- New regression tests: the five false-friend symbols stay unbound; every
+  NAME_RESOLVED row independently satisfies full-token containment; every
+  non-UNRESOLVED row carries a checksum-valid ISIN; the registry also rejects
+  same-`exchangeSymbol`/different-ISIN groups and de-duplicates identical
+  rows; the fail-closed **503** bundle's five identity fields are asserted.
+- Auditor nits addressed: evidence test count corrected (19 identity tests);
+  smoke title no longer claims 3Y data correctness from a tf-independent
+  mock (it asserts control/request/aria wiring; 3Y data math is covered by the
+  unit/API suites); UNRESOLVED rows null `companyName` and keep `seedName`;
+  invalid-checksum official ISINs downgrade to UNRESOLVED; alias limitation
+  wording corrected. The pure `resolveIdentity` NSE/BSE ambiguity path remains
+  the tested primitive for when a BSE registry is connected — the current
+  NSE-only production table has no ambiguous app-symbol resolution by design.
+
+The fix head SHA and its CI run are recorded on PR #684 after push; the
+Auditor's re-review of this correction is posted as a PR review comment.

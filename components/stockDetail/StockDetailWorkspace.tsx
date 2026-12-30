@@ -26,6 +26,7 @@ import {
   StockDetailWorkspaceView,
   type DetailChartMode,
   type OverlayKey,
+  type WorkspaceIdentity,
 } from "./StockDetailWorkspaceView";
 
 const LwcDetailChart = dynamic(
@@ -46,10 +47,12 @@ export function StockDetailWorkspace({
   symbol,
   companyName,
   sector,
+  identity,
 }: {
   symbol: string;
   companyName: string;
   sector: string | null;
+  identity: WorkspaceIdentity | null;
 }) {
   const [timeframe, setTimeframe] = useState<Timeframe>(DEFAULT_TIMEFRAME);
   const [mode, setMode] = useState<DetailChartMode>("candles");
@@ -157,6 +160,7 @@ export function StockDetailWorkspace({
       symbol={symbol}
       companyName={companyName}
       sector={sector}
+      identity={identity}
       timeframe={timeframe}
       onTimeframeChange={handleTimeframeChange}
       mode={mode}

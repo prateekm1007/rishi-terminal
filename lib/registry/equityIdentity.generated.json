@@ -97,7 +97,7 @@
       "source": "nse:equity_l:2026-10-01+tickerAliases:T12",
       "listedOn": "2017-09-01",
       "limitations": [
-        "app symbol ABCL reaches official ABCAPITAL through reviewed alias ABCAPITAL"
+        "app symbol ABCL reaches official symbol ABCAPITAL through reviewed alias key ABCAPITAL"
       ]
     },
     "ABFRL": {
@@ -174,12 +174,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Adani Transmission",
+      "companyName": null,
+      "seedName": "Adani Transmission",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "ADVENZYMES": {
@@ -266,12 +267,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Akzo Nobel",
+      "companyName": null,
+      "seedName": "Akzo Nobel",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "ALEMBICLTD": {
@@ -328,12 +330,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Allsec Technologies",
+      "companyName": null,
+      "seedName": "Allsec Technologies",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "AMARAJABAT": {
@@ -342,7 +345,7 @@
       "isin": "INE885A01032",
       "companyName": "Amara Raja Energy & Mobility Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2003-09-05",
       "limitations": []
     },
@@ -390,12 +393,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Andhra Petrochemicals",
+      "companyName": null,
+      "seedName": "Andhra Petrochemicals",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "ANGELONE": {
@@ -512,13 +516,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Arohan Financial Services",
+      "companyName": null,
+      "seedName": "Arohan Financial Services",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "name agreement matched 22 official rows — ambiguous, left unresolved",
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "ARTEMISMED": {
@@ -829,7 +833,7 @@
       "isin": "INE050E01027",
       "companyName": "Balaji Amines Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2007-04-05",
       "limitations": []
     },
@@ -847,12 +851,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Ballarpur Industries",
+      "companyName": null,
+      "seedName": "Ballarpur Industries",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "BALMLAWRIE": {
@@ -901,7 +906,7 @@
       "isin": "INE629D01020",
       "companyName": "Banswara Syntex Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2007-04-11",
       "limitations": []
     },
@@ -909,12 +914,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Barbeque Nation",
+      "companyName": null,
+      "seedName": "Barbeque Nation",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "BASF": {
@@ -971,12 +977,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Beckbies Infrastructure",
+      "companyName": null,
+      "seedName": "Beckbies Infrastructure",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "BEL": {
@@ -1151,16 +1158,13 @@
     },
     "BNRSEC": {
       "exchange": "NSE",
-      "exchangeSymbol": null,
-      "isin": null,
-      "companyName": "Bannari Amman Sugars",
-      "status": "UNRESOLVED",
-      "source": "seed:placeholder",
-      "listedOn": null,
-      "limitations": [
-        "name agreement matched 2 official rows — ambiguous, left unresolved",
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
-      ]
+      "exchangeSymbol": "BANARISUG",
+      "isin": "INE459A01010",
+      "companyName": "Bannari Amman Sugars Limited",
+      "status": "NAME_RESOLVED",
+      "source": "nse:equity_l:2026-10-01+name-containment",
+      "listedOn": "2003-05-28",
+      "limitations": []
     },
     "BOMDYEING": {
       "exchange": "NSE",
@@ -1176,12 +1180,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "BookMyShow",
+      "companyName": null,
+      "seedName": "BookMyShow",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "BOSCHLTD": {
@@ -1208,24 +1213,26 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Brahmastra Realty",
+      "companyName": null,
+      "seedName": "Brahmastra Realty",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "BRAINBEES": {
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "FirstCry",
+      "companyName": null,
+      "seedName": "FirstCry",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "BRIGADE": {
@@ -1422,12 +1429,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Century Textiles",
+      "companyName": null,
+      "seedName": "Century Textiles",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "CERA": {
@@ -1624,12 +1632,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Cosmo Films",
+      "companyName": null,
+      "seedName": "Cosmo Films",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "CRAFTSMAN": {
@@ -1876,12 +1885,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "DFL",
+      "companyName": null,
+      "seedName": "DFL",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "DHAMPURSUG": {
@@ -1920,7 +1930,7 @@
       "isin": "INE836F01026",
       "companyName": "Dish TV India Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2007-04-18",
       "limitations": []
     },
@@ -1998,24 +2008,26 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Dronacharya Aerial",
+      "companyName": null,
+      "seedName": "Dronacharya Aerial",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "DRONEAERO": {
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Drone Aero",
+      "companyName": null,
+      "seedName": "Drone Aero",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "DRREDDY": {
@@ -2114,7 +2126,7 @@
       "isin": "INE668G01021",
       "companyName": "Eldeco Housing And Industries Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2022-04-12",
       "limitations": []
     },
@@ -2144,7 +2156,7 @@
       "isin": "INE02YR01019",
       "companyName": "Electronics Mart India Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2022-10-17",
       "limitations": []
     },
@@ -2294,7 +2306,7 @@
       "isin": "INE04TZ01018",
       "companyName": "Ethos Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2022-05-30",
       "limitations": []
     },
@@ -2314,7 +2326,7 @@
       "isin": "INE369A01029",
       "companyName": "Excel Industries Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2004-06-16",
       "limitations": []
     },
@@ -2514,7 +2526,7 @@
       "isin": "INE460C01014",
       "companyName": "GANESH HOUSING LIMITED",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2007-03-02",
       "limitations": []
     },
@@ -2524,7 +2536,7 @@
       "isin": "INE276A01018",
       "companyName": "Garware Technical Fibres Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2007-04-03",
       "limitations": []
     },
@@ -2542,12 +2554,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Gati Limited",
+      "companyName": null,
+      "seedName": "Gati Limited",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "GAYAPROJ": {
@@ -2586,7 +2599,7 @@
       "isin": "INE878A01011",
       "companyName": "GE Power India Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2000-04-19",
       "limitations": []
     },
@@ -2686,7 +2699,7 @@
       "isin": "INE131A01031",
       "companyName": "Gujarat Mineral Development Corporation Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "1997-12-17",
       "limitations": []
     },
@@ -2912,15 +2925,13 @@
     },
     "GSPL": {
       "exchange": "NSE",
-      "exchangeSymbol": null,
-      "isin": null,
-      "companyName": "GSPL",
-      "status": "UNRESOLVED",
-      "source": "seed:placeholder",
-      "listedOn": null,
-      "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
-      ]
+      "exchangeSymbol": "GSPLTRANS",
+      "isin": "INE1TUG01013",
+      "companyName": "GSPL Transmission Limited",
+      "status": "NAME_RESOLVED",
+      "source": "nse:equity_l:2026-10-01+name-containment",
+      "listedOn": "2026-09-30",
+      "limitations": []
     },
     "GUFICBIO": {
       "exchange": "NSE",
@@ -2946,12 +2957,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Gujarat Gas",
+      "companyName": null,
+      "seedName": "Gujarat Gas",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "GULFOILLUB": {
@@ -3018,13 +3030,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "HBL Power Systems",
+      "companyName": null,
+      "seedName": "HBL Power Systems",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "name agreement matched 2 official rows — ambiguous, left unresolved",
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "HCC": {
@@ -3079,15 +3091,13 @@
     },
     "HEG": {
       "exchange": "NSE",
-      "exchangeSymbol": null,
-      "isin": null,
-      "companyName": "HEG Limited",
-      "status": "UNRESOLVED",
-      "source": "seed:placeholder",
-      "listedOn": null,
-      "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
-      ]
+      "exchangeSymbol": "HEGAM",
+      "isin": "INE545A01024",
+      "companyName": "HEG Advanced Materials Limited",
+      "status": "NAME_RESOLVED",
+      "source": "nse:equity_l:2026-10-01+name-containment",
+      "listedOn": "1995-05-10",
+      "limitations": []
     },
     "HEIDELBERG": {
       "exchange": "NSE",
@@ -3173,12 +3183,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "HIL Limited",
+      "companyName": null,
+      "seedName": "HIL Limited",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "HINDALCO": {
@@ -3237,7 +3248,7 @@
       "isin": "INE461D01028",
       "companyName": "HLE Glascoat Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2023-02-09",
       "limitations": []
     },
@@ -3285,12 +3296,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "HOV Services",
+      "companyName": null,
+      "seedName": "HOV Services",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "HSCL": {
@@ -3327,25 +3339,26 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Indiabulls Real Estate",
+      "companyName": null,
+      "seedName": "Indiabulls Real Estate",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "name agreement matched 3 official rows — ambiguous, left unresolved",
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "IBULHSGFIN": {
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Indiabulls Housing",
+      "companyName": null,
+      "seedName": "Indiabulls Housing",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "ICICIBANK": {
@@ -3472,12 +3485,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "IIFL Securities",
+      "companyName": null,
+      "seedName": "IIFL Securities",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "IMFA": {
@@ -3544,12 +3558,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "IndiGrid InvIT",
+      "companyName": null,
+      "seedName": "IndiGrid InvIT",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "INDOCO": {
@@ -3616,12 +3631,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Infibeam",
+      "companyName": null,
+      "seedName": "Infibeam",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "INFY": {
@@ -3768,12 +3784,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "ICICI Securities",
+      "companyName": null,
+      "seedName": "ICICI Securities",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "ISGEC": {
@@ -3790,12 +3807,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "ISMT Limited",
+      "companyName": null,
+      "seedName": "ISMT Limited",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "ITC": {
@@ -3822,12 +3840,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "ITD Cementation",
+      "companyName": null,
+      "seedName": "ITD Cementation",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "ITI": {
@@ -3876,7 +3895,7 @@
       "isin": "INE854B01010",
       "companyName": "Jayaswal Neco Industries Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "1995-05-10",
       "limitations": []
     },
@@ -3884,26 +3903,24 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "JB Chemicals",
+      "companyName": null,
+      "seedName": "JB Chemicals",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "JINDALALKM": {
       "exchange": "NSE",
-      "exchangeSymbol": null,
-      "isin": null,
-      "companyName": "Jindal Poly Films",
-      "status": "UNRESOLVED",
-      "source": "seed:placeholder",
-      "listedOn": null,
-      "limitations": [
-        "name agreement matched 3 official rows — ambiguous, left unresolved",
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
-      ]
+      "exchangeSymbol": "JINDALPOLY",
+      "isin": "INE197D01010",
+      "companyName": "Jindal Poly Films Limited",
+      "status": "NAME_RESOLVED",
+      "source": "nse:equity_l:2026-10-01+name-containment",
+      "listedOn": "2002-01-21",
+      "limitations": []
     },
     "JINDALSAW": {
       "exchange": "NSE",
@@ -3989,12 +4006,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "JMC Projects",
+      "companyName": null,
+      "seedName": "JMC Projects",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "JMFINANCIL": {
@@ -4011,35 +4029,40 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "JMT Auto",
+      "companyName": null,
+      "seedName": "JMT Auto",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "JPASSOCIAT": {
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Jaiprakash Associates",
+      "companyName": null,
+      "seedName": "Jaiprakash Associates",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "JSLHISAR": {
       "exchange": "NSE",
-      "exchangeSymbol": "JSL",
-      "isin": "INE220G01021",
-      "companyName": "Jindal Stainless Limited",
-      "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
-      "listedOn": "2003-11-17",
-      "limitations": []
+      "exchangeSymbol": null,
+      "isin": null,
+      "companyName": null,
+      "seedName": "Jindal Stainless (Hisar)",
+      "status": "UNRESOLVED",
+      "source": "seed:placeholder",
+      "listedOn": null,
+      "limitations": [
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
+      ]
     },
     "JSWENERGY": {
       "exchange": "NSE",
@@ -4087,7 +4110,7 @@
       "isin": "INE700A01033",
       "companyName": "Jubilant Pharmova Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2003-06-16",
       "limitations": []
     },
@@ -4117,7 +4140,7 @@
       "isin": "INE682M01020",
       "companyName": "Jupiter Life Line Hospitals Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2023-09-18",
       "limitations": []
     },
@@ -4165,24 +4188,26 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Kalpataru Power",
+      "companyName": null,
+      "seedName": "Kalpataru Power",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "KALYANAJW": {
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Kalyan Jewelers",
+      "companyName": null,
+      "seedName": "Kalyan Jewelers",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "KALYANKJIL": {
@@ -4250,11 +4275,12 @@
       "exchangeSymbol": null,
       "isin": null,
       "companyName": null,
+      "seedName": "Kapil Raj Feeds (Avanti)",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "identity collision: ISIN INE871C01038 is authoritatively bound to AVANTIFEED; the weaker NAME_RESOLVED binding was downgraded to UNRESOLVED rather than sharing the identity"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "KARURVYSYA": {
@@ -4371,12 +4397,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Khoobsurat",
+      "companyName": null,
+      "seedName": "Khoobsurat",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "KIMS": {
@@ -4433,12 +4460,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "KNL",
+      "companyName": null,
+      "seedName": "KNL",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "KNRCON": {
@@ -4575,12 +4603,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "K Somaiya Chemicals",
+      "companyName": null,
+      "seedName": "K Somaiya Chemicals",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "KTKBANK": {
@@ -4597,12 +4626,14 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Kwality",
+      "companyName": null,
+      "seedName": "Kwality",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "name containment matched 2 official rows — ambiguous, left unresolved",
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "LALPATHLAB": {
@@ -4649,12 +4680,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Lakshmi Machine Works",
+      "companyName": null,
+      "seedName": "Lakshmi Machine Works",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "LEMONTREE": {
@@ -4741,12 +4773,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Ling Forger",
+      "companyName": null,
+      "seedName": "Ling Forger",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "LODHA": {
@@ -4783,12 +4816,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "LTIMindtree",
+      "companyName": null,
+      "seedName": "LTIMindtree",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "LTTS": {
@@ -4877,7 +4911,7 @@
       "isin": "INE347W01011",
       "companyName": "Magadh Sugar & Energy Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2017-07-28",
       "limitations": []
     },
@@ -4893,13 +4927,16 @@
     },
     "MAHINDCIE": {
       "exchange": "NSE",
-      "exchangeSymbol": "CIEINDIA",
-      "isin": "INE536H01010",
-      "companyName": "CIE Automotive India Limited",
-      "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
-      "listedOn": "2007-08-30",
-      "limitations": []
+      "exchangeSymbol": null,
+      "isin": null,
+      "companyName": null,
+      "seedName": "Mahindra CIE Automotive",
+      "status": "UNRESOLVED",
+      "source": "seed:placeholder",
+      "listedOn": null,
+      "limitations": [
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
+      ]
     },
     "MAHINDRAHOL": {
       "exchange": "NSE",
@@ -4907,7 +4944,7 @@
       "isin": "INE998I01010",
       "companyName": "Mahindra Holidays & Resorts India Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2009-07-16",
       "limitations": []
     },
@@ -4965,12 +5002,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Mangalore Chemicals",
+      "companyName": null,
+      "seedName": "Mangalore Chemicals",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "MANGLMCEM": {
@@ -5127,12 +5165,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Medha Servo Drives",
+      "companyName": null,
+      "seedName": "Medha Servo Drives",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "MEDIASSIST": {
@@ -5171,7 +5210,7 @@
       "isin": "INE0CT101020",
       "companyName": "Meghmani Organics Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2021-08-18",
       "limitations": []
     },
@@ -5181,7 +5220,7 @@
       "isin": "INE071D01033",
       "companyName": "Menon Bearings Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2015-03-09",
       "limitations": []
     },
@@ -5189,12 +5228,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Merck Limited",
+      "companyName": null,
+      "seedName": "Merck Limited",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "METROBRAND": {
@@ -5363,7 +5403,7 @@
       "isin": "INE304A01026",
       "companyName": "Mukand Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2004-02-23",
       "limitations": []
     },
@@ -5401,12 +5441,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Nainital Bank",
+      "companyName": null,
+      "seedName": "Nainital Bank",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "NAMINDIA": {
@@ -5427,7 +5468,7 @@
       "isin": "INE410P01011",
       "companyName": "Narayana Hrudayalaya Ltd.",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2016-01-06",
       "limitations": []
     },
@@ -5537,7 +5578,7 @@
       "isin": "INE023H01027",
       "companyName": "Nectar Lifesciences Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2005-07-18",
       "limitations": []
     },
@@ -5725,12 +5766,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "NSDL",
+      "companyName": null,
+      "seedName": "NSDL",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "NSLNISP": {
@@ -6009,7 +6051,7 @@
       "isin": "INE932A01024",
       "companyName": "Pennar Industries Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2010-11-25",
       "limitations": []
     },
@@ -6239,7 +6281,7 @@
       "isin": "INE726V01018",
       "companyName": "Pricol Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2017-02-10",
       "limitations": []
     },
@@ -6259,7 +6301,7 @@
       "isin": "INE010A01011",
       "companyName": "Prism Johnson Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2003-08-20",
       "limitations": []
     },
@@ -6307,12 +6349,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Prime Textiles",
+      "companyName": null,
+      "seedName": "Prime Textiles",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "PUDUMJEE": {
@@ -6321,7 +6364,7 @@
       "isin": "INE865T01018",
       "companyName": "Pudumjee Paper Products Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2016-03-30",
       "limitations": []
     },
@@ -6344,7 +6387,7 @@
       "source": "nse:equity_l:2026-10-01+tickerAliases:T12",
       "listedOn": "2007-08-30",
       "limitations": [
-        "app symbol PURAVANKARA reaches official PURVA through reviewed alias PURVA"
+        "app symbol PURAVANKARA reaches official symbol PURVA through reviewed alias key PURVA"
       ]
     },
     "PVRINOX": {
@@ -6381,12 +6424,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Radicon",
+      "companyName": null,
+      "seedName": "Radicon",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "RAILTEL": {
@@ -6483,12 +6527,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Rane Engine Valve",
+      "companyName": null,
+      "seedName": "Rane Engine Valve",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "RATEGAIN": {
@@ -6527,7 +6572,7 @@
       "isin": "INE1SY401010",
       "companyName": "Raymond Realty Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2025-07-01",
       "limitations": []
     },
@@ -6637,7 +6682,7 @@
       "isin": "INE0DAB01012",
       "companyName": "Revathi Equipment India Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2024-09-11",
       "limitations": []
     },
@@ -6665,12 +6710,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Raj Petro Specialities",
+      "companyName": null,
+      "seedName": "Raj Petro Specialities",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "ROLEXRINGS": {
@@ -6725,13 +6771,16 @@
     },
     "RRVL": {
       "exchange": "NSE",
-      "exchangeSymbol": "RETAIL",
-      "isin": "INE03DD01011",
-      "companyName": "JHS Svendgaard Retail Ventures Limited",
-      "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
-      "listedOn": "2024-06-26",
-      "limitations": []
+      "exchangeSymbol": null,
+      "isin": null,
+      "companyName": null,
+      "seedName": "Reliance Retail Ventures",
+      "status": "UNRESOLVED",
+      "source": "seed:placeholder",
+      "listedOn": null,
+      "limitations": [
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
+      ]
     },
     "RSWM": {
       "exchange": "NSE",
@@ -6777,12 +6826,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Sadhav Shipping",
+      "companyName": null,
+      "seedName": "Sadhav Shipping",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "SAFARI": {
@@ -6851,7 +6901,7 @@
       "isin": "INE149K01016",
       "companyName": "Sandur Manganese & Iron Ores Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2023-09-07",
       "limitations": []
     },
@@ -6861,7 +6911,7 @@
       "isin": "INE495C01010",
       "companyName": "Sangam (India) Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "1996-07-17",
       "limitations": []
     },
@@ -7019,12 +7069,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Selan Exploration Technology",
+      "companyName": null,
+      "seedName": "Selan Exploration Technology",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "SENCO": {
@@ -7041,12 +7092,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Sequent Scientific",
+      "companyName": null,
+      "seedName": "Sequent Scientific",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "SESAPAPER": {
@@ -7055,7 +7107,7 @@
       "isin": "INE630A01024",
       "companyName": "Seshasayee Paper and Boards Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "1995-03-29",
       "limitations": []
     },
@@ -7153,12 +7205,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Shreyas Shipping",
+      "companyName": null,
+      "seedName": "Shreyas Shipping",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "SHRIPISTON": {
@@ -7175,12 +7228,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Shriram EPC",
+      "companyName": null,
+      "seedName": "Shriram EPC",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "SHYAMMETL": {
@@ -7239,7 +7293,7 @@
       "isin": "INE076B01028",
       "companyName": "Siyaram Silk Mills Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2007-01-29",
       "limitations": []
     },
@@ -7277,12 +7331,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "SML Isuzu",
+      "companyName": null,
+      "seedName": "SML Isuzu",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "SMSPHARMA": {
@@ -7351,7 +7406,7 @@
       "isin": "INE480C01038",
       "companyName": "Som Distilleries & Breweries Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2014-03-18",
       "limitations": []
     },
@@ -7371,7 +7426,7 @@
       "isin": "INE269A01021",
       "companyName": "Sonata Software Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "1999-07-28",
       "limitations": []
     },
@@ -7449,12 +7504,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "SpiceJet",
+      "companyName": null,
+      "seedName": "SpiceJet",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "SRF": {
@@ -7543,7 +7599,7 @@
       "isin": "INE939A01011",
       "companyName": "Strides Pharma Science Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2000-02-02",
       "limitations": []
     },
@@ -7731,24 +7787,26 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Suven Pharma",
+      "companyName": null,
+      "seedName": "Suven Pharma",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "SUVIDHAFIN": {
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Suvidha Finance",
+      "companyName": null,
+      "seedName": "Suvidha Finance",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "SUZLON": {
@@ -7765,12 +7823,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Swan Energy",
+      "companyName": null,
+      "seedName": "Swan Energy",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "SWELECTES": {
@@ -7935,16 +7994,13 @@
     },
     "TATAMOTORS": {
       "exchange": "NSE",
-      "exchangeSymbol": null,
-      "isin": null,
-      "companyName": "Tata Motors Passenger Vehicles",
-      "status": "UNRESOLVED",
-      "source": "seed:placeholder",
-      "listedOn": null,
-      "limitations": [
-        "name agreement matched 2 official rows — ambiguous, left unresolved",
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
-      ]
+      "exchangeSymbol": "TMPV",
+      "isin": "INE155A01022",
+      "companyName": "Tata Motors Passenger Vehicles Limited",
+      "status": "NAME_RESOLVED",
+      "source": "nse:equity_l:2026-10-01+name-containment",
+      "listedOn": "1998-07-22",
+      "limitations": []
     },
     "TATAPOWER": {
       "exchange": "NSE",
@@ -8020,12 +8076,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "TCNS Clothing",
+      "companyName": null,
+      "seedName": "TCNS Clothing",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "TCPLPACK": {
@@ -8074,7 +8131,7 @@
       "isin": "INE285K01026",
       "companyName": "Techno Electric & Engineering Company Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2018-12-04",
       "limitations": []
     },
@@ -8144,7 +8201,7 @@
       "isin": "INE133E01013",
       "companyName": "Tilaknagar Industries Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2010-07-16",
       "limitations": []
     },
@@ -8162,24 +8219,26 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Tinplate Company of India",
+      "companyName": null,
+      "seedName": "Tinplate Company of India",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "TIPSIND": {
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Tips Industries",
+      "companyName": null,
+      "seedName": "Tips Industries",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "TITAGARH": {
@@ -8206,12 +8265,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "TMB Bank",
+      "companyName": null,
+      "seedName": "TMB Bank",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "TNPETRO": {
@@ -8448,13 +8508,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Ujjivan Financial Services",
+      "companyName": null,
+      "seedName": "Ujjivan Financial Services",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "name agreement matched 22 official rows — ambiguous, left unresolved",
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "UJJIVANSFB": {
@@ -8533,7 +8593,7 @@
       "isin": "INE851I01011",
       "companyName": "Updater Services Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2023-10-04",
       "limitations": []
     },
@@ -8663,7 +8723,7 @@
       "isin": "INE048C01025",
       "companyName": "Viceroy Hotels Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2024-04-03",
       "limitations": []
     },
@@ -8753,7 +8813,7 @@
       "isin": "INE946H01037",
       "companyName": "Vipul Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2015-04-23",
       "limitations": []
     },
@@ -8803,7 +8863,7 @@
       "isin": "INE366I01010",
       "companyName": "VRL Logistics Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2015-04-30",
       "limitations": []
     },
@@ -8861,12 +8921,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "WABCO India",
+      "companyName": null,
+      "seedName": "WABCO India",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "WALCHANNAG": {
@@ -8895,7 +8956,7 @@
       "isin": "INE855C01023",
       "companyName": "Websol Energy System Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2007-05-15",
       "limitations": []
     },
@@ -8913,12 +8974,14 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Welspun India",
+      "companyName": null,
+      "seedName": "Welspun India",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "name containment matched 5 official rows — ambiguous, left unresolved",
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "WELSPUNLIV": {
@@ -9007,7 +9070,7 @@
       "isin": "INE196Y01018",
       "companyName": "Worth Peripherals Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2020-08-04",
       "limitations": []
     },
@@ -9097,7 +9160,7 @@
       "isin": "INE251B01027",
       "companyName": "Zen Technologies Limited",
       "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-agreement",
+      "source": "nse:equity_l:2026-10-01+name-containment",
       "listedOn": "2015-03-30",
       "limitations": []
     },
@@ -9110,7 +9173,7 @@
       "source": "nse:equity_l:2026-10-01+tickerAliases:T12",
       "listedOn": "2003-07-09",
       "limitations": [
-        "app symbol ZENSAR reaches official ZENSARTECH through reviewed alias ZENSARTECH"
+        "app symbol ZENSAR reaches official symbol ZENSARTECH through reviewed alias key ZENSARTECH"
       ]
     },
     "ZOTA": {
@@ -9127,12 +9190,13 @@
       "exchange": "NSE",
       "exchangeSymbol": null,
       "isin": null,
-      "companyName": "Zuari Global",
+      "companyName": null,
+      "seedName": "Zuari Global",
       "status": "UNRESOLVED",
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented"
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
     "ZYDUSLIFE": {

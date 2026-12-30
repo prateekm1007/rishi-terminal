@@ -16,7 +16,7 @@
 // The module is pure (no fs, no STOCKS import): the generator script and the
 // drift test supply the CSV text and seed rows.
 
-import { agreesEnough } from "@/lib/db/nameAgreement";
+import { nameTokens } from "@/lib/db/nameAgreement";
 import { isinChecksumValid, normalizeIdentitySymbol, type IdentityStatus } from "./equityIdentity";
 
 export interface CsvEquityRow {
@@ -42,6 +42,8 @@ export interface IdentityTableRecord {
   source: string;
   listedOn: string | null;
   limitations: string[];
+  /** The product seed name; present on UNRESOLVED rows for curation traceability. */
+  seedName?: string | null;
 }
 
 export interface IdentityTableFile {
@@ -163,12 +165,13 @@ function bind(
     exchangeSymbol: row.symbol,
     isin: isinValid ? row.isin : null,
     companyName: row.companyName || null,
-    status,
-    source,
+    // A checksum-invalid official ISIN must never back an OFFICIAL/NAME claim.
+    status: isinValid ? status : "UNRESOLVED",
+    source: isinValid ? source : "seed:placeholder",
     listedOn: row.listedOn,
     limitations: [
       ...extraLimitations,
-      ...(isinValid ? [] : [`official ISIN ${row.isin} failed check-digit validation — withheld`]),
+      ...(isinValid ? [] : [`official ISIN ${row.isin} failed check-digit validation — identity withheld`]),
     ],
   };
 }
@@ -240,36 +243,54 @@ export function buildIdentityRecords(
         const aliasRow = bySymbol.get(oldSym) ?? (byNorm.get(normalizeIdentitySymbol(oldSym)) ?? [])[0];
         if (aliasRow) {
           record = bind(aliasRow, "ALIAS_RESOLVED", `${sourceBase}+tickerAliases:T12`, [
-            `app symbol ${key} reaches official ${aliasRow.symbol} through reviewed alias ${oldSym}`,
+            `app symbol ${key} reaches official symbol ${aliasRow.symbol} through reviewed alias key ${oldSym}`,
           ]);
           break;
         }
       }
     }
 
-    // 4. Name agreement (never a one-token guess).
+    // 4. Name containment — the SOURCES.md rule 2 used by the authoritative
+    //    security-master generator: EVERY seed name token must be contained
+    //    in the official name, and exactly ONE official row may match. The
+    //    looser symmetric ≥2-token `agreesEnough` rule is reserved for the
+    //    direct-symbol name gate in populateSecurityMasterImpl; using it for
+    //    name-only discovery bound RRVL ("Reliance Retail Ventures") to an
+    //    unrelated micro-cap sharing only generic tokens (independent audit
+    //    finding B1). Generic tokens alone can never satisfy containment
+    //    because the distinctive seed tokens must also be present.
     if (!record) {
-      const nameMatches = rows.filter((r) => agreesEnough(seed.name, r.companyName).ok);
-      if (nameMatches.length === 1) {
-        record = bind(nameMatches[0]!, "NAME_RESOLVED", `${sourceBase}+name-agreement`);
-      } else if (nameMatches.length > 1) {
-        limitations.push(`name agreement matched ${nameMatches.length} official rows — ambiguous, left unresolved`);
+      const seedTokens = nameTokens(seed.name);
+      const nameCandidates = seedTokens.size
+        ? rows.filter((r) => {
+            const officialTokens = nameTokens(r.companyName);
+            for (const token of seedTokens) if (!officialTokens.has(token)) return false;
+            return true;
+          })
+        : [];
+      if (nameCandidates.length === 1) {
+        record = bind(nameCandidates[0]!, "NAME_RESOLVED", `${sourceBase}+name-containment`);
+      } else if (nameCandidates.length > 1) {
+        limitations.push(`name containment matched ${nameCandidates.length} official rows — ambiguous, left unresolved`);
       }
     }
 
-    // 5. Fail-closed unresolved.
+    // 5. Fail-closed unresolved. The seed display name is retained only as
+    //    `seedName` for curation; `companyName` stays null so no consumer can
+    //    mistake an unconfirmed seed name for the official company identity.
     if (!record) {
       record = {
         exchange,
         exchangeSymbol: null,
         isin: null,
-        companyName: seed.name || null,
+        companyName: null,
+        seedName: seed.name || null,
         status: "UNRESOLVED",
         source: "seed:placeholder",
         listedOn: null,
         limitations: [
           ...limitations,
-          "no authoritative NSE EQUITY_L row bound by symbol, alias or name — identity is unconfirmed; no ISIN invented",
+          "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented",
         ],
       };
       stats.unresolved += 1;

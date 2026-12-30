@@ -157,7 +157,16 @@ const expectUnavailableBundle = (body: Record<string, unknown>, reason: string) 
     expect(e.status).toBe("UNAVAILABLE");
     expect(e.valueType).toBe("unavailable");
   }
-  expect(body.instrument).toMatchObject({ symbol: "TCS", currency: null, instrument_type: null });
+  expect(body.instrument).toMatchObject({
+    symbol: "TCS",
+    currency: null,
+    instrument_type: null,
+    instrument_id: "NSE:TCS:INE467B01029",
+    isin: "INE467B01029",
+    identity_status: "OFFICIAL",
+    identity_source: "nse:equity_l:2026-10-01",
+    listed_on: "2004-08-25",
+  });
   // NO numbers anywhere except the declared metadata counters
   const leaves = numericLeafPaths(body);
   expect(leaves.filter((p) => !UNAVAILABLE_ALLOWED.has(p))).toEqual([]);

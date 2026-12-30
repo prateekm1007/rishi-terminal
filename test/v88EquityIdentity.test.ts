@@ -28,7 +28,8 @@ import {
   resolveIdentity,
   type EquityIdentityInput,
 } from "@/lib/registry/equityIdentity";
-import { buildIdentityRecords, type IdentityTableFile } from "@/lib/registry/equityIdentityBuild";
+import { buildIdentityRecords, parseNseEquityCsv, type IdentityTableFile } from "@/lib/registry/equityIdentityBuild";
+import { nameTokens } from "@/lib/db/nameAgreement";
 
 const table = tableRaw as unknown as IdentityTableFile;
 const aliases = Object.fromEntries(
@@ -105,6 +106,23 @@ describe("NSE/BSE canonical resolution (v8.8.4 regression)", () => {
   it("unknown symbol resolves not_found", () => {
     expect(resolveIdentity(registry, { symbol: "NOPE" }).status).toBe("not_found");
   });
+
+  it("collapses identical duplicate rows to one identity", () => {
+    const dedup = buildCanonicalRegistry([
+      { symbol: "DUP", exchange: "NSE", isin: "INE000000001", companyName: "Dup Co", status: "OFFICIAL", source: "t" },
+      { symbol: "DUP", exchange: "NSE", isin: "INE000000001", companyName: "Dup Co", status: "OFFICIAL", source: "t" },
+    ]);
+    expect(dedup.identities.filter((i) => i.symbol === "DUP")).toHaveLength(1);
+  });
+
+  it("rejects the same exchangeSymbol bound to different ISINs", () => {
+    const conflict = buildCanonicalRegistry([
+      { symbol: "AAA", exchange: "NSE", exchangeSymbol: "SHARED", isin: "INE100000001", companyName: "A", status: "OFFICIAL", source: "t" },
+      { symbol: "BBB", exchange: "NSE", exchangeSymbol: "SHARED", isin: "INE200000002", companyName: "B", status: "OFFICIAL", source: "t" },
+    ]);
+    expect(conflict.rejected.some((r) => r.key === "exsym:NSE:SHARED")).toBe(true);
+    expect(conflict.identities).toHaveLength(0);
+  });
 });
 
 describe("generated production identity table — whole 898 universe (C37)", () => {
@@ -151,6 +169,51 @@ describe("generated production identity table — whole 898 universe (C37)", () 
     expect(records.LUPIN).toMatchObject({ exchange: "NSE", isin: "INE326A01037", status: "OFFICIAL", exchangeSymbol: "LUPIN" });
     expect(records.ABCL).toMatchObject({ exchange: "NSE", isin: "INE674K01013", status: "ALIAS_RESOLVED", exchangeSymbol: "ABCAPITAL" });
     expect(records.CHEMFAB).toMatchObject({ exchange: "NSE", isin: "INE783X01023", status: "OFFICIAL", exchangeSymbol: "CHEMFAB" });
+  });
+
+  it("B1 regression: generic-token name false-friends stay UNRESOLVED (no borrowed ISIN)", () => {
+    // Independent audit (PR #684, head e237c78) found RRVL bound to an
+    // unrelated micro-cap (RETAIL / JHS Svendgaard Retail Ventures) under the
+    // loose symmetric name rule. The strict SOURCES.md containment rule and
+    // the collision pass must leave these unbound — matching populate.sql.
+    for (const symbol of ["RRVL", "JSLHISAR", "MAHINDCIE", "LTIM", "KAPIL"]) {
+      expect(records[symbol], symbol).toMatchObject({ status: "UNRESOLVED", isin: null, exchangeSymbol: null });
+    }
+    // Reviewed, factually-correct improvements over the stale SQL snapshot:
+    // punctuation-normalized NSE symbol and the current Tata Motors name.
+    expect(records.NAMINDIA).toMatchObject({ status: "OFFICIAL", isin: "INE298J01013", exchangeSymbol: "NAM-INDIA" });
+    expect(records.TATAMOTORS).toMatchObject({ status: "NAME_RESOLVED", exchangeSymbol: "TMPV", isin: "INE155A01022" });
+  });
+
+  it("every NAME_RESOLVED row satisfies strict full-token containment against its official CSV row", () => {
+    const dir = join(process.cwd(), "data", "security-master");
+    const csvName = readdirSync(dir).filter((f) => /^nse_equity_l_.*\.csv$/.test(f)).sort().at(-1)!;
+    const rows = parseNseEquityCsv(readFileSync(join(dir, csvName), "utf8"));
+    const bySymbol = new Map(rows.map((r) => [r.symbol, r]));
+    const seedName = new Map(Object.values(STOCKS).map((s) => [s.symbol.toUpperCase(), s.name]));
+    let checked = 0;
+    for (const [symbol, record] of Object.entries(records)) {
+      if (record.status !== "NAME_RESOLVED") continue;
+      checked += 1;
+      const official = bySymbol.get(record.exchangeSymbol ?? "");
+      expect(official, `${symbol} official row`).toBeTruthy();
+      const officialTokens = nameTokens(official!.companyName);
+      for (const token of nameTokens(seedName.get(symbol) ?? "")) {
+        expect(officialTokens.has(token), `${symbol}: token "${token}" not in ${official!.companyName}`).toBe(true);
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  it("identity status and ISIN are consistent: every bound row carries a valid checksum ISIN", () => {
+    for (const [symbol, record] of Object.entries(records)) {
+      if (record.status === "UNRESOLVED") {
+        expect(record.isin, symbol).toBeNull();
+      } else {
+        expect(record.isin, symbol).not.toBeNull();
+        expect(isinChecksumValid(record.isin), `${symbol} ${record.isin}`).toBe(true);
+      }
+    }
   });
 
   it("records the authoritative source snapshot", () => {

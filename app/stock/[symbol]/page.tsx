@@ -37,6 +37,8 @@ import { stock as stockNs, chart, kg, rishiGrid, storybook, replay } from '../..
 import { StorybookIsland } from '@/components/storybook/StorybookIsland';
 import { ProDetails } from '@/components/storybook/ProDetails';
 import { StockDetailWorkspaceLazy } from '@/components/stockDetail/StockDetailWorkspaceLazy'; // v88 chart-first workspace (be61079d); lazy for the bundle ratchet
+import { getIdentityRecord } from '@/lib/registry/equityIdentityTable'; // v88eqid: canonical identity (generated NSE table)
+import { buildInstrumentId } from '@/lib/registry/equityIdentity';
 
 /** P0 (Round 52): the ISR generation clock. Reads the time once per
  *  regeneration — the same server-render pattern marketState() served
@@ -327,13 +329,30 @@ export default async function StockPage({ params }: StockPageProps) {
   // gate withholds the dual result).
   const radarAxes = (qvpsDual?.long.pillars ?? []).slice(0, 5).map((p) => ({ label: p.name, score: p.score }));
 
+  // v88eqid: canonical identity is static reference data — resolve it on the
+  // server and pass it down so the workspace shows the stable instrument id
+  // on first paint without waiting for the market bundle (and without a late
+  // rail insertion that moved CLS). A missing row fails closed to null; the
+  // workspace derives the UNRESOLVED state from the bundle when available.
+  const identityRecord = getIdentityRecord(key);
+  const workspaceIdentity = identityRecord
+    ? {
+        instrumentId: buildInstrumentId(identityRecord.exchange, key, identityRecord.isin),
+        isin: identityRecord.isin,
+        status: identityRecord.status,
+        source: identityRecord.source,
+        listedOn: identityRecord.listedOn,
+        exchange: identityRecord.exchange,
+      }
+    : null;
+
   return (
     <NamespaceProvider ns={{ stock: stockNs, chart, kg, rishiGrid, storybook, replay }}>
       {/* v88 (be61079d): the chart-first Stock Detail workspace leads the page —
           identity, nine-timeframe bundle chart and intelligence rail for THIS
           symbol, fetched from /api/stock-detail/<SYMBOL>; every other module
           below keeps its own data path, unchanged. */}
-      <StockDetailWorkspaceLazy key={key} symbol={key} companyName={stock.name} sector={stock.sector} />
+      <StockDetailWorkspaceLazy key={key} symbol={key} companyName={stock.name} sector={stock.sector} identity={workspaceIdentity} />
       {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
           modules, which stay mounted below inside the OPEN "Pro details"
           disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}

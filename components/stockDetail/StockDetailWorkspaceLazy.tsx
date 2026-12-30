@@ -14,6 +14,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import type { WorkspaceIdentity } from "./StockDetailWorkspaceView";
 
 const StockDetailWorkspace = dynamic(
   () => import("./StockDetailWorkspace").then((m) => m.StockDetailWorkspace),
@@ -29,6 +30,7 @@ const StockDetailWorkspace = dynamic(
         </nav>
         <div className="sdw-head">
           <div className="sdw-skel-headleft" aria-hidden="true">
+            <p className="sdw-sub">{"\u00a0"}</p>
             <p className="sdw-sub">{"\u00a0"}</p>
           </div>
           <div className="sdw-quotebox sdw-skel-quote" aria-hidden="true">
@@ -67,6 +69,7 @@ export function StockDetailWorkspaceLazy(props: {
   symbol: string;
   companyName: string;
   sector: string | null;
+  identity: WorkspaceIdentity | null;
 }) {
   return <StockDetailWorkspace {...props} />;
 }

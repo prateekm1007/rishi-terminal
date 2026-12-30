@@ -67,6 +67,7 @@ function render(props: Partial<ViewProps>): string {
     symbol: "TCS",
     companyName: "Tata Consultancy Services",
     sector: "IT Services",
+    identity: null,
     timeframe: "1Y",
     onTimeframeChange: vi.fn(),
     mode: "candles",
@@ -93,6 +94,22 @@ describe("StockDetailWorkspaceView (ready bundle)", () => {
     expect(html).toContain("Back to Screener");
     expect(html).toContain("TCS");
     expect(html).toContain("Tata Consultancy Services");
+  });
+
+  it("renders the server-supplied canonical identity line", () => {
+    const withIdentity = render({
+      identity: {
+        instrumentId: "NSE:TCS:INE467B01029",
+        isin: "INE467B01029",
+        status: "OFFICIAL",
+        source: "nse:equity_l:2026-10-01",
+        listedOn: "2004-08-25",
+        exchange: "NSE",
+      },
+    });
+    expect(withIdentity).toContain("NSE:TCS:INE467B01029");
+    expect(withIdentity).toContain("INE467B01029");
+    expect(withIdentity).toContain("OFFICIAL");
   });
 
   it("all nine timeframe controls and chart mode toggles render", () => {

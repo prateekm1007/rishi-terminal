@@ -100,16 +100,27 @@ test.beforeEach(async ({ page }) => {
   await installBundleRoute(page);
 });
 
-test("identity card shows the canonical instrument id/ISIN and all nine intervals work", async ({ page }) => {
+test("identity line + evidence drawer show the canonical id/ISIN; nine interval controls render and 3Y switches request/state", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (e) => pageErrors.push(e.message));
 
   await page.goto("/stock/TCS", { waitUntil: "domcontentloaded" });
-  const card = page.getByTestId("sdw-identity-card");
-  await expect(card).toBeVisible({ timeout: 30000 });
-  await expect(card).toContainText("NSE:TCS:INE467B01029");
-  await expect(card).toContainText("INE467B01029");
+  // Identity is a SERVER prop, so the header line is present on first paint
+  // (it does not wait for the mocked market bundle).
+  const line = page.getByTestId("sdw-identity-line");
+  await expect(line).toBeVisible({ timeout: 30000 });
+  await expect(line).toContainText("NSE:TCS:INE467B01029");
+  await expect(line).toContainText("INE467B01029");
   await expect(page.getByTestId("sdw-identity-status")).toHaveText("OFFICIAL");
+
+  // Full provenance lives in the shared Evidence drawer (overlay → no CLS).
+  await page.getByRole("button", { name: "Identity & registry" }).click();
+  const drawer = page.getByTestId("sdw-identity-drawer");
+  await expect(drawer).toBeVisible({ timeout: 10000 });
+  await expect(drawer).toContainText("nse:equity_l:2026-10-01");
+  await expect(drawer).toContainText("2004-08-25");
+  await expect(drawer).toContainText("BSE equity registry is not connected");
+  await page.keyboard.press("Escape").catch(() => {});
 
   const labels = await page.locator('.sdw-controls[aria-label="Chart timeframe"] button').allInnerTexts();
   expect(labels).toEqual(["1D", "1W", "1M", "3M", "6M", "1Y", "3Y", "5Y", "MAX"]);
@@ -125,13 +136,12 @@ test("identity card shows the canonical instrument id/ISIN and all nine interval
 
 test("switching symbols replaces identity — TCS ISIN never leaks onto LUPIN", async ({ page }) => {
   await page.goto("/stock/TCS", { waitUntil: "domcontentloaded" });
-  await expect(page.getByTestId("sdw-identity-card")).toContainText("INE467B01029", { timeout: 30000 });
+  await expect(page.getByTestId("sdw-identity-line")).toContainText("INE467B01029", { timeout: 30000 });
 
   await page.goto("/stock/LUPIN", { waitUntil: "domcontentloaded" });
-  const card = page.getByTestId("sdw-identity-card");
-  await expect(card).toBeVisible({ timeout: 30000 });
-  await expect(card).toContainText("NSE:LUPIN:INE326A01037");
-  await expect(card).toContainText("INE326A01037");
-  await expect(card).not.toContainText("INE467B01029");
-  await expect(card).not.toContainText("Tata Consultancy");
+  const line = page.getByTestId("sdw-identity-line");
+  await expect(line).toBeVisible({ timeout: 30000 });
+  await expect(line).toContainText("NSE:LUPIN:INE326A01037");
+  await expect(line).toContainText("INE326A01037");
+  await expect(line).not.toContainText("INE467B01029");
 });

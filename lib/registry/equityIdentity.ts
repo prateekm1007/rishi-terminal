@@ -136,6 +136,7 @@ export function buildCanonicalRegistry(inputs: readonly EquityIdentityInput[]): 
   const byInstrumentId = new Map<string, EquityIdentity>();
   const idConflicts = new Map<string, EquityIdentityInput[]>();
   const symbolConflicts = new Map<string, EquityIdentityInput[]>();
+  const exchangeSymbolConflicts = new Map<string, EquityIdentityInput[]>();
 
   const built: EquityIdentity[] = [];
   for (const input of inputs) {
@@ -159,6 +160,13 @@ export function buildCanonicalRegistry(inputs: readonly EquityIdentityInput[]): 
     const symGroup = symbolConflicts.get(symbolKey) ?? [];
     symGroup.push(input);
     symbolConflicts.set(symbolKey, symGroup);
+
+    if (input.exchangeSymbol) {
+      const exSymKey = `${input.exchange.toUpperCase()}:${input.exchangeSymbol.toUpperCase()}`;
+      const exGroup = exchangeSymbolConflicts.get(exSymKey) ?? [];
+      exGroup.push(input);
+      exchangeSymbolConflicts.set(exSymKey, exGroup);
+    }
   }
 
   const rejectedIds = new Set<string>();
@@ -177,8 +185,23 @@ export function buildCanonicalRegistry(inputs: readonly EquityIdentityInput[]): 
       rejected.push({ key: id, reason: "same exchange:symbol bound to different ISINs", rows: group.length });
     }
   }
+  for (const [exSymKey, group] of exchangeSymbolConflicts) {
+    const isins = new Set(group.map((g) => g.isin ?? ""));
+    if (isins.size > 1) {
+      const id = `exsym:${exSymKey}`;
+      rejectedIds.add(id);
+      rejected.push({ key: id, reason: "same exchange:exchangeSymbol bound to different ISINs", rows: group.length });
+    }
+  }
 
-  const identities = built.filter((i) => !rejectedIds.has(i.instrumentId) && !rejectedIds.has(`symbol:${i.exchange.toUpperCase()}:${i.symbol.toUpperCase()}`));
+  const surviving = built.filter(
+    (i) =>
+      !rejectedIds.has(i.instrumentId) &&
+      !rejectedIds.has(`symbol:${i.exchange.toUpperCase()}:${i.symbol.toUpperCase()}`) &&
+      !rejectedIds.has(`exsym:${i.exchange.toUpperCase()}:${(i.exchangeSymbol ?? i.symbol).toUpperCase()}`),
+  );
+  // Identical duplicate rows collapse to one identity per instrument id.
+  const identities = [...new Map(surviving.map((i) => [i.instrumentId, i])).values()];
 
   const byExchangeSymbol = new Map<string, EquityIdentity>();
   const byBareSymbol = new Map<string, EquityIdentity[]>();

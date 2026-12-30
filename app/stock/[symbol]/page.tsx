@@ -36,6 +36,7 @@ import { NamespaceProvider } from '../../../components/shared/NamespaceProvider'
 import { stock as stockNs, chart, kg, rishiGrid, storybook, replay } from '../../../messages/en.json';
 import { StorybookIsland } from '@/components/storybook/StorybookIsland';
 import { ProDetails } from '@/components/storybook/ProDetails';
+import { StockDetailWorkspaceLazy } from '@/components/stockDetail/StockDetailWorkspaceLazy'; // v88 chart-first workspace (be61079d); lazy for the bundle ratchet
 
 /** P0 (Round 52): the ISR generation clock. Reads the time once per
  *  regeneration — the same server-render pattern marketState() served
@@ -328,6 +329,11 @@ export default async function StockPage({ params }: StockPageProps) {
 
   return (
     <NamespaceProvider ns={{ stock: stockNs, chart, kg, rishiGrid, storybook, replay }}>
+      {/* v88 (be61079d): the chart-first Stock Detail workspace leads the page —
+          identity, nine-timeframe bundle chart and intelligence rail for THIS
+          symbol, fetched from /api/stock-detail/<SYMBOL>; every other module
+          below keeps its own data path, unchanged. */}
+      <StockDetailWorkspaceLazy key={key} symbol={key} companyName={stock.name} sector={stock.sector} />
       {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
           modules, which stay mounted below inside the OPEN "Pro details"
           disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}

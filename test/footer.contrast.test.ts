@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { FOOTER_STRIP_COLORS } from '../components/ui/LegalDisclaimer';
 
 /**
@@ -27,26 +29,55 @@ export function contrastRatio(fg: string, bg: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+const CSS = readFileSync(resolve(__dirname, '../app/globals.css'), 'utf8');
+
+/** The LAST `html[data-theme="<name>"] { … }` block is the one that wins the cascade. */
+function effectiveThemeBlock(theme: string): string {
+  // The selector may be a list (the light block also covers `html:not([data-theme])`).
+  const re = new RegExp(`html\\[data-theme="${theme}"\\][^{]*\\{([\\s\\S]*?)\\n\\}`, 'g');
+  // Only token blocks qualify (descendant rules like
+  // `html[data-theme="x"] .card {…}` also match the selector prefix).
+  let last: string | null = null;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(CSS)) !== null) if (/--text-secondary\s*:/.test(m[1])) last = m[1];
+  if (last === null) throw new Error(`no html[data-theme="${theme}"] token block in globals.css`);
+  return last;
+}
+
+function tokenValue(block: string, token: string): string {
+  const m = new RegExp(`${token}\\s*:\\s*(#[0-9a-f]{6})\\b`, 'i').exec(block);
+  if (!m) throw new Error(`token ${token} is not a #rrggbb literal in this theme block`);
+  return m[1];
+}
+
+const THEMES = ['emerald-light', 'emerald-dark', 'saffron-light', 'saffron-dark'] as const;
+
 /**
- * Audit retest 2026-10-02, finding C.2:
- * the persistent footer disclaimer strip failed color-contrast on EVERY page
- * (#475569 on #070B14 at 10px = 2.59:1; WCAG AA requires 4.5:1 for text
- * under 18pt). It was the only a11y failure common to all routes.
+ * Audit retest 2026-10-02, finding C.2: the persistent footer disclaimer strip
+ * failed color-contrast on EVERY page. The original fix pinned ONE hardcoded
+ * pair — which is exactly why the strip later rendered a light background
+ * under dark-theme text (1.04:1) once themes were introduced.
  *
- * The colors are exported from the component so this test locks the pair
- * that actually renders, not a copy of it.
+ * v8.1: the strip follows theme tokens, and this test resolves those tokens
+ * from the effective theme block for EVERY preset, so the pair that actually
+ * renders must clear 4.5:1 in each theme (10px fine print needs the full ratio).
  */
 describe('footer disclaimer strip contrast (LegalDisclaimer)', () => {
-  it('declares #rrggbb constants', () => {
-    expect(FOOTER_STRIP_COLORS.text).toMatch(/^#[0-9a-f]{6}$/i);
-    expect(FOOTER_STRIP_COLORS.background).toMatch(/^#[0-9a-f]{6}$/i);
+  it('follows theme tokens (never a single hardcoded pair)', () => {
+    expect(FOOTER_STRIP_COLORS.text).toMatch(/^var\(--[a-z-]+\)$/);
+    expect(FOOTER_STRIP_COLORS.background).toMatch(/^var\(--[a-z-]+\)$/);
   });
 
-  it('meets WCAG AA contrast (>= 4.5:1) — 10px fine print needs the full ratio', () => {
-    const ratio = contrastRatio(FOOTER_STRIP_COLORS.text, FOOTER_STRIP_COLORS.background);
-    expect(
-      ratio,
-      `footer text ${FOOTER_STRIP_COLORS.text} on ${FOOTER_STRIP_COLORS.background} = ${ratio.toFixed(2)}:1 (need >= 4.5:1)`
-    ).toBeGreaterThanOrEqual(4.5);
-  });
+  for (const theme of THEMES) {
+    it(`meets WCAG AA contrast (>= 4.5:1) in ${theme}`, () => {
+      const block = effectiveThemeBlock(theme);
+      const fg = tokenValue(block, '--text-secondary');
+      const bg = tokenValue(block, '--bg-elevated');
+      const ratio = contrastRatio(fg, bg);
+      expect(
+        ratio,
+        `${theme}: footer text ${fg} on ${bg} = ${ratio.toFixed(2)}:1 (need >= 4.5:1)`
+      ).toBeGreaterThanOrEqual(4.5);
+    });
+  }
 });

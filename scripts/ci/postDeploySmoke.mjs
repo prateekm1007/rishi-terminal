@@ -94,14 +94,21 @@ const NSE_HOLIDAYS = new Set(HOLIDAY_FILE.holidays); // legacy 2026 fixtures; li
 // Usage:
 //   node scripts/ci/postDeploySmoke.mjs [--base https://…] [--expect-sha <sha>]
 //                                       [--section "Extra Section"]
-//   --base        defaults to https://rishi-terminal.vercel.app
+//   --base        defaults to RISHI_BASE_URL, else the canonical ECS origin
+//                 (FD-34: ECS is production; the Vercel host is preview-only)
 //   --expect-sha  fail unless /api/version sha equals this value
 //   --section     add a REQUIRED section (used by the fail-first proof:
 //                 a string that is not on the page must fail the run)
 //
 // Exit codes: 0 = smoke green, 1 = smoke FAILED, 2 = usage/transport error.
 
-const DEFAULT_BASE = (process.env.RISHI_BASE_URL || "https://rishi-terminal.vercel.app").replace(/\/+$/, "");
+import { classifyRecordClass } from "./recordClass.mjs";
+
+/** FD-34 canonical production origin (ECS ap-southeast-2). */
+const CANONICAL_ECS_BASE =
+  "https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws";
+
+const DEFAULT_BASE = (process.env.RISHI_BASE_URL || CANONICAL_ECS_BASE).replace(/\/+$/, "");
 
 // A1 first-byte anchors that render on EVERY stock page regardless of
 // the P0-1 data-quality class (the seed record keeps the provenance-
@@ -651,18 +658,20 @@ function checkSeedleak(prefix, rawText) {
   const html = stripSsrComments(rawText);
 
   // Record-state control: at least one honest record class must render
-  // (seed marker | whole-page missing marker | full verdict record), so
-  // the zero counts below cannot come from a missing page (B-18) and the
-  // QVPS-label detector can be scoped to the record class honestly.
-  const seedMarker = countOccurrences(html, NO_VERDICT_SEED_MARKER);
-  const missingMarker = countOccurrences(html, NO_VERDICT_MISSING_MARKER);
-  const verdictSections = VERDICT_SECTIONS.filter((s) => countOccurrences(html, s) >= 1).length;
-  const recordClass =
-    missingMarker >= 1 ? "missing" : seedMarker >= 1 ? "seed" : verdictSections === VERDICT_SECTIONS.length ? "verdict" : "none";
+  // (seed marker | whole-page missing marker | ledger verdict | full
+  // verdict record), so the zero counts below cannot come from a missing
+  // page (B-18) and the QVPS-label detector can be scoped to the record
+  // class honestly. Classification lives in ./recordClass.mjs (pinned by
+  // test/postDeploySmoke.recordClass.test.ts): the verdict class accepts
+  // BOTH the legacy RishiScoreDual markers and the current
+  // ConsensusHero + RishiCouncil surfaces (post-#681 RELIANCE renders the
+  // delayed-overlay verdict path), and a ledger-only record is its own
+  // class. `none` still fails — this is not weakened.
+  const record = classifyRecordClass(html);
   report(
-    recordClass !== "none",
+    record.cls !== "none",
     `${prefix}seedleak RELIANCE record-control`,
-    `record class: ${recordClass} (seed=${seedMarker} missing=${missingMarker} verdict-sections=${verdictSections}/${VERDICT_SECTIONS.length})`,
+    `record class: ${record.cls} (seed=${record.seed} missing=${record.missing} ledger=${record.ledger} verdict-surfaces=${record.verdictSurfaces}/2 [${record.presentGroups.join(",")}])`,
   );
 
   // Detector 1 — the founder's named literal, any record class.
@@ -679,6 +688,7 @@ function checkSeedleak(prefix, rawText) {
   const oldBadge = countPattern(html, new RegExp(SEEDLEAK_OLD_BADGE.source, "g"));
   report(oldBadge === 0, `${prefix}seedleak RELIANCE old QVPS badge "v2.0 · <grade> Data"`, `${oldBadge} occurrence(s) (must be 0 — retired markup, renders a score for a seed record)`);
   const qvpsLabel = countOccurrences(html, SEEDLEAK_QVPS_LABEL);
+  const recordClass = record.cls;
   const qvpsOnSeed = recordClass === "seed" || recordClass === "missing" ? qvpsLabel : 0;
   report(
     qvpsOnSeed === 0,

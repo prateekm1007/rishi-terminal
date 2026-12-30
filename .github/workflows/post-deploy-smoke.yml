@@ -59,14 +59,26 @@ jobs:
           node-version: 22
 
       - name: "Live probes: A1 first-byte sections, version SHA, Y4 null-zero (B1; C6/C10; C2: runs for any production deployment state)"
+        env:
+          # FD-34: the ECS origin is canonical production. The repo variable
+          # RISHI_BASE_URL already holds it (set 2026-12-28); the literal is
+          # the fallback so a missing variable never silently re-targets the
+          # demoted Vercel host.
+          RISHI_BASE_URL: ${{ vars.RISHI_BASE_URL || 'https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws' }}
         run: |
           echo "deployment state: ${{ github.event.deployment_status.state }} (smoke runs regardless — C2)"
+          echo "target base: $RISHI_BASE_URL"
+          EVENT_STATE="${{ github.event.deployment_status.state }}"
+          EVENT_NAME="${{ github.event_name }}"
           EXPECT="${{ github.event.inputs.expect_sha || github.event.deployment.sha || '' }}"
-          # Only assert the just-deployed SHA when the deployment itself
-          # succeeded; any other state leaves the previous build serving, so
-          # the version check REPORTS the serving SHA instead of asserting.
-          if [ "${{ github.event.deployment_status.state }}" = "success" ] && [ -n "$EXPECT" ]; then
-            node scripts/ci/postDeploySmoke.mjs --expect-sha "$EXPECT"
+          # Assert the expected SHA when (a) a manual dispatch supplies one,
+          # or (b) the deployment_status event reports success. A failed
+          # deployment leaves the previous build serving, so that leg runs
+          # WITHOUT --expect-sha and honestly reports the SHA actually served
+          # (C2). Manual dispatch previously fell into the no-expect branch
+          # because deployment_status.state is empty for that event.
+          if [ -n "$EXPECT" ] && { [ "$EVENT_NAME" = "workflow_dispatch" ] || [ "$EVENT_STATE" = "success" ]; }; then
+            node scripts/ci/postDeploySmoke.mjs --base "$RISHI_BASE_URL" --expect-sha "$EXPECT"
           else
-            node scripts/ci/postDeploySmoke.mjs
+            node scripts/ci/postDeploySmoke.mjs --base "$RISHI_BASE_URL"
           fi

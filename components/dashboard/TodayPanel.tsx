@@ -106,7 +106,6 @@ export function TodayPanel({
           <h1 style={{ fontSize: 28, fontWeight: 800, margin: "4px 0", color: "var(--text-primary)" }}>
             Today — Market Overview
           </h1>
-          <TodayAskBar chips={askChips} />
           <p data-today-subtitle style={{ margin: 0, color: "var(--text-secondary)", fontSize: 13 }}>
             {istDate} IST · {sessionLine}
             {" "}
@@ -116,6 +115,9 @@ export function TodayPanel({
               <StatusBadge axis="observation" status="DELAYED" />
             )}
           </p>
+          {/* v8.7 §01: the command bar sits under the session line — date, then
+              headline, then the way to ask about it. */}
+          <TodayAskBar chips={askChips} />
         </div>
         <div className="home-hero-actions">
           <Link href="/lab?tab=compare" className="home-btn-secondary">Compare Stocks</Link>

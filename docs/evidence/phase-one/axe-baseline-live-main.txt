@@ -1,0 +1,8 @@
+/lab          violations=0 passes=23
+/stocks       violations=0 passes=27
+/rishis       violations=0 passes=26
+/news         violations=2 passes=24
+/crypto       violations=1 passes=26
+/forex        violations=1 passes=25
+/commodities  violations=1 passes=24
+/bonds        violations=1 passes=26

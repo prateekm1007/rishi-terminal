@@ -1,0 +1,12 @@
+/              0       0
+/lab           0       0
+/pulse         0       0
+/stocks        0       0
+/rishis        0       0
+/news          2       2
+/crypto        1       0
+/forex         1       0
+/commodities   1       0
+/bonds         1       1
+/alerts        0       0
+/pricing       0       0

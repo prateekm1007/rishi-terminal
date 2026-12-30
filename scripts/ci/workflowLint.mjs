@@ -22,6 +22,9 @@
 //   6. no top-level key outside GitHub's set — this is what flags a fragment
 //      that escaped its parent, because the parser surfaces it as a key such
 //      as `-` or the fragment's own start.
+//   7. deploy-aws-ecs.yml (the production deploy path, FD-34) declares an
+//      `on.push.paths` filter equal to ECS_DEPLOY_PATHS — without it every
+//      push to main rolls ECS, docs-only merges included (audit 2026-12-30).
 //
 // Exit codes: 0 = PASS, 1 = FAIL, 2 = usage error.
 //
@@ -32,6 +35,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import yaml from "js-yaml";
+import { checkDeployEcsWorkflow, ECS_WORKFLOW_FILE } from "./deployEcsPaths.mjs";
 
 /** Top-level keys a GitHub Actions workflow may carry. */
 const TOP_LEVEL = new Set([
@@ -141,8 +145,13 @@ export function lintWorkflowDir(dir) {
   }
   if (files.length === 0) errors.push(`${dir}: contains no workflow files`);
   for (const f of files) {
-    const res = lintWorkflow(readFileSync(join(dir, f), "utf8"), relative(process.cwd(), join(dir, f)));
-    errors.push(...res.errors);
+    const text = readFileSync(join(dir, f), "utf8");
+    const label = relative(process.cwd(), join(dir, f));
+    errors.push(...lintWorkflow(text, label).errors);
+    // deploy-aws-ecs.yml is the production deploy path (FD-34): its `on.push.paths`
+    // filter must equal ECS_DEPLOY_PATHS, or docs-only merges roll production
+    // while the C8 cadence gate calls them exempt (audit 2026-12-30).
+    if (f === ECS_WORKFLOW_FILE) errors.push(...checkDeployEcsWorkflow(text, label).errors);
   }
   return { ok: errors.length === 0, files, errors };
 }

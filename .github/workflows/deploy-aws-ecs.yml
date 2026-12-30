@@ -4,9 +4,29 @@
 #   - Repository variables for public build args (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY)
 name: deploy-aws-ecs
 
+# Production path filter (audit 2026-12-30, FD-34). Before this, EVERY push to
+# main built an image and rolled the service — the docs-only merges #669
+# (06:11Z) and #666 (06:41Z) each rolled ECS — while the C8 cadence gate exempts
+# exactly those merges because "the ignored build step skips them". That was a
+# Vercel-era premise. The list below equals ECS_DEPLOY_PATHS in
+# scripts/ci/deployEcsPaths.mjs (enforced by workflowLint on every CI run); it
+# mirrors the C8 deploy-skip scope with one deliberate difference:
+# docs/methodology/** still deploys, because the Dockerfile bakes those files
+# into the image (lib/methodology/index.ts reads them at build time).
+# Order matters: a later matching pattern wins, so the methodology re-include
+# must follow the two negative patterns that would otherwise exclude it.
 on:
   push:
     branches: [main]
+    paths:
+      - "**"
+      - "!*.md"
+      - "!**/*.md"
+      - "!docs/**"
+      - "docs/methodology/**"
+      - "!scripts/ci/**"
+      - "!artifacts/**"
+      - "!.github/**"
   workflow_dispatch: {}
 
 permissions:

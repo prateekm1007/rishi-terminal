@@ -31,6 +31,7 @@ const ROUTES: Array<[string, string]> = [
   ["/methodology", "methodology"],
   ["/lab", "portfolio lab"],
   ["/rishis", "rishis roster"],
+  ["/pulse", "economy plus"],
 ];
 
 for (const [route, label] of ROUTES) {

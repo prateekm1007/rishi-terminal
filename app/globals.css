@@ -2437,7 +2437,7 @@ html[data-theme="emerald-dark"] .home-news-source { border-color: #7C8BA0; }
   font-variant-numeric: tabular-nums;
 }
 .sdw-btn:hover { border-color: var(--accent-border); }
-.sdw-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sdw-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--btn-fg); } /* WCAG AA: #fff on the accent measured 1.92:1 */
 .sdw-btn:disabled { opacity: .45; cursor: not-allowed; }
 .sdw-back { color: var(--accent); }
 .sdw-icon { font-size: 18px; padding: 8px 10px; }
@@ -2446,7 +2446,7 @@ html[data-theme="emerald-dark"] .home-news-source { border-color: #7C8BA0; }
 .sdw-unavail { border: 1px dashed var(--border-subtle); border-radius: 10px; padding: 16px; margin: 12px 0; font-size: 14px; }
 .sdw-main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; margin-top: 10px; }
 .sdw-chartbox { position: relative; height: 460px; border: 1px solid var(--border-subtle); border-radius: 10px; overflow: hidden; background: var(--bg-elevated); }
-.sdw-hud { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: monospace; font-size: 11.5px; color: var(--text-secondary); margin-top: 6px; }
+.sdw-hud { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: monospace; font-size: 11.5px; line-height: 18px; color: var(--text-secondary); margin-top: 6px; } /* explicit line box: "—" and values give the HUD the same height */
 .sdw-rail { display: flex; flex-direction: column; gap: 12px; }
 .sdw-card { border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px 14px; background: var(--bg-elevated); }
 .sdw-card h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: var(--text-secondary); }
@@ -2495,6 +2495,23 @@ html[data-theme="emerald-dark"] .home-news-source { border-color: #7C8BA0; }
 .sdw-skel-c4 { min-height: 153px; }
 .sdw-skel-controls { min-height: 56px; }
 .sdw-skel-controls-2 { min-height: 56px; }
+/* v8.8 §09 — the loading skeleton reserves the READY workspace's height per width
+   band (measured on /stock/TCS, the longest registry name; 2026-12-31), so nothing
+   below it moves when the bundle lands. On phones the name reserves two lines —
+   long registry names wrap there — so the ready height does not depend on the symbol. */
+.sdw[data-phase="loading"] { box-sizing: border-box; min-height: 957px; }
+@media (max-width: 1279px) { .sdw[data-phase="loading"] { min-height: 1050px; } }
+/* Where the quote box wraps below the name, the empty skeleton box must wrap too (same head height). */
+@media (max-width: 1279px) { .sdw-skel-quote { width: 100%; } }
+/* The observation line reserves two lines up to 900 px (it wraps on phones), in every phase. */
+@media (max-width: 900px) { .sdw-head .sdw-sub:last-child { min-height: 2lh; } }
+@media (max-width: 1023px) { .sdw[data-phase="loading"] { min-height: 1496px; } }
+@media (max-width: 900px) { .sdw[data-phase="loading"] { min-height: 1562px; } }
+@media (max-width: 768px) { .sdw[data-phase="loading"] { min-height: 1612px; } }
+@media (max-width: 700px) { .sdw[data-phase="loading"] { min-height: 1683px; } }
+@media (max-width: 600px) { .sdw[data-phase="loading"] { min-height: 1904px; } .sdw-name { min-height: 2lh; } }
+@media (max-width: 360px) { .sdw[data-phase="loading"] { min-height: 1956px; } }
+@media (max-width: 320px) { .sdw[data-phase="loading"] { min-height: 2092px; } }
 @media (max-width: 900px) {
   .sdw-skel-quote { min-height: 91px; }
   .sdw-skel-hud { min-height: 170px; }

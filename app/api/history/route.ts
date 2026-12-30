@@ -68,7 +68,6 @@ function parseTf(input: string | null): Timeframe {
 // P3-BARS-REPLAY: the mapping now lives in lib/registry/yahooTicker (one
 // mapping, shared with /api/v1/bars) — this route imports it.
 import { yahooTickerFromSymbol } from "@/lib/registry/yahooTicker";
-import { EMPTY_HISTORY_META, parseYahooChart, type CandleBasis, type HistoryMeta, type OhlcPoint } from "@/lib/history/yahooSeries";
 
 async function fetchYahooSeries(ticker: string, tf: Timeframe) {
   const { yahooRange, yahooInterval } = TF[tf];
@@ -85,10 +84,19 @@ async function fetchYahooSeries(ticker: string, tf: Timeframe) {
   if (!res.ok) throw new Error(`Yahoo chart HTTP ${res.status}`);
 
   const json = await res.json();
-  // v8.8 §06/§10: the series keeps the provider's open/high/low/volume (a
-  // close-only point is never drawn as a candle) and the quote metadata of
-  // the SAME snapshot (previous close, 52-week range, market time).
-  return parseYahooChart(json);
+  const result = json?.chart?.result?.[0];
+  const ts: number[] = result?.timestamp || [];
+  const closes: Array<number | null> = result?.indicators?.quote?.[0]?.close || [];
+
+  const points = [];
+  const n = Math.min(ts.length, closes.length);
+  for (let i = 0; i < n; i++) {
+    const v = closes[i];
+    if (typeof v === "number" && Number.isFinite(v)) {
+      points.push({ t: ts[i] * 1000, v });
+    }
+  }
+  return points;
 }
 
 async function fetchCoinGeckoSeries(symbol: string, tf: Timeframe) {
@@ -144,9 +152,7 @@ export async function GET(req: NextRequest) {
 
     const upper = symbol.toUpperCase();
     let source: "yahoo" | "coingecko" = "yahoo";
-    let points: OhlcPoint[] = [];
-    let meta: HistoryMeta = EMPTY_HISTORY_META;
-    let candleBasis: CandleBasis = "close";
+    let points: Array<{ t: number; v: number }> = [];
 
     try {
       if (COINGECKO_IDS[upper]) {
@@ -164,10 +170,7 @@ export async function GET(req: NextRequest) {
           );
         }
         source = "yahoo";
-        const parsed = await fetchYahooSeries(ticker, tf);
-        points = parsed.points;
-        meta = parsed.meta;
-        candleBasis = parsed.candleBasis;
+        points = await fetchYahooSeries(ticker, tf);
       }
     } catch (e) {
       // graceful fallback: empty points with an HONEST explanation —
@@ -180,10 +183,8 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // v8.8 §10: one symbol-scoped bundle — series + the quote metadata of the
-    // same snapshot + whether the series may be drawn as candles.
     return NextResponse.json(
-      { symbol: upper, tf, source, points, meta, candleBasis },
+      { symbol: upper, tf, source, points },
       { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" } }
     );
   } catch (error) {

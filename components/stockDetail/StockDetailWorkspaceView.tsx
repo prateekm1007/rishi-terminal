@@ -18,7 +18,7 @@
 // note (spec §06) instead of plotting an invented level.
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { TIMEFRAMES, type Timeframe } from "@/lib/stockDetail/indicatorSeries";
 import {
@@ -154,6 +154,27 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
     const records = (bundle?.evidence ?? []).filter((e) => prefixes.some((p) => e.metric_id.startsWith(p)));
     setDrawer({ title, records, note: records.length === 0 ? "No evidence records were returned for these metrics." : null });
   };
+  // v8.8 §08 — entry points OUTSIDE this workspace (the page's Evidence & Filings
+  // index) open this drawer for the bundle's own groups through the shared
+  // [data-evidence] convention; one fetch, one drawer per data source.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const key = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-evidence]")?.dataset.evidence;
+      const records = (prefixes: string[]) => (bundle?.evidence ?? []).filter((x) => prefixes.some((p) => x.metric_id.startsWith(p)));
+      if (key === "quote" || key === "range") {
+        const found = records(["quote.", "range."]);
+        setDrawer({ title: "Quote & 52-week range evidence", records: found, note: found.length === 0 ? "No evidence records were returned for these metrics." : null });
+      } else if (key === "technicals") {
+        const found = records(["technicals.", "price_series."]);
+        setDrawer({ title: "Technical evidence", records: found, note: found.length === 0 ? "No evidence records were returned for these metrics." : null });
+      } else if (key === "levels") {
+        setDrawer({ title: "Support & Resistance", records: [], note: "Unavailable for this bundle: no reproducible support/resistance method (provider or algorithm, source window and timestamp) is configured in the v8.8 stock-detail contract (spec §06). No level is estimated or plotted." });
+      }
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [bundle]);
+
   const openSupportResistance = () =>
     setDrawer({
       title: "Support & Resistance",
@@ -196,7 +217,8 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
               </>
             )}
           </p>
-          {quote && (
+          {/* Present in every phase (v8.8 §09 — no layout shift when the bundle lands). */}
+          {quote ? (
             <p className="sdw-sub">
               {quote.observed_at !== null && Number.isFinite(quote.observed_at) ? (
                 <>
@@ -209,6 +231,10 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
               ) : (
                 "Observed — (no upstream observation time; never replaced by fetch time)"
               )}
+            </p>
+          ) : (
+            <p className="sdw-sub" aria-hidden="true">
+              {"\u00a0"}
             </p>
           )}
         </div>

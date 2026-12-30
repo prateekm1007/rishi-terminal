@@ -24,6 +24,9 @@ import { resolveSymbolQuote, sessionCandidateFor } from '@/lib/quoteResolution';
 // longer freezes a regen-time market state into the HTML.
 import { isBuildPhase, toPriceData, type InitialPriceEntry } from '@/lib/dashboardSnapshot'; // Y1: builds fetch nothing, hermetically; Y2: peer entries
 import { StockPageClient } from '../../../components/stock/StockPageClient';
+import { EvidenceSection } from '@/components/stock/detail/EvidenceSection'; // v8.8 §08: the server-rendered evidence index (section 6)
+import { stockQuoteFace } from '@/components/stock/detail/quoteFace';
+import { ChatSection } from '@/components/stock/detail/ChatSection'; // v8.8 §05 D: the server-rendered Research Chat section (section 7)
 import { InsufficientDataRecord } from '../../../components/stock/InsufficientDataRecord';
 import { LedgerVerdictCard } from '../../../components/stock/LedgerVerdictCard'; // AUDIT 2026-12-27: the page shows the verdict the ledger counted
 import { verdictsAllowed } from '@/lib/dataQuality';
@@ -37,6 +40,7 @@ import { stock as stockNs, chart, kg, rishiGrid, storybook, replay } from '../..
 import { StorybookIsland } from '@/components/storybook/StorybookIsland';
 import { ProDetails } from '@/components/storybook/ProDetails';
 import { StockDetailWorkspaceLazy } from '@/components/stockDetail/StockDetailWorkspaceLazy'; // v88 chart-first workspace (be61079d); lazy for the bundle ratchet
+import { AnchorNav } from '@/components/stock/detail/AnchorNav'; // v8.8 §05 D: scroll-aware navigation across the page's sections
 
 /** P0 (Round 52): the ISR generation clock. Reads the time once per
  *  regeneration — the same server-render pattern marketState() served
@@ -321,6 +325,7 @@ export default async function StockPage({ params }: StockPageProps) {
   // metrics on this page). Build phase reads nothing, as everywhere else.
   const ledgerVerdict = isBuildPhase() ? null : await readVerdictForSymbol(key);
   const showLedgerVerdict = ledgerVerdict !== null && !verdictsAllowed(consensus.dataQuality);
+  const quoteFace = stockQuoteFace(stock.symbol, initialPeerPrices, initialQuote); // v8.8 §07: the same quote face the client component derives
 
   // P2-STORYBOOK-DOCK: the Quality Radar's five axes are the page's own
   // computed QVPS pillar scores (empty — "not observed" — when the licence
@@ -336,6 +341,7 @@ export default async function StockPage({ params }: StockPageProps) {
           last section ("Story"); the legacy pro modules stay mounted below
           inside the OPEN "Pro details" disclosure (data-storybook-pro-details)
           — nothing is deleted or hidden. */}
+      <AnchorNav />
       <section id="sd-sec-chart" className="sd-chart-host" aria-label="Chart">
         <StockDetailWorkspaceLazy key={key} symbol={key} companyName={stock.name} sector={stock.sector} />
       </section>
@@ -351,6 +357,8 @@ export default async function StockPage({ params }: StockPageProps) {
         renderedAtMs={renderedAtMs}
         parallel={parallel}
         hasLedgerVerdict={showLedgerVerdict}
+        evidenceSection={<EvidenceSection dataQuality={consensus.dataQuality} allowed={verdictsAllowed(consensus.dataQuality)} quoteSource={quoteFace.source} quoteStatus={quoteFace.status} />}
+        chatSection={<ChatSection symbol={stock.symbol} name={stock.name} />}
       />
       <section id="sd-sec-story" className="sd-section" aria-label="Story">
       <StorybookIsland asset="stocks" symbol={key} name={stock.name} sector={stock.sector} aliases={[stock.name]}

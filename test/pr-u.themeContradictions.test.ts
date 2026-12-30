@@ -27,7 +27,7 @@ describe("PR-U: the broken Light/Dark toggle", () => {
   it("the fix: the toggle is removed (dark-only UI) or backed by a real light theme", () => {
     const toggle = read(path.join("components", "shell", "ThemeToggle.tsx"));
     expect(toggle).toMatch(/emerald-light/);
-    expect(css).toMatch(/--bg-canvas: #F4F6F9/);
+    expect(css).toMatch(/--bg-canvas: #f4f7f5/); // V8.1 Master Storybook canvas
   });
 });
 

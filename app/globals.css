@@ -114,7 +114,7 @@
 }
 [data-theme="emerald-dark"] {
   color-scheme: dark;
-  /* V8.1 Master Storybook tokens (prototype [data-theme="dark"], verbatim values). */
+  /* V8.1 Master Storybook tokens (prototype dark-theme block, verbatim values). */
   --bg-canvas: #0b1410;
   --bg-surface: #121f19;
   --bg-elevated: #182921;
@@ -2206,7 +2206,7 @@ html[data-theme="emerald-light"], html:not([data-theme]) {
 }
 html[data-theme="emerald-dark"] {
   color-scheme: dark;
-  /* V8.1 Master Storybook palette (prototype [data-theme="dark"], verbatim).
+  /* V8.1 Master Storybook palette (prototype dark-theme block, verbatim).
      --accent-bg is a soft tint (the old solid #059669 pill scored 1.96:1). */
   --bg-canvas: #0b1410; --bg-surface: #121f19; --bg-elevated: #182921;
   --border-subtle: #253b31; --text-primary: #ecf5f0; --text-secondary: #c0d4c9;

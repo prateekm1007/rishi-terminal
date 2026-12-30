@@ -1,0 +1,40 @@
+{
+  "base": "http://localhost:3600",
+  "at": "2026-12-30T09:41:20.482Z",
+  "combos": {
+    "1440-empty": {
+      "state": "empty",
+      "text": "YOUR PORTFOLIO LAB No holdings saved yet. Add positions in the Lab to see value, holding-period return and the day's P&L here. Open Portfolio Lab →",
+      "overflowX": 0,
+      "pageErrors": 0,
+      "axe": []
+    },
+    "1440-saved": {
+      "state": "priced",
+      "text": "YOUR PORTFOLIO LAB · 1 HOLDING · TCS 100% ₹25003 +25.01% HPR +₹296.00 today Diagnose → Figures from your saved holdings and observed prices. Holding-period return is not annualised.",
+      "overflowX": 0,
+      "pageErrors": 0,
+      "axe": []
+    },
+    "390-empty": {
+      "state": "empty",
+      "text": "YOUR PORTFOLIO LAB No holdings saved yet. Add positions in the Lab to see value, holding-period return and the day's P&L here. Open Portfolio Lab →",
+      "overflowX": 0,
+      "pageErrors": 0,
+      "axe": []
+    },
+    "390-saved": {
+      "state": "priced",
+      "text": "YOUR PORTFOLIO LAB · 1 HOLDING · TCS 100% ₹25003 +25.01% HPR +₹296.00 today Diagnose → Figures from your saved holdings and observed prices. Holding-period return is not annualised.",
+      "overflowX": 0,
+      "pageErrors": 0,
+      "axe": []
+    }
+  },
+  "fail": [
+    "1440-saved: value not rendered: YOUR PORTFOLIO LAB · 1 HOLDING · TCS 100% ₹25003 +25.01% HPR +₹296.00 today Diagnose → Figures from your saved holdings and observed prices. Holding-period return is not annualised.",
+    "1440-saved: HPR not rendered: YOUR PORTFOLIO LAB · 1 HOLDING · TCS 100% ₹25003 +25.01% HPR +₹296.00 today Diagnose → Figures from your saved holdings and observed prices. Holding-period return is not annualised.",
+    "390-saved: value not rendered: YOUR PORTFOLIO LAB · 1 HOLDING · TCS 100% ₹25003 +25.01% HPR +₹296.00 today Diagnose → Figures from your saved holdings and observed prices. Holding-period return is not annualised.",
+    "390-saved: HPR not rendered: YOUR PORTFOLIO LAB · 1 HOLDING · TCS 100% ₹25003 +25.01% HPR +₹296.00 today Diagnose → Figures from your saved holdings and observed prices. Holding-period return is not annualised."
+  ]
+}

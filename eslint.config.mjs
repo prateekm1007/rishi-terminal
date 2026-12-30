@@ -143,6 +143,21 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    // v8.1 Phase -1 (2026-12-30): CommonJS files use require() by definition.
+    // eslint-config-next's TS plugin set registers
+    // @typescript-eslint/no-require-imports (error) across the tree and it
+    // fires on every `require("playwright")` in the Phase -1 measurement
+    // scripts (scripts/phase-minus-one/*.cjs) and the existing
+    // scripts/ci/clockShift.cjs — 13 errors that fail the lint gate on a
+    // docs-only PR. require() IS the CommonJS module system; the rule exists
+    // to stop ESM/TS files from importing CJS at runtime. Scope the off to
+    // `*.cjs` only — no rule is downgraded anywhere else (C5: no weakening).
+    files: ["**/*.cjs"],
+    rules: {
+      "@typescript-eslint/no-require-imports": "off",
+    },
+  },
+  {
     // R4 (round 2) + N9 (round 3): cleared directories — no-explicit-any
     // is an ERROR here. hooks/** and scripts/** were cleared to zero
     // `any` in N9 (typed caches, typed snapshot rows, unknown-narrowing

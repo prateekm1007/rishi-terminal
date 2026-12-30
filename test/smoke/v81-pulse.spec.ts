@@ -87,11 +87,12 @@ test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
     await expect(it).toContainText("-5.40%");
   });
 
-  test("the nine-field registry drawer lists the Pulse derived metrics — never the empty state", async ({ page }) => {
+  test("the nine-field registry (QA fragment #metric-registry) lists the Pulse derived metrics — never the empty state", async ({ page }) => {
     await acceptDisclaimer(page);
-    await page.goto("/pulse?tab=overview", { waitUntil: "domcontentloaded" });
+    // v8.7 §07: the raw registry is internal tooling — no shell button. QA opens
+    // the page's own published entries through the #metric-registry URL fragment.
+    await page.goto("/pulse?tab=overview#metric-registry", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(600);
-    await page.locator("[data-shell-registry]").click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     for (const id of ["pulse.yield.2s10s", "pulse.yield.inUs10y", "pulse.rotation.board", "pulse.lens.reads", "pulse.fx.sensitivity"]) {

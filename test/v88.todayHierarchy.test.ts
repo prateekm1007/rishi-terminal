@@ -143,7 +143,16 @@ describe("v88 — ONE identity block", () => {
   });
 
   it("(a) one as-of line: the identity block renders once, with the state chip and ONE source disclosure", () => {
-    const html = renderToday();
+    // The as-of line formats the live clock's IST date, so the render is pinned to
+    // a fixed instant (CI ran this after 18:30Z = midnight IST and the literal
+    // 2026-12-30 rolled over); a frozen clock keeps the assertion date-independent.
+    vi.useFakeTimers({ now: Date.parse("2026-12-30T10:00:00Z"), toFake: ["Date"] });
+    let html = "";
+    try {
+      html = renderToday();
+    } finally {
+      vi.useRealTimers();
+    }
     expect(count(html, "data-today-identity")).toBe(1);
     expect(count(html, "data-today-subtitle")).toBe(1);
     expect(html).toContain('data-badge-kind="DELAYED"');

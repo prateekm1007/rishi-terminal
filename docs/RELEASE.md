@@ -5,7 +5,8 @@
 | | Development | Staging | Production |
 |---|---|---|---|
 | Supabase project | local / any scratch | **none** — `BLOCKED: staging Supabase project` (founder dashboard task; see status below) | `mwkreqcbgpjqcpctwllf` |
-| Vercel | `vercel dev` | `rishi-terminal-staging` project — **git-created deployments suspended repo-side** (`scripts/ci/vercel-ignore.sh`; see Deployment budget below) | `rishi-terminal.vercel.app` |
+| Vercel | `vercel dev` | `rishi-terminal-staging` project — **git-created deployments suspended repo-side** (`scripts/ci/vercel-ignore.sh`; see Deployment budget below) | **Not production.** `rishi-terminal.vercel.app` is the legacy host: `vercel.json` 301-redirects every non-`/api` path to the ECS origin (FD-34, 30 Dec 2026). Vercel is a preview/staging surface and is never canonical. |
+| AWS ECS | — | — | **Production (FD-34).** `https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws` (`ap-southeast-2`) — the single canonical origin. `deploy-aws-ecs` on push to `main` builds the Docker image, pushes to ECR and updates the ECS service; `SITE_URL` (`lib/seo/site.ts`) defaults to this origin and drives canonical, `og:url`, every sitemap `<loc>` and the robots `Sitemap:` line. |
 | Payments | none | none — payments retired | none — payments retired (410 Gone; no Razorpay keys) |
 | Cron | not fired | ingest crons remain configured on the staging host (13:30/13:45 UTC weekdays); endpoints fail closed — staging has no Supabase env | `/api/ingest/snapshot` 13:30 UTC Mon–Fri |
 | Purpose | iterate freely, seed data is fine | integration + auth testing, no real users, **no database until the staging Supabase project exists** | real users, real data |
@@ -63,20 +64,33 @@ Rules that hold across all environments:
   1. Apply any new migrations to the **production** Supabase project
      (Dashboard SQL editor with the migration file, or Management API).
   2. Verify: `npx tsx scripts/pipelineStatus.ts` shows no TABLE-MISSING.
-  3. Promote the Vercel deployment (prod env points at the production
-     project).
-- Post-deploy check:
+  3. Push to `main` triggers the `deploy-aws-ecs` workflow (Docker image →
+     ECR → ECS service update). **ECS is production (FD-34)**; there is no
+     Vercel promotion step any more — Vercel builds previews only and its
+     legacy host 301s to the ECS origin.
+- Post-deploy check (the deployed SHA must equal the `main` HEAD):
   ```bash
-  curl -s https://rishi-terminal.vercel.app/api/health | jq .
+  curl -s https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/api/version | jq -r .sha
+  curl -s https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/api/health | jq .
   ```
+- FD-34 canonical acceptance, on the live ECS origin after every deploy:
+  `<link rel="canonical">` and `og:url` carry the ECS origin, `robots.txt`
+  `Sitemap:` and every `sitemap.xml` `<loc>` carry the ECS origin, and the
+  rendered head contains no `vercel.app`. The legacy host answers `301` to
+  the ECS origin (`test/v81.fd34.canonical.test.ts` pins the contract).
 
 ### Rollback
 
-- **Code:** Vercel instant rollback to the previous deployment.
+- **Code (production = ECS, FD-34):** revert the commit on `main` (the `deploy-aws-ecs` workflow redeploys the reverted SHA) or re-run the workflow on the last known-good `main` SHA; confirm with `/api/version`. Vercel's instant rollback now covers previews only — it no longer reaches production.
 - **Schema:** migrations are append-only and additive; rollbacks do not
   revert DDL. A schema bug is fixed forward with a new migration.
 
 ## Deployment budget (X1 — added 2026-10-03)
+
+> **Scope since FD-34 (30 Dec 2026):** this budget governs Vercel **preview /
+> staging** builds only. Production deploys run through the `deploy-aws-ecs`
+> workflow and are paced by the C8 cadence gate in CI, not by Vercel quota.
+  The entries below are the historical ledger and are kept verbatim.
 
 The account runs on the **Vercel Hobby plan**. Observed limits and behavior
 (all verified on 2026-10-03, raw evidence in the Round-10/12 worklog and

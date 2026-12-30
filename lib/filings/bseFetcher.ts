@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/site';
 /**
  * lib/filings/bseFetcher — D4B-BSE: the BSE filings fetcher (boundary
  * component of the D4 filings-evidence stack).
@@ -92,8 +93,7 @@ export function bseFetchEnabled(): boolean {
  *  fetchers pre-date this rule; this filings fetcher does not copy
  *  them — a scraper that lies about what it is cannot honestly cite
  *  the document it fetched). */
-export const BSE_FETCH_USER_AGENT =
-  "RishiTerminal/1.0 (+https://rishi-terminal.vercel.app; contact via repo)" as const;
+export const BSE_FETCH_USER_AGENT = `RishiTerminal/1.0 (+${SITE_URL}; contact via repo)`;
 
 /** Bounded timeout — AbortSignal.timeout, the pattern from
  *  scripts/ci/duplicatePRGate.mjs (30 s there; a filing document over a

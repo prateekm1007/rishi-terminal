@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/site';
 import { NextResponse } from "next/server";
 
 /**
@@ -43,7 +44,7 @@ async function fetchHistory1M(base: string, symbol: string): Promise<ChartPoint[
 
 export async function GET(req: Request) {
   try {
-    const base = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://rishi-terminal.vercel.app';
+    const base = process.env.NEXT_PUBLIC_BASE_URL ?? SITE_URL;
 
     const [nifty, sensex, bank] = await Promise.all([
       fetchHistory1M(base, 'NIFTY50'),

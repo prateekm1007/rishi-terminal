@@ -1,3 +1,4 @@
+import { SITE_URL, LEGACY_VERCEL_ORIGIN } from "../../lib/seo/site";
 /**
  * T16 smoke: the four core surfaces render (against `npm run start`).
  * Run: npx playwright install chromium && npx playwright test
@@ -104,17 +105,21 @@ test.describe("smoke — core surfaces", () => {
     await page.goto("/");
     // Next (trailingSlash: false) normalizes the root canonical without a
     // trailing slash — assert the emitted form, not a hand-written one.
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-      "href",
-      "https://rishi-terminal.vercel.app"
-    );
+    // FD-34: the ECS origin (lib/seo/site SITE_URL) is the ONE canonical
+    // origin; the legacy Vercel host must never be canonical again. The
+    // assertion reads the same constant the app renders from, so a future
+    // SITE_URL change (custom domain) moves both together.
+    expect(SITE_URL).not.toBe(LEGACY_VERCEL_ORIGIN);
+    const homeCanonical = page.locator('link[rel="canonical"]');
+    await expect(homeCanonical).toHaveAttribute("href", SITE_URL);
+    await expect(homeCanonical).not.toHaveAttribute("href", LEGACY_VERCEL_ORIGIN);
     await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
-    await expect(page.locator('meta[property="og:url"]')).toHaveCount(1);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", SITE_URL);
 
     await page.goto("/stock/RELIANCE");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
-      "https://rishi-terminal.vercel.app/stock/RELIANCE"
+      `${SITE_URL}/stock/RELIANCE`
     );
     await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
   });

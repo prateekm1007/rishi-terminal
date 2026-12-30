@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/site';
 /**
  * lib/filings/transport — HTTP for the filings worker (D4B).
  *
@@ -14,7 +15,7 @@ const ALLOWED_HOSTS: ReadonlySet<string> = new Set([
 ]);
 
 const HEADERS = {
-  "User-Agent": "RishiTerminal-FilingsIngest/1.0 (+https://rishi-terminal.vercel.app)",
+  "User-Agent": `RishiTerminal-FilingsIngest/1.0 (+${SITE_URL})`,
   Accept: "application/json, application/pdf, application/xml, */*",
   Referer: "https://www.nseindia.com/",
 } as const;

@@ -21,5 +21,24 @@
       "path": "/api/alerts/evaluate",
       "schedule": "0 11 * * 1-5"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "rishi-terminal.vercel.app"
+        }
+      ],
+      "missing": [
+        {
+          "type": "path",
+          "value": "/api/(.*)"
+        }
+      ],
+      "destination": "https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/$1",
+      "permanent": true
+    }
   ]
 }

@@ -15,7 +15,8 @@ import { generateMetadata as cryptoMeta } from "@/app/crypto/[symbol]/page";
 import { generateMetadata as commodityMeta } from "@/app/commodities/[symbol]/page";
 import { generateMetadata as forexMeta } from "@/app/forex/[pair]/page";
 
-const SITE = "https://rishi-terminal.vercel.app";
+// FD-34: the canonical origin is the ONE constant (ECS), never a literal host
+import { SITE_URL as SITE } from "../lib/seo/site";
 
 describe("MUST FAIL PRE-U5: per-asset canonical and OG metadata", () => {
   it("crypto/BTC names the asset and carries its own canonical + og:url", async () => {

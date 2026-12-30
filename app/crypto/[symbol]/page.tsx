@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/site';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { CRYPTO_ASSETS } from '../../../data/crypto';
@@ -11,7 +12,6 @@ import { ProDetails } from '@/components/storybook/ProDetails';
 // knowledge-graph strings) arrive as RSC props — see the homepage's note
 // in app/page.tsx.
 
-const SITE = 'https://rishi-terminal.vercel.app';
 
 // U5 (founder round 6): per-asset canonical + Open Graph — /crypto/BTC was
 // canonicalised to /crypto and its og:url was the site root. Each asset now
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ symbol: s
   }
   const title = `${asset.name} (${asset.symbol}) — 3 crypto Rishi consensus | Rishi Terminal`;
   const description = `${asset.name} (${asset.symbol}) through three crypto Rishi lenses — heuristic reference scores, reference price and on-chain analytics, labelled per field.`;
-  const url = `${SITE}/crypto/${asset.symbol}`;
+  const url = `${SITE_URL}/crypto/${asset.symbol}`;
   return {
     title,
     description,

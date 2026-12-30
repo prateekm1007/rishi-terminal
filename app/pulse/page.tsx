@@ -33,7 +33,10 @@ import { FxShockSlider } from '../../components/pulse/FxShockSlider';
 import { lensTakeaway, type LensContext } from '../../lib/pulse/lens';
 import { LENS_LABEL, parseLensKey, type LensKey } from '../../lib/economistLens';
 import { pctOrDash } from '../../lib/storybook/facts';
-import type { QuoteLike } from '../../lib/pulse/yieldCurve';
+import { buildYieldCurve, type QuoteLike } from '../../lib/pulse/yieldCurve';
+import { buildRrgBoard } from '../../lib/pulse/rrg';
+import { pulseRegistryEntries } from '../../lib/pulse/registry';
+import { useMetricRegistryPublisher } from '../../components/v81/registryStore';
 
 import {
   CURRENCY_SENSITIVITY as CURRENCY_SENSITIVITY_HI,
@@ -528,6 +531,25 @@ export default function MarketPulsePage() {
     // the yield tenors come from the yield fetch, not the main symbol list — read the value from that quote
     safeNum(yieldQuotes?.['US10Y']?.price) !== null ? `US 10Y ${safeNum(yieldQuotes?.['US10Y']?.price)!.toFixed(2)}%` : null,
   ].filter(Boolean).join(' · ');
+  // Nine-field registry (PDF p.5): the derived metrics this page renders, built from the SAME
+  // plotted points and payloads so the shell's registry drawer cannot disagree with the page.
+  const breadthStamp = typeof breadth?.generatedAt === 'string' ? breadth.generatedAt : null;
+  const registryEntries = useMemo(
+    () =>
+      pulseRegistryEntries({
+        curve: buildYieldCurve(yieldQuotes, nowMs),
+        rotation: {
+          placed: buildRrgBoard({ sectors: sectorRows, benchmark: benchRow })?.points.length ?? 0,
+          benchmark: benchRow ? 'NIFTY 50' : null,
+          observedAt: breadthStamp,
+        },
+        lensStamps: [yieldQuotes?.['US10Y']?.observedAt, yieldQuotes?.['US2Y']?.observedAt, live('USD/INR')?.observedAt, breadthStamp],
+      }),
+    // sectorRows derives from breadth; live() reads prices — both are covered by these deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [yieldQuotes, nowMs, sectorRows, benchRow, breadthStamp, prices],
+  );
+  useMetricRegistryPublisher(registryEntries);
   const fxBase = safeNum(live('USD/INR')?.price ?? live('USD/INR')?.last);
   const breadthStatus = (() => {
     if (!breadth) return 'CACHED';

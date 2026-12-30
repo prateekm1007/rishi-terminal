@@ -4,6 +4,8 @@ import { LENS_ORDER, isLensKey, parseLensKey } from "../lib/economistLens";
 import { buildRrgBoard, rrgProxyPoint, rrgQuadrantLabel, RRG_LIMITATION } from "../lib/pulse/rrg";
 import { buildYieldCurve, yieldPoint, YIELD_FRESHNESS_MS } from "../lib/pulse/yieldCurve";
 import { fxShock, fxSectorImpact, clampShock, FX_SHOCK_RANGE } from "../lib/pulse/fxShock";
+import { pulseRegistryEntries, weakestState, PULSE_METRIC_VERSION } from "../lib/pulse/registry";
+import { METRIC_REGISTRY_FIELDS } from "../lib/lab/metricRegistry";
 
 const NOW = Date.parse("2026-12-30T04:00:00Z");
 
@@ -212,5 +214,74 @@ describe("v8.1 USD/INR shock slider (lib/pulse/fxShock.ts)", () => {
     expect(r.baseUsdInr).toBeNull();
     expect(r.impacts).toHaveLength(3);
     expect(fxSectorImpact(matrix[0], 0).direction).toBe("neutral");
+  });
+});
+
+describe("v8.1 nine-field registry entries for Economy Plus (lib/pulse/registry.ts)", () => {
+  const quotes = {
+    US2Y: { price: 4.85, status: "CACHED", source: "fred-csv", observedAt: "2026-12-29" },
+    US10Y: { price: 5.04, status: "CACHED", source: "fred-csv", observedAt: "2026-12-28" },
+    IN10YS: { price: 6.84, status: "CACHED", source: "yahoo-etf-proxy", observedAt: "2026-08-01T00:00:00+00:00" },
+  };
+  const base = { rotation: { placed: 4, benchmark: "NIFTY 50", observedAt: "2026-12-30T03:59:00Z" }, lensStamps: ["2026-12-28", "2026-12-30T03:59:00Z"] } as const;
+
+  it("publishes the five derived metrics, each with all nine fields", () => {
+    const entries = pulseRegistryEntries({ curve: buildYieldCurve(quotes, NOW), ...base });
+    expect(entries.map((e) => e.metric_id)).toEqual(["pulse.yield.2s10s", "pulse.yield.inUs10y", "pulse.rotation.board", "pulse.lens.reads", "pulse.fx.sensitivity"]);
+    for (const e of entries) {
+      for (const f of METRIC_REGISTRY_FIELDS) expect(e, `${e.metric_id} missing ${f}`).toHaveProperty(f);
+      expect(e.version).toBe(PULSE_METRIC_VERSION);
+      expect(e.limitations.length).toBeGreaterThan(10);
+    }
+  });
+
+  it("a spread is only as current as its oldest input: the weakest input state governs", () => {
+    const entries = pulseRegistryEntries({ curve: buildYieldCurve(quotes, NOW), ...base });
+    const twoS = entries[0];
+    expect(twoS.status).toEqual({ state: "CACHED", derived: true });
+    expect(twoS.as_of).toBe("2026-12-28"); // the older of 12-28 and 12-29 governs
+    expect(twoS.confidence).toEqual({ inputs_observed_pct: 100 });
+    // IN 10Y was observed in August → STALE, and the spread inherits it
+    expect(entries[1].status.state).toBe("STALE");
+    expect(entries[1].as_of).toBe("2026-08-01T00:00:00+00:00");
+    expect(entries[1].source).toBe("yahoo-etf-proxy / fred-csv");
+  });
+
+  it("a metric whose input was not observed is published as UNAVAILABLE, never dropped or zero-filled", () => {
+    const entries = pulseRegistryEntries({ curve: buildYieldCurve({ US10Y: quotes.US10Y }, NOW), ...base });
+    expect(entries[0].status).toEqual({ state: "UNAVAILABLE", derived: true });
+    expect(entries[0].confidence).toEqual({ inputs_observed_pct: 50 });
+    expect(entries[1].status.state).toBe("UNAVAILABLE");
+    const none = pulseRegistryEntries({ curve: buildYieldCurve(null, NOW), ...base });
+    expect(none[0].as_of).toBe("not observed");
+    expect(none[0].source).toBe("quote surface /api/prices");
+  });
+
+  it("the rotation board is SIMULATED when sectors are placed and UNAVAILABLE when none are", () => {
+    const placed = pulseRegistryEntries({ curve: buildYieldCurve(quotes, NOW), ...base })[2];
+    expect(placed.status).toEqual({ state: "SIMULATED", derived: true });
+    expect(placed.limitations).toContain("Not a true RRG");
+    expect(placed.confidence).toEqual({ sectors_placed: 4 });
+    expect(placed.as_of).toBe("2026-12-30T03:59:00Z");
+    const empty = pulseRegistryEntries({ curve: buildYieldCurve(quotes, NOW), rotation: { placed: 0, benchmark: null, observedAt: null }, lensStamps: [] })[2];
+    expect(empty.status.state).toBe("UNAVAILABLE");
+    expect(empty.as_of).toBe("not observed");
+  });
+
+  it("the lens reads are always SIMULATED and the editorial FX matrix is REFERENCE with an unsourced stamp", () => {
+    const [, , , lens, fx] = pulseRegistryEntries({ curve: buildYieldCurve(quotes, NOW), ...base });
+    expect(lens.status).toEqual({ state: "SIMULATED", derived: true });
+    expect(lens.limitations).toContain("not a real person's view");
+    expect(lens.as_of).toBe("2026-12-28");
+    expect(fx.status).toEqual({ state: "REFERENCE", derived: false });
+    expect(fx.as_of).toBe("not sourced");
+    expect(fx.limitations).toContain("not a measured elasticity");
+  });
+
+  it("orders the seven states from freshest to weakest", () => {
+    expect(weakestState(["LIVE", "CACHED", "DELAYED"])).toBe("CACHED");
+    expect(weakestState(["CACHED", "STALE"])).toBe("STALE");
+    expect(weakestState(["STALE", "UNAVAILABLE"])).toBe("UNAVAILABLE");
+    expect(weakestState([])).toBe("LIVE");
   });
 });

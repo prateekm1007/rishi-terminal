@@ -84,6 +84,21 @@ test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
     await expect(it).toContainText("-5.40%");
   });
 
+  test("the nine-field registry drawer lists the Pulse derived metrics — never the empty state", async ({ page }) => {
+    await acceptDisclaimer(page);
+    await page.goto("/pulse?tab=overview", { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(600);
+    await page.locator("[data-shell-registry]").click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    for (const id of ["pulse.yield.2s10s", "pulse.yield.inUs10y", "pulse.rotation.board", "pulse.lens.reads", "pulse.fx.sensitivity"]) {
+      await expect(dialog.locator(`[data-metric-id="${id}"]`), `registry entry ${id}`).toHaveCount(1);
+    }
+    await expect(dialog.locator("[data-registry-empty]")).toHaveCount(0);
+    // the rotation board has no sector payload in this environment → its entry says so
+    await expect(dialog.locator('[data-metric-id="pulse.rotation.board"]')).toContainText("UNAVAILABLE");
+  });
+
   test("the yield curve and breadth never render a fabricated point without a payload", async ({ page }) => {
     await acceptDisclaimer(page);
     await page.route(/\/api\/prices\?symbols=/, (route) => route.fulfill({ status: 500, body: "{}" }));

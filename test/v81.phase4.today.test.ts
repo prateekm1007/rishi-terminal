@@ -78,7 +78,9 @@ describe('The Ask bar hands the question to the shell’s ONE Ask Rishi sheet', 
     const panel = read('components/dashboard/TodayPanel.tsx');
     expect(panel).toMatch(/<TodayAskBar chips=\{askChips\} \/>/);
     expect(panel).toMatch(/usdInr\.value !== "—" \? usdInr\.value : null/);
-    expect(panel).toMatch(/changePct: movers\.snapshot\?\.pick\?\.changePct \?\? null/);
+    expect(panel).toMatch(/pick && pick\.symbol && !movers\.stale \? \{ symbol: pick\.symbol, changePct: movers\.snapshot\?\.pick\?\.changePct \?\? null \} : null/);
+    // A stale snapshot loses every "today" claim — the hero's static copy included (P0 render rule).
+    expect(read('components/dashboard/p1/TodayAskBar.tsx')).not.toMatch(/today's/i);
   });
 
   it('the shell opens its sheet prefilled from the ask store; the plain Ask Rishi button still opens it empty', () => {

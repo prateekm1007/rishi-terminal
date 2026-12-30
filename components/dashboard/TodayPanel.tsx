@@ -92,7 +92,8 @@ export function TodayPanel({
   // drops when unobserved; the stress-test chip needs no observation.
   const usdInr = tickerRowFace(initialPrices?.["USD/INR"], { usd: false });
   const askChips = buildAskChips({
-    pick: pick && pick.symbol ? { symbol: pick.symbol, changePct: movers.snapshot?.pick?.changePct ?? null } : null,
+    // A STALE movers snapshot carries the last session's move — never a "today" chip.
+    pick: pick && pick.symbol && !movers.stale ? { symbol: pick.symbol, changePct: movers.snapshot?.pick?.changePct ?? null } : null,
     heroClauses: hero.clauses.map((c) => c.text),
     usdInrValue: usdInr.value && usdInr.value !== "—" ? usdInr.value : null,
   });

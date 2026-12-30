@@ -33,7 +33,7 @@ export function TodayAskBar({ chips }: { chips: readonly AskChip[] }) {
               submit();
             }
           }}
-          placeholder="Ask Rishi: explain today's move, a stock, a macro theme, or your book…"
+          placeholder="Ask Rishi: explain a market move, a stock, a macro theme, or your book…"
           aria-label="Ask Rishi"
         />
         <button type="button" className="btn-primary" onClick={submit} disabled={!canAsk} data-today-ask-submit>

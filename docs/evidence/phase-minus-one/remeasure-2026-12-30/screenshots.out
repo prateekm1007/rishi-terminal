@@ -1,0 +1,705 @@
+[
+  {
+    "route": "/",
+    "width": 390,
+    "theme": "light",
+    "file": "home-390-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/",
+    "width": 390,
+    "theme": "dark",
+    "file": "home-390-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/",
+    "width": 768,
+    "theme": "light",
+    "file": "home-768-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/",
+    "width": 768,
+    "theme": "dark",
+    "file": "home-768-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/",
+    "width": 1440,
+    "theme": "light",
+    "file": "home-1440-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/",
+    "width": 1440,
+    "theme": "dark",
+    "file": "home-1440-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/lab",
+    "width": 390,
+    "theme": "light",
+    "file": "lab-390-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/lab",
+    "width": 390,
+    "theme": "dark",
+    "file": "lab-390-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/lab",
+    "width": 768,
+    "theme": "light",
+    "file": "lab-768-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/lab",
+    "width": 768,
+    "theme": "dark",
+    "file": "lab-768-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/lab",
+    "width": 1440,
+    "theme": "light",
+    "file": "lab-1440-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/lab",
+    "width": 1440,
+    "theme": "dark",
+    "file": "lab-1440-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/pulse",
+    "width": 390,
+    "theme": "light",
+    "file": "pulse-390-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/pulse",
+    "width": 390,
+    "theme": "dark",
+    "file": "pulse-390-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/pulse",
+    "width": 768,
+    "theme": "light",
+    "file": "pulse-768-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/pulse",
+    "width": 768,
+    "theme": "dark",
+    "file": "pulse-768-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/pulse",
+    "width": 1440,
+    "theme": "light",
+    "file": "pulse-1440-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/pulse",
+    "width": 1440,
+    "theme": "dark",
+    "file": "pulse-1440-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/pulse/markets",
+    "width": 390,
+    "theme": "light",
+    "file": "pulse_markets-390-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/pulse/markets",
+    "width": 390,
+    "theme": "dark",
+    "file": "pulse_markets-390-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/pulse/markets",
+    "width": 768,
+    "theme": "light",
+    "file": "pulse_markets-768-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/pulse/markets",
+    "width": 768,
+    "theme": "dark",
+    "file": "pulse_markets-768-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/pulse/markets",
+    "width": 1440,
+    "theme": "light",
+    "file": "pulse_markets-1440-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/pulse/markets",
+    "width": 1440,
+    "theme": "dark",
+    "file": "pulse_markets-1440-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/stocks",
+    "width": 390,
+    "theme": "light",
+    "file": "stocks-390-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/stocks",
+    "width": 390,
+    "theme": "dark",
+    "file": "stocks-390-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/stocks",
+    "width": 768,
+    "theme": "light",
+    "file": "stocks-768-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/stocks",
+    "width": 768,
+    "theme": "dark",
+    "file": "stocks-768-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/stocks",
+    "width": 1440,
+    "theme": "light",
+    "file": "stocks-1440-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/stocks",
+    "width": 1440,
+    "theme": "dark",
+    "file": "stocks-1440-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/rishis",
+    "width": 390,
+    "theme": "light",
+    "file": "rishis-390-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/rishis",
+    "width": 390,
+    "theme": "dark",
+    "file": "rishis-390-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/rishis",
+    "width": 768,
+    "theme": "light",
+    "file": "rishis-768-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/rishis",
+    "width": 768,
+    "theme": "dark",
+    "file": "rishis-768-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/rishis",
+    "width": 1440,
+    "theme": "light",
+    "file": "rishis-1440-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/rishis",
+    "width": 1440,
+    "theme": "dark",
+    "file": "rishis-1440-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/news",
+    "width": 390,
+    "theme": "light",
+    "file": "news-390-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/news",
+    "width": 390,
+    "theme": "dark",
+    "file": "news-390-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/news",
+    "width": 768,
+    "theme": "light",
+    "file": "news-768-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/news",
+    "width": 768,
+    "theme": "dark",
+    "file": "news-768-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/news",
+    "width": 1440,
+    "theme": "light",
+    "file": "news-1440-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/news",
+    "width": 1440,
+    "theme": "dark",
+    "file": "news-1440-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/crypto",
+    "width": 390,
+    "theme": "light",
+    "file": "crypto-390-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/crypto",
+    "width": 390,
+    "theme": "dark",
+    "file": "crypto-390-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/crypto",
+    "width": 768,
+    "theme": "light",
+    "file": "crypto-768-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/crypto",
+    "width": 768,
+    "theme": "dark",
+    "file": "crypto-768-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/crypto",
+    "width": 1440,
+    "theme": "light",
+    "file": "crypto-1440-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/crypto",
+    "width": 1440,
+    "theme": "dark",
+    "file": "crypto-1440-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/forex",
+    "width": 390,
+    "theme": "light",
+    "file": "forex-390-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/forex",
+    "width": 390,
+    "theme": "dark",
+    "file": "forex-390-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/forex",
+    "width": 768,
+    "theme": "light",
+    "file": "forex-768-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/forex",
+    "width": 768,
+    "theme": "dark",
+    "file": "forex-768-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/forex",
+    "width": 1440,
+    "theme": "light",
+    "file": "forex-1440-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/forex",
+    "width": 1440,
+    "theme": "dark",
+    "file": "forex-1440-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/commodities",
+    "width": 390,
+    "theme": "light",
+    "file": "commodities-390-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/commodities",
+    "width": 390,
+    "theme": "dark",
+    "file": "commodities-390-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/commodities",
+    "width": 768,
+    "theme": "light",
+    "file": "commodities-768-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/commodities",
+    "width": 768,
+    "theme": "dark",
+    "file": "commodities-768-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/commodities",
+    "width": 1440,
+    "theme": "light",
+    "file": "commodities-1440-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/commodities",
+    "width": 1440,
+    "theme": "dark",
+    "file": "commodities-1440-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/bonds",
+    "width": 390,
+    "theme": "light",
+    "file": "bonds-390-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/bonds",
+    "width": 390,
+    "theme": "dark",
+    "file": "bonds-390-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/bonds",
+    "width": 768,
+    "theme": "light",
+    "file": "bonds-768-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/bonds",
+    "width": 768,
+    "theme": "dark",
+    "file": "bonds-768-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/bonds",
+    "width": 1440,
+    "theme": "light",
+    "file": "bonds-1440-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/bonds",
+    "width": 1440,
+    "theme": "dark",
+    "file": "bonds-1440-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/alerts",
+    "width": 390,
+    "theme": "light",
+    "file": "alerts-390-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/alerts",
+    "width": 390,
+    "theme": "dark",
+    "file": "alerts-390-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/alerts",
+    "width": 768,
+    "theme": "light",
+    "file": "alerts-768-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/alerts",
+    "width": 768,
+    "theme": "dark",
+    "file": "alerts-768-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/alerts",
+    "width": 1440,
+    "theme": "light",
+    "file": "alerts-1440-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/alerts",
+    "width": 1440,
+    "theme": "dark",
+    "file": "alerts-1440-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/pricing",
+    "width": 390,
+    "theme": "light",
+    "file": "pricing-390-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/pricing",
+    "width": 390,
+    "theme": "dark",
+    "file": "pricing-390-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/pricing",
+    "width": 768,
+    "theme": "light",
+    "file": "pricing-768-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/pricing",
+    "width": 768,
+    "theme": "dark",
+    "file": "pricing-768-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  },
+  {
+    "route": "/pricing",
+    "width": 1440,
+    "theme": "light",
+    "file": "pricing-1440-light.png",
+    "status": "ok",
+    "themeActual": "emerald-light",
+    "overflow": null
+  },
+  {
+    "route": "/pricing",
+    "width": 1440,
+    "theme": "dark",
+    "file": "pricing-1440-dark.png",
+    "status": "ok",
+    "themeActual": "emerald-dark",
+    "overflow": null
+  }
+]
+exit=0

@@ -17,6 +17,7 @@ import { useLanguage } from '../../lib/language';
 import { fetchHistoryPoints } from '@/components/lab/helpers';
 import { tensionWord, rishiShortName, spreadLabel, compareMarketCapCr, compareFcfYieldPct, selectSectorPeers, positiveOrNull, explicitOrNull } from '@/components/lab/compareMatrixFormat';
 import type { HistoryPoint } from '@/components/lab/helpers';
+import { disagreementIndex as maxMinSpread } from '@/lib/lab/frameworkRows';
 import {
   RadarChart,
   Radar,
@@ -356,6 +357,17 @@ export default function CompareTab({ rows }: Props) {
     // because the filter above already proved the type — with the filter
     // typed, no coalesce can creep back in and re-introduce a fake zero.
     return Math.round(observed.reduce((s: number, e: { tensionSpread: number }) => s + e.tensionSpread, 0) / observed.length);
+  }, [enriched]);
+
+  // v8.1 (PDF p.2 defect #4, p.8): the Disagreement Index is max − min over
+  // each stock's own per-framework scores — computed directly, so it is never
+  // "unavailable" above an observed spread. The legacy average tension below
+  // is kept as its own labelled figure.
+  const frameworkSpreads = useMemo(() => {
+    return enriched.map((e: { symbol: string; scores: { score?: number | null }[] }) => {
+      const nums = (e.scores ?? []).map((r) => r.score).filter((n): n is number => typeof n === 'number' && Number.isFinite(n));
+      return { symbol: e.symbol, spread: nums.length >= 2 ? maxMinSpread(nums) : null, frameworks: nums.length };
+    });
   }, [enriched]);
 
   // Build dynamic Rishi list from actual scores
@@ -1194,12 +1206,15 @@ export default function CompareTab({ rows }: Props) {
         </div>
       )}
       {symbols.length > 1 && (
-        <div style={{ ...cardStyle, display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+        <div style={{ ...cardStyle, display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }} data-compare-disagreement>
           <div>
-            <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 1 }}>{t("compare.disagreementIndex")}</div>
-            <div style={{ fontSize: 22, fontWeight: 900, fontFamily: 'monospace', color: typeof disagreementIndex !== 'number' ? 'var(--text-muted)' : disagreementIndex > 60 ? 'var(--neg-fg)' : disagreementIndex > 30 ? 'var(--accent)' : 'var(--accent)' }}>
-              {typeof disagreementIndex === 'number' ? disagreementIndex : '—'}
-              <span style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 4 }}>{typeof disagreementIndex === 'number' ? '/100' : 'not observed'}</span>
+            <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 1 }}>{t("compare.disagreementIndex")} · max − min over framework scores</div>
+            <div data-disagreement-maxmin style={{ fontSize: 22, fontWeight: 900, fontFamily: 'monospace', color: frameworkSpreads[0]?.spread == null ? 'var(--text-muted)' : frameworkSpreads[0].spread > 60 ? 'var(--neg-fg)' : 'var(--accent)' }}>
+              {frameworkSpreads[0]?.spread ?? '—'}
+              <span style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 4 }}>{frameworkSpreads[0]?.spread == null ? 'not observed' : `pts · ${frameworkSpreads[0].frameworks} frameworks`}</span>
+            </div>
+            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }} data-disagreement-breakdown>
+              {frameworkSpreads.map((f) => `${f.symbol} ${f.spread ?? '—'}`).join(' · ')} · average tension {typeof disagreementIndex === 'number' ? disagreementIndex : '—'}
             </div>
           </div>
           <div style={{ flex: 1, minWidth: 200 }}>

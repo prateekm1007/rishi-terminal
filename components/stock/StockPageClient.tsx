@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useState, useEffect, useCallback } from 'react';
+import { Suspense, useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -18,6 +18,15 @@ import { verdictsAllowed } from '@/lib/dataQuality';
 import RishiScoreDual            from '../score/RishiScoreDual';
 import { MetricsPanel }           from './MetricsPanel';
 import { PeerComparison }         from './PeerComparison';
+import { AnchorNav, type WorkspaceQuote, type WorkspaceValuation, type WorkspaceVerdict } from './detail/StockWorkspace';
+
+// v8.8 §05: the chart area and right rail load on demand (bundle ratchet E6-02 on
+// /stock/[symbol]); the placeholder reserves its height so nothing shifts.
+const StockChartArea = dynamic(
+  () => import('./detail/StockWorkspace').then((m) => m.StockChartArea),
+  { ssr: false, loading: () => <div className="sd-chart-area-loading" data-sd-chart-area-loading aria-hidden="true" /> },
+);
+import { requestAsk } from '@/components/v81/askStore';
 import { WisdomSidebar }          from './WisdomSidebar';
 import SeedDataBanner             from '../shared/SeedDataBanner';
 import LicencePendingNote         from '../shared/LicencePendingNote'; // FD-26: the licence-pending label on the withheld QVPS
@@ -48,8 +57,6 @@ const chartTabFallback = () => (
     LOADING CHART…
   </div>
 );
-const PriceChart          = dynamic(() => import('./PriceChart').then(m => m.PriceChart), { ssr: false, loading: chartTabFallback });
-const TechnicalIndicators = dynamic(() => import('./TechnicalIndicators').then(m => m.TechnicalIndicators), { ssr: false, loading: chartTabFallback });
 const QuarterlyChart      = dynamic(() => import('./QuarterlyChart').then(m => m.QuarterlyChart), { ssr: false, loading: chartTabFallback });
 const ShareholdingChart   = dynamic(() => import('./ShareholdingChart').then(m => m.ShareholdingChart), { ssr: false, loading: chartTabFallback });
 const BullBearBar         = dynamic(() => import('./BullBearBar').then(m => m.BullBearBar), { ssr: false });
@@ -108,28 +115,52 @@ interface Props {
   hasLedgerVerdict?: boolean;
 }
 
-function normalizeStockTab(raw: string | null): string {
-  const tab = (raw ?? 'overview').toLowerCase();
-  if (tab === 'technicals') return 'technical';
-  return tab;
-}
+/** v8.8 §05: the stock page has no tab workflow any more — legacy `?tab=` links
+ *  (overview, fundamentals, technicals, price-action, wisdom, chat, evidence,
+ *  peers) scroll to the matching section instead, so no inbound link breaks. */
+const LEGACY_TAB_TO_SECTION: Record<string, string> = {
+  overview: 'sd-sec-fundamentals',
+  fundamentals: 'sd-sec-fundamentals',
+  technicals: 'sd-sec-chart',
+  technical: 'sd-sec-chart',
+  'price-action': 'sd-sec-financials',
+  wisdom: 'sd-sec-wisdom',
+  chat: 'sd-sec-chat',
+  evidence: 'sd-sec-evidence',
+  peers: 'sd-sec-peers',
+};
 
 /** Isolated so useSearchParams cannot deopt the stock page's first-byte HTML. */
-function StockTabSync({ onTab }: { onTab: (tab: string) => void }) {
+function LegacyTabScroll() {
   const searchParams = useSearchParams();
-  const tabFromUrl = normalizeStockTab(searchParams.get('tab'));
+  const tab = searchParams.get('tab');
   useEffect(() => {
-    onTab(tabFromUrl);
-  }, [tabFromUrl, onTab]);
+    const id = tab ? LEGACY_TAB_TO_SECTION[tab.toLowerCase()] : undefined;
+    const el = id ? document.getElementById(id) : null;
+    if (el) el.scrollIntoView({ block: 'start' });
+  }, [tab]);
   return null;
 }
 
 export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, eliteGraph, initialQuote, initialPeerPrices, renderedAtMs, parallel, hasLedgerVerdict = false }: Props) {
-  const [activeTab, setActiveTab] = useState('overview');
-  const syncTab = useCallback((tab: string) => {
-    setActiveTab(tab);
-  }, []);
   const [showGraph, setShowGraph] = useState(false);
+  // v8.8: one quote face for the header widget AND the workspace (C36 — one
+  // price per symbol, one basis), built from the props the page already passes.
+  const quote: WorkspaceQuote = useMemo(() => {
+    const r = initialPeerPrices[stock.symbol];
+    if (r && typeof r.price === 'number' && r.price > 0) {
+      return { price: r.price, changeAbs: r.changeAbs ?? null, changePct: r.changePercent24h ?? r.change ?? null, source: r.source ?? null, status: r.status ?? null, observedAt: r.lastUpdated ?? null };
+    }
+    return initialQuote
+      ? { price: initialQuote.price, changeAbs: initialQuote.changeAbs ?? null, changePct: initialQuote.change ?? null, source: initialQuote.source, status: initialQuote.status, observedAt: initialQuote.observedAt }
+      : { price: null, changeAbs: null, changePct: null, source: null, status: null, observedAt: null };
+  }, [initialPeerPrices, stock.symbol, initialQuote]);
+  const valuation: WorkspaceValuation = {
+    pe: resolved?.metrics.pe ?? null,
+    pb: resolved?.metrics.pb ?? null,
+    roe: resolved?.metrics.roe ?? null,
+    de: resolved?.metrics.debtToEquity ?? null,
+  };
   const { t } = useLanguage();
   const { track } = useActivationEvents(); // DEMO-5: the stock_viewed activation event (consent-gated, fail-closed)
 
@@ -154,17 +185,15 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
   // price/metrics/peers surfaces keep rendering (they carry their own
   // provenance labels).
   const allowed = verdictsAllowed(consensus.dataQuality);
+  const scored = verdicts.filter((v) => v.score !== null);
+  const verdictFace: WorkspaceVerdict = {
+    allowed,
+    consensus: consensus.consensus,
+    personaMean: scored.length ? scored.reduce((a, v) => a + (v.score ?? 0), 0) / scored.length : null,
+    personaCount: scored.length,
+    hasLedgerVerdict,
+  };
 
-  const TABS = [
-    { id: 'overview',  label: t('stock.overview'),   desc: t('stock.overviewDesc')   },
-    { id: 'fundamentals', label: 'Fundamentals & Consensus', desc: 'Seed metrics' },
-    { id: 'technical', label: t('stock.technicals'),  desc: t('stock.technicalsDesc') },
-    { id: 'price-action', label: 'Price Action & Indicators', desc: 'Chart and indicators' },
-    { id: 'wisdom',    label: t('stock.rishiWisdom'), desc: t('stock.wisdomDesc')     },
-    { id: 'chat', label: 'Chat', desc: 'Ask a Rishi' },
-    { id: 'evidence', label: 'Evidence', desc: 'Provenance' },
-    { id: 'peers', label: 'Peers', desc: 'Peer comparison' },
-  ];
 
   const scoreColor = (s: number) =>
     s >= 75 ? 'var(--accent)' : s >= 55 ? 'var(--accent)' : s >= 35 ? 'var(--warn-fg)' : 'var(--neg-fg)';
@@ -175,7 +204,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
   return (
     <div className="rishi-page" data-rendered-at={new Date(renderedAtMs).toISOString()}>
       <Suspense fallback={null}>
-        <StockTabSync onTab={syncTab} />
+        <LegacyTabScroll />
       </Suspense>
 
       {/* N3 (round 3): every number on this page (consensus, QVPS, metrics,
@@ -382,56 +411,62 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
         </div>
       </div>
 
-      {/* Tab Content — Row 2 shell sub-tabs own the strip (no duplicate). */}
-      <div className="content-wrapper" style={{ padding: '28px 24px' }}>
-        <div className="stock-detail-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 300px', gap: 24, alignItems: 'start' }}>
-
-          {/* Main Column */}
-          <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
-
-            {activeTab === 'overview' && (
-              <>
-                <div className="wisdom-reveal">
-                  {allowed ? <ConsensusHero consensus={consensus} /> : <NoVerdictRecord />}
-                </div>
-                {!allowed && (
-                  <div className="bento-card" style={{ borderColor: 'var(--warn-border)' }}>
-                    Suppressed: No Consensus Score · No per-Rishi Verdicts · No Council · No QVPS (illustrative seed inputs only).
-                  </div>
-                )}
-                {/* Default Overview is the first-byte surface: Key Metrics
-                    (P/B Ratio, bank "hidden for banks") must SSR here. */}
-                <div className="wisdom-reveal-delay-1">
-                  {resolved ? <MetricsPanel resolved={resolved} /> : null}
-                </div>
-              </>
+      {/* v8.8 §05 — chart-first stock detail workspace. One scroll, distinct
+          sections, anchor navigation; the former look-alike tabs are gone and
+          legacy ?tab= links scroll to the matching section (LegacyTabScroll). */}
+      <div className="content-wrapper" style={{ padding: '8px 24px 28px' }}>
+        <StockChartArea stock={stock} quote={quote} valuation={valuation} verdict={verdictFace} />
+        <AnchorNav />
+        <div className="sd-sections">
+          <section id="sd-sec-fundamentals" className="sd-section" aria-labelledby="sd-h-fundamentals">
+            <div className="sd-sec-head">
+              <div><span className="lbl">1 · Fundamentals</span><h2 id="sd-h-fundamentals">Profitability, leverage &amp; capital efficiency</h2></div>
+            </div>
+            {!allowed && (
+              <div className="bento-card" style={{ borderColor: 'var(--warn-border)' }}>
+                Suppressed: No Consensus Score · No per-Rishi Verdicts · No Council · No QVPS (illustrative seed inputs only).
+              </div>
             )}
+            <div className="wisdom-reveal-delay-1">
+              {allowed && qvpsDual ? <RishiScoreDual dual={qvpsDual} sector={stock.sector} dataQuality={consensus.dataQuality} /> : null}
+              {/* FD-26 (founder default, 11 Oct 2026): the QVPS is a
+                  price-based score — while the licence is pending it is
+                  not produced, and the absent state CARRIES the label. */}
+              {allowed && resolved && !priceScoresPublic() ? <LicencePendingNote /> : null}
+            </div>
+            {/* Default Overview is the first-byte surface: Key Metrics
+                (P/B Ratio, bank "hidden for banks") must SSR here. */}
+            <div className="wisdom-reveal-delay-1">
+              {resolved ? <MetricsPanel resolved={resolved} /> : null}
+            </div>
+          </section>
 
-            {activeTab === 'fundamentals' && (
-              <>
-                <div className="wisdom-reveal">
-                  {allowed ? <ConsensusHero consensus={consensus} /> : <NoVerdictRecord />}
-                </div>
-                {!allowed && (
-                  <div className="bento-card" style={{ borderColor: 'var(--warn-border)' }}>
-                    Suppressed: No Consensus Score · No per-Rishi Verdicts · No Council · No QVPS (illustrative seed inputs only).
-                  </div>
-                )}
+          <div className="sd-two-col">
+            <section id="sd-sec-financials" className="sd-section" aria-labelledby="sd-h-financials">
+              <div className="sd-sec-head"><div><span className="lbl">2 · Financials</span><h2 id="sd-h-financials">Quarterly performance</h2></div></div>
+              <QuarterlyChart symbol={stock.symbol} />
+            </section>
+            <section id="sd-sec-shareholding" className="sd-section" aria-labelledby="sd-h-shareholding">
+              <div className="sd-sec-head"><div><span className="lbl">3 · Shareholding</span><h2 id="sd-h-shareholding">Ownership structure</h2></div></div>
+              <ShareholdingChart symbol={stock.symbol} />
+            </section>
+          </div>
 
-                <div className="wisdom-reveal-delay-1">
-                  {allowed && qvpsDual ? <RishiScoreDual dual={qvpsDual} sector={stock.sector} dataQuality={consensus.dataQuality} /> : null}
-                  {/* FD-26 (founder default, 11 Oct 2026): the QVPS is a
-                      price-based score — while the licence is pending it is
-                      not produced, and the absent state CARRIES the label. */}
-                  {allowed && resolved && !priceScoresPublic() ? <LicencePendingNote /> : null}
-                </div>
+          <section id="sd-sec-peers" className="sd-section" aria-labelledby="sd-h-peers">
+            <div className="sd-sec-head"><div><span className="lbl">4 · Peers</span><h2 id="sd-h-peers">Peer comparison</h2></div></div>
+            <PeerComparison stock={stock} peers={detail.peers} initialPrices={initialPeerPrices} />
+          </section>
 
-                {activeTab === 'fundamentals' && (
-                <div className="wisdom-reveal-delay-1">
-                  {resolved ? <MetricsPanel resolved={resolved} /> : null}
-                </div>
-                )}
-
+          <section id="sd-sec-wisdom" className="sd-section" aria-labelledby="sd-h-wisdom">
+            <div className="sd-sec-head"><div><span className="lbl">5 · Rishi Wisdom</span><h2 id="sd-h-wisdom">Framework assessments &amp; disagreement</h2></div></div>
+            <div className="wisdom-reveal">
+              {allowed ? <ConsensusHero consensus={consensus} /> : <NoVerdictRecord />}
+            </div>
+            {allowed ? (
+              <div className="wisdom-reveal-delay-1">
+                <BullBearBar topBull={consensus.topBull ?? undefined} topBear={consensus.topBear ?? undefined} spread={consensus.tensionSpread} />
+              </div>
+            ) : null}
                 <div className="wisdom-reveal-delay-2 card-sacred" style={{ padding: 24, position: 'relative' }}>
                   {allowed ? (
                   <>
@@ -451,7 +486,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                       </div>
                     </div>
                     <button
-                      onClick={() => setActiveTab('wisdom')}
+                      onClick={() => document.getElementById('sd-sec-wisdom')?.scrollIntoView({ block: 'start' })}
                       style={{
                         background: 'rgba(255,215,0,0.08)',
                         border: '1px solid rgba(255,215,0,0.25)',
@@ -528,98 +563,39 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                   </>
                   ) : null}
                 </div>
-
-</>
-            )}
-
-            {(activeTab === 'overview' || activeTab === 'peers') && (
-              <div className="wisdom-reveal-delay-2">
-                <PeerComparison stock={stock} peers={detail.peers} initialPrices={initialPeerPrices} />
-              </div>
-            )}
-
-            {activeTab === 'technical' && (
+            {allowed ? (
               <>
-                <div className="wisdom-reveal">
-                  <PriceChart stock={stock} quote={(() => {
-                    const resolved = initialPeerPrices[stock.symbol];
-                    if (resolved && typeof resolved.price === 'number' && resolved.price > 0) {
-                      return { price: resolved.price, observedAt: resolved.lastUpdated ?? null, source: resolved.source ?? null, status: resolved.status ?? null };
-                    }
-                    return initialQuote ? { price: initialQuote.price, observedAt: initialQuote.observedAt, source: initialQuote.source, status: initialQuote.status } : null;
-                  })()} />
-                </div>
-                <div className="wisdom-reveal-delay-1">
-                  <TechnicalIndicators symbol={stock.symbol} />
-                </div>
+                <div className="wisdom-reveal-delay-1"><PhilosophyRadar scores={verdicts} /></div>
+                <div className="wisdom-reveal-delay-2"><RishiGrid symbol={stock.symbol} verdicts={verdicts} totalRishis={consensus.scoresCount} /></div>
               </>
-            )}
+            ) : null}
+            <div className="wisdom-reveal-delay-2"><WisdomSidebar stock={stock} scores={allowed ? verdicts : []} parallel={parallel} /></div>
+          </section>
 
-            {activeTab === 'price-action' && (
-              <>
-                <div className="wisdom-reveal">
-                  <QuarterlyChart symbol={stock.symbol} />
-                </div>
-                <div className="wisdom-reveal-delay-1">
-                  <ShareholdingChart symbol={stock.symbol} />
-                </div>
-              </>
-            )}
+          <section id="sd-sec-evidence" className="sd-section" aria-labelledby="sd-h-evidence">
+            <div className="sd-sec-head"><div><span className="lbl">6 · Evidence &amp; provenance</span><h2 id="sd-h-evidence">Where every number comes from</h2></div></div>
+            <div className="tbl-wrap"><table className="tbl" data-sd-evidence-index>
+              <thead><tr><th>Metric group</th><th>Source</th><th>State</th><th>Inspect</th></tr></thead>
+              <tbody>
+                <tr><td>Quote and market context</td><td className="mono">{quote.source ?? '—'}</td><td>{quote.status ?? 'Not disclosed'}</td><td><button type="button" className="ctrl-btn" data-evidence="quote">Inspect</button></td></tr>
+                <tr><td>Chart / technical indicators</td><td>Selected timeframe&apos;s bars</td><td>Derived</td><td><button type="button" className="ctrl-btn" data-evidence="technicals">Inspect</button></td></tr>
+                <tr><td>52-week range position</td><td>Chart snapshot</td><td>Derived</td><td><button type="button" className="ctrl-btn" data-evidence="range">Inspect</button></td></tr>
+                <tr><td>Fundamentals</td><td>Per-metric provenance in section 1</td><td>Derived</td><td><button type="button" className="ctrl-btn" data-evidence="fundamentals">Inspect</button></td></tr>
+                <tr><td>Rishi assessment</td><td>Framework scores</td><td>{allowed ? 'Derived' : 'Unavailable on seed data'}</td><td><button type="button" className="ctrl-btn" data-evidence="verdict">Inspect</button></td></tr>
+                <tr><td>Corporate filings</td><td>Filings feed</td><td className="ks">Not connected on this page</td><td className="ks">—</td></tr>
+              </tbody>
+            </table></div>
+            <p className="ks" style={{ marginTop: 10 }}>Source ID: {consensus.dataQuality} · Methodology: <Link href="/methodology">/methodology</Link> · Missing fields render as — and never as a fabricated quote.</p>
+          </section>
 
-            {activeTab === 'chat' && (
-              <div className="bento-card">
-                <p>Ask a Rishi about {stock.symbol}. Chat uses the existing /api/chat path.</p>
-                <Link href="/rishis">Open Rishi Chat</Link>
-              </div>
-            )}
-
-            {activeTab === 'evidence' && (
-              <div className="bento-card">
-                <h2 style={{ fontSize: 16, marginBottom: 8 }}>Evidence & Provenance</h2>
-                <p>Source ID: {consensus.dataQuality}</p>
-                <p>Methodology: <Link href="/methodology">/methodology</Link></p>
-                <p>Missing fields render as — and never as a fabricated quote.</p>
-              </div>
-            )}
-
-            {activeTab === 'wisdom' && (
-              allowed ? (
-              <>
-                <div className="wisdom-reveal">
-                  <BullBearBar
-                    topBull={consensus.topBull ?? undefined}
-                    topBear={consensus.topBear ?? undefined}
-                    spread={consensus.tensionSpread}
-                  />
-                </div>
-
-                <div className="wisdom-reveal-delay-1">
-                  <PhilosophyRadar scores={verdicts} />
-                </div>
-
-                <div className="wisdom-reveal-delay-2">
-                  <RishiGrid
-                    symbol={stock.symbol}
-                    verdicts={verdicts}
-                    totalRishis={consensus.scoresCount}
-                  />
-                </div>
-              </>
-              ) : (
-                <div className="wisdom-reveal">
-                  <NoVerdictRecord />
-                </div>
-              )
-            )}
-
-          </div>
-
-          <div style={{ position: 'sticky', top: 80 }}>
-            <div className="wisdom-reveal-delay-2">
-              <WisdomSidebar stock={stock} scores={allowed ? verdicts : []} parallel={parallel} />
+          <section id="sd-sec-chat" className="sd-section" aria-labelledby="sd-h-chat">
+            <div className="sd-sec-head"><div><span className="lbl">7 · Research chat</span><h2 id="sd-h-chat">Ask Rishi about {stock.symbol}</h2></div></div>
+            <p style={{ fontSize: 13 }}>Chat uses the existing /api/chat path through the shell&apos;s Ask Rishi sheet, prefilled with this symbol.</p>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button type="button" className="btn-primary" data-sd-ask onClick={() => requestAsk(`What should I look at first when researching ${stock.symbol} (${stock.name})?`)}>Ask Rishi about {stock.symbol}</button>
+              <Link href="/rishis" className="btn-ghost">Open Rishi Chat</Link>
             </div>
-          </div>
-
+          </section>
         </div>
       </div>
 

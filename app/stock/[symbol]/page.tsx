@@ -328,16 +328,12 @@ export default async function StockPage({ params }: StockPageProps) {
 
   return (
     <NamespaceProvider ns={{ stock: stockNs, chart, kg, rishiGrid, storybook, replay }}>
-      {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
-          modules, which stay mounted below inside the OPEN "Pro details"
-          disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}
-      <StorybookIsland asset="stocks" symbol={key} name={stock.name} sector={stock.sector} aliases={[stock.name]}
-        verdict={{ score: sanitized.consensus, allowed: verdictsAllowed(consensus.dataQuality), scoresCount: sanitized.scoresCount, hasLedgerVerdict: showLedgerVerdict }}
-        peerSymbols={peerSymbols}
-        radarAxes={radarAxes}
-        initialPrices={initialPeerPrices[key] ? { [key]: { price: initialPeerPrices[key].price, change: initialPeerPrices[key].change ?? null, changePercent24h: initialPeerPrices[key].changePercent24h ?? null, changeAbs: initialPeerPrices[key].changeAbs ?? null, volume24h: initialPeerPrices[key].volume24h ?? null, lastUpdated: initialPeerPrices[key].lastUpdated ?? null, status: initialPeerPrices[key].status ?? null, source: initialPeerPrices[key].source ?? null } } : null}
-      />
-      <ProDetails>
+      {/* v8.8 §05: the chart-first workspace and the single-scroll research
+          sections come FIRST (StockPageClient). The Storybook v4 shell keeps
+          all of its features as the workspace's last section ("Story"), and
+          the legacy pro modules stay mounted below inside the OPEN "Pro
+          details" disclosure (data-storybook-pro-details) — nothing is
+          deleted or hidden. */}
       <StockPageClient
         stock={stock}
         consensus={sanitized}
@@ -351,6 +347,15 @@ export default async function StockPage({ params }: StockPageProps) {
         parallel={parallel}
         hasLedgerVerdict={showLedgerVerdict}
       />
+      <section id="sd-sec-story" className="sd-section" aria-label="Story">
+      <StorybookIsland asset="stocks" symbol={key} name={stock.name} sector={stock.sector} aliases={[stock.name]}
+        verdict={{ score: sanitized.consensus, allowed: verdictsAllowed(consensus.dataQuality), scoresCount: sanitized.scoresCount, hasLedgerVerdict: showLedgerVerdict }}
+        peerSymbols={peerSymbols}
+        radarAxes={radarAxes}
+        initialPrices={initialPeerPrices[key] ? { [key]: { price: initialPeerPrices[key].price, change: initialPeerPrices[key].change ?? null, changePercent24h: initialPeerPrices[key].changePercent24h ?? null, changeAbs: initialPeerPrices[key].changeAbs ?? null, volume24h: initialPeerPrices[key].volume24h ?? null, lastUpdated: initialPeerPrices[key].lastUpdated ?? null, status: initialPeerPrices[key].status ?? null, source: initialPeerPrices[key].source ?? null } } : null}
+      />
+      </section>
+      <ProDetails>
       {/* AUDIT 2026-12-27: the ledger's own record for this symbol, shown
           only when this page cannot produce one itself. */}
       {showLedgerVerdict && ledgerVerdict !== null && <LedgerVerdictCard verdict={ledgerVerdict} />}

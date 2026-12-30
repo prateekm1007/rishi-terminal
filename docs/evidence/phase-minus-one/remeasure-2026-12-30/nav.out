@@ -1,0 +1,19 @@
+  25/100 done
+  50/100 done
+  75/100 done
+  100/100 done
+{
+  "gate": "P-1 lab-navigation-latency",
+  "base": "https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws",
+  "count": 100,
+  "timeouts": 0,
+  "otherErrors": 0,
+  "p50ms": 323,
+  "p95ms": 403,
+  "p99ms": 1783,
+  "maxMs": 1783,
+  "result": "PASS",
+  "target": "P95 < 2500ms over >=100 navigations, 0 timeouts",
+  "at": "2026-12-30T03:37:55.408Z"
+}
+nav exit=0

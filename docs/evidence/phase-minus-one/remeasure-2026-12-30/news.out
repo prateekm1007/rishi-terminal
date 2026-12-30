@@ -1,0 +1,13 @@
+{
+  "gate": "P-1 news-count",
+  "base": "https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws",
+  "apiCount": 303,
+  "apiFeedCount": 26,
+  "apiGeneratedAt": "2026-12-30T03:38:15.454Z",
+  "at": "2026-12-30T03:38:16.243Z",
+  "domCards": 321,
+  "emptyStateVisible": false,
+  "failureStateVisible": false,
+  "result": "PASS"
+}
+news exit=0

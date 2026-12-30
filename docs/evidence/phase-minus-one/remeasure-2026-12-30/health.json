@@ -1,0 +1,2 @@
+{"status":"ok","db":true,"lastPriceIngestAt":"2026-12-29 10:29:14.72+00","lastFundamentalsIngestAt":"2026-12-29 13:55:54.071+00","engineVersion":"rishi-merit-v1","asOf":"2026-12-30T03:37:31.152Z","quoteCache":{"equities":{"fresh":0,"total":898,"coverage":0},"tiles":{"fresh":0,"total":19,"coverage":0},"windowSeconds":1800,"asOf":"2026-12-30 03:37:31.725414+00"}}
+HTTP 200

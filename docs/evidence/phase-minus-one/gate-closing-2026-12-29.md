@@ -13,7 +13,7 @@ not against a local dev server.
 | 2 | `/lab` cold loads | 10 consecutive cold (fresh-process) loads, 0 timeouts | 10/10 at 1426–1812 ms, 0 timeouts | **PASS** | `lab-cold-loads-10x-2026-12-29.json` |
 | 3 | `/news` empty-state root cause | measured, documented | By-design transient pre-hydration first paint + progressive render; DOM settles at **332** cards; empty/failure states not visible; API healthy (306 markets-only / 332 region=ALL) | **PASS** | `news-count-2026-12-29.json`, `news-empty-state-root-cause-2026-12-29.md`, `scripts/phase-minus-one/news-probe.mjs` |
 | 4 | Provider freshness / SLAs | recorded, no invented numbers (C38) | 17-feed licence register state verbatim from `licence-safe/status` + `health` at 19:45Z; cmc-crypto STALE (19.5 h vs 2 h budget) flagged; nse-quote-api MISSING on this lane (by design — quote_cache path); quoteCache 0/898 fresh explained as post-close no-op | **PASS (recorded)** | `provider-sla-and-freshness-2026-12-29.md` |
-| 5 | Canonical domain ECS vs Vercel | founder sign-off | FD-34 decided 2026-12-30 (delegated): ECS origin is the single canonical origin. Live on ECS serving `f3f8cbbe` at 08:21–08:22Z: `/api/version` sha match; canonical + `og:url` = ECS origin on 8 routes; robots `Sitemap:` = ECS; sitemap 940/940 `<loc>` on ECS, 0 `vercel.app`; 0 `vercel.app` in rendered HTML. Legacy Vercel host: HTTP 200 serving stale `dfa38cb6` (expected 308) — #670's `vercel.json` redirect used a `path` matcher Vercel's schema rejects, so every Vercel production deployment failed at creation | **PARTIAL — ECS origin PASS; legacy-host redirect NOT live, fix in PR #673** | `fd34-live-acceptance-2026-12-30.txt` |
+| 5 | Canonical domain ECS vs Vercel | founder sign-off | FD-34 decided 2026-12-30 (delegated): ECS origin is the single canonical origin. Live on ECS (`f3f8cbbe`, 08:22Z): canonical + `og:url` = ECS on 8 routes; robots `Sitemap:` = ECS; sitemap 940/940 `<loc>` on ECS; 0 `vercel.app` in rendered HTML. Legacy host after #673 (`f71a3f7e`, Vercel Production deployment `success` 10:32Z): `/`, `/stocks`, `/stock/RELIANCE`, `/lab?tab=compare`, `/pricing` → **308** to the ECS origin with path and query preserved; `/api/version` on the legacy host → 200 JSON (API never redirected). | **CLOSED — 2026-12-30 10:35Z** | `fd34-live-acceptance-2026-12-30.txt`, `fd34-item5-legacy-host-live-2026-12-30.txt` |
 | 6 | Screenshots 390/768/1440 × light/dark | real captures, no overflow at 390, theme actually applied | **78/78 ok** (13 routes × 3 widths × 2 themes); every `themeActual` matches the requested preset; **zero horizontal-overflow flags at 390 px**; smallest PNG 45 KB (no blank captures); manifest with per-item status/overflow/themeActual | **PASS** | `screenshots/manifest.json` + 78 PNGs |
 
 ## Notes for Phase 0 and beyond
@@ -63,3 +63,10 @@ Root cause of 7: Vercel deployment `8953520445` (Production, `f3f8cbbe`) failed 
 creation because `vercel.json` carried `redirects[].missing: [{ "type": "path" }]`; Vercel's published
 schema (`openapi.vercel.sh`) admits only `host` and `header`/`cookie`/`query` matchers there. The rule
 moved to `proxy.ts` in PR #673; item 5 closes only when the live legacy host answers 308.
+
+## FD-34 item 5 closed — 2026-12-30 10:35Z
+
+PR #673 moved the legacy-host rule from `vercel.json` (whose `path` matcher Vercel's schema
+rejects) into `proxy.ts`. The Vercel Production deployment for `f71a3f7e` succeeded, and the live
+legacy host now answers every page path with `308` to the ECS origin while `/api/*` keeps
+answering JSON. Raw output: `fd34-item5-legacy-host-live-2026-12-30.txt`.

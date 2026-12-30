@@ -1,0 +1,8 @@
+FD-34 item 5 — legacy host acceptance · 2026-12-30T10:35:19Z · main f71a3f7e · Vercel Production deployment state: success (10:32:03Z)
+PASS  / → 308 https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/
+PASS  /stocks → 308 https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stocks
+PASS  /stock/RELIANCE → 308 https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/stock/RELIANCE
+PASS  /lab?tab=compare → 308 https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/lab?tab=compare
+PASS  /pricing → 308 https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/pricing
+CONTROL /api/version on legacy host → 200  (expected 200 and no redirect)
+   body: {"sha":"f71a3f7e8f0fa66c266c57d388ac13f691f37f23","shaSource":"VERCEL_GIT_COMMIT_SHA","host":"vercel","now":"2026-12-30T10:35:21.702Z","node":"v24.24.0"}

@@ -9,6 +9,9 @@
  * (playwright.config.ts); SMOKE_BASE_URL points it at production.
  */
 import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+const WCAG_AA_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function acceptDisclaimer(page: Page) {
   await page.addInitScript(() => {
@@ -95,8 +98,24 @@ test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
       await expect(dialog.locator(`[data-metric-id="${id}"]`), `registry entry ${id}`).toHaveCount(1);
     }
     await expect(dialog.locator("[data-registry-empty]")).toHaveCount(0);
-    // the rotation board has no sector payload in this environment → its entry says so
-    await expect(dialog.locator('[data-metric-id="pulse.rotation.board"]')).toContainText("UNAVAILABLE");
+    // the rotation entry is honest either way: SIMULATED when a sector payload placed sectors,
+    // UNAVAILABLE when none did — never a bare "RRG"
+    await expect(dialog.locator('[data-metric-id="pulse.rotation.board"]')).toContainText(/SIMULATED|UNAVAILABLE/);
+  });
+
+  test("with a live-shaped breadth payload the mood readout still passes axe WCAG 2.2 AA", async ({ page }) => {
+    await acceptDisclaimer(page);
+    // CI has live NSE access and a local build may not — mock the payload so the coloured
+    // mood path (CAUTIOUSLY BEARISH) is always exercised
+    await page.route(/\/api\/pulse\/breadth/, (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ equityBreadth: { advances: 14, declines: 18 }, breadth: { advances: 14, declines: 18, unchanged: 2 }, generatedAt: new Date().toISOString(), allIndices: [] }) }),
+    );
+    await page.goto("/pulse?tab=overview", { waitUntil: "load" });
+    await page.waitForTimeout(1200);
+    await expect(page.getByText("CAUTIOUSLY BEARISH").first()).toBeVisible();
+    const results = await new AxeBuilder({ page }).withTags(WCAG_AA_TAGS).analyze();
+    const summary = results.violations.map((v) => `${v.id} x${v.nodes.length} — ${v.nodes[0]?.target.join(" ")}`).join("; ");
+    expect(results.violations, `axe found violations with the mood readout coloured: ${summary}`).toEqual([]);
   });
 
   test("the yield curve and breadth never render a fabricated point without a payload", async ({ page }) => {

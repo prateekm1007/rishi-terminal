@@ -6,6 +6,7 @@ import { buildYieldCurve, yieldPoint, YIELD_FRESHNESS_MS } from "../lib/pulse/yi
 import { fxShock, fxSectorImpact, clampShock, FX_SHOCK_RANGE } from "../lib/pulse/fxShock";
 import { pulseRegistryEntries, weakestState, PULSE_METRIC_VERSION } from "../lib/pulse/registry";
 import { METRIC_REGISTRY_FIELDS } from "../lib/lab/metricRegistry";
+import { computePulseMood } from "../lib/pulse/mood";
 
 const NOW = Date.parse("2026-12-30T04:00:00Z");
 
@@ -283,5 +284,25 @@ describe("v8.1 nine-field registry entries for Economy Plus (lib/pulse/registry.
     expect(weakestState(["CACHED", "STALE"])).toBe("STALE");
     expect(weakestState(["STALE", "UNAVAILABLE"])).toBe("UNAVAILABLE");
     expect(weakestState([])).toBe("LIVE");
+  });
+});
+
+describe("v8.1 market mood readout colours are theme tokens (WCAG AA on the light surface)", () => {
+  const bands = ["Bullish", "Cautiously Bullish", "Neutral", "Cautiously Bearish", "Bearish"] as const;
+
+  it("every band, and the unavailable state, draws its colour from a theme token — never a raw hex", () => {
+    // fail-first: "Cautiously Bullish" (#34D399) and "Cautiously Bearish" (#FB923C) were raw hex;
+    // the latter measured 2.26:1 on white under axe on CI
+    for (const band of bands) {
+      const m = computePulseMood({ score: 50, label: band } as never);
+      expect(m.color, `${band} colour`).toMatch(/^var\(--[a-z-]+\)$/);
+    }
+    expect(computePulseMood(null).color).toMatch(/^var\(--[a-z-]+\)$/);
+  });
+
+  it("a breadth payload in the cautious-bearish band reads CAUTIOUSLY BEARISH", () => {
+    const m = computePulseMood({ score: 43.75, label: "Cautiously Bearish" } as never);
+    expect(m.label).toBe("CAUTIOUSLY BEARISH");
+    expect(m.available).toBe(true);
   });
 });

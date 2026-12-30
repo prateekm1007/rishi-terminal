@@ -176,7 +176,7 @@ describe("generated production identity table — whole 898 universe (C37)", () 
     // unrelated micro-cap (RETAIL / JHS Svendgaard Retail Ventures) under the
     // loose symmetric name rule. The strict SOURCES.md containment rule and
     // the collision pass must leave these unbound — matching populate.sql.
-    for (const symbol of ["RRVL", "JSLHISAR", "MAHINDCIE", "LTIM", "KAPIL"]) {
+    for (const symbol of ["RRVL", "JSLHISAR", "MAHINDCIE", "LTIM", "KAPIL", "GSPL", "HEG"]) {
       expect(records[symbol], symbol).toMatchObject({ status: "UNRESOLVED", isin: null, exchangeSymbol: null });
     }
     // Reviewed, factually-correct improvements over the stale SQL snapshot:
@@ -197,8 +197,11 @@ describe("generated production identity table — whole 898 universe (C37)", () 
       checked += 1;
       const official = bySymbol.get(record.exchangeSymbol ?? "");
       expect(official, `${symbol} official row`).toBeTruthy();
+      const seedTokens = nameTokens(seedName.get(symbol) ?? "");
+      // A single acronym token cannot name-bind identity (GSPL→GSPLTRANS case).
+      expect(seedTokens.size, `${symbol} name has too few distinctive tokens`).toBeGreaterThanOrEqual(2);
       const officialTokens = nameTokens(official!.companyName);
-      for (const token of nameTokens(seedName.get(symbol) ?? "")) {
+      for (const token of seedTokens) {
         expect(officialTokens.has(token), `${symbol}: token "${token}" not in ${official!.companyName}`).toBe(true);
       }
     }

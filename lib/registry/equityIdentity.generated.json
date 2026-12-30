@@ -2302,13 +2302,16 @@
     },
     "ETHOS": {
       "exchange": "NSE",
-      "exchangeSymbol": "ETHOSLTD",
-      "isin": "INE04TZ01018",
-      "companyName": "Ethos Limited",
-      "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-containment",
-      "listedOn": "2022-05-30",
-      "limitations": []
+      "exchangeSymbol": null,
+      "isin": null,
+      "companyName": null,
+      "seedName": "Ethos",
+      "status": "UNRESOLVED",
+      "source": "seed:placeholder",
+      "listedOn": null,
+      "limitations": [
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
+      ]
     },
     "ETERNAL": {
       "exchange": "NSE",
@@ -2925,13 +2928,16 @@
     },
     "GSPL": {
       "exchange": "NSE",
-      "exchangeSymbol": "GSPLTRANS",
-      "isin": "INE1TUG01013",
-      "companyName": "GSPL Transmission Limited",
-      "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-containment",
-      "listedOn": "2026-09-30",
-      "limitations": []
+      "exchangeSymbol": null,
+      "isin": null,
+      "companyName": null,
+      "seedName": "GSPL",
+      "status": "UNRESOLVED",
+      "source": "seed:placeholder",
+      "listedOn": null,
+      "limitations": [
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
+      ]
     },
     "GUFICBIO": {
       "exchange": "NSE",
@@ -3091,13 +3097,16 @@
     },
     "HEG": {
       "exchange": "NSE",
-      "exchangeSymbol": "HEGAM",
-      "isin": "INE545A01024",
-      "companyName": "HEG Advanced Materials Limited",
-      "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-containment",
-      "listedOn": "1995-05-10",
-      "limitations": []
+      "exchangeSymbol": null,
+      "isin": null,
+      "companyName": null,
+      "seedName": "HEG Limited",
+      "status": "UNRESOLVED",
+      "source": "seed:placeholder",
+      "listedOn": null,
+      "limitations": [
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
+      ]
     },
     "HEIDELBERG": {
       "exchange": "NSE",
@@ -4632,7 +4641,6 @@
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "name containment matched 2 official rows — ambiguous, left unresolved",
         "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },
@@ -5399,13 +5407,16 @@
     },
     "MUKAND": {
       "exchange": "NSE",
-      "exchangeSymbol": "MUKANDLTD",
-      "isin": "INE304A01026",
-      "companyName": "Mukand Limited",
-      "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-containment",
-      "listedOn": "2004-02-23",
-      "limitations": []
+      "exchangeSymbol": null,
+      "isin": null,
+      "companyName": null,
+      "seedName": "Mukand Limited",
+      "status": "UNRESOLVED",
+      "source": "seed:placeholder",
+      "listedOn": null,
+      "limitations": [
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
+      ]
     },
     "MUNJALAU": {
       "exchange": "NSE",
@@ -6277,13 +6288,16 @@
     },
     "PRICOL": {
       "exchange": "NSE",
-      "exchangeSymbol": "PRICOLLTD",
-      "isin": "INE726V01018",
-      "companyName": "Pricol Limited",
-      "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-containment",
-      "listedOn": "2017-02-10",
-      "limitations": []
+      "exchangeSymbol": null,
+      "isin": null,
+      "companyName": null,
+      "seedName": "Pricol",
+      "status": "UNRESOLVED",
+      "source": "seed:placeholder",
+      "listedOn": null,
+      "limitations": [
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
+      ]
     },
     "PRINCEPIPE": {
       "exchange": "NSE",
@@ -6907,13 +6921,16 @@
     },
     "SANGAM": {
       "exchange": "NSE",
-      "exchangeSymbol": "SANGAMIND",
-      "isin": "INE495C01010",
-      "companyName": "Sangam (India) Limited",
-      "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-containment",
-      "listedOn": "1996-07-17",
-      "limitations": []
+      "exchangeSymbol": null,
+      "isin": null,
+      "companyName": null,
+      "seedName": "Sangam India",
+      "status": "UNRESOLVED",
+      "source": "seed:placeholder",
+      "listedOn": null,
+      "limitations": [
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
+      ]
     },
     "SANOFI": {
       "exchange": "NSE",
@@ -8809,13 +8826,16 @@
     },
     "VIPUL": {
       "exchange": "NSE",
-      "exchangeSymbol": "VIPULLTD",
-      "isin": "INE946H01037",
-      "companyName": "Vipul Limited",
-      "status": "NAME_RESOLVED",
-      "source": "nse:equity_l:2026-10-01+name-containment",
-      "listedOn": "2015-04-23",
-      "limitations": []
+      "exchangeSymbol": null,
+      "isin": null,
+      "companyName": null,
+      "seedName": "Vipul Limited",
+      "status": "UNRESOLVED",
+      "source": "seed:placeholder",
+      "listedOn": null,
+      "limitations": [
+        "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
+      ]
     },
     "VIRINCHI": {
       "exchange": "NSE",
@@ -8980,7 +9000,6 @@
       "source": "seed:placeholder",
       "listedOn": null,
       "limitations": [
-        "name containment matched 5 official rows — ambiguous, left unresolved",
         "no authoritative NSE EQUITY_L row bound by symbol, alias or full name containment — identity unconfirmed; no ISIN invented"
       ]
     },

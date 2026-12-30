@@ -80,15 +80,15 @@ whole-universe identity gate.
 ### Whole-universe identity result (verbatim generator output)
 
 ```
-seeds=898 official=772 alias=3 name=50 unresolved=73 invalidIsin=0 exchangeCorrections=0
+seeds=898 official=772 alias=3 name=43 unresolved=80 invalidIsin=0 exchangeCorrections=0
 ```
 
 After the collision pass: **0 shared ISIN groups**. The one collision,
 `KAPIL` ("Kapil Raj Feeds (Avanti)") name-matched Avanti Feeds and borrowed
 `INE871C01038`; the weaker NAME_RESOLVED binding was downgraded to
 UNRESOLVED (borrowed ISIN/name/date removed) while `AVANTIFEED` keeps the
-official row. The 73 UNRESOLVED rows (renamed/delisted/name-mismatch pending
-the same curation as `name_overrides.json`) carry `isin: null`,
+official row. The 80 UNRESOLVED rows (renamed/delisted/name-mismatch/acronym
+pending the same curation as `name_overrides.json`) carry `isin: null`,
 `exchangeSymbol: null`, `companyName: null` (seed name retained as
 `seedName`) and an explicit reason — no ISIN is invented. The independent
 audit's RRVL finding tightened the name rule; see §E.
@@ -281,7 +281,11 @@ Fix:
   `TMPV` under the current "Tata Motors Passenger Vehicles" seed name;
   `NAMINDIA` keeps the auditor-verified punctuation-normalized `NAM-INDIA`
   match (`INE298J01013`), a deliberate improvement over the stale SQL
-  snapshot. Final counts: **772 OFFICIAL · 3 ALIAS · 50 NAME · 73 UNRESOLVED**.
+  snapshot. The re-audit's residual LOW (single-acronym token `GSPL` binding
+  to the distinct newly-listed `GSPLTRANS`) was also closed: name-only
+  containment now requires **≥2 distinctive seed tokens**, so acronym seeds
+  (`GSPL`, `HEG`, …) fail closed pending a sourced override. Final counts:
+  **772 OFFICIAL · 3 ALIAS · 43 NAME · 80 UNRESOLVED**.
 - New regression tests: the five false-friend symbols stay unbound; every
   NAME_RESOLVED row independently satisfies full-token containment; every
   non-UNRESOLVED row carries a checksum-valid ISIN; the registry also rejects
@@ -296,5 +300,11 @@ Fix:
   the tested primitive for when a BSE registry is connected — the current
   NSE-only production table has no ambiguous app-symbol resolution by design.
 
-The fix head SHA and its CI run are recorded on PR #684 after push; the
-Auditor's re-review of this correction is posted as a PR review comment.
+The Auditor's re-review of `dac51485` returned **PASS-WITH-NITS**: B1 and all
+eight original nits RESOLVED, the CLS prop/drawer refactor clean, client
+boundary clean, 19/19 identity tests and 119/119 v88 tests reproduced in the
+audit clone. The one residual LOW (GSPL acronym containment) was fixed in the
+third commit on this PR with the ≥2-token guard above; the remaining nits are
+non-blocking hardening (consume `name_overrides.json` in the generator; a
+synthetic collision-pass test). The final head SHA and its green CI run are
+recorded on PR #684 and in the merge report.

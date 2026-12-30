@@ -261,7 +261,12 @@ export function buildIdentityRecords(
     //    because the distinctive seed tokens must also be present.
     if (!record) {
       const seedTokens = nameTokens(seed.name);
-      const nameCandidates = seedTokens.size
+      // A single distinctive token is usually an acronym (GSPL, HEG). The
+      // name-agreement gate's own rule is that one shared token is never
+      // enough to prove identity — an acronym can expand to a different
+      // listed entity (the GSPL→GSPLTRANS case). Such renames need a sourced
+      // name_overrides entry and stay UNRESOLVED until curated.
+      const nameCandidates = seedTokens.size >= 2
         ? rows.filter((r) => {
             const officialTokens = nameTokens(r.companyName);
             for (const token of seedTokens) if (!officialTokens.has(token)) return false;

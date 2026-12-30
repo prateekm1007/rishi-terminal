@@ -93,7 +93,7 @@ export function TodayPanel({
   const usdInr = tickerRowFace(initialPrices?.["USD/INR"], { usd: false });
   const askChips = buildAskChips({
     pick: pick && pick.symbol ? { symbol: pick.symbol, changePct: movers.snapshot?.pick?.changePct ?? null } : null,
-    heroClause: hero.clauses[0]?.text ?? null,
+    heroClauses: hero.clauses.map((c) => c.text),
     usdInrValue: usdInr.value && usdInr.value !== "—" ? usdInr.value : null,
   });
 

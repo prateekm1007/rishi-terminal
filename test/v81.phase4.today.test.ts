@@ -18,7 +18,7 @@ const read = (p: string) => readFileSync(p, 'utf8');
 describe('Today hero prompt chips are derived from observed values only', () => {
   it('builds one chip per observed value plus the stress-test chip, in order', () => {
     expect(
-      buildAskChips({ pick: { symbol: 'TCS', changePct: -1.2 }, heroClause: 'NIFTY 50 ▼ 0.68%', usdInrValue: '93.5670' }),
+      buildAskChips({ pick: { symbol: 'TCS', changePct: -1.2 }, heroClauses: ['NIFTY 50 ▼ 0.68%'], usdInrValue: '93.5670' }),
     ).toEqual([
       { label: 'TCS -1.20%', question: 'Why did TCS move -1.20% today?' },
       { label: 'Explain: NIFTY 50 ▼ 0.68%', question: "Explain today's market move: NIFTY 50 ▼ 0.68%. What is driving it?" },
@@ -29,7 +29,19 @@ describe('Today hero prompt chips are derived from observed values only', () => 
 
   it('CONTROL — nothing observed means no invented chip: only the stress-test chip remains', () => {
     expect(buildAskChips({})).toEqual([{ label: 'Stress-test my book', question: 'Stress-test my portfolio and show me its biggest concentration risks.' }]);
-    expect(buildAskChips({ pick: null, heroClause: null, usdInrValue: null }).length).toBe(1);
+    expect(buildAskChips({ pick: null, heroClauses: [], usdInrValue: null }).length).toBe(1);
+  });
+
+  it('a news headline is never an "Explain" chip; the first market-move clause is used, and long labels are shortened', () => {
+    const chips = buildAskChips({ heroClauses: ['Top story: “2026 Review” — ET', 'USD/INR ₹93.57 ▲ 0.09%'] });
+    expect(chips[0]).toEqual({
+      label: 'Explain: USD/INR ₹93.57 ▲ 0.09%',
+      question: "Explain today's market move: USD/INR ₹93.57 ▲ 0.09%. What is driving it?",
+    });
+    expect(buildAskChips({ heroClauses: ['Top story: “2026 Review” — ET'] }).some((c) => c.label.startsWith('Explain'))).toBe(false);
+    const long = buildAskChips({ heroClauses: ['BANK NIFTY ▼ 12.34% on a very long observation line'] })[0].label;
+    expect(long.length).toBe(32);
+    expect(long.endsWith('…')).toBe(true);
   });
 
   it('a pick WITHOUT a disclosed change yields no pick chip (null is not 0)', () => {

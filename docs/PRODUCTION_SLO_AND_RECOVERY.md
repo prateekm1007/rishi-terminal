@@ -5,6 +5,10 @@
 recovery drill PENDING, so **C40 is NOT SATISFIED**; the C41 qualifying clock is
 **NOT STARTED** (prerequisites below are not met). Nothing on this page claims
 compliance — it records what was measured, what was decided, and what is still owed.
+**Corrected 2026-12-30 (`[owner-delegate]`):** the first version named "the
+platform's daily backup" as the RPO basis. Supabase documents daily backups for
+"Pro, Team, and Enterprise Plan projects" only; production is on the free plan.
+**No backup of production exists on record.** The rows below now say so.
 
 This file is the operational record Constitution C38–C41 require. Values are
 changed by a PR that states the new measurement or decision; history is not
@@ -16,11 +20,11 @@ rewritten (append a dated line under "Changes").
 |---|---|---|
 | Application | AWS ECS Express Mode, `ap-southeast-2`; `deploy-aws-ecs` on push to `main` is the only production deploy path (FD-34) | last 30 `deploy-aws-ecs` runs on `main`: **30 success / 30** |
 | Rollout duration | workflow 2 min 30 s – 3 min 30 s; **merge → live SHA ≈ 9 min** | run start → `updated_at`: `f3f8cbbe` 2m30s · `58d4acf1` 3m13s · `ce863c31` 2m38s · `e2a466e3` 3m21s · `ff62376f` 3m19s · `e069eab1` 3m30s. End to end, measured on `a90554f1` (#671): merge 09:30:41Z → workflow success 09:34:03Z → live `/api/version` still `f3f8cbbe` until **09:39:32Z** (polled every 30 s). A green `deploy-aws-ecs` run is therefore not proof of "live" — poll `/api/version` (C6) |
-| Deploy trigger | every push to `main` rolls ECS, docs-only merges included (three such rollouts on 2026-12-30: `320eaa18`, `e2a466e3`, `58d4acf1`) — the C8 docs exemption assumed the Vercel ignored-build-step | PR #672 adds the skip filter |
-| Database | Supabase `mwkreqcbgpjqcpctwllf`, organization plan **free**; `pitr_enabled: false`, no WAL-G backups; no provider SLA | Management API `GET /v1/projects/{ref}/database/backups`, 2026-12-30 |
+| Deploy trigger | until #672, every push to `main` rolled ECS, docs-only merges included (three such rollouts on 2026-12-30: `320eaa18`, `e2a466e3`, `58d4acf1`) — the C8 docs exemption assumed the Vercel ignored-build-step. #672 merged 13:53:01Z (`935b8f1a`) and adds `on.push.paths` = `ECS_DEPLOY_PATHS` (`scripts/ci/deployEcsPaths.mjs`): markdown, `docs/` (except `docs/methodology/`, baked into the image), `scripts/ci`, `artifacts` and `.github` no longer deploy; unknown paths still deploy (fail closed) | **Positive control:** the #672 merge pushed exactly one `deploy-aws-ecs` run — 52764001420, `success` (`test/deployEcsPaths.test.ts` is in scope). **Negative control:** this PR's own docs-only merge must create NO `deploy-aws-ecs` run — verdict recorded on #675 after merge |
+| Database | Supabase `mwkreqcbgpjqcpctwllf`, organization plan **free**; `pitr_enabled: false`, no WAL-G backups; no provider SLA. **No provider backup exists and none is taken by this repo:** Supabase documents "We automatically back up all Pro, Team, and Enterprise Plan projects on a daily basis" and recommends that "free tier plan projects regularly export their data using the Supabase CLI db dump command" (`supabase.com/docs/guides/platform/backups`, updated 12 Nov 2026); `grep` over `.github/workflows` + `scripts/` finds no `pg_dump` / `supabase db dump` / scheduled export. Irreplaceable if lost: the append-only verdict ledgers (`verdicts_*`, `verdict_outcomes`, C22), `alerts*`, `users`, `user_visit_state` | Management API `GET /v1/projects/{ref}/database/backups`, 2026-12-30; the documentation page quoted; repo grep 2026-12-30 |
 | Staging database | Supabase `rishi-terminal-staging` (`gfqzlmyvlbwzvmpxsobk`), created 2026-12-30, free plan, `us-west-2` (same region as production); migrations `001…044` applied in order + security master | schema parity with production (information_schema, read-only): 46 tables / 412 columns on both, identical sets; `securities` 2593 = 2593; `symbol_history` 2697 vs 2698 (one post-populate rename row exists only in production) |
 | Staging wiring | GitHub environment `staging` carries `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (names only are listed here) | live controls: GoTrue health 200 · `rpc/health_probe` 200 with service role, **401 (42501)** with anon · `ingestion_log` insert → read → delete → read round-trip |
-| Legacy host | `rishi-terminal.vercel.app` still serves `dfa38cb6` with HTTP 200 until #673 deploys (the `vercel.json` redirect rule failed Vercel's schema) | commit statuses on `f3f8cbbe`; FD-34 acceptance comment on #670 |
+| Legacy host | `rishi-terminal.vercel.app` no longer serves a production build: `/` and `/stocks` both answer **HTTP 308 → `https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/…`** (#673 merged 10:30Z; measured 13:46Z with `curl -s -o /dev/null -w "%{http_code} %{redirect_url}"`). ECS head at the same minute (`996b7de0` live): `<link rel="canonical">` and `og:url` = the ECS origin, 0 `rishi-terminal.vercel.app` strings in the HTML; `robots.txt` `Sitemap:` = ECS; sitemap **940 / 940** `<loc>` on the ECS host, 0 on Vercel. FD-34 asked for a 301; a 308 is the permanent redirect Vercel emits — same effect, method-preserving | live probes 2026-12-30T13:46Z against `996b7de0` |
 
 ## Latency baseline (C10: the user-facing metric, not one API)
 
@@ -96,23 +100,27 @@ paid tiers below, not a number on this page.
 |---|---|---|
 | Application tier RTO | ≤ 15 min | redeploy a known-good SHA: measured merge → live ≈ 9 min on `a90554f1` (workflow 2.5–3.5 min + ECS rollout ≈ 5.5 min), plus detection |
 | Data tier RTO | ≤ 4 h | **not measured** — the restore drill on staging is pending; this is the goal the drill is measured against |
-| RPO | ≤ 24 h | the most the platform gives today: daily backups, PITR disabled (free plan). **Recommended: ≤ 5 min via PITR — requires the Pro plan, a paid decision: `FOUNDER DECISION NEEDED`.** |
+| RPO | ≤ 24 h — **a target, not a capability** | **No recovery point exists today**: no provider backup on the free plan, no export scheduled (`docs/DR.md`, "Production topology"). The irreplaceable ledgers would be lost in full. Two options, both founder-gated: (a) **a scheduled export now** — Supabase's own free-tier recommendation; a scheduled `pg_dump` / `supabase db dump` to off-site storage needs owner-held storage access, RPO = export cadence; (b) **the Pro plan** — "Pro Plan projects can access the last 7 days of daily backups", RPO ≤ 24 h — plus the **PITR add-on** for a tighter RPO ("in the worst case scenario, PITR achieves a Recovery Point Objective (RPO) of two minutes"; "If you enable PITR, we will no longer take Daily Backups"). **Recommended default: (a) immediately, (b) when paid spend is approved — `FOUNDER DECISION NEEDED`.** |
 
 **Approving authority.** The founder (`prateekm1007`), by explicit delegation in
 the 2026-12-30 session ("I delegate all owners actions using PAT"), recorded by
 session `[coder-7bbd8a67]`. Approval of a target is not compliance with it.
 
-**Drill status.** PENDING. The prerequisite that was missing — an isolated
-staging database — exists as of 2026-12-30. The drill: restore a backup into
-`rishi-terminal-staging`, time it, record the measured recovery time and data
-loss against the RTO/RPO above, and never point staging at production to make a
-test pass.
+**Drill status.** PENDING, with a new first step. An isolated staging database
+(`rishi-terminal-staging`) exists as of 2026-12-30, but there is no backup to
+restore yet. The drill, in order: (1) take an export of production (needs the
+owner-held database credentials) — this first export is itself the recovery
+point the RPO row lacks; (2) restore that export into
+`rishi-terminal-staging`; (3) time it and record the measured recovery time
+and the data-loss window against the RTO/RPO above, in this file. Never point
+staging at production to make a test pass (C40). The application-tier rollback
+(`docs/DR.md`, step 2) is a separate drill and is also NOT DRILLED.
 
 ## C41 — 30-day unattended qualification: NOT STARTED
 
 | Prerequisite | State |
 |---|---|
-| Exact SHA deployed | MET — ECS `/api/version` = `f3f8cbbe` = `main` |
+| Exact SHA deployed | MET — ECS `/api/version` = `935b8f1a` = `main`, re-checked 2026-12-30T14:01:44Z (merge → live 8m43s; manual smoke run 52765494626 with `expect_sha` succeeded) |
 | Approved SLOs instrumented (burn rate monitored, alerts to the named owner) | NOT MET |
 | Recovery and restoration drills performed | NOT MET (drill pending) |
 | Starting state independently accepted | NOT MET |
@@ -130,3 +138,10 @@ deployed SHA recorded here first.
   was removed on 2026-12-29 (`6148d4e7`) in favour of EventBridge
   `rishi-warm`, which this record cannot measure. The SLO row and the C41
   row now say NOT MEASURED instead of in breach. `[coder-7bbd8a67]`
+- 2026-12-30 (correction, `[owner-delegate]`) — FD-34 applied to the recovery
+  docs: `docs/DR.md` no longer points production at "Vercel rollback
+  promotion" (ECS is the only production deploy path); the RPO basis "the
+  platform's daily backup" is withdrawn — the free plan has no provider backup
+  and no export is scheduled, so **no recovery point exists today**; the 308
+  legacy-host redirect, the ECS head metadata and the 940 / 940 sitemap were
+  measured at `996b7de0`. C38 / C40 stay NOT SATISFIED; C41 stays NOT STARTED.

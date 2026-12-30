@@ -1,16 +1,11 @@
 "use client";
 
-export type LensKey = "none" | "all" | "hayek" | "friedman" | "keynes";
+// The vocabulary lives in lib/economistLens (one owner, rule 14) so the
+// Economy Plus reads and the philosopher filters share these keys too.
+import { LENS_LABEL, LENS_ORDER, type LensKey } from "@/lib/economistLens";
 
-export const LENS_ORDER: readonly LensKey[] = ["none", "all", "hayek", "friedman", "keynes"] as const;
-
-export const LENS_LABEL: Record<LensKey, string> = {
-  none: "None",
-  all: "All",
-  hayek: "Hayek",
-  friedman: "Friedman",
-  keynes: "Keynes",
-};
+export { LENS_LABEL, LENS_ORDER };
+export type { LensKey };
 
 /**
  * <EconomistLens> — the shared lens selector used by Today and every

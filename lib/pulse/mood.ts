@@ -24,12 +24,14 @@ export type PulseMood =
   | { available: true; label: string; score: number; color: string; description: string };
 
 /** Descriptive mood readouts only (PULSE-MOOD pin): what the readings show,
- *  never positioning advice. One per shared band (lib/pulse/marketMood.ts). */
+ *  never positioning advice. One per shared band (lib/pulse/marketMood.ts).
+ *  Colours are theme tokens only — the earlier raw hex values (#34D399,
+ *  #FB923C) measured 2.26:1 on the light surface and failed WCAG AA. */
 const MOOD_READOUTS: Record<MarketMoodLabel, { label: string; color: string; description: string }> = {
   Bullish: { label: "BULLISH", color: "var(--green)", description: "Broad strength and positive momentum." },
-  "Cautiously Bullish": { label: "CAUTIOUSLY BULLISH", color: "#34D399", description: "Positive bias with uneven individual readings." },
+  "Cautiously Bullish": { label: "CAUTIOUSLY BULLISH", color: "var(--accent)", description: "Positive bias with uneven individual readings." },
   Neutral: { label: "NEUTRAL", color: "var(--amber)", description: "Mixed signals across breadth and momentum readings." },
-  "Cautiously Bearish": { label: "CAUTIOUSLY BEARISH", color: "#FB923C", description: "Weak undertone with defensive sectors holding better." },
+  "Cautiously Bearish": { label: "CAUTIOUSLY BEARISH", color: "var(--warn-fg)", description: "Weak undertone with defensive sectors holding better." },
   Bearish: { label: "BEARISH", color: "var(--red)", description: "Risk-off conditions across risk assets." },
 };
 

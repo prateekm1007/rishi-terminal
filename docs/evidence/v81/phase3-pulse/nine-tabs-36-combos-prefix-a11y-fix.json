@@ -1,0 +1,409 @@
+[
+ {
+  "tab": "overview",
+  "width": 1440,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-overview-1440-light.png"
+ },
+ {
+  "tab": "overview",
+  "width": 1440,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-overview-1440-dark.png"
+ },
+ {
+  "tab": "overview",
+  "width": 390,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [
+   "scrollable-region-focusable(1)"
+  ],
+  "screenshot": "pulse-overview-390-light.png"
+ },
+ {
+  "tab": "overview",
+  "width": 390,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [
+   "scrollable-region-focusable(1)"
+  ]
+ },
+ {
+  "tab": "macro",
+  "width": 1440,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-macro-1440-light.png"
+ },
+ {
+  "tab": "macro",
+  "width": 1440,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-macro-1440-dark.png"
+ },
+ {
+  "tab": "macro",
+  "width": 390,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-macro-390-light.png"
+ },
+ {
+  "tab": "macro",
+  "width": 390,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": []
+ },
+ {
+  "tab": "rotation",
+  "width": 1440,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-rotation-1440-light.png"
+ },
+ {
+  "tab": "rotation",
+  "width": 1440,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-rotation-1440-dark.png"
+ },
+ {
+  "tab": "rotation",
+  "width": 390,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-rotation-390-light.png"
+ },
+ {
+  "tab": "rotation",
+  "width": 390,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": []
+ },
+ {
+  "tab": "evidence",
+  "width": 1440,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-evidence-1440-light.png"
+ },
+ {
+  "tab": "evidence",
+  "width": 1440,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-evidence-1440-dark.png"
+ },
+ {
+  "tab": "evidence",
+  "width": 390,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-evidence-390-light.png"
+ },
+ {
+  "tab": "evidence",
+  "width": 390,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": []
+ },
+ {
+  "tab": "currency",
+  "width": 1440,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-currency-1440-light.png"
+ },
+ {
+  "tab": "currency",
+  "width": 1440,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-currency-1440-dark.png"
+ },
+ {
+  "tab": "currency",
+  "width": 390,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [
+   "scrollable-region-focusable(2)"
+  ],
+  "screenshot": "pulse-currency-390-light.png"
+ },
+ {
+  "tab": "currency",
+  "width": 390,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [
+   "scrollable-region-focusable(2)"
+  ]
+ },
+ {
+  "tab": "brief",
+  "width": 1440,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-brief-1440-light.png"
+ },
+ {
+  "tab": "brief",
+  "width": 1440,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-brief-1440-dark.png"
+ },
+ {
+  "tab": "brief",
+  "width": 390,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-brief-390-light.png"
+ },
+ {
+  "tab": "brief",
+  "width": 390,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": []
+ },
+ {
+  "tab": "breadth",
+  "width": 1440,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-breadth-1440-light.png"
+ },
+ {
+  "tab": "breadth",
+  "width": 1440,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-breadth-1440-dark.png"
+ },
+ {
+  "tab": "breadth",
+  "width": 390,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [
+   "scrollable-region-focusable(1)"
+  ],
+  "screenshot": "pulse-breadth-390-light.png"
+ },
+ {
+  "tab": "breadth",
+  "width": 390,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [
+   "scrollable-region-focusable(1)"
+  ]
+ },
+ {
+  "tab": "blocks",
+  "width": 1440,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "blockDeals": "🌐 Economy Plus MOOD UNAVAILABLE ALL 9 TABS · Macro indicators: editorial reference; reserves / current account / 10Y G-Sec overlay live World Bank + FRED stored observations (— until stored) — as-of shown per row Macro Intelligence · Philosopher Council · Reg",
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-blocks-1440-light.png"
+ },
+ {
+  "tab": "blocks",
+  "width": 1440,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "blockDeals": "🌐 Economy Plus MOOD UNAVAILABLE ALL 9 TABS · Macro indicators: editorial reference; reserves / current account / 10Y G-Sec overlay live World Bank + FRED stored observations (— until stored) — as-of shown per row Macro Intelligence · Philosopher Council · Reg",
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-blocks-1440-dark.png"
+ },
+ {
+  "tab": "blocks",
+  "width": 390,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "blockDeals": "🌐 Economy Plus MOOD UNAVAILABLE ALL 9 TABS · Macro indicators: editorial reference; reserves / current account / 10Y G-Sec overlay live World Bank + FRED stored observations (— until stored) — as-of shown per row Macro Intelligence · Philosopher Council · Reg",
+  "pageErrors": 0,
+  "axeViolations": [
+   "scrollable-region-focusable(1)"
+  ],
+  "screenshot": "pulse-blocks-390-light.png"
+ },
+ {
+  "tab": "blocks",
+  "width": 390,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "blockDeals": "🌐 Economy Plus MOOD UNAVAILABLE ALL 9 TABS · Macro indicators: editorial reference; reserves / current account / 10Y G-Sec overlay live World Bank + FRED stored observations (— until stored) — as-of shown per row Macro Intelligence · Philosopher Council · Reg",
+  "pageErrors": 0,
+  "axeViolations": [
+   "scrollable-region-focusable(1)"
+  ]
+ },
+ {
+  "tab": "markets",
+  "width": 1440,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-markets-1440-light.png"
+ },
+ {
+  "tab": "markets",
+  "width": 1440,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-markets-1440-dark.png"
+ },
+ {
+  "tab": "markets",
+  "width": 390,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-markets-390-light.png"
+ },
+ {
+  "tab": "markets",
+  "width": 390,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": []
+ }
+]

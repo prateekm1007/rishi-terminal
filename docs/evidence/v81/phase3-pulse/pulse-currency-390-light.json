@@ -1,0 +1,15 @@
+{
+  "shot": "pulse-currency-390-light",
+  "url": "http://localhost:3000/pulse?tab=currency",
+  "viewport": "390x844",
+  "theme": "emerald-light",
+  "capturedAt": "2026-12-30T05:45:44.028Z",
+  "overflowX": false,
+  "overflowPx": 0,
+  "tiles": 6,
+  "textLength": 3702,
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+}

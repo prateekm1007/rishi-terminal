@@ -216,13 +216,16 @@ export function resolveProvenanceState(input: ResolveInput): ProvenanceState {
   // Observed / reference values carry a freshness.
   const obsMs = new Date(dims.observationAge).getTime();
   if (dims.freshness === "cached") {
+    // An unknown or unparseable observation time cannot claim freshness, with
+    // or without an expiry bound (NaN comparisons are false, so the bounded
+    // branch must check the stamp explicitly rather than fall through to CACHED).
+    if (!Number.isFinite(obsMs)) return "UNAVAILABLE";
     if (dims.expiry !== null) {
       // Cached past expiry downgrades to STALE — never silently Live.
       return nowMs - obsMs > dims.expiry ? "STALE" : "CACHED";
     }
-    // No expiry bound: an uncapped cached value is only ever CACHED, and if
-    // its observation time is unknown/unparseable we cannot claim freshness.
-    return Number.isFinite(obsMs) ? "CACHED" : "UNAVAILABLE";
+    // No expiry bound: an uncapped cached value is only ever CACHED.
+    return "CACHED";
   }
 
   if (dims.freshness === "delayed") return "DELAYED";

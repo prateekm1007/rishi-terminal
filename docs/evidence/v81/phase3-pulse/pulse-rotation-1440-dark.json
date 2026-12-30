@@ -1,0 +1,15 @@
+{
+  "shot": "pulse-rotation-1440-dark",
+  "url": "http://localhost:3000/pulse?tab=rotation",
+  "viewport": "1440x900",
+  "theme": "emerald-dark",
+  "capturedAt": "2026-12-30T05:45:11.975Z",
+  "overflowX": false,
+  "overflowPx": 0,
+  "tiles": 6,
+  "textLength": 3551,
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+}

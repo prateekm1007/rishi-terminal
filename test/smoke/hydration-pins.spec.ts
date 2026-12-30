@@ -81,7 +81,7 @@ test.describe("HYD-PINS — hydrated-or-empty states on the real surfaces", () =
     // The currency section (the default macro tab). Scope by the section
     // heading — the RSC payload carries the same string, but the locator
     // matches the rendered card containing the FX states.
-    const fxCard = page.locator(".card-unified").filter({ hasText: "CURRENCY IMPACT" }).first();
+    const fxCard = page.locator(".card").filter({ hasText: "CURRENCY IMPACT" }).first();
     await expect(fxCard).toBeVisible({ timeout: 20_000 });
 
     // Settled-state poll: a labelled live pair (an /INR pair card) or the
@@ -113,7 +113,7 @@ test.describe("HYD-PINS — hydrated-or-empty states on the real surfaces", () =
     );
     await page.goto("/pulse");
 
-    const fxCard = page.locator(".card-unified").filter({ hasText: "CURRENCY IMPACT" }).first();
+    const fxCard = page.locator(".card").filter({ hasText: "CURRENCY IMPACT" }).first();
     await expect(fxCard).toBeVisible({ timeout: 20_000 });
     await expect(fxCard.getByText("Live currency rates unavailable right now")).toBeVisible({ timeout: 15_000 });
     // the stranding text is gone once settled

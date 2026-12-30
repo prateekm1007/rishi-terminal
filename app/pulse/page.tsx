@@ -19,6 +19,25 @@ import {
 } from '../../data/economyPlus/macroData';
 import { applyMacroOverlay, EMPTY_LIVE_MACRO, type LiveMacro } from '../../lib/macro/liveMacro'; // PR-2 live overlay
 import { applyMacroFreshness } from '../../lib/macro/freshness';
+// v8.1 Master Storybook (§4.C): the shared .v81 layer (bento primitives, the
+// shared Economist Lens selector) and the pulse chart layer — every chart
+// reads the same observed payloads.
+import { Badge, Hint, Kpi, SectionHead, Tile } from '../../components/v81/Bento';
+import { EconomistLens } from '../../components/v81/EconomistLens';
+import { LensReads } from '../../components/pulse/LensReads';
+import { SectorBars, type SectorRow } from '../../components/pulse/SectorBars';
+import { RRGChart } from '../../components/pulse/RRGChart';
+import { BreadthDonut } from '../../components/pulse/BreadthDonut';
+import { ScrollRegion } from '../../components/pulse/ScrollRegion';
+import { YieldCurveChart } from '../../components/pulse/YieldCurveChart';
+import { FxShockSlider } from '../../components/pulse/FxShockSlider';
+import { lensTakeaway, type LensContext } from '../../lib/pulse/lens';
+import { LENS_LABEL, parseLensKey, type LensKey } from '../../lib/economistLens';
+import { pctOrDash } from '../../lib/storybook/facts';
+import { buildYieldCurve, type QuoteLike } from '../../lib/pulse/yieldCurve';
+import { buildRrgBoard } from '../../lib/pulse/rrg';
+import { pulseRegistryEntries } from '../../lib/pulse/registry';
+import { useMetricRegistryPublisher } from '../../components/v81/registryStore';
 
 import {
   CURRENCY_SENSITIVITY as CURRENCY_SENSITIVITY_HI,
@@ -70,40 +89,11 @@ function isValidPulseTab(t: string | null): t is PulseTab {
   );
 }
 
-function StatBox({ label, value, sub, color, onClick }: {
-  label: string; value: string; sub?: string; color?: string; onClick?: () => void;
-}) {
-  return (
-    <div
-      onClick={onClick}
-      className="stat-unified"
-      style={{ cursor: onClick ? 'pointer' : 'default' }}
-    >
-      <div className="stat-label">{label}</div>
-      <div className="stat-value" style={{ color: color || 'var(--text-primary)' }}>
-        {value}
-      </div>
-      {sub && <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 6 }}>{sub}</div>}
-    </div>
-  );
-}
-
 // HYD-PINS: the no-op subscription for the mounted-gate hydration
 // detector — the snapshot never changes post-mount (false exists only
 // server-side / pre-hydration; true only client-side), so there is
 // nothing to subscribe to.
 const noopSubscribe = () => () => {};
-
-function SectionTitle({ emoji, title, color = 'var(--accent-gold)' }: { emoji: string; title: string; color?: string }) {
-  return (
-    <div className="section-header">
-      <h2 className="section-header-title" style={{ color }}>
-        <span style={{ marginRight: 10 }}>{emoji}</span>
-        {title}
-      </h2>
-    </div>
-  );
-}
 
 function safeNum(x: any): number | null {
   const n = typeof x === 'number' ? x : (typeof x === 'string' ? Number(x) : NaN);
@@ -173,7 +163,7 @@ export default function MarketPulsePage() {
   const getDailyBrief = localeData.getDailyBrief;
 
   const [tab, setTab] = useState<PulseTab>('macro');
-  const [activeLens, setActiveLens] = useState<'None' | 'All' | 'Hayek' | 'Friedman' | 'Keynes'>('None');
+  const [activeLens, setActiveLens] = useState<LensKey>('none');
 
   const [prices, setPrices] = useState<Record<string, any> | null>(null);
   const [breadth, setBreadth] = useState<any | null>(null);
@@ -208,6 +198,12 @@ export default function MarketPulsePage() {
     Date.now(),
   );
   const [blocks, setBlocks] = useState<any | null>(null);
+  // v8.1 §4.C yield curve: the registry tenor symbols the default tile set
+  // does not carry. null = not yet resolved (the chart shows its honest
+  // empty state); a failed fetch resolves to {} so nothing is stranded.
+  const [yieldQuotes, setYieldQuotes] = useState<Record<string, QuoteLike> | null>(null);
+  // One clock reading per mount for freshness badges (never re-rendered text).
+  const [nowMs] = useState(() => Date.now());
 
   const [hist30d, setHist30d] = useState<number | null>(null);
   // The mounted gate — the canonical hydration detector
@@ -242,8 +238,9 @@ export default function MarketPulsePage() {
   // Persist lens
   useEffect(() => {
     try {
+      // Values saved before the vocabulary was unified were the capitalised labels; parseLensKey normalises them.
       const saved = window.localStorage.getItem('economyPlus.activeLens');
-      if (saved === 'None' || saved === 'All' || saved === 'Hayek' || saved === 'Friedman' || saved === 'Keynes') setActiveLens(saved as any);
+      setActiveLens(parseLensKey(saved));
     } catch {}
   }, []);
 
@@ -359,6 +356,24 @@ export default function MarketPulsePage() {
     return () => { cancelled = true; clearInterval(t); };
   }, []);
 
+  // Fetch: sovereign yield tenors (FRED daily series; a slow cadence is honest here)
+  useEffect(() => {
+    let cancelled = false;
+    const run = async () => {
+      try {
+        const res = await fetch('/api/prices?symbols=US3MTB,US2Y,US5Y,US10Y,US30Y,IN10YS', { cache: 'no-store' });
+        if (!res.ok) { if (!cancelled) setYieldQuotes({}); return; }
+        const data = await res.json();
+        if (!cancelled) setYieldQuotes(data && typeof data === 'object' ? data : {});
+      } catch {
+        if (!cancelled) setYieldQuotes({});
+      }
+    };
+    run();
+    const t = setInterval(run, 300000);
+    return () => { cancelled = true; clearInterval(t); };
+  }, []);
+
   // Fetch hist30d
   useEffect(() => {
     let cancelled = false;
@@ -466,17 +481,8 @@ export default function MarketPulsePage() {
       ? 'The readings converge on a constructive view of the current regime.'
       : "A mixed read: the lenses diverge across the current regime's indicators.";
 
-  const tabs: { key: PulseTab; label: string; emoji: string }[] = [
-    { key: 'overview', label: t('pulse.tabs.overview'), emoji: '📊' },
-    { key: 'macro', label: t('pulse.tabs.macro'), emoji: '🧠' },
-    { key: 'rotation', label: t('pulse.tabs.rotation'), emoji: '🔄' },
-    { key: 'evidence', label: t('pulse.tabs.evidence'), emoji: '📚' },
-    { key: 'currency', label: t('pulse.tabs.currency'), emoji: '💱' },
-    { key: 'brief', label: t('pulse.tabs.brief'), emoji: '📰' },
-    { key: 'breadth', label: t('pulse.tabs.breadth'), emoji: '📈' },
-    { key: 'blocks', label: t('pulse.tabs.blocks'), emoji: '💎' },
-    { key: 'markets', label: 'Markets', emoji: '🌍' },
-  ];
+  // The tab strip itself is shell-owned (lib/shell/subtabs.ts); ?tab= is the
+  // single source of tab state (PulseTabSync + popstate above).
 
   const live = (k: string) => prices?.[k];
   const priceStr = (k: string, dp = 2) => {
@@ -485,554 +491,497 @@ export default function MarketPulsePage() {
     return dp === 0 ? Math.round(p).toLocaleString() : p.toFixed(dp);
   };
   const pctStr = (k: string) => {
-    const p = getPct(live(k));
-    if (!Number.isFinite(p)) return '';
-    return (p >= 0 ? '+' : '') + p.toFixed(2) + '%';
+    const q = live(k);
+    const p = getPct(q);
+    // v8.1: no usable price observation → no change claim (rule 16: null is
+    // not 0). getPct answers 0 for a missing quote, so gate on the price.
+    if (safeNum(q?.price ?? q?.last ?? q?.regularMarketPrice) === null) return '';
+    // a price without a disclosed change is not a 0% day (getPct answers 0 then)
+    const disclosed = [q?.changePercent, q?.percentChange, q?.pChange, q?.change, q?.changePercent24h].some((v) => safeNum(v) !== null);
+    if (!disclosed || !Number.isFinite(p)) return '';
+    const r = Math.round(p * 100) / 100;
+    // never print "-0.00%" (the prototype's KPI mismatch defect)
+    return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toFixed(2) + '%';
   };
+  const toneFor = (k: string, weakIsBad = false) => {
+    const p = getPct(live(k));
+    if (!Number.isFinite(p) || p === 0) return 'var(--text-muted)';
+    const up = p > 0;
+    return (up !== weakIsBad) ? 'var(--accent)' : 'var(--neg-fg)';
+  };
+
+  // v8.1 §4.C: the yield curve reads the ONE quote surface by its registry
+  // tenor symbols (FRED US tenors + the IN 10Y proxy); the default tiles
+  // payload does not carry them.
+  const sectorRows: SectorRow[] = Array.isArray(breadth?.sectors) ? breadth.sectors : [];
+  const benchRow = sectorRows.find((s) => s.sector === 'NIFTY 50') ?? null;
+  const sortedSectors = [...sectorRows.filter((s) => s.sector !== 'NIFTY 50')].sort(
+    (a, b) => (safeNum(b.changePct) ?? -Infinity) - (safeNum(a.changePct) ?? -Infinity),
+  );
+  const lensContext: LensContext = {
+    us10yPct: safeNum(yieldQuotes?.['US10Y']?.price),
+    us2yPct: safeNum(yieldQuotes?.['US2Y']?.price),
+    usdinr: safeNum(live('USD/INR')?.price ?? live('USD/INR')?.last),
+    usdinrChangePct: (() => { const p = getPct(live('USD/INR')); return Number.isFinite(p) ? p : null; })(),
+    moodScore: mood.score,
+    topSector: sortedSectors[0] && safeNum(sortedSectors[0].changePct) !== null ? { name: sortedSectors[0].sector, changePct: safeNum(sortedSectors[0].changePct) as number } : null,
+    worstSector: sortedSectors[sortedSectors.length - 1] && safeNum(sortedSectors[sortedSectors.length - 1].changePct) !== null ? { name: sortedSectors[sortedSectors.length - 1].sector, changePct: safeNum(sortedSectors[sortedSectors.length - 1].changePct) as number } : null,
+  };
+  const lensAnchor = [
+    safeNum(live('USD/INR')?.price) !== null ? `USD/INR ${priceStr('USD/INR', 4)}` : null,
+    // the yield tenors come from the yield fetch, not the main symbol list — read the value from that quote
+    safeNum(yieldQuotes?.['US10Y']?.price) !== null ? `US 10Y ${safeNum(yieldQuotes?.['US10Y']?.price)!.toFixed(2)}%` : null,
+  ].filter(Boolean).join(' · ');
+  // Nine-field registry (PDF p.5): the derived metrics this page renders, built from the SAME
+  // plotted points and payloads so the shell's registry drawer cannot disagree with the page.
+  const breadthStamp = typeof breadth?.generatedAt === 'string' ? breadth.generatedAt : null;
+  const registryEntries = useMemo(
+    () =>
+      pulseRegistryEntries({
+        curve: buildYieldCurve(yieldQuotes, nowMs),
+        rotation: {
+          placed: buildRrgBoard({ sectors: sectorRows, benchmark: benchRow })?.points.length ?? 0,
+          benchmark: benchRow ? 'NIFTY 50' : null,
+          observedAt: breadthStamp,
+        },
+        lensStamps: [yieldQuotes?.['US10Y']?.observedAt, yieldQuotes?.['US2Y']?.observedAt, live('USD/INR')?.observedAt, breadthStamp],
+      }),
+    // sectorRows derives from breadth; live() reads prices — both are covered by these deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [yieldQuotes, nowMs, sectorRows, benchRow, breadthStamp, prices],
+  );
+  useMetricRegistryPublisher(registryEntries);
+  const fxBase = safeNum(live('USD/INR')?.price ?? live('USD/INR')?.last);
+  const breadthStatus = (() => {
+    if (!breadth) return 'CACHED';
+    const generated = typeof breadth.generatedAt === 'string' ? Date.parse(breadth.generatedAt) : NaN;
+    const stale = Number.isFinite(generated) && nowMs - generated > 90_000;
+    return breadth.status === 'LIVE' && !stale ? 'LIVE' : 'CACHED';
+  })();
 
   return (
     <div className="page-bg">
       <Suspense fallback={null}>
         <PulseTabSync onTab={syncTab} />
       </Suspense>
-      {/* HEADER */}
-      <div className="page-content" style={{ paddingBottom: 0 }}>
-        <Link href="/" className="back-link">← {t('pulse.backToDashboard')}</Link>
-
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
-          <div>
-            <h1 className="page-title" style={{ color: 'var(--accent-gold)' }}>
-              🌐 {t('pulse.title')}
+      <div className="wrap">
+        {/* HEADER */}
+        <div className="stack">
+          <div className="row" style={{ alignItems: 'flex-start' }}>
+            <div style={{ minWidth: 0, flex: '1 1 360px' }}>
+              <div className="row" style={{ gap: 7, justifyContent: 'flex-start' }}>
+                <h1 className="serif" style={{ fontSize: 22, margin: 0, lineHeight: 1.2 }}>🌐 {t('pulse.title')}</h1>
+                <Badge tone={mood.score === null ? 'nt' : 'sky'}>{mood.score === null ? 'MOOD UNAVAILABLE' : `CACHED · Mood ${mood.score}/100 ${mood.mood}`}</Badge>
+                <Badge tone="em">All 9 tabs</Badge>
+              </div>
               <span className="page-title-note">· Macro indicators: editorial reference; reserves / current account / 10Y G-Sec overlay live World Bank + FRED stored observations (— until stored) — as-of shown per row</span>
-            </h1>
-            <p className="page-subtitle">
-              {t('pulse.subtitle')}
-            </p>
+              <p className="ks" style={{ margin: '4px 0 0' }}>{t('pulse.subtitle')}</p>
+            </div>
+            <Tile style={{ minWidth: 190, textAlign: 'right', flexShrink: 0 }}>
+              <div className="lbl">{t('pulse.marketMood')}</div>
+              <div className={`mono ${mood.score === null ? 'muted' : ''}`} style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.1, color: mood.score === null ? undefined : mood.color }}>
+                {mood.score === null ? '—' : mood.mood}
+              </div>
+              <div className="ks" style={{ marginTop: 4 }}>
+                {mood.score === null ? '— UNAVAILABLE' : `${t('pulse.scoreLabel')}: ${mood.score}/100`}
+              </div>
+            </Tile>
           </div>
 
-          <div className="card-unified" style={{ padding: '16px 24px', minWidth: 160, textAlign: 'center' }}>
-            <div className="stat-label">{t('pulse.marketMood')}</div>
-            <div style={{ fontSize: 24, fontWeight: 900, color: mood.color, fontFamily: 'var(--font-serif)', lineHeight: 1 }}>
-              {mood.score === null ? '—' : mood.mood}
+          <Tile variant="alt" style={{ borderLeft: `3px solid ${mood.color}`, padding: '10px 14px' }}>
+            <div style={{ fontSize: 12.5, color: mood.color }}>⚡ {mood.description}</div>
+          </Tile>
+
+          {/* REGIME BANNER */}
+          <Tile>
+            <div className="row" style={{ alignItems: 'flex-start' }}>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="lbl">{t('pulse.currentMacroRegime')}</div>
+                <div className="serif" style={{ fontSize: 18, color: 'var(--accent)', letterSpacing: 2, fontWeight: 700, marginTop: 4 }}>
+                  {regime.label || 'Not established'}
+                </div>
+                <div style={{ marginTop: 6, fontSize: 12, color: 'var(--text-muted)' }}>Macro Regime: {regime.label || 'Not established'}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 6 }}>{regime.sublabel}</div>
+                {/* P0-PARITY: the regime description and its historical analog
+                    used to render ONLY in a second "CURRENT MACRO REGIME" card
+                    under the lens bar — a duplicate of this banner. That card
+                    is gone; both lines now live here, so no content was lost. */}
+                <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.6, marginTop: 6 }}>{regime.description}</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
+                  {t('pulse.macro.historicalAnalog')}: {regime.historicalAnalog} ({regime.analogPeriod})
+                </div>
+              </div>
+
+              <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                <div className="lbl">{t('pulse.consensusScore')}</div>
+                <div className="mono" style={{ marginTop: 4, fontSize: 16, fontWeight: 800, color: 'var(--info-cyan)' }}>
+                  {regimeNotEstablished
+                    ? '— UNAVAILABLE'
+                    : `${consensus.avgAgreement} / 100 · Disagreement Index: ${consensus.spread}`}
+                </div>
+                <div style={{ marginTop: 6, fontSize: 12, color: 'var(--text-secondary)' }}>
+                  {regimeNotEstablished
+                    ? 'Council Consensus withheld while the macro regime is not established'
+                    : `Council Consensus · ${consensus.label}`}
+                </div>
+              </div>
             </div>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>
-              {mood.score === null ? '— UNAVAILABLE' : `${t('pulse.scoreLabel')}: ${mood.score}/100`}
+
+            {/* P1-7 (live audit 2026-12-28): when the consensus score is
+                UNAVAILABLE the filled bar and the "mixed read" prose must
+                not render either — a 25-30% green bar under "— UNAVAILABLE"
+                read as a measurement. */}
+            {!regimeNotEstablished && (
+              <div style={{ marginTop: 14, height: 8, background: 'var(--surface-3)', borderRadius: 999, overflow: 'hidden' }}>
+                <div style={{ width: Math.min(100, Math.max(0, consensus.spread)) + '%', height: '100%', background: consensus.spread >= 55 ? 'var(--neg-fg)' : consensus.spread >= 35 ? 'var(--warn-fg)' : 'var(--accent)', borderRadius: 999 }} />
+              </div>
+            )}
+
+            <div style={{ marginTop: 14, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+              {regimeNotEstablished ? (
+                <>Council regime read withheld while the macro regime is not established — no consensus score is shown rather than a partial one.</>
+              ) : (
+                <><span className="pos" style={{ fontWeight: 700 }}>{t('pulse.councilRegimeRead')}</span> {regimeRead}</>
+              )}
             </div>
+          </Tile>
+
+          {/* LENS — the shared Economist Lens; it reframes the takeaways on every analytical tab below. */}
+          <div className="stack" style={{ gap: 8 }}>
+            <EconomistLens value={activeLens} onChange={setActiveLens} />
+            {lensAnchor ? <div className="ks mono" style={{ fontSize: 11 }}>{lensAnchor}</div> : null}
           </div>
         </div>
 
-        <div className="card-unified" style={{ padding: '12px 18px', marginBottom: 24, borderLeft: `3px solid ${mood.color}` }}>
-          <div style={{ fontSize: 13, color: mood.color }}>
-            ⚡ {mood.description}
-          </div>
-        </div>
-      </div>
+        {/* TAB CONTENT */}
+        <div className="stack" style={{ marginTop: 14 }}>
 
-      {/* REGIME BANNER */}
-      <div className="page-content" style={{ paddingTop: 0 }}>
-        <div className="card-unified" style={{ borderColor: 'var(--border-gold)', marginBottom: 20 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
-            <div>
-              <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 2, fontFamily: 'var(--font-mono)' }}>{t('pulse.currentMacroRegime')}</div>
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: 18, color: 'var(--accent-gold)', letterSpacing: 2, fontWeight: 700, marginTop: 4 }}>
-                {regime.label || 'Not established'}
+          {/* OVERVIEW */}
+          {tab === 'overview' && (
+            <div className="stack">
+              <div className="g4">
+                <Kpi label="NIFTY 50" value={priceStr('NIFTY50', 2)} hint={<span style={{ color: toneFor('NIFTY50') }}>{pctStr('NIFTY50') || '—'}</span>} />
+                <Kpi label="SENSEX" value={priceStr('SENSEX', 2)} hint={<span style={{ color: toneFor('SENSEX') }}>{pctStr('SENSEX') || '—'}</span>} />
+                <Kpi label="BANK NIFTY" value={priceStr('BANK_NIFTY', 2)} hint={<span style={{ color: toneFor('BANK_NIFTY') }}>{pctStr('BANK_NIFTY') || '—'}</span>} />
+                <Kpi label="USD/INR" value={priceStr('USD/INR', 4)} hint={<span style={{ color: toneFor('USD/INR', true) }}>{pctStr('USD/INR') || '—'}</span>} />
+                <Kpi label="GOLD" value={priceStr('GOLD', 2)} hint={<span style={{ color: toneFor('GOLD') }}>{pctStr('GOLD') || '—'}</span>} />
+                <Kpi label="BTC" value={priceStr('BTC', 0)} hint={<span style={{ color: toneFor('BTC') }}>{pctStr('BTC') || '—'}</span>} />
+                <Kpi
+                  label={t('pulse.overview.breadthLabel')}
+                  value={breadth?.breadth?.advanceDeclineRatio ? String(breadth.breadth.advanceDeclineRatio) : null}
+                  badge={<Badge tone="am">A/D</Badge>}
+                  hint={<button type="button" className="btn-ghost" style={{ minHeight: 28, padding: '2px 8px', fontSize: 11 }} onClick={() => setTab('breadth')}>{t('pulse.tabs.breadth')} →</button>}
+                />
+                <Kpi
+                  label={t('pulse.overview.blockDealsLabel')}
+                  value={blocks?.count ? String(blocks.count) : null}
+                  hint={blocks?.timestamp ? String(blocks.timestamp) : '—'}
+                  badge={<button type="button" className="btn-ghost" style={{ minHeight: 28, padding: '2px 8px', fontSize: 11 }} onClick={() => setTab('blocks')}>{t('pulse.tabs.blocks')} →</button>}
+                />
               </div>
-              <div style={{ marginTop: 6, fontSize: 12, color: 'var(--text-muted)' }}>Macro Regime: {regime.label || 'Not established'}</div>
-              <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 6 }}>{regime.sublabel}</div>
-              {/* P0-PARITY: the regime description and its historical analog
-                  used to render ONLY in a second "CURRENT MACRO REGIME" card
-                  under the lens bar — a duplicate of this banner. That card
-                  is gone; both lines now live here, so no content was lost. */}
-              <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6, marginTop: 6 }}>{regime.description}</div>
-              <div style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 4 }}>
-                {t('pulse.macro.historicalAnalog')}: {regime.historicalAnalog} ({regime.analogPeriod})
-              </div>
-            </div>
 
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 2, fontFamily: 'var(--font-mono)' }}>{t('pulse.consensusScore')}</div>
-              <div style={{ marginTop: 4, fontSize: 16, fontWeight: 800, color: 'var(--info-cyan)', fontFamily: 'var(--font-mono)' }}>
-                {regimeNotEstablished
-                  ? '— UNAVAILABLE'
-                  : `${consensus.avgAgreement} / 100 · Disagreement Index: ${consensus.spread}`}
+              <div className="g2" style={{ alignItems: 'start' }}>
+                <SectorBars sectors={sectorRows} status={breadthStatus} generatedAt={breadth?.generatedAt} />
+                <BreadthDonut equity={breadth?.equityBreadth} indexLevel={breadth?.breadth} status={breadthStatus} generatedAt={breadth?.generatedAt} />
               </div>
-              <div style={{ marginTop: 6, fontSize: 11, color: 'var(--text-secondary)' }}>
-                {regimeNotEstablished
-                  ? 'Council Consensus withheld while the macro regime is not established'
-                  : `Council Consensus · ${consensus.label}`}
-              </div>
-            </div>
-          </div>
 
-          {/* P1-7 (live audit 2026-12-28): when the consensus score is
-              UNAVAILABLE the filled bar and the "mixed read" prose must
-              not render either — a 25-30% green bar under "— UNAVAILABLE"
-              read as a measurement. */}
-          {!regimeNotEstablished && (
-            <div style={{ marginTop: 14, height: 8, background: 'rgba(51,65,85,0.3)', borderRadius: 999, overflow: 'hidden' }}>
-              <div style={{ width: Math.min(100, Math.max(0, consensus.spread)) + '%', height: '100%', background: consensus.spread >= 55 ? 'var(--red)' : consensus.spread >= 35 ? 'var(--amber)' : 'var(--green)', borderRadius: 999 }} />
+              <YieldCurveChart quotes={yieldQuotes} nowMs={nowMs} />
+              <LensReads reads={lensTakeaway(activeLens, lensContext)} lens={activeLens} />
             </div>
           )}
 
-          <div style={{ marginTop: 14, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-            {regimeNotEstablished ? (
-              <>Council regime read withheld while the macro regime is not established — no consensus score is shown rather than a partial one.</>
-            ) : (
-              <><span style={{ color: 'var(--accent-gold)', fontWeight: 700 }}>{t('pulse.councilRegimeRead')}</span> {regimeRead}</>
-            )}
-          </div>
-        </div>
-
-        {/* LENS */}
-        <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-          <span style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: 1, fontFamily: 'var(--font-mono)' }}>{t('pulse.lensLabel')}</span>
-          {(['None', 'All', 'Hayek', 'Friedman', 'Keynes'] as const).map(lens => (
-            <button
-              key={lens}
-              onClick={() => setActiveLens(lens)}
-              className={activeLens === lens ? 'filter-pill active' : 'filter-pill'}
-            >
-              {lens === 'None' ? '⚪ None' : lens === 'All' ? ('🌐 ' + t('pulse.lensAll')) : lens === 'Hayek' ? ('🏛️ ' + t('pulse.lensHayek')) : lens === 'Friedman' ? ('📊 ' + t('pulse.lensFriedman')) : ('⚙️ ' + t('pulse.lensKeynes'))}
-            </button>
-          ))}
-        </div>
-
-        {/* TAB BAR lives in the shell Row 2 sub-tabs — no duplicate strip. */}
-      </div>
-
-      {/* TAB CONTENT */}
-      <div className="page-content" style={{ paddingTop: 0 }}>
-
-        {/* OVERVIEW */}
-        {tab === 'overview' && (
-          <div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 14, marginBottom: 28 }}>
-              <StatBox label="NIFTY 50" value={priceStr('NIFTY50', 2)} sub={pctStr('NIFTY50')} color={getPct(live('NIFTY50')) >= 0 ? 'var(--green)' : 'var(--red)'} />
-              <StatBox label="SENSEX" value={priceStr('SENSEX', 2)} sub={pctStr('SENSEX')} color={getPct(live('SENSEX')) >= 0 ? 'var(--green)' : 'var(--red)'} />
-              <StatBox label="BANK NIFTY" value={priceStr('BANK_NIFTY', 2)} sub={pctStr('BANK_NIFTY')} color={getPct(live('BANK_NIFTY')) >= 0 ? 'var(--green)' : 'var(--red)'} />
-              <StatBox label="USD/INR" value={priceStr('USD/INR', 4)} sub={pctStr('USD/INR')} color={getPct(live('USD/INR')) >= 0 ? 'var(--red)' : 'var(--green)'} />
-              <StatBox label="GOLD" value={priceStr('GOLD', 2)} sub={pctStr('GOLD')} color={getPct(live('GOLD')) >= 0 ? 'var(--green)' : 'var(--red)'} />
-              <StatBox label="BTC" value={priceStr('BTC', 0)} sub={pctStr('BTC')} color={getPct(live('BTC')) >= 0 ? 'var(--green)' : 'var(--red)'} />
-              <StatBox
-                label={t('pulse.overview.breadthLabel')}
-                value={breadth?.breadth?.advanceDeclineRatio ? String(breadth.breadth.advanceDeclineRatio) : '—'}
-                sub={breadth?.breadth ? `  ·  ` : undefined}
-                color="var(--amber)"
-                onClick={() => setTab('breadth')}
-              />
-              <StatBox
-                label={t('pulse.overview.blockDealsLabel')}
-                value={blocks?.count ? String(blocks.count) : '—'}
-                sub={blocks?.timestamp ? String(blocks.timestamp) : undefined}
-                color="var(--accent-gold)"
-                onClick={() => setTab('blocks')}
-              />
-            </div>
-
-            <div className="card-unified">
-              <SectionTitle emoji="📈" title={t('pulse.overview.sectorSnapshot')} />
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 12 }}>
-                {(breadth?.sectors || []).slice(0, 12).map((s: any) => {
-                  // R9 §17: a missing sector change renders '—' with no
-                  // direction/color claim — never a fabricated '+0.00%'.
-                  const pct = safeNum(s.changePct);
-                  const col = pct === null ? 'var(--text-muted)' : pct >= 0 ? 'var(--green)' : 'var(--red)';
-                  return (
-                    <div key={s.sector} className="card-unified" style={{ padding: 14 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
-                        <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'var(--font-sans)' }}>{s.sector}</div>
-                        <div style={{ fontSize: 12, fontWeight: 800, color: col, fontFamily: 'var(--font-mono)' }}>{pct !== null ? ((pct >= 0 ? '+' : '') + pct.toFixed(2) + '%') : '—'}</div>
-                      </div>
-                      <div style={{ fontSize: 11, color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>
-                        {t('pulse.overview.lastLabel')}: {safeNum(s.last) !== null ? Number(s.last).toFixed(2) : '—'}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* MACRO */}
-        {tab === 'macro' && (
-          <div>
-            {/* P0-PARITY: the duplicate "CURRENT MACRO REGIME" card that stood
-                here (below the lens bar) is removed — the regime banner above
-                the lens bar now carries its label, sublabel, description and
-                historical analog. The indicator grid below is unchanged. */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12, marginBottom: 24 }}>
-              {MACRO_INDICATORS_LIVE.map((ind: any) => (
-                <div key={ind.label} className="card-unified" style={{ padding: 16 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginBottom: 10 }}>
-                    <div style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: 1, textTransform: 'uppercase', fontFamily: 'var(--font-mono)' }}>{ind.label}</div>
-                    <div style={{
-                      fontSize: 14,
-                      fontWeight: 800,
-                      fontFamily: 'var(--font-mono)',
-                      color: ind.signal === 'bullish' ? 'var(--green)' : ind.signal === 'bearish' ? 'var(--red)' : 'var(--amber)'
-                    }}>
-                      {ind.value === '—' ? '—' : `${ind.value} ${ind.unit}`.trim()}
-                    </div>
-                  </div>
-                  <div style={{ fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1.6 }}>{ind.description}</div>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 10, fontFamily: 'var(--font-mono)' }}>
-                    {t('pulse.macro.asOfLabel')} {ind.asOf}{ind.trendValue ? ` \u00B7 ${ind.trendValue}` : ''}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* World Bank annual reference indicators (licence register:
-                world-bank-macro, publicSurface). Fed by #527's canonical
-                fetcher via /api/macro/worldbank; every value carries its
-                statistical year — annual observations, never current
-                prints. Distinct from the static reference grid above. */}
-            <div className="card-unified" style={{ marginBottom: 24 }}>
-              <SectionTitle emoji="🌐" title="Annual indicators — World Bank" color="var(--accent-gold)" />
-              {wbMacro && wbMacro.indicators.length > 0 ? (
-                <>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-                    {wbMacro.indicators.map((ind) => (
-                      <div key={ind.code} style={{ padding: 12, border: '1px solid var(--border-subtle)', borderRadius: 8 }}>
-                        <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 0.5, textTransform: 'uppercase' }}>{ind.label}</div>
-                        <div style={{ fontSize: 18, fontWeight: 800, fontFamily: 'var(--font-mono)', color: 'var(--text-primary)', marginTop: 4 }}>
-                          {Number(ind.value).toFixed(ind.unit === 'USD Bn' ? 1 : 2)}{' '}
-                          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{ind.unit}</span>
-                        </div>
-                        <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>{ind.year}</div>
-                      </div>
-                    ))}
-                  </div>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 10, fontFamily: 'var(--font-mono)' }}>
-                    Source: {wbMacro.attribution} · annual observations, latest year shown
-                  </div>
-                </>
-              ) : wbDone ? (
-                <div style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                  Annual World Bank indicators unavailable right now — nothing is shown rather than made-up numbers.
-                </div>
-              ) : null}
-            </div>
-
-            <div className="card-unified">
-              <SectionTitle emoji="💱" title={t('pulse.macro.currencyImpact')} color="var(--accent-gold)" />
-              {/* Round-5 audit (finding 17): this grid used to render as an
-                  EMPTY section when the live currency fetch failed (state
-                  stayed null and the map produced nothing). An explicit
-                  unavailable state beats a silently blank section. */}
-              {(currencies === null) ? (
-                fxStarted ? (
-                  <div style={{ padding: '20px 16px', fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                    Fetching live currency rates…
-                  </div>
-                ) : (
-                  /* HYD-PINS: the pre-hydration (no-JS) first byte — live
-                     FX needs the browser's fetch; the honest state, never
-                     a stranding loading promise. */
-                  <div style={{ padding: '20px 16px', fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                    Live currency rates unavailable right now — nothing is shown rather than made-up numbers.
-                  </div>
-                )
-              ) : currencies.length === 0 || currencies.every((c: { error?: boolean }) => c.error) ? (
-                <div style={{ padding: '20px 16px', fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                  Live currency rates unavailable right now — nothing is shown rather than made-up numbers.
-                </div>
-              ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
-                {currencies.filter((c: { error?: boolean }) => !c.error).map((c: any) => {
-                  // R9 §17: color only from a REAL change observation.
-                  const cpct = safeNum(c.changePct);
-                  const pos = cpct !== null ? cpct >= 0 : null;
-                  const col = pos === null ? 'var(--text-muted)' : pos ? 'var(--red)' : 'var(--green)';
-                  const rate = safeNum(c.rate);
-                  return (
-                    <div key={c.pair} className="card-unified" style={{ padding: 16 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, marginBottom: 10 }}>
-                        <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>{c.pair}</div>
-                        <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>{rate !== null ? rate.toFixed(4) : '—'}</div>
-                      </div>
-                      <div style={{ fontSize: 11, color: col, fontWeight: 800, fontFamily: 'var(--font-mono)' }}>
-                        {formatSignedPctSmart(cpct)}
-                        {' '}
-                        {(safeNum(c.change) !== null) ? '(' + (pos ? '+' : '') + Number(c.change).toFixed(4) + ')' : ''}
-                      </div>
-                      <div style={{ marginTop: 10, fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1.6 }}>{c.signal || ''}</div>
-                      <div style={{ marginTop: 10, fontSize: 10, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                        {t('pulse.macro.trendLabel')}: {c.trend || '—'} · {t('pulse.macro.volLabel')}: {c.volatility || '—'}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+          {/* MACRO */}
+          {tab === 'macro' && (
+            <div className="stack">
+              {/* P0-PARITY: the duplicate "CURRENT MACRO REGIME" card that stood
+                  here (below the lens bar) is removed — the regime banner above
+                  the lens bar now carries its label, sublabel, description and
+                  historical analog. The indicator grid below is unchanged. */}
+              {regimeNotEstablished && (
+                <Hint title="Regime Not Established — Withdrawn Out-of-Cycle Indicators">
+                  RBI Repo Rate, CPI, Core CPI, WPI, M3, Govt Debt/GDP &amp; 10Y G-Sec stay honestly blank until newer datable releases arrive — never estimated ({regime.sublabel}).
+                </Hint>
               )}
-            </div>
-          </div>
-        )}
+              <div className="g4">
+                {MACRO_INDICATORS_LIVE.map((ind: any) => (
+                  <Kpi
+                    key={ind.label}
+                    label={ind.label}
+                    value={ind.value === '—' ? null : `${ind.value} ${ind.unit}`.trim()}
+                    valueClass={ind.signal === 'bullish' ? 'pos' : ind.signal === 'bearish' ? 'neg' : 'warn'}
+                    hint={
+                      <>
+                        <div style={{ lineHeight: 1.5 }}>{ind.description}</div>
+                        <div className="mono" style={{ marginTop: 6, fontSize: 10.5 }}>
+                          {t('pulse.macro.asOfLabel')} {ind.asOf}{ind.trendValue ? ` \u00B7 ${ind.trendValue}` : ''}
+                        </div>
+                      </>
+                    }
+                  />
+                ))}
+              </div>
 
-        {/* ROTATION */}
-        {tab === 'rotation' && (
-          <div>
-            <div className="card-unified" style={{ padding: 18, marginBottom: 24 }}>
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: 16, color: 'var(--accent-gold)', letterSpacing: 2, fontWeight: 700, marginBottom: 12 }}>
-                🔄 {t('pulse.rotation.title')}
-              </div>
-              <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                {t('pulse.rotation.description')}
-              </div>
-            </div>
+              {/* World Bank annual reference indicators (licence register:
+                  world-bank-macro, publicSurface). Fed by #527's canonical
+                  fetcher via /api/macro/worldbank; every value carries its
+                  statistical year — annual observations, never current
+                  prints. Distinct from the static reference grid above. */}
+              <Tile>
+                <SectionHead title="Annual indicators — World Bank" sub="annual observations · latest statistical year shown" />
+                {wbMacro && wbMacro.indicators.length > 0 ? (
+                  <>
+                    <div className="g4">
+                      {wbMacro.indicators.map((ind) => (
+                        <Kpi
+                          key={ind.code}
+                          label={ind.label}
+                          small
+                          value={`${Number(ind.value).toFixed(ind.unit === 'USD Bn' ? 1 : 2)} ${ind.unit}`}
+                          badge={<Badge tone="em">Annual Cycle OK</Badge>}
+                          hint={`Statistical year ${ind.year}`}
+                        />
+                      ))}
+                    </div>
+                    <div className="ks mono" style={{ marginTop: 10, fontSize: 10.5 }}>
+                      Source: {wbMacro.attribution} · annual observations, latest year shown
+                    </div>
+                  </>
+                ) : wbDone ? (
+                  <Hint>Annual World Bank indicators unavailable right now — nothing is shown rather than made-up numbers.</Hint>
+                ) : null}
+              </Tile>
 
-            {regimeNotEstablished ? (
-              <div className="card-unified" style={{ padding: 18, fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                Sector rotation scores are withheld while the macro regime is not established ({regime.sublabel}). No sector consensus, spread or bias is shown rather than unverified drivers.
-              </div>
-            ) : (
-            <div className="card-unified" style={{ padding: 0, overflow: 'hidden' }}>
-              <div style={{ overflowX: 'auto' }}>
-                <table className="table-sacred" style={{ fontSize: 12 }}>
+              <Tile>
+                <SectionHead title={t('pulse.macro.currencyImpact')} sub="daily reference rates and observed market quotes carry their own stamps" />
+                {/* Round-5 audit (finding 17): this grid used to render as an
+                    EMPTY section when the live currency fetch failed (state
+                    stayed null and the map produced nothing). An explicit
+                    unavailable state beats a silently blank section. */}
+                {(currencies === null) ? (
+                  fxStarted ? (
+                    <div className="ks mono">Fetching live currency rates…</div>
+                  ) : (
+                    /* HYD-PINS: the pre-hydration (no-JS) first byte — live
+                       FX needs the browser's fetch; the honest state, never
+                       a stranding loading promise. */
+                    <div className="ks mono">Live currency rates unavailable right now — nothing is shown rather than made-up numbers.</div>
+                  )
+                ) : currencies.length === 0 || currencies.every((c: { error?: boolean }) => c.error) ? (
+                  <div className="ks mono">Live currency rates unavailable right now — nothing is shown rather than made-up numbers.</div>
+                ) : (
+                <div className="g4">
+                  {currencies.filter((c: { error?: boolean }) => !c.error).map((c: any) => {
+                    // R9 §17: color only from a REAL change observation.
+                    const cpct = safeNum(c.changePct);
+                    const pos = cpct !== null ? cpct >= 0 : null;
+                    const col = pos === null ? 'var(--text-muted)' : pos ? 'var(--neg-fg)' : 'var(--accent)';
+                    const rate = safeNum(c.rate);
+                    return (
+                      <Kpi
+                        key={c.pair}
+                        label={c.pair}
+                        value={rate !== null ? rate.toFixed(4) : null}
+                        small
+                        hint={
+                          <>
+                            <span className="mono" style={{ color: col, fontWeight: 700 }}>
+                              {formatSignedPctSmart(cpct)}
+                              {' '}
+                              {(safeNum(c.change) !== null) ? '(' + (pos ? '+' : '') + Number(c.change).toFixed(4) + ')' : ''}
+                            </span>
+                            <div style={{ marginTop: 4 }}>{c.signal || ''}</div>
+                            <div className="mono" style={{ fontSize: 10.5, marginTop: 4 }}>
+                              {t('pulse.macro.trendLabel')}: {c.trend || '—'} · {t('pulse.macro.volLabel')}: {c.volatility || '—'}
+                            </div>
+                          </>
+                        }
+                      />
+                    );
+                  })}
+                </div>
+                )}
+              </Tile>
+              <LensReads reads={lensTakeaway(activeLens, lensContext)} lens={activeLens} />
+            </div>
+          )}
+
+          {/* ROTATION — the four-quadrant board (SIMULATED proxy over observed sector values). */}
+          {tab === 'rotation' && (
+            <div className="stack">
+              <Tile variant="alt">
+                <h2 className="serif" style={{ fontSize: 17 }}>🔄 {t('pulse.rotation.title')}</h2>
+                <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.6, marginTop: 6 }}>{t('pulse.rotation.description')}</div>
+              </Tile>
+
+              {regimeNotEstablished ? (
+                <Hint title="Sector rotation scores withheld">
+                  Sector rotation scores are withheld while the macro regime is not established ({regime.sublabel}). No sector consensus, spread or bias is shown rather than unverified drivers.
+                </Hint>
+              ) : (
+              <ScrollRegion label="Sector rotation table">
+                <table className="tbl">
                   <thead>
                     <tr>
-                      <th style={{ minWidth: 140 }}>{t('pulse.rotation.tableHeaders.sector')}</th>
-                      <th style={{ textAlign: 'center' }}>🏛️ {t('pulse.rotation.tableHeaders.hayek')}</th>
-                      <th style={{ textAlign: 'center' }}>📊 {t('pulse.rotation.tableHeaders.friedman')}</th>
-                      <th style={{ textAlign: 'center' }}>⚙️ {t('pulse.rotation.tableHeaders.keynes')}</th>
-                      <th style={{ textAlign: 'center' }}>{t('pulse.rotation.tableHeaders.consensus')}</th>
-                      <th style={{ textAlign: 'center' }}>{t('pulse.rotation.tableHeaders.spread')}</th>
-                      <th style={{ textAlign: 'center' }}>{t('pulse.rotation.tableHeaders.bias')}</th>
-                      <th style={{ minWidth: 180 }}>{t('pulse.rotation.tableHeaders.driver')}</th>
+                      <th>{t('pulse.rotation.tableHeaders.sector')}</th>
+                      <th className="r">🏛️ {t('pulse.rotation.tableHeaders.hayek')}</th>
+                      <th className="r">📊 {t('pulse.rotation.tableHeaders.friedman')}</th>
+                      <th className="r">⚙️ {t('pulse.rotation.tableHeaders.keynes')}</th>
+                      <th className="r">{t('pulse.rotation.tableHeaders.consensus')}</th>
+                      <th className="r">{t('pulse.rotation.tableHeaders.spread')}</th>
+                      <th>{t('pulse.rotation.tableHeaders.bias')}</th>
+                      <th>{t('pulse.rotation.tableHeaders.driver')}</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {SECTOR_ROTATION.map((s: any, i: number) => {
-                      const spreadCol = s.spread >= 50 ? 'var(--red)' : s.spread >= 30 ? 'var(--amber)' : 'var(--green)';
-                      const scoreCell = (score: number) => {
-                        const bg = score >= 70 ? 'rgba(34,197,94,0.1)' : score >= 55 ? 'rgba(245,158,11,0.1)' : 'rgba(239,68,68,0.1)';
-                        const fg = score >= 70 ? 'var(--green)' : score >= 55 ? 'var(--amber)' : 'var(--red)';
-                        return { bg, fg };
-                      };
-                      const hc = scoreCell(s.hayek.score);
-                      const fc = scoreCell(s.friedman.score);
-                      const kc = scoreCell(s.keynes.score);
-                      const cc = scoreCell(s.consensus);
-
+                    {SECTOR_ROTATION.map((s: any) => {
+                      const spreadTone = s.spread >= 50 ? 'neg' : s.spread >= 30 ? 'warn' : 'pos';
+                      const scoreTone = (score: number) => (score >= 70 ? 'pos' : score >= 55 ? 'warn' : 'neg');
                       return (
                         <tr key={s.sector}>
-                          <td>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                              <span style={{ fontSize: 16 }}>{s.icon}</span>
-                              <span style={{ fontWeight: 700 }}>{s.sector}</span>
-                            </div>
-                          </td>
-                          <td style={{ textAlign: 'center', background: hc.bg }}>
-                            <div style={{ fontWeight: 800, color: hc.fg, fontFamily: 'var(--font-mono)' }}>{s.hayek.score}</div>
-                            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>{s.hayek.stance}</div>
-                          </td>
-                          <td style={{ textAlign: 'center', background: fc.bg }}>
-                            <div style={{ fontWeight: 800, color: fc.fg, fontFamily: 'var(--font-mono)' }}>{s.friedman.score}</div>
-                            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>{s.friedman.stance}</div>
-                          </td>
-                          <td style={{ textAlign: 'center', background: kc.bg }}>
-                            <div style={{ fontWeight: 800, color: kc.fg, fontFamily: 'var(--font-mono)' }}>{s.keynes.score}</div>
-                            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>{s.keynes.stance}</div>
-                          </td>
-                          <td style={{ textAlign: 'center', background: cc.bg }}>
-                            <div style={{ fontWeight: 800, color: cc.fg, fontSize: 16, fontFamily: 'var(--font-mono)' }}>{s.consensus}</div>
-                          </td>
-                          <td style={{ textAlign: 'center' }}>
-                            <span style={{ color: spreadCol, fontWeight: 700, fontFamily: 'var(--font-mono)' }}>{s.spread}</span>
-                          </td>
-                          <td style={{ textAlign: 'center' }}>
-                            <span className="badge" style={{
-                              background: s.biasColor + '20',
-                              borderColor: s.biasColor + '50',
-                              color: s.biasColor,
-                              fontSize: 10
-                            }}>
-                              {s.forwardBias}
-                            </span>
-                          </td>
-                          <td style={{ fontSize: 11, color: 'var(--text-muted)' }}>{s.keyMacroDriver}</td>
+                          <td><strong>{s.icon} {s.sector}</strong></td>
+                          <td className={`r ${scoreTone(s.hayek.score)}`}>{s.hayek.score}<div className="ks" style={{ fontSize: 10 }}>{s.hayek.stance}</div></td>
+                          <td className={`r ${scoreTone(s.friedman.score)}`}>{s.friedman.score}<div className="ks" style={{ fontSize: 10 }}>{s.friedman.stance}</div></td>
+                          <td className={`r ${scoreTone(s.keynes.score)}`}>{s.keynes.score}<div className="ks" style={{ fontSize: 10 }}>{s.keynes.stance}</div></td>
+                          <td className={`r ${scoreTone(s.consensus)}`} style={{ fontSize: 15 }}>{s.consensus}</td>
+                          <td className={`r ${spreadTone}`}>{s.spread}</td>
+                          <td><Badge tone={s.forwardBias === 'Neutral' ? 'nt' : 'sky'}>{s.forwardBias}</Badge></td>
+                          <td className="ks">{s.keyMacroDriver}</td>
                         </tr>
                       );
                     })}
                   </tbody>
                 </table>
-              </div>
-            </div>
-            )}
-          </div>
-        )}
+              </ScrollRegion>
+              )}
 
-        {/* EVIDENCE, CURRENCY, BRIEF, BREADTH, BLOCKS — Keep original inline styles but within new container */}
-        {tab === 'evidence' && (
-          <div>
-            <div style={{ background: 'rgba(17,24,39,0.85)', border: '1px solid rgba(212,175,55,0.3)', borderRadius: 16, padding: 18, marginBottom: 24 }}>
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: 16, color: 'var(--accent-gold)', letterSpacing: 2, fontWeight: 700, marginBottom: 10 }}>
-                📚 {t('pulse.evidence.title')}
-              </div>
-              <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                {t('pulse.evidence.description')}
-              </div>
+              <RRGChart input={{ sectors: sectorRows, benchmark: benchRow }} generatedAt={breadth?.generatedAt} />
+              <SectorBars sectors={sectorRows} status={breadthStatus} generatedAt={breadth?.generatedAt} />
+              <LensReads reads={lensTakeaway(activeLens, lensContext)} lens={activeLens} />
             </div>
+          )}
 
-            {HISTORICAL_CORRELATIONS.filter((c: any) => activeLens === 'None' ? true : activeLens === 'All' || c.philosopher === activeLens || c.philosopher === 'All').every((c: any) => c.winRate === null && c.avgReturn === null && c.instances === null) && (
-              <div style={{ background: 'rgba(17,24,39,0.85)', border: '1px solid rgba(30,41,59,0.8)', borderRadius: 10, padding: '12px 18px', marginBottom: 16, fontSize: 12, color: 'var(--text-secondary)' }}>
-                Statistics unavailable — no verified ledger outcomes are recorded yet, so win rate / average return / instances render as an em dash (missing data, never zero).
-              </div>
-            )}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
-              {HISTORICAL_CORRELATIONS
-                .filter((c: any) => activeLens === 'None' ? true : activeLens === 'All' || c.philosopher === activeLens || c.philosopher === 'All')
-                .map((c: any) => (
-                  <div key={c.id} style={{ background: 'rgba(17,24,39,0.85)', border: '1px solid rgba(30,41,59,0.8)', borderRadius: 16, padding: 20, position: 'relative' }}>
+          {/* EVIDENCE — honest empty state until verified ledger outcomes exist. */}
+          {tab === 'evidence' && (
+            <div className="stack">
+              <Tile variant="alt">
+                <h2 className="serif" style={{ fontSize: 17 }}>📚 {t('pulse.evidence.title')}</h2>
+                <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.6, marginTop: 6 }}>{t('pulse.evidence.description')}</div>
+              </Tile>
+
+              {HISTORICAL_CORRELATIONS.filter((c: any) => activeLens === 'none' ? true : activeLens === 'all' || c.philosopher === LENS_LABEL[activeLens] || c.philosopher === 'All').every((c: any) => c.winRate === null && c.avgReturn === null && c.instances === null) && (
+                <Hint title="Zero Fabricated Win Rates">
+                  Statistics unavailable — no verified ledger outcomes are recorded yet, so win rate / average return / instances render as an em dash (missing data, never zero).
+                </Hint>
+              )}
+              <div className="g2">
+                {HISTORICAL_CORRELATIONS
+                  .filter((c: any) => activeLens === 'none' ? true : activeLens === 'all' || c.philosopher === LENS_LABEL[activeLens] || c.philosopher === 'All')
+                  .map((c: any) => (
+                  <Tile key={c.id} tone="sky">
                     {c.regimeMatch && !/not established/i.test(regime.label || '') && (
-                      <div style={{ position: 'absolute', top: 12, right: 12, fontSize: 9, color: 'var(--green)', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', padding: '4px 10px', borderRadius: 999, fontWeight: 700 }}>
-                        ✓ {t('pulse.evidence.regimeMatch')}
-                      </div>
+                      <div className="row" style={{ marginBottom: 6 }}><Badge tone="em">✓ {t('pulse.evidence.regimeMatch')}</Badge></div>
                     )}
-
-                    <div style={{ fontSize: 13, color: 'var(--text-primary)', fontWeight: 700, lineHeight: 1.4, marginBottom: 14, paddingRight: 100 }}>
-                      {c.title}
+                    <div style={{ fontSize: 13.5, fontWeight: 700, lineHeight: 1.4, marginBottom: 10 }}>{c.title}</div>
+                    <div className="g3" style={{ marginBottom: 10 }}>
+                      <Kpi small label={t('pulse.evidence.winRate')} value={c.winRate === null ? null : c.winRate + '%'} />
+                      <Kpi small label={t('pulse.evidence.avg')} value={c.avgReturn === null ? null : c.avgReturn} />
+                      <Kpi small label={t('pulse.evidence.instances')} value={c.instances === null ? null : c.instances} />
                     </div>
-
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 14 }}>
-                      <div style={{ background: 'rgba(31,41,59,0.6)', border: '1px solid rgba(51,65,85,0.5)', borderRadius: 10, padding: 12, textAlign: 'center' }}>
-                        <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>{t('pulse.evidence.winRate')}</div>
-                        <div style={{ fontSize: 20, fontWeight: 900, color: c.winRate === null ? 'var(--text-muted)' : c.winRate >= 75 ? 'var(--green)' : c.winRate >= 60 ? 'var(--amber)' : 'var(--red)' }}>
-                          {c.winRate === null ? '—' : c.winRate + '%'}
-                        </div>
-                      </div>
-                      <div style={{ background: 'rgba(31,41,59,0.6)', border: '1px solid rgba(51,65,85,0.5)', borderRadius: 10, padding: 12, textAlign: 'center' }}>
-                        <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>{t('pulse.evidence.avg')}</div>
-                        <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--accent-gold)' }}>{c.avgReturn === null ? '—' : c.avgReturn}</div>
-                      </div>
-                      <div style={{ background: 'rgba(31,41,59,0.6)', border: '1px solid rgba(51,65,85,0.5)', borderRadius: 10, padding: 12, textAlign: 'center' }}>
-                        <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>{t('pulse.evidence.instances')}</div>
-                        <div style={{ fontSize: 20, fontWeight: 900, color: 'var(--text-primary)' }}>{c.instances === null ? '—' : c.instances}</div>
-                      </div>
+                    <div className="ks" style={{ marginBottom: 6 }}><strong>{t('pulse.evidence.conditionLabel')} </strong>{c.condition}</div>
+                    <div className="ks" style={{ marginBottom: 10 }}><strong>{t('pulse.evidence.outcomeLabel')} </strong>{c.outcome === '' ? 'Unavailable — no verified ledger outcomes yet.' : c.outcome}</div>
+                    <div className="row">
+                      <Badge tone="nt">{c.confidence === null ? 'Unavailable' : c.confidence + ' ' + t('pulse.evidence.confidenceSuffix')}</Badge>
+                      <span className="ks">{c.philosopher}</span>
                     </div>
-
-                    <div style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 8 }}>
-                      <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>{t('pulse.evidence.conditionLabel')} </span>{c.condition}
-                    </div>
-                    <div style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 12 }}>
-                      <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>{t('pulse.evidence.outcomeLabel')} </span>{c.outcome === '' ? 'Unavailable — no verified ledger outcomes yet.' : c.outcome}
-                    </div>
-
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: 9, color: c.confidenceColor, background: c.confidenceColor + '15', border: '1px solid ' + c.confidenceColor + '30', padding: '4px 10px', borderRadius: 999, fontWeight: 700 }}>
-                        {c.confidence === null ? 'Unavailable' : c.confidence + ' ' + t('pulse.evidence.confidenceSuffix')}
-                      </span>
-                      <span style={{ fontSize: 9, color: c.philosopherColor }}>
-                        {c.philosopher}
-                      </span>
-                    </div>
-                  </div>
+                  </Tile>
                 ))}
-            </div>
-          </div>
-        )}
-
-        {tab === 'currency' && (
-          <div>
-            <div style={{ background: 'rgba(17,24,39,0.85)', border: '1px solid rgba(212,175,55,0.3)', borderRadius: 16, padding: 18, marginBottom: 24 }}>
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: 16, color: 'var(--accent-gold)', letterSpacing: 2, fontWeight: 700, marginBottom: 10 }}>
-                💱 {t('pulse.currency.title')}
-              </div>
-              <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                {t('pulse.currency.description')}
               </div>
             </div>
+          )}
 
-            <div style={{ background: 'rgba(17,24,39,0.85)', border: '1px solid rgba(30,41,59,0.8)', borderRadius: 16, overflow: 'hidden' }}>
-              <div style={{ overflowX: 'auto' }}>
-                <table className="table-sacred" style={{ fontSize: 12 }}>
-                  <thead>
-                    <tr>
-                      <th>{t('pulse.currency.tableHeaders.sector')}</th>
-                      <th style={{ textAlign: 'center' }}>{t('pulse.currency.tableHeaders.rev')}</th>
-                      <th style={{ textAlign: 'center' }}>{t('pulse.currency.tableHeaders.cost')}</th>
-                      <th style={{ textAlign: 'center', color: 'var(--green)' }}>{t('pulse.currency.tableHeaders.inrWeak')}</th>
-                      <th style={{ textAlign: 'center', color: 'var(--red)' }}>{t('pulse.currency.tableHeaders.inrStrong')}</th>
-                      <th style={{ textAlign: 'center' }}>{t('pulse.rotation.tableHeaders.bias')}</th>
-                      <th>{t('pulse.currency.tableHeaders.examples')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {CURRENCY_SENSITIVITY.map((s: any, i: number) => (
-                      <tr key={s.sector}>
-                        <td>
-                          <span style={{ fontSize: 16 }}>{s.icon}</span>
-                          <span style={{ fontWeight: 700, marginLeft: 8 }}>{s.sector}</span>
-                        </td>
-                        <td style={{ textAlign: 'center', color: 'var(--text-secondary)', fontSize: 11 }}>{s.revenueExposure}</td>
-                        <td style={{ textAlign: 'center', color: 'var(--text-secondary)', fontSize: 11 }}>{s.costExposure}</td>
-                        <td style={{ textAlign: 'center', fontWeight: 900, color: s.inrDepreciation1pct >= 0 ? 'var(--green)' : 'var(--red)' }}>
-                          {(s.inrDepreciation1pct >= 0 ? '+' : '') + s.inrDepreciation1pct.toFixed(1) + '%'}
-                        </td>
-                        <td style={{ textAlign: 'center', fontWeight: 900, color: s.inrAppreciation1pct >= 0 ? 'var(--green)' : 'var(--red)' }}>
-                          {(s.inrAppreciation1pct >= 0 ? '+' : '') + s.inrAppreciation1pct.toFixed(1) + '%'}
-                        </td>
-                        <td style={{ textAlign: 'center' }}>
-                          <span style={{ fontSize: 10, color: s.biasColor, background: s.biasColor + '18', border: '1px solid ' + s.biasColor + '40', padding: '5px 12px', borderRadius: 999, fontWeight: 700 }}>
-                            {s.netBias}
-                          </span>
-                        </td>
-                        <td style={{ fontSize: 11, color: 'var(--text-muted)' }}>{s.examples.join(' · ')}</td>
+          {/* CURRENCY — sensitivity matrix (heuristic) + the shock slider calculated from it. */}
+          {tab === 'currency' && (
+            <div className="stack">
+              <Tile variant="alt">
+                <h2 className="serif" style={{ fontSize: 17 }}>💱 {t('pulse.currency.title')}</h2>
+                <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.6, marginTop: 6 }}>{t('pulse.currency.description')}</div>
+              </Tile>
+
+              <Tile>
+                <div className="row" style={{ marginBottom: 8 }}>
+                  <h2>Currency Sensitivity Matrix</h2>
+                  <Badge tone="nt">Heuristic ±1% INR</Badge>
+                </div>
+                <ScrollRegion label="Currency sensitivity matrix">
+                  <table className="tbl" style={{ minWidth: 560 }}>
+                    <thead>
+                      <tr>
+                        <th>{t('pulse.currency.tableHeaders.sector')}</th>
+                        <th className="r">{t('pulse.currency.tableHeaders.rev')}</th>
+                        <th className="r">{t('pulse.currency.tableHeaders.cost')}</th>
+                        <th className="r pos">{t('pulse.currency.tableHeaders.inrWeak')}</th>
+                        <th className="r neg">{t('pulse.currency.tableHeaders.inrStrong')}</th>
+                        <th>{t('pulse.rotation.tableHeaders.bias')}</th>
+                        <th>{t('pulse.currency.tableHeaders.examples')}</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        )}
+                    </thead>
+                    <tbody>
+                      {CURRENCY_SENSITIVITY.map((s: any) => (
+                        <tr key={s.sector}>
+                          <td><strong>{s.icon} {s.sector}</strong></td>
+                          <td className="r ks">{s.revenueExposure}</td>
+                          <td className="r ks">{s.costExposure}</td>
+                          <td className={`r ${s.inrDepreciation1pct >= 0 ? 'pos' : 'neg'}`}>{(s.inrDepreciation1pct >= 0 ? '+' : '') + s.inrDepreciation1pct.toFixed(1) + '%'}</td>
+                          <td className={`r ${s.inrAppreciation1pct >= 0 ? 'pos' : 'neg'}`}>{(s.inrAppreciation1pct >= 0 ? '+' : '') + s.inrAppreciation1pct.toFixed(1) + '%'}</td>
+                          <td><Badge tone={s.netBias === 'Neutral' ? 'nt' : 'sky'}>{s.netBias}</Badge></td>
+                          <td className="ks">{s.examples.join(' · ')}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </ScrollRegion>
+              </Tile>
 
-        {tab === 'brief' && (
-          <div>
-            <div style={{ background: 'linear-gradient(135deg, rgba(17,24,39,0.9), rgba(10,15,28,0.95))', border: '1px solid rgba(212,175,55,0.3)', borderRadius: 16, padding: 26, marginBottom: 24 }}>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 6 }}>{brief.date}</div>
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: 22, color: 'var(--accent-gold)', letterSpacing: 2, fontWeight: 700, marginBottom: 10 }}>
-                📰 {brief.headline}
-              </div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: 1 }}>{brief.regimeLabel}</div>
+              <FxShockSlider matrix={CURRENCY_SENSITIVITY} baseUsdInr={fxBase} baseObservedAt={live('USD/INR')?.observedAt} />
+              <LensReads reads={lensTakeaway(activeLens, lensContext)} lens={activeLens} />
             </div>
+          )}
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              {brief.sections
-                .filter((s: any) => activeLens === 'All' || !s.philosopher || s.philosopher === activeLens)
-                .map((s: any, i: number) => (
-                  <div key={i} style={{ background: 'rgba(17,24,39,0.85)', border: '1px solid ' + (s.philosopherColor ? s.philosopherColor + '30' : 'rgba(30,41,59,0.8)'), borderLeft: '3px solid ' + (s.philosopherColor || 'var(--accent-gold)'), borderRadius: 12, padding: 20 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-                      <span style={{ fontSize: 20 }}>{s.icon}</span>
-                      <div style={{ fontWeight: 700, color: s.philosopherColor || 'var(--accent-gold)', fontSize: 13 }}>{s.title}</div>
-                      {s.philosopher && (
-                        <span style={{ marginLeft: 'auto', fontSize: 9, color: s.philosopherColor, background: s.philosopherColor + '15', border: '1px solid ' + s.philosopherColor + '30', padding: '4px 10px', borderRadius: 999 }}>
-                          {s.philosopher}
-                        </span>
-                      )}
+          {/* DAILY BRIEF — static reference, reframed by the lens. */}
+          {tab === 'brief' && (
+            <div className="stack">
+              <Tile variant="hero">
+                <div className="lbl">{brief.date}</div>
+                <h2 className="serif" style={{ fontSize: 18, margin: '4px 0 8px' }}>📰 {brief.headline}</h2>
+                <div className="ks">{brief.regimeLabel}</div>
+              </Tile>
+              <div className="g2">
+                {brief.sections
+                  .filter((s: any) => activeLens === 'all' || !s.philosopher || s.philosopher === LENS_LABEL[activeLens])
+                  .map((s: any, i: number) => (
+                  <Tile key={i} tone={s.philosopher === 'Hayek' ? 'pu' : s.philosopher === 'Friedman' ? 'em' : s.philosopher === 'Keynes' ? 'am' : 'sky'}>
+                    <div className="row" style={{ marginBottom: 8 }}>
+                      <h3 style={{ fontSize: 13.5 }}>{s.icon} {s.title}</h3>
+                      {s.philosopher && <Badge tone="nt">{s.philosopher}</Badge>}
                     </div>
-                    <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.8 }}>{s.content}</div>
-                  </div>
+                    <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.7 }}>{s.content}</div>
+                  </Tile>
                 ))}
-            </div>
-          </div>
-        )}
-
-        {tab === 'breadth' && (
-          <div>
-            <div className="card-unified" style={{ padding: 20, marginBottom: 24 }}>
-              <SectionTitle emoji="📈" title={t('pulse.breadth.title')} />
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 10, fontFamily: 'var(--font-mono)' }}>
-                {(() => {
-                  if (!breadth) return '—';
-                  const generated = typeof breadth.generatedAt === 'string' ? Date.parse(breadth.generatedAt) : NaN;
-                  const stale = Number.isFinite(generated) && Date.now() - generated > 90_000;
-                  return breadth.status === 'LIVE' && !stale ? 'LIVE' : 'CACHED';
-                })()}
-                {Array.isArray(breadth?.sectors) ? ` · ${breadth.sectors.length} sector rows` : ''}
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 14 }}>
+              <Tile variant="alt">
+                <div className="lbl sky" style={{ marginBottom: 6 }}>Economist Note (Static Reference)</div>
+                <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+                  Friedman lens: Money supply relative to nominal GDP matters; policy lags are long and variable. A stated principle, not a reading of today&apos;s data.
+                </div>
+              </Tile>
+              <LensReads reads={lensTakeaway(activeLens, lensContext)} lens={activeLens} />
+            </div>
+          )}
+
+          {/* BREADTH */}
+          {tab === 'breadth' && (
+            <div className="stack">
+              <div className="g4">
                 {/* P0-7: counts AND ratio derive from the ONE classified
                     set (breadth.breadth, incl. NIFTY 50) via the pure
                     face helper — never recount the 11 sector rows, which
@@ -1042,161 +991,147 @@ export default function MarketPulsePage() {
                   const f = breadthCountsFace(breadth?.breadth);
                   return (
                     <>
-                      <StatBox label={t('pulse.breadth.advancing')} value={f.advances} color="var(--green)" />
-                      <StatBox label={t('pulse.breadth.declining')} value={f.declines} color="var(--red)" />
-                      <StatBox label={t('pulse.breadth.unchanged')} value={f.unchanged} color="#818CF8" />
+                      <Kpi label={t('pulse.breadth.advancing')} value={f.advances} valueClass="pos" badge={<Badge tone="sky">{breadthStatus}</Badge>} />
+                      <Kpi label={t('pulse.breadth.declining')} value={f.declines} valueClass="neg" />
+                      <Kpi label={t('pulse.breadth.unchanged')} value={f.unchanged} />
                       {f.unknown > 0 && (
-                        <StatBox label={t('pulse.breadth.unknown')} value={String(f.unknown)} color="var(--text-muted)" />
+                        <Kpi label={t('pulse.breadth.unknown')} value={String(f.unknown)} valueClass="muted" />
                       )}
-                      <StatBox label={t('pulse.breadth.adRatio')} value={f.adRatio} color="var(--amber)" />
+                      <Kpi label={t('pulse.breadth.adRatio')} value={f.adRatio} valueClass="warn" hint="one source of truth — same badge as the ticker" />
                     </>
                   );
                 })()}
               </div>
+              <BreadthDonut equity={breadth?.equityBreadth} indexLevel={breadth?.breadth} status={breadthStatus} generatedAt={breadth?.generatedAt} />
+              <Tile>
+                <SectionHead title={`📊 ${t('pulse.breadth.sectorMovesTitle')}`} sub={`${breadthStatus}${Array.isArray(breadth?.sectors) ? ` · ${breadth.sectors.length} sector rows` : ''}`} />
+                <ScrollRegion label="Sector moves table">
+                  <table className="tbl">
+                    <thead>
+                      <tr>
+                        <th>{t('pulse.breadth.tableHeaders.sector')}</th>
+                        <th className="r">{t('pulse.breadth.tableHeaders.last')}</th>
+                        <th className="r">{t('pulse.breadth.tableHeaders.change')}</th>
+                        <th className="r">{t('pulse.breadth.tableHeaders.high')}</th>
+                        <th className="r">{t('pulse.breadth.tableHeaders.low')}</th>
+                        <th className="r">{t('pulse.breadth.tableHeaders.open')}</th>
+                        <th className="r">{t('pulse.breadth.tableHeaders.prevClose')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(sectorRows as Array<SectorRow & Record<string, unknown>>).map((s) => {
+                        // R9 §17: missing change → '—' with no color claim.
+                        const pct = safeNum(s.changePct);
+                        const col = pct === null ? 'muted' : pct >= 0 ? 'pos' : 'neg';
+                        const f = (v: unknown) => (safeNum(v) !== null ? Number(v).toFixed(2) : '—');
+                        return (
+                          <tr key={s.sector}>
+                            <td><strong>{s.sector}</strong></td>
+                            <td className="r ks">{f(s.last)}</td>
+                            <td className={`r ${col}`} style={{ fontWeight: 800 }}>{pctOrDash(pct)}</td>
+                            <td className="r muted">{f(s.high)}</td>
+                            <td className="r muted">{f(s.low)}</td>
+                            <td className="r muted">{f(s.open)}</td>
+                            <td className="r muted">{f(s.prevClose)}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </ScrollRegion>
+              </Tile>
+              <LensReads reads={lensTakeaway(activeLens, lensContext)} lens={activeLens} />
             </div>
+          )}
 
-            <div className="card-unified" style={{ padding: 0, overflow: 'hidden' }}>
-              <div style={{ padding: '14px 18px', borderBottom: '1px solid rgba(30,41,59,0.8)' }}>
-                <SectionTitle emoji="📊" title={t('pulse.breadth.sectorMovesTitle')} />
-              </div>
-              <div style={{ overflowX: 'auto' }}>
-                <table className="table-sacred" style={{ fontSize: 12 }}>
-                  <thead>
-                    <tr>
-                      {[
-  { key: 'sector', label: t('pulse.breadth.tableHeaders.sector'), align: 'left' as const },
-  { key: 'last', label: t('pulse.breadth.tableHeaders.last'), align: 'right' as const },
-  { key: 'change', label: t('pulse.breadth.tableHeaders.change'), align: 'right' as const },
-  { key: 'high', label: t('pulse.breadth.tableHeaders.high'), align: 'right' as const },
-  { key: 'low', label: t('pulse.breadth.tableHeaders.low'), align: 'right' as const },
-  { key: 'open', label: t('pulse.breadth.tableHeaders.open'), align: 'right' as const },
-  { key: 'prevClose', label: t('pulse.breadth.tableHeaders.prevClose'), align: 'right' as const },
-].map((h: any) => (
-  <th key={h.key} style={{ textAlign: h.align }}>{h.label}</th>
-))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(breadth?.sectors || []).map((s: any, i: number) => {
-                      // R9 §17: missing change → '—' with no color claim.
-                      const pct = safeNum(s.changePct);
-                      const col = pct === null ? 'var(--text-muted)' : pct >= 0 ? 'var(--green)' : 'var(--red)';
-                      return (
-                        <tr key={s.sector}>
-                          <td style={{ fontWeight: 600 }}>{s.sector}</td>
-                          <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{safeNum(s.last) !== null ? Number(s.last).toFixed(2) : '—'}</td>
-                          <td style={{ textAlign: 'right', fontWeight: 800, color: col }}>{pct !== null ? ((pct >= 0 ? '+' : '') + pct.toFixed(2) + '%') : '—'}</td>
-                          <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{safeNum(s.high) !== null ? Number(s.high).toFixed(2) : '—'}</td>
-                          <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{safeNum(s.low) !== null ? Number(s.low).toFixed(2) : '—'}</td>
-                          <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{safeNum(s.open) !== null ? Number(s.open).toFixed(2) : '—'}</td>
-                          <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{safeNum(s.prevClose) !== null ? Number(s.prevClose).toFixed(2) : '—'}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+          {/* BLOCK DEALS */}
+          {tab === 'blocks' && (
+            <div className="stack">
+              <Tile variant="alt" style={{ borderColor: 'var(--warn-border)' }}>
+                <div className="row">
+                  <h2>💎 NSE Block Deals</h2>
+                  <Badge tone="nt">As of {blocks?.timestamp ? blocks.timestamp : '—'}</Badge>
+                </div>
+                <div className="ks" style={{ marginTop: 4 }}>{t('pulse.blocks.description')}</div>
+                {/* PR-W2 (2026-12-26): the tab carries the provider's own
+                    as-of — never a "live feed" claim without a timestamp
+                    (the audit caught a Saturday rendering the live wording
+                    with no observation date). */}
+                <div className="ks mono" style={{ marginTop: 6, fontSize: 11 }}>
+                  {blocks?.timestamp
+                    ? `As of ${blocks.timestamp}`
+                    : 'As of: unavailable — no fresh provider observation; nothing is estimated.'}
+                </div>
+              </Tile>
+              <Tile>
+                <ScrollRegion label="Block and bulk deals table">
+                  <table className="tbl">
+                    <thead>
+                      <tr>
+                        <th>{t('pulse.blocks.tableHeaders.symbol')}</th>
+                        <th className="r">{t('pulse.blocks.tableHeaders.qty')}</th>
+                        <th className="r">{t('pulse.blocks.tableHeaders.price')}</th>
+                        <th className="r">{t('pulse.blocks.tableHeaders.value')}</th>
+                        <th className="r">{t('pulse.blocks.tableHeaders.change')}</th>
+                        <th>{t('pulse.blocks.tableHeaders.side')}</th>
+                        <th>{t('pulse.blocks.tableHeaders.series')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(blocks?.deals || []).length === 0 && (
+                        <tr><td colSpan={7} className="ks" style={{ padding: '16px 12px' }}>No block deals in the latest provider observation — the table is empty rather than padded with stale rows.</td></tr>
+                      )}
+                      {(blocks?.deals || []).map((d: any, i: number) => {
+                        // R9 §17: a missing pchange renders '—' with no color
+                        // claim; a missing side renders a neutral chip — never
+                        // a manufactured green BUY.
+                        const pct = safeNum(d.changePct);
+                        const col = pct === null ? 'muted' : pct >= 0 ? 'pos' : 'neg';
+                        return (
+                          <tr key={d.symbol + '-' + i}>
+                            <td><strong>{d.symbol}</strong></td>
+                            <td className="r ks">{safeNum(d.quantity) !== null ? Number(d.quantity).toLocaleString('en-IN') : '—'}</td>
+                            <td className="r ks">{safeNum(d.price) !== null ? '₹' + Number(d.price).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</td>
+                            <td className="r" style={{ fontWeight: 700 }}>{safeNum(d.value) !== null ? '₹' + Number(d.value).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Cr' : '—'}</td>
+                            <td className={`r ${col}`} style={{ fontWeight: 800 }}>{pctOrDash(pct)}</td>
+                            <td>
+                              {d.side ? (
+                                <Badge tone={d.side === 'ACCUMULATION' ? 'em' : 'rd'}>{d.side === 'ACCUMULATION' ? 'ACCUMULATION' : 'DISTRIBUTION'}</Badge>
+                              ) : (
+                                <span className="muted ks">—</span>
+                              )}
+                            </td>
+                            <td className="ks">{d.series || ''}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </ScrollRegion>
+                {/* PR-W2: an empty payload is an honest empty state, never a
+                    silently blank grid pretending to be a live feed. */}
+                {(blocks?.deals || []).length === 0 && (
+                  <div className="hint-box ks" style={{ marginTop: 10 }}>
+                    No block-deal observation in the provider payload — nothing is estimated.
+                  </div>
+                )}
+              </Tile>
             </div>
-          </div>
-        )}
+          )}
 
-        {tab === 'blocks' && (
-          <div>
-            <div style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 10, padding: '12px 18px', marginBottom: 22, fontSize: 12, color: 'var(--amber)' }}>
-              💎 {t('pulse.blocks.description')}
-              {/* PR-W2 (2026-12-26): the tab carries the provider's own
-                  as-of — never a "live feed" claim without a timestamp
-                  (the audit caught a Saturday rendering the live wording
-                  with no observation date). */}
-              <div style={{ marginTop: 6, fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                {blocks?.timestamp
-                  ? `As of ${blocks.timestamp}`
-                  : 'As of: unavailable — no fresh provider observation; nothing is estimated.'}
-              </div>
-            </div>
+          {/* WORLD MARKETS — a distinct route (/pulse/markets), reached from the shell sub-tab strip. */}
+          {tab === 'markets' && (
+            <Tile variant="hero" style={{ textAlign: 'center', padding: '26px 18px' }}>
+              <h2 className="serif" style={{ fontSize: 18 }}>World Markets Command Center is a distinct route.</h2>
+              <Link href="/pulse/markets" className="btn-ghost primary" style={{ marginTop: 12 }}>Open World Markets →</Link>
+            </Tile>
+          )}
+        </div>
 
-            <div className="card-unified" style={{ padding: 0, overflow: 'hidden' }}>
-              <div style={{ overflowX: 'auto' }}>
-                <table className="table-sacred" style={{ fontSize: 12 }}>
-                  <thead>
-                    <tr>
-                      {[
-  { key: 'symbol', label: t('pulse.blocks.tableHeaders.symbol'), align: 'left' as const },
-  { key: 'qty', label: t('pulse.blocks.tableHeaders.qty'), align: 'right' as const },
-  { key: 'price', label: t('pulse.blocks.tableHeaders.price'), align: 'right' as const },
-  { key: 'value', label: t('pulse.blocks.tableHeaders.value'), align: 'right' as const },
-  { key: 'change', label: t('pulse.blocks.tableHeaders.change'), align: 'right' as const },
-  { key: 'side', label: t('pulse.blocks.tableHeaders.side'), align: 'right' as const },
-  { key: 'series', label: t('pulse.blocks.tableHeaders.series'), align: 'right' as const },
-].map((h: any) => (
-  <th key={h.key} style={{ textAlign: h.align }}>{h.label}</th>
-))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(blocks?.deals || []).length === 0 && (
-                      <tr><td colSpan={7} style={{ padding: '16px 12px', color: 'var(--text-muted)', fontSize: 12 }}>No block deals in the latest provider observation — the table is empty rather than padded with stale rows.</td></tr>
-                    )}
-                    {(blocks?.deals || []).map((d: any, i: number) => {
-                      // R9 §17: a missing pchange renders '—' with no color
-                      // claim; a missing side renders a neutral chip — never
-                      // a manufactured green BUY.
-                      const pct = safeNum(d.changePct);
-                      const col = pct === null ? 'var(--text-muted)' : pct >= 0 ? 'var(--green)' : 'var(--red)';
-                      return (
-                        <tr key={d.symbol + '-' + i}>
-                          <td style={{ color: 'var(--amber)', fontWeight: 700 }}>{d.symbol}</td>
-                          <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{safeNum(d.quantity) !== null ? Number(d.quantity).toLocaleString() : '—'}</td>
-                          <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{safeNum(d.price) !== null ? '₹' + Number(d.price).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</td>
-                          <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--accent-gold)' }}>{safeNum(d.value) !== null ? '₹' + Number(d.value).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</td>
-                          <td style={{ textAlign: 'right', fontWeight: 800, color: col }}>{pct !== null ? ((pct >= 0 ? '+' : '') + pct.toFixed(2) + '%') : '—'}</td>
-                          <td style={{ textAlign: 'right' }}>
-                            {d.side ? (
-                              <span style={{
-                                background: d.side === 'ACCUMULATION' ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)',
-                                border: '1px solid ' + (d.side === 'ACCUMULATION' ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'),
-                                color: d.side === 'ACCUMULATION' ? 'var(--green)' : 'var(--red)',
-                                borderRadius: 6,
-                                padding: '4px 12px',
-                                fontSize: 10,
-                                fontWeight: 700
-                              }}>
-                                {d.side === 'ACCUMULATION' ? 'ACCUMULATION' : 'DISTRIBUTION'}
-                              </span>
-                            ) : (
-                              <span style={{ color: 'var(--text-muted)', fontSize: 10, fontWeight: 700 }}>—</span>
-                            )}
-                          </td>
-                          <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{d.series || ''}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* PR-W2: an empty payload is an honest empty state, never a
-                silently blank grid pretending to be a live feed. */}
-            {(blocks?.deals || []).length === 0 && (
-              <div className="card-unified" style={{ padding: '16px 18px', fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                No block-deal observation in the provider payload — nothing is estimated.
-              </div>
-            )}
-          </div>
-        )}
-        {tab === 'markets' && (
-          <div className="bento-card">
-            <p style={{ marginBottom: 12 }}>World Markets Command Center is a distinct route.</p>
-            <Link href="/pulse/markets">Open World Markets</Link>
-          </div>
-        )}
-
-      </div>
-
-      {/* FOOTER */}
-      <div style={{ textAlign: 'center', fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1, marginTop: 40, paddingTop: 20, borderTop: '1px solid var(--border)', fontFamily: 'var(--font-mono)' }}>
-        NOT INVESTMENT ADVICE · EDUCATIONAL SIMULATION · RISHI TERMINAL
+        {/* FOOTER */}
+        <div className="ks mono" style={{ textAlign: 'center', fontSize: 10, letterSpacing: 1, marginTop: 40, paddingTop: 20, borderTop: '1px solid var(--border-subtle)' }}>
+          NOT INVESTMENT ADVICE · EDUCATIONAL SIMULATION · RISHI TERMINAL
+        </div>
       </div>
     </div>
   );

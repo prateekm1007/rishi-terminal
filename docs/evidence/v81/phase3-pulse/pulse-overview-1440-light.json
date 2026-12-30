@@ -1,0 +1,15 @@
+{
+  "shot": "pulse-overview-1440-light",
+  "url": "http://localhost:3000/pulse?tab=overview",
+  "viewport": "1440x900",
+  "theme": "emerald-light",
+  "capturedAt": "2026-12-30T05:44:39.659Z",
+  "overflowX": false,
+  "overflowPx": 0,
+  "tiles": 6,
+  "textLength": 3449,
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+}

@@ -14,8 +14,9 @@
 // C2 after the founder's audit: "the cadence gate turns main red after the
 // fact ... a failing push check can't undo a merge"):
 //   - pull_request — BLOCKING (the merge gate). The check fails when THIS PR
-//     is production-relevant and the last production-relevant merge on main
-//     is younger than the cadence at check time. It runs inside the required
+//     is production-relevant and the last production-relevant LANDING on main
+//     (merge, squash or direct commit — see mergeHistory) is younger than
+//     the cadence at check time. It runs inside the required
 //     "Lint, typecheck, test, validate" context, and branch protection is
 //     strict (branches must be up to date), so every main merge forces open
 //     PRs to rebase and re-evaluate — the verdict the merge button sees is
@@ -50,13 +51,21 @@ function git(...args) {
   return execFileSync("git", args, { encoding: "utf8" });
 }
 
-/** First-parent merge commits reachable from `ref`, newest first:
- *  [{sha, ts (epoch ms), subject}]. */
+/** Every commit that LANDED on `ref`'s first-parent line, newest first:
+ *  [{sha, ts (epoch ms), subject}].
+ *
+ *  A landing is any first-parent commit — an ordinary merge commit, a
+ *  squash merge (one parent), or a direct commit. Filtering with `--merges`
+ *  (the behaviour before the 2026-12-30 audit) made the gate blind to
+ *  squash and direct landings: #667 reached main as a one-parent commit
+ *  and the cadence did not see it, so a second production merge inside the
+ *  hour would have passed. Relevance is still judged per commit against
+ *  its first parent (`sha^1`), which for every one of those shapes is the
+ *  previous tip of `ref`. */
 export function mergeHistory(ref) {
   const out = git(
     "log",
     "--first-parent",
-    "--merges",
     "--format=%H%x09%ct%x09%s",
     "-30",
     ref,
@@ -71,9 +80,19 @@ export function mergeHistory(ref) {
     });
 }
 
-/** A merge is production-relevant when its diff against the FIRST PARENT
- *  touches anything outside the deploy-skip scope. */
+/** A landing is production-relevant when its diff against the FIRST PARENT
+ *  touches anything outside the deploy-skip scope.
+ *
+ *  Fail-safe: when the first parent cannot be resolved (the repository's
+ *  root commit, or the boundary of a shallow clone) the diff cannot be
+ *  computed, and an uncounted landing is the one failure mode that lets a
+ *  second production merge through — so such a commit counts as relevant. */
 export function isProductionRelevant(sha) {
+  try {
+    git("rev-parse", "--verify", "--quiet", `${sha}^1`);
+  } catch {
+    return true;
+  }
   const diff = git("diff", "--name-only", `${sha}^1`, sha, "--", ".", ...SKIP_PATHS);
   return diff.trim().length > 0;
 }

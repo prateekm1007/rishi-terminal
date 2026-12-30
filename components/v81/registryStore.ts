@@ -12,7 +12,12 @@
 import { useEffect, useSyncExternalStore } from "react";
 import type { MetricRegistryEntry } from "@/lib/lab/metricRegistry";
 
-let entries: readonly MetricRegistryEntry[] = [];
+/** The one empty instance: the server snapshot and the initial client state
+ *  must be Object.is-equal, or useSyncExternalStore re-renders the shell
+ *  once on every page where nothing publishes (a wasted hydration-time
+ *  render of the whole AppShell). */
+const EMPTY: readonly MetricRegistryEntry[] = [];
+let entries: readonly MetricRegistryEntry[] = EMPTY;
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -37,12 +42,10 @@ function clear(owner: readonly MetricRegistryEntry[]) {
   // Only the publisher that owns the current entries clears them, so an
   // unmounting page never wipes a successor page's publication.
   if (entries === owner) {
-    entries = [];
+    entries = EMPTY;
     emit();
   }
 }
-
-const EMPTY: readonly MetricRegistryEntry[] = [];
 
 /** The entries the current page published (shell consumer). */
 export function useMetricRegistry(): readonly MetricRegistryEntry[] {

@@ -264,9 +264,75 @@ describe("v8.1 nine-field registry entries for Economy Plus (lib/pulse/registry.
     expect(placed.limitations).toContain("Not a true RRG");
     expect(placed.confidence).toEqual({ sectors_placed: 4 });
     expect(placed.as_of).toBe("2026-12-30T03:59:00Z");
-    const empty = pulseRegistryEntries({ curve: buildYieldCurve(quotes, NOW), rotation: { placed: 0, benchmark: null, observedAt: null }, lensStamps: [] })[2];
-    expect(empty.status.state).toBe("UNAVAILABLE");
-    expect(empty.as_of).toBe("not observed");
+  });
+
+  // The rotation summary the page hands the registry, derived ONLY from a
+  // built board — never hand-shaped — so an empty payload cannot be
+  // mis-typed into a placed board.
+  const OBSERVED_AT = "2026-12-30T03:59:00Z";
+  const bench = { last: 25363.35, open: 25322.3, changePct: 0.35 };
+  const sectors = [
+    { sector: "IT", last: 32101.55, open: 31853.75, changePct: 1.1 },
+    { sector: "Pharma", last: 31516.1, open: 31692.45, changePct: -0.58 },
+    { sector: "Realty", last: 921.3, open: 916.9, changePct: 0.57 },
+    { sector: "Banking", last: 63110.65, open: 63037.95, changePct: 0.42 },
+  ];
+  function rotationFrom(payload: Parameters<typeof buildRrgBoard>[0]) {
+    const board = buildRrgBoard(payload);
+    return {
+      board,
+      rotation: { placed: board?.points.length ?? 0, benchmark: board ? "NIFTY 50" : null, observedAt: board ? OBSERVED_AT : null },
+    };
+  }
+
+  it("DETERMINISTIC: an explicit empty payload yields no board and an UNAVAILABLE registry entry — never a placed one", () => {
+    const empties: Array<Parameters<typeof buildRrgBoard>[0]> = [
+      { sectors: [], benchmark: null },                     // nothing observed at all
+      { sectors: [], benchmark: bench },                    // benchmark observed, zero sectors
+      { sectors: [{ sector: "X", last: null, open: null, changePct: null }], benchmark: bench }, // a row with no observations
+      { sectors: Array.from({ length: 11 }, (_, i) => ({ sector: `S${i}`, last: null, open: null, changePct: null })), benchmark: bench }, // 11 unobserved rows
+    ];
+    for (const payload of empties) {
+      const { board, rotation } = rotationFrom(payload);
+      expect(board).toBeNull();
+      expect(rotation).toEqual({ placed: 0, benchmark: null, observedAt: null });
+      const entry = pulseRegistryEntries({ curve: buildYieldCurve(quotes, NOW), rotation, lensStamps: [] })[2];
+      expect(entry.status).toEqual({ state: "UNAVAILABLE", derived: true });
+      expect(entry.confidence).toEqual({ sectors_placed: 0 });
+      expect(entry.as_of).toBe("not observed");
+    }
+  });
+
+  it("POSITIVE CONTROL: 11 observed sector rows produce an 11-point board that is honestly labelled SIMULATED", () => {
+    const observed = ["Pharma", "Auto", "Midcap", "FMCG", "IT", "Energy", "Infra", "Metal", "Banking", "Realty", "Oil & Gas"].map((sector, i) => ({
+      sector,
+      last: 1000 + i * 10,
+      open: 1000 + i * 10 - (i % 3 === 0 ? 2 : -1.5),
+      changePct: i % 2 === 0 ? 0.4 + i * 0.01 : -(0.2 + i * 0.01),
+    }));
+    const { board, rotation } = rotationFrom({ sectors: observed, benchmark: bench });
+    expect(board).not.toBeNull();
+    expect(board!.points).toHaveLength(11);
+    expect(board!.mode).toBe("SIMULATED");
+    for (const pt of board!.points) {
+      expect(Number.isFinite(pt.rs)).toBe(true);
+      expect(Number.isFinite(pt.momentum)).toBe(true);
+      expect(["leading", "improving", "weakening", "lagging"]).toContain(pt.quadrant);
+    }
+    const entry = pulseRegistryEntries({ curve: buildYieldCurve(quotes, NOW), rotation, lensStamps: [] })[2];
+    expect(entry.status).toEqual({ state: "SIMULATED", derived: true });
+    expect(entry.confidence).toEqual({ sectors_placed: 11 });
+    expect(entry.as_of).toBe(OBSERVED_AT);
+    expect(entry.limitations).toBe(RRG_LIMITATION);
+  });
+
+  it("SIMULATED ≠ HISTORICAL: the proxy board never presents itself as a true relative-strength-momentum RRG", () => {
+    const { board } = rotationFrom({ sectors, benchmark: bench });
+    expect(board!.mode).toBe("SIMULATED");
+    expect(Object.keys(board!)).not.toContain("rsMomentum");
+    expect(RRG_LIMITATION).toContain("Not a true RRG");
+    expect(RRG_LIMITATION).toContain("no historical relative-strength series");
+    expect(RRG_LIMITATION).toContain("RS-Momentum over a trailing window is unavailable");
   });
 
   it("the lens reads are always SIMULATED and the editorial FX matrix is REFERENCE with an unsourced stamp", () => {

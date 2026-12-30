@@ -1064,5 +1064,30 @@
     "pricesIn": "Prices in",
     "ask": "Ask what changed",
     "alertAt": "Set alert at"
+  },
+  "today":   {
+    "title": "Today",
+    "sessionLastCompleted": "Showing last completed NSE session",
+    "sessionLive": "Live intraday NSE session",
+    "sourcesLabel": "Sources:",
+    "observedLabel": "observed",
+    "yourBook": "Your book",
+    "yourBookPurpose": "Value, holding-period return and today's P&L of the holdings you saved in the Lab. A sample book is never substituted.",
+    "indiaBenchmarks": "India Benchmarks",
+    "indiaBenchmarksPurpose": "Index levels and the day's moves. Each value carries its own source and observation time.",
+    "marketMood": "Market Mood",
+    "marketMoodPurpose": "Scored from NSE advances vs declines when both are observed. Separate from Council Consensus.",
+    "yieldCurve": "US Treasury Yield Curve",
+    "yieldCurvePurpose": "US Treasury yields by maturity, in percent per annum.",
+    "worldMarkets": "World Markets",
+    "worldMarketsPurpose": "Index levels in points · each tile carries its source and observation time",
+    "desk": "Global Multi-Asset Desk",
+    "deskPurpose": "USD quotes · source and observation time per card",
+    "importantMoves": "Important moves",
+    "importantMovesPurpose": "Top gainers and losers of the labelled session",
+    "newsDrivers": "News drivers",
+    "newsDriversPurpose": "Up to five headlines drawn in turn from the India, global and crypto feeds, freshest first. Each carries its publisher and age.",
+    "economistLens": "Economist Lens",
+    "economistLensPurpose": "Each lens reads the same observed macro values through one economist's framework."
   }
 }

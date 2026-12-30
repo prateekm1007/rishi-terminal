@@ -1,0 +1,37 @@
+/* v88 — Today page information hierarchy (founder order 2026-12-30).
+   Owned by components/dashboard/p1 and imported by TodayHeading.tsx (the
+   same pattern HomeMarketCards uses for p1-today.css); app/globals.css is a
+   hot file shared by parallel phases and stays untouched. */
+
+/* ONE identity block: the page's h1, its as-of line, the Ask bar, the CTAs. */
+.today-identity { display: grid; gap: 10px; min-width: 0; }
+
+/* Every titled section renders the same heading pair: a title + a purpose line. */
+.today-heading { display: grid; gap: 2px; min-width: 0; }
+.today-heading-title {
+  margin: 0; font-size: 17px; font-weight: 800; letter-spacing: 0.01em; line-height: 1.3;
+  color: var(--text-primary); overflow-wrap: anywhere;
+}
+.today-heading-purpose {
+  margin: 0; font-size: 12px; line-height: 1.5; color: var(--text-muted); overflow-wrap: anywhere;
+}
+/* The identity's h1 is the page's one top-level heading — above every section title. */
+.today-identity .today-heading-title { font-size: 28px; line-height: 1.2; }
+
+/* The as-of line wraps as units (date / session / chip / disclosure), never mid-number. */
+.today-as-of {
+  margin: 0; color: var(--text-secondary); font-size: 13px; line-height: 1.6;
+  display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; min-width: 0;
+}
+
+/* The Lens: its switch sits under the section heading. */
+.p1-lens .p1-lens-bar { margin-top: 10px; }
+
+/* Mobile: the identity stacks; the primary targets reach 44px (WCAG 2.5.8
+   AAA target size — the Ask button's and the CTAs' minimum on touch). */
+@media (max-width: 640px) {
+  .today-identity .home-hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; }
+  .v3-shell .today-identity .home-btn-primary,
+  .v3-shell .today-identity .home-btn-secondary { justify-content: center; min-height: 44px; min-width: 0; }
+  .v3-shell .today-identity .btn-primary { min-height: 44px; }
+}

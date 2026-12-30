@@ -33,13 +33,16 @@ drilled and timed (`scripts/drill/rollbackDrill.mjs`, evidence in
   recommend that free tier plan projects regularly export their data using
   the Supabase CLI db dump command"
   (`supabase.com/docs/guides/platform/backups`, updated 12 Nov 2026).
-  **No provider backup of production is on record, and nothing in this
-  repository exports it**: no workflow or script runs `pg_dump`,
-  `supabase db dump` or any scheduled export (`grep` over
-  `.github/workflows` + `scripts/`, 2026-12-30). The rows that cannot be
-  re-derived from public sources are the append-only verdict ledgers
-  (`verdicts_produced`, `verdicts_refused`, `verdict_outcomes`,
-  `verdicts_meta`, C22), the `alerts*` family, `users` and
+  **No provider backup of production is on record.** Since 2026-12-31 the
+  repository carries its own export — `.github/workflows/db-backup.yml`
+  (every 6 h, age-encrypted `pg_dump` of the irreplaceable tables) and
+  `.github/workflows/db-restore-drill.yml` (weekly restore drill) — but
+  **no backup exists until the owner sets the secrets and the first scheduled
+  run succeeds** ("Backup access" below). Until 2026-12-31 nothing in this
+  repository exported it (`grep` over `.github/workflows` + `scripts/`,
+  2026-12-30). The rows that cannot be re-derived from public sources are
+  the append-only verdict ledgers (`verdicts_produced`, `verdicts_refused`,
+  `verdict_outcomes`, `verdicts_meta`, C22), the `alerts*` family, `users` and
   `user_visit_state`; quotes, caches and seed reference data are
   re-derivable.
 
@@ -99,26 +102,34 @@ drilled and timed (`scripts/drill/rollbackDrill.mjs`, evidence in
 3. **Restore the data tier — only what exists today.** With
    `pitr_enabled: false` on the free plan there is **no point-in-time
    target**, and per the Supabase documentation quoted above **no
-   automatic daily backup**. Do the following in order:
+   automatic daily backup**. The only recovery points are the
+   `db-backup` artifacts, and only once that workflow has run successfully
+   (check the `db-backup` run history: there were none before the workflow
+   existed, and there are none until its secrets are set).
+   Do the following in order:
 
    - **Capture the damaged state first.** `pg_dump` the production
      database to a file before any restore attempt, so a bad restore
      cannot make things worse: `pg_dump "$DATABASE_URL" -Fc -f prod-damaged-<ts>.dump`
      (the connection string is owner-held — `OWNER_ACTION`).
-   - **If a backup or export exists** (see "Backup policy" for what would
-     make that true), restore the most recent one taken BEFORE the
-     migration batch from the Supabase dashboard. "Restoring to an earlier
-     point in time replaces the current database state" and "the project
-     is inaccessible during this process" (same documentation page) —
-     plan the downtime. Everything written after that backup is lost;
-     record the actual data-loss window in the incident. To inspect
-     before overwriting production, restore to a separate project —
-     `rishi-terminal-staging` is the isolated target; never point staging
-     at production to make a drill pass (C40).
+   - **If a `db-backup` artifact exists**, it is the newest successful run's
+     `rishi-db-backup-<run id>` artifact: `backup-manifest.json` (row
+     counts, SHA-256 of the plaintext archive and of the encrypted file)
+     and one `.dump.age`. Open it with the identity and check it the way
+     the drill does (`scripts/ci/backup/pg-restore-verify.sh` against an
+     empty database with `DRILL_APPLY_SCHEMA=1` is the verified path —
+     it restores with `pg_restore --data-only --disable-triggers` from the
+     `postgres:<major>` image the manifest names). **Restoring into
+     production itself is NOT DRILLED**: rehearse it on
+     `rishi-terminal-staging` first and record the measured recovery time
+     and data-loss window in `docs/PRODUCTION_SLO_AND_RECOVERY.md` (C40).
+     Everything written after that backup is lost; record the actual
+     data-loss window in the incident. Never point staging at production
+     to make a drill pass (C40).
    - **If none exists, say so:** the batch cannot be restored. Fix forward
      (step 4) from the damaged state, and record `RPO: no recovery point`
      in the incident. That is today's real status until the decision in
-     "Backup policy" is taken.
+     "Backup policy" is taken and the `OWNER_ACTION` below is done.
 4. **Fix forward.** Correct the migration in a PR, re-apply the chain.
    Never edit an applied migration in place for a silently-divergent
    schema — the fix lands as a new migration or an amended PR before
@@ -136,24 +147,45 @@ full record, with the measurements behind each number, lives in
   drilled.
 - Data tier RTO **≤ 4 h** — a goal, not a measurement: the restore drill
   against the staging project (`rishi-terminal-staging`) is still pending.
-- RPO **≤ 24 h** — a **target, not a capability**. Production has no
-  provider backup today (free plan, `pitr_enabled: false`, no scheduled
-  export), so no recovery point exists until one is created; a PITR
-  timestamp is **not** a usable target today. Reaching a tighter RPO is a
-  paid decision (`FOUNDER DECISION NEEDED` — options in the SLO record).
+- RPO **≤ 6 h** — a **target, not a capability until the first scheduled
+  backup succeeds** (chosen 2026-12-31; before that the target was ≤ 24 h
+  with no mechanism behind it). The `db-backup` workflow runs every 6 h and
+  fails closed while its secrets are unset, so no recovery point exists
+  until the `OWNER_ACTION` under "Backup access" is done; a PITR timestamp
+  is **not** a usable target today. Reaching a tighter RPO is a paid
+  decision (`FOUNDER DECISION NEEDED` — options in the SLO record).
 - Approving authority: the founder, by explicit delegation in the
   2026-12-30 session, recorded by session `[coder-7bbd8a67]` and corrected
   by `[owner-delegate]`. Approval is not compliance.
 
 ## Backup policy
 
-- **Today (free plan, PITR disabled):** no provider backup exists and no
-  export is scheduled. **Before every production migration batch, record
-  in the PR the recovery point that is actually available**: the
-  timestamp and location of the latest export or backup — or the
-  explicit line "no recovery point: this batch cannot be restored".
-  A PITR timestamp may be recorded only once PITR is enabled and the
-  decision is written into `docs/FOUNDER_DECISIONS.md`.
+- **Today (free plan, PITR disabled): code-complete, not yet running.**
+  `.github/workflows/db-backup.yml` (cron `0 */6 * * *`, manual dispatch)
+  exports the 12 irreplaceable tables with `pg_dump --format=custom
+  --no-owner --no-privileges -t <table>` from the official `postgres:<major>`
+  image matching the server's major (read from `server_version_num`; a
+  mismatching client refuses), **counts every table before and after the
+  dump and retakes the dump until the counts agree** (exit 3 if they never
+  do — the manifest's counts are therefore the archive's contents),
+  encrypts the archive with age (X25519; `age` v1.2.1 pinned by SHA-256),
+  shreds the plaintext before exit 0 is possible, and uploads only
+  `*.dump.age` + `backup-manifest.json` (30 days). `.github/workflows/
+  db-restore-drill.yml` restores the newest artifact every Monday 03:00 UTC
+  into an empty Postgres 16 on the runner and verifies every row count
+  (tolerance 0); a self-test with three negative controls runs on every
+  pull request that touches the backup code. **No backup exists until the
+  secrets are set and the first scheduled run succeeds** (`OWNER_ACTION`
+  below). Chosen RPO **≤ 6 h** once that holds; continuous PITR remains a
+  paid upgrade. **Before every production migration batch, record in the
+  PR the recovery point that is actually available**: the run id and
+  `created_at_utc` of the latest successful `db-backup` — or the explicit
+  line "no recovery point: this batch cannot be restored". `auth.users`
+  (e-mails and password hashes) is **not** dumped unless the repository
+  variable `BACKUP_EXTRA_TABLES` opts in (e.g. `auth.users`): this
+  repository is public and Actions artifacts are downloadable by anyone
+  with read access, so encryption is the only control over their contents
+  — opt in knowingly, and prefer the off-GitHub mirror below when you do.
 - **Future (Pro plan — a paid decision, `FOUNDER DECISION NEEDED`):**
   daily backups ("Pro Plan projects can access the last 7 days of daily
   backups") and, as a paid add-on, PITR ("in the worst case scenario, PITR
@@ -164,6 +196,79 @@ full record, with the measurements behind each number, lives in
 - The drill below measures the procedure on an empty harness database;
   production timings scale with data volume — re-run on staging when
   the staging project is re-enabled and record the numbers here.
+
+### Backup access (OWNER_ACTION)
+
+Until these are done, `db-backup` exits 2 ("required variable … is empty")
+on every scheduled run, no artifact is produced, and **no backup exists**.
+Connection: Supabase direct connections need IPv6, which GitHub-hosted
+runners do not have — the practical connection is the **session pooler on
+port 5432** (`aws-0-<region>.pooler.supabase.com`, user
+`<role>.<project ref>`), **not** the transaction pooler on 6543.
+
+(a) **A read-only login role** — in the Supabase SQL editor. The grants
+    below are the ones the scripts were verified to need (2026-12-31, local
+    Postgres 16): `pg_dump` also reads the three identity sequences, and a
+    role without `BYPASSRLS` would have every RLS-protected table exported
+    **silently empty** — `pg-backup.sh` refuses to run under such a role and
+    names the tables RLS would hide. Replace the password with a strong one
+    generated locally; never commit it.
+
+    ```sql
+    create role rishi_backup_ro login password '<strong-password>' bypassrls;
+    grant usage on schema public to rishi_backup_ro;
+    grant select on verdicts_produced, verdicts_refused, verdicts_meta, verdict_outcomes,
+                      alerts, alerts_triggers, alerts_events, alerts_rate_limit,
+                      alerts_preferences, alert_runs, users, user_visit_state
+      to rishi_backup_ro;
+    grant select on sequence verdicts_produced_id_seq, verdicts_refused_id_seq,
+                         verdict_outcomes_id_seq
+      to rishi_backup_ro;
+    -- only if BACKUP_EXTRA_TABLES opts in (privacy trade-off above):
+    -- grant usage on schema auth to rishi_backup_ro;
+    -- grant select on auth.users to rishi_backup_ro;
+    ```
+    If the SQL editor refuses `bypassrls` for a custom role on this project,
+    use the session-pooler URL of the `postgres` role for (b) instead — the
+    role that applied the migrations owns these tables, and owners are not
+    subject to RLS (none of the 12 tables sets `FORCE ROW LEVEL SECURITY`).
+    The first `db-backup` run settles the question either way: it refuses
+    with the list of tables RLS would filter, or it succeeds with full
+    counts.
+
+(b) **`PROD_DB_BACKUP_URL`** — the session-pooler URL on port 5432 for that
+    role: `postgresql://rishi_backup_ro.<project ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres`.
+
+(c) **The age keypair** — generated locally with the same pinned `age`:
+    `age-keygen -o backup-identity.txt 2> backup-keygen.log` writes the key
+    file and prints `Public key: age1…` to stderr. Set two repository
+    secrets: `BACKUP_AGE_RECIPIENT` = the `age1…` **public** line, and
+    `BACKUP_AGE_IDENTITY` = **the whole key file** (its contents). With the
+    GitHub CLI, reading each value from a file:
+    `sed -n 's/^Public key: //p' backup-keygen.log > backup-recipient.txt`,
+    then `gh secret set BACKUP_AGE_RECIPIENT < backup-recipient.txt`,
+    `gh secret set BACKUP_AGE_IDENTITY < backup-identity.txt`, and
+    `gh secret set PROD_DB_BACKUP_URL < prod-db-backup-url.txt` (a one-line
+    file holding (b); delete it afterwards).
+    Keep `backup-identity.txt` in the owner's password manager: without it
+    the artifacts are unreadable — it is never recoverable from GitHub.
+
+(d) **Optional but recommended — an off-GitHub mirror.** Actions artifacts
+    alone are not off-site. When ALL of `BACKUP_S3_BUCKET`,
+    `BACKUP_S3_ENDPOINT`, `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY`
+    (secrets) and `BACKUP_S3_REGION` (repository variable) are set, every
+    run also copies the encrypted file and manifest to that S3-compatible
+    bucket (R2, MinIO, S3) with the runner's preinstalled `aws` CLI;
+    otherwise the mirror step prints `SKIPPED (no bucket secrets configured)`.
+    Use a bucket restricted to a dedicated access key with put-only rights.
+
+**What proves it worked** (C10 — a positive control, not the absence of an
+error): the first successful `db-backup` run's summary lists every table
+with a row count — compare `users` with `select count(*) from users` in the
+SQL editor; the next Monday's `db-restore-drill` run passes with a
+`drill-report.json` whose `counts_ok`, `dump_sha256_ok` and
+`encrypted_sha256_ok` are all `true`. Attach both run logs to
+`docs/PRODUCTION_SLO_AND_RECOVERY.md`; until then C40 stays NOT SATISFIED.
 
 ## The drill
 

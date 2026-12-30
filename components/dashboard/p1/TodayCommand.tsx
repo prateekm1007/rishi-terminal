@@ -2,13 +2,23 @@ import 'server-only';
 
 // components/dashboard/p1/TodayCommand.tsx — P1-GLOBAL-COMMAND.
 //
-// The Today page's new SERVER sections (zero client JS): the hero briefing
-// line, the World Markets tile row, the Global Multi-Asset Desk, "5 Things
-// Moving Markets Today" and the Top Conviction Stocks preview. Everything is
-// fed by props the page's ISR regeneration already loaded (the price snapshot,
-// the ONE news aggregation, the verdicts ranking) — never a fetch here (the
-// Y1 contract: no vendor fetch in the render path). Missing data renders the
+// The Today page's SERVER sections (zero client JS of their own): the World
+// Markets tile row, the Global Multi-Asset Desk, "5 Things Moving Markets
+// Today" and the Top Conviction Stocks preview. Everything is fed by props
+// the page's ISR regeneration already loaded (the price snapshot, the ONE
+// news aggregation, the verdicts ranking) — never a fetch here (the Y1
+// contract: no vendor fetch in the render path). Missing data renders the
 // honest em-dash / UNAVAILABLE state.
+//
+// v88 Today hierarchy (founder order 2026-12-30): every section is a labelled
+// region whose title + purpose line render through <TodayHeading> (the `today`
+// catalog — one source of copy, all eight locales). The former hero briefing
+// strip (the P1 eyebrow line + its duplicated "Observed:" sources) is
+// retired — spec §02: "Avoid isolated sub-apps and duplicate global headers";
+// the identity block carries the date and ONE disclosure instead.
+// The movers section is the page's "Important moves"; the five things are
+// its "News drivers" (the v8.8 spec's curated news drivers). No data path
+// changed: the same props, the same builders, the same empty states.
 
 import Link from 'next/link';
 import type { PriceData } from '@/hooks/useLivePrices';
@@ -21,25 +31,15 @@ import type { FiveThing } from '@/lib/news/homeBento';
 import type { VerdictRanking, RankedVerdictRow } from '@/lib/verdicts/rank';
 import { verdictCoverageLine, verdictTopBuyBasis } from '@/lib/verdicts/rank';
 import { verdictRowProvenance } from '@/lib/verdicts/presentation';
+import { TodayHeading } from '@/components/dashboard/p1/TodayHeading';
 
-export interface HeroClauseView {
-  text: string;
-  attribution: string;
-}
-
-/** P1: the "GLOBAL COMMAND BRIEFING · <IST date> IST" line. `istDate` is the
- *  page's existing IST-date pattern (en-CA in Asia/Kolkata) — passed in so the
- *  hero prints ONE date, the same the subtitle already shows. */
-export function HeroBriefing({ istDate, text, clauses }: { istDate: string; text: string; clauses: HeroClauseView[] }) {
+/** A titled section head: heading (catalog title + purpose) and, when a
+ *  section has a destination, its link on the right. */
+function SectionHead({ id, title, purpose, link, linkLabel }: { id: string; title: string; purpose: string; link?: string; linkLabel?: string }) {
   return (
-    <div data-p1-hero-headline>
-      <p className="p1-hero-brief">GLOBAL COMMAND BRIEFING · {istDate} IST</p>
-      <p className="p1-hero-headline">{text}</p>
-      {clauses.length > 0 ? (
-        <p className="p1-hero-sources">
-          Observed: {clauses.map((c) => c.attribution).join(' · ')}
-        </p>
-      ) : null}
+    <div className="p1-section-head">
+      <TodayHeading id={id} title={title} purpose={purpose} />
+      {link ? <Link href={link}>{linkLabel}</Link> : null}
     </div>
   );
 }
@@ -67,12 +67,8 @@ function Tile({ label, face, href, points }: { label: string; face: TickerRowFac
 /** P1 deliverable 3: World Markets — SPX, DJI, IXIC, DAX, FTSE, HSI as POINTS. */
 export function WorldMarketsRow({ prices }: { prices: Record<string, PriceData> | null | undefined }) {
   return (
-    <section className="p1-section" data-p1-world-markets aria-label="World Markets">
-      <div className="p1-section-head">
-        <h2>World Markets</h2>
-        <span className="p1-sub">Index levels in points · each tile carries its source and observation time</span>
-        <Link href="/pulse/markets">Open World Markets →</Link>
-      </div>
+    <section className="p1-section" data-p1-world-markets aria-labelledby="today-heading-world-markets">
+      <SectionHead id="today-heading-world-markets" title="today.worldMarkets" purpose="today.worldMarketsPurpose" link="/pulse/markets" linkLabel="Open World Markets →" />
       <div className="p1-tile-grid">
         {WORLD_MARKETS.map((m) => (
           <Tile key={m.sym} label={m.label} face={tickerRowFace(prices?.[m.sym], { usd: m.usd })} href="/pulse/markets" points="index points" />
@@ -82,15 +78,11 @@ export function WorldMarketsRow({ prices }: { prices: Record<string, PriceData> 
   );
 }
 
-/** P1 deliverable 4: the movers panel's new section heading (the panel itself
- *  is unchanged — its not-generated / empty copy is the honest state). */
+/** P1 deliverable 4, v88: the movers section's heading — the page's
+ *  "Important moves" (the panel itself is unchanged — its not-generated /
+ *  empty copy is the honest state). */
 export function MoversHeading() {
-  return (
-    <div className="p1-section-head" data-p1-movers style={{ marginTop: 2 }}>
-      <h2>India Market Movers</h2>
-      <span className="p1-sub">Top gainers and losers of the labelled session</span>
-    </div>
-  );
+  return <TodayHeading id="today-heading-important-moves" title="today.importantMoves" purpose="today.importantMovesPurpose" />;
 }
 
 // The desk's five instruments. `usd: true` is the instrument's unit (a
@@ -108,11 +100,8 @@ const DESK = [
  *  same server snapshot. `—` + UNAVAILABLE when a row is missing. */
 export function DeskGrid({ prices }: { prices: Record<string, PriceData> | null | undefined }) {
   return (
-    <section className="p1-section" data-p1-desk aria-label="Global Multi-Asset Desk">
-      <div className="p1-section-head">
-        <h2>Global Multi-Asset Desk</h2>
-        <span className="p1-sub">USD quotes · source and observation time per card</span>
-      </div>
+    <section className="p1-section" data-p1-desk aria-labelledby="today-heading-desk">
+      <SectionHead id="today-heading-desk" title="today.desk" purpose="today.deskPurpose" />
       <div className="p1-desk-grid">
         {DESK.map((d) => (
           <Tile key={d.sym} label={d.label} face={tickerRowFace(prices?.[d.sym], { usd: true })} href={d.href} points="USD" />
@@ -125,16 +114,14 @@ export function DeskGrid({ prices }: { prices: Record<string, PriceData> | null 
 const REGION_LABEL: Record<FiveThing['region'], string> = { INDIA: 'India', GLOBAL: 'Global', CRYPTO: 'Crypto' };
 
 /** P1 deliverable 6: 5 Things Moving Markets Today — the SAME aggregated news
- *  aggregation /api/news serves. The Ask Rishi link PREFILLS /chat's
+ *  aggregation /api/news serves; v88: the page's "News drivers" section (the
+ *  v8.8 spec's curated news drivers). The Ask Rishi link PREFILLS /chat's
  *  composer; the user sends. */
 export function FiveThings({ items }: { items: FiveThing[] | null | undefined }) {
   const rows = items ?? [];
   return (
-    <section className="p1-section" data-p1-five-things aria-label="5 Things Moving Markets Today">
-      <div className="p1-section-head">
-        <h2>5 Things Moving Markets Today</h2>
-        <Link href="/news">All news →</Link>
-      </div>
+    <section className="p1-section" data-p1-five-things aria-labelledby="today-heading-news-drivers">
+      <SectionHead id="today-heading-news-drivers" title="today.newsDrivers" purpose="today.newsDriversPurpose" link="/news" linkLabel="All news →" />
       {rows.length === 0 ? (
         <p className="p1-empty" data-p1-five-things-empty style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           — <StatusBadge axis="observation" status="UNAVAILABLE" /> No articles from the news feeds right now — nothing is estimated in the meantime.

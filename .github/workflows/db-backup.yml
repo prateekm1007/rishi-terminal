@@ -1,0 +1,134 @@
+# db-backup — the encrypted, counted export of the irreplaceable tables.
+#
+# Every 6 hours (RPO <= 6 h once the first scheduled run has succeeded —
+# until the secrets below are set NO backup exists; see
+# docs/PRODUCTION_SLO_AND_RECOVERY.md, "Database" row).
+#
+# What is exported: the tables pg-backup.sh lists (the append-only verdict
+# ledgers, the alerts family, users, user_visit_state) plus
+# BACKUP_EXTRA_TABLES when that repository variable is set (e.g.
+# "auth.users" — a privacy decision: that table holds e-mails and password
+# hashes, this repository is public, and Actions artifacts are downloadable
+# by anyone with read access; age encryption is the only control over what
+# they contain).
+#
+# Secrets this workflow names individually (never the whole context):
+#   PROD_DB_BACKUP_URL   session-pooler URL (port 5432) of a read-only role
+#   BACKUP_AGE_RECIPIENT age1... public key the archive is encrypted to
+#   BACKUP_S3_*          optional off-GitHub mirror (bucket, endpoint, keys)
+# BACKUP_AGE_IDENTITY (the private key) is deliberately NOT here — only the
+# restore drill reads it.
+#
+# Artifacts live 30 days and are only an encrypted file + its manifest; the
+# plaintext archive is shredded by pg-backup.sh before exit 0.
+
+name: db-backup
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Encrypted export of the irreplaceable tables
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install age v1.2.1 (SHA-256 pinned)
+        run: bash scripts/ci/backup/install-age.sh
+
+      - name: Export, count twice, encrypt (pg-backup.sh)
+        # Exits 2 when either secret is empty (fail closed: no backup, no
+        # artifact) and 3 when row counts never settle across 3 attempts.
+        env:
+          PROD_DB_BACKUP_URL: ${{ secrets.PROD_DB_BACKUP_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+          BACKUP_EXTRA_TABLES: ${{ vars.BACKUP_EXTRA_TABLES }}
+        run: bash scripts/ci/backup/pg-backup.sh
+
+      - name: Mirror the encrypted backup off GitHub (optional, S3-compatible)
+        id: mirror
+        # Actions artifacts are not off-site. When ALL of the five mirror
+        # settings are present the two output files are copied to the
+        # bucket; otherwise the step prints SKIPPED and the job continues.
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ vars.BACKUP_S3_REGION }}
+          AWS_EC2_METADATA_DISABLED: "true"
+          BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+          BACKUP_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BACKUP_S3_BUCKET}" ] || [ -z "${BACKUP_S3_ENDPOINT}" ] || [ -z "${AWS_ACCESS_KEY_ID}" ] \
+             || [ -z "${AWS_SECRET_ACCESS_KEY}" ] || [ -z "${AWS_DEFAULT_REGION}" ]; then
+            echo "SKIPPED (no bucket secrets configured)"
+            echo "status=SKIPPED (no bucket secrets configured)" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          manifest=backup-out/backup-manifest.json
+          prefix="rishi-db-backup/$(jq -r '.created_at_utc' "$manifest")"
+          n=0
+          for f in backup-out/*.age "$manifest"; do
+            aws --endpoint-url "$BACKUP_S3_ENDPOINT" s3 cp "$f" "s3://${BACKUP_S3_BUCKET}/${prefix}/$(basename "$f")" --only-show-errors
+            n=$((n + 1))
+          done
+          echo "mirrored ${n} object(s) to the configured bucket"
+          echo "status=MIRRORED ${n} object(s)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the encrypted backup artifact (30 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: rishi-db-backup-${{ github.run_id }}
+          path: |
+            backup-out/*.age
+            backup-out/backup-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Job summary from the manifest
+        env:
+          MIRROR_STATUS: ${{ steps.mirror.outputs.status }}
+        run: |
+          set -euo pipefail
+          m=backup-out/backup-manifest.json
+          {
+            echo "### Encrypted database backup — $(jq -r '.created_at_utc' "$m")"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Tables exported | $(jq '.tables | length' "$m") |"
+            echo "| Rows exported | $(jq '[.row_counts[]] | add' "$m") |"
+            echo "| Encrypted size | $(jq -r '.encrypted_bytes' "$m") bytes |"
+            echo "| Encrypted SHA-256 | \`$(jq -r '.encrypted_sha256' "$m")\` |"
+            echo "| age recipient | \`$(jq -r '.age_recipient_fingerprint' "$m")…\` |"
+            echo "| Server / client | $(jq -r '.server_version_num' "$m") / $(jq -r '.pg_dump_version' "$m") |"
+            echo "| Off-GitHub mirror | ${MIRROR_STATUS:-unknown} |"
+            echo
+            echo "| table | rows |"
+            echo "|---|---|"
+            jq -r '.row_counts | to_entries[] | "| \(.key) | \(.value) |"' "$m"
+            echo
+            echo "Encrypted with age (X25519). The plaintext archive was shredded before this summary could be written."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: No plaintext archive survives the job
+        # Positive control that the shred happened: nothing named *.dump
+        # anywhere on the runner after the upload.
+        run: |
+          set -euo pipefail
+          n=$(find "$RUNNER_TEMP" "$GITHUB_WORKSPACE" -type f -name '*.dump' 2>/dev/null | wc -l)
+          echo "plaintext .dump files left on the runner: $n"
+          test "$n" -eq 0

@@ -36,6 +36,7 @@ import { NamespaceProvider } from '../../../components/shared/NamespaceProvider'
 import { stock as stockNs, chart, kg, rishiGrid, storybook, replay } from '../../../messages/en.json';
 import { StorybookIsland } from '@/components/storybook/StorybookIsland';
 import { ProDetails } from '@/components/storybook/ProDetails';
+import { StockDetailWorkspaceLazy } from '@/components/stockDetail/StockDetailWorkspaceLazy'; // v88 chart-first workspace (be61079d); lazy for the bundle ratchet
 
 /** P0 (Round 52): the ISR generation clock. Reads the time once per
  *  regeneration — the same server-render pattern marketState() served
@@ -328,12 +329,16 @@ export default async function StockPage({ params }: StockPageProps) {
 
   return (
     <NamespaceProvider ns={{ stock: stockNs, chart, kg, rishiGrid, storybook, replay }}>
-      {/* v8.8 §05: the chart-first workspace and the single-scroll research
-          sections come FIRST (StockPageClient). The Storybook v4 shell keeps
-          all of its features as the workspace's last section ("Story"), and
-          the legacy pro modules stay mounted below inside the OPEN "Pro
-          details" disclosure (data-storybook-pro-details) — nothing is
-          deleted or hidden. */}
+      {/* v8.8 §05: ONE chart-first workspace leads the page — the v88
+          StockDetailWorkspace fed by the symbol bundle (/api/stock-detail), as
+          section "Chart". The single-scroll research sections follow
+          (StockPageClient — no tab workflow), then the Storybook v4 shell as the
+          last section ("Story"); the legacy pro modules stay mounted below
+          inside the OPEN "Pro details" disclosure (data-storybook-pro-details)
+          — nothing is deleted or hidden. */}
+      <section id="sd-sec-chart" className="sd-chart-host" aria-label="Chart">
+        <StockDetailWorkspaceLazy key={key} symbol={key} companyName={stock.name} sector={stock.sector} />
+      </section>
       <StockPageClient
         stock={stock}
         consensus={sanitized}

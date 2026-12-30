@@ -7,21 +7,26 @@
 // from the live macro payload the parent (HomeMarketCards) already fetched —
 // no fetch here, ever (no third fetcher). The read is a SIMULATED illustrative
 // persona description of live data, labelled with the SimulatedPersonaChip;
-// it is never a real person's view and never advice. The two label strings are
-// English literals like the rest of the Today panel (a server panel with no
-// LanguageProvider contract — the existing TodayPanel render tests mount it bare).
+// it is never a real person's view and never advice.
+//
+// v88 Today hierarchy (founder order 2026-12-30): the lens is the page's
+// LAST titled section ("anchored lowest", v8.8 spec §02) — a labelled region
+// whose title and purpose line come from the `today` catalog. The persona
+// chip and the two disclosure sentences below stay verbatim (English
+// literals, like the read itself: a server panel the render pins mount bare).
 
 import { useState } from 'react';
 import SimulatedPersonaChip from '@/components/shared/SimulatedPersonaChip';
 import { LENSES, lensRead, type LensInput, type LensKey } from '@/lib/today/lensRead';
+import { TodayHeading } from '@/components/dashboard/p1/TodayHeading';
 
 export function EconomistLens({ input }: { input: LensInput }) {
   const [lens, setLens] = useState<LensKey>('hayek');
   const read = lensRead(lens, input);
   return (
-    <section className="p1-lens" data-p1-lens data-p1-lens-active={lens} aria-label="Economist Lens">
+    <section className="p1-lens" data-p1-lens data-p1-lens-active={lens} aria-labelledby="today-heading-economist-lens">
+      <TodayHeading id="today-heading-economist-lens" title="today.economistLens" purpose="today.economistLensPurpose" />
       <div className="p1-lens-bar">
-        <span className="p1-tile-label">Economist Lens</span>
         {LENSES.map(({ key, name }) => (
           <button
             key={key}

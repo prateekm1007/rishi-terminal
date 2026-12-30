@@ -38,13 +38,20 @@
  * licensed derivation line, the pick row) failed against the round-56
  * wording before the presentation change, then passed.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TodayPanel } from "../components/dashboard/TodayPanel";
 import { MoversPanel } from "../components/dashboard/MoversPanel";
 import { gateSnapshotToSession } from "../lib/movers/sessionGate";
 import type { MoverRow, MoversSnapshot } from "../lib/movers/types";
+
+// v88 (Today hierarchy): the panel's headings read the `today` catalog through
+// the shell's language provider; these bare-mount render pins use the same
+// test double commodityDetailObservationGate.test.ts uses (keys, not copy).
+vi.mock("@/lib/language", () => ({
+  useLanguage: () => ({ t: (k: string) => k, locale: "en", setLocale: () => {}, isLoading: false, messages: {}, en: {} }),
+}));
 
 function mover(partial: Partial<MoverRow> & { symbol: string; kind: "gainer" | "loser" | "mover"; rank: number }): MoverRow {
   return {

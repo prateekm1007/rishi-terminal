@@ -21,7 +21,7 @@ rewritten (append a dated line under "Changes").
 | Application | AWS ECS Express Mode, `ap-southeast-2`; `deploy-aws-ecs` on push to `main` is the only production deploy path (FD-34) | last 30 `deploy-aws-ecs` runs on `main`: **30 success / 30** |
 | Rollout duration | workflow 2 min 30 s – 3 min 30 s; **merge → live SHA ≈ 9 min** | run start → `updated_at`: `f3f8cbbe` 2m30s · `58d4acf1` 3m13s · `ce863c31` 2m38s · `e2a466e3` 3m21s · `ff62376f` 3m19s · `e069eab1` 3m30s. End to end, measured on `a90554f1` (#671): merge 09:30:41Z → workflow success 09:34:03Z → live `/api/version` still `f3f8cbbe` until **09:39:32Z** (polled every 30 s). A green `deploy-aws-ecs` run is therefore not proof of "live" — poll `/api/version` (C6) |
 | Deploy trigger | until #672, every push to `main` rolled ECS, docs-only merges included (three such rollouts on 2026-12-30: `320eaa18`, `e2a466e3`, `58d4acf1`) — the C8 docs exemption assumed the Vercel ignored-build-step. #672 merged 13:53:01Z (`935b8f1a`) and adds `on.push.paths` = `ECS_DEPLOY_PATHS` (`scripts/ci/deployEcsPaths.mjs`): markdown, `docs/` (except `docs/methodology/`, baked into the image), `scripts/ci`, `artifacts` and `.github` no longer deploy; unknown paths still deploy (fail closed) | **Positive control:** the #672 merge pushed exactly one `deploy-aws-ecs` run — 52764001420, `success` (`test/deployEcsPaths.test.ts` is in scope). **Negative control:** this PR's own docs-only merge must create NO `deploy-aws-ecs` run — verdict recorded on #675 after merge |
-| Database | Supabase `mwkreqcbgpjqcpctwllf`, organization plan **free**; `pitr_enabled: false`, no WAL-G backups; no provider SLA. **No provider backup exists and none is taken by this repo:** Supabase documents "We automatically back up all Pro, Team, and Enterprise Plan projects on a daily basis" and recommends that "free tier plan projects regularly export their data using the Supabase CLI db dump command" (`supabase.com/docs/guides/platform/backups`, updated 12 Nov 2026); `grep` over `.github/workflows` + `scripts/` finds no `pg_dump` / `supabase db dump` / scheduled export. Irreplaceable if lost: the append-only verdict ledgers (`verdicts_*`, `verdict_outcomes`, C22), `alerts*`, `users`, `user_visit_state` | Management API `GET /v1/projects/{ref}/database/backups`, 2026-12-30; the documentation page quoted; repo grep 2026-12-30 |
+| Database | Supabase `mwkreqcbgpjqcpctwllf`, organization plan **free**; `pitr_enabled: false`, no WAL-G backups; no provider SLA. **No provider backup exists.** The repository carries its own export since 2026-12-31: `.github/workflows/db-backup.yml` (every 6 h) dumps the irreplaceable tables with `pg_dump` from the official `postgres:<major>` image matching the server, counts every table before and after the dump (the dump is retaken until the counts agree; a role that row-level security would filter is refused), encrypts the archive with age (X25519; `age` v1.2.1 pinned by SHA-256) and shreds the plaintext before exit 0; `.github/workflows/db-restore-drill.yml` restores the newest artifact and verifies every row count. **Code-complete is not a backup: no backup exists until the secrets are set and the first scheduled run succeeds** — as of 2026-12-31 no `db-backup` run exists (`OWNER_ACTION`, `docs/DR.md` "Backup access"). Irreplaceable if lost: the append-only verdict ledgers (`verdicts_*`, `verdict_outcomes`, C22), `alerts*`, `users`, `user_visit_state` | Management API `GET /v1/projects/{ref}/database/backups`, 2026-12-30; Supabase documentation page quoted (updated 12 Nov 2026); repo grep 2026-12-30 found no export (true until the workflows above were added 2026-12-31); local end-to-end run of both scripts on an embedded Postgres 16, 2026-12-31: 12 tables / 79 fixture rows restored, md5-identical to the source, three negative controls each failing with their own exit code |
 | Staging database | Supabase `rishi-terminal-staging` (`gfqzlmyvlbwzvmpxsobk`), created 2026-12-30, free plan, `us-west-2` (same region as production); migrations `001…044` applied in order + security master | schema parity with production (information_schema, read-only): 46 tables / 412 columns on both, identical sets; `securities` 2593 = 2593; `symbol_history` 2697 vs 2698 (one post-populate rename row exists only in production) |
 | Staging wiring | GitHub environment `staging` carries `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (names only are listed here) | live controls: GoTrue health 200 · `rpc/health_probe` 200 with service role, **401 (42501)** with anon · `ingestion_log` insert → read → delete → read round-trip |
 | Legacy host | `rishi-terminal.vercel.app` no longer serves a production build: `/` and `/stocks` both answer **HTTP 308 → `https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/…`** (#673 merged 10:30Z; measured 13:46Z with `curl -s -o /dev/null -w "%{http_code} %{redirect_url}"`). ECS head at the same minute (`996b7de0` live): `<link rel="canonical">` and `og:url` = the ECS origin, 0 `rishi-terminal.vercel.app` strings in the HTML; `robots.txt` `Sitemap:` = ECS; sitemap **940 / 940** `<loc>` on the ECS host, 0 on Vercel. FD-34 asked for a 301; a 308 is the permanent redirect Vercel emits — same effect, method-preserving | live probes 2026-12-30T13:46Z against `996b7de0` |
@@ -100,21 +100,32 @@ paid tiers below, not a number on this page.
 |---|---|---|
 | Application tier RTO | ≤ 15 min | redeploy a known-good SHA: measured merge → live ≈ 9 min on `a90554f1` (workflow 2.5–3.5 min + ECS rollout ≈ 5.5 min), plus detection |
 | Data tier RTO | ≤ 4 h | **not measured** — the restore drill on staging is pending; this is the goal the drill is measured against |
-| RPO | ≤ 24 h — **a target, not a capability** | **No recovery point exists today**: no provider backup on the free plan, no export scheduled (`docs/DR.md`, "Production topology"). The irreplaceable ledgers would be lost in full. Two options, both founder-gated: (a) **a scheduled export now** — Supabase's own free-tier recommendation; a scheduled `pg_dump` / `supabase db dump` to off-site storage needs owner-held storage access, RPO = export cadence; (b) **the Pro plan** — "Pro Plan projects can access the last 7 days of daily backups", RPO ≤ 24 h — plus the **PITR add-on** for a tighter RPO ("in the worst case scenario, PITR achieves a Recovery Point Objective (RPO) of two minutes"; "If you enable PITR, we will no longer take Daily Backups"). **Recommended default: (a) immediately, (b) when paid spend is approved — `FOUNDER DECISION NEEDED`.** |
+| RPO | **≤ 6 h** — **a target, not a capability until the first scheduled backup succeeds** | Chosen 2026-12-31 (`[owner-delegate]`): the `db-backup` cadence is every 6 h (cron `0 */6 * * *`), so once runs succeed the recovery point is at most 6 h old. **As of 2026-12-31 no recovery point exists**: the workflow fails closed (exit 2, no artifact) while its secrets are unset, and none is set (`docs/DR.md`, "Backup access"). Before that: no provider backup on the free plan and no export until the workflows were added. Continuous PITR remains a paid upgrade ("in the worst case scenario, PITR achieves a Recovery Point Objective (RPO) of two minutes"; "If you enable PITR, we will no longer take Daily Backups") — `FOUNDER DECISION NEEDED`; the Pro plan's daily backups (RPO ≤ 24 h) are a separate paid option. |
 
 **Approving authority.** The founder (`prateekm1007`), by explicit delegation in
 the 2026-12-30 session ("I delegate all owners actions using PAT"), recorded by
 session `[coder-7bbd8a67]`. Approval of a target is not compliance with it.
 
-**Drill status.** PENDING, with a new first step. An isolated staging database
-(`rishi-terminal-staging`) exists as of 2026-12-30, but there is no backup to
-restore yet. The drill, in order: (1) take an export of production (needs the
-owner-held database credentials) — this first export is itself the recovery
-point the RPO row lacks; (2) restore that export into
-`rishi-terminal-staging`; (3) time it and record the measured recovery time
-and the data-loss window against the RTO/RPO above, in this file. Never point
-staging at production to make a test pass (C40). The application-tier rollback
-(`docs/DR.md`, step 2) is a separate drill and is also NOT DRILLED.
+**Drill status.** AUTOMATION IN PLACE, FIRST RUN OWED (2026-12-31).
+`.github/workflows/db-restore-drill.yml` (cron Mondays 03:00 UTC, manual
+`drill`, and a `selftest` job on every pull request that touches the backup
+code) finds the newest successful `db-backup` run, downloads its artifact,
+restores it with `pg_restore --data-only` into an empty Postgres 16 on the
+runner and compares every table's row count with the manifest (tolerance 0);
+`drill-report.json` records the measured decrypt / restore / verify durations
+and the data age. The self-test proves the pipeline and three negative
+controls (a tampered count, a flipped byte, the wrong key must each fail
+with their own exit code) on fixture data; locally on an embedded Postgres 16
+the whole self-test job ran green on 2026-12-31 (14 steps, 0 failed; 12
+tables / 79 rows restored byte-identical to the source). **Against
+production data nothing has been drilled**: until the first scheduled backup
+succeeds the `drill` job fails with "no successful db-backup run exists".
+**C40 stays NOT SATISFIED until the first scheduled backup succeeds AND the
+automated drill passes with run logs attached to this record.** The isolated
+staging database (`rishi-terminal-staging`, created 2026-12-30) remains the
+right place to rehearse a restore into a Supabase-shaped project; never point
+staging at production to make a test pass (C40). The application-tier
+rollback (`docs/DR.md`, step 2) is a separate drill and is also NOT DRILLED.
 
 ## C41 — 30-day unattended qualification: NOT STARTED
 
@@ -145,3 +156,14 @@ deployed SHA recorded here first.
   and no export is scheduled, so **no recovery point exists today**; the 308
   legacy-host redirect, the ECS head metadata and the 940 / 940 sitemap were
   measured at `996b7de0`. C38 / C40 stay NOT SATISFIED; C41 stays NOT STARTED.
+- 2026-12-31, `[owner-delegate]` (founder direction delivered in-session
+  2026-12-30) — automated, encrypted backups added: `.github/workflows/
+  db-backup.yml` (every 6 h: `pg_dump` from the matching client image, counted
+  before and after the dump, age-encrypted, plaintext shredded) and
+  `.github/workflows/db-restore-drill.yml` (weekly restore drill + a
+  self-test with three C32 negative controls on every PR), scripts under
+  `scripts/ci/backup/`. Database row and RPO row updated: chosen RPO **≤ 6 h**
+  once the first scheduled run succeeds — **no backup exists until the
+  secrets are set and that run succeeds** (`OWNER_ACTION`, `docs/DR.md`
+  "Backup access"). Drill status: automation in place, first run owed.
+  C38 / C40 stay NOT SATISFIED; C41 stays NOT STARTED.

@@ -58,7 +58,7 @@ test.describe("INT-C1 dashboard brief REMOVED per founder order (2026-10-11)", (
     // Radar", per the founder's 13 Oct order), so the marker text exists
     // twice; the settled-state gate needs ONE visible, not a unique one
     // (the B1 locator-scope precedent — the contract is unchanged).
-    await expect(page.getByRole("heading", { name: /Today — Market Overview/i })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("heading", { level: 1, name: "Today", exact: true })).toBeVisible({ timeout: 20_000 }); // v88: the page's ONE h1 (identity block)
 
     // THE ABSENCE PINS: no brief section skeleton anywhere in the DOM.
     // (Pre-removal each was 1 — the hydrated tail skeleton and the

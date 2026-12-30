@@ -130,7 +130,12 @@ describe('Today "Your Portfolio Lab" card — figures locked to the saved book v
 
   it('TodayPanel renders the card above the index cards, and the card reads the same storage key as the Lab', () => {
     // Loaded on demand (bundle ratchet E6-02): the card is not in the first-load JS; the placeholder reserves its height.
-    expect(read('components/dashboard/TodayPanel.tsx')).toMatch(/<TodayLabCardLazy initialPrices=\{initialPrices\} \/>\n\n      <HomeMarketCards/);
+    // v88 (founder order 2026-12-30): the card now sits in its own titled section ("Your book") directly above the index cards — the order is unchanged, the adjacency regex became an order assertion.
+    const panel = read('components/dashboard/TodayPanel.tsx');
+    const labAt = panel.indexOf('<TodayLabCardLazy initialPrices={initialPrices} />');
+    expect(labAt).toBeGreaterThan(-1); // positive control: the lazy mount survives
+    expect(panel.indexOf('<HomeMarketCards')).toBeGreaterThan(labAt); // still above the index cards
+    expect(panel).toMatch(/<section[^>]*aria-labelledby="today-heading-your-book"[^>]*>\s*<TodayHeading[^>]*title="today\.yourBook"/);
     const lazy = read('components/dashboard/p1/TodayLabCardLazy.tsx');
     expect(lazy).toMatch(/dynamic\(\s*\(\) => import\("\.\/TodayLabCard"\)\.then/);
     expect(lazy).toMatch(/ssr: false/);

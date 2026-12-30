@@ -669,8 +669,10 @@
     "compare": "तुलना",
     "portfolio": "पोर्टफोलिओ",
     "watchlist": "वॉचलिस्ट",
-    "allRishis": "सर्व ऋषी"
-  },
+    "allRishis": "सर्व ऋषी",
+  "marketsSection": "बाजार",
+  "privacy": "गोपनीयता",
+  "terms": "अटी"},
   "alerts": {
     "symbol": "प्रतीक",
     "alertType": "सतर्कता प्रकार",

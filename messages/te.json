@@ -669,8 +669,10 @@
     "compare": "పోల్చండి",
     "portfolio": "పోర్ట్‌ఫోలియో",
     "watchlist": "వాచ్‌లిస్ట్",
-    "allRishis": "అందరు ఋషులు"
-  },
+    "allRishis": "అందరు ఋషులు",
+  "marketsSection": "మార్కెట్లు",
+  "privacy": "గోప్యత",
+  "terms": "నిబంధనలు"},
   "alerts": {
     "symbol": "చిహ్నం",
     "alertType": "హెచ్చరిక రకం",

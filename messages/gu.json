@@ -28,8 +28,10 @@
     "bonds": "બોન્ડ્સ",
     "watchlist": "વોચલિસ્ટ",
     "main": "મુખ્ય",
-    "markets": "બજારો"
-  },
+    "markets": "બજારો",
+  "marketsSection": "બજારો",
+  "privacy": "ગોપનીયતા",
+  "terms": "શરતો"},
   "header": {
     "title": "ઋષિ ટર્મિનલ",
     "investmentWisdomOS": "રોકાણ જ્ઞાન ઓપરેટિંગ સિસ્ટમ",

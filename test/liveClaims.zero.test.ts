@@ -137,7 +137,7 @@ describe("P0-8 — unbacked live claims removed; News stays in the nav (RESP-2)"
     expect(nav).toMatch(/href:\s*"\/stocks"/);
     expect(nav).toMatch(/href:\s*"\/rishis"/);
     expect(nav).toMatch(/href:\s*"\/pricing"/);
-    expect(sidebar).toMatch(/PRIMARY_ROUTES/);
+    expect(sidebar).toMatch(/SHELL_ROUTES/);
   });
 
   it("the News empty state renders the founder's honest copy: 'No headlines yet' (RESP-2)", () => {

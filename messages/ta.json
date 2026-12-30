@@ -669,8 +669,10 @@
     "compare": "ஒப்பிடு",
     "portfolio": "போர்ட்ஃபோலியோ",
     "watchlist": "வாட்ச்லிஸ்ட்",
-    "allRishis": "அனைத்து ரிஷிகள்"
-  },
+    "allRishis": "அனைத்து ரிஷிகள்",
+  "marketsSection": "சந்தைகள்",
+  "privacy": "தனியுரிமை",
+  "terms": "விதிமுறைகள்"},
   "alerts": {
     "symbol": "சின்னம்",
     "alertType": "எச்சரிக்கை வகை",

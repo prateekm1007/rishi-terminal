@@ -6,13 +6,13 @@
  * destination list so News, Stocks, Rishis, Pricing, Commodities and Bonds
  * remain present (zero deletions).
  */
-import { PRIMARY_ROUTES } from "@/lib/shell/nav";
+import { SHELL_ROUTES } from "@/lib/shell/nav";
 
 export default function Sidebar() {
   return (
     <aside className="shell-sidebar" hidden>
       <nav>
-        {PRIMARY_ROUTES.map((item) => (
+        {SHELL_ROUTES.map((item) => (
           <a key={item.href} href={item.href}>
             {item.label}
           </a>
@@ -22,4 +22,4 @@ export default function Sidebar() {
   );
 }
 
-export const SIDEBAR_HREFS = PRIMARY_ROUTES.map((r) => r.href);
+export const SIDEBAR_HREFS = SHELL_ROUTES.map((r) => r.href);

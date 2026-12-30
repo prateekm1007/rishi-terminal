@@ -1,0 +1,257 @@
+{
+  "base": "http://localhost:3500",
+  "at": "2026-12-30T08:39:21.905Z",
+  "combos": {
+    "1440-light": {
+      "theme": "emerald-light",
+      "nav": [
+        "Today",
+        "Markets",
+        "Stocks",
+        "Commodities",
+        "Bonds",
+        "Portfolio Lab",
+        "News",
+        "Alerts",
+        "Rishis"
+      ],
+      "overflowX": 0,
+      "auditBtn": 0,
+      "registryBadge": 0,
+      "fullAuditText": false,
+      "accountMenu": [
+        "Sign in",
+        "Pricing",
+        "Privacy",
+        "Terms"
+      ],
+      "axeAccountMenu": [],
+      "crypto": {
+        "activeNav": "Markets",
+        "crumb": "Markets",
+        "strip": [
+          "Overview",
+          "Macro Regime",
+          "Sector Rotation",
+          "Evidence",
+          "Currency",
+          "Daily Brief",
+          "Breadth",
+          "Block Deals",
+          "World Markets",
+          "Crypto",
+          "Forex"
+        ],
+        "activeTab": "Crypto",
+        "overflowX": 0
+      },
+      "forex": {
+        "activeNav": "Markets",
+        "activeTab": "Forex"
+      },
+      "pricing": {
+        "activeNav": null
+      },
+      "audit": {
+        "rows": 26,
+        "robots": "noindex, nofollow"
+      },
+      "registryFragment": true
+    },
+    "1440-dark": {
+      "theme": "emerald-dark",
+      "nav": [
+        "Today",
+        "Markets",
+        "Stocks",
+        "Commodities",
+        "Bonds",
+        "Portfolio Lab",
+        "News",
+        "Alerts",
+        "Rishis"
+      ],
+      "overflowX": 0,
+      "auditBtn": 0,
+      "registryBadge": 0,
+      "fullAuditText": false,
+      "accountMenu": [
+        "Sign in",
+        "Pricing",
+        "Privacy",
+        "Terms"
+      ],
+      "axeAccountMenu": [],
+      "crypto": {
+        "activeNav": "Markets",
+        "crumb": "Markets",
+        "strip": [
+          "Overview",
+          "Macro Regime",
+          "Sector Rotation",
+          "Evidence",
+          "Currency",
+          "Daily Brief",
+          "Breadth",
+          "Block Deals",
+          "World Markets",
+          "Crypto",
+          "Forex"
+        ],
+        "activeTab": "Crypto",
+        "overflowX": 0
+      },
+      "forex": {
+        "activeNav": "Markets",
+        "activeTab": "Forex"
+      },
+      "pricing": {
+        "activeNav": null
+      },
+      "audit": {
+        "rows": 26,
+        "robots": "noindex, nofollow"
+      },
+      "registryFragment": true
+    },
+    "390-light": {
+      "theme": "emerald-light",
+      "nav": [
+        "Today",
+        "Markets",
+        "Stocks",
+        "Commodities",
+        "Bonds",
+        "Portfolio Lab",
+        "News",
+        "Alerts",
+        "Rishis"
+      ],
+      "overflowX": 0,
+      "auditBtn": 0,
+      "registryBadge": 0,
+      "fullAuditText": false,
+      "accountVisible": false,
+      "drawerLinks": [
+        "Sign in",
+        "Today",
+        "Markets",
+        "Crypto",
+        "Forex",
+        "Stocks",
+        "Commodities",
+        "Bonds",
+        "Portfolio Lab",
+        "News",
+        "Alerts",
+        "Rishis",
+        "Pricing",
+        "Privacy",
+        "Terms"
+      ],
+      "drawerFullAudit": false,
+      "drawerClosed": true,
+      "crypto": {
+        "activeNav": "Markets",
+        "crumb": "Markets",
+        "strip": [
+          "Overview",
+          "Macro Regime",
+          "Sector Rotation",
+          "Evidence",
+          "Currency",
+          "Daily Brief",
+          "Breadth",
+          "Block Deals",
+          "World Markets",
+          "Crypto",
+          "Forex"
+        ],
+        "activeTab": "Crypto",
+        "overflowX": 0
+      },
+      "forex": {
+        "activeNav": "Markets",
+        "activeTab": "Forex"
+      },
+      "pricing": {
+        "activeNav": null
+      },
+      "audit": {
+        "rows": 26,
+        "robots": "noindex, nofollow"
+      },
+      "registryFragment": true
+    },
+    "390-dark": {
+      "theme": "emerald-dark",
+      "nav": [
+        "Today",
+        "Markets",
+        "Stocks",
+        "Commodities",
+        "Bonds",
+        "Portfolio Lab",
+        "News",
+        "Alerts",
+        "Rishis"
+      ],
+      "overflowX": 0,
+      "auditBtn": 0,
+      "registryBadge": 0,
+      "fullAuditText": false,
+      "accountVisible": false,
+      "drawerLinks": [
+        "Sign in",
+        "Today",
+        "Markets",
+        "Crypto",
+        "Forex",
+        "Stocks",
+        "Commodities",
+        "Bonds",
+        "Portfolio Lab",
+        "News",
+        "Alerts",
+        "Rishis",
+        "Pricing",
+        "Privacy",
+        "Terms"
+      ],
+      "drawerFullAudit": false,
+      "drawerClosed": true,
+      "crypto": {
+        "activeNav": "Markets",
+        "crumb": "Markets",
+        "strip": [
+          "Overview",
+          "Macro Regime",
+          "Sector Rotation",
+          "Evidence",
+          "Currency",
+          "Daily Brief",
+          "Breadth",
+          "Block Deals",
+          "World Markets",
+          "Crypto",
+          "Forex"
+        ],
+        "activeTab": "Crypto",
+        "overflowX": 0
+      },
+      "forex": {
+        "activeNav": "Markets",
+        "activeTab": "Forex"
+      },
+      "pricing": {
+        "activeNav": null
+      },
+      "audit": {
+        "rows": 26,
+        "robots": "noindex, nofollow"
+      },
+      "registryFragment": true
+    }
+  },
+  "fail": []
+}

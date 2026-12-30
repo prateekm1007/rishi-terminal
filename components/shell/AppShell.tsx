@@ -2,25 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { useLanguage } from "@/lib/language";
-import { PRIMARY_ROUTES } from "@/lib/shell/nav";
+import { ACCESS_ROUTES, isInMarketsSection, MARKETS_HREF, MARKET_ROUTES, PRIMARY_ROUTES } from "@/lib/shell/nav";
 import { ThemeToggle } from "./ThemeToggle";
 import { SubTabStrip } from "./SubTabStrip";
 import { TickerStrip } from "./TickerStrip";
 import LazyGlobalSearchBar from "@/components/ui/LazyGlobalSearchBar";
 import dynamic from "next/dynamic";
 import { useMetricRegistry } from "@/components/v81/RegistryProvider";
-import { AUDIT_ITEM_COUNT } from "@/components/v81/auditCount";
 
-// The three drawers ship on every route through the shell, so they are
-// loaded on demand (first open) rather than in every page's first-load JS —
-// the bundle ratchet (E6-02) is the paired guard on this shell (C9).
-const FullAuditDrawer = dynamic(
-  () => import("@/components/v81/FullAuditDrawer").then((m) => m.FullAuditDrawer),
-  { ssr: false },
-);
+// The two remaining drawers ship on every route through the shell, so they
+// are loaded on demand (first open) rather than in every page's first-load
+// JS — the bundle ratchet (E6-02) is the paired guard on this shell (C9).
 const MetricRegistryDrawer = dynamic(
   () => import("@/components/v81/MetricRegistryDrawer").then((m) => m.MetricRegistryDrawer),
   { ssr: false },
@@ -34,6 +29,14 @@ import type { PriceData } from "@/hooks/useLivePrices";
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** The Markets item is the active destination for every Markets-section
+ *  page (Economy Plus, Crypto, Forex) — v8.7 §01: nine destinations. */
+function isNavItemActive(pathname: string, href: string): boolean {
+  if (href === "/pulse") return isInMarketsSection(pathname);
+  if (isInMarketsSection(pathname)) return false;
+  return isActive(pathname, href);
 }
 
 function titleCase(s: string): string {
@@ -55,10 +58,26 @@ export function AppShell({
   const pathname = usePathname() ?? "/";
   const { t } = useLanguage();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [auditOpen, setAuditOpen] = useState(false);
-  const [registryOpen, setRegistryOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
+  // v8.7 §01/§07: the raw 9-Field Metric Registry viewer and the Full Audit
+  // list are INTERNAL tooling — never buttons in the customer shell. The
+  // registry stays reachable for QA on any page through the URL fragment
+  // #metric-registry (the page's own published entries, nothing else); the
+  // Full Audit list lives at /methodology/audit. Users get the Evidence
+  // Drawer from every [data-evidence] badge instead.
+  const [registryOpen, setRegistryOpen] = useState(false);
   const registryEntries = useMetricRegistry();
+  useEffect(() => {
+    const sync = () => setRegistryOpen(window.location.hash === "#metric-registry");
+    sync();
+    window.addEventListener("hashchange", sync);
+    window.addEventListener("popstate", sync);
+    return () => {
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("popstate", sync);
+    };
+  }, []);
   const routeLabel = (route: (typeof PRIMARY_ROUTES)[number]) => {
     const translated = t(route.labelKey);
     if (!translated || translated === route.labelKey) return route.label;
@@ -69,7 +88,9 @@ export function AppShell({
   };
   // The crumb's page title: the active primary route's label, else the
   // first path segment (e.g. /methodology/x → "Methodology"), else "Today".
-  const activeRoute = PRIMARY_ROUTES.find((r) => isActive(pathname, r.href));
+  const activeRoute = isInMarketsSection(pathname)
+    ? PRIMARY_ROUTES.find((r) => r.href === "/pulse")
+    : PRIMARY_ROUTES.find((r) => isActive(pathname, r.href));
   const crumbTitle = activeRoute
     ? routeLabel(activeRoute)
     : titleCase(decodeURIComponent(pathname.split("/").filter(Boolean)[0] ?? "") || "Today");
@@ -100,7 +121,7 @@ export function AppShell({
               <Link
                 key={route.href}
                 href={route.href}
-                aria-current={isActive(pathname, route.href) ? "page" : undefined}
+                aria-current={isNavItemActive(pathname, route.href) ? "page" : undefined}
               >
                 {routeLabel(route)}
               </Link>
@@ -112,28 +133,44 @@ export function AppShell({
             </div>
             <LanguageSelector />
             <ThemeToggle />
-            <button type="button" className="ctrl-btn" onClick={() => setAuditOpen(true)} aria-haspopup="dialog" data-shell-audit>
-              Full Audit ({AUDIT_ITEM_COUNT})
-            </button>
             <button type="button" className="ctrl-btn" onClick={() => setAskOpen(true)} aria-haspopup="dialog" data-shell-ask>
               Ask Rishi
             </button>
-            <Link href="/auth/signin" className="shell-cta">
-              Sign in
-            </Link>
+            <div className="shell-account" data-shell-account>
+              <button
+                type="button"
+                className="ctrl-btn"
+                aria-haspopup="menu"
+                aria-expanded={accountOpen}
+                aria-label="Account and access"
+                onClick={() => setAccountOpen((v) => !v)}
+                data-shell-account-toggle
+              >
+                Account ▾
+              </button>
+              {accountOpen ? (
+                <div role="menu" aria-label="Account and access" className="shell-account-menu">
+                  <Link role="menuitem" href="/auth/signin" className="shell-cta" onClick={() => setAccountOpen(false)}>
+                    Sign in
+                  </Link>
+                  {ACCESS_ROUTES.map((route) => (
+                    <Link key={route.href} role="menuitem" href={route.href} onClick={() => setAccountOpen(false)}>
+                      {routeLabel(route)}
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
+            </div>
           </div>
         </div>
 
-        {/* Row 3 — page crumb + the 9-Field Metric Registry entry. */}
+        {/* Row 3 — page crumb (the raw registry and Full Audit are internal tooling, v8.7 §07). */}
         <div className="shell-crumb" data-shell-crumb>
           <div>
             <Link href="/">Rishi Terminal</Link>
             <span aria-hidden="true"> / </span>
             <strong>{crumbTitle}</strong>
           </div>
-          <button type="button" className="badge btn b-sky" onClick={() => setRegistryOpen(true)} aria-haspopup="dialog" data-shell-registry>
-            9-Field Metric Registry
-          </button>
         </div>
 
         <SubTabStrip />
@@ -174,23 +211,40 @@ export function AppShell({
               Sign in
             </Link>
             {PRIMARY_ROUTES.map((route) => (
-              <Link
-                key={route.href}
-                href={route.href}
-                onClick={() => setDrawerOpen(false)}
-                style={{ display: "block", padding: "10px 8px", color: "var(--text-primary)" }}
-              >
-                {routeLabel(route)}
-              </Link>
+              <div key={route.href}>
+                <Link
+                  href={route.href}
+                  onClick={() => setDrawerOpen(false)}
+                  style={{ display: "block", padding: "10px 8px", color: "var(--text-primary)" }}
+                >
+                  {routeLabel(route)}
+                </Link>
+                {route.href === MARKETS_HREF
+                  ? MARKET_ROUTES.map((sub) => (
+                      <Link
+                        key={sub.href}
+                        href={sub.href}
+                        onClick={() => setDrawerOpen(false)}
+                        style={{ display: "block", padding: "6px 8px 6px 20px", color: "var(--text-secondary)", fontSize: 13 }}
+                      >
+                        {routeLabel(sub)}
+                      </Link>
+                    ))
+                  : null}
+              </div>
             ))}
-            <button
-              type="button"
-              className="btn-ghost"
-              style={{ marginTop: 12, width: "100%", justifyContent: "center" }}
-              onClick={() => { setDrawerOpen(false); setAuditOpen(true); }}
-            >
-              Full Audit ({AUDIT_ITEM_COUNT})
-            </button>
+            <div role="group" aria-label="Account and access" style={{ marginTop: 12, paddingTop: 8, borderTop: "1px solid var(--border)" }}>
+              {ACCESS_ROUTES.map((route) => (
+                <Link
+                  key={route.href}
+                  href={route.href}
+                  onClick={() => setDrawerOpen(false)}
+                  style={{ display: "block", padding: "10px 8px", color: "var(--text-primary)" }}
+                >
+                  {routeLabel(route)}
+                </Link>
+              ))}
+            </div>
             <div style={{ marginTop: 12 }}>
               <ThemeToggle />
             </div>
@@ -200,7 +254,6 @@ export function AppShell({
 
       <main className="shell-main">{children}</main>
 
-      {auditOpen ? <FullAuditDrawer open onClose={() => setAuditOpen(false)} /> : null}
       {registryOpen ? <MetricRegistryDrawer open onClose={() => setRegistryOpen(false)} entries={registryEntries} /> : null}
       {askOpen ? <AskRishiSheet open onClose={() => setAskOpen(false)} /> : null}
     </div>

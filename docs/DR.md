@@ -28,6 +28,22 @@ drilled and timed (`scripts/drill/rollbackDrill.mjs`, evidence in
    schema — the fix lands as a new migration or an amended PR before
    first application.
 
+## Approved recovery targets (C40) — see `docs/PRODUCTION_SLO_AND_RECOVERY.md`
+
+Recorded 2026-12-30 (the full record, with the measurements behind each
+number, lives in `docs/PRODUCTION_SLO_AND_RECOVERY.md`):
+
+- Application tier RTO **≤ 15 min** — a redeploy of a known-good SHA; the
+  measured ECS rollout is 2.5–3.5 min.
+- Data tier RTO **≤ 4 h** — a goal, not a measurement: the restore drill
+  against the staging project (`rishi-terminal-staging`) is still pending.
+- RPO **≤ 24 h** — the platform's daily backup. **PITR is not enabled on
+  production** (`pitr_enabled: false`, free plan), so the "PITR" steps below
+  describe the Pro-plan capability, not the current one; reaching a tighter
+  RPO is a paid plan decision (`FOUNDER DECISION NEEDED`).
+- Approving authority: the founder, by explicit delegation in the 2026-12-30
+  session, recorded by session `[coder-7bbd8a67]`. Approval is not compliance.
+
 ## Backup policy
 
 - **Before every production migration batch**: PITR timestamp noted in

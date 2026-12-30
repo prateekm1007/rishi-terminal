@@ -1,0 +1,67 @@
+{
+  "base": "http://localhost:3600",
+  "at": "2026-12-30T09:01:04.165Z",
+  "combos": {
+    "1440-light": {
+      "theme": "emerald-light",
+      "overflowX": 0,
+      "bar": 1,
+      "chips": [
+        "Stress-test my book"
+      ],
+      "pageErrors": 0,
+      "axeHero": [],
+      "typedSheetValue": "Why did PSU Banks diverge from Bank Nifty?",
+      "focusInside": true,
+      "sheetClosed": true,
+      "chipSheetValue": "Stress-test my portfolio and show me its biggest concentration risks.",
+      "shellButtonValue": ""
+    },
+    "1440-dark": {
+      "theme": "emerald-dark",
+      "overflowX": 0,
+      "bar": 1,
+      "chips": [
+        "Stress-test my book"
+      ],
+      "pageErrors": 0,
+      "axeHero": [],
+      "typedSheetValue": "Why did PSU Banks diverge from Bank Nifty?",
+      "focusInside": true,
+      "sheetClosed": true,
+      "chipSheetValue": "Stress-test my portfolio and show me its biggest concentration risks.",
+      "shellButtonValue": ""
+    },
+    "390-light": {
+      "theme": "emerald-light",
+      "overflowX": 0,
+      "bar": 1,
+      "chips": [
+        "Stress-test my book"
+      ],
+      "pageErrors": 0,
+      "axeHero": [],
+      "typedSheetValue": "Why did PSU Banks diverge from Bank Nifty?",
+      "focusInside": true,
+      "sheetClosed": true,
+      "chipSheetValue": "Stress-test my portfolio and show me its biggest concentration risks.",
+      "shellButtonValue": ""
+    },
+    "390-dark": {
+      "theme": "emerald-dark",
+      "overflowX": 0,
+      "bar": 1,
+      "chips": [
+        "Stress-test my book"
+      ],
+      "pageErrors": 0,
+      "axeHero": [],
+      "typedSheetValue": "Why did PSU Banks diverge from Bank Nifty?",
+      "focusInside": true,
+      "sheetClosed": true,
+      "chipSheetValue": "Stress-test my portfolio and show me its biggest concentration risks.",
+      "shellButtonValue": ""
+    }
+  },
+  "fail": []
+}

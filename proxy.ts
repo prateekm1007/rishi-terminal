@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isProtectedPath } from '@/lib/auth/protectedPaths';
+import { legacyHostRedirect } from '@/lib/seo/legacyHost';
 import { resolveTickerSymbol } from '@/lib/registry/registryAudit';
 
 /**
@@ -15,6 +16,18 @@ import { resolveTickerSymbol } from '@/lib/registry/registryAudit';
 export const P4_PUBLIC_ALERTS_PAGE = '/alerts';
 
 export async function proxy(request: NextRequest) {
+  // ── FD-34: the legacy Vercel host permanently redirects to the one
+  // canonical (ECS) origin, before any session work. The rule and the
+  // reason it is here rather than in vercel.json: lib/seo/legacyHost.ts.
+  const legacyTarget = legacyHostRedirect({
+    host: request.headers.get('host') ?? request.headers.get('x-forwarded-host'),
+    pathname: request.nextUrl.pathname,
+    search: request.nextUrl.search,
+  });
+  if (legacyTarget) {
+    return NextResponse.redirect(legacyTarget, 308);
+  }
+
   // ── U5 (founder round 6): unknown stock symbols return a REAL 404. ──
   // The page component calls notFound(), but the segment's loading.tsx
   // streams the shell first and a streamed notFound() cannot change the

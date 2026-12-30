@@ -5,7 +5,7 @@
 | | Development | Staging | Production |
 |---|---|---|---|
 | Supabase project | local / any scratch | **none** — `BLOCKED: staging Supabase project` (founder dashboard task; see status below) | `mwkreqcbgpjqcpctwllf` |
-| Vercel | `vercel dev` | `rishi-terminal-staging` project — **git-created deployments suspended repo-side** (`scripts/ci/vercel-ignore.sh`; see Deployment budget below) | **Not production.** `rishi-terminal.vercel.app` is the legacy host: `vercel.json` 301-redirects every non-`/api` path to the ECS origin (FD-34, 30 Dec 2026). Vercel is a preview/staging surface and is never canonical. |
+| Vercel | `vercel dev` | `rishi-terminal-staging` project — **git-created deployments suspended repo-side** (`scripts/ci/vercel-ignore.sh`; see Deployment budget below) | **Not production.** `rishi-terminal.vercel.app` is the legacy host: `proxy.ts` (`lib/seo/legacyHost.ts`) answers every non-`/api` path with a permanent `308` to the ECS origin (FD-34, 30 Dec 2026). The rule is NOT in `vercel.json`: Vercel's schema has no `path` matcher for `redirects`, and the first attempt broke every Vercel production deployment. Vercel is a preview/staging surface and is never canonical. |
 | AWS ECS | — | — | **Production (FD-34).** `https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws` (`ap-southeast-2`) — the single canonical origin. `deploy-aws-ecs` on push to `main` builds the Docker image, pushes to ECR and updates the ECS service; `SITE_URL` (`lib/seo/site.ts`) defaults to this origin and drives canonical, `og:url`, every sitemap `<loc>` and the robots `Sitemap:` line. |
 | Payments | none | none — payments retired | none — payments retired (410 Gone; no Razorpay keys) |
 | Cron | not fired | ingest crons remain configured on the staging host (13:30/13:45 UTC weekdays); endpoints fail closed — staging has no Supabase env | `/api/ingest/snapshot` 13:30 UTC Mon–Fri |
@@ -67,7 +67,7 @@ Rules that hold across all environments:
   3. Push to `main` triggers the `deploy-aws-ecs` workflow (Docker image →
      ECR → ECS service update). **ECS is production (FD-34)**; there is no
      Vercel promotion step any more — Vercel builds previews only and its
-     legacy host 301s to the ECS origin.
+     legacy host permanently redirects (308) to the ECS origin.
 - Post-deploy check (the deployed SHA must equal the `main` HEAD):
   ```bash
   curl -s https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/api/version | jq -r .sha
@@ -76,8 +76,10 @@ Rules that hold across all environments:
 - FD-34 canonical acceptance, on the live ECS origin after every deploy:
   `<link rel="canonical">` and `og:url` carry the ECS origin, `robots.txt`
   `Sitemap:` and every `sitemap.xml` `<loc>` carry the ECS origin, and the
-  rendered head contains no `vercel.app`. The legacy host answers `301` to
-  the ECS origin (`test/v81.fd34.canonical.test.ts` pins the contract).
+  rendered head contains no `vercel.app`. The legacy host answers `308` to
+  the ECS origin for page paths and still serves `/api/*` itself
+  (`test/v81.fd34.canonical.test.ts` pins the contract, including the
+  Vercel-schema vocabulary for `vercel.json` matchers).
 
 ### Rollback
 

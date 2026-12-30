@@ -1,0 +1,193 @@
+[
+ {
+  "tab": "overview",
+  "width": 390,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-overview-390-light.png"
+ },
+ {
+  "tab": "overview",
+  "width": 390,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": []
+ },
+ {
+  "tab": "macro",
+  "width": 390,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-macro-390-light.png"
+ },
+ {
+  "tab": "macro",
+  "width": 390,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": []
+ },
+ {
+  "tab": "rotation",
+  "width": 390,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-rotation-390-light.png"
+ },
+ {
+  "tab": "rotation",
+  "width": 390,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": []
+ },
+ {
+  "tab": "evidence",
+  "width": 390,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-evidence-390-light.png"
+ },
+ {
+  "tab": "evidence",
+  "width": 390,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": []
+ },
+ {
+  "tab": "currency",
+  "width": 390,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-currency-390-light.png"
+ },
+ {
+  "tab": "currency",
+  "width": 390,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": []
+ },
+ {
+  "tab": "brief",
+  "width": 390,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-brief-390-light.png"
+ },
+ {
+  "tab": "brief",
+  "width": 390,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": []
+ },
+ {
+  "tab": "breadth",
+  "width": 390,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-breadth-390-light.png"
+ },
+ {
+  "tab": "breadth",
+  "width": 390,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": []
+ },
+ {
+  "tab": "blocks",
+  "width": 390,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "blockDeals": "🌐 Economy Plus MOOD UNAVAILABLE ALL 9 TABS · Macro indicators: editorial reference; reserves / current account / 10Y G-Sec overlay live World Bank + FRED stored observations (— until stored) — as-of shown per row Macro Intelligence · Philosopher Council · Reg",
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-blocks-390-light.png"
+ },
+ {
+  "tab": "blocks",
+  "width": 390,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "blockDeals": "🌐 Economy Plus MOOD UNAVAILABLE ALL 9 TABS · Macro indicators: editorial reference; reserves / current account / 10Y G-Sec overlay live World Bank + FRED stored observations (— until stored) — as-of shown per row Macro Intelligence · Philosopher Council · Reg",
+  "pageErrors": 0,
+  "axeViolations": []
+ },
+ {
+  "tab": "markets",
+  "width": 390,
+  "theme": "emerald-light",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": [],
+  "screenshot": "pulse-markets-390-light.png"
+ },
+ {
+  "tab": "markets",
+  "width": 390,
+  "theme": "emerald-dark",
+  "overflowX": 0,
+  "lens": 1,
+  "tabCount": 0,
+  "pageErrors": 0,
+  "axeViolations": []
+ }
+]

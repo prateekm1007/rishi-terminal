@@ -30,7 +30,7 @@ export interface TechnicalIndicators {
 
 /** EMA over a series, returned as the full series of EMA values
  *  (seed: SMA of the first `period` points). */
-export function emaSeries(data: number[], period: number): number[] {
+function emaSeries(data: number[], period: number): number[] {
   if (data.length < period) return [];
   const k = 2 / (period + 1);
   const out: number[] = [];
@@ -97,7 +97,8 @@ export function computeBollinger(closes: number[]): { upper: number | null; midd
 }
 
 /** Wilder ADX (14): smoothed +DI/−DI, DX series, 14-period Wilder
- *  average of DX. Requires 2*period+1 points; null otherwise. */
+ *  average of DX. Requires 2*period+1 points; null otherwise.
+ *  Exported for lib/stockDetail (series/last-element parity, v88). */
 export function computeADX(highs: number[], lows: number[], closes: number[], period = 14): number | null {
   const minPoints = 2 * period + 1;
   if (closes.length < minPoints || highs.length !== closes.length || lows.length !== closes.length) {

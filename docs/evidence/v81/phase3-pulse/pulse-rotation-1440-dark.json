@@ -1,0 +1,23 @@
+{
+ "url": "http://localhost:3000/pulse?tab=rotation",
+ "width": 1440,
+ "ms": 32371,
+ "scrollW": 1440,
+ "clientW": 1440,
+ "theme": "emerald-dark",
+ "title": "Market Pulse — India macro dashboard | Rishi Terminal",
+ "h1": "🌐 Economy Plus",
+ "mains": 1,
+ "overflowX": false,
+ "consoleErrors": [
+  "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+  "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+ ],
+ "failedRequests": [
+  "http://localhost:3000/stocks?_rsc=EI15jo14pcl9f1Ic net::ERR_ABORTED",
+  "http://localhost:3000/stocks?_rsc=qdjrkUeW4f1pnVGc net::ERR_ABORTED",
+  "http://localhost:3000/alerts?_rsc=qdjrkUeW4f1pnVGc net::ERR_ABORTED",
+  "http://localhost:3000/api/news net::ERR_ABORTED",
+  "http://localhost:3000/api/news net::ERR_ABORTED"
+ ]
+}

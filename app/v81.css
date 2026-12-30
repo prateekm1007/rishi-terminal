@@ -39,6 +39,10 @@
 .v81 .warn { color: var(--warn-fg); }
 .v81 .sky { color: var(--info-cyan); }
 .v81 .pu { color: var(--violet); }
+.v81 .em { color: var(--accent); }
+.v81 .sec { color: var(--text-secondary); }
+.v81 .muted { color: var(--text-muted); }
+.v81 .ks { font-size: 11px; color: var(--text-secondary); }
 .v81 .hidden { display: none !important; }
 .v81 code { font-family: var(--v81-mono); font-size: 11px; background: var(--info-bg); color: var(--info-cyan); padding: 1px 4px; border-radius: 4px; }
 .v81 :is(a, button, input, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

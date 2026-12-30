@@ -125,6 +125,16 @@ describe("precedence & expiry rules (PDF p.4, verbatim)", () => {
     expect(resolveProvenanceState({ dims: fullDims(), nowMs })).toBe("CACHED");
   });
 
+  it("a cached value with no usable observation time cannot claim freshness — UNAVAILABLE even with an expiry bound", () => {
+    const nowMs = new Date("2026-12-29T10:00:00Z").getTime() + 60_000;
+    // missing stamp
+    expect(resolveProvenanceState({ dims: fullDims({ observationAge: "" }), nowMs })).toBe("UNAVAILABLE");
+    // unparseable stamp
+    expect(resolveProvenanceState({ dims: fullDims({ observationAge: "not a date" }), nowMs })).toBe("UNAVAILABLE");
+    // positive control: the unbounded branch already refuses to claim freshness
+    expect(resolveProvenanceState({ dims: fullDims({ observationAge: "", expiry: null }), nowMs })).toBe("UNAVAILABLE");
+  });
+
   it("a live value past a bounded expiry also degrades to STALE", () => {
     const dims = fullDims({ freshness: "live" });
     const past = new Date("2026-12-29T10:00:00Z").getTime() + 3_600_000;

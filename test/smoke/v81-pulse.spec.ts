@@ -1,0 +1,111 @@
+/**
+ * v8.1 Master Storybook §4.C — Economy Plus smoke: all nine sub-tabs open
+ * on the bento layer without a client error, the shared Economist Lens
+ * reframes the takeaways, the rotation board is labelled SIMULATED (or
+ * shows its honest unavailable state), the FX shock slider calculates from
+ * the published matrix, and 390 px has no page-level horizontal overflow.
+ *
+ * Runs against the same `npm run start` webServer as the core smoke
+ * (playwright.config.ts); SMOKE_BASE_URL points it at production.
+ */
+import { test, expect, type Page } from "@playwright/test";
+
+async function acceptDisclaimer(page: Page) {
+  await page.addInitScript(() => {
+    try { localStorage.setItem("rishi_disclaimer_v2", "accepted"); } catch {}
+  });
+}
+
+const TABS = ["overview", "macro", "rotation", "evidence", "currency", "brief", "breadth", "blocks", "markets"];
+
+test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  for (const tab of TABS) {
+    test(`?tab=${tab} renders without a client error`, async ({ page }) => {
+      await acceptDisclaimer(page);
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(String(e)));
+      await page.goto(`/pulse?tab=${tab}`, { waitUntil: "domcontentloaded" });
+      await page.waitForTimeout(900);
+      expect(errors, `client errors on /pulse?tab=${tab}: ${errors.join("; ")}`).toEqual([]);
+      await expect(page.locator("h1")).toContainText("Economy Plus");
+      // the one regime banner — never a duplicate (P0-PARITY)
+      await expect(page.getByText("CURRENT MACRO REGIME")).toHaveCount(1);
+    });
+  }
+
+  test("the shared Economist Lens reframes the takeaways", async ({ page }) => {
+    await acceptDisclaimer(page);
+    await page.goto("/pulse?tab=overview", { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(600);
+    const group = page.getByRole("radiogroup", { name: "Economist lens" });
+    await expect(group).toBeVisible();
+    await expect(page.getByText("Lens off — the figures on this tab are shown as observed, without a framing.")).toBeVisible();
+    await group.getByRole("radio", { name: "Hayek" }).click();
+    await expect(page.getByText(/Hayek/).first()).toBeVisible();
+    await expect(page.getByText(/Simulated illustrative persona read of observed values/)).toBeVisible();
+    await expect(page.getByText("Lens off — the figures on this tab are shown as observed, without a framing.")).toHaveCount(0);
+    // "All" shows all three named reads
+    await group.getByRole("radio", { name: "All" }).click();
+    for (const lens of ["Hayek", "Friedman", "Keynes"]) {
+      await expect(page.locator(".sb-callout", { hasText: lens }).first()).toBeVisible();
+    }
+  });
+
+  test("the rotation board is labelled SIMULATED or honestly unavailable — never a bare RRG", async ({ page }) => {
+    await acceptDisclaimer(page);
+    await page.goto("/pulse?tab=rotation", { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(900);
+    const simulated = page.getByText("SIMULATED", { exact: true });
+    const unavailable = page.getByText("Rotation board unavailable");
+    await expect(simulated.or(unavailable).first()).toBeVisible();
+    if (await unavailable.isVisible()) {
+      // no benchmark/sector payload → the board refuses to place anything
+      await expect(page.getByRole("img", { name: /four-quadrant sector rotation board/ })).toHaveCount(0);
+    } else {
+      await expect(page.getByText(/Not a true RRG: no historical relative-strength series/)).toBeVisible();
+    }
+  });
+
+  test("the FX shock slider calculates from the published matrix", async ({ page }) => {
+    await acceptDisclaimer(page);
+    await page.goto("/pulse?tab=currency", { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(600);
+    const slider = page.getByLabel(/USD\/INR shock|Base USD\/INR|USD\/INR level not observed/);
+    await expect(slider).toBeVisible();
+    const it = page.locator(".card", { has: page.locator("#fx-shock") }).locator("tr", { hasText: "IT" });
+    await expect(it).toContainText("0.00%");
+    await slider.fill("5");
+    // published IT sensitivity: +1.8% per 1% INR depreciation → +9.00% at +5%
+    await expect(it).toContainText("+9.00%");
+    await expect(page.locator(".hint-box", { hasText: "HEURISTIC" }).first()).toBeVisible();
+    await slider.fill("-3");
+    await expect(it).toContainText("-5.40%");
+  });
+
+  test("the yield curve and breadth never render a fabricated point without a payload", async ({ page }) => {
+    await acceptDisclaimer(page);
+    await page.route(/\/api\/prices\?symbols=/, (route) => route.fulfill({ status: 500, body: "{}" }));
+    await page.route(/\/api\/pulse\/breadth/, (route) => route.fulfill({ status: 500, body: "{}" }));
+    await page.goto("/pulse?tab=overview", { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(900);
+    await expect(page.getByText("No sovereign yield observation in the current payload — nothing is estimated.")).toBeVisible();
+    await expect(page.getByText("No advance/decline observation in the current payload — nothing is estimated.")).toBeVisible();
+    await expect(page.getByText("No sector observation in the current payload — nothing is estimated.")).toBeVisible();
+  });
+});
+
+test.describe("v8.1 Economy Plus — 390 px composition", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("no page-level horizontal overflow on any tab", async ({ page }) => {
+    await acceptDisclaimer(page);
+    for (const tab of TABS) {
+      await page.goto(`/pulse?tab=${tab}`, { waitUntil: "domcontentloaded" });
+      await page.waitForTimeout(500);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `horizontal overflow on /pulse?tab=${tab}: ${overflow}px`).toBeLessThanOrEqual(0);
+    }
+  });
+});

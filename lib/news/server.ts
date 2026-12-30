@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/site';
 import 'server-only';
 import { classifyNewsCategory, isSeoSpamHeadline, minutesAgoFromPubDate, normalizeHeadlineKey } from '@/lib/news/classify';
 
@@ -397,7 +398,7 @@ async function fetchFeed(feed: typeof RSS_FEEDS[0]): Promise<LiveNewsItem[]> {
     const res = await fetch(feed.url, {
       signal: AbortSignal.timeout(7000),
       headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; RishiTerminal/1.0; +https://rishi-terminal.vercel.app)',
+        'User-Agent': `Mozilla/5.0 (compatible; RishiTerminal/1.0; +${SITE_URL})`,
         'Accept': 'application/rss+xml, application/xml, text/xml, */*',
         'Accept-Language': 'en-US,en;q=0.9',
       },

@@ -1,3 +1,4 @@
+import { SITE_URL } from "../lib/seo/site";
 /**
  * D4B-BSE — the BSE filings fetcher contract (fail-first, C5/C18).
  *
@@ -304,7 +305,7 @@ describe("D4B-BSE — happy path: fixture HTML filing → FilingRecord", () => {
     // Honest UA: names the product, no browser masquerade.
     const headers = new Headers(seenInit?.headers);
     expect(headers.get("User-Agent")).toBe(
-      "RishiTerminal/1.0 (+https://rishi-terminal.vercel.app; contact via repo)",
+      `RishiTerminal/1.0 (+${SITE_URL}; contact via repo)`,
     );
     // Bounded timeout (AbortSignal.timeout, the duplicatePRGate pattern).
     expect(seenInit?.signal).toBeInstanceOf(AbortSignal);

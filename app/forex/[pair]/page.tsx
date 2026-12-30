@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/site';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { FOREX_PAIRS } from '../../../data/forex';
@@ -11,7 +12,6 @@ import { ProDetails } from '@/components/storybook/ProDetails';
 // knowledge-graph strings) arrive as RSC props — see the homepage's note
 // in app/page.tsx.
 
-const SITE = 'https://rishi-terminal.vercel.app';
 
 // U5 (founder round 6): per-pair canonical + Open Graph (bonds had it;
 // forex did not). The param is the compact pair symbol (USDINR).
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ pair: str
   }
   const title = `${forexPair.name} (${forexPair.symbol}) — forex Rishi consensus | Rishi Terminal`;
   const description = `${forexPair.name} (${forexPair.symbol}) reference rate and currency guru scores — dated reference values, labelled per field.`;
-  const url = `${SITE}/forex/${forexPair.symbol}`;
+  const url = `${SITE_URL}/forex/${forexPair.symbol}`;
   return {
     title,
     description,

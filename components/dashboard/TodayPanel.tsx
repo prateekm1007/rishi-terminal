@@ -69,8 +69,13 @@ export function TodayPanel({
   // gate object's other accessor out of this file, because the old
   // empty-SOD dashed box keyed off it; the flag's meaning is identical,
   // the leaked UI it once drove is what the pin guards against).
+  // Wording (2026-12-29, misleading-LIVE audit): the session line
+  // describes the MARKET state; "Live" is the transport vocabulary the
+  // row chips own ("Delayed · …"). Saying "Live intraday" beside a
+  // DELAYED badge read as a contradiction (#619 P1-7) — the market being
+  // open is the claim, so the line says exactly that.
   const sessionLine = marketOpen && !movers.stale
-    ? `Live intraday NSE session (${sessionDate})`
+    ? `NSE session in progress (${sessionDate})`
     : `Showing last completed NSE session (${sessionDate})`;
   void indices;
   void indexStripFallback;

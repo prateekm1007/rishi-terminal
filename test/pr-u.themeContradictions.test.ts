@@ -72,7 +72,7 @@ describe("PR-U: homepage/menu parity for /commodities and /bonds", () => {
     const nav = read(path.join("lib", "shell", "nav.ts"));
     expect(nav).toMatch(/href: "\/commodities"/);
     expect(nav).toMatch(/href: "\/bonds"/);
-    expect(sidebar).toMatch(/PRIMARY_ROUTES/);
+    expect(sidebar).toMatch(/SHELL_ROUTES/);
   });
 
   it("RED-first: the homepage MARKETS grid promotes both hidden routes", () => {

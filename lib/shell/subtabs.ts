@@ -3,19 +3,25 @@ export interface ShellSubTab {
   label: string;
 }
 
+/** The Markets section strip (v8.7 §01: Crypto and Forex are Markets
+ *  sub-destinations — their routes and APIs are unchanged). */
+const MARKETS_TABS: ShellSubTab[] = [
+  { href: "/pulse?tab=overview", label: "Overview" },
+  { href: "/pulse?tab=macro", label: "Macro Regime" },
+  { href: "/pulse?tab=rotation", label: "Sector Rotation" },
+  { href: "/pulse?tab=evidence", label: "Evidence" },
+  { href: "/pulse?tab=currency", label: "Currency" },
+  { href: "/pulse?tab=brief", label: "Daily Brief" },
+  { href: "/pulse?tab=breadth", label: "Breadth" },
+  { href: "/pulse?tab=blocks", label: "Block Deals" },
+  { href: "/pulse/markets", label: "World Markets" },
+  { href: "/crypto", label: "Crypto" },
+  { href: "/forex", label: "Forex" },
+];
+
 export function subTabsForPath(pathname: string): ShellSubTab[] {
-  if (pathname === "/pulse" || pathname.startsWith("/pulse?")) {
-    return [
-      { href: "/pulse?tab=overview", label: "Overview" },
-      { href: "/pulse?tab=macro", label: "Macro Regime" },
-      { href: "/pulse?tab=rotation", label: "Sector Rotation" },
-      { href: "/pulse?tab=evidence", label: "Evidence" },
-      { href: "/pulse?tab=currency", label: "Currency" },
-      { href: "/pulse?tab=brief", label: "Daily Brief" },
-      { href: "/pulse?tab=breadth", label: "Breadth" },
-      { href: "/pulse?tab=blocks", label: "Block Deals" },
-      { href: "/pulse/markets", label: "World Markets" },
-    ];
+  if (pathname === "/pulse" || pathname.startsWith("/pulse")) {
+    return MARKETS_TABS;
   }
   if (pathname.startsWith("/stock/")) {
     const base = pathname.split("?")[0];
@@ -45,16 +51,14 @@ export function subTabsForPath(pathname: string): ShellSubTab[] {
       { href: "/lab?tab=compare", label: "Compare" },
     ];
   }
-  if (pathname === "/crypto" || pathname.startsWith("/crypto/")) {
-    return [
-      { href: "/crypto", label: "Markets" },
-    ];
+  // Crypto and Forex sit inside the Markets section: the same strip, so the
+  // section's other destinations stay one tap away. Forex pair pages keep
+  // their own eight-tab strip (deep pages), reached from /forex below.
+  if (pathname === "/crypto" || pathname.startsWith("/crypto")) {
+    return MARKETS_TABS;
   }
-  if (pathname === "/forex") {
-    return [
-      { href: "/forex", label: "Pairs" },
-      { href: "/forex/rishis", label: "Macro Rishis" },
-    ];
+  if (pathname === "/forex" || pathname === "/forex/rishis") {
+    return [...MARKETS_TABS, { href: "/forex/rishis", label: "Macro Rishis" }];
   }
   if (pathname === "/commodities" || pathname.startsWith("/commodities/")) {
     return [{ href: "/commodities", label: "Instruments" }];

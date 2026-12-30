@@ -26,6 +26,9 @@ export function SubTabStrip() {
 
   const current = `${pathname}${search ? `?${search}` : ""}`;
   const tabParam = new URLSearchParams(search).get("tab");
+  // The tab a section shows when its URL carries no ?tab= (/pulse opens on
+  // Macro Regime; every other section on Overview) — unchanged behaviour.
+  const defaultTab = pathname === "/pulse" ? "macro" : "overview";
 
   return (
     <div className="shell-row2">
@@ -38,7 +41,11 @@ export function SubTabStrip() {
             tab.href === pathname ||
             current === tab.href ||
             (hrefTab !== null && tabParam === hrefTab) ||
-            (!tabParam && hrefTab === (pathname === "/pulse" ? "macro" : "overview") && tab.href.startsWith(`${pathname}?tab=${pathname === "/pulse" ? "macro" : "overview"}`));
+            // Default tab (no ?tab= in the URL): only a tab of the CURRENT path can
+            // be the default — so /forex never lights up the Economy Plus "Overview".
+            (!tabParam &&
+              hrefTab === defaultTab &&
+              tab.href.startsWith(`${pathname}?tab=${defaultTab}`));
           return (
             <Link
               key={tab.href}

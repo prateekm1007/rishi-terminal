@@ -41,7 +41,7 @@ export function TodayLabCard({ initialPrices = null }: { initialPrices?: Record<
 
   if (summary.holdingsCount === 0) {
     return (
-      <section className="card v81" data-today-lab-card data-lab-state="empty" aria-label="Your Portfolio Lab" style={{ padding: "12px 16px" }}>
+      <section className="card v81" data-today-lab-card data-lab-state="empty" aria-label="Your Portfolio Lab" style={{ padding: "12px 16px", minHeight: 96 }}>
         <div className="row" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
           <div>
             <div className="lbl">Your Portfolio Lab</div>
@@ -57,7 +57,7 @@ export function TodayLabCard({ initialPrices = null }: { initialPrices?: Record<
 
   const unpriced = summary.holdingsCount - summary.pricedCount;
   return (
-    <section className="card v81" data-today-lab-card data-lab-state={summary.pricedCount > 0 ? "priced" : "unpriced"} aria-label="Your Portfolio Lab" style={{ padding: "12px 16px" }}>
+    <section className="card v81" data-today-lab-card data-lab-state={summary.pricedCount > 0 ? "priced" : "unpriced"} aria-label="Your Portfolio Lab" style={{ padding: "12px 16px", minHeight: 96 }}>
       <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 8 }}>
         <div>
           <div className="lbl">Your Portfolio Lab · {summary.holdingsCount} holding{summary.holdingsCount === 1 ? "" : "s"}{summary.topHolding ? ` · ${summary.topHolding.symbol} ${summary.topHolding.weightPct}%` : ""}</div>

@@ -129,7 +129,13 @@ describe('Today "Your Portfolio Lab" card — figures locked to the saved book v
   });
 
   it('TodayPanel renders the card above the index cards, and the card reads the same storage key as the Lab', () => {
-    expect(read('components/dashboard/TodayPanel.tsx')).toMatch(/<TodayLabCard initialPrices=\{initialPrices\} \/>\n\n      <HomeMarketCards/);
+    // Loaded on demand (bundle ratchet E6-02): the card is not in the first-load JS; the placeholder reserves its height.
+    expect(read('components/dashboard/TodayPanel.tsx')).toMatch(/<TodayLabCardLazy initialPrices=\{initialPrices\} \/>\n\n      <HomeMarketCards/);
+    const lazy = read('components/dashboard/p1/TodayLabCardLazy.tsx');
+    expect(lazy).toMatch(/dynamic\(\s*\(\) => import\("\.\/TodayLabCard"\)\.then/);
+    expect(lazy).toMatch(/ssr: false/);
+    expect(lazy).toMatch(/minHeight: 96/);
+    expect(read('components/dashboard/p1/TodayLabCard.tsx').match(/minHeight: 96/g)?.length).toBe(2);
     const card = read('components/dashboard/p1/TodayLabCard.tsx');
     expect(card).toMatch(/PORTFOLIO_STORAGE_KEY/);
     expect(card).toMatch(/loadPortfolio\(\)\.holdings/);

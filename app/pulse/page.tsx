@@ -28,6 +28,7 @@ import { LensReads } from '../../components/pulse/LensReads';
 import { SectorBars, type SectorRow } from '../../components/pulse/SectorBars';
 import { RRGChart } from '../../components/pulse/RRGChart';
 import { BreadthDonut } from '../../components/pulse/BreadthDonut';
+import { ScrollRegion } from '../../components/pulse/ScrollRegion';
 import { YieldCurveChart } from '../../components/pulse/YieldCurveChart';
 import { FxShockSlider } from '../../components/pulse/FxShockSlider';
 import { lensTakeaway, type LensContext } from '../../lib/pulse/lens';
@@ -817,7 +818,7 @@ export default function MarketPulsePage() {
                   Sector rotation scores are withheld while the macro regime is not established ({regime.sublabel}). No sector consensus, spread or bias is shown rather than unverified drivers.
                 </Hint>
               ) : (
-              <div className="tbl-wrap">
+              <ScrollRegion label="Sector rotation table">
                 <table className="tbl">
                   <thead>
                     <tr>
@@ -850,7 +851,7 @@ export default function MarketPulsePage() {
                     })}
                   </tbody>
                 </table>
-              </div>
+              </ScrollRegion>
               )}
 
               <RRGChart input={{ sectors: sectorRows, benchmark: benchRow }} generatedAt={breadth?.generatedAt} />
@@ -911,7 +912,7 @@ export default function MarketPulsePage() {
                   <h2>Currency Sensitivity Matrix</h2>
                   <Badge tone="nt">Heuristic ±1% INR</Badge>
                 </div>
-                <div className="tbl-wrap">
+                <ScrollRegion label="Currency sensitivity matrix">
                   <table className="tbl" style={{ minWidth: 560 }}>
                     <thead>
                       <tr>
@@ -938,7 +939,7 @@ export default function MarketPulsePage() {
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </ScrollRegion>
               </Tile>
 
               <FxShockSlider matrix={CURRENCY_SENSITIVITY} baseUsdInr={fxBase} baseObservedAt={live('USD/INR')?.observedAt} />
@@ -1004,7 +1005,7 @@ export default function MarketPulsePage() {
               <BreadthDonut equity={breadth?.equityBreadth} indexLevel={breadth?.breadth} status={breadthStatus} generatedAt={breadth?.generatedAt} />
               <Tile>
                 <SectionHead title={`📊 ${t('pulse.breadth.sectorMovesTitle')}`} sub={`${breadthStatus}${Array.isArray(breadth?.sectors) ? ` · ${breadth.sectors.length} sector rows` : ''}`} />
-                <div className="tbl-wrap">
+                <ScrollRegion label="Sector moves table">
                   <table className="tbl">
                     <thead>
                       <tr>
@@ -1037,7 +1038,7 @@ export default function MarketPulsePage() {
                       })}
                     </tbody>
                   </table>
-                </div>
+                </ScrollRegion>
               </Tile>
               <LensReads reads={lensTakeaway(activeLens, lensContext)} lens={activeLens} />
             </div>
@@ -1063,7 +1064,7 @@ export default function MarketPulsePage() {
                 </div>
               </Tile>
               <Tile>
-                <div className="tbl-wrap">
+                <ScrollRegion label="Block and bulk deals table">
                   <table className="tbl">
                     <thead>
                       <tr>
@@ -1106,7 +1107,7 @@ export default function MarketPulsePage() {
                       })}
                     </tbody>
                   </table>
-                </div>
+                </ScrollRegion>
                 {/* PR-W2: an empty payload is an honest empty state, never a
                     silently blank grid pretending to be a live feed. */}
                 {(blocks?.deals || []).length === 0 && (

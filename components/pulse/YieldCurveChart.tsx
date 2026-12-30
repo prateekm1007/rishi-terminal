@@ -9,6 +9,7 @@
 import { Badge, Tile } from "@/components/v81/Bento";
 import { ProvenanceBadge } from "@/components/v81/ProvenanceBadge";
 import { buildYieldCurve, type QuoteLike } from "@/lib/pulse/yieldCurve";
+import { ScrollRegion } from './ScrollRegion';
 
 const PAD = 44;
 const W = 680;
@@ -40,7 +41,7 @@ export function YieldCurveChart({ quotes, nowMs }: { quotes: Record<string, Quot
         <div className="hint-box ks">No sovereign yield observation in the current payload — nothing is estimated.</div>
       ) : (
         // contained horizontal scroll under 560 px so the tenor labels stay legible
-        <div className="tbl-wrap">
+        <ScrollRegion label="Sovereign yield curve chart">
         <svg viewBox={`0 0 ${W} ${H}`} className="sb-svg" style={{ minWidth: 560 }} role="img" aria-label={`Sovereign yield curve: ${observed.map((p) => `${p.label} ${p.yieldPct.toFixed(2)}%`).join(", ")}`}>
           <defs>
             <linearGradient id="btYcFill" x1="0" y1="0" x2="0" y2="1">
@@ -70,7 +71,7 @@ export function YieldCurveChart({ quotes, nowMs }: { quotes: Record<string, Quot
             ),
           )}
         </svg>
-        </div>
+        </ScrollRegion>
       )}
       <div className="row" style={{ marginTop: 8, gap: 6 }}>
         {points.map((p) => (

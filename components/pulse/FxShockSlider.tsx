@@ -10,6 +10,7 @@ import { useMemo, useState } from "react";
 import { Badge, Hint, Tile } from "@/components/v81/Bento";
 import { pctOrDash } from "@/lib/storybook/facts";
 import { FX_SHOCK_RANGE, fxShock, type FxSensitivity } from "@/lib/pulse/fxShock";
+import { ScrollRegion } from './ScrollRegion';
 
 export function FxShockSlider({ matrix, baseUsdInr, baseObservedAt }: { matrix: readonly FxSensitivity[]; baseUsdInr: number | null; baseObservedAt?: string | null }) {
   const [shock, setShock] = useState(0);
@@ -39,7 +40,7 @@ export function FxShockSlider({ matrix, baseUsdInr, baseObservedAt }: { matrix: 
       <div className="ks mono" style={{ fontSize: 11 }}>
         {FX_SHOCK_RANGE.min}% … 0 … +{FX_SHOCK_RANGE.max}% · positive = rupee weaker
       </div>
-      <div className="tbl-wrap" style={{ marginTop: 8 }}>
+      <ScrollRegion label="FX shock sector impacts" style={{ marginTop: 8 }}>
         <table className="tbl" style={{ minWidth: 420 }}>
           <thead>
             <tr>
@@ -64,7 +65,7 @@ export function FxShockSlider({ matrix, baseUsdInr, baseObservedAt }: { matrix: 
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       <Hint>
         HEURISTIC — impacts scale each sector&apos;s published ±1% INR sensitivity (editorial estimate) linearly with the slider. They are not measured elasticities and not a forecast.
       </Hint>

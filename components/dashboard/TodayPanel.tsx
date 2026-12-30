@@ -18,6 +18,7 @@ import { HeroBriefing, WorldMarketsRow, MoversHeading, DeskGrid, FiveThings } fr
 import { buildHeroHeadline } from '@/lib/today/heroHeadline';
 import { buildAskChips } from '@/lib/today/askChips';
 import { TodayAskBar } from '@/components/dashboard/p1/TodayAskBar';
+import { TodayLabCard } from '@/components/dashboard/p1/TodayLabCard';
 import { tickerRowFace } from '@/lib/markets/sourcedRow';
 import { STATS } from '@/lib/dashboardSymbols';
 import { livePickFace } from '@/lib/movers/presentation';
@@ -125,6 +126,10 @@ export function TodayPanel({
           <Link href="/stocks" className="home-btn-primary">Screen {universeCount} Stocks</Link>
         </div>
       </div>
+
+      {/* v8.7.1 blueprint P0: the Lab figures on Today are locked to the user's
+          SAVED holdings — never a hypothetical or a sample book. */}
+      <TodayLabCard initialPrices={initialPrices} />
 
       <HomeMarketCards initialPrices={initialPrices} />
 

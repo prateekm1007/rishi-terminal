@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { buildAskChips } from '../lib/today/askChips';
+import { summarizeLab } from '../lib/today/labSummary';
 import { consumeAsk, MAX_QUESTION_CHARS, readAskRequest, requestAsk } from '../components/v81/askStore';
 
 const read = (p: string) => readFileSync(p, 'utf8');
@@ -93,5 +94,45 @@ describe('The Ask bar hands the question to the shell’s ONE Ask Rishi sheet', 
     expect(shell).not.toMatch(/setAskQuestion|setAskOpen/); // no setState-in-effect for the ask flow
     // still exactly one chat sheet in the shell
     expect(shell.match(/<AskRishiSheet /g)?.length).toBe(1);
+  });
+});
+
+describe('Today "Your Portfolio Lab" card — figures locked to the saved book via the Phase 0 modules', () => {
+  it('reproduces the documented TCS example from the saved holding and the observed price (value, HPR, daily P&L)', () => {
+    const s = summarizeLab({
+      holdings: [{ symbol: 'TCS', shares: 10, avgPrice: 2000 }],
+      prices: { TCS: { price: 2461, changeAbs: -31.4 } },
+    });
+    expect(s.holdingsCount).toBe(1);
+    expect(s.valuePaise).toBe(2_461_000);
+    expect(s.hpr.display).toBe('+23.05%');
+    expect(s.dailyPnlPaise).toBe(-31_400);
+    expect(s.topHolding).toEqual({ symbol: 'TCS', weightPct: 100 });
+  });
+
+  it('CONTROL — a holding without an observed price is counted as unpriced and contributes nothing (never zero)', () => {
+    const s = summarizeLab({
+      holdings: [
+        { symbol: 'TCS', shares: 10, avgPrice: 2000 },
+        { symbol: 'INFY', shares: 5, avgPrice: 1500 },
+      ],
+      prices: { TCS: { price: 2461, changeAbs: null } },
+    });
+    expect(s.pricedCount).toBe(1);
+    expect(s.valuePaise).toBe(2_461_000);
+    expect(s.dailyPnlPaise).toBeNull(); // no disclosed change → "—", not 0
+    expect(s.topHolding).toEqual({ symbol: 'TCS', weightPct: 100 });
+  });
+
+  it('no saved holdings → the empty state (no sample book is substituted)', () => {
+    expect(summarizeLab({ holdings: [], prices: {} })).toMatchObject({ holdingsCount: 0, pricedCount: 0, valuePaise: null, dailyPnlPaise: null, topHolding: null });
+  });
+
+  it('TodayPanel renders the card above the index cards, and the card reads the same storage key as the Lab', () => {
+    expect(read('components/dashboard/TodayPanel.tsx')).toMatch(/<TodayLabCard initialPrices=\{initialPrices\} \/>\n\n      <HomeMarketCards/);
+    const card = read('components/dashboard/p1/TodayLabCard.tsx');
+    expect(card).toMatch(/PORTFOLIO_STORAGE_KEY/);
+    expect(card).toMatch(/loadPortfolio\(\)\.holdings/);
+    expect(card).not.toMatch(/fetch\(/);
   });
 });

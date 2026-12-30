@@ -5,20 +5,25 @@ the locked PDF's own acceptance fixtures, pinned as test fixtures — never
 transplanted as app data (the prototype's hardcoded SECTORS/MOVERS/… remain
 banned in code).
 
-## Branch stack (all pushed, 2026-12-30; re-stacked once for the lint fix)
+## Branch stack (all pushed, 2026-12-30; re-stacked for lint fix + doc placement)
+
+Branches are strictly nested; each slice adds exactly one commit. Commit
+subjects (hashes change on every re-stack, so they're not pinned here — the
+live heads are the PR refs #651/#652/#653/#660/#661/#662):
 
 ```
-feat/v81-master-storybook   ca8d5d4d+  Phase -1 evidence + Phase 0 baseline + *.cjs lint override
-   └─ feat/v81-slice0-pnl         103e1eb7  slice 0.1 — paise money layer + HPR/gated returns
-        └─ feat/v81-slice0-resilience  94f73346  slice 0.2 — resilience engine
-             └─ feat/v81-slice0-registry  03ac3a37  slice 0.3 — 9-field registry + 7 dims + parity
-                  └─ feat/v81-slice0-frameworks  32bbd2cd  slice 0.4 — 20-row arena + max-min
-                       └─ feat/v81-slice0-whatif  dc88dd42  slice 0.5 — What-If simulator + X-Ray
+feat/v81-master-storybook   docs: evidence + baseline + *.cjs lint override
+   └─ feat/v81-slice0-pnl         feat(v81·lab 0.1): paise money layer + HPR/gated returns
+        └─ feat/v81-slice0-resilience  feat(v81·lab 0.2): resilience engine
+             └─ feat/v81-slice0-registry  feat(v81·lab 0.3): 9-field registry + 7 dims + parity
+                  └─ feat/v81-slice0-frameworks  feat(v81·lab 0.4): 20-row arena + max-min
+                       └─ feat/v81-slice0-whatif  feat(v81·lab 0.5): What-If simulator + X-Ray
 ```
 
-First push used the pre-fix hashes (ecc67c11 / efac8d3b / 97e15ee0 /
-3d9e4f4d / cec1e047); the `*.cjs` lint override (`ca8d5d4d`) re-stacked all
-five slices, so the hashes above are the current remote tips.
+Hash history (for audit trail, all superseded): first push
+ecc67c11/efac8d3b/97e15ee0/3d9e4f4d/cec1e047 → post-lint-fix re-stack
+103e1eb7/94f73346/03ac3a37/32bbd2cd/dc88dd42 → final post-doc re-stack
+e2c9f0de/261dbd5c/27b1bfa8/2490eb69/f32c3856.
 
 Each slice is one vertical slice = one PR. PR topology (stacked, draft
 downstream of the first merge):

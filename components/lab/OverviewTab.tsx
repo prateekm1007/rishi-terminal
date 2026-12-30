@@ -27,6 +27,7 @@ import { MACRO_REGIME } from '@/data/economyPlus/macroData';
 import { buildLabHeadline } from '@/lib/lab/labStory';
 import DiversificationShield from '@/components/secondary/DiversificationShield';
 import ConvictionDuel from '@/components/secondary/ConvictionDuel';
+import { OverviewB1 } from '@/components/lab/v81/OverviewB1';
 import '@/components/secondary/p4.css';
 
 // W3.4d: the count-up animation on CURRENT VALUE was removed — it
@@ -161,6 +162,7 @@ export default function OverviewTab({ rows }: Props) {
         topBull: row?.topBull?.full ?? null,
         topBear: row?.topBear?.full ?? null,
         prevValue,
+        prevClose: prevPrice,
         volume24h: prices[sym]?.volume24h ?? 0,
       };
     });
@@ -530,6 +532,27 @@ const [beta, setBeta] = useState<number | null>(null);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
+      {/* v8.1 B.1 Overview & What-If (locked PDF p.6–p.7): story, exact-math KPIs,
+          Resilience, 4-Season, What-If Shield, X-Ray — fed by the same enriched
+          holdings + live prices as the legacy cards below. */}
+      <OverviewB1
+        holdings={enriched.map((h) => ({
+          symbol: h.symbol,
+          sector: h.sector,
+          shares: h.shares,
+          livePrice: h.livePrice,
+          prevClose: h.prevClose,
+          invested: h.invested,
+          current: h.current,
+        }))}
+        instruments={rows.map((r) => ({ symbol: r.symbol }))}
+        secondary={{
+          frameworkAvg: null,
+          scoreSpread: null,
+          fcfYieldPct: null,
+          macroRegime: null,
+        }}
+      />
       <div data-testid="lab-headline" style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.45, color: 'var(--text-primary)', borderLeft: '3px solid var(--accent)', paddingLeft: 14 }}>
         {headline.text}
       </div>

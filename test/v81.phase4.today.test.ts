@@ -1,0 +1,83 @@
+/**
+ * v8.7 §01 — Today is the "signal-first briefing" home: the hero carries an
+ * Ask Rishi command bar whose prompt chips are derived from what the page
+ * observed, and the ONE Ask Rishi sheet (the shell's, over /api/chat)
+ * opens prefilled. No second chat path, no fabricated chip values.
+ *
+ * Fail-first on main (f3f8cbbe): the hero had no command bar, no chips and
+ * the shell had no way for a page to open the sheet with a question.
+ */
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+import { buildAskChips } from '../lib/today/askChips';
+import { consumeAsk, MAX_QUESTION_CHARS, readAskRequest, requestAsk } from '../components/v81/askStore';
+
+const read = (p: string) => readFileSync(p, 'utf8');
+
+describe('Today hero prompt chips are derived from observed values only', () => {
+  it('builds one chip per observed value plus the stress-test chip, in order', () => {
+    expect(
+      buildAskChips({ pick: { symbol: 'TCS', changePct: -1.2 }, heroClause: 'NIFTY 50 ▼ 0.68%', usdInrValue: '93.5670' }),
+    ).toEqual([
+      { label: 'TCS -1.20%', question: 'Why did TCS move -1.20% today?' },
+      { label: 'Explain: NIFTY 50 ▼ 0.68%', question: "Explain today's market move: NIFTY 50 ▼ 0.68%. What is driving it?" },
+      { label: 'USD/INR ₹93.5670', question: 'How does USD/INR at ₹93.5670 affect Indian equities?' },
+      { label: 'Stress-test my book', question: 'Stress-test my portfolio and show me its biggest concentration risks.' },
+    ]);
+  });
+
+  it('CONTROL — nothing observed means no invented chip: only the stress-test chip remains', () => {
+    expect(buildAskChips({})).toEqual([{ label: 'Stress-test my book', question: 'Stress-test my portfolio and show me its biggest concentration risks.' }]);
+    expect(buildAskChips({ pick: null, heroClause: null, usdInrValue: null }).length).toBe(1);
+  });
+
+  it('a pick WITHOUT a disclosed change yields no pick chip (null is not 0)', () => {
+    const chips = buildAskChips({ pick: { symbol: 'SBIN', changePct: null } });
+    expect(chips.some((c) => c.label.startsWith('SBIN'))).toBe(false);
+    expect(chips.length).toBe(1);
+  });
+});
+
+describe('The Ask bar hands the question to the shell’s ONE Ask Rishi sheet', () => {
+  it('the ask store trims, ignores empty questions, truncates to the route limit and clears on consume', () => {
+    requestAsk('   ');
+    expect(readAskRequest()).toBeNull();
+    requestAsk('  Why did PSU Banks diverge?  ');
+    const req = readAskRequest();
+    expect(req?.question).toBe('Why did PSU Banks diverge?');
+    if (req) consumeAsk(req);
+    expect(readAskRequest()).toBeNull();
+    requestAsk('x'.repeat(MAX_QUESTION_CHARS + 50));
+    expect(readAskRequest()?.question.length).toBe(MAX_QUESTION_CHARS);
+    const again = readAskRequest();
+    if (again) consumeAsk(again);
+  });
+
+  it('TodayAskBar never calls an AI endpoint itself (one chat path — the shell sheet over /api/chat)', () => {
+    const bar = read('components/dashboard/p1/TodayAskBar.tsx');
+    expect(bar).not.toMatch(/fetch\(/);
+    expect(bar).toMatch(/requestAsk\(/);
+    expect(bar).toMatch(/data-today-ask-submit/);
+    expect(bar).toMatch(/data-today-ask-chip=/);
+  });
+
+  it('TodayPanel passes only observed values into the chips and renders the bar in the hero', () => {
+    const panel = read('components/dashboard/TodayPanel.tsx');
+    expect(panel).toMatch(/<TodayAskBar chips=\{askChips\} \/>/);
+    expect(panel).toMatch(/usdInr\.value !== "—" \? usdInr\.value : null/);
+    expect(panel).toMatch(/changePct: movers\.snapshot\?\.pick\?\.changePct \?\? null/);
+  });
+
+  it('the shell opens its sheet prefilled from the ask store; the plain Ask Rishi button still opens it empty', () => {
+    const shell = read('components/shell/AppShell.tsx');
+    expect(shell).toMatch(/useSyncExternalStore\(subscribeAsk, readAskRequest/);
+    expect(shell).toMatch(/const askQuestion = askRequest\?\.question \?\? ""/);
+    expect(shell).toMatch(/defaultQuestion=\{askQuestion\}/);
+    expect(shell).toMatch(/<AskRishiSheet key=\{askQuestion\}/);
+    expect(shell).toMatch(/onClick=\{\(\) => setManualAskOpen\(true\)\}/);
+    expect(shell).not.toMatch(/setAskQuestion|setAskOpen/); // no setState-in-effect for the ask flow
+    // still exactly one chat sheet in the shell
+    expect(shell.match(/<AskRishiSheet /g)?.length).toBe(1);
+  });
+});

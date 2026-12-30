@@ -16,6 +16,8 @@ import { MoversPanel } from '@/components/dashboard/MoversPanel';
 import { HomeMarketCards } from '@/components/dashboard/HomeMarketCards';
 import { HeroBriefing, WorldMarketsRow, MoversHeading, DeskGrid, FiveThings } from '@/components/dashboard/p1/TodayCommand';
 import { buildHeroHeadline } from '@/lib/today/heroHeadline';
+import { buildAskChips } from '@/lib/today/askChips';
+import { TodayAskBar } from '@/components/dashboard/p1/TodayAskBar';
 import { tickerRowFace } from '@/lib/markets/sourcedRow';
 import { STATS } from '@/lib/dashboardSymbols';
 import { livePickFace } from '@/lib/movers/presentation';
@@ -85,6 +87,16 @@ export function TodayPanel({
     headline: [...newsBento.market, ...newsBento.finance].sort((a, b) => a.minutesAgo - b.minutesAgo)[0] ?? null,
   });
 
+  // v8.7 §01: the hero's prompt chips carry what THIS render observed — the
+  // pick's disclosed change, the first hero clause, the USD/INR face. Each
+  // drops when unobserved; the stress-test chip needs no observation.
+  const usdInr = tickerRowFace(initialPrices?.["USD/INR"], { usd: false });
+  const askChips = buildAskChips({
+    pick: pick && pick.symbol ? { symbol: pick.symbol, changePct: movers.snapshot?.pick?.changePct ?? null } : null,
+    heroClause: hero.clauses[0]?.text ?? null,
+    usdInrValue: usdInr.value && usdInr.value !== "—" ? usdInr.value : null,
+  });
+
   return (
     <section data-today-panel aria-label="Today" style={{ display: "grid", gap: 16 }}>
       <div className="home-hero-row">
@@ -94,6 +106,7 @@ export function TodayPanel({
           <h1 style={{ fontSize: 28, fontWeight: 800, margin: "4px 0", color: "var(--text-primary)" }}>
             Today — Market Overview
           </h1>
+          <TodayAskBar chips={askChips} />
           <p data-today-subtitle style={{ margin: 0, color: "var(--text-secondary)", fontSize: 13 }}>
             {istDate} IST · {sessionLine}
             {" "}

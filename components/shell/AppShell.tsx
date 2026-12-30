@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { consumeAsk, readAskRequest, subscribeAsk } from "@/components/v81/askStore";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { useLanguage } from "@/lib/language";
 import { ACCESS_ROUTES, isInMarketsSection, MARKETS_HREF, MARKET_ROUTES, PRIMARY_ROUTES } from "@/lib/shell/nav";
@@ -59,7 +60,6 @@ export function AppShell({
   const { t } = useLanguage();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [askOpen, setAskOpen] = useState(false);
   // v8.7 §01/§07: the raw 9-Field Metric Registry viewer and the Full Audit
   // list are INTERNAL tooling — never buttons in the customer shell. The
   // registry stays reachable for QA on any page through the URL fragment
@@ -67,6 +67,19 @@ export function AppShell({
   // Full Audit list lives at /methodology/audit. Users get the Evidence
   // Drawer from every [data-evidence] badge instead.
   const [registryOpen, setRegistryOpen] = useState(false);
+  // v8.7 §01: a page's Ask bar (Today hero) hands its question to this ONE
+  // sheet through the ask store. Open state and question are DERIVED from
+  // the store during render (no setState-in-effect); the sheet is keyed on
+  // the question so a second chip click remounts it with the new text. The
+  // shell's own "Ask Rishi" button opens it empty, as before.
+  const [manualAskOpen, setManualAskOpen] = useState(false);
+  const askRequest = useSyncExternalStore(subscribeAsk, readAskRequest, () => null);
+  const askOpen = manualAskOpen || askRequest !== null;
+  const askQuestion = askRequest?.question ?? "";
+  const closeAsk = () => {
+    setManualAskOpen(false);
+    if (askRequest) consumeAsk(askRequest);
+  };
   const registryEntries = useMetricRegistry();
   useEffect(() => {
     const sync = () => setRegistryOpen(window.location.hash === "#metric-registry");
@@ -133,7 +146,7 @@ export function AppShell({
             </div>
             <LanguageSelector />
             <ThemeToggle />
-            <button type="button" className="ctrl-btn" onClick={() => setAskOpen(true)} aria-haspopup="dialog" data-shell-ask>
+            <button type="button" className="ctrl-btn" onClick={() => setManualAskOpen(true)} aria-haspopup="dialog" data-shell-ask>
               Ask Rishi
             </button>
             <div className="shell-account" data-shell-account>
@@ -255,7 +268,7 @@ export function AppShell({
       <main className="shell-main">{children}</main>
 
       {registryOpen ? <MetricRegistryDrawer open onClose={() => setRegistryOpen(false)} entries={registryEntries} /> : null}
-      {askOpen ? <AskRishiSheet open onClose={() => setAskOpen(false)} /> : null}
+      {askOpen ? <AskRishiSheet key={askQuestion} open onClose={closeAsk} defaultQuestion={askQuestion} /> : null}
     </div>
   );
 }

@@ -51,16 +51,26 @@ max 0.979 s**. Cold-ish pass 1: 0.851 s – 1.705 s.
 2026-12-29 13:55:54Z · quoteCache equities fresh 749/898 (83.4 %) · tiles 14/19
 (73.7 %) · window 1800 s`.
 
-## Scheduled workflows (C39) — last 30 runs each, 2026-12-30T08:50Z
+## Scheduled workflows (C39) — Actions history, last 30 runs each, 2026-12-30T08:50Z
 
-| Workflow | Outcomes | Note |
-|---|---|---|
-| `quotes-warm` | failure 28 · success 2 | every failure: `HTTP 401` at `/api/ingest/quotes-warm` ("check the CRON_SECRET Actions secret; FD-32" in the step log). Last run 2026-12-28T15:50Z — not scheduled since; whether it is still a required schedule is an ops decision. |
-| `warm-aws-probe` | failure 4 · success 6 · cancelled 1 | fails at "Aggregate leg verdicts (fails the run when a core leg is not green)" — a legitimate detection, not a broken workflow |
-| `warm-force` | failure 3 · success 1 | |
-| `filings-ingest` | failure 2 · skipped 3 | |
-| `licence-safe-ingest` | success 7 · skipped 1 | |
-| `audit-logs`, `audit-live-crawl`, `eb-probe`, `apply-migration-044` | all success (2, 2, 1, 1) | |
+**Correction (same day):** the four `*warm*` workflows are **manual-dispatch
+verifiers, not schedules** — `6148d4e7` (2026-12-29, PR #617) reduced
+`quotes-warm` to `workflow_dispatch` when EventBridge `rishi-warm` went live.
+Their counts below are historical manual runs, not scheduled breaches. The
+production warming schedule is **EventBridge `rishi-warm`**, whose execution
+history lives in AWS and was **not measured here** (no AWS access); the last
+manual verification on record is `warm-aws-probe` run #9 (2026-12-29): 6/6
+slices HTTP 200 (commit message of `6148d4e7`).
+
+| Workflow | Trigger on `main` | Outcomes | Note |
+|---|---|---|---|
+| EventBridge `rishi-warm` → ECS | AWS schedule | **NOT MEASURED** | evidence must come from AWS (EventBridge / ECS / the warm endpoint's logs) |
+| `licence-safe-ingest` | cron `32 15 * * 1-5` | success 7 · skipped 1 | |
+| `filings-ingest` | cron `43 19 * * 1-5` | failure 2 · skipped 3 | 5 runs in the window |
+| `quotes-warm` | manual dispatch only | failure 28 · success 2 | every failure: `HTTP 401` at `/api/ingest/quotes-warm` ("check the CRON_SECRET Actions secret; FD-32"). The Actions secret no longer matches the ECS deployment — a real misconfiguration of a manual tool, not a scheduled breach |
+| `warm-aws-probe` | manual dispatch only | failure 4 · success 6 · cancelled 1 | fails at "Aggregate leg verdicts (fails the run when a core leg is not green)" — a legitimate detection |
+| `warm-force`, `eb-probe` | manual dispatch only | failure 3 · success 1; success 1 | |
+| `audit-logs`, `audit-live-crawl`, `apply-migration-044` | manual / one-shot | all success (2, 2, 1) | |
 
 ## Approved SLOs and error budgets (window: rolling 30 days)
 
@@ -74,7 +84,7 @@ stays open even though targets exist.
 | Page availability, same panel (HTTP 200) | ≥ 99.0 % | 7.2 h of unavailability | 60/60 in one sample — **not** an availability figure | NONE — no periodic probe history |
 | Quote-cache freshness in session | ≥ 80 % of equities fresh (1800 s window) | — | 83.4 % | exposed by `/api/health`, no alert |
 | Price ingestion cadence in session | `lastPriceIngestAt` ≤ 15 min old | — | 1 min | exposed, no alert |
-| Scheduled workflow success | ≥ 95 % of runs succeed or are a correctly classified no-op | 5 % of runs | `quotes-warm` 6.7 % (2/30) — **in breach** if it is still required | Actions history, no alert |
+| Scheduled workflow success | ≥ 95 % of runs succeed or are a correctly classified no-op | 5 % of runs | GitHub-scheduled: `licence-safe-ingest` 7/7 (1 skipped), `filings-ingest` 0 success / 2 failure / 3 skipped. Production warming (EventBridge `rishi-warm`): **NOT MEASURED** — AWS-side history required | Actions history only; nothing for the AWS schedule; no alert |
 
 The 99.0 % availability target reflects the platform as it is: a free-tier
 database and a single ECS service, neither with an SLA. Raising it requires the
@@ -106,7 +116,7 @@ test pass.
 | Approved SLOs instrumented (burn rate monitored, alerts to the named owner) | NOT MET |
 | Recovery and restoration drills performed | NOT MET (drill pending) |
 | Starting state independently accepted | NOT MET |
-| No unresolved P0/P1 reliability defect | NOT MET — `quotes-warm` failed 28/30 |
+| All critical schedules evidenced (C39) and no unresolved P0/P1 reliability defect | NOT MET — the production warming schedule (EventBridge `rishi-warm`) has no execution history in this record; AWS-side evidence is required before the clock can start |
 
 The clock starts only when every row reads MET, with its starting timestamp and
 deployed SHA recorded here first.
@@ -115,3 +125,8 @@ deployed SHA recorded here first.
 
 - 2026-12-30 — record created from the measurements above; targets approved by
   delegation; C38 / C40 NOT SATISFIED; C41 NOT STARTED. `[coder-7bbd8a67]`
+- 2026-12-30 (correction, same session) — the first version counted
+  `quotes-warm` 28/30 as a scheduled-workflow breach. It is not: its schedule
+  was removed on 2026-12-29 (`6148d4e7`) in favour of EventBridge
+  `rishi-warm`, which this record cannot measure. The SLO row and the C41
+  row now say NOT MEASURED instead of in breach. `[coder-7bbd8a67]`

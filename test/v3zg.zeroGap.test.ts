@@ -26,7 +26,12 @@ describe("V3ZG zero-gap contracts", () => {
   it("homepage opening view matches Slide 03 markers and omits the deleted chrome", () => {
     const today = readFileSync("components/dashboard/TodayPanel.tsx", "utf8");
     const dash = readFileSync("components/dashboard/DashboardClient.tsx", "utf8");
-    expect(today).toContain("Today — Market Overview");
+    // v88 (founder order 2026-12-30): ONE identity block — the H1 is the
+    // catalog's "Today"; the "Today — Market Overview" title is retired.
+    const en = JSON.parse(readFileSync("messages/en.json", "utf8")) as { today: Record<string, string> };
+    expect(today).not.toContain("Market Overview");
+    expect(today).toMatch(/<TodayHeading[^>]*level=\{1\}[^>]*title="today\.title"/);
+    expect(en.today.title).toBe("Today");
     expect(today).toContain("Compare Stocks");
     expect(today).toContain("Screen {universeCount} Stocks");
     expect(today).not.toContain("Market date");

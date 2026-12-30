@@ -1,0 +1,6 @@
+
+> rishi-terminal@0.1.0 verify:isr
+> tsx scripts/ci/verifyIsrManifest.ts
+
+ISR manifest gate: PASS — / initialRevalidateSeconds=60s, /commodities initialRevalidateSeconds=60s, /stock/[symbol] template present, 898 baked stock routes (cap 60s)
+EXIT=0

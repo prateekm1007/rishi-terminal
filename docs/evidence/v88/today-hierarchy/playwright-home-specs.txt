@@ -1,0 +1,498 @@
+
+
+Running 64 tests using 1 worker
+
+
+
+[1/64] test/e2e/i18n.spec.ts:42:7 › R4-06 i18n › switching language persists across reloads
+
+
+
+
+
+
+
+
+[2/64] test/e2e/i18n.spec.ts:66:7 › R4-06 i18n › pseudo-locale (expanded strings) shows no overflow on the top 10 pages
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[3/64] test/smoke/a11y-wcag.spec.ts:38:7 › axe: / (homepage) is free of WCAG 2.2 AA violations
+
+
+
+
+
+
+[4/64] test/smoke/a11y-wcag.spec.ts:38:7 › axe: /stocks (stocks) is free of WCAG 2.2 AA violations
+
+
+
+
+
+
+
+
+
+[5/64] test/smoke/a11y-wcag.spec.ts:38:7 › axe: /stock/RELIANCE (stock page) is free of WCAG 2.2 AA violations
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[6/64] test/smoke/a11y-wcag.spec.ts:38:7 › axe: /methodology (methodology) is free of WCAG 2.2 AA violations
+
+[7/64] test/smoke/a11y-wcag.spec.ts:38:7 › axe: /lab (portfolio lab) is free of WCAG 2.2 AA violations
+
+[8/64] test/smoke/a11y-wcag.spec.ts:38:7 › axe: /rishis (rishis roster) is free of WCAG 2.2 AA violations
+
+
+[9/64] test/smoke/a11y-wcag.spec.ts:38:7 › axe: /pulse (economy plus) is free of WCAG 2.2 AA violations
+
+
+
+
+
+
+
+
+
+
+
+
+[10/64] test/smoke/dashboard-brief-removed.spec.ts:39:7 › INT-C1 dashboard brief REMOVED per founder order (2026-10-11) › the dashboard carries NO Rishi Intelligence section — the surrounding page renders unchanged
+
+
+
+[11/64] test/smoke/hydration-pins.spec.ts:32:7 › HYD-PINS — hydrated-or-empty states on the real surfaces › /news settles to hydrated headlines or an explicit honest empty state
+
+
+[12/64] test/smoke/hydration-pins.spec.ts:77:7 › HYD-PINS — hydrated-or-empty states on the real surfaces › /pulse FX settles to labelled live FX or the honest unavailable state
+
+
+
+
+
+
+
+
+
+
+[13/64] test/smoke/hydration-pins.spec.ts:106:7 › HYD-PINS — hydrated-or-empty states on the real surfaces › /pulse FX resolves to the honest unavailable state when the route fails (failure-driven, never stranded)
+
+
+
+
+
+
+
+
+
+
+
+
+[14/64] test/smoke/hydration-pins.spec.ts:123:7 › HYD-PINS — hydrated-or-empty states on the real surfaces › /stocks Rishi affordance: accessible name, >= 28px target, designed visible keyboard focus
+
+
+
+
+
+
+
+
+
+
+
+[15/64] test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › / renders without a client crash
+
+
+
+
+[16/64] test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /stocks renders without a client crash
+
+
+
+
+
+
+
+
+
+[17/64] test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /crypto renders without a client crash
+
+
+
+[18/64] test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /forex renders without a client crash
+
+
+[19/64] test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /forex/rishis renders without a client crash
+
+[20/64] test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /commodities renders without a client crash
+
+
+
+
+
+[21/64] test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /bonds renders without a client crash
+
+
+
+
+
+[22/64] test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /pulse renders without a client crash
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[23/64] test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /news renders without a client crash
+
+[24/64] test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /rishis renders without a client crash
+
+
+[25/64] test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /alerts renders without a client crash
+
+
+[26/64] test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /methodology renders without a client crash
+
+[27/64] test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /pricing renders without a client crash
+
+[28/64] test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /privacy renders without a client crash
+
+[29/64] test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /terms renders without a client crash
+
+[30/64] test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /auth/signin renders without a client crash
+
+[31/64] test/smoke/pr-u-tab-coverage.spec.ts:52:7 › PR-U — every addressable tab opens (empty/partial states) › Compare with a single verdict-less stock (TCS) renders honestly
+
+[32/64] test/smoke/pr-u-tab-coverage.spec.ts:74:7 › PR-U — every addressable tab opens (empty/partial states) › Watchlist tab renders with an empty list (no fabricated conviction)
+
+[33/64] test/smoke/pr-u-tab-coverage.spec.ts:88:7 › PR-U — every addressable tab opens (empty/partial states) › Portfolio (Overview) tab renders with no holdings
+
+[34/64] test/smoke/pr-u-tab-coverage.spec.ts:102:7 › PR-U — every addressable tab opens (empty/partial states) › Economy Plus (pulse macro tab) renders
+
+
+
+
+
+
+
+
+[35/64] test/smoke/pwa.spec.ts:14:7 › X3-09 PWA › manifest is served and valid
+[36/64] test/smoke/pwa.spec.ts:43:7 › X3-09 PWA › service worker registers and controls the page
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[37/64] test/smoke/pwa.spec.ts:62:7 › X3-09 PWA › offline navigation shows the offline page
+
+
+
+
+[38/64] test/smoke/pwa.spec.ts:90:7 › X3-09 PWA › API responses are never cached by the worker
+
+
+
+
+[39/64] test/smoke/shell.spec.ts:28:9 › shell @ mobile-390 (390x844) › no horizontal overflow on the core pages
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[40/64] test/smoke/shell.spec.ts:41:9 › shell @ mobile-390 (390x844) › root content is present (not a blank/stuck shell)
+[41/64] test/smoke/shell.spec.ts:49:11 › shell @ mobile-390 (390x844) › mobile: sidebar is collapsed and the hamburger drawer opens navigation
+
+
+
+
+
+
+[42/64] test/smoke/shell.spec.ts:28:9 › shell @ tablet-768 (768x1024) › no horizontal overflow on the core pages
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[43/64] test/smoke/shell.spec.ts:41:9 › shell @ tablet-768 (768x1024) › root content is present (not a blank/stuck shell)
+[44/64] test/smoke/shell.spec.ts:49:11 › shell @ tablet-768 (768x1024) › mobile: sidebar is collapsed and the hamburger drawer opens navigation
+
+
+
+
+[45/64] test/smoke/shell.spec.ts:28:9 › shell @ desktop-1440 (1440x900) › no horizontal overflow on the core pages
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[46/64] test/smoke/shell.spec.ts:41:9 › shell @ desktop-1440 (1440x900) › root content is present (not a blank/stuck shell)
+
+[47/64] test/smoke/shell.spec.ts:66:11 › shell @ desktop-1440 (1440x900) › desktop: sidebar is visible and the hamburger is hidden
+
+[48/64] test/smoke/shell.spec.ts:80:7 › keyboard + semantics (a11y, audit F) › news cards are keyboard-activatable links
+
+[49/64] test/smoke/shell.spec.ts:96:7 › keyboard + semantics (a11y, audit F) › crypto rows are keyboard-activatable
+
+
+
+
+[50/64] test/smoke/shell.spec.ts:125:7 › keyboard + semantics (a11y, audit F) › global search exposes combobox semantics
+
+
+
+
+
+[51/64] test/smoke/shell.spec.ts:140:7 › keyboard + semantics (a11y, audit F) › the fake global Live badge is gone from the TopBar
+[52/64] test/smoke/smoke.spec.ts:9:7 › smoke — core surfaces › dashboard renders the honest no-ranked-picks state (P0-1: seed rows show no verdict)
+
+
+
+[53/64] test/smoke/smoke.spec.ts:42:7 › smoke — core surfaces › stocks table renders with null-safe consensus
+
+
+[54/64] test/smoke/smoke.spec.ts:54:7 › smoke — core surfaces › stock page for RELIANCE renders the honest no-verdict record (P0-1: seed rows show no verdict)
+
+
+
+
+
+[55/64] test/smoke/smoke.spec.ts:66:7 › smoke — core surfaces › legacy /screener URL redirects to /stocks (query preserved)
+
+
+[56/64] test/smoke/smoke.spec.ts:80:7 › smoke — core surfaces › first byte honesty: no FETCHING / Connecting / env-var banner in SSR HTML
+[57/64] test/smoke/smoke.spec.ts:104:7 › smoke — core surfaces › home and stock pages emit canonical + Open Graph tags
+
+
+
+
+
+
+
+
+
+
+
+
+
+[58/64] test/smoke/smoke.spec.ts:127:7 › smoke — core surfaces › F&O backtester shows an honest empty state without data
+
+[59/64] test/smoke/theme-language-toggles.spec.ts:20:7 › ISR homepage client toggles › theme toggle cycles Emerald Light / Dark and Saffron without a reload
+
+
+
+
+[60/64] test/smoke/theme-language-toggles.spec.ts:42:7 › ISR homepage client toggles › language toggle EN ▼ switches locale client-side
+
+
+
+
+[61/64] test/smoke/v3-commodities-bonds.spec.ts:42:7 › v3 homepage empty boxes and 3-category news bento › / has no empty SOD/verdicts boxes and renders Market/Finance/Sports bento in Emerald Light and Dark
+
+
+
+
+[62/64] test/smoke/v3-commodities-bonds.spec.ts:75:7 › v3 homepage empty boxes and 3-category news bento › /news restores the Sports tab
+[63/64] test/smoke/v3-commodities-bonds.spec.ts:89:7 › v3 commodities cold-load and bonds KPI containment › /commodities cards render ticker quotes before the slow BRENT batch
+
+[64/64] test/smoke/v3-commodities-bonds.spec.ts:140:7 › v3 commodities cold-load and bonds KPI containment › /bonds AVG DURATION pill stays inside the card at 1280/1440/768/390
+  64 passed (1.2m)
+EXIT=0

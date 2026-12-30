@@ -52,7 +52,7 @@ import { TICKER_SYMS, TOP_CRYPTO, WORLD_MARKETS } from '@/lib/dashboardSymbols';
 import { STOCKS } from '@/data/stocks';
 import DashboardClient from '@/components/dashboard/DashboardClient';
 import { NamespaceProvider } from '@/components/shared/NamespaceProvider';
-import { dashboard, dashboard2 } from '@/messages/en.json';
+import { dashboard, dashboard2, today } from '@/messages/en.json'; // v88: + today — the page's titled sections (Today hierarchy)
 
 // X4 (Round 11): this page's dictionary namespaces are imported on the
 // server and handed to the client tree via <NamespaceProvider> — they ride
@@ -176,7 +176,7 @@ export default async function Page() {
   const fiveThings = newsBundle.fiveThings;
 
   return (
-    <NamespaceProvider ns={{ dashboard, dashboard2 }}>
+    <NamespaceProvider ns={{ dashboard, dashboard2, today }}>
       <TodayPanel
         movers={moversGate}
         newsBento={newsBento}

@@ -1,0 +1,62 @@
+{
+  "gate": "P-1 lab-cold-loads",
+  "base": "https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws",
+  "count": 10,
+  "timeouts": 0,
+  "otherErrors": 0,
+  "loads": [
+    {
+      "i": 1,
+      "ms": 1618,
+      "ok": true
+    },
+    {
+      "i": 2,
+      "ms": 1719,
+      "ok": true
+    },
+    {
+      "i": 3,
+      "ms": 1628,
+      "ok": true
+    },
+    {
+      "i": 4,
+      "ms": 1430,
+      "ok": true
+    },
+    {
+      "i": 5,
+      "ms": 1637,
+      "ok": true
+    },
+    {
+      "i": 6,
+      "ms": 1812,
+      "ok": true
+    },
+    {
+      "i": 7,
+      "ms": 1632,
+      "ok": true
+    },
+    {
+      "i": 8,
+      "ms": 1426,
+      "ok": true
+    },
+    {
+      "i": 9,
+      "ms": 1489,
+      "ok": true
+    },
+    {
+      "i": 10,
+      "ms": 1441,
+      "ok": true
+    }
+  ],
+  "result": "PASS",
+  "target": "10 consecutive cold loads, 0 timeouts",
+  "at": "2026-12-29T19:53:13.778Z"
+}

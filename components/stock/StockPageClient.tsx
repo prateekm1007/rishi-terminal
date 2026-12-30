@@ -1,7 +1,36 @@
 'use client';
 
-import { Suspense, useState, useEffect, useCallback } from 'react';
-import { useSearchParams } from 'next/navigation';
+// components/stock/StockPageClient.tsx — v8.8 CHART-FIRST STOCK DETAIL WORKSPACE
+// (founder order). The page is ONE page: no pill row. Four zones, each with a
+// distinct identity (components/stock/workspace/*):
+//   A · QuoteHeader     — identity, breadcrumb, the bundle's quote (two change
+//                         fields), the ONE 52-week range position, Back to Screener.
+//   B · ChartWorkspace   — the dominant candlestick chart, nine timeframes,
+//                         overlays, volume, RSI and MACD panes, HUD, data table.
+//   C · TechnicalRail    — technical pulse, quick valuation, verdict (Evidence
+//                         entry points), All Rishis / Ask Rishi.
+//   D · ResearchArea     — single-scroll research under a scroll-aware anchor
+//                         bar; every section opens the shared Evidence Drawer.
+//
+// Data: ONE symbol-scoped bundle — GET /api/stock-detail/<SYMBOL>?tf=<TIMEFRAME>
+// (lib/stockDetail/bundle.ts) — held in a keyed store
+// (lib/stockDetail/client/workspaceStore.ts) whose `fetched.key === key` guard
+// never exposes another symbol's or timeframe's values while another loads.
+// A 503 is an explicit not-populated state with NO numbers.
+//
+// Budget: this page's first load is ratcheted (scripts/bundleBudget.ts, 171.18 kB
+// + 2 kB gzip). What ships first is the first byte's content and the store; the
+// chart, the rail, the quote block, the Evidence drawer (and its record
+// builders) and the screener-return storage code each load when they are used.
+//
+// Kept here because source pins read this file: the stock_viewed event, the
+// page-level SeedDataBanner, the P0-3 ledger line, the licence-pending note,
+// the PeerComparison SSR-peek forwarding, the knowledge-graph view.
+// app/stock/[symbol]/page.tsx is untouched (it is pinned in a dozen places and
+// still passes the same props).
+
+import { Suspense, useCallback, useEffect, useMemo, useReducer, useState, type MouseEvent, type ReactNode } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { Stock, RishiScore } from '../../lib/types';
@@ -9,60 +38,60 @@ import type { StockDetail } from '../../data/stockDetails';
 import type { SanitizedConsensus } from '../../lib/consensus/sanitize';
 import type { ResolvedStockMetrics } from '@/lib/scoring';
 import type { EliteKnowledgeGraph } from '../../lib/consensus/eliteGraph';
-import { ConsensusHero }          from './ConsensusHero';
-import { LivePriceWidget }        from './LivePriceWidget';
-import { NoVerdictRecord }        from './NoVerdictRecord';
+import { MetricsPanelView, panelChipState, panelMetricsSourced } from './MetricsPanel';
+import { ConsensusHero } from './ConsensusHero';
+import { NoVerdictRecord } from './NoVerdictRecord';
+import RishiScoreDual from '../score/RishiScoreDual';
+import { verdictSummary } from '@/lib/stockDetail/client/verdict';
+import type { EvidenceRequest } from '@/lib/stockDetail/client/evidence'; // type-only: the record builders ride the lazy drawer's chunk
 import { verdictsAllowed } from '@/lib/dataQuality';
-// A1: content rides the first byte — static imports (see the contract
-// note above the dynamic surfaces).
-import RishiScoreDual            from '../score/RishiScoreDual';
-import { MetricsPanel }           from './MetricsPanel';
-import { PeerComparison }         from './PeerComparison';
-import { WisdomSidebar }          from './WisdomSidebar';
-import SeedDataBanner             from '../shared/SeedDataBanner';
-import LicencePendingNote         from '../shared/LicencePendingNote'; // FD-26: the licence-pending label on the withheld QVPS
-import { priceScoresPublic }      from '@/lib/licensing';
+import { PeerComparison } from './PeerComparison';
+import SeedDataBanner from '../shared/SeedDataBanner';
+import LicencePendingNote from '../shared/LicencePendingNote';
+import { priceScoresPublic } from '@/lib/licensing';
 import { useLanguage } from '../../lib/language';
-import { useActivationEvents } from '@/hooks/useActivationEvents'; // DEMO-5: the stock_viewed activation event (consent-gated)
-// A1: server-resolved historical parallel for the wisdom rail (the
-// dataset/detector live in lib/wisdom/historicalParallels, server-side).
+import { useActivationEvents } from '../../hooks/useActivationEvents'; // DEMO-5: the stock_viewed activation event (consent-gated)
+import { useFundamentals } from '@/hooks/useFundamentals';
 import type { HistoricalParallel } from '../../lib/wisdom/historicalParallels';
 import type { ServedQuote } from '../../lib/quotePath'; // X3: type-only — erased at compile time, no runtime reachability into the server-only price path
 import type { InitialPriceEntry } from '../../lib/dashboardSnapshot'; // Y2: type-only — same erasure rule
+import type { StockDetailBundle } from '@/lib/stockDetail/bundle'; // type-only — the server-only bundle module is never reached at runtime
+import { requestAsk } from '@/components/v81/askStore';
+import { QuoteHeader } from './workspace/QuoteHeader';
+import { ResearchArea } from './workspace/ResearchArea';
+import { DEFAULT_CLIENT_TIMEFRAME, keyFor, parseTimeframeParam, stockDetailApiHref, type ClientTimeframe } from '@/lib/stockDetail/client/timeframe';
+import { currentSnapshot, workspaceReducer, type WorkspaceStore } from '@/lib/stockDetail/client/workspaceStore';
+import { anchorElementId, resolveLegacyTab } from '@/lib/stockDetail/client/anchors';
+import { browserHoldWindow, holdAnchor } from '@/lib/stockDetail/client/anchorHold';
+import { canonicalScreenerHref } from '@/lib/stockDetail/client/screenerHref';
+import './workspace/workspace.css';
 
-// A1 (Round 14) contract, after measuring Next 16 behavior:
-//   - CONTENT components are STATIC imports. Measured on this build:
-//     next/dynamic WITHOUT ssr:false still renders only its `loading`
-//     fallback into a STATIC prerender (the 430/600/280px skeletons were
-//     baked into the HTML while the content stayed out) — so a lazy
-//     boundary can never put content in the first byte. The content
-//     therefore pays its bundle bytes and rides the first byte again
-//     (MetricsPanel, PeerComparison, RishiScoreDual, WisdomSidebar).
-//   - ssr:false remains ONLY for genuinely client-only interactive
-//     surfaces (charts that fetch their own data, the graph modal) and
-//     tab-gated bodies that cannot appear in the first paint anyway.
-//   - fail-honest placeholders keep the layout calm while a chunk
-//     streams in on the client.
-const chartTabFallback = () => (
-  <div style={{ minHeight: 320, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontSize: 12, fontFamily: 'monospace' }}>
-    LOADING CHART…
+// ssr:false stays ONLY for genuinely client-only surfaces: the chart (it mounts
+// lightweight-charts on the browser), the on-click overlays, and the two blocks
+// whose every value is client-derived (the quote block, the rail). CONTENT rides
+// the first byte statically (the SSR pins of test/smoke/ssr-content.spec.ts).
+// Budget: /stock/[symbol] is ratcheted at 171.18 kB + 2 kB gzip
+// (scripts/bundleBudget.ts); each lazy block is one that need not ship first.
+const chartFallback = () => (
+  <div className="sdw-chart-fallback" role="status">
+    Quote and chart data load in the browser · source: Yahoo Finance (delayed transport)
   </div>
 );
-const PriceChart          = dynamic(() => import('./PriceChart').then(m => m.PriceChart), { ssr: false, loading: chartTabFallback });
-const TechnicalIndicators = dynamic(() => import('./TechnicalIndicators').then(m => m.TechnicalIndicators), { ssr: false, loading: chartTabFallback });
-const QuarterlyChart      = dynamic(() => import('./QuarterlyChart').then(m => m.QuarterlyChart), { ssr: false, loading: chartTabFallback });
-const ShareholdingChart   = dynamic(() => import('./ShareholdingChart').then(m => m.ShareholdingChart), { ssr: false, loading: chartTabFallback });
-const BullBearBar         = dynamic(() => import('./BullBearBar').then(m => m.BullBearBar), { ssr: false });
-const PhilosophyRadar     = dynamic(() => import('./PhilosophyRadar').then(m => m.PhilosophyRadar), { ssr: false });
-// A1: RishiGrid and BullBearBar are wisdom-TAB bodies (client tab state
-// starts on 'overview', so they can never appear in the first paint) —
-// they stay lazy with ssr:false. The server-rendered "Top Rishi Scores"
-// card below IS the RishiGrid summary in the first byte (top five
-// verdicts with names and scores).
-const RishiGrid           = dynamic(() => import('./RishiGrid').then(m => m.RishiGrid), { ssr: false });
-// A1: the knowledge-graph modal is a genuinely client-only interactive
-// surface (opens on click) — it stays lazy and client-only.
-const KnowledgeGraphView  = dynamic(() => import('./KnowledgeGraphView').then(m => m.KnowledgeGraphView), { ssr: false });
+const ChartWorkspace = dynamic(() => import('./workspace/ChartWorkspace').then((m) => m.ChartWorkspace), { ssr: false, loading: chartFallback });
+// Zone C renders lazily: every value is client-derived (the bundle) or already in
+// the first byte of the Fundamentals panel and the verdict record below it. The
+// frame is reserved (workspace.css) so the research area below does not move.
+const railFallback = () => <div className="sdw-rail sdw-rail--reserved" data-zone="rail" aria-hidden="true" />;
+const TechnicalRail = dynamic(() => import('./workspace/TechnicalRail').then((m) => m.TechnicalRail), { ssr: false, loading: railFallback });
+const KnowledgeGraphView = dynamic(() => import('./KnowledgeGraphView').then((m) => m.KnowledgeGraphView), { ssr: false });
+// The Evidence drawer opens on click only — its primitive and record view ride a lazy chunk.
+const EvidenceDrawer = dynamic(() => import('./workspace/EvidenceDrawer').then((m) => m.EvidenceDrawer), { ssr: false });
+const KnowledgeGraphModal = dynamic(() => import('./workspace/KnowledgeGraphModal').then((m) => m.KnowledgeGraphModal), { ssr: false });
+// A1: the wisdom bodies open a verdict surface — they stay lazy with ssr:false
+// (on seed data they never mount at all).
+const RishiGrid = dynamic(() => import('./RishiGrid').then((m) => m.RishiGrid), { ssr: false });
+const PhilosophyRadar = dynamic(() => import('./PhilosophyRadar').then((m) => m.PhilosophyRadar), { ssr: false });
+const BullBearBar = dynamic(() => import('./BullBearBar').then((m) => m.BullBearBar), { ssr: false });
 
 interface Props {
   stock: Stock;
@@ -79,58 +108,47 @@ interface Props {
   qvpsDual: { long: import('../../lib/scoring/scorers/types').RishiScoreResult; short: import('../../lib/scoring/scorers/types').RishiScoreResult } | null;
   /** N1: knowledge graph for the full verdict set. */
   eliteGraph: EliteKnowledgeGraph;
-  /** X3 (Round 11): the SSR price — a read-only peek at the shared quote
-   *  cache taken on the server for THIS symbol. Null when nothing is
-   *  cached (the tile then renders the honest "price unavailable" state
-   *  and the client hook fills it on mount). */
+  /** X3 (Round 11): the SSR price peek. The page still forwards it; the peer
+   *  table reads the same observation through initialPeerPrices, and the
+   *  workspace's own quote (zone A) is the bundle's. Not read here. */
   initialQuote: ServedQuote | null;
   /** Y2 (Round 12): the regen-time cache peek for the PEER table — the
    *  mapped entries (dashboardSnapshot.toPriceData) for every peer the
-   *  shared quote cache held, keyed by symbol. Empty when nothing is
-   *  cached: the peer prices render the honest "—" and the client hook
-   *  fills them on mount. */
+   *  shared quote cache held, keyed by symbol. */
   initialPeerPrices: Record<string, InitialPriceEntry>;
-  /** P0 (Round 52): the page's regeneration clock (epoch ms). The price
-   *  widget's first paint computes the observation label from THIS value
-   * (deterministic SSR + hydration, Rule 18); a post-hydration effect
-   * recomputes with the viewer's clock so the label is true at display
-   * time (founder order 12 Oct 2026). */
+  /** P0 (Round 52): the page's regeneration clock (epoch ms), disclosed on the
+   *  root (data-rendered-at) for the post-deploy probe and the demo-path spec. */
   renderedAtMs: number;
   /** A1 (Round 14): the server-resolved historical parallel for the
-   *  wisdom rail (null = honest "no parallels detected"). The dataset
-   *  and detector live server-side — the client bundle carries neither. */
+   *  wisdom rail (null = honest "no parallels detected"). */
   parallel: HistoricalParallel | null;
-  /** P0-3 (live audit 2026-12-28): the server page also renders the
-   *  permanent-ledger verdict card below when this page's own verdicts
-   *  are suppressed. The header must not contradict that card on the
-   *  same page ("No verdict — seed data" beside "VERDICT IN THE
-   *  RECORD: 70") — it names the record instead. */
+  /** P0-3: the server page renders the permanent-ledger verdict card below
+   *  when this page's own verdicts are suppressed. The header must not
+   *  contradict that card on the same page — it names the record instead. */
   hasLedgerVerdict?: boolean;
 }
 
-function normalizeStockTab(raw: string | null): string {
-  const tab = (raw ?? 'overview').toLowerCase();
-  if (tab === 'technicals') return 'technical';
-  return tab;
+interface UrlParams {
+  tf: ClientTimeframe;
+  tab: string | null;
+  from: string | null;
 }
 
 /** Isolated so useSearchParams cannot deopt the stock page's first-byte HTML. */
-function StockTabSync({ onTab }: { onTab: (tab: string) => void }) {
+function UrlSync({ onParams }: { onParams: (p: UrlParams) => void }) {
   const searchParams = useSearchParams();
-  const tabFromUrl = normalizeStockTab(searchParams.get('tab'));
+  const tf = searchParams.get('tf');
+  const tab = searchParams.get('tab');
+  const from = searchParams.get('from');
   useEffect(() => {
-    onTab(tabFromUrl);
-  }, [tabFromUrl, onTab]);
+    onParams({ tf: parseTimeframeParam(tf) ?? DEFAULT_CLIENT_TIMEFRAME, tab, from });
+  }, [tf, tab, from, onParams]);
   return null;
 }
 
-export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, eliteGraph, initialQuote, initialPeerPrices, renderedAtMs, parallel, hasLedgerVerdict = false }: Props) {
-  const [activeTab, setActiveTab] = useState('overview');
-  const syncTab = useCallback((tab: string) => {
-    setActiveTab(tab);
-  }, []);
-  const [showGraph, setShowGraph] = useState(false);
+export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, eliteGraph, initialPeerPrices, renderedAtMs, parallel, hasLedgerVerdict = false }: Props) {
   const { t } = useLanguage();
+  const router = useRouter();
   const { track } = useActivationEvents(); // DEMO-5: the stock_viewed activation event (consent-gated, fail-closed)
 
   // DEMO-5: one stock_viewed event per mounted symbol — the effect keys on
@@ -141,42 +159,163 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
   }, [track, stock.symbol]);
 
   // Commit M3 (free access): the server embeds the FULL verdict set and the
-  // full-set knowledge graph for every visitor — there is no client-side
-  // upgrade path and no tier left to key one on. What is rendered here is
+  // full-set knowledge graph for every visitor. What is rendered here is
   // exactly what the server sent.
   const verdicts: RishiScore[] = consensus.verdicts;
   const graph: EliteKnowledgeGraph | null = eliteGraph;
   // Round-46 P0-1 (founder audit 2026-10-11: "Seed rows show no verdict"):
-  // each verdict surface on this page — consensus hero, QVPS tile, top
-  // scores, wisdom tab, knowledge graph, sidebar scores — renders ONLY
-  // when the record's dataQuality allows verdicts (live | delayed). On
-  // seed data the page shows the honest no-verdict record instead; the
-  // price/metrics/peers surfaces keep rendering (they carry their own
-  // provenance labels).
+  // each verdict surface — hero, QVPS tile, wisdom bodies, rail verdict,
+  // graph — renders ONLY when the record's dataQuality allows verdicts.
   const allowed = verdictsAllowed(consensus.dataQuality);
 
-  const TABS = [
-    { id: 'overview',  label: t('stock.overview'),   desc: t('stock.overviewDesc')   },
-    { id: 'fundamentals', label: 'Fundamentals & Consensus', desc: 'Seed metrics' },
-    { id: 'technical', label: t('stock.technicals'),  desc: t('stock.technicalsDesc') },
-    { id: 'price-action', label: 'Price Action & Indicators', desc: 'Chart and indicators' },
-    { id: 'wisdom',    label: t('stock.rishiWisdom'), desc: t('stock.wisdomDesc')     },
-    { id: 'chat', label: 'Chat', desc: 'Ask a Rishi' },
-    { id: 'evidence', label: 'Evidence', desc: 'Provenance' },
-    { id: 'peers', label: 'Peers', desc: 'Peer comparison' },
-  ];
+  // ── the URL's parameters (?tf=, legacy ?tab=, ?from=), read after mount ──
+  const [url, setUrl] = useState<UrlParams | null>(null);
+  const onParams = useCallback((p: UrlParams) => setUrl(p), [setUrl]);
+  const urlReady = url !== null;
 
-  const scoreColor = (s: number) =>
-    s >= 75 ? 'var(--accent)' : s >= 55 ? 'var(--accent)' : s >= 35 ? 'var(--warn-fg)' : 'var(--neg-fg)';
+  // ── the bundle store, keyed by symbol AND timeframe ──
+  const symbol = stock.symbol;
+  // The URL is the single source of truth for the timeframe: the buttons rewrite
+  // `?tf=` through the history API (selectTimeframe below) and useSearchParams
+  // hands the value back here. Before the URL is read nothing is fetched, so a
+  // deep link never pays a wasted request for the default timeframe.
+  const tf = url?.tf ?? DEFAULT_CLIENT_TIMEFRAME;
 
-  const scoreBg = (s: number) =>
-    s >= 75 ? 'rgba(0,186,124,0.1)' : s >= 55 ? 'rgba(255,215,0,0.1)' : s >= 35 ? 'rgba(245,158,11,0.1)' : 'rgba(244,33,46,0.1)';
+  const [store, dispatch] = useReducer(workspaceReducer, null as WorkspaceStore);
+  const key = keyFor(symbol, tf);
+  /** The fetched snapshot for the CURRENT key — null while it loads (isolation guard). */
+  const snapshot = currentSnapshot(store, key);
+
+  useEffect(() => {
+    if (!urlReady) return; // the URL's tf has been read — never a wasted default request
+    dispatch({ type: 'REQUEST', key });
+    const ctrl = new AbortController();
+    let alive = true;
+    fetch(stockDetailApiHref(symbol, tf), { signal: ctrl.signal })
+      .then(async (res) => {
+        const body: unknown = await res.json().catch(() => null);
+        if (!alive) return;
+        const bundle = isBundle(body) ? body : null;
+        if (res.ok && bundle) dispatch({ type: 'LOADED', key, bundle });
+        else if (res.status === 503 && bundle) dispatch({ type: 'UNAVAILABLE', key, bundle, httpStatus: 503 });
+        else dispatch({ type: 'FAILED', key, reason: `HTTP ${res.status}` });
+      })
+      .catch(() => {
+        if (alive) dispatch({ type: 'FAILED', key, reason: 'network' });
+      });
+    return () => {
+      alive = false;
+      ctrl.abort();
+    };
+  }, [symbol, tf, urlReady, key]);
+
+  // `?tf=` stays in sync with the selected timeframe (the history API — the
+  // router never scrolls and the static prerender is not de-optimised).
+  const selectTimeframe = useCallback((next: ClientTimeframe) => {
+    const loc = window.location;
+    const params = new URLSearchParams(loc.search);
+    params.set('tf', next);
+    window.history.replaceState(null, '', `${loc.pathname}?${params.toString()}${loc.hash}`);
+  }, []);
+
+  // Legacy `?tab=` → anchor: an old shell link scrolls to the zone that now
+  // owns its content (lib/stockDetail/client/anchors.ts). The scroll is
+  // INSTANT (a deep link is a landing, not an animation) and its position is
+  // HELD for a short window: the page above is still growing while lazy chunks
+  // land, and an unheld landing drifted ~600px (lib/stockDetail/client/anchorHold).
+  const tabParam = url?.tab ?? null;
+  useEffect(() => {
+    if (!urlReady) return;
+    const target = resolveLegacyTab(tabParam);
+    if (!target || target.anchor === 'top') return;
+    const el = document.getElementById(anchorElementId(target.anchor));
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'instant', block: 'start' });
+    return holdAnchor(browserHoldWindow(el)); // unmount or a new ?tab stops it
+  }, [urlReady, tabParam]);
+
+  // ── Back to Screener: the link's own `from` (the producer's query string), else the bare screener ──
+  // The page number and the prior scroll position are per-tab session state
+  // (spec §05); the storage read AND the restore code are loaded AT CLICK TIME
+  // (the lazy screenerReturn module) — none of it ships with the first load.
+  const screenerHref = canonicalScreenerHref(url?.from) ?? '/stocks';
+  const onBack = (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    router.push(screenerHref, { scroll: false });
+    void (async () => {
+      try {
+        const ret = await import('@/lib/stockDetail/client/screenerReturn');
+        const remembered = ret.readScreenerReturn(window.sessionStorage);
+        // only a remembered screener state this navigation really lands on is restored
+        if (remembered && remembered.href === screenerHref) {
+          ret.restoreScroll(ret.browserScrollWindow(), '/stocks', remembered.scrollY);
+        }
+        ret.clearScreenerReturn(window.sessionStorage); // consumed once
+      } catch {
+        /* storage or chunk unavailable — the navigation itself already happened */
+      }
+    })();
+  };
+
+  // ── fundamentals: ONE fetch for the panel and the rail (the MetricsPanel data path) ──
+  const { fundamentals: liveFundamentals } = useFundamentals(symbol);
+  const valuation = useMemo(() => {
+    if (!resolved) return null;
+    const m = panelMetricsSourced(resolved, liveFundamentals);
+    const shown = [m.pe, m.pb, m.roe, m.de];
+    return {
+      pe: m.pe, pb: m.pb, roe: m.roe, de: m.de,
+      chip: panelChipState(shown, liveFundamentals?.lastUpdated || null),
+      pbPriceBasis: resolved.pbPriceBasis,
+    };
+  }, [resolved, liveFundamentals]);
+
+  // ── the shared Evidence Drawer ──
+  // A click stores the DESCRIPTOR; the lazy drawer builds the records from
+  // the data below when it opens.
+  const [evidence, setEvidence] = useState<EvidenceRequest | null>(null);
+  const openEvidence = useCallback((request: EvidenceRequest) => setEvidence(request), [setEvidence]);
+  const askRishi = useCallback((question: string) => requestAsk(question), []);
+
+  const [showGraph, setShowGraph] = useState(false);
+  const verdictLine = allowed
+    ? `Consensus: ${consensus.consensus === null ? '\u2014' : consensus.consensus + '/100'}`
+    : hasLedgerVerdict
+      ? 'No verdict on this page — seed data · ledger record below'
+      : 'No verdict — seed data';
+  const licenceNote: ReactNode = allowed && resolved && !priceScoresPublic() ? <LicencePendingNote /> : null;
+
+  // ── zone D's content, composed here (the research area is its layout) ──
+  const verdict = verdictSummary(consensus, allowed);
+  const fundamentals = (
+    <>
+      {allowed ? <ConsensusHero consensus={consensus} /> : <NoVerdictRecord />}
+      {allowed && qvpsDual ? <RishiScoreDual dual={qvpsDual} sector={stock.sector} dataQuality={consensus.dataQuality} /> : null}
+      {licenceNote}
+      {resolved ? <MetricsPanelView resolved={resolved} fundamentals={liveFundamentals} /> : null}
+    </>
+  );
+  const wisdom = allowed ? (
+    <>
+      <div className="sdw-2col">
+        <BullBearBar topBull={consensus.topBull ?? undefined} topBear={consensus.topBear ?? undefined} spread={consensus.tensionSpread} />
+        <PhilosophyRadar scores={verdicts} />
+      </div>
+      <RishiGrid symbol={symbol} verdicts={verdicts} totalRishis={consensus.scoresCount} />
+    </>
+  ) : (
+    // The full NO-VERDICT record renders ONCE on this page (the Fundamentals
+    // slot above — the pinned b1 / dossier controls). This section says the
+    // same thing in its own words instead of repeating it.
+    <p className="sdw-note sdw-note--warn" role="status">{t('stockWorkspace.rail.noVerdict')}</p>
+  );
 
   return (
-    <div className="rishi-page" data-rendered-at={new Date(renderedAtMs).toISOString()}>
+    <div className="rishi-page sdw" data-rendered-at={new Date(renderedAtMs).toISOString()} data-stock-workspace={symbol}>
       <Suspense fallback={null}>
-        <StockTabSync onTab={syncTab} />
+        <UrlSync onParams={onParams} />
       </Suspense>
+      <EvidenceDrawer request={evidence} snapshot={snapshot} valuation={valuation} verdict={verdict} onClose={() => setEvidence(null)} />
 
       {/* N3 (round 3): every number on this page (consensus, QVPS, metrics,
           verdicts, graph) is seed-derived while SEED_STATUS === 'placeholder'. */}
@@ -184,470 +323,89 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
         <SeedDataBanner suffix="consensus, QVPS, metrics and verdicts on this page are illustrative placeholders" />
       </div>
 
-      {/* Knowledge Graph Floating Button — verdict content (P0-1: suppressed
-          on seed data; the graph is built from per-Rishi verdicts). */}
-      {allowed && (
-      <button
-        onClick={() => setShowGraph(true)}
-        style={{
-          position: 'fixed',
-          bottom: 32,
-          right: 32,
-          width: 64,
-          height: 64,
-          borderRadius: '50%',
-          background: 'linear-gradient(135deg, var(--accent), #FFA500)',
-          border: 'none',
-          boxShadow: '0 8px 24px rgba(255,215,0,0.4)',
-          cursor: 'pointer',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 100,
-          transition: 'all 0.3s ease',
-        }}
-        onMouseEnter={e => {
-          (e.currentTarget as HTMLElement).style.transform = 'scale(1.1)';
-          (e.currentTarget as HTMLElement).style.boxShadow = '0 12px 32px rgba(255,215,0,0.6)';
-        }}
-        onMouseLeave={e => {
-          (e.currentTarget as HTMLElement).style.transform = 'scale(1)';
-          (e.currentTarget as HTMLElement).style.boxShadow = '0 8px 24px rgba(255,215,0,0.4)';
-        }}
-      >
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2">
-          <circle cx="12" cy="12" r="3" />
-          <circle cx="6" cy="6" r="2" />
-          <circle cx="18" cy="6" r="2" />
-          <circle cx="6" cy="18" r="2" />
-          <circle cx="18" cy="18" r="2" />
-          <line x1="9" y1="7" x2="9.5" y2="10" />
-          <line x1="15" y1="7" x2="14.5" y2="10" />
-          <line x1="9" y1="17" x2="9.5" y2="14" />
-          <line x1="15" y1="17" x2="14.5" y2="14" />
-        </svg>
-        <span style={{ fontSize: 8, fontWeight: 700, color: '#000', marginTop: 2, letterSpacing: 0.5 }}>
-          {t('stock.graph')}
+      <div className="content-wrapper">
+        {/* Knowledge Graph — verdict content (P0-1: suppressed on seed data). */}
+        {allowed && (
+          <button type="button" className="sdw-kg-btn" onClick={() => setShowGraph(true)} aria-label={t('stock.knowledgeGraph')}>
+            {t('stock.graph')}
+          </button>
+        )}
+
+        {/* ── Zone A · identity & quote (the identity is the first byte; the
+            quote block is lazy inside it) ── */}
+        <QuoteHeader stock={stock} snapshot={snapshot} screenerHref={screenerHref} onBack={onBack} verdictLine={verdictLine} onEvidence={openEvidence} />
+
+        {/* ── Zone B · chart workspace (dominant) + Zone C · compact right rail ── */}
+        <div className="sdw-hero">
+          {/* `#stock-chart` — the legacy Technicals / Price Action tabs land here
+              (lib/stockDetail/client/anchors): the id is on THIS first-byte element,
+              not on the lazy chart inside, so the legacy scroll always finds it */}
+          <div className="sdw-chart-col" id="stock-chart" data-zone="chart" role="region" aria-labelledby="sdw-h-chart">
+            <h2 id="sdw-h-chart" className="sdw-sr-only">{t('stockWorkspace.chart.title')}</h2>
+            <ChartWorkspace snapshot={snapshot} tf={tf} onTimeframe={selectTimeframe} onEvidence={openEvidence} />
+          </div>
+          <TechnicalRail
+            symbol={symbol}
+            sector={stock.sector}
+            snapshot={snapshot}
+            valuation={valuation}
+            verdict={verdict}
+            onEvidence={openEvidence}
+            onAsk={askRishi}
+          />
+        </div>
+
+        {/* ── Zone D · single-scroll research ── */}
+        <div data-zone="research" role="region" aria-label={t('stockWorkspace.sections.anchorNav')}>
+        <ResearchArea
+          stock={stock}
+          scores={allowed ? verdicts : []}
+          parallel={parallel}
+          valuation={valuation}
+          snapshot={snapshot}
+          fundamentals={fundamentals}
+          wisdom={wisdom}
+          peers={<PeerComparison stock={stock} peers={detail.peers} initialPrices={initialPeerPrices} />}
+          onEvidence={openEvidence}
+        />
+        </div>
+
+        {/* A5 (Round 14): the methodology page was unreachable from the
+            product (FD-15) — every stock page carries a footer link so the
+            scoring methods behind the numbers above are one click away. */}
+        <div className="sdw-page-foot">
+          <span>{stock.name} · {stock.symbol} · {allowed ? `${t('stock.topRishiScores')}: ${consensus.scoresCount} Rishis` : 'no verdict produced (seed data)'}</span>
+          <Link href="/methodology">{t('nav.methodology')} →</Link>
+        </div>
+      </div>
+
+      {/* TradingView attribution — wherever a lightweight-charts chart renders. */}
+      <div className="content-wrapper sdw-foot">
+        <span>
+          TradingView Lightweight Charts™ · Copyright (с) 2025 TradingView, Inc.{' '}
+          <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">https://www.tradingview.com/</a>
         </span>
-      </button>
-      )}
+        <span>Not investment advice</span>
+      </div>
 
-      {/* Knowledge Graph Modal */}
       {showGraph && (
-        <div style={{
-          position: 'fixed',
-          inset: 0,
-          background: 'rgba(0,0,0,0.9)',
-          zIndex: 1000,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: 24,
-        }}>
-          <div style={{
-            width: '100%',
-            maxWidth: 1400,
-            maxHeight: '90vh',
-            background: 'var(--bg-surface)',
-            borderRadius: 16,
-            overflow: 'hidden',
-            boxShadow: '0 24px 64px rgba(0,0,0,0.8)',
-          }}>
-            {/* Modal Header */}
-            <div style={{
-              padding: '20px 28px',
-              borderBottom: '1px solid rgba(30,41,59,0.8)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              background: 'var(--bg-secondary)',
-            }}>
-              <div>
-                <h2 className="philosophy-heading" style={{ fontSize: 20, color: 'var(--accent)', marginBottom: 4 }}>
-                  {t('stock.knowledgeGraph')}
-                </h2>
-                <p style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: 1 }}>
-                  {stock.name}  —  {t('stock.graphSubtitle')}
-                </p>
-              </div>
-              <button
-                onClick={() => setShowGraph(false)}
-                style={{
-                  background: 'transparent',
-                  border: '1px solid rgba(30,41,59,0.8)',
-                  color: 'var(--text-primary)',
-                  width: 36,
-                  height: 36,
-                  borderRadius: 8,
-                  cursor: 'pointer',
-                  fontSize: 20,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  transition: 'all 0.2s',
-                }}
-                onMouseEnter={e => {
-                  (e.currentTarget as HTMLElement).style.background = 'var(--neg-fg)';
-                  (e.currentTarget as HTMLElement).style.borderColor = 'var(--neg-fg)';
-                }}
-                onMouseLeave={e => {
-                  (e.currentTarget as HTMLElement).style.background = 'transparent';
-                  (e.currentTarget as HTMLElement).style.borderColor = 'rgba(30,41,59,0.8)';
-                }}
-              >
-                x
-              </button>
-            </div>
-
-            {/* Modal Body */}
-            <div style={{ padding: 28, overflowY: 'auto', maxHeight: 'calc(90vh - 80px)' }}>
-              {/* D1 (Round 61): topBull/topBear are null on suppressed
-                  verdicts — the modal is only reachable when `allowed`
-                  (verdict-allowed data), so the summaries exist there;
-                  null maps to the component's own "—"/placeholder path. */}
-              <KnowledgeGraphView stock={stock} graph={graph ?? eliteGraph} verdicts={verdicts} topBull={consensus.topBull ?? undefined} topBear={consensus.topBear ?? undefined} />
-            </div>
-          </div>
-        </div>
+        <KnowledgeGraphModal
+          stock={stock}
+          graph={graph ?? eliteGraph}
+          verdicts={verdicts}
+          topBull={consensus.topBull ?? null}
+          topBear={consensus.topBear ?? null}
+          View={KnowledgeGraphView}
+          onClose={() => setShowGraph(false)}
+        />
       )}
-
-      {/* Page Header */}
-      <div className="page-header">
-        <div className="content-wrapper">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 24 }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
-                <h1 className="philosophy-heading" style={{ fontSize: 28, color: 'var(--accent)', letterSpacing: 2 }}>
-                  {stock.name}
-                </h1>
-                <span style={{
-                  fontFamily: 'monospace', fontSize: 11,
-                  padding: '3px 8px',
-                  background: 'rgba(255,215,0,0.1)',
-                  border: '1px solid rgba(255,215,0,0.3)',
-                  borderRadius: 4,
-                  color: 'var(--accent)',
-                  letterSpacing: 1,
-                }}>
-                  {stock.symbol}
-                </span>
-              </div>
-              <div style={{ display: 'flex', gap: 16, fontSize: 12, color: 'var(--text-muted)', letterSpacing: 1, fontFamily: 'monospace' }}>
-                <span>{stock.sector}</span>
-                <span style={{ color: 'rgba(30,41,59,0.8)' }}>|</span>
-                <span>{stock.exchange}</span>
-                <span style={{ color: 'rgba(30,41,59,0.8)' }}>|</span>
-                <span style={{ color: consensus.consensus === null ? 'var(--text-muted)' : scoreColor(consensus.consensus), fontWeight: 600 }}>
-                  {allowed
-                    ? <>Consensus: {consensus.consensus === null ? '\u2014' : consensus.consensus + '/100'}</>
-                    : hasLedgerVerdict
-                      ? 'No verdict on this page — seed data · ledger record below'
-                      : 'No verdict — seed data'}
-                </span>
-              </div>
-            </div>
-            {/* Z5 CLS reservation: a fixed 380px right-aligned footprint so
-                the widget's own text changes (the mount refetch rewriting the
-                Y3 observation line) can never re-flow or re-wrap the header
-                row — the pre-fix reflow measured +0.08 CLS on throttled CI. */}
-            <div style={{ width: 380, flexShrink: 0, display: 'flex', justifyContent: 'flex-end' }}>
-            <LivePriceWidget stock={stock} renderedAtMs={renderedAtMs} initialEntry={(() => {
-              const resolved = initialPeerPrices[stock.symbol];
-              if (resolved && typeof resolved.price === 'number' && resolved.price > 0) {
-                return {
-                  price: resolved.price,
-                  change: resolved.change ?? undefined,
-                  changePercent24h: resolved.changePercent24h ?? resolved.change ?? undefined,
-                  changeAbs: resolved.changeAbs ?? undefined,
-                  source: resolved.source ?? undefined,
-                  status: resolved.status ?? undefined,
-                  observedAt: resolved.lastUpdated,
-                  lastUpdated: resolved.lastUpdated,
-                };
-              }
-              return initialQuote ? {
-                price: initialQuote.price,
-                change: initialQuote.change ?? undefined,
-                changePercent24h: initialQuote.change ?? undefined,
-                changeAbs: initialQuote.changeAbs ?? undefined,
-                source: initialQuote.source,
-                status: initialQuote.status,
-                observedAt: initialQuote.observedAt,
-                lastUpdated: initialQuote.lastUpdated,
-              } : null;
-            })()} />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Tab Content — Row 2 shell sub-tabs own the strip (no duplicate). */}
-      <div className="content-wrapper" style={{ padding: '28px 24px' }}>
-        <div className="stock-detail-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 300px', gap: 24, alignItems: 'start' }}>
-
-          {/* Main Column */}
-          <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
-
-            {activeTab === 'overview' && (
-              <>
-                <div className="wisdom-reveal">
-                  {allowed ? <ConsensusHero consensus={consensus} /> : <NoVerdictRecord />}
-                </div>
-                {!allowed && (
-                  <div className="bento-card" style={{ borderColor: 'var(--warn-border)' }}>
-                    Suppressed: No Consensus Score · No per-Rishi Verdicts · No Council · No QVPS (illustrative seed inputs only).
-                  </div>
-                )}
-                {/* Default Overview is the first-byte surface: Key Metrics
-                    (P/B Ratio, bank "hidden for banks") must SSR here. */}
-                <div className="wisdom-reveal-delay-1">
-                  {resolved ? <MetricsPanel resolved={resolved} /> : null}
-                </div>
-              </>
-            )}
-
-            {activeTab === 'fundamentals' && (
-              <>
-                <div className="wisdom-reveal">
-                  {allowed ? <ConsensusHero consensus={consensus} /> : <NoVerdictRecord />}
-                </div>
-                {!allowed && (
-                  <div className="bento-card" style={{ borderColor: 'var(--warn-border)' }}>
-                    Suppressed: No Consensus Score · No per-Rishi Verdicts · No Council · No QVPS (illustrative seed inputs only).
-                  </div>
-                )}
-
-                <div className="wisdom-reveal-delay-1">
-                  {allowed && qvpsDual ? <RishiScoreDual dual={qvpsDual} sector={stock.sector} dataQuality={consensus.dataQuality} /> : null}
-                  {/* FD-26 (founder default, 11 Oct 2026): the QVPS is a
-                      price-based score — while the licence is pending it is
-                      not produced, and the absent state CARRIES the label. */}
-                  {allowed && resolved && !priceScoresPublic() ? <LicencePendingNote /> : null}
-                </div>
-
-                {activeTab === 'fundamentals' && (
-                <div className="wisdom-reveal-delay-1">
-                  {resolved ? <MetricsPanel resolved={resolved} /> : null}
-                </div>
-                )}
-
-                <div className="wisdom-reveal-delay-2 card-sacred" style={{ padding: 24, position: 'relative' }}>
-                  {allowed ? (
-                  <>
-                  <div style={{
-                    position: 'absolute', top: 0, left: 0, right: 0, height: 2,
-                    background: 'linear-gradient(90deg, transparent, var(--accent), transparent)',
-                    borderRadius: '12px 12px 0 0',
-                  }} />
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-                    <div>
-                      <div className="philosophy-heading" style={{ fontSize: 13, color: 'var(--text-muted)', letterSpacing: 2 }}>
-                        {t('stock.topRishiScores')}
-                      </div>
-                      <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 4, opacity: 1 }}>
-                        {t('stock.topRishiSubtitle')}
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => setActiveTab('wisdom')}
-                      style={{
-                        background: 'rgba(255,215,0,0.08)',
-                        border: '1px solid rgba(255,215,0,0.25)',
-                        color: 'var(--accent)',
-                        cursor: 'pointer',
-                        fontSize: 11,
-                        fontFamily: 'monospace',
-                        letterSpacing: 1,
-                        padding: '6px 14px',
-                        borderRadius: 6,
-                      }}
-                    >
-                      {t('stock.viewAllRishis')}
-                    </button>
-                  </div>
-
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    {verdicts.slice(0, 5).map((r, i) => (
-                      <div key={r.name} style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 14,
-                        padding: '14px 16px',
-                        background: r.score === null ? 'rgba(100,116,139,0.08)' : scoreBg(r.score),
-                        border: '1px solid ' + (r.score === null ? 'var(--text-muted)' : scoreColor(r.score)) + '22',
-                        borderRadius: 10,
-                        transition: 'all 0.2s ease',
-                      }}>
-                        <div style={{
-                          fontSize: 11,
-                          color: 'var(--text-muted)',
-                          fontFamily: 'monospace',
-                          width: 20,
-                          flexShrink: 0,
-                        }}>
-                          #{i + 1}
-                        </div>
-
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
-                            {r.full}
-                          </div>
-                          <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>
-                            {r.label}
-                          </div>
-                        </div>
-
-                        <div style={{ width: 100, flexShrink: 0 }}>
-                          <div style={{ height: 4, background: 'rgba(30,41,59,0.8)', borderRadius: 3, overflow: 'hidden' }}>
-                            <div style={{
-                              width: (r.score === null ? 0 : r.score) + '%',
-                              height: '100%',
-                              background: r.score === null ? 'var(--text-muted)' : scoreColor(r.score),
-                              borderRadius: 3,
-                              transition: 'width 0.8s ease',
-                            }} />
-                          </div>
-                        </div>
-
-                        <div style={{
-                          fontSize: 22,
-                          fontWeight: 700,
-                          fontFamily: 'monospace',
-                          color: r.score === null ? 'var(--text-muted)' : scoreColor(r.score),
-                          width: 40,
-                          textAlign: 'right',
-                          flexShrink: 0,
-                        }}>
-                          {r.score === null ? '\u2014' : r.score}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  </>
-                  ) : null}
-                </div>
-
-</>
-            )}
-
-            {(activeTab === 'overview' || activeTab === 'peers') && (
-              <div className="wisdom-reveal-delay-2">
-                <PeerComparison stock={stock} peers={detail.peers} initialPrices={initialPeerPrices} />
-              </div>
-            )}
-
-            {activeTab === 'technical' && (
-              <>
-                <div className="wisdom-reveal">
-                  <PriceChart stock={stock} quote={(() => {
-                    const resolved = initialPeerPrices[stock.symbol];
-                    if (resolved && typeof resolved.price === 'number' && resolved.price > 0) {
-                      return { price: resolved.price, observedAt: resolved.lastUpdated ?? null, source: resolved.source ?? null, status: resolved.status ?? null };
-                    }
-                    return initialQuote ? { price: initialQuote.price, observedAt: initialQuote.observedAt, source: initialQuote.source, status: initialQuote.status } : null;
-                  })()} />
-                </div>
-                <div className="wisdom-reveal-delay-1">
-                  <TechnicalIndicators symbol={stock.symbol} />
-                </div>
-              </>
-            )}
-
-            {activeTab === 'price-action' && (
-              <>
-                <div className="wisdom-reveal">
-                  <QuarterlyChart symbol={stock.symbol} />
-                </div>
-                <div className="wisdom-reveal-delay-1">
-                  <ShareholdingChart symbol={stock.symbol} />
-                </div>
-              </>
-            )}
-
-            {activeTab === 'chat' && (
-              <div className="bento-card">
-                <p>Ask a Rishi about {stock.symbol}. Chat uses the existing /api/chat path.</p>
-                <Link href="/rishis">Open Rishi Chat</Link>
-              </div>
-            )}
-
-            {activeTab === 'evidence' && (
-              <div className="bento-card">
-                <h2 style={{ fontSize: 16, marginBottom: 8 }}>Evidence & Provenance</h2>
-                <p>Source ID: {consensus.dataQuality}</p>
-                <p>Methodology: <Link href="/methodology">/methodology</Link></p>
-                <p>Missing fields render as — and never as a fabricated quote.</p>
-              </div>
-            )}
-
-            {activeTab === 'wisdom' && (
-              allowed ? (
-              <>
-                <div className="wisdom-reveal">
-                  <BullBearBar
-                    topBull={consensus.topBull ?? undefined}
-                    topBear={consensus.topBear ?? undefined}
-                    spread={consensus.tensionSpread}
-                  />
-                </div>
-
-                <div className="wisdom-reveal-delay-1">
-                  <PhilosophyRadar scores={verdicts} />
-                </div>
-
-                <div className="wisdom-reveal-delay-2">
-                  <RishiGrid
-                    symbol={stock.symbol}
-                    verdicts={verdicts}
-                    totalRishis={consensus.scoresCount}
-                  />
-                </div>
-              </>
-              ) : (
-                <div className="wisdom-reveal">
-                  <NoVerdictRecord />
-                </div>
-              )
-            )}
-
-          </div>
-
-          <div style={{ position: 'sticky', top: 80 }}>
-            <div className="wisdom-reveal-delay-2">
-              <WisdomSidebar stock={stock} scores={allowed ? verdicts : []} parallel={parallel} />
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      {/* A5 (Round 14): the methodology page was unreachable from the
-          product (FD-15) — every stock page carries a footer link so the
-          scoring methods behind the numbers above are one click away. */}
-      <div className="content-wrapper" style={{ paddingBottom: 40 }}>
-        <div style={{
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          flexWrap: 'wrap', gap: 12, paddingTop: 16,
-          borderTop: '1px solid rgba(30,41,59,0.8)',
-        }}>
-          <span style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: 0.5 }}>
-            {stock.name} · {stock.symbol} · {allowed ? `${t('stock.topRishiScores')}: ${consensus.scoresCount} Rishis` : 'no verdict produced (seed data)'}
-          </span>
-          <Link
-            href="/methodology"
-            style={{
-              fontSize: 11, fontFamily: 'monospace', letterSpacing: 1,
-              color: 'var(--accent)', textDecoration: 'none',
-              border: '1px solid rgba(255,215,0,0.25)', borderRadius: 6,
-              padding: '5px 12px', background: 'rgba(255,215,0,0.06)',
-            }}
-          >
-            {t('nav.methodology')} →
-          </Link>
-        </div>
-      </div>
     </div>
   );
 }
+
+/** A wire body is a bundle only when it carries the registry symbol (the store re-checks it). */
+function isBundle(body: unknown): body is StockDetailBundle {
+  return !!body && typeof body === 'object' && typeof (body as { symbol?: unknown }).symbol === 'string';
+}
+
+export default StockPageClient;

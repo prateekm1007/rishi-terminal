@@ -66,8 +66,16 @@ describe('v8.7 §01 — nine first-class destinations', () => {
     ]);
     expect(hrefs(subTabsForPath('/crypto'))).toEqual(pulse);
     expect(hrefs(subTabsForPath('/forex'))).toEqual([...pulse, '/forex/rishis']);
+    // v8.8 chart-first Stock Detail workspace (founder order): /stock/<symbol>
+    // owns its navigation (one page, four zones, a scroll-aware anchor bar),
+    // so the shell strip becomes ONE "Back to Screener" link — never the eight
+    // identical pills the founder's audit found. Spec §05: "no duplicate
+    // global shell"; the stock page still returns to /stocks with its state.
+    // Fail-first: the pre-v8.8 pin here read `.length).toBe(8)`.
+    const stockStrip = subTabsForPath('/stock/RELIANCE');
+    expect(stockStrip).toEqual([{ href: '/stocks', label: 'Screener' }]);
+    expect(subTabsForPath('/stock/TCS')).toEqual(stockStrip);
     // CONTROL: other sections' strips are untouched
-    expect(subTabsForPath('/stock/RELIANCE').length).toBe(8);
     expect(subTabsForPath('/lab').length).toBe(5);
     expect(subTabsForPath('/forex/USDINR').length).toBe(8);
   });

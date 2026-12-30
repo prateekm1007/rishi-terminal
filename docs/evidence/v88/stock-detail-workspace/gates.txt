@@ -1,0 +1,60 @@
+# v8.8 chart-first Stock Detail workspace — gate outputs (raw lines), branch feat/v88-stock-detail-workspace off 6c1c6ca7, 2026-12-30T19:19:15Z
+
+## npx vitest run (full)
+ Test Files  392 passed (392)
+      Tests  4260 passed (4260)
+   Duration  131.35s (tests 61%, import 30%, transform 6%, setup 2%, worker 1%)
+VITEST_EXIT=0
+
+## npx tsc --noEmit — TSC_EXIT=0
+## eslint (changed files) — 0 errors (1 pre-existing react-hooks/purity warning on app/stock/[symbol]/page.tsx Date.now)
+
+## npm run lint:ratchet
+ESLint ratchet: 0 errors, 218 warnings (total 218)
+Baseline: 236
+RATCHET_EXIT=0
+
+## npm run validate:encoding — Encoding validation passed — no mojibake detected (exit 0)
+## npm run routeAudit
+routeIntegrity: 89 filesystem routes · 124 internal hrefs scanned
+routeIntegrity: PASS — every internal link resolves to a real route
+
+## npm run build — BUILD_EXIT=0
+  Generating static pages using 1 worker (0/1024) ...
+  Generating static pages using 1 worker (256/1024) 
+  Generating static pages using 1 worker (512/1024) 
+
+## npm run bundle:budget
+route                first-load   budget   ratchet   verdict
+/                       158.7 kB    200 kB   159.1 kB   OK  (11 scripts)
+/stocks                 161.2 kB    200 kB   162.9 kB   OK  (12 scripts)
+/stock/[symbol]         172.0 kB    200 kB   171.2 kB   OK  (13 scripts)
+Ratchet: fails on increase beyond +2 kB, and the 200 kB hard budget stays fatal alongside it (C3, founder Round 16).
+BUDGET_EXIT=0  (baseline file bundle-budget-baseline.json NOT raised; main measured 171.18 kB; same-symbol TCS first load: main 172.59 kB → this branch 171.69 kB gzip over 13 scripts)
+
+## npm run verify:isr
+ISR manifest gate: PASS — / initialRevalidateSeconds=60s, /commodities initialRevalidateSeconds=60s, /stock/[symbol] template present, 898 baked stock routes (cap 60s)
+
+## npx playwright test (full set, 25 spec files, SMOKE_BASE_URL=http://127.0.0.1:3220 on the production build)
+  1) test/smoke/a8-presentation.spec.ts:33:7 › INT-A8-PRES fixture route — the shared presentation, computed › badges are a grouped pill row with no default bullets; sec
+    Error: expect(locator).toBeVisible() failed
+  2) test/smoke/a8-presentation.spec.ts:83:7 › INT-A8-PRES fixture route — the shared presentation, computed › the prose fields are visible labelled content: Summary / W
+    Error: expect(locator).toBeVisible() failed
+  3) test/smoke/evidence-fixtures.spec.ts:12:7 › evidence-fixtures route (A8) › renders every closed state over the canned fixtures 
+  4) test/smoke/evidence-fixtures.spec.ts:83:7 › evidence-fixtures route (A8) › the D3 affordance mount: idle contract, honest refusal, never answered 
+    Error: expect(locator).toHaveCount(expected) failed
+  4 failed
+  115 passed (2.9m)
+PW_ALL_EXIT=1 — the 4 failures are the fixture-route specs below; they fail IDENTICALLY on the base commit's own build (see pw_main_compare.txt). Every stock-page contract passes: v88-stock-workspace (10/10), a11y-wcag, a11y-demo-path, smoke, ssr-content, c5-cls-stock, a5-navigation, dossier-removed, b1-panel-removed, shell, hydration-pins, e2e/i18n, breadcrumb, theme toggles.
+
+## the 4 pre-existing failures on the BASE commit (main @ 6c1c6ca7, own build, port 3214)
+a8-presentation.spec.ts:33 and :83; evidence-fixtures.spec.ts:12 and :83 — same assertions, same result
+
+## git ls-files | grep -E '\.env' → .env.example only (pre-existing, unmodified; no .env tracked, none created)
+
+## screenshots (agent-browser CLI against the same build)
+-rw-rw-r-- 1 z z 163904 Dec 31 03:12 infy-1440-light.png
+-rw-rw-r-- 1 z z 171533 Dec 31 03:12 tcs-1440-dark.png
+-rw-rw-r-- 1 z z 170833 Dec 31 03:12 tcs-1440-light.png
+-rw-rw-r-- 1 z z  42707 Dec 31 03:12 tcs-390-light-rail.png
+-rw-rw-r-- 1 z z  65405 Dec 31 03:12 tcs-390-light.png

@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import type { ScreenerPickerRow } from "@/lib/transport/slimWire";
-import type { StocksQuery, StocksSortDir, StocksSortKey } from "@/lib/screener/query";
+import { stocksHref, type StocksQuery, type StocksSortDir, type StocksSortKey } from "@/lib/screener/query";
+import { rememberScreener } from "@/lib/stockDetail/client/screenerReturn";
 import { useLivePrices } from "@/hooks/useLivePrices";
 import { DataValue } from "@/components/DataValue";
 import { verdictsAllowed } from "@/lib/dataQuality";
@@ -24,6 +25,16 @@ interface Props {
   query: StockTableQuery;
   onQueryChange: (patch: Partial<StockTableQuery>) => void;
   onOpenIntelligence?: (symbol: string) => void;
+}
+
+/** Remember where the user came from, so "Back to Screener" can restore it. */
+function rememberScreenerReturn(): void {
+  try {
+    if (typeof window === "undefined") return;
+    rememberScreener(window.sessionStorage, window.location.pathname + window.location.search, window.scrollY);
+  } catch {
+    /* storage unavailable — the stock page falls back to the link's `from` */
+  }
 }
 
 type QuoteFilter = "all" | "seeded" | "live";
@@ -164,7 +175,14 @@ export function StockTable({ stocks, sectors, query, onQueryChange, onOpenIntell
                         measured 15px tall with 22.6px neighbour clearance
                         and failed the /stocks axe scan once the P/B+ROE
                         columns changed the row geometry. */}
-                    <Link href={`/stock/${stock.symbol}`} style={{ color: "var(--text-primary)", fontWeight: 700, display: "inline-flex", alignItems: "center", minHeight: 24 }}>
+                    {/* v8.8 Stock Detail workspace (founder order): the row link
+                        carries the CURRENT screener query (search, sector, sort,
+                        direction) in its href as `from`, so the stock page's
+                        "Back to Screener" returns to the same view even without
+                        storage; the full live URL (preset, page) and the scroll
+                        position are remembered per tab at click time
+                        (lib/stockDetail/client/screenerReturn.ts — sessionStorage). */}
+                    <Link href={`/stock/${encodeURIComponent(stock.symbol)}?from=${encodeURIComponent(stocksHref(query))}`} onClick={rememberScreenerReturn} style={{ color: "var(--text-primary)", fontWeight: 700, display: "inline-flex", alignItems: "center", minHeight: 24 }}>
                       {stock.symbol}
                     </Link>
                     {onOpenIntelligence && stock.symbol ? (

@@ -1,6 +1,6 @@
 'use client';
 import { useLanguage } from '@/lib/language';
-import { useFundamentals } from '@/hooks/useFundamentals';
+import { useFundamentals, type FullFundamentals } from '@/hooks/useFundamentals';
 import { MetricCard, StatGroup } from './StyleGuide';
 import { DataValue } from '@/components/DataValue';
 import type { ResolvedStockMetrics } from '@/lib/scoring';
@@ -66,22 +66,17 @@ export function panelChipState(
  * <DataValue> with source + as-of provenance. Derived ratios are marked
  * `derived` and claim an as-of only when their live inputs have one (R1).
  */
-export function MetricsPanel({ resolved }: Props) {
-  const { t } = useLanguage();
-  const { fundamentals } = useFundamentals(resolved.symbol);
-
-  if (!resolved) return null;
-
-  // Live overlay on the server-resolved baseline (N1: the engine stays
-  // server-side; overlaySourced applies the field's admissibility rule —
-  // G5: the canonical field key is passed so legitimate zero/negative
-  // observations override the baseline instead of being reinterpreted).
-  const live = fundamentals;
+/**
+ * v8.8: the ONE merge of the server-resolved baseline with the live overlay
+ * (overlaySourced, then the Y4 placeholder-zero lift). The panel and the
+ * workspace rail's Quick valuation both read THIS map — one data path, so the
+ * rail's P/E, P/B, ROE and D/E are the panel's own values by construction.
+ */
+export function panelMetricsSourced(resolved: ResolvedStockMetrics, live: FullFundamentals | null): Record<'pe' | 'roe' | 'roce' | 'de' | 'opm' | 'revcagr' | 'epscagr' | 'mktcap' | 'bvps' | 'promo' | 'pb' | 'fcfMargin', Sourced<number>> {
   const vendor = live?.source;
   const asOf = live?.lastUpdated || null;
   const o = (base: Sourced<number>, v: number | null | undefined, field: string) =>
     overlaySourced(base, v, vendor, asOf, field);
-
   const s = {
     pe:      o(resolved.sourced.pe,      live?.pe,          'pe'),
     roe:     o(resolved.sourced.roe,     live?.roe,         'roe'),
@@ -99,13 +94,12 @@ export function MetricsPanel({ resolved }: Props) {
     pb:      resolved.sourced.pb,
     fcfMargin: resolved.sourced.fcfMargin,
   };
-
   // Y4 (Round 12): a seed-sourced ZERO is the June placeholder for
   // "unknown" (the founder's live greps: "Promoter Hold0.0%",
   // "D/E Ratio0.0x" on BANDHANBNK). Lift every placeholder zero to null
   // at this boundary so <DataValue> renders "—"; a LIVE 0 (a real
   // debt-free D/E from a vendor) survives the overlay path untouched.
-  const metricsSourced = {
+  return {
     pe: dropSeedPlaceholderZero(s.pe),
     roe: dropSeedPlaceholderZero(s.roe),
     roce: dropSeedPlaceholderZero(s.roce),
@@ -119,6 +113,39 @@ export function MetricsPanel({ resolved }: Props) {
     pb: dropSeedPlaceholderZero(s.pb),
     fcfMargin: dropSeedPlaceholderZero(s.fcfMargin),
   };
+}
+
+/** The pre-lift overlaid sources (the derived ratios' as-of operands). */
+function overlaySources(resolved: ResolvedStockMetrics, live: FullFundamentals | null) {
+  const vendor = live?.source;
+  const asOf = live?.lastUpdated || null;
+  const o = (base: Sourced<number>, v: number | null | undefined, field: string) => overlaySourced(base, v, vendor, asOf, field);
+  return { s: {
+    pe: o(resolved.sourced.pe, live?.pe, 'pe'),
+    epscagr: o(resolved.sourced.epscagr, live?.epsCagr, 'epscagr'),
+    mktcap: o(resolved.sourced.mktcap, live?.marketCap, 'mktcap'),
+  } };
+}
+
+/** The panel WITH its own fundamentals fetch (the historical entry point). */
+export function MetricsPanel({ resolved }: Props) {
+  const { fundamentals } = useFundamentals(resolved.symbol);
+  return <MetricsPanelView resolved={resolved} fundamentals={fundamentals} />;
+}
+
+export function MetricsPanelView({ resolved, fundamentals }: { resolved: ResolvedStockMetrics; fundamentals: FullFundamentals | null }) {
+  const { t } = useLanguage();
+
+  if (!resolved) return null;
+
+  // Live overlay on the server-resolved baseline (N1: the engine stays
+  // server-side; overlaySourced applies the field's admissibility rule —
+  // G5: the canonical field key is passed so legitimate zero/negative
+  // observations override the baseline instead of being reinterpreted).
+  const metricsSourced = panelMetricsSourced(resolved, fundamentals);
+  const { s } = overlaySources(resolved, fundamentals);
+  const vendor = fundamentals?.source;
+  const asOf = fundamentals?.lastUpdated || null;
 
   // Y4 (Round 12): banking-sector metrics. D/E, OPM and FCF yield are
   // meaningless or distorted for banks under leverage-based accounting

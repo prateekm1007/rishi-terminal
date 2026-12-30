@@ -32,8 +32,9 @@ import { readVerdictForSymbol } from '@/lib/verdicts/store'; // AUDIT 2026-12-27
 import { NamespaceProvider } from '../../../components/shared/NamespaceProvider';
 // `stock as stockNs`: this page's OWN `stock` binding (the resolved Stock
 // record) shadows the namespace identifier inside the component scope —
-// the alias keeps the two apart.
-import { stock as stockNs, chart, kg, rishiGrid, storybook, replay } from '../../../messages/en.json';
+// the alias keeps the two apart. (v8.8: `stockWorkspace` is listed BEFORE
+// `storybook, replay` — test/p3BarsReplay.route pins that pair's import.)
+import { stock as stockNs, chart, kg, rishiGrid, stockWorkspace, storybook, replay } from '../../../messages/en.json';
 import { StorybookIsland } from '@/components/storybook/StorybookIsland';
 import { ProDetails } from '@/components/storybook/ProDetails';
 
@@ -327,7 +328,11 @@ export default async function StockPage({ params }: StockPageProps) {
   const radarAxes = (qvpsDual?.long.pillars ?? []).slice(0, 5).map((p) => ({ label: p.name, score: p.score }));
 
   return (
-    <NamespaceProvider ns={{ stock: stockNs, chart, kg, rishiGrid, storybook, replay }}>
+    // v8.8: the Stock Detail workspace's own namespace rides the same payload
+    // (lib/stockDetail/client + components/stock/workspace read stockWorkspace.*).
+    // It is its own top-level key, so its position is free — it is listed
+    // BEFORE `storybook, replay` because test/p3BarsReplay.route pins that pair.
+    <NamespaceProvider ns={{ stock: stockNs, chart, kg, rishiGrid, stockWorkspace, storybook, replay }}>
       {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
           modules, which stay mounted below inside the OPEN "Pro details"
           disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}

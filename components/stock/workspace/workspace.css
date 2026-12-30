@@ -1,0 +1,512 @@
+/* components/stock/workspace/workspace.css — v8.8 chart-first Stock Detail
+ * workspace (founder order). Scoped under `.sdw` (Stock Detail workspace) so
+ * nothing here touches the shell or another page. Tokens only (theme-aware:
+ * emerald/saffron, light/dark); no hard-coded surface colours.
+
+ * Spec §09: 1440 — full chart-first layout with a compact companion rail;
+ *          ≤ ~1100px — the rail stacks BELOW the chart; tables scroll inside
+ *          their own wrappers (no document-level horizontal overflow);
+ *          ≤ 600px — ≥44×44px targets for primary controls; visible focus on
+ *          every interactive element; keyboard operation never needs hover. */
+
+.sdw {
+  /* clears the sticky shell header (52px) + its sub-tab row (46px) */
+  --sdw-sticky-top: 100px;
+  --sdw-radius: 12px;
+  min-width: 0;
+  overflow-x: clip;
+  color: var(--text-primary);
+}
+.sdw *,
+.sdw *::before,
+.sdw *::after { box-sizing: border-box; }
+.sdw :is(button, a, select, input, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Zone A · identity & quote header ─────────────────────────────────── */
+.sdw-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font: 500 11px/1.5 var(--font-mono);
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin: 4px 0 10px;
+}
+.sdw-breadcrumb a { color: var(--accent); text-decoration: underline; }
+.sdw-breadcrumb .sdw-crumb-here { color: var(--text-secondary); }
+
+.sdw-identity { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 14px; margin: 0 0 6px; }
+.sdw-identity h1 {
+  font: 700 26px/1.15 var(--font-serif);
+  color: var(--text-primary);
+  letter-spacing: 0.01em;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sdw-symbol {
+  font: 700 12px/1.4 var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-bg);
+  border-radius: 6px;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+.sdw-meta {
+  font: 500 12px/1.5 var(--font-mono);
+  color: var(--text-muted);
+  margin: 0 0 12px;
+}
+.sdw-meta b { color: var(--text-secondary); font-weight: 600; }
+
+.sdw-quote {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 1fr);
+  gap: 12px 24px;
+  align-items: start;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--sdw-radius);
+  padding: 16px 18px;
+  /* CLS reservation: the quote block has a FIXED height so the late-arriving
+     bundle can never grow it and push the chart down. */
+  min-height: 196px;
+}
+
+/* ── lazy blocks: reserved frames (bundle budget — see StockPageClient) ──
+   The quote block and the rail are loaded lazily: before their chunk lands
+   these placeholders hold exactly the frame they will occupy, and the REAL
+   blocks carry the same min-heights, so nothing below them moves. The numbers
+   are measured on a populated page (TCS, en): quote block 196px at 1440, 281px
+   stacked above 600px, 304px at 600 and 397px at 390; rail 660px at 1440 (the
+   chart column, 889px, governs that row), 628px stacked above 600px, 812px at
+   600 and below. A record with less to show (a bank: no D/E) keeps the frame. */
+.sdw-quote--reserved { min-height: 196px; }
+.sdw-rail--reserved { min-height: 628px; }
+.sdw-price-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.sdw-ltp {
+  font: 700 36px/1 var(--font-mono);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  min-width: 0;
+}
+.sdw-chg { font: 700 13px/1.4 var(--font-mono); font-variant-numeric: tabular-nums; }
+.sdw-chg.pos { color: var(--accent); }
+.sdw-chg.neg { color: var(--neg-fg); }
+.sdw-chg.flat { color: var(--text-secondary); }
+.sdw-kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 10px 0 0; font: 500 12px/1.5 var(--font-mono); }
+.sdw-kv dt { color: var(--text-muted); }
+.sdw-kv dd { margin: 0; color: var(--text-primary); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.sdw-note { font: 400 11.5px/1.5 var(--font-sans); color: var(--text-muted); margin: 8px 0 0; }
+.sdw-note--warn { color: var(--warn-fg); }
+.sdw-state-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; }
+
+/* 52-week gauge: the label and the pin read ONE range_position_pct */
+.sdw-range { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sdw-range-head { display: flex; justify-content: space-between; gap: 8px; font: 500 11px/1.4 var(--font-mono); color: var(--text-muted); }
+.sdw-range-pos { color: var(--text-primary); font-weight: 700; font-variant-numeric: tabular-nums; }
+.sdw-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+.sdw-pin {
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 18px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg-surface);
+  transform: translate(-50%, -50%);
+}
+.sdw-range-foot { display: flex; justify-content: space-between; gap: 8px; font: 500 11px/1.4 var(--font-mono); color: var(--text-muted); }
+.sdw-range-foot b { color: var(--text-secondary); font-weight: 600; }
+
+/* ── Zone B + Zone C · chart workspace with the compact rail ─────────── */
+.sdw-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(280px, 0.9fr);
+  gap: 14px;
+  align-items: start;
+  margin-top: 16px;
+}
+.sdw-chart-card,
+.sdw-rail section {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--sdw-radius);
+  min-width: 0;
+}
+.sdw-chart-card { scroll-margin-top: 124px; }
+.sdw-chart-frame { position: relative; width: 100%; height: 560px; }
+.sdw-chart-fallback {
+  height: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  font: 500 12px/1.6 var(--font-mono);
+  color: var(--text-muted);
+}
+.sdw-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.sdw-toolbar-group { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.sdw-toolbar-label { font: 600 10px/1.4 var(--font-mono); letter-spacing: 0.1em; color: var(--text-muted); text-transform: uppercase; }
+.sdw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font: 600 12px/1.2 var(--font-mono);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+.sdw-btn:hover { color: var(--text-primary); border-color: var(--accent-border); }
+.sdw-btn[aria-pressed="true"],
+.sdw-btn[aria-checked="true"] {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+.sdw-btn[aria-disabled="true"] { opacity: 0.6; cursor: not-allowed; }
+.sdw-btn--icon { min-width: 34px; padding: 4px 8px; }
+
+.sdw-hud {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px 16px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border-subtle);
+  font: 500 11.5px/1.4 var(--font-mono);
+}
+.sdw-hud > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sdw-hud dt { color: var(--text-muted); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+.sdw-hud dd { margin: 0; color: var(--text-primary); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.sdw-hud .pos { color: var(--accent); }
+.sdw-hud .neg { color: var(--neg-fg); }
+
+.sdw-a11y-table { padding: 8px 14px 12px; }
+.sdw-a11y-table summary {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font: 600 12px/1.4 var(--font-mono);
+  color: var(--accent);
+  list-style: none;
+}
+.sdw-a11y-table summary::-webkit-details-marker { display: none; }
+.sdw-a11y-table summary::before { content: "▸"; margin-right: 6px; }
+.sdw-a11y-table[open] summary::before { content: "▾"; }
+.sdw-inspect { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; font: 500 12px/1.5 var(--font-mono); }
+.sdw-inspect-output { flex: 1 1 240px; color: var(--text-secondary); min-width: 0; }
+.sdw-inspect-output b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.sdw-table-wrap { overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: 8px; }
+.sdw-table { width: 100%; border-collapse: collapse; font: 500 11.5px/1.4 var(--font-mono); white-space: nowrap; }
+.sdw-table caption { text-align: left; padding: 8px 10px; color: var(--text-muted); font: 500 11px/1.4 var(--font-sans); white-space: normal; }
+.sdw-table th,
+.sdw-table td { padding: 6px 10px; border-bottom: 1px solid var(--border-subtle); text-align: right; font-variant-numeric: tabular-nums; }
+.sdw-table th:first-child,
+.sdw-table td:first-child { text-align: left; }
+.sdw-table thead th { color: var(--text-muted); font-weight: 600; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+.sdw-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border-subtle);
+  font: 400 10.5px/1.5 var(--font-sans);
+  color: var(--text-muted);
+}
+.sdw-foot a { color: var(--accent); text-decoration: underline; }
+.sdw-warn { color: var(--warn-fg); }
+.sdw-evidence-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 14px 12px; }
+.sdw-table tr.sdw-target-row { background: var(--accent-bg); font-weight: 700; }
+
+/* ── Zone C · compact right rail ─────────────────────────────────────── */
+.sdw-rail { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 628px; }
+.sdw-rail section { padding: 12px 14px; }
+.sdw-rail h2 {
+  font: 700 10.5px/1.4 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 8px;
+}
+.sdw-rail-list { display: flex; flex-direction: column; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.sdw-rail-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  font: 500 12.5px/1.4 var(--font-sans);
+  cursor: pointer;
+  text-align: left;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.sdw-rail-item:hover { background: var(--bg-elevated); border-color: var(--border-subtle); }
+.sdw-rail-item .sdw-val { font: 700 13px/1.3 var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sdw-rail-item .sdw-val.pos { color: var(--accent); }
+.sdw-rail-item .sdw-val.neg { color: var(--neg-fg); }
+.sdw-rail-item .sdw-word { font: 500 11px/1.3 var(--font-sans); color: var(--text-muted); margin-left: 6px; }
+.sdw-rail-item .sdw-empty { color: var(--text-muted); }
+.sdw-rail-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; padding: 4px 8px; }
+.sdw-rail-row .sdw-label { font: 500 12.5px/1.4 var(--font-sans); color: var(--text-primary); }
+.sdw-rail-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.sdw-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font: 700 11.5px/1.2 var(--font-mono);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.sdw-link:hover { border-color: var(--accent); }
+.sdw-link--ghost { background: transparent; border-color: var(--border-subtle); color: var(--text-secondary); }
+.sdw-link--ghost:hover { color: var(--text-primary); border-color: var(--accent-border); }
+.sdw-verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 6px; }
+.sdw-verdict > div { padding: 8px; border: 1px solid var(--border-subtle); border-radius: 8px; min-width: 0; }
+.sdw-verdict .sdw-label { font: 500 10.5px/1.4 var(--font-sans); color: var(--text-muted); }
+.sdw-verdict .sdw-val { font: 700 18px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ── Zone D · single-scroll research area with the scroll-aware anchor bar ── */
+.sdw-anchorbar {
+  position: sticky;
+  top: var(--sdw-sticky-top);
+  z-index: 20;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 8px 0;
+  margin-top: 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-canvas, var(--bg-void)) 94%, transparent);
+  backdrop-filter: blur(8px);
+}
+.sdw-anchor {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font: 600 11.5px/1.3 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+.sdw-anchor .sdw-n { font: 700 10px/1 var(--font-mono); color: var(--text-muted); }
+.sdw-anchor:hover { border-color: var(--accent); color: var(--text-primary); }
+.sdw-anchor[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg-surface); }
+.sdw-anchor[aria-current="true"] .sdw-n { color: var(--bg-surface); }
+
+.sdw-section {
+  scroll-margin-top: 124px;
+  margin-top: 18px;
+  padding-top: 4px;
+  min-width: 0;
+}
+.sdw-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--border-subtle);
+}
+.sdw-section-head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 18px/1.3 var(--font-serif);
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+.sdw-section-head .sdw-n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font: 700 11px/1 var(--font-mono);
+}
+.sdw-section-body { min-width: 0; overflow-x: clip; }
+.sdw-section-body :is(table) { max-width: 100%; }
+.sdw-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+.sdw-evidence-table { width: 100%; border-collapse: collapse; font: 500 12px/1.45 var(--font-mono); }
+.sdw-evidence-table th,
+.sdw-evidence-table td { padding: 7px 8px; border-bottom: 1px solid var(--border-subtle); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.sdw-evidence-table th { color: var(--text-muted); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+.sdw-evidence-table td:nth-child(2) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ── the shared Evidence Drawer's record view (inside components/v81/Drawer) ── */
+.sdw-drawer h3 { font: 700 13px/1.4 var(--font-sans); margin: 14px 0 6px; overflow-wrap: anywhere; }
+.sdw-drawer .sdw-dv { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 700 16px/1.3 var(--font-mono); font-variant-numeric: tabular-nums; }
+.sdw-dims { margin: 6px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font: 400 12px/1.5 var(--font-sans); }
+.sdw-dims dt { color: var(--text-muted); }
+.sdw-dims dd { margin: 0; color: var(--text-primary); overflow-wrap: anywhere; }
+.sdw-dims .sdw-nd { color: var(--text-muted); font-style: italic; }
+.sdw-drawer ul.sdw-lim { margin: 6px 0 0 18px; font: 400 11.5px/1.5 var(--font-sans); color: var(--text-muted); }
+
+.sdw-page-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  font: 500 11px/1.5 var(--font-mono);
+  color: var(--text-muted);
+}
+
+/* ── Tablet: the rail stacks BELOW the chart (≤ ~1100px) ─────────────── */
+@media (max-width: 1100px) {
+  .sdw-hero { grid-template-columns: minmax(0, 1fr); }
+  .sdw-quote { grid-template-columns: minmax(0, 1fr); }
+  .sdw-quote,
+  .sdw-quote--reserved { min-height: 281px; }
+  /* stacked, the rail sits between the chart and the research area: hold its frame */
+  .sdw-rail,
+  .sdw-rail--reserved { min-height: 628px; }
+}
+@media (max-width: 820px) {
+  .sdw-2col { grid-template-columns: minmax(0, 1fr); }
+  .sdw-chart-frame,
+  .sdw-chart-fallback { height: 440px; }
+}
+
+/* ── Mobile (≤ 600px): 44×44px targets, nothing depends on hover ───────── */
+@media (max-width: 600px) {
+  .sdw-identity h1 { font-size: 22px; }
+  .sdw-ltp { font-size: 28px; }
+  .sdw-chart-frame,
+  .sdw-chart-fallback { height: 360px; }
+  .sdw-btn,
+  .sdw-anchor,
+  .sdw-link,
+  .sdw-rail-item,
+  .sdw-rail-row .sdw-link,
+  .sdw-a11y-table summary {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .sdw-a11y-table summary { padding: 10px 6px; }
+  .sdw-rail-item { padding: 8px; }
+  .sdw-verdict { grid-template-columns: minmax(0, 1fr); }
+  .sdw-anchorbar { top: var(--sdw-sticky-top); }
+  .sdw-section-head h2 { font-size: 16px; }
+  /* 44px targets make both lazy blocks taller (measured at 600: 304 / 812) */
+  .sdw-quote,
+  .sdw-quote--reserved { min-height: 304px; }
+  .sdw-rail,
+  .sdw-rail--reserved { min-height: 812px; }
+}
+@media (max-width: 480px) {
+  /* the narrowest phones wrap the quote block further (measured at 390: 397) */
+  .sdw-quote,
+  .sdw-quote--reserved { min-height: 397px; }
+}
+
+/* ── small shared bits ─────────────────────────────────────────────────── */
+.sdw-head { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0 0 14px; }
+.sdw-lim { margin: 6px 0 0 16px; font: 400 11px/1.5 var(--font-sans); color: var(--text-muted); }
+.sdw-lim li { overflow-wrap: anywhere; }
+.sdw .sdw-word { font: 500 11px/1.3 var(--font-sans); color: var(--text-muted); margin-left: 6px; overflow-wrap: anywhere; }
+
+/* The knowledge-graph floating button (verdict content — only when verdicts are allowed) */
+.sdw-kg-btn {
+  position: fixed;
+  bottom: 32px;
+  right: 32px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 60px;
+  min-height: 60px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent), var(--warn-fg));
+  color: var(--bg-surface);
+  font: 700 9px/1.2 var(--font-mono);
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow: var(--shadow-2);
+  transition: transform var(--duration-base) var(--ease-smooth), box-shadow var(--duration-base) var(--ease-smooth);
+}
+.sdw-kg-btn:hover { transform: scale(1.06); box-shadow: var(--shadow-3); }
+@media (max-width: 600px) {
+  .sdw-kg-btn { bottom: 20px; right: 16px; min-width: 44px; min-height: 44px; }
+}
+
+/* Visually hidden, available to assistive technology (the chart column's heading) */
+.sdw .sdw-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* `#stock-chart` is a scroll target (legacy ?tab=technicals): land clear of the sticky header */
+.sdw-chart-col { min-width: 0; scroll-margin-top: 124px; }

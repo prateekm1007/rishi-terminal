@@ -24,17 +24,13 @@ export function subTabsForPath(pathname: string): ShellSubTab[] {
     return MARKETS_TABS;
   }
   if (pathname.startsWith("/stock/")) {
-    const base = pathname.split("?")[0];
-    return [
-      { href: `${base}?tab=overview`, label: "Overview" },
-      { href: `${base}?tab=fundamentals`, label: "Fundamentals & Consensus" },
-      { href: `${base}?tab=technicals`, label: "Technicals" },
-      { href: `${base}?tab=price-action`, label: "Price Action & Indicators" },
-      { href: `${base}?tab=wisdom`, label: "Rishi Wisdom" },
-      { href: `${base}?tab=chat`, label: "Chat" },
-      { href: `${base}?tab=evidence`, label: "Evidence" },
-      { href: `${base}?tab=peers`, label: "Peers" },
-    ];
+    // v8.8 chart-first Stock Detail workspace (founder order): the stock
+    // page is ONE page with four zones and its own scroll-aware anchor bar,
+    // so the shell strip no longer repeats eight section pills. Spec §05
+    // ("no duplicate global shell", "Back to Screener"): the strip is ONE
+    // link to the screener. Legacy `?tab=` links still resolve inside the
+    // workspace (lib/stockDetail/client/anchors.ts maps them to anchors).
+    return [{ href: "/stocks", label: "Screener" }];
   }
   if (pathname === "/lab" || pathname.startsWith("/lab")) {
     return [

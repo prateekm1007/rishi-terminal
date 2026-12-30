@@ -1,0 +1,10 @@
+### Playwright against the BASELINE build (main @ 6c1c6ca7, /tmp/v88_stock_detail/main-src) on port 3214 — 2026-12-30T18:42:18Z
+  1) test/smoke/a8-presentation.spec.ts:33:7 › INT-A8-PRES fixture route — the shared presentation, computed › badges are a grouped pill row with no default bullets; sections and titles carry th
+    Error: expect(locator).toBeVisible() failed
+  2) test/smoke/a8-presentation.spec.ts:83:7 › INT-A8-PRES fixture route — the shared presentation, computed › the prose fields are visible labelled content: Summary / Why it matters / What chan
+    Error: expect(locator).toBeVisible() failed
+  3) test/smoke/evidence-fixtures.spec.ts:12:7 › evidence-fixtures route (A8) › renders every closed state over the canned fixtures 
+  4) test/smoke/evidence-fixtures.spec.ts:83:7 › evidence-fixtures route (A8) › the D3 affordance mount: idle contract, honest refusal, never answered 
+    Error: expect(locator).toHaveCount(expected) failed
+  4 failed
+  10 passed (49.5s)

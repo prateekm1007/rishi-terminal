@@ -26,7 +26,11 @@ const COLORS = {
   fii: "var(--info-cyan)",
   dii: "var(--warn-fg)",
   public: "#71717A",
-  cardBg: "rgba(15,23,42,0.6)",
+  // v8.8: the same surface as QuarterlyChart. On the single-scroll research page
+  // its "LIVE" pill composited to #d6edde over the old value — 4.44:1 against
+  // --accent #047857, below WCAG AA's 4.5:1 (axe a11y-wcag); over --bg-surface
+  // it composites to ~4.9:1.
+  cardBg: "var(--bg-surface)",
   border: "rgba(255,255,255,0.06)",
   textPrimary: "var(--text-primary)",
   textMuted: "var(--text-secondary)",
@@ -131,7 +135,15 @@ export function ShareholdingChart({ symbol, refreshMs = 3_600_000 }: Props) {
                   minWidth: seg.value > 3 ? undefined : 0,
                 }}
               >
-                {seg.value > 12 ? `${seg.value.toFixed(0)}%` : ""}
+                {seg.value > 12 ? (
+                  // v8.8: the label carries its own surface. Bare white on the promoter
+                  // green (#10B981) measured 2.53:1 once this chart rendered on the
+                  // single-scroll page (axe a11y-wcag); white on near-black reads
+                  // ≥ 4.5:1 over EVERY segment colour, in every theme.
+                  <span style={{ padding: "1px 6px", borderRadius: 8, background: "rgba(3, 10, 7, 0.82)", color: "#ffffff", lineHeight: "14px" }}>
+                    {seg.value.toFixed(0)}%
+                  </span>
+                ) : null}
               </div>
             ))}
           </div>

@@ -15,7 +15,7 @@ rewritten (append a dated line under "Changes").
 | Layer | Fact | Evidence |
 |---|---|---|
 | Application | AWS ECS Express Mode, `ap-southeast-2`; `deploy-aws-ecs` on push to `main` is the only production deploy path (FD-34) | last 30 `deploy-aws-ecs` runs on `main`: **30 success / 30** |
-| Rollout duration | 2 min 30 s – 3 min 30 s, start to service update | run start → `updated_at`: `f3f8cbbe` 2m30s · `58d4acf1` 3m13s · `ce863c31` 2m38s · `e2a466e3` 3m21s · `ff62376f` 3m19s · `e069eab1` 3m30s |
+| Rollout duration | workflow 2 min 30 s – 3 min 30 s; **merge → live SHA ≈ 9 min** | run start → `updated_at`: `f3f8cbbe` 2m30s · `58d4acf1` 3m13s · `ce863c31` 2m38s · `e2a466e3` 3m21s · `ff62376f` 3m19s · `e069eab1` 3m30s. End to end, measured on `a90554f1` (#671): merge 09:30:41Z → workflow success 09:34:03Z → live `/api/version` still `f3f8cbbe` until **09:39:32Z** (polled every 30 s). A green `deploy-aws-ecs` run is therefore not proof of "live" — poll `/api/version` (C6) |
 | Deploy trigger | every push to `main` rolls ECS, docs-only merges included (three such rollouts on 2026-12-30: `320eaa18`, `e2a466e3`, `58d4acf1`) — the C8 docs exemption assumed the Vercel ignored-build-step | PR #672 adds the skip filter |
 | Database | Supabase `mwkreqcbgpjqcpctwllf`, organization plan **free**; `pitr_enabled: false`, no WAL-G backups; no provider SLA | Management API `GET /v1/projects/{ref}/database/backups`, 2026-12-30 |
 | Staging database | Supabase `rishi-terminal-staging` (`gfqzlmyvlbwzvmpxsobk`), created 2026-12-30, free plan, `us-west-2` (same region as production); migrations `001…044` applied in order + security master | schema parity with production (information_schema, read-only): 46 tables / 412 columns on both, identical sets; `securities` 2593 = 2593; `symbol_history` 2697 vs 2698 (one post-populate rename row exists only in production) |
@@ -94,7 +94,7 @@ paid tiers below, not a number on this page.
 
 | Target | Value | Basis |
 |---|---|---|
-| Application tier RTO | ≤ 15 min | redeploy a known-good SHA: measured rollout 2.5–3.5 min plus detection |
+| Application tier RTO | ≤ 15 min | redeploy a known-good SHA: measured merge → live ≈ 9 min on `a90554f1` (workflow 2.5–3.5 min + ECS rollout ≈ 5.5 min), plus detection |
 | Data tier RTO | ≤ 4 h | **not measured** — the restore drill on staging is pending; this is the goal the drill is measured against |
 | RPO | ≤ 24 h | the most the platform gives today: daily backups, PITR disabled (free plan). **Recommended: ≤ 5 min via PITR — requires the Pro plan, a paid decision: `FOUNDER DECISION NEEDED`.** |
 

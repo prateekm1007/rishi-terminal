@@ -534,7 +534,7 @@ const [beta, setBeta] = useState<number | null>(null);
     <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
       {/* v8.1 B.1 Overview & What-If (locked PDF p.6–p.7): story, exact-math KPIs,
           Resilience, 4-Season, What-If Shield, X-Ray — fed by the same enriched
-          holdings + live prices as the legacy cards below. */}
+          holdings + observed prices as the legacy cards below. */}
       <OverviewB1
         holdings={enriched.map((h) => ({
           symbol: h.symbol,

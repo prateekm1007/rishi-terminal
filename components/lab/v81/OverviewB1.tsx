@@ -9,7 +9,7 @@
  *   Persisted) → X-Ray 3×3 stress grid.
  *
  * Every number comes from lib/lab/* (money, returns, resilience, whatIf,
- * stressScenarios) fed by the real holdings + live prices the Overview tab
+ * stressScenarios) fed by the real holdings + observed prices the Overview tab
  * already loads. Missing inputs stay missing (— / Insufficient Data); a
  * hypothetical scenario never touches the saved portfolio.
  */

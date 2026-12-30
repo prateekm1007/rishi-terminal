@@ -10,6 +10,14 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+// The proxy's session refresh is irrelevant to the legacy-host rule (it
+// runs first); a signed-out stub keeps the function testable without env.
+vi.mock("@supabase/ssr", () => ({
+  createServerClient: () => ({
+    auth: { getUser: async () => ({ data: { user: null } }) },
+  }),
+}));
+
 const ECS_ORIGIN = "https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws";
 const LEGACY = "rishi-terminal.vercel.app";
 
@@ -72,14 +80,83 @@ describe("FD-34 — one canonical origin", () => {
     expect(urls.some((u) => u.includes("vercel.app"))).toBe(false);
   });
 
-  it("vercel.json 301-redirects the legacy production host to the canonical origin, except /api/ paths", () => {
-    const v = JSON.parse(readFileSync("vercel.json", "utf8")) as { redirects?: Array<Record<string, unknown>> };
-    const r = (v.redirects ?? []).find((x) => JSON.stringify(x.has ?? []).includes(LEGACY));
-    expect(r, "no redirect for the legacy production host").toBeTruthy();
-    expect(r!.permanent).toBe(true);
-    expect(r!.source).toBe("/(.*)");
-    expect(r!.destination).toBe(`${ECS_ORIGIN}/$1`);
-    // ingestion/cron endpoints keep working on the legacy host during the transition
-    expect(JSON.stringify(r!.missing ?? [])).toContain("/api/");
+  // ── Legacy-host redirect (the second half of FD-34) ──────────────────
+  //
+  // FAIL-FIRST on the first #670 attempt (merged f3f8cbbe): its rule lived
+  // in vercel.json as `missing: [{ type: "path", value: "/api/(.*)" }]`.
+  // Vercel's published schema (openapi.vercel.sh → redirects.items
+  // .properties.has/missing.items.anyOf) admits only `host` (+`value`) and
+  // `header`/`cookie`/`query` (+`key`); a `path` matcher does not exist
+  // there. Vercel rejected the configuration at deployment creation
+  // ("Deployment has failed" 1 s after the push, deployment 8953520445), the
+  // legacy host kept serving a stale build and main's production deployment
+  // was red. Two guards follow: the config is validated against that
+  // matcher vocabulary, and the rule itself moved into proxy.ts via a pure
+  // function that CAN be tested here.
+  const VERCEL_MATCHER_TYPES = ["host", "header", "cookie", "query"] as const;
+
+  it("vercel.json only uses matcher types Vercel's schema admits (a `path` matcher fails the whole deployment)", () => {
+    const v = JSON.parse(readFileSync("vercel.json", "utf8")) as {
+      redirects?: Array<{ has?: Array<Record<string, unknown>>; missing?: Array<Record<string, unknown>> }>;
+      rewrites?: Array<{ has?: Array<Record<string, unknown>>; missing?: Array<Record<string, unknown>> }>;
+    };
+    const items = [...(v.redirects ?? []), ...(v.rewrites ?? [])].flatMap((r) => [...(r.has ?? []), ...(r.missing ?? [])]);
+    for (const m of items) {
+      expect(VERCEL_MATCHER_TYPES, `matcher type ${(m.type as string)} is not in Vercel's schema`).toContain(m.type);
+      if (m.type === "host") expect(typeof m.value, "host matcher needs a value").toBe("string");
+      else expect(typeof m.key, `${String(m.type)} matcher needs a key`).toBe("string");
+    }
+    // Positive control: the vocabulary itself is the one the schema lists.
+    expect(VERCEL_MATCHER_TYPES).not.toContain("path");
+  });
+
+  it("the legacy production host permanently redirects to the canonical origin, path and query preserved", async () => {
+    const { legacyHostRedirect, LEGACY_HOST } = await import("../lib/seo/legacyHost");
+    expect(LEGACY_HOST).toBe(LEGACY);
+    expect(legacyHostRedirect({ host: LEGACY, pathname: "/", search: "" })).toBe(`${ECS_ORIGIN}/`);
+    expect(legacyHostRedirect({ host: LEGACY, pathname: "/stocks", search: "" })).toBe(`${ECS_ORIGIN}/stocks`);
+    expect(legacyHostRedirect({ host: LEGACY, pathname: "/stock/RELIANCE", search: "?tab=evidence" })).toBe(
+      `${ECS_ORIGIN}/stock/RELIANCE?tab=evidence`,
+    );
+    // host matching is case-insensitive (HTTP host names are)
+    expect(legacyHostRedirect({ host: "RISHI-Terminal.Vercel.App", pathname: "/lab" })).toBe(`${ECS_ORIGIN}/lab`);
+  });
+
+  it("CONTROL — /api routes on the legacy host pass through (a redirect is never an API response), and no other host redirects", async () => {
+    const { legacyHostRedirect } = await import("../lib/seo/legacyHost");
+    expect(legacyHostRedirect({ host: LEGACY, pathname: "/api/prices", search: "?symbols=RELIANCE" })).toBeNull();
+    expect(legacyHostRedirect({ host: LEGACY, pathname: "/api", search: "" })).toBeNull();
+    expect(legacyHostRedirect({ host: "ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws", pathname: "/" })).toBeNull();
+    expect(legacyHostRedirect({ host: "localhost:3000", pathname: "/" })).toBeNull();
+    expect(legacyHostRedirect({ host: null, pathname: "/" })).toBeNull();
+  });
+
+  it("proxy.ts applies the legacy-host redirect first, before any session work (a 308, not a vercel.json rule)", () => {
+    const src = readFileSync("proxy.ts", "utf8");
+    const call = src.indexOf("legacyHostRedirect({");
+    const session = src.indexOf("createServerClient(");
+    expect(call, "proxy.ts does not call legacyHostRedirect").toBeGreaterThan(-1);
+    expect(session, "proxy.ts no longer creates the Supabase server client").toBeGreaterThan(-1);
+    expect(call, "the legacy-host redirect must run before the session refresh").toBeLessThan(session);
+    expect(src).toMatch(/NextResponse\.redirect\(\s*legacyTarget\s*,\s*308\s*\)/);
+  });
+
+  it("the real proxy() answers the legacy host with a 308 to the canonical origin (Host header as a server sets it)", async () => {
+    const { proxy } = await import("@/proxy");
+    const { NextRequest } = await import("next/server");
+    const get = (host: string, path: string) =>
+      proxy(new NextRequest(`https://${host}${path}`, { headers: { host } }));
+    const page = await get(LEGACY, "/lab?tab=compare");
+    expect(page.status).toBe(308);
+    expect(page.headers.get("location")).toBe(`${ECS_ORIGIN}/lab?tab=compare`);
+    const home = await get(LEGACY, "/");
+    expect(home.status).toBe(308);
+    expect(home.headers.get("location")).toBe(`${ECS_ORIGIN}/`);
+    // CONTROL: an API route on the legacy host is never a redirect …
+    const api = await get(LEGACY, "/api/prices?symbols=RELIANCE");
+    expect(api.headers.get("location")).toBeNull();
+    // … and the canonical host itself is untouched.
+    const own = await get(new URL(ECS_ORIGIN).host, "/lab?tab=compare");
+    expect(own.headers.get("location")).toBeNull();
   });
 });

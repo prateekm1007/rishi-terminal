@@ -1,0 +1,45 @@
+# GET /api/version
+{"sha":"3a097c9d68a414a37eed084ff37d31a51ef30c44","shaSource":"VERCEL_GIT_COMMIT_SHA","host":"aws-ecs","now":"2026-12-29T23:42:17.188Z","node":"v22.24.0"}
+
+# scripts/dots_probe.mjs — 7 routes x 1280/390/375/360/320 after #658
+/crypto/BTC        desktop dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0 · Dominance 55.29%
+/crypto/BTC        390px   dots=9 (data-dots=9) kinds=1h/7l/1e size=24 minGap=29.55px [high/low 30x10] axe: target-size nodes=0 inShell=0 · contrast inShell=0 · Dominance 55.29%
+/crypto/BTC        375px   dots=9 (data-dots=9) kinds=1h/7l/1e size=24 minGap=28.11px [high/low 28x9] axe: target-size nodes=0 inShell=0 · contrast inShell=0 · Dominance 55.29%
+/crypto/BTC        360px   dots=9 (data-dots=9) kinds=1h/7l/1e size=24 minGap=26.66px [high/low 27x9] axe: target-size nodes=0 inShell=0 · contrast inShell=0 · Dominance 55.29%
+/crypto/BTC        320px   dots=8 (data-dots=8) kinds=0h/7l/1e size=24 minGap=25.53px [low/event 26x2] axe: target-size nodes=0 inShell=0 · contrast inShell=0 · Dominance 55.29%
+/crypto/ETH        desktop dots=10 (data-dots=10) kinds=2h/6l/2e size=24 minGap=44.52px [low/low 11x45] axe: target-size nodes=0 inShell=0 · contrast inShell=0 · Dominance 10.74%
+/crypto/ETH        390px   dots=9 (data-dots=9) kinds=3h/5l/1e size=24 minGap=26.00px [high/high 26x14] axe: target-size nodes=0 inShell=0 · contrast inShell=0 · Dominance 10.74%
+/crypto/ETH        375px   dots=9 (data-dots=9) kinds=3h/5l/1e size=24 minGap=25.02px [low/high 3x25] axe: target-size nodes=0 inShell=0 · contrast inShell=0 · Dominance 10.74%
+/crypto/ETH        360px   dots=9 (data-dots=9) kinds=3h/5l/1e size=24 minGap=26.38px [low/low 13x26] axe: target-size nodes=0 inShell=0 · contrast inShell=0 · Dominance 10.74%
+/crypto/ETH        320px   dots=9 (data-dots=9) kinds=2h/6l/1e size=24 minGap=25.83px [low/low 26x15] axe: target-size nodes=0 inShell=0 · contrast inShell=0 · Dominance 10.74%
+/crypto/SOL        desktop dots=9 (data-dots=9) kinds=4h/4l/1e size=24 minGap=30.61px [low/high 6x31] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/crypto/SOL        390px   dots=9 (data-dots=9) kinds=3h/5l/1e size=24 minGap=27.58px [high/high 28x2] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/crypto/SOL        375px   dots=9 (data-dots=9) kinds=3h/5l/1e size=24 minGap=26.23px [high/high 26x2] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/crypto/SOL        360px   dots=9 (data-dots=9) kinds=2h/6l/1e size=24 minGap=25.19px [low/high 4x25] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/crypto/SOL        320px   dots=9 (data-dots=9) kinds=2h/6l/1e size=24 minGap=25.83px [low/event 26x1] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/forex/EURUSD      desktop dots=2 (data-dots=2) kinds=1h/1l/0e size=24 minGap=179.84px [high/low 180x171] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/forex/EURUSD      390px   dots=2 (data-dots=2) kinds=1h/1l/0e size=24 minGap=68.45px [high/low 68x65] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/forex/EURUSD      375px   dots=2 (data-dots=2) kinds=1h/1l/0e size=24 minGap=65.09px [high/low 65x61] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/forex/EURUSD      360px   dots=2 (data-dots=2) kinds=1h/1l/0e size=24 minGap=61.73px [high/low 62x58] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/forex/EURUSD      320px   dots=2 (data-dots=2) kinds=1h/1l/0e size=24 minGap=52.78px [high/low 53x50] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/commodities/GOLD  desktop dots=1 (data-dots=1) kinds=1h/0l/0e size=24 minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/commodities/GOLD  390px   dots=2 (data-dots=2) kinds=1h/0l/1e size=24 minGap=195.55px [high/event 196x89] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/commodities/GOLD  375px   dots=2 (data-dots=2) kinds=1h/0l/1e size=24 minGap=185.98px [high/event 186x84] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/commodities/GOLD  360px   dots=2 (data-dots=2) kinds=1h/0l/1e size=24 minGap=176.39px [high/event 176x80] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/commodities/GOLD  320px   dots=2 (data-dots=2) kinds=1h/0l/1e size=24 minGap=150.83px [high/event 151x68] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/stock/RELIANCE    desktop dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/stock/RELIANCE    390px   dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/stock/RELIANCE    375px   dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/stock/RELIANCE    360px   dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/stock/RELIANCE    320px   dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/bonds/IN10YS      desktop dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/bonds/IN10YS      390px   dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/bonds/IN10YS      375px   dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/bonds/IN10YS      360px   dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+/bonds/IN10YS      320px   dots=0 (data-dots=0) kinds=0h/0l/0e size= minGap=— [] axe: target-size nodes=0 inShell=0 · contrast inShell=0
+DOTS_PROBE_PASS (smallest gap 25px across routes × both viewports)
+
+# BTC desktop recheck
+BTC desktop wait=3500ms → {"dots":10,"declared":"10","empty":null,"tf":"1M"}
+BTC desktop wait=9000ms → {"dots":10,"declared":"10","empty":null,"tf":"1M"}
+BTC desktop wait=15000ms → {"dots":10,"declared":"10","empty":null,"tf":"1M"}

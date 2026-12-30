@@ -58,8 +58,8 @@ export const FOOTER_STRIP_COLORS = {
   // V3 light default: dark slate on the elevated canvas clears 4.5:1.
   // The previous #94A3B8-on-#070B14 pair was AA on the dark-only UI and
   // fails once --text-secondary remaps to a dark slate.
-  background: '#F8FAFC',
-  text: '#334155',
+  background: 'var(--bg-elevated)',
+  text: 'var(--text-secondary)',
 } as const;
 
 export function LegalDisclaimer() {

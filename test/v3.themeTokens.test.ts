@@ -47,14 +47,14 @@ describe("V3 semantic theme tokens", () => {
       expect(css).toContain(preset === "emerald-light" ? "--accent: #047857" : `[data-theme="${preset}"]`);
     }
     expect(css).toContain("--bg-canvas: #f4f7f5"); // V8.1 Master Storybook canvas
-    expect(css).toContain("--warn-fg: #a54a07"); // V8.1: AA on the elevated surface
+    expect(css).toContain("--warn-fg: #92400e"); // original value kept: AA even at the banner's 85% text opacity
     expect(css).toContain("--accent: #047857");
   });
 
   it("keeps accent and warn as different tokens", () => {
     expect(css).toMatch(/--accent:\s*#047857/);
-    expect(css).toMatch(/--warn-fg:\s*#a54a07/);
-    expect("#047857").not.toBe("#a54a07");
+    expect(css).toMatch(/--warn-fg:\s*#92400e/);
+    expect("#047857").not.toBe("#92400e");
   });
 
   for (const preset of THEME_PRESETS) {

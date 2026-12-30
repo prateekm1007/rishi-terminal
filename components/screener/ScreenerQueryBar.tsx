@@ -201,7 +201,7 @@ export function ScreenerQueryBar({ onQueryResult }: Props) {
             aria-pressed={mode === m}
             style={{
               padding: '7px 14px', border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 700,
-              background: mode === m ? 'rgba(212,175,55,0.15)' : 'rgba(15,23,42,0.6)',
+              background: mode === m ? 'var(--accent-bg)' : 'rgba(15,23,42,0.6)',
               color: mode === m ? 'var(--accent)' : 'var(--text-muted)',
             }}
           >
@@ -234,7 +234,7 @@ export function ScreenerQueryBar({ onQueryResult }: Props) {
           disabled={running || !q.trim()}
           style={{
             padding: '10px 20px', borderRadius: 10, border: 'none', cursor: 'pointer',
-            background: 'rgba(212,175,55,0.15)', outline: '1px solid rgba(212,175,55,0.4)',
+            background: 'var(--accent-bg)', outline: '1px solid var(--accent-border)',
             color: 'var(--accent)', fontSize: 12, fontWeight: 700,
             opacity: running || !q.trim() ? 0.5 : 1,
           }}

@@ -1,0 +1,7 @@
+$ npx vitest run test/v88CommodityDetail.test.ts -t '1D — a DECLARED'   (before the 1D rule: fail-first RED)
+     × 1D ships the daily-observation sections and states the declared reason on the chart-derived ones — and never asks the provider for a 1-day chart 17ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/v88CommodityDetail.test.ts > 1D — a DECLARED provider limitation, not an upstream failure (FD-37 rules 4 and 7) > 1D ships the daily-observation sections and states the declared reason on the chart-derived ones — and never asks the provider for a 1-day chart
+AssertionError: a declared limitation is a served bundle, not a 503: expected 503 to be 200 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed | 27 skipped (30)

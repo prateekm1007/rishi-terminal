@@ -1,0 +1,35 @@
+$ npx tsc --noEmit
+exit=0
+$ npx eslint <25 changed .ts/.tsx files>
+
+✖ 2 problems (0 errors, 2 warnings)
+
+exit=0
+$ npm run lint:ratchet
+ESLint ratchet: 0 errors, 217 warnings (total 217)
+Baseline: 217
+Ratchet holds. Reduce the count to lower the bar.
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+$ npm run routeAudit
+routeIntegrity: 90 filesystem routes · 128 internal hrefs scanned
+routeIntegrity: PASS — every internal link resolves to a real route
+$ npx tsx scripts/provenanceAudit.ts
+provenanceAudit (P0-05): 38 pages
+  seed: 6 · sourced: 14 · static-editorial: 0 · none: 18
+  docs/PROVENANCE.md written
+docs/PROVENANCE.md vs origin/main: byte-identical
+$ npm run verify:isr
+ISR manifest gate: PASS — / initialRevalidateSeconds=60s, /commodities initialRevalidateSeconds=60s, /stock/[symbol] template present, 898 baked stock routes (cap 60s)
+$ npm run bundle:budget
+── bundleBudget (200 kB budgets — founder-confirmed in Round-15 B4; first-load = scripts a module-capable browser downloads, nomodule polyfills excluded) ──
+/                       158.8 kB    200 kB   159.1 kB   OK  (10 scripts)
+/stocks                 160.1 kB    200 kB   162.9 kB   OK  (10 scripts)
+/stock/[symbol]         171.8 kB    200 kB   171.2 kB   OK  (12 scripts)
+Ratchet: fails on increase beyond +2 kB, and the 200 kB hard budget stays fatal alongside it (C3, founder Round 16).
+$ npm run check:branch
+  ✗ branch 'feat/v88-commodity-workspace' does not carry commit token 'v88-today-ask-hydration' (normalized 'v88todayaskhydration' not found in 'featv88commodityworkspace') — B-25: assert the branch name before committing
+$ git ls-files | grep -E '\.env'
+.env.example
+$ git diff --stat origin/main...HEAD | tail -1
+ 60 files changed, 5771 insertions(+), 84 deletions(-)

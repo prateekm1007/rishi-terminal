@@ -1,0 +1,209 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-commodity
+
+stderr | test/v88CommodityDetail.test.ts > C34/C36 — unit coherence: quote AND chart series in the SAME unit > CORN (ZC=F, quoted by Yahoo in cents): dollars in the quote, every OHLC field, the range and the indicator; factor 0.01 disclosed
+[commodityDetail/bundle] CORN: failing closed (upstream quoting currency (USX) contradicts the disclosed unit conversion)
+
+stderr | test/v88CommodityDetail.test.ts > C19 — independent references: range position, SMA(20), RSI(14) > technicals equal an independently computed SMA(20) and Wilder RSI(14) over the SAME (converted) closes
+[commodityDetail/bundle] CORN: failing closed (upstream quoting currency (USX) contradicts the disclosed unit conversion)
+
+stderr | test/v88CommodityDetail.test.ts > evidence — the 7 registry dimensions on every record, bound to the symbol > every record carries all seven dimensions plus symbol, metric_id, value, source, limitations and a registry status
+[commodityDetail/bundle] CORN: failing closed (upstream quoting currency (USX) contradicts the disclosed unit conversion)
+
+stderr | test/v88CommodityDetail.test.ts > the route — gates before any upstream call; cache headers by outcome > 200 → s-maxage=60, stale-while-revalidate=300; the symbol is canonical
+[commodityDetail/bundle] CORN: failing closed (upstream quoting currency (USX) contradicts the disclosed unit conversion)
+
+ ❯ test/v88CommodityDetail.test.ts (27 tests | 8 failed) 147ms
+   ❯ commodity instruments — the class constants and the registry (4)
+     × the cents conversion is asked of the ONE conversion function: exactly the registry's cents-quoted rows, factor 0.01, never re-listed 9ms
+   ❯ C34/C36 — unit coherence: quote AND chart series in the SAME unit (4)
+     × CORN (ZC=F, quoted by Yahoo in cents): dollars in the quote, every OHLC field, the range and the indicator; factor 0.01 disclosed 11ms
+     × C37 at the trust boundary: a meta currency that contradicts the disclosed conversion fails closed (both directions) 4ms
+   ❯ C19 — independent references: range position, SMA(20), RSI(14) (3)
+     × technicals equal an independently computed SMA(20) and Wilder RSI(14) over the SAME (converted) closes 5ms
+   ❯ C35 — freshness: DELAYED inside the observation's own session, STALE once a newer one opened, never LIVE (3)
+     × a recent observation is DELAYED; one older than the last session open is STALE; no observation time is UNAVAILABLE — and no badge is ever LIVE 2ms
+     × the bundle: a fresh print reads DELAYED everywhere, an old one STALE everywhere; Yahoo is never LIVE 2ms
+   ❯ evidence — the 7 registry dimensions on every record, bound to the symbol (1)
+     × every record carries all seven dimensions plus symbol, metric_id, value, source, limitations and a registry status 6ms
+   ❯ the route — gates before any upstream call; cache headers by outcome (3)
+     × 200 → s-maxage=60, stale-while-revalidate=300; the symbol is canonical 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/v88CommodityDetail.test.ts > commodity instruments — the class constants and the registry > the cents conversion is asked of the ONE conversion function: exactly the registry's cents-quoted rows, factor 0.01, never re-listed
+AssertionError: expected [] to deeply equal [ Array(4) ]
+
+- Expected
++ Received
+
+- [
+-   "CORN",
+-   "COTTON",
+-   "SOYBEAN",
+-   "WHEAT",
+- ]
++ []
+
+ ❯ test/v88CommodityDetail.test.ts:254:26
+    252|     const cents = COMMODITIES.filter((c) => resolveCommodityInstrument…
+    253|     // ZW WHEAT, ZC CORN, ZS SOYBEAN, CT COTTON quote in US cents (the…
+    254|     expect(cents.sort()).toEqual(["CORN", "COTTON", "SOYBEAN", "WHEAT"…
+       |                          ^
+    255|     expect(unitConversionFor("ZC=F")).toEqual({ from: "cents", to: "US…
+    256|     expect(unitConversionFor("GC=F")).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  test/v88CommodityDetail.test.ts > C34/C36 — unit coherence: quote AND chart series in the SAME unit > CORN (ZC=F, quoted by Yahoo in cents): dollars in the quote, every OHLC field, the range and the indicator; factor 0.01 disclosed
+AssertionError: expected 503 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 503
+
+ ❯ test/v88CommodityDetail.test.ts:278:28
+    276|   it("CORN (ZC=F, quoted by Yahoo in cents): dollars in the quote, eve…
+    277|     const res = await build("CORN", "1M", upstream(healthy));
+    278|     expect(res.httpStatus).toBe(200);
+       |                            ^
+    279|     const b = res.bundle;
+    280|     const f = 0.01;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  test/v88CommodityDetail.test.ts > C34/C36 — unit coherence: quote AND chart series in the SAME unit > C37 at the trust boundary: a meta currency that contradicts the disclosed conversion fails closed (both directions)
+AssertionError: expected 200 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 200
+
+ ❯ test/v88CommodityDetail.test.ts:329:34
+    327|   it("C37 at the trust boundary: a meta currency that contradicts the …
+    328|     const cornAsUsd = await build("CORN", "1M", upstream((u) => health…
+    329|     expect(cornAsUsd.httpStatus).toBe(503);
+       |                                  ^
+    330|     expect(cornAsUsd.cacheControl).toBe("no-store");
+    331|     assertNoMarketNumbers(cornAsUsd.bundle);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  test/v88CommodityDetail.test.ts > C19 — independent references: range position, SMA(20), RSI(14) > technicals equal an independently computed SMA(20) and Wilder RSI(14) over the SAME (converted) closes
+AssertionError: expected [] to have a length of 120 but got +0
+
+- Expected
++ Received
+
+- 120
++ 0
+
+ ❯ test/v88CommodityDetail.test.ts:448:22
+    446|       const b = (await build(symbol, "1M", upstream(healthy))).bundle;
+    447|       const closes = b.price_series.close;
+    448|       expect(closes).toHaveLength(120);
+       |                      ^
+    449|       const sma = b.technicals.sma20;
+    450|       expect(sma[18]).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  test/v88CommodityDetail.test.ts > C35 — freshness: DELAYED inside the observation's own session, STALE once a newer one opened, never LIVE > a recent observation is DELAYED; one older than the last session open is STALE; no observation time is UNAVAILABLE — and no badge is ever LIVE
+AssertionError: expected { status: 'DELAYED', …(2) } to deeply equal { status: 'DELAYED', …(2) }
+
+- Expected
++ Received
+
+  {
+-   "expiresAtMs": 1798671600000,
+-   "expiryMs": 49200000,
++   "expiresAtMs": 1798622401000,
++   "expiryMs": 1000,
+    "status": "DELAYED",
+  }
+
+ ❯ test/v88CommodityDetail.test.ts:502:63
+    500|
+    501|   it("a recent observation is DELAYED; one older than the last session…
+    502|     expect(commodityObservationFreshness(NOW - 600_000, NOW)).toEqual({
+       |                                                               ^
+    503|       status: "DELAYED", expiryMs: Date.parse("2026-12-30T23:00:00Z") …
+    504|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  test/v88CommodityDetail.test.ts > C35 — freshness: DELAYED inside the observation's own session, STALE once a newer one opened, never LIVE > the bundle: a fresh print reads DELAYED everywhere, an old one STALE everywhere; Yahoo is never LIVE
+AssertionError: expected 1798622401000 to be 1798671600000 // Object.is equality
+
+- Expected
++ Received
+
+- 1798671600000
++ 1798622401000
+
+ ❯ test/v88CommodityDetail.test.ts:516:53
+    514|     }
+    515|     expect(fresh.quote.observed_at).toBe(RMT * 1000);
+    516|     expect(fresh.price_series.freshness.expires_at).toBe(Date.parse("2…
+       |                                                     ^
+    517|     expect(evidenceOf(fresh, "quote.ltp").expiry).toBe(Date.parse("202…
+    518|     // Mon 28 Dec 09:00 EST — a newer session (Mon 18:00) opened witho…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  test/v88CommodityDetail.test.ts > evidence — the 7 registry dimensions on every record, bound to the symbol > every record carries all seven dimensions plus symbol, metric_id, value, source, limitations and a registry status
+AssertionError: expected { kind: 'DIRECT', lineage: null } to deeply equal { kind: 'DERIVED', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "kind": "DERIVED",
+-   "lineage": "quote.ltp − quote.previous_close",
++   "kind": "DIRECT",
++   "lineage": null,
+  }
+
+ ❯ test/v88CommodityDetail.test.ts:542:63
+    540|       expect(Array.isArray(e.limitations)).toBe(true);
+    541|     }
+    542|     expect(evidenceOf(b, "quote.absolute_change").derivation).toEqual(…
+       |                                                               ^
+    543|     expect(evidenceOf(b, "quote.percentage_change").derivation.lineage…
+    544|     expect(b.modes).toEqual(["spot", "front_month", "futures_curve"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  test/v88CommodityDetail.test.ts > the route — gates before any upstream call; cache headers by outcome > 200 → s-maxage=60, stale-while-revalidate=300; the symbol is canonical
+AssertionError: expected 503 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 503
+
+ ❯ test/v88CommodityDetail.test.ts:627:22
+    625|   it("200 → s-maxage=60, stale-while-revalidate=300; the symbol is can…
+    626|     const r = await call("corn", "tf=2Y");
+    627|     expect(r.status).toBe(200);
+       |                      ^
+    628|     expect(r.cache).toBe("s-maxage=60, stale-while-revalidate=300");
+    629|     expect(r.body.symbol).toBe("CORN");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 19 passed (27)
+   Start at  10:38:45
+   Duration  1.22s (transform 58%, import 28%, tests 13%, setup 1%)
+
+EXIT=1

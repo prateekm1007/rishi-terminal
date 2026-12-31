@@ -1,0 +1,5 @@
+/commodities/GOLD  172.8 kB (12 scripts)
+/commodities/CORN  172.8 kB (12 scripts)
+/commodities/GOLDMCX 172.8 kB (12 scripts)
+/stock/RELIANCE    171.8 kB (12 scripts)
+hard budget 200 kB (the route has no baseline entry); reference /stock/RELIANCE

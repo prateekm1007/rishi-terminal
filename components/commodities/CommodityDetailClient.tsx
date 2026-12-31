@@ -1,5 +1,27 @@
 'use client';
 
+// components/commodities/CommodityDetailClient.tsx — the /commodities/[symbol]
+// page as the v8.8.4 Commodity instrument research workspace.
+//
+// One canonical instrument per workspace (C34): the identity header names the
+// registry instrument (`.asset-ws-hero`, one <h2> with the instrument name);
+// the anchor strip (Chart · Metrics · Research · Evidence · Research Chat) is
+// the stock detail's shared AnchorNav; section 1 is the chart workspace fed by
+// the symbol bundle (/api/commodity-detail — the only surface that shows bundle
+// numbers); the former tabbed modules stay mounted, byte for byte, as the
+// Research section (nothing deleted, every pinned C35 hook kept).
+//
+// C35 (2026-12-25): the only price the header may publish is an OBSERVATION.
+// observedPrice() answers with a number for live/cached and null for
+// static/derived/unavailable, so the registry row (commodity.price) stays out
+// of the header, the 52-week maths, the cost margin and the chart — and the
+// state word travels with the number instead of being implied. A DERIVED
+// figure (the MCX rows) is shown under its own DERIVED badge only.
+//
+// v8.8.4: the identity header shows the absolute and the percent change as TWO
+// separate values (C36) and names the instrument's kind, unit, currency and
+// Yahoo continuous contract.
+
 import { useState, useEffect } from 'react';
 import { useLanguage } from '../../lib/language';
 import Link from 'next/link';
@@ -15,7 +37,15 @@ import GuruHeuristicNote from '../shared/GuruHeuristicNote';
 import SimulatedPersonaChip from '../shared/SimulatedPersonaChip';
 import type { GuruOutputType } from '../../lib/gurus/gate';
 import { guruCategory } from '../../lib/gurus/gate'; // R3: verdicts served by /api/gurus
+import { currencyForUnit, type CommodityInstrument } from '@/lib/commodityDetail/constants';
+import { CommodityWorkspaceLazy } from '@/components/commodityWorkspace/CommodityWorkspaceLazy';
+import { CommodityAnchorNav } from '@/components/commodityWorkspace/CommodityAnchorNav';
+import { CommodityEvidenceSection } from '@/components/commodityWorkspace/CommodityEvidenceSection';
+import { CommodityChatSection } from '@/components/commodityWorkspace/CommodityChatSection';
+import '@/components/commodityWorkspace/commodityWorkspace.css';
 
+// The four former tabs — now the Research anchor's modules, in the same order
+// with the same labels.
 const TABS = [
   { id: 'overview',   label: 'Overview',       desc: 'Price & Fundamentals'         },
   { id: 'technical',  label: 'Technicals',     desc: 'Indicators & Signals'         },
@@ -23,6 +53,11 @@ const TABS = [
   { id: 'knowledge',  label: 'Knowledge Graph', desc: 'Bulls vs Bears & Edge'       },
 ];
 
+/** The identity sub-line's label for how the registry row is served. */
+const KIND_LABEL: Record<CommodityInstrument['instrument_kind'], string> = {
+  continuous_front_month_future: 'Continuous front-month future',
+  mcx_derived_usd_inr: 'MCX-derived · international future × USD/INR',
+};
 
 function scoreColor(s: number) {
   return s >= 75 ? '#22C55E' : s >= 55 ? '#D4AF37' : s >= 35 ? '#f59e0b' : '#EF4444';
@@ -47,7 +82,28 @@ function signalColor(signal: string) {
   return '#D4AF37';
 }
 
-export function CommodityDetailClient({ commodity, defaultTab = 'overview' }: { commodity: Commodity; defaultTab?: string }) {
+export interface CommodityDetailClientProps {
+  commodity: Commodity;
+  /** The former tabbed modules now live under the Research anchor; which one is open first. */
+  defaultTab?: string;
+  /** The workspace's one canonical instrument (resolved server-side by
+   *  lib/commodityDetail/instruments — that resolver is server-only). A
+   *  caller that passes none gets the registry row's identity only (the
+   *  cents/derived facts then arrive inside the bundle instead). */
+  instrument?: CommodityInstrument;
+}
+
+const registryInstrument = (c: Commodity): CommodityInstrument => ({
+  instrument_id: c.symbol, symbol: c.symbol, name: c.name, category: c.category, unit: c.unit,
+  currency: currencyForUnit(c.unit), instrument_kind: 'continuous_front_month_future',
+  yahoo_instrument: null, requires_cents_normalisation: false,
+});
+
+export function CommodityDetailClient({ commodity, defaultTab = 'overview', instrument: resolved }: CommodityDetailClientProps) {
+  // v8.8.4: the identity header and the legacy analytics read the SAME registry
+  // observation they always read (usePrice); the chart workspace fetches its
+  // own symbol bundle and is the only surface that shows bundle numbers.
+  const instrument = resolved ?? registryInstrument(commodity);
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [showGraph, setShowGraph] = useState(false);
@@ -61,6 +117,13 @@ export function CommodityDetailClient({ commodity, defaultTab = 'overview' }: { 
   const observed = observedPrice(livePriceData);
   const state = presentationState(livePriceData);
   const displayChange = typeof livePriceData?.changePercent24h === 'number' ? livePriceData.changePercent24h : null;
+  // C36: the absolute and the percent move are two channels — one is never
+  // derived from the other for display.
+  const displayChangeAbs = typeof livePriceData?.changeAbs === 'number' && Number.isFinite(livePriceData.changeAbs) ? livePriceData.changeAbs : null;
+  // A DERIVED figure (the MCX rows) is shown under its DERIVED badge only; it never
+  // enters the analytics below (observedPrice answers null for it).
+  const derivedValue = state === 'derived' && typeof livePriceData?.price === 'number' && livePriceData.price > 0 ? livePriceData.price : null;
+  const heroValue = observed ?? derivedValue;
   const liveCommodity = {
     ...commodity,
     price: observed,
@@ -281,9 +344,17 @@ export function CommodityDetailClient({ commodity, defaultTab = 'overview' }: { 
     },
   ];
 
-  return (
-    <div className="page-container">
+  const kindLabel = KIND_LABEL[instrument.instrument_kind];
+  const yahooLabel = instrument.yahoo_instrument
+    ? `Yahoo continuous contract ${instrument.yahoo_instrument}`
+    : 'no Yahoo history instrument (derived row)';
 
+  return (
+    <div className="asset-native-workspace page-container" data-cw-instrument={commodity.symbol}>
+      {/* v8.8.4 §09: the scroll-aware anchor strip over the five sections */}
+      <CommodityAnchorNav />
+
+      {/* Knowledge Graph Modal */}
       {/* Knowledge Graph Modal */}
       {showGraph && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
@@ -368,56 +439,91 @@ export function CommodityDetailClient({ commodity, defaultTab = 'overview' }: { 
         <span style={{ fontSize: 7, fontWeight: 700, color: '#000', marginTop: 2 }}>GRAPH</span>
       </button>
 
-      {/* Header */}
-      <div className="page-header">
-        <div className="content-wrapper">
-          <div style={{ fontSize: 11, fontFamily: 'monospace', color: 'var(--text-muted)', marginBottom: 12, letterSpacing: 2 }}>
+      {/* Identity header (v8.8.4): one canonical instrument. Structure follows the live equity
+          exemplar (/stock/[symbol]), where the page's ONE <h1> is the instrument name: a single
+          breadcrumb with the back link in the same row, and no eyebrow repeating the breadcrumb. */}
+      <header className="asset-ws-hero" data-cw-hero>
+        <div className="cw-head">
+          <nav className="cw-crumb" aria-label="Breadcrumb">
             <Link href="/" style={{ color: 'var(--accent-gold)', textDecoration: 'none' }}>RISHI TERMINAL</Link>
-            {' > '}
+            {' / '}
             <Link href="/commodities" style={{ color: 'var(--accent-gold)', textDecoration: 'none' }}>COMMODITIES</Link>
-            {' > ' + commodity.symbol}
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 24 }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
-                <span style={{ fontSize: 40 }}>{commodity.emoji}</span>
-                <h1 className="philosophy-heading" style={{ fontSize: 28, color: 'var(--accent-gold)', letterSpacing: 2 }}>{commodity.name}</h1>
-                <span style={{ fontFamily: 'monospace', fontSize: 11, padding: '3px 8px', background: 'rgba(255,215,0,0.1)', border: '1px solid rgba(255,215,0,0.3)', borderRadius: 4, color: 'var(--accent-gold)' }}>{commodity.symbol}</span>
-              </div>
-              <div style={{ display: 'flex', gap: 16, fontSize: 12, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
-                <span>{commodity.category}</span>
-                <span>|</span>
-                <span>{(commodity as any).exchange || "Global"}</span>
-                <span>|</span>
-                <span style={{ color: avgScore === null ? 'var(--text-muted)' : scoreColor(avgScore), fontWeight: 600 }}>Rishi Consensus: {avgScore === null ? '— No Verdict' : avgScore + '/100' + (anyHeuristic ? ' — heuristic reference' : '')}</span>
-              </div>
-            </div>
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)', lineHeight: 1 }}>
-                {observed !== null ? <>{observed.toLocaleString('en-US', { maximumFractionDigits: 2 })}<span style={{ fontSize: 16, color: 'var(--text-muted)', marginLeft: 6 }}>{commodity.unit}</span></> : '—'}
-              </div>
-              <div style={{ fontSize: 14, fontWeight: 700, fontFamily: 'monospace', marginTop: 6, color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
-                {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}%`}
-              </div>
-              <div data-testid="commodity-price-state" style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 6, letterSpacing: 0.5 }}>
-                {statusLabel(state, livePriceData?.source ?? null)}
-              </div>
-              {/* C35: a replayed observation keeps ITS OWN timestamp — the page
-                  never stamps itself with the render time. */}
-              {livePriceData?.lastUpdated ? (
-                <div data-testid="commodity-observed-at" style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 2 }}>
-                  Observed {formatIstStamp(new Date(livePriceData.lastUpdated))}
-                </div>
-              ) : null}
-            </div>
+            {' / '}
+            <span aria-current="page">{commodity.symbol}</span>
+          </nav>
+          <Link className="sdw-btn sdw-back" href="/commodities">← Back to Commodities</Link>
+        </div>
+        <div>
+          <h1 className="asset-ws-name">
+            <span style={{ fontSize: 26, marginRight: 8 }} aria-hidden="true">{commodity.emoji}</span>
+            {commodity.name}
+            <span className="cw-sym">{commodity.symbol}</span>
+          </h1>
+          <p className="cw-sub" data-cw-instrument-line>
+            {kindLabel} · {instrument.unit} · {instrument.currency ?? '—'} · {yahooLabel}
+          </p>
+          <div style={{ display: 'flex', gap: 16, fontSize: 12, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
+            <span>{commodity.category}</span>
+            <span>|</span>
+            <span>Global</span>
+            <span>|</span>
+            <span style={{ color: avgScore === null ? 'var(--text-muted)' : scoreColor(avgScore), fontWeight: 600 }}>Rishi Consensus: {avgScore === null ? '— No Verdict' : avgScore + '/100' + (anyHeuristic ? ' — heuristic reference' : '')}</span>
           </div>
         </div>
-      </div>
+        <div className="cw-quoterow" style={{ textAlign: 'left' }}>
+          <div className="cw-quotebox">
+            <div className="cw-price" data-testid="commodity-workspace-value">
+              {heroValue !== null ? (
+                <>
+                  {heroValue.toLocaleString('en-US', { maximumFractionDigits: 2 })}
+                  <span className="cw-price-unit">{commodity.unit}</span>
+                </>
+              ) : '—'}
+            </div>
+            {/* C36: two separate values — absolute and percent are never one another */}
+            <div className="cw-changes">
+              <span className="cw-change-pair">
+                <span>{t('commodityWorkspace.changeAbs')}</span>
+                <span className={displayChangeAbs !== null && displayChangeAbs < 0 ? 'cw-change-value cw-down' : 'cw-change-value cw-up'}>
+                  {displayChangeAbs === null ? '—' : `${displayChangeAbs >= 0 ? '+' : '−'}${Math.abs(displayChangeAbs).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${commodity.unit}`}
+                </span>
+              </span>
+              <span className="cw-change-pair">
+                <span>{t('commodityWorkspace.changePct')}</span>
+                <span className={displayChange !== null && displayChange < 0 ? 'cw-change-value cw-down' : 'cw-change-value cw-up'}>
+                  {displayChange === null ? '—' : `${displayChange >= 0 ? '+' : '−'}${Math.abs(displayChange).toFixed(2)}%`}
+                </span>
+              </span>
+            </div>
+            <div className="cw-stamp" data-testid="commodity-price-state" style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', letterSpacing: 0.5 }}>
+              {statusLabel(state, livePriceData?.source ?? null)}
+            </div>
+            {/* C35: a replayed observation keeps ITS OWN timestamp — the page
+                never stamps itself with the render time. */}
+            {livePriceData?.lastUpdated ? (
+              <div data-testid="commodity-observed-at" style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)' }}>
+                Observed {formatIstStamp(new Date(livePriceData.lastUpdated))}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </header>
 
-      {/* Tab Bar */}
+      {/* 1 · Chart: the v8.8.4 chart workspace (intervals, modes, chart, rail, metrics) */}
+      <section id="cw-sec-chart" className="sd-chart-host" aria-label="Chart">
+        <CommodityWorkspaceLazy symbol={commodity.symbol} instrument={instrument} />
+      </section>
+
+      {/* 3 · Research: the former tabbed modules, mounted as they were */}
+      <section id="cw-sec-research" className="sd-section" aria-labelledby="cw-h-research">
+        <div className="sd-sec-head">
+          <div><span className="lbl">3 · {t('commodityWorkspace.nav.research')}</span><h2 id="cw-h-research">{commodity.name} · {t('commodityWorkspace.researchModules')}</h2></div>
+        </div>
+      {/* Tab Bar (v8.8.4: the row scrolls on narrow viewports instead of
+          running past the workspace edge) */}
       <div style={{ borderBottom: '1px solid var(--border-primary)', background: 'var(--bg-secondary)', position: 'sticky', top: 0, zIndex: 30 }}>
         <div className="content-wrapper">
-          <div style={{ display: 'flex', gap: 0 }}>
+          <div style={{ display: 'flex', gap: 0, overflowX: 'auto', scrollbarWidth: 'thin' }}>
             {TABS.map(tab => (
               <button key={tab.id} onClick={() => setActiveTab(tab.id)} style={{ padding: '16px 28px', fontSize: 12, fontFamily: 'monospace', fontWeight: activeTab === tab.id ? 700 : 400, background: 'transparent', border: 'none', borderBottom: activeTab === tab.id ? '2px solid var(--accent-gold)' : '2px solid transparent', color: activeTab === tab.id ? 'var(--accent-gold)' : 'var(--text-muted)', cursor: 'pointer', transition: 'all 0.2s', display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <span>{tab.label}</span>
@@ -668,7 +774,18 @@ export function CommodityDetailClient({ commodity, defaultTab = 'overview' }: { 
                       AI-context disclosure shows the exact prompt block the
                       evidence pipeline assembles for this asset). */}
                   <AssetTerminal asset={chartAsset} />
-                  <AssetPriceChart asset={chartAsset} />
+                  {instrument.requires_cents_normalisation ? (
+                    /* C34: /api/history serves this contract in US cents while this
+                       page quotes dollars — a cents chart under a dollar unit is
+                       never shown; the unit-coherent chart is the Chart section. */
+                    <div data-cw-legacy-chart-withheld style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6 }}>
+                      Legacy chart withheld for {commodity.symbol}: the history endpoint serves
+                      this contract in US cents while this page quotes {instrument.unit}. The
+                      unit-coherent chart is the Chart section at the top of this page.
+                    </div>
+                  ) : (
+                    <AssetPriceChart asset={chartAsset} />
+                  )}
                 </>
               )}
             </div>
@@ -904,6 +1021,13 @@ export function CommodityDetailClient({ commodity, defaultTab = 'overview' }: { 
         )}
 
       </div>
+      </section>
+
+      {/* 4 · Evidence: the evidence index (direct entry points into the shared drawer) */}
+      <CommodityEvidenceSection symbol={commodity.symbol} instrument={instrument} />
+
+      {/* 5 · Research Chat: the shell's Ask Rishi sheet, prefilled with this instrument */}
+      <CommodityChatSection symbol={commodity.symbol} name={commodity.name} note={t('commodityWorkspace.chatNote')} />
     </div>
   );
 }

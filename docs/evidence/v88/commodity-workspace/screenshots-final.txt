@@ -1,0 +1,16 @@
+  gold-1440-hero.png  (1440px wide)
+  gold-1440-chart.png  (1440px wide)
+  gold-1440-futures-curve-unavailable.png  (1440px wide)
+  gold-1440-1d-declared-unavailable.png  (1440px wide)
+  gold-1440-metrics.png  (1440px wide)
+  gold-1440-evidence-drawer.png  (1440px wide)
+  gold-390-hero.png  (390px wide)
+  gold-390-chart.png  (390px wide)
+  gold-390-metrics.png  (390px wide)
+  corn-1440-hero.png  (1440px wide)
+  corn-1440-chart.png  (1440px wide)
+  corn-1440-rail.png  (1440px wide)
+  corn-390-hero.png  (390px wide)
+  corn-390-chart.png  (390px wide)
+modal still visible in the last desktop page: undefined
+false

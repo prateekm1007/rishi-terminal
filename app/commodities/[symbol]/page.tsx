@@ -5,12 +5,14 @@ import { COMMODITIES } from '../../../data/markets';
 import { CommodityDetailClient } from '../../../components/commodities/CommodityDetailClient';
 import { NamespaceProvider } from '../../../components/shared/NamespaceProvider';
 import { chart, kg, storybook, replay } from '../../../messages/en.json';
+import { commodityWorkspace } from '../../../messages/en.json';
 import { StorybookIsland } from '@/components/storybook/StorybookIsland';
 import { ProDetails } from '@/components/storybook/ProDetails';
+import { resolveCommodityInstrument } from '@/lib/commodityDetail/instruments';
 
-// X4 (Round 11): the commodity detail tree's namespaces (chart labels +
-// knowledge-graph strings) arrive as RSC props — see the homepage's note
-// in app/page.tsx.
+// X4 (Round 11): the commodity detail tree's namespaces (chart labels,
+// knowledge-graph strings and the v8.8.4 workspace's own) arrive as RSC
+// props — see the homepage's note in app/page.tsx.
 
 
 // U5 (founder round 6): per-asset canonical + Open Graph (bonds had it;
@@ -53,14 +55,18 @@ export default async function CommodityPage({ params }: PageProps) {
     notFound();
   }
 
+  // v8.8.4: the workspace's one canonical instrument, resolved server-side
+  // (the resolver reads lib/livePrice — server-only) and handed to the client.
+  const instrument = resolveCommodityInstrument(commodity.symbol);
+
   return (
-    <NamespaceProvider ns={{ chart, kg, storybook, replay }}>
+    <NamespaceProvider ns={{ chart, kg, storybook, commodityWorkspace, replay }}>
       {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
           modules, which stay mounted below inside the OPEN "Pro details"
           disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}
       <StorybookIsland asset="commodities" symbol={commodity.symbol} name={commodity.name} unit={commodity.unit} aliases={[commodity.name]} />
       <ProDetails>
-      <CommodityDetailClient commodity={commodity} />
+      <CommodityDetailClient key={commodity.symbol} commodity={commodity} instrument={instrument ?? undefined} />
       </ProDetails>
     </NamespaceProvider>
   );

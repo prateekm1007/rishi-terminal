@@ -1,0 +1,40 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-commodity
+
+ ❯ test/provenance.test.ts (6 tests | 1 failed | 5 skipped) 8ms
+   ❯ P0-05 — provenance audit (6)
+     × every seed-classified page is labelled (banner in its import tree) 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/provenance.test.ts > P0-05 — provenance audit > every seed-classified page is labelled (banner in its import tree)
+AssertionError: seed pages without <SeedDataBanner> in their import tree: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "/commodities/* (app/commodities/[symbol]/page.tsx)",
++ ]
+
+ ❯ test/provenance.test.ts:72:7
+     70|       unlabelled.map((u) => `${u.route} (${u.file})`),
+     71|       "seed pages without <SeedDataBanner> in their import tree",
+     72|     ).toEqual([]);
+       |       ^
+     73|   });
+     74|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  10:39:01
+   Duration  358ms (import 78%, transform 15%, tests 3%, setup 2%, worker 1%)
+
+EXIT=1

@@ -1,0 +1,64 @@
+$ npx tsc --noEmit
+EXIT=0
+
+$ npx eslint <changed files>
+
+/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-commodity/components/commodities/CommodityDetailClient.tsx
+  127:9  warning  'liveCommodity' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-commodity/test/provenance.test.ts
+  18:28  warning  'writeDoc' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 2 problems (0 errors, 2 warnings)
+
+EXIT=0
+
+$ npm run lint:ratchet
+
+ESLint ratchet: 0 errors, 217 warnings (total 217)
+Baseline: 217
+Ratchet holds. Reduce the count to lower the bar.
+EXIT=0
+
+$ npm run validate:encoding
+> npx tsx scripts/validateEncoding.ts
+
+✅ Encoding validation passed — no mojibake detected
+
+$ npm run routeAudit
+
+routeIntegrity: 90 filesystem routes · 128 internal hrefs scanned
+routeIntegrity: PASS — every internal link resolves to a real route
+
+$ npx tsx scripts/provenanceAudit.ts
+provenanceAudit (P0-05): 38 pages
+  seed: 6 · sourced: 14 · static-editorial: 0 · none: 18
+  docs/PROVENANCE.md written
+EXIT=0
+
+$ npm run verify:isr
+
+ISR manifest gate: PASS — / initialRevalidateSeconds=60s, /commodities initialRevalidateSeconds=60s, /stock/[symbol] template present, 898 baked stock routes (cap 60s)
+
+$ npm run bundle:budget
+
+> rishi-terminal@0.1.0 bundle:budget
+> tsx scripts/bundleBudget.ts
+
+── bundleBudget (200 kB budgets — founder-confirmed in Round-15 B4; first-load = scripts a module-capable browser downloads, nomodule polyfills excluded) ──
+route                first-load   budget   ratchet   verdict
+/                       158.8 kB    200 kB   159.1 kB   OK  (10 scripts)
+/stocks                 160.1 kB    200 kB   162.9 kB   OK  (10 scripts)
+/stock/[symbol]         171.8 kB    200 kB   171.2 kB   OK  (12 scripts)
+Ratchet: fails on increase beyond +2 kB, and the 200 kB hard budget stays fatal alongside it (C3, founder Round 16).
+
+$ first-load of /commodities/[symbol] (same B4 method; no baseline — 200 kB hard budget applies)
+/commodities/GOLD    172.8 kB  (200 kB hard budget)  12 scripts  chunks: 8.2 + 44.1 + 72.1 + 4.1 + 3.8 + 17.3 + 0.9 + 0.5 + 8.7 + 10.4 + 0.7 + 2.0
+/commodities/CORN    172.8 kB  (200 kB hard budget)  12 scripts  chunks: 8.2 + 44.1 + 72.1 + 4.1 + 3.8 + 17.3 + 0.9 + 0.5 + 8.7 + 10.4 + 0.7 + 2.0
+
+$ git ls-files | grep -E '\.env'
+.env.example
+(exit 0 — 1 means no tracked .env file)
+
+$ git diff --cached --name-only (C12 staged-file check before commit)
+(none staged yet)

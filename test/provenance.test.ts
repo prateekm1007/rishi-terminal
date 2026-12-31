@@ -13,9 +13,9 @@
  *      silently claim it was done.
  */
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { audit, writeDoc } from "../scripts/provenanceAudit";
+import { audit, importsOf, writeDoc } from "../scripts/provenanceAudit";
 
 const REPO = path.resolve(__dirname, "..");
 
@@ -28,6 +28,40 @@ describe("P0-05 — provenance audit", () => {
     for (const expected of ["/", "/stocks", "/chat", "/lab", "/stock/*"]) {
       expect(routes, `page walk must find ${expected}`).toContain(expected);
     }
+  });
+
+  it("the walk follows runtime edges only — type-only imports, re-exports and comments are not edges", () => {
+    const client = path.join(REPO, "lib/stockDetail/clientBundle.ts");
+    // the client boundary describes the server bundle's SHAPE with `import type`
+    expect(readFileSync(client, "utf8")).toMatch(/import type \{ StockDetailBundle \} from "\.\/bundle";/);
+    expect(importsOf(client)).not.toContain("./bundle");
+    // static, namespace, default and dynamic edges ARE followed; a mixed
+    // import (one runtime specifier) is an edge too
+    const sample = path.join(REPO, ".provenance-imports-sample.ts");
+    writeFileSync(sample, [
+      "import \"server-only\";",
+      "import type { A } from \"./a\";",
+      "export type { A };",
+      "import { type A, type B } from \"./c\";",
+      "import { type A, b } from \"./b\";",
+      "import {\n  x,\n  type Y,\n} from \"./d\";",
+      "const z = await import(\"./e\");",
+      "export * from \"./f\";",
+      "export type * from \"./g\";",
+      "// `import type` from \"./h\" is erased",
+      "/* import { q } from \"./i\" */",
+      "import Default from \"./j\";",
+      "import * as ns from \"./k\";",
+    ].join("\n"));
+    try {
+      expect(importsOf(sample)).toEqual(["./b", "./d", "./e", "./f", "./j", "./k"]);
+    } finally {
+      rmSync(sample);
+    }
+    // the page that renders the commodity workspace is sourced, not seed: its
+    // only path to lib/stockDetail/bundle.ts is the type-only edge above
+    const route = audits.find((a) => a.route === "/commodities/*");
+    expect(route?.classification).toBe("sourced");
   });
 
   it("every seed-classified page is labelled (banner in its import tree)", () => {

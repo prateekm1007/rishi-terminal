@@ -1,0 +1,11 @@
+$ npx vitest run test/v88CommodityWorkspace.test.ts -t 'DECLARED limitation|close readout'   (view fix stashed: RED)
+     × a DECLARED limitation names itself: the chart panel shows the bundle's own reason — never the generic empty-window line — and the quote and range still show 58ms
+     × the chart's close readout carries its own instant: the dated daily close, never a competing live price 19ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected '<section class="sdw cw-workspace" dat…' to contain '1-day history unavailable — Yahoo\'s …'
+AssertionError: expected '<section class="sdw cw-workspace" dat…' to contain 'commodityWorkspace.dailyCloseBasis · …'
+ Test Files  1 failed (1)
+      Tests  2 failed | 21 skipped (23)
+$ same, with the view fix (GREEN)
+ Test Files  1 passed (1)
+      Tests  2 passed | 21 skipped (23)

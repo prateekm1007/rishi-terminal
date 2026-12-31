@@ -1,0 +1,116 @@
+# 2026-12-31T03:30:36Z — local production build, real Yahoo observations, no local DB
+commodity-detail/GOLD?tf=1M                    HTTP 200 45504B 0.082413s       cache-control: s-maxage=60, stale-while-revalidate=300
+  instrument: {"instrument_id": "GOLD", "instrument_kind": "continuous_front_month_future", "unit": "$/oz", "currency": "USD", "yahoo_instrument": "GC=F"}
+  quote     : {"status": "DELAYED", "value_type": "observed", "ltp": 3533.60009765625, "previous_close": 3564.199951171875, "absolute_change": -30.599853515625, "percentage_change": -0.8585335821455264, "unit": "$/oz", "observed_at": 1798686298000}
+  series    : {"status": "DELAYED", "timeframe": "1M", "interval": "1d", "range": "6mo", "cadence": "daily", "unit_conversion": null, "visible_bars": 21, "bars_dropped": 1} | bars: 128
+  technicals: {"status": "DELAYED", "last_valid_value": {"sma20": 3689.765026855469, "rsi14": 35.833620445932866, "macd": -65.2213998559896, "macd_signal": -59.09319949968617, "macd_histogram": -6.128200356303431, "bollinger_upper": 3848.485418
+  volume    : {"status": "DELAYED", "latest": 103476, "avg_20d": 122950.7}
+  range_52w : {"status": "DELAYED", "low_52w": 3425.199951171875, "high_52w": 5586.2001953125, "bars_used": 252, "range_position_pct": 5.016202417296949}
+  unavailable: {"spot": "UNAVAILABLE", "futures_curve": "UNAVAILABLE", "expiry": "UNAVAILABLE", "roll": "UNAVAILABLE", "inventory": "UNAVAILABLE"}
+  evidence  : 24 records | symbols: ['GOLD'] | states: ['DELAYED', 'UNAVAILABLE']
+commodity-detail/CORN?tf=1M                    HTTP 200 44499B 0.061140s       cache-control: s-maxage=60, stale-while-revalidate=300
+  instrument: {"instrument_id": "CORN", "instrument_kind": "continuous_front_month_future", "unit": "$/bu", "currency": "USD", "yahoo_instrument": "ZC=F"}
+  quote     : {"status": "DELAYED", "value_type": "observed", "ltp": 4.44, "previous_close": 4.4575000000000005, "absolute_change": -0.01750000000000007, "percentage_change": -0.39259674705552594, "unit": "$/bu", "observed_at": 1798686283000}
+  series    : {"status": "DELAYED", "timeframe": "1M", "interval": "1d", "range": "6mo", "cadence": "daily", "unit_conversion": {"from": "cents", "to": "USD", "factor": 0.01}, "visible_bars": 21, "bars_dropped": 1} | bars: 128
+  technicals: {"status": "DELAYED", "last_valid_value": {"sma20": 4.411499999999998, "rsi14": 50.5829099211092, "macd": -0.006029256516885795, "macd_signal": -0.018323324749100745, "macd_histogram": 0.01229406823221495, "bollinger_upper": 4.544
+  volume    : {"status": "DELAYED", "latest": 155890, "avg_20d": 93344.2}
+  range_52w : {"status": "DELAYED", "low_52w": 3.985, "high_52w": 5.445, "bars_used": 252, "range_position_pct": 31.16438356164386}
+  unavailable: {"spot": "UNAVAILABLE", "futures_curve": "UNAVAILABLE", "expiry": "UNAVAILABLE", "roll": "UNAVAILABLE", "inventory": "UNAVAILABLE"}
+  evidence  : 24 records | symbols: ['CORN'] | states: ['DELAYED', 'UNAVAILABLE']
+commodity-detail/GOLDMCX?tf=1M                 HTTP 200 13632B 0.053704s       cache-control: s-maxage=60, stale-while-revalidate=300
+  instrument: {"instrument_id": "GOLDMCX", "instrument_kind": "mcx_derived_usd_inr", "unit": "/10g", "currency": "INR", "yahoo_instrument": null}
+  quote     : {"status": "DELAYED", "value_type": "derived", "ltp": 108007.07302278183, "previous_close": null, "absolute_change": null, "percentage_change": null, "unit": "/10g", "observed_at": 1798686298000}
+  series    : {"status": "UNAVAILABLE", "timeframe": "1M", "interval": "1d", "range": "", "cadence": "daily", "unit_conversion": null, "visible_bars": 0, "bars_dropped": 0} | bars: 0 | reason: no history instrument for MCX-derived rows
+  technicals: {"status": "UNAVAILABLE", "last_valid_value": null} | reason: no history instrument for MCX-derived rows
+  volume    : {"status": "UNAVAILABLE", "latest": null, "avg_20d": null} | reason: no history instrument for MCX-derived rows
+  range_52w : {"status": "UNAVAILABLE", "low_52w": null, "high_52w": null, "bars_used": 0, "range_position_pct": null}
+  unavailable: {"futures_curve": "UNAVAILABLE", "expiry": "UNAVAILABLE", "roll": "UNAVAILABLE", "inventory": "UNAVAILABLE"}
+  evidence  : 24 records | symbols: ['GOLDMCX'] | states: ['DELAYED', 'UNAVAILABLE']
+commodity-detail/GOLD?tf=1D                    HTTP 200 21077B 0.010809s       cache-control: s-maxage=60, stale-while-revalidate=300
+  instrument: {"instrument_id": "GOLD", "instrument_kind": "continuous_front_month_future", "unit": "$/oz", "currency": "USD", "yahoo_instrument": "GC=F"}
+  quote     : {"status": "DELAYED", "value_type": "observed", "ltp": 3533.60009765625, "previous_close": 3564.199951171875, "absolute_change": -30.599853515625, "percentage_change": -0.8585335821455264, "unit": "$/oz", "observed_at": 1798686298000}
+  series    : {"status": "UNAVAILABLE", "timeframe": "1D", "interval": "5m", "range": "5d", "cadence": "intraday", "unit_conversion": null, "visible_bars": 0, "bars_dropped": 0} | bars: 0 | reason: 1-day history unavailable — Yahoo's chart API declares no range shorter than one month for continuous futures contracts (validRanges start at 1 month) and returns zero bars for a 1-day request; use 1W or longer
+  technicals: {"status": "UNAVAILABLE", "last_valid_value": null} | reason: 1-day history unavailable — Yahoo's chart API declares no range shorter than one month for continuous futures contracts (validRanges start at 1 month) and returns zero bars for a 1-day request; use 1W or longer
+  volume    : {"status": "UNAVAILABLE", "latest": null, "avg_20d": null} | reason: 1-day history unavailable — Yahoo's chart API declares no range shorter than one month for continuous futures contracts (validRanges start at 1 month) and returns zero bars for a 1-day request; use 1W or longer
+  range_52w : {"status": "DELAYED", "low_52w": 3425.199951171875, "high_52w": 5586.2001953125, "bars_used": 252, "range_position_pct": 5.016202417296949}
+  unavailable: {"spot": "UNAVAILABLE", "futures_curve": "UNAVAILABLE", "expiry": "UNAVAILABLE", "roll": "UNAVAILABLE", "inventory": "UNAVAILABLE"}
+  evidence  : 24 records | symbols: ['GOLD'] | states: ['DELAYED', 'UNAVAILABLE']
+commodity-detail/GOLD?tf=1W                    HTTP 200 442137B 0.126335s      cache-control: s-maxage=60, stale-while-revalidate=300
+  instrument: {"instrument_id": "GOLD", "instrument_kind": "continuous_front_month_future", "unit": "$/oz", "currency": "USD", "yahoo_instrument": "GC=F"}
+  quote     : {"status": "DELAYED", "value_type": "observed", "ltp": 3533.60009765625, "previous_close": 3564.199951171875, "absolute_change": -30.599853515625, "percentage_change": -0.8585335821455264, "unit": "$/oz", "observed_at": 1798686298000}
+  series    : {"status": "DELAYED", "timeframe": "1W", "interval": "15m", "range": "1mo", "cadence": "intraday", "unit_conversion": null, "visible_bars": 309, "bars_dropped": 440} | bars: 1879
+  technicals: {"status": "DELAYED", "last_valid_value": {"sma20": 3542.7050048828123, "rsi14": 78.22241347379718, "macd": 9.26481347642084, "macd_signal": 3.491549693338828, "macd_histogram": 5.773263783082013, "bollinger_upper": 3576.855492294
+  volume    : {"status": "DELAYED", "latest": 0, "avg_20d": null}
+  range_52w : {"status": "DELAYED", "low_52w": 3425.199951171875, "high_52w": 5586.2001953125, "bars_used": 252, "range_position_pct": 5.016202417296949}
+  unavailable: {"spot": "UNAVAILABLE", "futures_curve": "UNAVAILABLE", "expiry": "UNAVAILABLE", "roll": "UNAVAILABLE", "inventory": "UNAVAILABLE"}
+  evidence  : 24 records | symbols: ['GOLD'] | states: ['DELAYED', 'UNAVAILABLE']
+commodity-detail/GOLD?tf=1M                    HTTP 200 45504B 0.014670s       cache-control: s-maxage=60, stale-while-revalidate=300
+  instrument: {"instrument_id": "GOLD", "instrument_kind": "continuous_front_month_future", "unit": "$/oz", "currency": "USD", "yahoo_instrument": "GC=F"}
+  quote     : {"status": "DELAYED", "value_type": "observed", "ltp": 3533.60009765625, "previous_close": 3564.199951171875, "absolute_change": -30.599853515625, "percentage_change": -0.8585335821455264, "unit": "$/oz", "observed_at": 1798686298000}
+  series    : {"status": "DELAYED", "timeframe": "1M", "interval": "1d", "range": "6mo", "cadence": "daily", "unit_conversion": null, "visible_bars": 21, "bars_dropped": 1} | bars: 128
+  technicals: {"status": "DELAYED", "last_valid_value": {"sma20": 3689.765026855469, "rsi14": 35.833620445932866, "macd": -65.2213998559896, "macd_signal": -59.09319949968617, "macd_histogram": -6.128200356303431, "bollinger_upper": 3848.485418
+  volume    : {"status": "DELAYED", "latest": 103476, "avg_20d": 122950.7}
+  range_52w : {"status": "DELAYED", "low_52w": 3425.199951171875, "high_52w": 5586.2001953125, "bars_used": 252, "range_position_pct": 5.016202417296949}
+  unavailable: {"spot": "UNAVAILABLE", "futures_curve": "UNAVAILABLE", "expiry": "UNAVAILABLE", "roll": "UNAVAILABLE", "inventory": "UNAVAILABLE"}
+  evidence  : 24 records | symbols: ['GOLD'] | states: ['DELAYED', 'UNAVAILABLE']
+commodity-detail/GOLD?tf=5Y                    HTTP 200 79009B 0.073383s       cache-control: s-maxage=60, stale-while-revalidate=300
+  instrument: {"instrument_id": "GOLD", "instrument_kind": "continuous_front_month_future", "unit": "$/oz", "currency": "USD", "yahoo_instrument": "GC=F"}
+  quote     : {"status": "DELAYED", "value_type": "observed", "ltp": 3533.60009765625, "previous_close": 3564.199951171875, "absolute_change": -30.599853515625, "percentage_change": -0.8585335821455264, "unit": "$/oz", "observed_at": 1798686298000}
+  series    : {"status": "DELAYED", "timeframe": "5Y", "interval": "1mo", "range": "max", "cadence": "monthly", "unit_conversion": null, "visible_bars": 51, "bars_dropped": 1} | bars: 269
+  technicals: {"status": "DELAYED", "last_valid_value": {"sma20": 3844.035021972656, "rsi14": 49.42048083476249, "macd": 392.02662266382185, "macd_signal": 497.06230493350336, "macd_histogram": -105.0356822696815, "bollinger_upper": 5004.217245
+  volume    : {"status": "DELAYED", "latest": 2603637, "avg_20d": null}
+  range_52w : {"status": "DELAYED", "low_52w": 3425.199951171875, "high_52w": 5586.2001953125, "bars_used": 252, "range_position_pct": 5.016202417296949}
+  unavailable: {"spot": "UNAVAILABLE", "futures_curve": "UNAVAILABLE", "expiry": "UNAVAILABLE", "roll": "UNAVAILABLE", "inventory": "UNAVAILABLE"}
+  evidence  : 24 records | symbols: ['GOLD'] | states: ['DELAYED', 'UNAVAILABLE']
+commodity-detail/GOLD?tf=MAX                   HTTP 200 80187B 0.012456s       cache-control: s-maxage=60, stale-while-revalidate=300
+  instrument: {"instrument_id": "GOLD", "instrument_kind": "continuous_front_month_future", "unit": "$/oz", "currency": "USD", "yahoo_instrument": "GC=F"}
+  quote     : {"status": "DELAYED", "value_type": "observed", "ltp": 3533.60009765625, "previous_close": 3564.199951171875, "absolute_change": -30.599853515625, "percentage_change": -0.8585335821455264, "unit": "$/oz", "observed_at": 1798686298000}
+  series    : {"status": "DELAYED", "timeframe": "MAX", "interval": "1mo", "range": "max", "cadence": "monthly", "unit_conversion": null, "visible_bars": 269, "bars_dropped": 1} | bars: 269
+  technicals: {"status": "DELAYED", "last_valid_value": {"sma20": 3844.035021972656, "rsi14": 49.42048083476249, "macd": 392.02662266382185, "macd_signal": 497.06230493350336, "macd_histogram": -105.0356822696815, "bollinger_upper": 5004.217245
+  volume    : {"status": "DELAYED", "latest": 2603637, "avg_20d": null}
+  range_52w : {"status": "DELAYED", "low_52w": 3425.199951171875, "high_52w": 5586.2001953125, "bars_used": 252, "range_position_pct": 5.016202417296949}
+  unavailable: {"spot": "UNAVAILABLE", "futures_curve": "UNAVAILABLE", "expiry": "UNAVAILABLE", "roll": "UNAVAILABLE", "inventory": "UNAVAILABLE"}
+  evidence  : 24 records | symbols: ['GOLD'] | states: ['DELAYED', 'UNAVAILABLE']
+commodity-detail/NOTASYMBOL (unknown)          HTTP 404 26B 0.002216s          cache-control: no-store
+  instrument: {"instrument_id": null, "instrument_kind": null, "unit": null, "currency": null, "yahoo_instrument": null}
+  quote     : {"status": null, "value_type": null, "ltp": null, "previous_close": null, "absolute_change": null, "percentage_change": null, "unit": null, "observed_at": null}
+  series    : {"status": null, "timeframe": null, "interval": null, "range": null, "cadence": null, "unit_conversion": null, "visible_bars": null, "bars_dropped": null} | bars: 0
+  technicals: {"status": null, "last_valid_value": null}
+  volume    : {"status": null, "latest": null, "avg_20d": null}
+  range_52w : {"status": null, "low_52w": null, "high_52w": null, "bars_used": null, "range_position_pct": null}
+  unavailable: {}
+  evidence  : 0 records | symbols: [] | states: []
+commodity-detail/GOLD?tf=xx (bad tf)           HTTP 400 29B 0.002305s          cache-control: no-store
+  instrument: {"instrument_id": null, "instrument_kind": null, "unit": null, "currency": null, "yahoo_instrument": null}
+  quote     : {"status": null, "value_type": null, "ltp": null, "previous_close": null, "absolute_change": null, "percentage_change": null, "unit": null, "observed_at": null}
+  series    : {"status": null, "timeframe": null, "interval": null, "range": null, "cadence": null, "unit_conversion": null, "visible_bars": null, "bars_dropped": null} | bars: 0
+  technicals: {"status": null, "last_valid_value": null}
+  volume    : {"status": null, "latest": null, "avg_20d": null}
+  range_52w : {"status": null, "low_52w": null, "high_52w": null, "bars_used": null, "range_position_pct": null}
+  unavailable: {}
+  evidence  : 0 records | symbols: [] | states: []
+commodity-detail/TCS (an equity, not a commodity) HTTP 404 26B 0.002099s          cache-control: no-store
+  instrument: {"instrument_id": null, "instrument_kind": null, "unit": null, "currency": null, "yahoo_instrument": null}
+  quote     : {"status": null, "value_type": null, "ltp": null, "previous_close": null, "absolute_change": null, "percentage_change": null, "unit": null, "observed_at": null}
+  series    : {"status": null, "timeframe": null, "interval": null, "range": null, "cadence": null, "unit_conversion": null, "visible_bars": null, "bars_dropped": null} | bars: 0
+  technicals: {"status": null, "last_valid_value": null}
+  volume    : {"status": null, "latest": null, "avg_20d": null}
+  range_52w : {"status": null, "low_52w": null, "high_52w": null, "bars_used": null, "range_position_pct": null}
+  unavailable: {}
+  evidence  : 0 records | symbols: [] | states: []
+PAGE /commodities/GOLD                         HTTP 200 53607B 0.002454s       cache-control: s-maxage=60, stale-while-revalidate=31535940
+  title: Gold (GOLD) — commodity Rishi consensus | Rishi Terminal
+  h1: ['🥇GoldGOLD']
+    class="asset-native-workspace"         0
+    asset-ws-hero                          1
+    data-chart-mode="Spot"                 0
+    data-chart-mode="Front Month"          0
+    data-chart-mode="Futures Curve"        0
+    data-asset-tf="1D"                     0
+    data-asset-tf="2Y"                     0
+    data-asset-tf="MAX"                    0
+    data-evidence="commodities:GOLD:       11
+    ← Back to Commodities                  1
+    cw-eyebrow                             0
+    INSTRUMENT RESEARCH                    0
+    foreign evidence keys (not :GOLD:): 0

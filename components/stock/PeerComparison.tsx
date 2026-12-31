@@ -7,6 +7,7 @@ import { useLivePrices, type PriceData } from '@/hooks/useLivePrices';
 import { useBulkFundamentals } from '@/hooks/useFundamentals';
 
 import type { PeerStock } from '@/data/stockDetails';
+import { peerRatioProvenance, type PeerBulk } from './detail/evidenceState';
 
 interface Props {
   stock: Stock;
@@ -18,6 +19,58 @@ interface Props {
    *  mount revalidation fills them (never a seed fallback). */
   initialPrices?: Record<string, PriceData>;
 }
+
+/** One P/E or ROE cell: the value plus where it came from. */
+interface Ratio {
+  value: number | null;
+  provenance: 'live' | 'seed' | 'missing';
+}
+
+/** Evidence honesty (owner order 2026-12-31): the live bulk value wins for
+ *  every row; a value that falls back to the stock record is the typed seed
+ *  and is LABELLED as such in the cell; nothing else is shown. A bulk
+ *  envelope only counts as live through the shared liveness classifier —
+ *  a `source: "static"` envelope is the seed, not a capture. */
+function ratioOf(bulk: Record<string, PeerBulk | undefined>, symbol: string, recordValue: number | null | undefined, key: 'pe' | 'roe'): Ratio {
+  const provenance = peerRatioProvenance(bulk[symbol], recordValue, key);
+  if (provenance === 'live') return { value: bulk[symbol]![key] ?? null, provenance };
+  if (provenance === 'seed') return { value: recordValue as number, provenance };
+  return { value: null, provenance: 'missing' };
+}
+
+const RATIO_TITLE: Record<Ratio['provenance'], string> = {
+  live: 'Live fundamentals feed',
+  seed: 'Seed record value — illustrative, not an observation',
+  missing: 'Not available — no live value and no seed value is shown as a number',
+};
+
+function RatioCell({ ratio, unit }: { ratio: Ratio; unit: string }) {
+  const provenance = ratio.provenance;
+  if (ratio.value == null) return <>{'—'}</>;
+  return (
+    <span data-provenance={provenance} data-sd-seed-label={provenance === 'seed' ? 'seed' : undefined} title={RATIO_TITLE[provenance]}>
+      {safeFixed(ratio.value)}
+      {unit}
+      {provenance === 'seed' && (
+        <span
+          data-sd-seed-tag
+          style={{
+            display: 'inline-block', marginLeft: 6, padding: '0 4px', fontSize: 9, fontWeight: 700,
+            letterSpacing: '0.06em', textTransform: 'uppercase' as const, lineHeight: '14px',
+            color: 'var(--text-muted)', border: '1px solid var(--border-subtle)', borderRadius: 4,
+          }}
+        >
+          seed
+        </span>
+      )}
+    </span>
+  );
+}
+
+const safeFixed = (v: unknown, d = 1) => {
+  const n = Number(v);
+  return isNaN(n) ? 'N/A' : n.toFixed(d);
+};
 
 export function PeerComparison({ stock, peers, initialPrices }: Props) {
   // T18 fix: hooks were called after an early return — a real rules-of-hooks
@@ -49,23 +102,22 @@ export function PeerComparison({ stock, peers, initialPrices }: Props) {
       // R15-E + P0-2: a placeholder-zero/null seed P/E is MISSING data —
       // the live value wins when present, otherwise null renders "—",
       // never "0.00x" (Y4 forbidden shape; rule 16). The data layer now
-      // carries the placeholder class as null directly.
-      pe: bulkFund[stock.symbol]?.pe ?? (stock.pe !== null && stock.pe > 0 ? stock.pe : null),
-      roe: bulkFund[stock.symbol]?.roe ?? (stock.roe !== null && stock.roe !== 0 ? stock.roe : null),
+      // carries the placeholder class as null directly. A record value that
+      // is shown is the seed and carries the seed label (evidence honesty).
+      pe: ratioOf(bulkFund, stock.symbol, stock.pe !== null && stock.pe > 0 ? stock.pe : null, 'pe'),
+      roe: ratioOf(bulkFund, stock.symbol, stock.roe !== null && stock.roe !== 0 ? stock.roe : null, 'roe'),
       isCurrent: true,
     },
     ...peers.map(p => ({
-      ...p,
+      symbol: p.symbol,
+      name: p.name,
       price: prices[p.symbol]?.price ?? null,
       marketCap: bulkFund[p.symbol]?.marketCap ?? null,
+      pe: ratioOf(bulkFund, p.symbol, p.pe, 'pe'),
+      roe: ratioOf(bulkFund, p.symbol, p.roe, 'roe'),
       isCurrent: false,
     })),
   ];
-
-  const safeFixed = (v: unknown, d = 1) => {
-    const n = Number(v);
-    return isNaN(n) ? 'N/A' : n.toFixed(d);
-  };
 
   return (
     <div style={{
@@ -100,6 +152,8 @@ export function PeerComparison({ stock, peers, initialPrices }: Props) {
             {allStocks.map((s, idx) => (
               <tr
                 key={idx}
+                data-sd-peer
+                data-symbol={s.symbol}
                 style={{
                   background: s.isCurrent ? 'rgba(212,175,55,0.06)' : 'transparent',
                   borderLeft: s.isCurrent ? '3px solid var(--accent)' : '3px solid transparent',
@@ -128,11 +182,11 @@ export function PeerComparison({ stock, peers, initialPrices }: Props) {
                   {s.marketCap != null && s.marketCap > 0 ? `${safeFixed(s.marketCap / 1000)}K Cr` : '—'}
                 </td>
                 <td style={{ padding: '10px 12px', color: 'var(--text-secondary)', fontSize: 13 }}>
-                  {/* R15-E: missing/placeholder P/E renders "—" (rule 3/16) */}
-                  {s.pe == null ? '—' : `${safeFixed(s.pe)}x`}
+                  {/* R15-E: missing/placeholder P/E renders "—" (rule 3/16); a seed value is labelled seed */}
+                  <RatioCell ratio={s.pe} unit="x" />
                 </td>
                 <td style={{ padding: '10px 12px', color: 'var(--text-secondary)', fontSize: 13 }}>
-                  {s.roe == null ? '—' : `${safeFixed(s.roe)}%`}
+                  <RatioCell ratio={s.roe} unit="%" />
                 </td>
               </tr>
             ))}

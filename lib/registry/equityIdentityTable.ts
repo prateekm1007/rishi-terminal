@@ -28,7 +28,8 @@ export function getIdentityRecord(symbol: string): IdentityTableRecord | null {
 }
 
 export interface IdentityFields {
-  /** `EXCHANGE:SYMBOL:ISIN` — the exchange is the identity table's; an unresolved identity gets no venue (`UNKNOWN:`). */
+  /** `EXCHANGE:OFFICIAL_SYMBOL:ISIN` — venue and symbol are the identity table's (the official exchange symbol, not
+   *  the app route key: TATAMOTORS → `NSE:TMPV:INE155A01022`). An unresolved identity gets no venue (`UNKNOWN:APP`). */
   instrumentId: string;
   isin: string | null;
   status: IdentityStatus;
@@ -48,8 +49,9 @@ export function identityFieldsFor(symbol: string): IdentityFields | null {
   // but it is not a verified listing: it claims no venue in the id or to clients.
   const resolved = r.status !== "UNRESOLVED";
   const exchange = resolved ? r.exchange : null;
+  const app = symbol.toUpperCase();
   return {
-    instrumentId: buildInstrumentId(exchange ?? "", symbol.toUpperCase(), r.isin),
+    instrumentId: buildInstrumentId(exchange ?? "", (resolved ? r.exchangeSymbol : null) ?? app, r.isin),
     isin: r.isin,
     status: r.status,
     source: r.source,
@@ -57,6 +59,19 @@ export function identityFieldsFor(symbol: string): IdentityFields | null {
     exchange,
     exchangeSymbol: resolved ? r.exchangeSymbol : null,
   };
+}
+
+/** The symbol a data PROVIDER is asked for. A resolved identity names the official exchange symbol
+ *  (TATAMOTORS → TMPV, ABCL → ABCAPITAL, NAMINDIA → NAM-INDIA); an UNRESOLVED identity has no verified
+ *  official symbol, so the app symbol is used exactly as before the identity slice — the bundle labels
+ *  that identity UNRESOLVED and never borrows an ISIN. */
+export function providerSymbolFor(symbol: string): string {
+  return identityFieldsFor(symbol)?.exchangeSymbol ?? symbol.toUpperCase();
+}
+
+/** Every generated record (whole-universe invariants; server-only). */
+export function allIdentityRecords(): Readonly<Record<string, IdentityTableRecord>> {
+  return table.records;
 }
 
 let cachedRegistry: CanonicalRegistry | null = null;

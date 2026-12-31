@@ -258,6 +258,37 @@ describe("V88 bundle — positive snapshot (one symbol, one series)", () => {
     });
   });
 
+  it("a NAME-resolved identity asks the provider for the OFFICIAL symbol and keys the id by it (TATAMOTORS → TMPV.NS)", async () => {
+    const requested: string[] = [];
+    fetchMock.mockImplementation(async (input: unknown) => {
+      const u = new URL(String(input));
+      requested.push(decodeURIComponent(u.pathname));
+      const body = u.searchParams.get("range") === "1y" && u.searchParams.get("interval") === "1d" ? chart(DAILY, { symbol: "TMPV.NS", previousClose: null }) : chart(WEEKLY, { symbol: "TMPV.NS" });
+      return json(body);
+    });
+    const b = (await call("TATAMOTORS")).body as Record<string, any>;
+    expect(requested.length).toBeGreaterThan(0);
+    for (const r of requested) expect(r).toContain("TMPV.NS");
+    expect(b.instrument.instrument_id).toBe("NSE:TMPV:INE155A01022");
+    expect(b.instrument.identity_status).toBe("NAME_RESOLVED");
+    expect(b.instrument.exchange_symbol).toBe("TMPV");
+    expect(b.instrument.identifiers).toEqual({ symbol: "TATAMOTORS", yahoo_symbol: "TMPV.NS", yahoo_meta_symbol: "TMPV.NS", provider_symbol: "TMPV" });
+    expect(b.symbol).toBe("TATAMOTORS");
+  });
+
+  it("the Yahoo meta-symbol equality check is preserved on the official symbol: a provider answering for another instrument fails closed", async () => {
+    fetchMock.mockImplementation(async (input: unknown) => {
+      const u = new URL(String(input));
+      // the provider answers with the OLD ticker although asked for TMPV.NS
+      const body = u.searchParams.get("range") === "1y" && u.searchParams.get("interval") === "1d" ? chart(DAILY, { symbol: "TATAMOTORS.NS", previousClose: null }) : chart(WEEKLY, { symbol: "TATAMOTORS.NS" });
+      return json(body);
+    });
+    const r = await call("TATAMOTORS");
+    expect(r.status).toBe(503);
+    expect((r.body as Record<string, any>).instrument.identity_status).toBe("NAME_RESOLVED");
+    expect((r.body as Record<string, any>).instrument.instrument_id).toBe("NSE:TMPV:INE155A01022");
+  });
+
   it("quote: ltp from Yahoo's regularMarketPrice, previous close from the prior daily bar (abs ≠ pct)", async () => {
     const q = (await call("TCS", "tf=1Y")).body.quote as Record<string, number | string | null>;
     const ltp = DAILY[DAILY.length - 1]!.c;

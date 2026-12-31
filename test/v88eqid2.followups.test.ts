@@ -19,7 +19,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { buildIdentityRecords } from "@/lib/registry/equityIdentityBuild";
-import { identityFieldsFor } from "@/lib/registry/equityIdentityTable";
+import { allIdentityRecords, identityFieldsFor, providerSymbolFor } from "@/lib/registry/equityIdentityTable";
+import { yahooTickerFromSymbol } from "@/lib/registry/yahooTicker";
 import { buildInstrumentId } from "@/lib/registry/equityIdentity";
 import { isinChecksumValid } from "@/lib/registry/equityIdentity";
 
@@ -67,11 +68,25 @@ describe("v88eqid2 — one identity-field owner for the page and the bundle", ()
     expect(identityFieldsFor("NOT-A-SYMBOL")).toBeNull();
   });
 
-  it("a NAME binding carries its official exchange symbol to the client (TATAMOTORS → TMPV)", () => {
-    const ttm = identityFieldsFor("TATAMOTORS");
-    expect(ttm!.status).toBe("NAME_RESOLVED");
-    expect(ttm!.exchangeSymbol).toBe("TMPV");
-    expect(ttm!.isin).toBe("INE155A01022");
+  it("the instrument id is built from the OFFICIAL symbol, and the provider is asked for it (auditor: TATAMOTORS → TMPV, ABCL → ABCAPITAL, NAMINDIA → NAM-INDIA)", () => {
+    const ttm = identityFieldsFor("TATAMOTORS")!;
+    expect(ttm.status).toBe("NAME_RESOLVED");
+    expect(ttm.exchangeSymbol).toBe("TMPV");
+    expect(ttm.isin).toBe("INE155A01022");
+    expect(ttm.instrumentId).toBe("NSE:TMPV:INE155A01022"); // not NSE:TATAMOTORS:…
+    expect(providerSymbolFor("TATAMOTORS")).toBe("TMPV");
+    expect(yahooTickerFromSymbol(providerSymbolFor("TATAMOTORS"))).toBe("TMPV.NS");
+    const abcl = identityFieldsFor("ABCL")!;
+    expect(abcl.status).toBe("ALIAS_RESOLVED");
+    expect(abcl.instrumentId).toBe("NSE:ABCAPITAL:INE674K01013");
+    expect(yahooTickerFromSymbol(providerSymbolFor("ABCL"))).toBe("ABCAPITAL.NS");
+    const nam = identityFieldsFor("NAMINDIA")!;
+    expect(nam.instrumentId).toBe("NSE:NAM-INDIA:INE298J01013");
+    expect(yahooTickerFromSymbol(providerSymbolFor("NAMINDIA"))).toBe("NAM-INDIA.NS");
+    // OFFICIAL rows: official symbol === app symbol; UNRESOLVED rows: the app symbol, exactly as before the identity slice
+    expect(identityFieldsFor("TCS")!.instrumentId).toBe("NSE:TCS:INE467B01029");
+    expect(providerSymbolFor("GSPL")).toBe("GSPL");
+    expect(identityFieldsFor("GSPL")!.instrumentId).toBe("UNKNOWN:GSPL");
     // the bundle's instrument block carries it too
     expect(bundleSrc).toContain("exchange_symbol: string | null");
     expect(view).toContain("exchangeSymbol: string | null");
@@ -120,5 +135,23 @@ describe("v88eqid2 — ISIN-collision downgrade with an equal-rank tie", () => {
     expect(res.records.EXMP?.isin).toBe(isin);
     expect(res.records.ZZZ?.status).toBe("UNRESOLVED");
     expect(res.stats.collisionDowngrades).toBe(1);
+  });
+
+  it("whole-898 invariant: every RESOLVED identity names an official symbol the provider mapping can resolve; the bundle asks for that symbol", () => {
+    const records = allIdentityRecords();
+    const symbols = Object.keys(records);
+    expect(symbols.length).toBe(898);
+    const resolved = symbols.filter((s) => records[s]!.status !== "UNRESOLVED");
+    expect(resolved.length).toBe(772 + 3 + 43);
+    const noOfficial = resolved.filter((s) => !records[s]!.exchangeSymbol);
+    expect(noOfficial).toEqual([]);
+    const unmapped = resolved.filter((s) => !yahooTickerFromSymbol(providerSymbolFor(s)));
+    expect(unmapped).toEqual([]);
+    // every resolved row's provider symbol is its official symbol, never the app key by accident
+    const wrong = resolved.filter((s) => providerSymbolFor(s) !== records[s]!.exchangeSymbol);
+    expect(wrong).toEqual([]);
+    const unresolved = symbols.filter((s) => records[s]!.status === "UNRESOLVED");
+    expect(unresolved.length).toBe(80);
+    for (const s of unresolved) expect(providerSymbolFor(s), s).toBe(s);
   });
 });

@@ -31,7 +31,7 @@ import type { ProvenanceState } from "@/lib/lab/metricRegistry";
 import { yahooTickerFromSymbol } from "@/lib/registry/yahooTicker";
 import { isValidSymbolInput, normalizeSymbolInput } from "@/lib/registry/validateInput";
 import { buildInstrumentId, type IdentityStatus } from "@/lib/registry/equityIdentity";
-import { identityFieldsFor } from "@/lib/registry/equityIdentityTable";
+import { identityFieldsFor, providerSymbolFor } from "@/lib/registry/equityIdentityTable";
 import {
   TIMEFRAMES,
   adxSeries,
@@ -112,6 +112,8 @@ export interface InstrumentBlock {
     symbol: string;
     yahoo_symbol: string | null;
     yahoo_meta_symbol: string | null;
+    /** The official symbol the provider was asked for when it differs from the app symbol (resolved identity). */
+    provider_symbol?: string;
   };
 }
 
@@ -297,7 +299,7 @@ function unavailableBundle(args: {
         currency: null,
         instrument_type: null,
         ...instrumentIdentityFields(symbol),
-        identifiers: { symbol, yahoo_symbol: args.yahooSymbol, yahoo_meta_symbol: null },
+        identifiers: { symbol, yahoo_symbol: args.yahooSymbol, yahoo_meta_symbol: null, ...(providerSymbolFor(symbol) !== symbol ? { provider_symbol: providerSymbolFor(symbol) } : {}) },
       },
       quote: { ...base, source: null, observed_at: null, ...nullQuote, limitations: [`unavailable: ${reason}`] },
       range: {
@@ -342,7 +344,12 @@ export async function buildStockDetailBundle(args: {
     console.error(`[stockDetail/bundle] ${symbol} is not in the stock registry — refusing`);
     return unavailableBundle({ ...args, yahooSymbol: "", reason: "not a registry stock" });
   }
-  const yahooSymbol = yahooTickerFromSymbol(symbol);
+  // The provider is asked for the VERIFIED official symbol when the identity is resolved
+  // (TATAMOTORS → TMPV.NS); the app route key stays in `identifiers.symbol`. Yahoo's own
+  // meta.symbol must still equal the requested symbol (lib/stockDetail/ohlcv), so a provider
+  // answering for another instrument fails closed.
+  const providerSymbol = providerSymbolFor(symbol);
+  const yahooSymbol = yahooTickerFromSymbol(providerSymbol);
   if (!yahooSymbol) return unavailableBundle({ ...args, yahooSymbol: "", reason: "no Yahoo instrument mapping" });
 
   // Two upstream calls, one per purpose: the chart (with warm-up) and the daily
@@ -458,6 +465,7 @@ export async function buildStockDetailBundle(args: {
         symbol,
         yahoo_symbol: yahooSymbol,
         yahoo_meta_symbol: daily.provider_meta?.symbol ?? null,
+        ...(providerSymbol !== symbol ? { provider_symbol: providerSymbol } : {}),
       },
     },
     quote: {

@@ -356,3 +356,20 @@ full unit suite **4270 passed / 35 failed (11 files)** — the exact same
 pre-existing Windows path/`ss`/`lsof`/bash failure set as the pre-merge
 baseline (no new failure file); full Playwright result recorded in the merge
 report. The merge commit and its CI run are the final PR head.
+
+## Auditor repair — 2026-12-31 (steward, under the owner's delegation)
+
+The parallel auditor's verdicts on `66e70277` (01:45Z, 01:54Z) blocked the PR on two identity-transport gaps and a stale summary. Resolved on this head:
+
+| Finding | Fix | Test |
+|---|---|---|
+| `instrument_id` keyed by the app route key (`NSE:TATAMOTORS:INE155A01022`) | `identityFieldsFor(symbol)` builds the id from the **official** exchange symbol: `NSE:TMPV:INE155A01022`, `NSE:ABCAPITAL:INE674K01013`, `NSE:NAM-INDIA:INE298J01013`; the app key stays in `identifiers.symbol` | `test/v88eqid2.followups.test.ts` |
+| Provider asked for the app symbol (`TATAMOTORS.NS` → Yahoo has no such instrument) | `providerSymbolFor(symbol)`: the official symbol for a resolved identity (`TMPV.NS`); Yahoo's own `meta.symbol` must still equal the requested symbol, so a wrong answer fails closed | two new cases in `test/v88StockDetail_bundleAndRoute.test.ts` |
+| No whole-universe invariant | whole-898: every resolved row (772 + 3 + 43 = 818) names an official symbol and the provider is asked for exactly that symbol; the 80 unresolved rows keep the app symbol | `test/v88eqid2.followups.test.ts` |
+| Stale counts (75 unresolved / 48 name) | Current table: **772 OFFICIAL · 3 ALIAS · 43 NAME · 80 UNRESOLVED = 898**; earlier figures in this file are superseded snapshots | drift gate in `test/v88EquityIdentity.test.ts` |
+| One identity owner | the page's server identity prop and the bundle both read `identityFieldsFor`; an unresolved identity claims no venue (`UNKNOWN:APP`, drawer shows "—") | `test/v88eqid2.followups.test.ts` |
+| Null price change in the "up" colour | neutral `sdw-flat` class | source pin + local probe |
+| Quote source typed into the component | `quote.source` from the bundle | source pin |
+| Equal-confidence ISIN tie kept an alphabetical winner | both bindings downgrade | synthetic builder test |
+
+Decision recorded for the owner: an **UNRESOLVED** identity (80 symbols) keeps its provider lookup on the app symbol exactly as `main` does today; the bundle labels that identity UNRESOLVED and never borrows an ISIN. Refusing the chart for those symbols was not done — it would remove working charts for 80 companies and is an owner decision, not an identity-slice consequence.

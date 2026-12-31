@@ -80,6 +80,47 @@ export function explicitOrNull(v: number | null | undefined): number | null {
   return typeof v === 'number' && Number.isFinite(v) ? v : null;
 }
 
+/**
+ * The WINNER of one Compare philosophy row (founder fix queue 2026-12-31,
+ * /lab audit P0): the symbol holding the highest OBSERVED score — or null
+ * when no seat is observed. The pre-fix inline logic was
+ * `row.find(r => r.score === maxScore)` with `maxScore = null` when every
+ * score was suppressed (seed data), and `find` matched the FIRST null —
+ * declaring the first arena symbol the winner of a contest nobody observed,
+ * on every row including RISHI CONSENSUS. An unobserved contest has no
+ * winner; the cell renders "—".
+ */
+export function winnerSymbol(
+  row: ReadonlyArray<{ sym: string; score: number | null }>,
+): string | null {
+  let bestSym: string | null = null;
+  let bestScore = -Infinity;
+  for (const r of row) {
+    if (typeof r.score === 'number' && Number.isFinite(r.score) && r.score > bestScore) {
+      bestScore = r.score;
+      bestSym = r.sym;
+    }
+  }
+  return bestSym;
+}
+
+/**
+ * Is one heatmap cell OBSERVED? (founder fix queue 2026-12-31, /lab audit
+ * P0). The pre-fix test `c.val > 0` rendered a REAL 0.00 D/E as "—" while
+ * the matrix view beside it showed 0.00 — this module's own rule says an
+ * explicit 0 is a real value (zero-debt companies). Positive-only metrics
+ * (P/E, P/B, ROE, …) keep the > 0 rule; `explicit: true` cells (D/E) accept
+ * any finite value including 0.
+ */
+export function heatmapCellObserved(
+  val: number | null | undefined,
+  opts: { explicit?: boolean } = {},
+): boolean {
+  if (typeof val !== 'number' || !Number.isFinite(val)) return false;
+  if (opts.explicit) return true;
+  return val > 0;
+}
+
 export interface PeerCandidateRow {
   symbol: string;
   sector?: string | null;

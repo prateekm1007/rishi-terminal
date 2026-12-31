@@ -1,6 +1,6 @@
 import { SITE_URL } from '@/lib/seo/site';
 import 'server-only';
-import { classifyNewsCategory, isSeoSpamHeadline, minutesAgoFromPubDate, normalizeHeadlineKey } from '@/lib/news/classify';
+import { classifyNewsCategory, isSeoSpamHeadline, minutesAgoFromPubDate, normalizeHeadlineKey, normalizeNewsPubDate } from '@/lib/news/classify';
 
 // lib/news/server.ts — the server-side RSS aggregation, extracted from
 // app/api/news/route.ts (TODAY-MOVERS, 2026-10-13).
@@ -418,7 +418,9 @@ async function fetchFeed(feed: typeof RSS_FEEDS[0]): Promise<LiveNewsItem[]> {
 
       const title = extractTag(itemXml, 'title');
       const desc = extractSnippetXml(itemXml).slice(0, 350);
-      const pubDate = extractTag(itemXml, 'pubDate') || extractTag(itemXml, 'dc:date');
+      // Task news-pubdate-zone: a zone-less stamp is pinned to UTC here, once,
+      // so every consumer (server and browser, any time zone) reads the same instant.
+      const pubDate = normalizeNewsPubDate(extractTag(itemXml, 'pubDate') || extractTag(itemXml, 'dc:date'));
 
       // Extract link with raw regex to avoid URL stripping in extractTag
       // (articleLinkFromItemXml also resolves Google News redirects to
@@ -528,7 +530,7 @@ async function aggregateLiveNewsUncached(region?: string | null): Promise<LiveNe
       const key = headlineKey(headline);
       if (!key || seen.has(key)) return;
       seen.add(key);
-      const pubDate = item.pubDate.replace(/\\/g, "").trim();
+      const pubDate = normalizeNewsPubDate(item.pubDate.replace(/\\/g, "").trim());
       const minutesAgo = minutesAgoFromPubDate(pubDate) ?? item.minutesAgo;
       all.push({
         ...item,

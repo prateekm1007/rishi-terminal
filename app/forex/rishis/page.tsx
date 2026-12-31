@@ -10,6 +10,7 @@ export const metadata = routeMetadata({
 // PR-U: ONE canonical forex macro roster (lib/forex/roster) — this page
 // and the pair detail used to ship different hand-written rosters.
 import { FOREX_MACRO_RISHIS as FOREX_RISHIS } from '@/lib/forex/roster';
+import SimulatedPersonaChip from '@/components/shared/SimulatedPersonaChip';
 export default function ForexRishisPage() {
   return (
     <main style={{ minHeight: '100vh', background: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
@@ -62,8 +63,8 @@ export default function ForexRishisPage() {
                   {rishi.icon}
                 </div>
                 <div>
-                  <h3 style={{ fontSize: 20, fontFamily: 'Cinzel, serif', color: 'var(--text-primary)', marginBottom: 4 }}>
-                    {rishi.name}
+                  <h3 style={{ fontSize: 20, fontFamily: 'Cinzel, serif', color: 'var(--text-primary)', marginBottom: 4, display: 'flex', alignItems: 'center' }}>
+                    {rishi.name}<SimulatedPersonaChip />
                   </h3>
                   <div style={{ fontSize: 11, color: rishi.color, fontFamily: 'JetBrains Mono', letterSpacing: 1 }}>
                     {rishi.title}

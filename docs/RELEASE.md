@@ -196,6 +196,21 @@ Canonical list: `.env.example` (the template `scripts/checkEnv.ts` checks
 against). The required-per-environment matrix lives in that script and is
 PROPOSED until the founder confirms it (E6-09 / FD-7).
 
+**Runtime secrets on ECS (task ecs-runtime-env, 2026-12-31).** `deploy-aws-ecs`
+swaps only the image and `VERCEL_GIT_COMMIT_SHA`; it preserves the service's
+container env on every deploy. The chat and market-data names in
+`RUNTIME_ENV_ALLOW_LIST` (`scripts/ci/ecsRuntimeEnv.mjs`) are therefore
+provisioned from the repository's Actions secrets by the manual workflow
+`sync-ecs-runtime-env`: update the secret, then run the workflow with the
+confirmation input `SYNC`. It writes only allow-listed, non-empty values,
+prints names and lengths only, skips the service update when nothing changed,
+and re-reads the service to verify the write. Names outside the allow-list
+(`CRON_SECRET`, `ANON_ID_PEPPER`, `ALERTS_UNSUB_SECRET`, the Supabase keys)
+are refused and stay console-managed until a founder order adds them.
+`CHAT_API_KEY_BACKUP` is a repository secret held for a key rotation; the
+application does not read it — to rotate, copy it into `CHAT_API_KEY` and
+re-run the workflow.
+
 ## Status of this document (updated 2026-10-01, audit round 4 / Q2)
 
 - **Deployment Protection re-enabled on staging** (audit round 4, Q2.1).

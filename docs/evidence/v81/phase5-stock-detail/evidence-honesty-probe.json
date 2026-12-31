@@ -1,0 +1,51 @@
+{
+ "base": "http://localhost:3600",
+ "at": "2026-12-31T01:16:31.066Z",
+ "results": [
+  {
+   "name": "DIXON index: fundamentals reads as seed",
+   "ok": true,
+   "detail": "Seed — illustrative, not an observation"
+  },
+  {
+   "name": "DIXON index: Rishi assessment is unavailable on seed (no \"Derived\")",
+   "ok": true,
+   "detail": "Unavailable — nothing shown in its place"
+  },
+  {
+   "name": "DIXON index: quarterly and shareholding report the feed status",
+   "ok": true,
+   "detail": "quarterly=live shareholding=live"
+  },
+  {
+   "name": "DIXON drawer: fundamentals row is Simulated / Simulated with the seed record as provenance",
+   "ok": true,
+   "detail": "[\"P/E, P/B, ROE, D/E\",\"P/E 28.0× · P/B 28.56× · ROE 24.0% · D/E 0.20\",\"SIMULATED\",\"seed record (illustrative — not an observation)\",\"Simulated\",\"—\",\"P/E seed · P/B seed-derived · ROE seed · D/E seed — P/E = price / EPS; P/B = price / book value per share; ROE and D/E as reported\"]"
+  },
+  {
+   "name": "RELIANCE index: fundamentals state follows the record quality (delayed→observed, seed→seed)",
+   "ok": true,
+   "detail": "quality=seed state=\"Seed — illustrative, not an observation\""
+  },
+  {
+   "name": "Peer table without live bulk: every seed P/E and ROE cell carries the visible seed label",
+   "ok": true,
+   "detail": "[{\"symbol\":\"RELIANCE\",\"cells\":[\"seed+label:28.0xseed\",\"seed+label:14.0%seed\"]},{\"symbol\":\"TORNTPOWER\",\"cells\":[\"seed+label:28.0xseed\",\"seed+label:16.0%seed\"]},{\"symbol\":\"GSPL\",\"cells\":[\"seed+label:22.0xseed\",\"seed+label:14.0%seed\"]}]"
+  },
+  {
+   "name": "Dead feed: quarterly row is unavailable (badge), not delayed",
+   "ok": true,
+   "detail": "{\"group\":\"Quarterly financials\",\"state\":\"UNAVAILABLE feed unavailable — nothing shown in its place\",\"badge\":\"unavailable\"}"
+  },
+  {
+   "name": "Dead feed: shareholding row is unavailable when the request fails",
+   "ok": true,
+   "detail": "{\"group\":\"Shareholding\",\"state\":\"UNAVAILABLE feed unavailable — nothing shown in its place\",\"badge\":\"unavailable\"}"
+  },
+  {
+   "name": "Dead feed: drawer row is Unavailable / unavailable and states the reason",
+   "ok": true,
+   "detail": "{\"row\":[\"Quarterly financials\",\"Nothing shown\",\"UNAVAILABLE\",\"—\",\"unavailable\",\"—\",\"Reported quarterly figures as served by the live fundamentals feed\"],\"limits\":[\"Quarterly financials — Feed unavailable: live source unavailable. Nothing is shown in its place. No generated or seed rows are rendered as numbers.\"]}"
+  }
+ ]
+}

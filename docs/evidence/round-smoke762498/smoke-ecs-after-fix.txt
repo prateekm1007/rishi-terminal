@@ -1,0 +1,57 @@
+PASS  version ΓÇö live sha 3782f74408ec (matches expected)
+PASS  movers-session ΓÇö movers panel absent from first-byte HTML (no today claim to audit)
+edge-headers  bare-cache /stock/SBIN ΓÇö age: ΓÇö ┬╖ x-vercel-cache: ΓÇö
+PASS  bare-cache page-integrity /stock/SBIN ΓÇö <h1 present: true; title marker: true; 89553 bytes
+PASS  bare-cache section /stock/SBIN "Key Metrics" ΓÇö 3 occurrence(s)
+PASS  bare-cache section /stock/SBIN "Peer Comparison" ΓÇö 2 occurrence(s)
+PASS  bare-cache verdict-state /stock/SBIN "RISHI COMMENTARY" suppressed ΓÇö 0 occurrence(s) (must be 0 on seed data ΓÇö P0-1)
+PASS  bare-cache verdict-state /stock/SBIN "Pillar Breakdown" suppressed ΓÇö 0 occurrence(s) (must be 0 on seed data ΓÇö P0-1)
+PASS  bare-cache price /stock/SBIN "PRICE UNAVAILABLE" ΓÇö 0 occurrence(s) (must be 0)
+PASS  bare-cache release-marker /stock/SBIN "Licence pending" vs recorded state "licensed" ΓÇö 0 occurrence(s) ΓÇö consistent
+PASS  bare-cache render-freshness /stock/SBIN ΓÇö closed session: honest label forms (stale / server-render disclosed)
+PASS  page-integrity /stock/SBIN ΓÇö <h1 present: true; title marker: true; 89553 bytes
+PASS  section /stock/SBIN "Key Metrics" ΓÇö 3 occurrence(s)
+PASS  section /stock/SBIN "Peer Comparison" ΓÇö 2 occurrence(s)
+PASS  verdict-state /stock/SBIN "RISHI COMMENTARY" suppressed ΓÇö 0 occurrence(s) (must be 0 on seed data ΓÇö P0-1)
+PASS  verdict-state /stock/SBIN "Pillar Breakdown" suppressed ΓÇö 0 occurrence(s) (must be 0 on seed data ΓÇö P0-1)
+PASS  price /stock/SBIN "PRICE UNAVAILABLE" ΓÇö 0 occurrence(s) (must be 0)
+PASS  release-marker /stock/SBIN "Licence pending" vs recorded state "licensed" ΓÇö 0 occurrence(s) ΓÇö consistent
+PASS  render-freshness /stock/SBIN ΓÇö closed session: honest label forms (stale / server-render disclosed)
+edge-headers  bare-cache /stock/BANKBARODA ΓÇö age: ΓÇö ┬╖ x-vercel-cache: ΓÇö
+PASS  bare-cache page-integrity /stock/BANKBARODA ΓÇö <h1 present: true; title marker: true; 89630 bytes
+PASS  bare-cache section /stock/BANKBARODA "Key Metrics" ΓÇö 3 occurrence(s)
+PASS  bare-cache section /stock/BANKBARODA "Peer Comparison" ΓÇö 2 occurrence(s)
+PASS  bare-cache verdict-state /stock/BANKBARODA "RISHI COMMENTARY" suppressed ΓÇö 0 occurrence(s) (must be 0 on seed data ΓÇö P0-1)
+PASS  bare-cache verdict-state /stock/BANKBARODA "Pillar Breakdown" suppressed ΓÇö 0 occurrence(s) (must be 0 on seed data ΓÇö P0-1)
+PASS  bare-cache price /stock/BANKBARODA "PRICE UNAVAILABLE" ΓÇö 0 occurrence(s) (must be 0)
+PASS  bare-cache render-freshness /stock/BANKBARODA ΓÇö closed session: honest label forms (stale / server-render disclosed)
+PASS  page-integrity /stock/BANKBARODA ΓÇö <h1 present: true; title marker: true; 89630 bytes
+PASS  section /stock/BANKBARODA "Key Metrics" ΓÇö 3 occurrence(s)
+PASS  section /stock/BANKBARODA "Peer Comparison" ΓÇö 2 occurrence(s)
+PASS  verdict-state /stock/BANKBARODA "RISHI COMMENTARY" suppressed ΓÇö 0 occurrence(s) (must be 0 on seed data ΓÇö P0-1)
+PASS  verdict-state /stock/BANKBARODA "Pillar Breakdown" suppressed ΓÇö 0 occurrence(s) (must be 0 on seed data ΓÇö P0-1)
+PASS  price /stock/BANKBARODA "PRICE UNAVAILABLE" ΓÇö 0 occurrence(s) (must be 0)
+PASS  render-freshness /stock/BANKBARODA ΓÇö closed session: honest label forms (stale / server-render disclosed)
+edge-headers  bare-cache seedleak RELIANCE ΓÇö age: ΓÇö ┬╖ x-vercel-cache: ΓÇö
+PASS  bare-cache seedleak RELIANCE page-integrity ΓÇö <h1 present: true; title marker: true; 185986 bytes
+PASS  bare-cache seedleak RELIANCE record-control ΓÇö record class: verdict (seed=0 missing=0 ledger=0 verdict-surfaces=2/2 [consensus-hero,rishi-council])
+PASS  bare-cache seedleak RELIANCE "HIGH Data" ΓÇö 0 occurrence(s) (must be 0 ΓÇö the QVPS coverage grade was renamed to coverage, P0-1 rule 2)
+PASS  bare-cache seedleak RELIANCE "REDUCE" ΓÇö 0 occurrence(s) (must be 0 ΓÇö the action vocabulary is retired, P0-6)
+PASS  bare-cache seedleak RELIANCE old QVPS badge "v2.0 ┬╖ <grade> Data" ΓÇö 0 occurrence(s) (must be 0 ΓÇö retired markup, renders a score for a seed record)
+PASS  bare-cache seedleak RELIANCE QVPS score on verdict record ΓÇö 0 occurrence(s) of the tile label (must be 0 on seed/missing ΓÇö P0-1; 0 on the page overall)
+PASS  bare-cache render-freshness RELIANCE ΓÇö closed session: honest label forms (stale / server-render disclosed)
+PASS  seedleak RELIANCE page-integrity ΓÇö <h1 present: true; title marker: true; 185986 bytes
+PASS  seedleak RELIANCE record-control ΓÇö record class: verdict (seed=0 missing=0 ledger=0 verdict-surfaces=2/2 [consensus-hero,rishi-council])
+PASS  seedleak RELIANCE "HIGH Data" ΓÇö 0 occurrence(s) (must be 0 ΓÇö the QVPS coverage grade was renamed to coverage, P0-1 rule 2)
+PASS  seedleak RELIANCE "REDUCE" ΓÇö 0 occurrence(s) (must be 0 ΓÇö the action vocabulary is retired, P0-6)
+PASS  seedleak RELIANCE old QVPS badge "v2.0 ┬╖ <grade> Data" ΓÇö 0 occurrence(s) (must be 0 ΓÇö retired markup, renders a score for a seed record)
+PASS  seedleak RELIANCE QVPS score on verdict record ΓÇö 0 occurrence(s) of the tile label (must be 0 on seed/missing ΓÇö P0-1; 0 on the page overall)
+PASS  render-freshness RELIANCE ΓÇö closed session: honest label forms (stale / server-render disclosed)
+PASS  rishis roster region ΓÇö region present: true (positive control)
+PASS  release-marker /rishis "CHAT-ONLY" ΓÇö 1 occurrence(s) (must be >= 1 ΓÇö RISHI-21)
+PASS  bare-cache rishis roster region ΓÇö region present: true (positive control)
+PASS  bare-cache release-marker /rishis "CHAT-ONLY" ΓÇö 1 occurrence(s) (must be >= 1 ΓÇö RISHI-21)
+PASS  nullzero "Promoter Hold0.0%" ΓÇö 0 occurrence(s) (must be 0)
+PASS  nullzero "D/E Ratio0.0x" ΓÇö 0 occurrence(s) (must be 0)
+PASS  nullzero panel control "hidden for banks" ΓÇö 1 occurrence(s) (must be >= 1)
+post-deploy-smoke: PASS (https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws, sha 3782f74408ec)

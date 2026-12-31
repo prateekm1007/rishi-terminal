@@ -1,0 +1,37 @@
+node : (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become 
+the default in a future major version of Vite:
+At line:1 char:92
++ ... | Out-Null; node node_modules/vitest/vitest.mjs run test/postDeploySm ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((!) Your Vite c...ersion of Vite::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` 
+in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 C:/Users/Administrator/AppData/Local/Temp/opencode/wt-smoke
+
+ Γ¥» test/postDeploySmoke.recordClass.test.ts (0 test)
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Suites 1 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+
+ FAIL  test/postDeploySmoke.recordClass.test.ts [ test/postDeploySmoke.recordClass.test.ts ]
+Error: Cannot find module '../scripts/ci/recordClass.mjs' imported from 
+C:/Users/Administrator/AppData/Local/Temp/opencode/wt-smoke/test/postDeploySmoke.recordClass.test.ts
+ Γ¥» test/postDeploySmoke.recordClass.test.ts:18:1
+     16|  */
+     17| import { describe, expect, it } from "vitest";
+     18| import {
+       | ^
+     19|   MISSING_RECORD_MARKER,
+     20|   SEED_RECORD_MARKER,
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/1]ΓÄ»
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  02:52:31
+   Duration  1.39s (worker 50%, transform 30%, setup 19%)
+

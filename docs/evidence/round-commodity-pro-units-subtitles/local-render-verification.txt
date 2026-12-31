@@ -1,0 +1,18 @@
+$ # End-to-end positive control — the branch's own build (next start, localhost)
+$ # (the Storybook shell is client-only, so this needed a real browser; agent-browser)
+$ curl -s -o /dev/null -w "%{http_code}" http://localhost:3217/commodities/WTI
+200
+$ # open /commodities/WTI, switch to Pro mode, read the comparative subtitle,
+$ # the METALS 1D MOVE rows and the replay panel state:
+{ "subtitle": "Crude Oil WTI vs Silver (the asset vs Silver) · each series scaled to its own window (values not comparable across series)",
+  "metals": "Metals 1D moveGOLD3,584.80 $/oz · +1.45%SILVER42.48 $/oz · +4.70%",
+  "replay": "— UNAVAILABLE — intraday bars not observed · Yahoo Finance · unavailable — intraday bars not observedreplay controls stay disabled until closed bars are observed" }
+$
+$ # Pre-fix live values at 9a7babda (headless browser, production ECS, 2026-12-31) were:
+$ #   subtitle: "Gold vs Silver (the asset vs Silver) · …"   (hardcoded Gold on the WTI page)
+$ #   metals:   "GOLD 3,584.80 $/bbl · +1.45%  SILVER 42.48 $/bbl · +4.70%"   (the page instrument's unit)
+$ #   replay:   "— UNAVAILABLE — intraday bars not observed · Yahoo Finance · …"   (honest when the route answers)
+$ # The local replay panel shows UNAVAILABLE because this sandbox cannot reach
+$ # Yahoo (the route fails closed); the stalled-request path (a request that never
+$ # settles → bounded into the same UNAVAILABLE after 12 s) is proven by the
+$ # behavioral test in test/commodityProUnitsSubtitles.test.ts.

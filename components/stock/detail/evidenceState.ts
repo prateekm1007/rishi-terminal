@@ -8,10 +8,15 @@
  * index and the peer table can never disagree (Rule 14).
  */
 import type { ProvenanceState } from "@/lib/lab/metricRegistry";
-import { fundamentalsLiveness, type FundamentalsProvenance } from "@/lib/liveFundamentals";
 import type { ResolvedField, ResolvedStockMetrics } from "@/lib/scoring";
 
 export type RegistryValueType = "observed" | "reference" | "simulated" | "unavailable";
+
+// Split out of this module so the stock page's FIRST-LOAD JS carries only the
+// tiny pieces it needs (bundle ratchet, 2026-12-31); re-exported here so the
+// Research Evidence drawer and the tests keep one import path.
+export { feedEvidence, type FeedStatus } from "./feedStatus";
+export { peerRatioProvenance, type PeerBulk } from "./peerRatio";
 
 export interface EvidenceFace {
   state: ProvenanceState;
@@ -129,29 +134,6 @@ export function verdictEvidence(dataQuality: string, allowed: boolean): Evidence
       : face("UNAVAILABLE", "unavailable", "—", `No verdict is produced for a record of data quality "${dataQuality}".`);
   }
   return face(dataQuality === "live" ? "LIVE" : "DELAYED", "observed", "framework scores over this record", "Simulated framework interpretations — not the investors' views, not advice.");
-}
-
-/** What the page knows about a fundamentals feed at a given moment. */
-export type FeedStatus = "live" | "unavailable" | "unknown";
-
-export function feedEvidence(status: FeedStatus, reason?: string | null): EvidenceFace {
-  if (status === "live") return face("DELAYED", "observed", "Screener.in (live feed)", "Periodic company filings as served by the live feed; delayed by publication.");
-  if (status === "unavailable") return face("UNAVAILABLE", "unavailable", "—", `Feed unavailable: ${reason ?? "live source unreachable"}. Nothing is shown in its place.`);
-  return face("UNAVAILABLE", "unavailable", "—", "Feed status not yet reported — nothing is claimed before the feed answers.");
-}
-
-/** The part of a bulk-fundamentals entry the peer table needs (structural, so the
- *  API route's and the client hook's entry types both fit). */
-export interface PeerBulk extends FundamentalsProvenance {
-  pe?: number | null;
-  roe?: number | null;
-}
-
-/** Where a peer-table ratio comes from: a live bulk value wins, otherwise the
- *  record's value is seed, otherwise there is nothing to show. */
-export function peerRatioProvenance(bulk: PeerBulk | null | undefined, recordValue: unknown, key: "pe" | "roe" = "pe"): "live" | "seed" | "missing" {
-  if (bulk && fundamentalsLiveness(bulk) === "live" && Number.isFinite(bulk[key])) return "live";
-  return typeof recordValue === "number" && Number.isFinite(recordValue) ? "seed" : "missing";
 }
 
 /** The peers group from the provenance the table itself rendered on its P/E and

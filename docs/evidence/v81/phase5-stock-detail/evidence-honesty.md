@@ -50,6 +50,10 @@ Raw results: `evidence-honesty-probe.json`. **9/9 checks passed.**
 | Dead feed (quarterly → 503 `live source unavailable`, shareholding → request aborted) | Evidence index | UNAVAILABLE badge + "feed unavailable — nothing shown in its place" on both rows |
 | Dead feed | Drawer, Quarterly financials | UNAVAILABLE · — · unavailable; limitations: "Feed unavailable: live source unavailable. Nothing is shown in its place." (`evidence-honesty-dead-feed-drawer.png`) |
 
+## Bundle ratchet (second commit)
+
+CI's first run on `f3f728e5` failed the E6-02 ratchet: `/stock/[symbol]` first-load JS 175.6 kB against the 171.2 kB ratchet (+4.4 kB; tolerance +2 kB). The first version pulled the whole evidence vocabulary and the liveness classifier's module into the page's first-load JS. Fixes, measured with `scripts/bundleBudget.ts` on a local production build: the pure liveness classifier moved to `lib/fundamentalsLiveness.ts` (re-exported by `lib/liveFundamentals.ts`, so every existing import keeps working); `peerRatioProvenance` and `feedEvidence` moved to the small modules that use them (`peerRatio.ts`, `feedStatus.ts`), re-exported from `evidenceState.ts`; the two feed-state cells load through `FeedStateLazy` (same placeholder line, so nothing shifts). Result: **172.2 kB — OK (12 scripts)**. The probe was re-run on that build: 9/9.
+
 ## Not changed here — reported
 
 - **DIXON shows two prices.** One window on production, 2026-12-31T00:44:02–00:44:19Z:

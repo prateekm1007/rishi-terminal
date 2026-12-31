@@ -5,9 +5,21 @@
  * classifier applied to the feed's actual payload — never from the older
  * source-is-not-static rule, which read a placeholder envelope as live.
  */
-import { fundamentalsLiveness, type FundamentalsProvenance } from "@/lib/liveFundamentals";
+import { fundamentalsLiveness, type FundamentalsProvenance } from "@/lib/fundamentalsLiveness";
+import type { ProvenanceState } from "@/lib/lab/metricRegistry";
+import type { EvidenceFace } from "./evidenceState";
 
-import type { FeedStatus } from "./evidenceState";
+
+/** What the page knows about a fundamentals feed at a given moment. */
+const face = (state: ProvenanceState, valueType: "observed" | "unavailable", provenance: string, limitations = ""): EvidenceFace => ({ state, valueType, provenance, limitations });
+
+export type FeedStatus = "live" | "unavailable" | "unknown";
+
+export function feedEvidence(status: FeedStatus, reason?: string | null): EvidenceFace {
+  if (status === "live") return face("DELAYED", "observed", "Screener.in (live feed)", "Periodic company filings as served by the live feed; delayed by publication.");
+  if (status === "unavailable") return face("UNAVAILABLE", "unavailable", "—", `Feed unavailable: ${reason ?? "live source unreachable"}. Nothing is shown in its place.`);
+  return face("UNAVAILABLE", "unavailable", "—", "Feed status not yet reported — nothing is claimed before the feed answers.");
+}
 
 export type FeedKind = "quarterly" | "shareholding";
 

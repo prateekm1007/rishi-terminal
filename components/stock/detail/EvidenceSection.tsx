@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { sectionHeadingId, stockDetailSection } from "./stockDetailSections";
 import { SectionHead } from "./SectionHead";
-import { FeedState } from "./FeedState";
+import { FeedStateLazy } from "./FeedStateLazy";
 import { evidenceStateText, metricFaceFromQuality, verdictEvidence } from "./evidenceState";
 
 /**
@@ -35,8 +35,8 @@ export function EvidenceSection({ dataQuality, allowed, quoteSource, quoteStatus
     { group: "52-week range position", source: "Chart snapshot", state: "Derived from the chart's own high and low", evidence: "range" },
     { group: "Support and resistance levels", source: "Not computed on this page", state: "Unavailable — nothing estimated", evidence: "levels" },
     { group: "Fundamentals (P/E, P/B, ROE, D/E)", source: "Per-metric provenance in section 2", state: evidenceStateText(metricFaceFromQuality(dataQuality)), evidence: "fundamentals" },
-    { group: "Quarterly financials", source: "Live fundamentals feed (section 3)", state: <FeedState type="quarterly" />, evidence: "financials" },
-    { group: "Shareholding", source: "Live fundamentals feed (section 4)", state: <FeedState type="shareholding" />, evidence: "shareholding" },
+    { group: "Quarterly financials", source: "Live fundamentals feed (section 3)", state: <FeedStateLazy type="quarterly" />, evidence: "financials" },
+    { group: "Shareholding", source: "Live fundamentals feed (section 4)", state: <FeedStateLazy type="shareholding" />, evidence: "shareholding" },
     { group: "Peer comparison", source: "Peer record + live fundamentals and batch prices (section 5)", state: "Seed P/E and ROE are labelled seed in the table", evidence: "peers" },
     { group: "Rishi assessment (consensus)", source: "Framework scores computed on this page (simulated interpretations — not the investors' views)", state: evidenceStateText(verdict), evidence: "verdict" },
     { group: "Individual Rishi assessment", source: "Framework scores computed on this page (simulated interpretations — not the investors' views)", state: evidenceStateText(verdict), evidence: "persona" },

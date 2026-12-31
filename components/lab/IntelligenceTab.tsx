@@ -318,6 +318,14 @@ export default function IntelligenceTab({ rows }: Props) {
           holdings for anyone who wants the long view) */}
       <div style={card}>
         <div style={sectionLabel}>Philosophy Alignment — Top 5 Bulls / Top 5 Bears</div>
+        {philosophyRishis.length === 0 ? (
+          /* Defect 4 (founder fix queue 2027-01-01): holdings exist but every
+             verdict is suppressed/unavailable — an honest No-verdict state,
+             never a header over a bare empty grid. */
+          <div style={{ padding: 16, textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>
+            No verdict — no council scores observed for these holdings yet
+          </div>
+        ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 10 }}>
           {philosophyRishis.map((r, idx) => (
             <div key={r.name} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', borderBottom: '1px solid rgba(30,41,59,0.4)' }}>
@@ -337,6 +345,7 @@ export default function IntelligenceTab({ rows }: Props) {
             </div>
           ))}
         </div>
+        )}
       </div>
 
       {/* Row 3: Conviction Heatmap */}

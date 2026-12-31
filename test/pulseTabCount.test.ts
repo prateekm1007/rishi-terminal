@@ -1,7 +1,9 @@
 /**
- * The /pulse "All N tabs" badge counts the tabs that are actually rendered
- * (task pulse-tab-count, 2026-12-31). Live at `5794bfb2`: the badge read
- * `All 9 tabs` beside an 11-tab strip (Crypto and Forex had been added).
+ * The Markets tab-strip vocabulary (task pulse-tab-count, 2026-12-31;
+ * updated by pulse-shell-6tab, 2027-01-01). The strip the shell renders is
+ * the exported MARKETS_TABS list; the /pulse page no longer prints a
+ * tab-count badge (the "All N tabs" line died with the 11-tab strip —
+ * the six owner-locked tabs are labeled by the strip itself).
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -13,16 +15,23 @@ const PAGE = readFileSync(join(process.cwd(), 'app', 'pulse', 'page.tsx'), 'utf8
 
 describe('Markets tab strip count', () => {
   it('the strip the shell renders for /pulse is the exported list', () => {
-    expect(MARKETS_TABS.length).toBeGreaterThanOrEqual(11);
+    expect(MARKETS_TABS.length).toBe(6);
     expect(subTabsForPath('/pulse')).toHaveLength(MARKETS_TABS.length);
-    expect(MARKETS_TABS.map((t) => t.label)).toEqual(expect.arrayContaining(['Crypto', 'Forex', 'Overview']));
+    expect(MARKETS_TABS.map((t) => t.label)).toEqual([
+      'Overview',
+      'Global',
+      'Sectors',
+      'Macro & Brief',
+      'Block Deals',
+      'Evidence',
+    ]);
   });
 
-  it('fail-first: the hard-coded "9" disagrees with the list; the badge is derived now', () => {
-    expect('All 9 tabs').not.toBe(`All ${MARKETS_TABS.length} tabs`);
-    expect(PAGE).not.toContain('All 9 tabs');
-    // positive control: the badge still exists and reads the list length
-    expect(PAGE).toContain('All {MARKETS_TABS.length} tabs');
-    expect(PAGE).toContain("import { MARKETS_TABS } from '../../lib/shell/subtabs';");
+  it('the page prints no tab-count badge (the count lives in the strip labels)', () => {
+    // positive control: the surface still names itself via the i18n title
+    expect(PAGE).toContain("t('pulse.title')");
+    // the badge line is gone in every form
+    expect(PAGE).not.toContain('MARKETS_TABS.length');
+    expect(PAGE).not.toMatch(/All \d+ tabs/);
   });
 });

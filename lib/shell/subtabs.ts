@@ -3,20 +3,20 @@ export interface ShellSubTab {
   label: string;
 }
 
-/** The Markets section strip (v8.7 §01: Crypto and Forex are Markets
- *  sub-destinations — their routes and APIs are unchanged). */
+/** The Markets section strip — the owner-locked six tabs (token:
+ *  pulse-shell-6tab; the locked mockup replaces the legacy 11-entry
+ *  strip). Crypto and Forex keep their own routes and APIs (unchanged,
+ *  v8.7 §01) — they are no longer top-level pulse tabs; their content
+ *  folds into Global/forex pages and /crypto, /forex stay reachable
+ *  from the nav. Legacy ?tab= values alias into these six via
+ *  lib/pulse/pulseTabs.ts (canonicalPulseTab) — no dead panes. */
 export const MARKETS_TABS: ShellSubTab[] = [
   { href: "/pulse?tab=overview", label: "Overview" },
-  { href: "/pulse?tab=macro", label: "Macro Regime" },
-  { href: "/pulse?tab=rotation", label: "Sector Rotation" },
+  { href: "/pulse?tab=global", label: "Global" },
+  { href: "/pulse?tab=sectors", label: "Sectors" },
+  { href: "/pulse?tab=macro", label: "Macro & Brief" },
+  { href: "/pulse?tab=deals", label: "Block Deals" },
   { href: "/pulse?tab=evidence", label: "Evidence" },
-  { href: "/pulse?tab=currency", label: "Currency" },
-  { href: "/pulse?tab=brief", label: "Daily Brief" },
-  { href: "/pulse?tab=breadth", label: "Breadth" },
-  { href: "/pulse?tab=blocks", label: "Block Deals" },
-  { href: "/pulse/markets", label: "World Markets" },
-  { href: "/crypto", label: "Crypto" },
-  { href: "/forex", label: "Forex" },
 ];
 
 export function subTabsForPath(pathname: string): ShellSubTab[] {
@@ -49,7 +49,9 @@ export function subTabsForPath(pathname: string): ShellSubTab[] {
     return MARKETS_TABS;
   }
   if (pathname === "/forex" || pathname === "/forex/rishis") {
-    return [...MARKETS_TABS, { href: "/forex/rishis", label: "Macro Rishis" }];
+    // "Macro Rishis" folded out of the strip (pulse-shell-6tab): the six
+    // owner-locked tabs only; /forex/rishis keeps its own route.
+    return MARKETS_TABS;
   }
   if (pathname === "/commodities" || pathname.startsWith("/commodities/")) {
     return [{ href: "/commodities", label: "Instruments" }];

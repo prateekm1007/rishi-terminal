@@ -56,16 +56,17 @@ describe('v8.7 §01 — nine first-class destinations', () => {
     for (const p of ['/', '/stocks', '/lab', '/commodities', '/bonds', '/cryptox']) expect(isInMarketsSection(p), p).toBe(false);
   });
 
-  it('the section tab strip carries Crypto and Forex on every Markets page', () => {
+  it('the section tab strip is the six owner-locked pulse tabs on every Markets page', () => {
+    // pulse-shell-6tab: the locked mockup replaces the 11-entry strip with six
+    // tabs; Crypto/Forex keep their routes (folded out of the strip), and
+    // Macro Rishis folds out of the forex strip.
     const pulse = hrefs(subTabsForPath('/pulse'));
-    expect(pulse).toContain('/crypto');
-    expect(pulse).toContain('/forex');
-    expect(pulse.slice(0, 9)).toEqual([
-      '/pulse?tab=overview', '/pulse?tab=macro', '/pulse?tab=rotation', '/pulse?tab=evidence',
-      '/pulse?tab=currency', '/pulse?tab=brief', '/pulse?tab=breadth', '/pulse?tab=blocks', '/pulse/markets',
+    expect(pulse).toEqual([
+      '/pulse?tab=overview', '/pulse?tab=global', '/pulse?tab=sectors', '/pulse?tab=macro',
+      '/pulse?tab=deals', '/pulse?tab=evidence',
     ]);
     expect(hrefs(subTabsForPath('/crypto'))).toEqual(pulse);
-    expect(hrefs(subTabsForPath('/forex'))).toEqual([...pulse, '/forex/rishis']);
+    expect(hrefs(subTabsForPath('/forex'))).toEqual(pulse);
     // CONTROL: other sections' strips are untouched
     // v8.8 §05: the stock detail has no section tab strip — it is a chart-first workspace with anchor navigation.
     expect(subTabsForPath('/stock/RELIANCE')).toEqual([]);

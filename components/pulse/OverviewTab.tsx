@@ -1,0 +1,249 @@
+"use client";
+
+/**
+ * The Overview tab (token: pulse-shell-6tab, PR 1 of 3) — the owner-locked
+ * editorial landing view. Everything renders from the observed snapshot:
+ * the headline/deck/figure titles are COMPUTED by lib/pulse/overviewStory
+ * (never hardcoded market claims); the 6-item tape is the same
+ * single-snapshot set as the top ticker, reading the ONE observed-percent
+ * extraction (#745, lib/pulse/overviewChange); the breadth block keeps
+ * A/D ratio (adv ÷ dec) and Advance share (adv ÷ total) as separate
+ * labeled truths; the sector count excludes the NIFTY 50 benchmark.
+ *
+ * The three economist reads render inside a collapsible <details> drawer,
+ * labelled SIMULATED PERSONA per the existing conventions — an illustrative
+ * read of observed values, not a real person's view and not advice.
+ */
+import Link from "next/link";
+import { LensReads } from "@/components/pulse/LensReads";
+import { OverviewSectorChart } from "@/components/pulse/OverviewSectorChart";
+import { lensReads, type LensContext, type LensKey } from "@/lib/pulse/lens";
+import {
+  constituentBreadthFace,
+  overviewStory,
+  quoteChangePct,
+  quotePrice,
+  sectorBreadthCounts,
+  signedPct,
+  tapeAsOf,
+  tapePct,
+  type StoryQuote,
+} from "@/lib/pulse/overviewStory";
+
+/** The single-snapshot tape — the same six the top ticker carries. */
+const TAPE: ReadonlyArray<{ sym: string; label: string; dp: number; usd?: boolean }> = [
+  { sym: "NIFTY50", label: "NIFTY 50", dp: 2 },
+  { sym: "SENSEX", label: "SENSEX", dp: 2 },
+  { sym: "SPX", label: "S&P 500", dp: 2 },
+  { sym: "USD/INR", label: "USD/INR", dp: 4 },
+  { sym: "GOLD", label: "GOLD", dp: 2, usd: true },
+  { sym: "BTC", label: "BTC", dp: 2, usd: true },
+];
+
+function fmtLevel(v: number | null, dp: number, usd?: boolean): string {
+  if (v === null) return "—";
+  return `${usd ? "$" : ""}${v.toLocaleString("en-IN", { minimumFractionDigits: dp, maximumFractionDigits: dp })}`;
+}
+
+/** The slice of the breadth payload the Overview reads (structural — the
+ * page passes its live-fetched payload; nothing is invented here). */
+interface BreadthLike {
+  sectors?: Array<{ sector: string; changePct?: number | string | null }> | null;
+  equityBreadth?: { advances?: number | null; declines?: number | null; unchanged?: number | null } | null;
+  breadth?: { advances?: number | null; declines?: number | null; unchanged?: number | null } | null;
+  generatedAt?: string | null;
+}
+
+interface BlocksLike {
+  count?: number | null;
+  timestamp?: string | null;
+}
+
+export interface OverviewTabProps {
+  prices: Readonly<Record<string, StoryQuote>> | null;
+  breadth: BreadthLike | null;
+  blocks: BlocksLike | null;
+  mood: { label: string; score: number | null };
+  breadthStatus?: string | null;
+  activeLens: LensKey;
+  lensContext: LensContext;
+}
+
+export function OverviewTab({
+  prices,
+  breadth,
+  blocks,
+  mood,
+  breadthStatus,
+  activeLens,
+  lensContext,
+}: OverviewTabProps) {
+  const quote = (sym: string): StoryQuote | null => (prices?.[sym] as StoryQuote | undefined) ?? null;
+  const sectors: Array<{ sector: string; changePct?: number | string | null }> = Array.isArray(breadth?.sectors)
+    ? breadth.sectors
+    : [];
+  const story = overviewStory({
+    sectors,
+    niftyChangePct: quoteChangePct(quote("NIFTY50")),
+    spxChangePct: quoteChangePct(quote("SPX")),
+  });
+  const sectorCounts = sectorBreadthCounts(sectors);
+  // The constituent breadth face prefers the NIFTY-50 constituent counts;
+  // the sector-index classification is the named fallback basis.
+  const breadthFace =
+    constituentBreadthFace(breadth?.equityBreadth) ?? constituentBreadthFace(breadth?.breadth);
+  const breadthBasis = constituentBreadthFace(breadth?.equityBreadth)
+    ? "NIFTY-50 constituents"
+    : constituentBreadthFace(breadth?.breadth)
+      ? "sector indices"
+      : null;
+  const goldPct = quoteChangePct(quote("GOLD"));
+  const wtiPct = quoteChangePct(quote("WTI"));
+  const spxPct = quoteChangePct(quote("SPX"));
+  const dealCount = typeof blocks?.count === "number" ? blocks.count : null;
+  const reads = lensReads(lensContext);
+
+  return (
+    <section className="pb-overview" aria-label="Market Pulse overview">
+      <div className="pb-dateline">
+        <span className="pb-mono">Market Pulse · Overview</span>
+        <span className="pb-tag pb-tag-cached">Single Snapshot</span>
+        <span className="pb-mute">Default landing route: /pulse always opens Overview</span>
+      </div>
+      <h2 className="pb-headline">{story.headline}</h2>
+      <p className="pb-deck">{story.deck}</p>
+
+      {/* 6-item single-snapshot tape — matches the top ticker's change channel */}
+      <div className="pb-tape">
+        {TAPE.map((t) => {
+          const q = quote(t.sym);
+          const level = quotePrice(q);
+          const pct = quoteChangePct(q);
+          const toneCls = pct === null ? "pb-mute" : pct > 0 ? "pb-up" : pct < 0 ? "pb-down" : "pb-mute";
+          return (
+            <div className="pb-tape-item" key={t.sym}>
+              <p className="pb-tape-name">{t.label}</p>
+              <p className="pb-tape-price">{fmtLevel(level, t.dp, t.usd)}</p>
+              <p className={`pb-tape-chg ${toneCls}`}>{tapePct(pct)}</p>
+              <p className="pb-tape-asof">{tapeAsOf(q?.observedAt ?? q?.lastUpdated) ?? "—"}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="pb-split">
+        <div className="pb-rule-top">
+          <h3 className="pb-h3">What moved the tape, and what stays withheld</h3>
+          <p className="pb-p">
+            {story.leader && story.laggard
+              ? `${story.leader.name} (${signedPct(story.leader.changePct)}) and${
+                  story.runnerUp ? ` ${story.runnerUp.name} (${signedPct(story.runnerUp.changePct)})` : ""
+                } led the observed sector rows while ${story.laggard.name} (${signedPct(
+                  story.laggard.changePct,
+                )}) lagged.`
+              : "No sector move is observed in the current payload — nothing is estimated."}{" "}
+            Figures render as observations land; monthly macro regime and forward-return statistics stay
+            honestly withheld until datable sources land.
+          </p>
+
+          <div className="pb-cols-3" style={{ marginTop: 18, paddingTop: 14, borderTop: "1px solid var(--pb-hair)" }}>
+            <div>
+              <h3 className="pb-h3">Global divergence</h3>
+              <p className="pb-p">
+                {spxPct === null
+                  ? "The S&P 500 day change is not observed right now."
+                  : `S&P 500 ${signedPct(spxPct)} on the observed snapshot.`}{" "}
+                <Link className="pb-jump" href="/pulse?tab=global">Open Global →</Link>
+              </p>
+            </div>
+            <div>
+              <h3 className="pb-h3">Commodities &amp; crypto</h3>
+              <p className="pb-p">
+                {goldPct === null ? "Gold day change not observed." : `Gold ${signedPct(goldPct)}.`}{" "}
+                {wtiPct === null ? "WTI day change not observed." : `WTI ${signedPct(wtiPct)}.`}{" "}
+                <Link className="pb-jump" href="/pulse?tab=global">World markets →</Link>
+              </p>
+            </div>
+            <div>
+              <h3 className="pb-h3">Big money moves</h3>
+              <p className="pb-p">
+                {dealCount === null
+                  ? "Block-deal count not observed yet."
+                  : `${dealCount} NSE block deal${dealCount === 1 ? "" : "s"} in the latest provider observation.`}{" "}
+                <Link className="pb-jump" href="/pulse?tab=deals">Block Deals →</Link>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <aside className="pb-side">
+          <h3 className="pb-h3">Nifty 50 breadth &amp; mood</h3>
+          {breadthFace === null ? (
+            <p className="pb-p">
+              No advance/decline observation in the current payload — nothing is estimated. The A/D ratio and
+              advance share render when constituent counts land.
+            </p>
+          ) : (
+            <>
+              <p className="pb-mute" style={{ fontSize: 13 }}>
+                {breadthFace.advances} advancing · {breadthFace.declines} declining · {breadthFace.unchanged} unchanged
+              </p>
+              <div className="pb-breadth-grid">
+                <div>
+                  <p className="pb-kpi-val">{breadthFace.adRatio === null ? "—" : breadthFace.adRatio.toFixed(2)}</p>
+                  <p className="pb-kpi-sub">A/D ratio ({breadthFace.advances} ÷ {breadthFace.declines})</p>
+                </div>
+                <div>
+                  <p className="pb-kpi-val">
+                    {breadthFace.advanceShare === null ? "—" : `${Math.round(breadthFace.advanceShare * 100)}%`}
+                  </p>
+                  <p className="pb-kpi-sub">Advance share ({breadthFace.advances} ÷ {breadthFace.total})</p>
+                </div>
+              </div>
+              <div className="pb-breadth-bar" aria-hidden="true">
+                <div className="pb-seg-adv" style={{ width: `${(breadthFace.advances / breadthFace.total) * 100}%` }} />
+                <div className="pb-seg-dec" style={{ width: `${(breadthFace.declines / breadthFace.total) * 100}%` }} />
+              </div>
+              <div className="pb-mono" style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+                <span className="pb-up">Advancing {breadthFace.advances}</span>
+                <span className="pb-down">Declining {breadthFace.declines}</span>
+              </div>
+            </>
+          )}
+          <p className="pb-p" style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--pb-hair)" }}>
+            <strong>
+              Market Mood: {mood.score === null ? "—" : `${mood.score} / 100 · ${mood.label}`}
+            </strong>
+            <br />
+            Sectors: <span className="pb-up pb-mono">{sectorCounts.advancing} up</span> ·{" "}
+            <span className="pb-down pb-mono">{sectorCounts.declining} down</span> (NIFTY 50 excluded as
+            benchmark, never counted as a sector).
+            <br />
+            <Link className="pb-jump" href="/pulse?tab=sectors" style={{ marginTop: 6 }}>See sector rotation →</Link>
+          </p>
+        </aside>
+      </div>
+
+      <OverviewSectorChart
+        sectors={sectors}
+        title={story.chartTitle}
+        status={breadthStatus}
+        generatedAt={typeof breadth?.generatedAt === "string" ? breadth.generatedAt : null}
+      />
+
+      <details className="pb-lenses">
+        <summary>
+          <span>How 3 economic lenses read this tape</span>
+          <span className="pb-mono" style={{ fontSize: 12, color: "var(--pb-accent-text)" }}>
+            Expand · Simulated personas
+          </span>
+        </summary>
+        <div className="pb-lenses-grid">
+          {/* Simulated personas: an illustrative read of observed values —
+              not a real person's view and not advice. */}
+          <LensReads reads={reads} lens={activeLens} />
+        </div>
+      </details>
+    </section>
+  );
+}

@@ -25,7 +25,7 @@ describe('v8.8 §05 — no look-alike tabs on the stock page', () => {
     expect(subTabsForPath('/stock/TCS?tab=technicals')).toEqual([]);
     // CONTROL: other sections keep their strips
     expect(subTabsForPath('/lab').length).toBe(5);
-    expect(subTabsForPath('/pulse').length).toBe(11);
+    expect(subTabsForPath('/pulse').length).toBe(6);
   });
 
   it('StockPageClient no longer switches bodies on a tab; the page is anchor nav → one chart workspace → research sections → story', () => {

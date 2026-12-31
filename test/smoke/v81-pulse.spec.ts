@@ -19,7 +19,7 @@ async function acceptDisclaimer(page: Page) {
   });
 }
 
-const TABS = ["overview", "macro", "rotation", "evidence", "currency", "brief", "breadth", "blocks", "markets"];
+const TABS = ["overview", "global", "sectors", "macro", "deals", "evidence"];
 
 test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
@@ -32,7 +32,7 @@ test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
       await page.goto(`/pulse?tab=${tab}`, { waitUntil: "domcontentloaded" });
       await page.waitForTimeout(900);
       expect(errors, `client errors on /pulse?tab=${tab}: ${errors.join("; ")}`).toEqual([]);
-      await expect(page.locator("h1")).toContainText("Economy Plus");
+      await expect(page.locator("h1")).toContainText("Market Pulse");
       // the one regime banner — never a duplicate (P0-PARITY)
       await expect(page.getByText("CURRENT MACRO REGIME")).toHaveCount(1);
     });
@@ -58,7 +58,7 @@ test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
 
   test("the rotation board is labelled SIMULATED or honestly unavailable — never a bare RRG", async ({ page }) => {
     await acceptDisclaimer(page);
-    await page.goto("/pulse?tab=rotation", { waitUntil: "domcontentloaded" });
+    await page.goto("/pulse?tab=sectors", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(900);
     const simulated = page.getByText("SIMULATED", { exact: true });
     const unavailable = page.getByText("Rotation board unavailable");
@@ -73,7 +73,7 @@ test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
 
   test("the FX shock slider calculates from the published matrix", async ({ page }) => {
     await acceptDisclaimer(page);
-    await page.goto("/pulse?tab=currency", { waitUntil: "domcontentloaded" });
+    await page.goto("/pulse?tab=macro", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(600);
     const slider = page.getByLabel(/USD\/INR shock|Base USD\/INR|USD\/INR level not observed/);
     await expect(slider).toBeVisible();
@@ -123,9 +123,11 @@ test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
     await acceptDisclaimer(page);
     await page.route(/\/api\/prices\?symbols=/, (route) => route.fulfill({ status: 500, body: "{}" }));
     await page.route(/\/api\/pulse\/breadth/, (route) => route.fulfill({ status: 500, body: "{}" }));
-    await page.goto("/pulse?tab=overview", { waitUntil: "domcontentloaded" });
+    await page.goto("/pulse?tab=macro", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(900);
     await expect(page.getByText("No sovereign yield observation in the current payload — nothing is estimated.")).toBeVisible();
+    await page.goto("/pulse?tab=sectors", { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(900);
     await expect(page.getByText("No advance/decline observation in the current payload — nothing is estimated.")).toBeVisible();
     await expect(page.getByText("No sector observation in the current payload — nothing is estimated.")).toBeVisible();
   });

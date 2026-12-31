@@ -21,7 +21,7 @@ export default function WorldMarketsPage() {
             textDecoration: 'none',
             letterSpacing: 1
           }}>
-            ← ECONOMY PLUS
+            ← MARKET PULSE
           </Link>
 
           <h1 style={{

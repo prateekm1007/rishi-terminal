@@ -64,32 +64,9 @@ import {
   CURRENCY_SENSITIVITY as CURRENCY_SENSITIVITY_TA,
   getDailyBrief as getDailyBrief_TA,
 } from '../../data/economyPlus/macroData.ta';
-import { MARKETS_TABS } from '../../lib/shell/subtabs';
+import { canonicalPulseTab, type PulseTab } from '../../lib/pulse/pulseTabs';
+import { OverviewTab } from '../../components/pulse/OverviewTab';
 
-type PulseTab =
-  | 'overview'
-  | 'macro'
-  | 'rotation'
-  | 'evidence'
-  | 'currency'
-  | 'brief'
-  | 'breadth'
-  | 'blocks'
-  | 'markets';
-
-function isValidPulseTab(t: string | null): t is PulseTab {
-  return (
-    t === 'overview' ||
-    t === 'macro' ||
-    t === 'rotation' ||
-    t === 'evidence' ||
-    t === 'currency' ||
-    t === 'brief' ||
-    t === 'breadth' ||
-    t === 'blocks' ||
-    t === 'markets'
-  );
-}
 
 // HYD-PINS: the no-op subscription for the mounted-gate hydration
 // detector — the snapshot never changes post-mount (false exists only
@@ -126,7 +103,7 @@ function PulseTabSync({ onTab }: { onTab: (tab: string) => void }) {
   const searchParams = useSearchParams();
   useEffect(() => {
     const t = searchParams.get('tab');
-    onTab(t && t.length > 0 ? t : 'macro');
+    onTab(canonicalPulseTab(t));
   }, [searchParams, onTab]);
   return null;
 }
@@ -167,7 +144,7 @@ export default function MarketPulsePage() {
   const CURRENCY_SENSITIVITY = localeData.CURRENCY_SENSITIVITY;
   const getDailyBrief = localeData.getDailyBrief;
 
-  const [tab, setTab] = useState<PulseTab>('macro');
+  const [tab, setTab] = useState<PulseTab>('overview');
   const [activeLens, setActiveLens] = useState<LensKey>('none');
 
   const [prices, setPrices] = useState<Record<string, any> | null>(null);
@@ -226,7 +203,7 @@ export default function MarketPulsePage() {
   } | null>(null);
 
   const syncTab = useCallback((raw: string) => {
-    if (isValidPulseTab(raw)) setTab(raw);
+    setTab(canonicalPulseTab(raw));
   }, []);
   // Deep-link tabs via ?tab= (shell Row 2 owns the strip).
 
@@ -234,7 +211,7 @@ export default function MarketPulsePage() {
     if (typeof window === 'undefined') return;
     const onPop = () => {
       const t = new URLSearchParams(window.location.search).get('tab');
-      if (isValidPulseTab(t)) setTab(t);
+      setTab(canonicalPulseTab(t));
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -495,28 +472,6 @@ export default function MarketPulsePage() {
     if (p === null) return '—';
     return dp === 0 ? Math.round(p).toLocaleString() : p.toFixed(dp);
   };
-  const pctStr = (k: string) => {
-    const q = live(k);
-    // v8.1: no usable price observation → no change claim (rule 16: null is
-    // not 0).
-    if (safeNum(q?.price ?? q?.last ?? q?.regularMarketPrice) === null) return '';
-    // P0 (2027-01-01): the observed change comes from the ONE extraction —
-    // the same canonical changePercent24h channel the shell ticker reads,
-    // so one wire prints one percent on both surfaces. A price with no
-    // disclosed change is not a 0% day: the helper answers null and the
-    // tile renders '—'.
-    const p = observedChangePct(q);
-    if (p === null || !Number.isFinite(p)) return '';
-    const r = Math.round(p * 100) / 100;
-    // never print "-0.00%" (the prototype's KPI mismatch defect)
-    return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toFixed(2) + '%';
-  };
-  const toneFor = (k: string, weakIsBad = false) => {
-    const p = getPct(live(k));
-    if (!Number.isFinite(p) || p === 0) return 'var(--text-muted)';
-    const up = p > 0;
-    return (up !== weakIsBad) ? 'var(--accent)' : 'var(--neg-fg)';
-  };
 
   // v8.1 §4.C: the yield curve reads the ONE quote surface by its registry
   // tenor symbols (FRED US tenors + the IN 10Y proxy); the default tiles
@@ -568,7 +523,7 @@ export default function MarketPulsePage() {
   })();
 
   return (
-    <div className="page-bg">
+    <div className="page-bg pulse-broadsheet">
       <Suspense fallback={null}>
         <PulseTabSync onTab={syncTab} />
       </Suspense>
@@ -580,7 +535,6 @@ export default function MarketPulsePage() {
               <div className="row" style={{ gap: 7, justifyContent: 'flex-start' }}>
                 <h1 className="serif" style={{ fontSize: 22, margin: 0, lineHeight: 1.2 }}>🌐 {t('pulse.title')}</h1>
                 <Badge tone={mood.score === null ? 'nt' : 'sky'}>{mood.score === null ? 'MOOD UNAVAILABLE' : `CACHED · Mood ${mood.score}/100 ${mood.mood}`}</Badge>
-                <Badge tone="em">All {MARKETS_TABS.length} tabs</Badge>
               </div>
               <span className="page-title-note">· Macro indicators: editorial reference; reserves / current account / 10Y G-Sec overlay live World Bank + FRED stored observations (— until stored) — as-of shown per row</span>
               <p className="ks" style={{ margin: '4px 0 0' }}>{t('pulse.subtitle')}</p>
@@ -664,46 +618,25 @@ export default function MarketPulsePage() {
         {/* TAB CONTENT */}
         <div className="stack" style={{ marginTop: 14 }}>
 
-          {/* OVERVIEW */}
+          {/* OVERVIEW — the owner-locked editorial tab: computed headline/deck,
+              the 6-item single-snapshot tape, the breadth block (A/D ratio and
+              advance share as separate truths), the 10-sector chart and the
+              collapsible SIMULATED-persona lenses drawer (PR1 of 3). */}
           {tab === 'overview' && (
-            <div className="stack">
-              <div className="g4">
-                <Kpi label="NIFTY 50" value={priceStr('NIFTY50', 2)} hint={<span style={{ color: toneFor('NIFTY50') }}>{pctStr('NIFTY50') || '—'}</span>} />
-                <Kpi label="SENSEX" value={priceStr('SENSEX', 2)} hint={<span style={{ color: toneFor('SENSEX') }}>{pctStr('SENSEX') || '—'}</span>} />
-                <Kpi label="BANK NIFTY" value={priceStr('BANK_NIFTY', 2)} hint={<span style={{ color: toneFor('BANK_NIFTY') }}>{pctStr('BANK_NIFTY') || '—'}</span>} />
-                <Kpi label="USD/INR" value={priceStr('USD/INR', 4)} hint={<span style={{ color: toneFor('USD/INR', true) }}>{pctStr('USD/INR') || '—'}</span>} />
-                <Kpi label="GOLD" value={priceStr('GOLD', 2)} hint={<span style={{ color: toneFor('GOLD') }}>{pctStr('GOLD') || '—'}</span>} />
-                <Kpi label="BTC" value={priceStr('BTC', 0)} hint={<span style={{ color: toneFor('BTC') }}>{pctStr('BTC') || '—'}</span>} />
-                {/* P0-1 (live audit 2027-01-01): the Overview tile rides the
-                    ONE face (breadthCountsFace) — the old raw truthy-checked
-                    String( ) print showed "10" where the Breadth tab showed
-                    "10.00", and a real observed 0.00 (all indices declining)
-                    was truthy-filtered to "—". Same face, both tabs (rule 14). */}
-                <Kpi
-                  label={t('pulse.overview.breadthLabel')}
-                  value={breadthCountsFace(breadth?.breadth).adRatio}
-                  badge={<Badge tone="am">A/D</Badge>}
-                  hint={<button type="button" className="btn-ghost" style={{ minHeight: 28, padding: '2px 8px', fontSize: 11 }} onClick={() => setTab('breadth')}>{t('pulse.tabs.breadth')} →</button>}
-                />
-                <Kpi
-                  label={t('pulse.overview.blockDealsLabel')}
-                  value={blocks?.count ? String(blocks.count) : null}
-                  hint={blocks?.timestamp ? String(blocks.timestamp) : '—'}
-                  badge={<button type="button" className="btn-ghost" style={{ minHeight: 28, padding: '2px 8px', fontSize: 11 }} onClick={() => setTab('blocks')}>{t('pulse.tabs.blocks')} →</button>}
-                />
-              </div>
-
-              <div className="g2" style={{ alignItems: 'start' }}>
-                <SectorBars sectors={sectorRows} status={breadthStatus} generatedAt={breadth?.generatedAt} />
-                <BreadthDonut equity={breadth?.equityBreadth} indexLevel={breadth?.breadth} status={breadthStatus} generatedAt={breadth?.generatedAt} />
-              </div>
-
-              <YieldCurveChart quotes={yieldQuotes} nowMs={nowMs} />
-              <LensReads reads={lensTakeaway(activeLens, lensContext)} lens={activeLens} />
-            </div>
+            <OverviewTab
+              prices={prices}
+              breadth={breadth}
+              blocks={blocks}
+              mood={{ label: mood.mood, score: mood.score }}
+              breadthStatus={breadthStatus}
+              activeLens={activeLens}
+              lensContext={lensContext}
+            />
           )}
 
-          {/* MACRO */}
+          {/* MACRO & BRIEF — the macro indicators; the currency matrix and the
+              archival brief fold in here (their legacy panes are kept mounted
+              under this key below until PR2/PR3 rebuild the tab). */}
           {tab === 'macro' && (
             <div className="stack">
               {/* P0-PARITY: the duplicate "CURRENT MACRO REGIME" card that stood
@@ -814,12 +747,12 @@ export default function MarketPulsePage() {
                 </div>
                 )}
               </Tile>
-              <LensReads reads={lensTakeaway(activeLens, lensContext)} lens={activeLens} />
             </div>
           )}
 
-          {/* ROTATION — the four-quadrant board (SIMULATED proxy over observed sector values). */}
-          {tab === 'rotation' && (
+          {/* SECTORS — breadth + rotation, one tab (the legacy rotation pane;
+              PR3 rebuilds it on the locked design). */}
+          {tab === 'sectors' && (
             <div className="stack">
               <Tile variant="alt">
                 <h2 className="serif" style={{ fontSize: 17 }}>🔄 {t('pulse.rotation.title')}</h2>
@@ -869,7 +802,6 @@ export default function MarketPulsePage() {
 
               <RRGChart input={{ sectors: sectorRows, benchmark: benchRow }} generatedAt={breadth?.generatedAt} />
               <SectorBars sectors={sectorRows} status={breadthStatus} generatedAt={breadth?.generatedAt} />
-              <LensReads reads={lensTakeaway(activeLens, lensContext)} lens={activeLens} />
             </div>
           )}
 
@@ -912,8 +844,8 @@ export default function MarketPulsePage() {
             </div>
           )}
 
-          {/* CURRENCY — sensitivity matrix (heuristic) + the shock slider calculated from it. */}
-          {tab === 'currency' && (
+          {/* CURRENCY (legacy pane, kept mounted under Macro & Brief) — sensitivity matrix (heuristic) + the shock slider calculated from it. */}
+          {tab === 'macro' && (
             <div className="stack">
               <Tile variant="alt">
                 <h2 className="serif" style={{ fontSize: 17 }}>💱 {t('pulse.currency.title')}</h2>
@@ -956,12 +888,11 @@ export default function MarketPulsePage() {
               </Tile>
 
               <FxShockSlider matrix={CURRENCY_SENSITIVITY} baseUsdInr={fxBase} baseObservedAt={live('USD/INR')?.observedAt} />
-              <LensReads reads={lensTakeaway(activeLens, lensContext)} lens={activeLens} />
             </div>
           )}
 
-          {/* DAILY BRIEF — static reference, reframed by the lens. */}
-          {tab === 'brief' && (
+          {/* DAILY BRIEF (legacy pane, kept mounted under Macro & Brief) — static reference, reframed by the lens. */}
+          {tab === 'macro' && (
             <div className="stack">
               <Tile variant="hero">
                 <div className="lbl">{brief.date}</div>
@@ -991,8 +922,13 @@ export default function MarketPulsePage() {
             </div>
           )}
 
-          {/* BREADTH */}
-          {tab === 'breadth' && (
+          {/* Macro & Brief also carries the sovereign yield curve (the former Overview chart). */}
+          {tab === 'macro' && (
+            <YieldCurveChart quotes={yieldQuotes} nowMs={nowMs} />
+          )}
+
+          {/* BREADTH (legacy pane, kept mounted under Sectors). */}
+          {tab === 'sectors' && (
             <div className="stack">
               <div className="g4">
                 {/* P0-7: counts AND ratio derive from the ONE classified
@@ -1010,7 +946,7 @@ export default function MarketPulsePage() {
                       {f.unknown > 0 && (
                         <Kpi label={t('pulse.breadth.unknown')} value={String(f.unknown)} valueClass="muted" />
                       )}
-                      <Kpi label={t('pulse.breadth.adRatio')} value={f.adRatio} valueClass="warn" hint="sector indices · advances ÷ declines — the same face as the Overview tile" />
+                      <Kpi label={t('pulse.breadth.adRatio')} value={breadthCountsFace(breadth?.breadth).adRatio} valueClass="warn" hint="sector indices · advances ÷ declines" />
                     </>
                   );
                 })()}
@@ -1057,8 +993,8 @@ export default function MarketPulsePage() {
             </div>
           )}
 
-          {/* BLOCK DEALS */}
-          {tab === 'blocks' && (
+          {/* BLOCK DEALS (the Deals tab; the legacy pane, kept mounted). */}
+          {tab === 'deals' && (
             <div className="stack">
               <Tile variant="alt" style={{ borderColor: 'var(--warn-border)' }}>
                 <div className="row">
@@ -1132,8 +1068,11 @@ export default function MarketPulsePage() {
             </div>
           )}
 
-          {/* WORLD MARKETS — a distinct route (/pulse/markets), reached from the shell sub-tab strip. */}
-          {tab === 'markets' && (
+          {/* GLOBAL — world markets is a distinct route (/pulse/markets), kept
+              reachable here until PR2 rebuilds the Global tab (crypto and
+              forex keep their own routes; their strip entries folded into
+              the six). */}
+          {tab === 'global' && (
             <Tile variant="hero" style={{ textAlign: 'center', padding: '26px 18px' }}>
               <h2 className="serif" style={{ fontSize: 18 }}>World Markets Command Center is a distinct route.</h2>
               <Link href="/pulse/markets" className="btn-ghost primary" style={{ marginTop: 12 }}>Open World Markets →</Link>

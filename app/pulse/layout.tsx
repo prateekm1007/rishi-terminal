@@ -1,6 +1,11 @@
 import { NamespaceProvider } from '@/components/shared/NamespaceProvider';
 import { pulse } from '@/messages/en.json';
 import { routeMetadata } from "@/lib/seo/routeMetadata";
+// pulse-shell-6tab: the broadsheet theme, scoped to the /pulse tree (C13 —
+// globals.css is owned by queued PRs). The @import'd Newsreader /
+// IBM Plex Mono / Inter faces follow the repo's font convention
+// (a CSS @import of Google Fonts, as app/globals.css does).
+import './pulse-broadsheet.css';
 
 // Round-5 audit (finding 18): client pages cannot export metadata —
 // this server layout carries the per-route title/description.

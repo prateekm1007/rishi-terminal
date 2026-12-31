@@ -16,6 +16,7 @@ import {
   type PriceKind,
   type QuoteObservationLike,
 } from '../../lib/priceChartContract';
+import { chartIntervalsFor, noIntervalReason } from '../../lib/chartIntervalContract';
 
 interface Props {
   asset: UniversalAsset;
@@ -38,7 +39,9 @@ function kindFor(asset: UniversalAsset | null | undefined): PriceKind {
 
 const INTRADAY: ReadonlySet<Timeframe> = new Set<Timeframe>(['1D', '1W']);
 // ── TIMEFRAMES ──────────────────────────────────────────────
-const TIMEFRAMES: Timeframe[] = ['1D','1W','1M','3M','6M','1Y','3Y','5Y','MAX'];
+// (nav-and-filters) the offered set is no longer a flat constant here —
+// it follows the per-asset-class contract in lib/chartIntervalContract
+// (C36: an interval the transport cannot serve is a fabricated promise).
 const TF_LABEL: Record<Timeframe,string> = {
   '1D':'1 Day','1W':'1 Week','1M':'1 Month','3M':'3 Months',
   '6M':'6 Months','1Y':'1 Year','3Y':'3 Years','5Y':'5 Years','MAX':'All Time',
@@ -201,6 +204,7 @@ export function AssetPriceChart({ asset, quote = null }: Props) {
   if (!asset) return null;
 
   const kind = kindFor(asset);
+  const intervals = chartIntervalsFor(asset.category);
   // PR-W5.2: the card's number comes from the SERIES only. The pre-fix
   // loading branch and the empty-series fallback both printed the adapter's
   // SEED price (the audit's hardcoded loading-flash class) — both are gone;
@@ -231,7 +235,7 @@ export function AssetPriceChart({ asset, quote = null }: Props) {
           </div>
         </div>
         <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
-          {TIMEFRAMES.map(t=>(
+          {intervals.map(t=>(
             <button key={t} onClick={()=>setTf(t)} style={{
               padding:'5px 10px', fontSize:10, fontFamily:'monospace', borderRadius:6,
               border: tf===t ? '1px solid var(--accent-gold)' : '1px solid var(--border-primary)',
@@ -261,7 +265,8 @@ export function AssetPriceChart({ asset, quote = null }: Props) {
         {loading && <div style={{ position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-muted)',fontSize:12,fontFamily:'monospace' }}>Loading…</div>}
         {!loading && error && <div style={{ position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--accent-red)',fontSize:11,fontFamily:'monospace' }}>{t("chart.loadFailed")}</div>}
         {!loading && !error && points.length>=2 && <LineChart points={points} positive={pos} timeframe={tf} kind={kind} />}
-        {!loading && !error && points.length<2 && <div style={{ position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-muted)',fontSize:11 }}>{t("chart.noData")}</div>}
+        {(!loading && !error && intervals.length === 0) && <div style={{ position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-muted)',fontSize:11,fontFamily:'monospace',textAlign:'center',padding:'0 24px' }}>{noIntervalReason(asset.category)}</div>}
+        {!loading && !error && intervals.length > 0 && points.length<2 && <div style={{ position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-muted)',fontSize:11 }}>{t("chart.noData")}</div>}
       </div>
 
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginTop:8 }}>

@@ -94,6 +94,9 @@ export default function ForexPage() {
   const { t } = useLanguage();
   const router = useRouter();
   const pairList = Object.values(FOREX_PAIRS);
+  // nav-and-filters: the locked mockup's forex sub-view pill selection —
+  // All pairs / INR crosses / G10 majors. UI state only, no clock in render.
+  const [fxGroup, setFxGroup] = useState<'All' | 'INR' | 'G10'>('All');
 
   // Extract symbols for live price fetching
   const symbols = useMemo(() => pairList.map(p => p.pair), []);
@@ -155,7 +158,13 @@ export default function ForexPage() {
   // API discloses none, so this renders the static total WITH a reference
   // chip instead of posing as a live aggregate next to the LIVE badge.
   const liveVolumes = enrichedPairs.filter(p => p.volumeIsLive).map(p => p.volume24h);
-  const inrPairCount = enrichedPairs.filter(p => p.baseCurrency === 'INR' || p.quoteCurrency === 'INR').length;
+  // nav-and-filters: the mockup's forex sub-view pill groups. An INR cross
+  // has INR on either leg; every other tracked pair is a G10 major. Counts
+  // are computed from the rendered roster — count what you render, never a
+  // stale constant — and an empty group renders an explicit empty state.
+  const inrCrossPairs = enrichedPairs.filter(p => p.baseCurrency === 'INR' || p.quoteCurrency === 'INR');
+  const g10MajorPairs = enrichedPairs.filter(p => p.baseCurrency !== 'INR' && p.quoteCurrency !== 'INR');
+  const visiblePairs = fxGroup === 'INR' ? inrCrossPairs : fxGroup === 'G10' ? g10MajorPairs : enrichedPairs;
   // P1-9 (live audit 2026-12-28): a column whose every cell renders "—"
   // is collapsed entirely. bid/ask/spread visibility is data-driven
   // (they are NEVER derived — Auditor HOLD, C36 — so they appear only
@@ -229,7 +238,7 @@ export default function ForexPage() {
               </div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>
                 {/* P1-9: only INR pairs are INR crosses — count them, don't label all pairs as crosses. */}
-                {inrPairCount} {t('forex.inrCrossRates')}
+                {inrCrossPairs.length} {t('forex.inrCrossRates')}
               </div>
             </div>
           </div>
@@ -332,6 +341,32 @@ export default function ForexPage() {
           {t('forex.currencyPairs')}
         </div>
 
+        {/* nav-and-filters: mockup forex sub-view pills (house pattern from
+            app/crypto/page.tsx — aria-pressed, theme-aware surfaces). */}
+        <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
+          {([
+            ['All', `All Pairs (${enrichedPairs.length})`],
+            ['INR', `INR Crosses (${inrCrossPairs.length})`],
+            ['G10', `G10 Majors (${g10MajorPairs.length})`],
+          ] as const).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setFxGroup(value)}
+              aria-pressed={fxGroup === value}
+              style={{
+                padding: '8px 14px', borderRadius: 8, fontSize: 12, cursor: 'pointer',
+                fontFamily: 'monospace', fontWeight: fxGroup === value ? 700 : 500,
+                border: fxGroup === value ? '1px solid rgba(212,175,55,0.5)' : '1px solid var(--border-subtle)',
+                background: fxGroup === value ? 'rgba(212,175,55,0.15)' : 'var(--bg-elevated)',
+                color: fxGroup === value ? 'var(--accent-gold)' : 'var(--text-secondary)',
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         <div className="card-sacred" style={{ overflow: 'hidden' }}>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -366,7 +401,13 @@ export default function ForexPage() {
                 </tr>
               </thead>
               <tbody>
-                {enrichedPairs.map(pair => (
+                {visiblePairs.length === 0 ? (
+                  <tr>
+                    <td colSpan={3 + [fxColVisible.bid, fxColVisible.ask, fxColVisible.spread].filter(Boolean).length} style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>
+                      No {fxGroup === 'INR' ? 'INR crosses' : 'G10 majors'} in the tracked pairs roster — an empty group, not a hidden one.
+                    </td>
+                  </tr>
+                ) : visiblePairs.map(pair => (
                   <tr
                     key={pair.symbol}
                     style={{ borderBottom: '1px solid var(--border-subtle)', cursor: 'pointer', transition: 'background 0.15s' }}

@@ -1,0 +1,18 @@
+name: audit-smokeread884
+on: { push: { branches: [audit/smokeread884] } }
+permissions: { contents: write }
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: m }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          B=https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws
+          { date -u; curl -s $B/api/version; echo; (cd m && node scripts/ci/postDeploySmoke.mjs --base $B --expect-sha $(git rev-parse HEAD)); echo "exit=$?"; } > out.txt 2>&1 || true
+          git config user.name auditor; git config user.email auditor@users.noreply.github.com
+          git add out.txt; git commit -qm "audit(smokeread884): [auditor] output"; git push -q

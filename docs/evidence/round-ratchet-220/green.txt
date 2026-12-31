@@ -1,0 +1,48 @@
+# GREEN — eslint-ratchet-220 — 2026-12-31T05:58:52Z
+# origin/main=3b8de957f59308dea4716a16c640f80f4bf94c34 · HEAD=3b8de957f59308dea4716a16c640f80f4bf94c34 · uncommitted:  M test/v88StockDetail_bundleAndRoute.test.ts;?? docs/evidence/round-ratchet-220/;
+# green tree: the fix applied
+
+$ npx eslint test/v88StockDetail_bundleAndRoute.test.ts
+[exit 0]
+
+$ npm run lint:ratchet
+
+> rishi-terminal@0.1.0 lint:ratchet
+> node scripts/eslintRatchet.mjs
+
+ESLint ratchet: 0 errors, 217 warnings (total 217)
+Baseline: 217
+Ratchet holds. Reduce the count to lower the bar.
+[exit 0 · 33 s]
+
+$ grep -c 'Record<string, any>' test/v88StockDetail_bundleAndRoute.test.ts   (0 = the three 'any' casts are gone)
+0
+[grep exit 1 — 1 means zero matches]
+$ same grep on origin/main's copy (positive control for the zero count):
+269:    const b = (await call("TATAMOTORS")).body as Record<string, any>;
+288:    expect((r.body as Record<string, any>).instrument.identity_status).toBe("NAME_RESOLVED");
+289:    expect((r.body as Record<string, any>).instrument.instrument_id).toBe("NSE:TMPV:INE155A01022");
+[grep exit 0]
+
+$ cat eslint-ratchet.json   (the baseline must be UNCHANGED: 217)
+{
+  "total": 217,
+  "errors": 0,
+  "warnings": 217
+}
+
+
+$ npx vitest run test/v88StockDetail_bundleAndRoute.test.ts   (behaviour unchanged: the typed assertions still pass)
+
+ RUN  v5.0.2 /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-ratchet-220
+
+
+ Test Files  1 passed (1)
+      Tests  42 passed (42)
+   Start at  13:59:27
+   Duration  932ms (transform 60%, import 26%, tests 13%, setup 1%)
+
+[vitest exit 0]
+
+$ npx tsc --noEmit   (the casts from the untyped route body type-check)
+[tsc exit 0 · 4 s]

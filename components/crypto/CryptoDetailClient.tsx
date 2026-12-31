@@ -14,6 +14,7 @@ import { adaptCrypto } from '../../lib/adapters/cryptoAdapter';
 import { CRYPTO_GURUS } from '../../lib/gurus/crypto';
 import { ProvenanceChip, chipStateForPresentation } from '../shared/ProvenanceChip';
 import { presentationState, priceChartHeading } from '../../lib/pricePresentation';
+import { analyticsChipState } from '../../lib/ingest/cryptoAnalyticsPresentation';
 import GuruHeuristicNote from '../shared/GuruHeuristicNote';
 import SimulatedPersonaChip from '../shared/SimulatedPersonaChip';
 import type { GuruOutputType, } from '../../lib/gurus/gate';
@@ -104,6 +105,13 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
   // stays null when its provider did not disclose one — the panels then
   // render the honest '—' exactly as before, never a fabricated number.
   const [coinAnalytics, setCoinAnalytics] = useState<CoinAnalytics | null>(null);
+  // Key-metrics badge (task crypto-metrics-chip): from the analytics payload's
+  // own observation time — a payload's presence is not a live observation.
+  // The clock is read when the payload arrives (effect), never during render;
+  // before the browser fetch the payload is null and the chip is
+  // deterministically `unavailable`.
+  const [analyticsNow, setAnalyticsNow] = useState(0);
+  const analyticsChip = analyticsChipState(coinAnalytics, analyticsNow);
   useEffect(() => {
     let cancelled = false;
     fetch('/api/crypto/analytics', { cache: 'no-store' })
@@ -112,7 +120,10 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
         if (!cancelled && d && typeof d === 'object') {
           const coins = (d as { coins?: Record<string, CoinAnalytics> }).coins;
           const mine = coins?.[asset.symbol];
-          if (mine) setCoinAnalytics(mine);
+          if (mine) {
+            setCoinAnalytics(mine);
+            setAnalyticsNow(Date.now());
+          }
         }
       })
       .catch(() => {});
@@ -435,9 +446,9 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span>KEY METRICS</span>
                 <ProvenanceChip
-                  state={coinAnalytics ? 'live' : 'unavailable'}
+                  state={analyticsChip}
                   title={coinAnalytics
-                    ? `Live analytics — ${coinAnalytics.quoteSource ?? 'market data'} (quote) + ${coinAnalytics.historySource ?? 'history'} (indicators); history close ${coinAnalytics.historyAsOf ?? 'time not disclosed'}`
+                    ? `Analytics observed ${coinAnalytics.quoteAsOf ?? 'at an undisclosed time'} — ${coinAnalytics.quoteSource ?? 'market data'} (quote) + ${coinAnalytics.historySource ?? 'history'} (indicators); history close ${coinAnalytics.historyAsOf ?? 'time not disclosed'}`
                     : 'Analytics lane not configured — unavailable'}
                 />
               </div>
@@ -504,9 +515,9 @@ export function CryptoDetailClient({ asset }: { asset: CryptoAsset }) {
               <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16, display: 'flex', alignItems: 'center' }}>
                 <span>TECHNICAL SIGNALS</span>
                 <ProvenanceChip
-                  state={coinAnalytics ? 'live' : 'unavailable'}
-                  title={coinAnalytics
-                    ? `Computed from live provider history (${coinAnalytics.historySource ?? 'CoinGecko'}), last close ${coinAnalytics.historyAsOf ?? 'time not disclosed'}`
+                  state={coinAnalytics?.historySource ? 'derived' : 'unavailable'}
+                  title={coinAnalytics?.historySource
+                    ? `Computed here from provider daily closes (${coinAnalytics.historySource}), last close ${coinAnalytics.historyAsOf ?? 'time not disclosed'} — derived, not a live quote`
                     : 'RSI / MACD / moving averages are not computed from live data — unavailable (AUDIT P0)'}
                 />
               </div>

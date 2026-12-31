@@ -1,0 +1,30 @@
+
+$ # GREEN — OverviewTab uses previousCloseFromQuote
+$ npx vitest run test/labPreviousClose.test.ts
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+exit=0
+
+$ npx vitest run test/portfolio*.test.ts test/lab*.test.ts   # neighbours still pass
+ Test Files  8 passed (8)
+      Tests  87 passed (87)
+exit=0
+
+$ npx eslint components/lab/OverviewTab.tsx lib/lab/previousClose.ts test/labPreviousClose.test.ts
+  408:6   warning  React Hook useMemo has a missing dependency: 'historyBySymbol'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            react-hooks/exhaustive-deps
+
+✖ 10 problems (0 errors, 10 warnings)
+
+exit=0
+
+$ npm run lint:ratchet
+Baseline: 217
+Ratchet holds. Reduce the count to lower the bar.
+exit=0
+
+$ npx tsc --noEmit
+exit=0
+
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+exit=0

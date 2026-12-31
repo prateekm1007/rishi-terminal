@@ -30,6 +30,7 @@ import {
   assertSymbolIsolation,
   buildStockDetailBundle,
   parseStockDetailRequest,
+  type InstrumentBlock,
   type StockDetailResult,
 } from "@/lib/stockDetail/bundle";
 import { buildEvidenceRecord, observationExpiry, observationStatus } from "@/lib/stockDetail/evidence";
@@ -266,7 +267,10 @@ describe("V88 bundle — positive snapshot (one symbol, one series)", () => {
       const body = u.searchParams.get("range") === "1y" && u.searchParams.get("interval") === "1d" ? chart(DAILY, { symbol: "TMPV.NS", previousClose: null }) : chart(WEEKLY, { symbol: "TMPV.NS" });
       return json(body);
     });
-    const b = (await call("TATAMOTORS")).body as Record<string, any>;
+    const b = (await call("TATAMOTORS")).body as {
+      symbol: string;
+      instrument: Pick<InstrumentBlock, "instrument_id" | "identity_status" | "exchange_symbol" | "identifiers">;
+    };
     expect(requested.length).toBeGreaterThan(0);
     for (const r of requested) expect(r).toContain("TMPV.NS");
     expect(b.instrument.instrument_id).toBe("NSE:TMPV:INE155A01022");
@@ -285,8 +289,10 @@ describe("V88 bundle — positive snapshot (one symbol, one series)", () => {
     });
     const r = await call("TATAMOTORS");
     expect(r.status).toBe(503);
-    expect((r.body as Record<string, any>).instrument.identity_status).toBe("NAME_RESOLVED");
-    expect((r.body as Record<string, any>).instrument.instrument_id).toBe("NSE:TMPV:INE155A01022");
+    // Both outcomes carry the full bundle (`StockDetailResult`), the 503's identity row included.
+    const b = r.body as { instrument: Pick<InstrumentBlock, "identity_status" | "instrument_id"> };
+    expect(b.instrument.identity_status).toBe("NAME_RESOLVED");
+    expect(b.instrument.instrument_id).toBe("NSE:TMPV:INE155A01022");
   });
 
   it("quote: ltp from Yahoo's regularMarketPrice, previous close from the prior daily bar (abs ≠ pct)", async () => {

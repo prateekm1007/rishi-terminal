@@ -1,0 +1,12 @@
+$ # RED — final test file, page not yet changed (helper present, page still uses the old expression)
+$ npx vitest run test/cryptoAnalyticsPresentation.test.ts
+     × bites: the presence-equals-LIVE expression is gone from both chip sites 7ms
+     × imports and uses analyticsChipState 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/cryptoAnalyticsPresentation.test.ts > the page uses the helper > bites: the presence-equals-LIVE expression is gone from both chip sites
+AssertionError: expected '\'use client\';\n\nimport { useState,…' not to contain 'coinAnalytics ? \'live\' : \'unavaila…'
+ FAIL  test/cryptoAnalyticsPresentation.test.ts > the page uses the helper > imports and uses analyticsChipState
+AssertionError: expected '\'use client\';\n\nimport { useState,…' to contain 'from \'../../lib/ingest/cryptoAnalyti…'
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+exit=1

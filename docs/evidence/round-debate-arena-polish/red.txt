@@ -1,0 +1,13 @@
+$ # RED — final test file against main's debateCards (edit stashed)
+$ git stash push -q lib/investors/debateCards.ts && npx vitest run test/debateArenaPolish.test.ts
+     × fail-first: the internal annotations the live page showed are gone; the sentence survives 3ms
+     × bites: content parentheses are kept — only rule-reference tokens are stripped 1ms
+     × strips the annotations from doc blocks 3ms
+     × the card cites the document title, never the repository file path 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/debateArenaPolish.test.ts > stripRuleAnnotations > fail-first: the internal annotations the live page showed are gone; the sentence survives
+ FAIL  test/debateArenaPolish.test.ts > stripRuleAnnotations > bites: content parentheses are kept — only rule-reference tokens are stripped
+ FAIL  test/debateArenaPolish.test.ts > sectionText > strips the annotations from doc blocks
+exit=1
+No stash entries found.
+$ git stash pop -q

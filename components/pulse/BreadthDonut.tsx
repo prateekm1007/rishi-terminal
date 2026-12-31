@@ -5,6 +5,12 @@
  * (`equityBreadth`, the SAME input as Market Mood); falls back to the
  * sector-index sign counts with that basis named. No observation → the
  * honest unavailable state, never a zero-filled ring.
+ *
+ * P0-1 (live audit 2027-01-01): the center number and caption called
+ * this proportion an "A/D ratio" while the A/D RATIO Kpi on the same
+ * tab means advances ÷ declines — 0.72 beside 10.00, two formulas under
+ * one label. The metric is unchanged (it matches the ring); only its
+ * name is honest now: advancing share.
  */
 import { Badge, Tile } from "@/components/v81/Bento";
 
@@ -47,7 +53,9 @@ export function BreadthDonut({
     : indexCounts
       ? { c: indexCounts, basis: "sector indices" }
       : null;
-  const ratio = source && source.c.advances + source.c.declines > 0 ? source.c.advances / (source.c.advances + source.c.declines) : null;
+  // P0-1: this is a SHARE of movers advancing (matches the ring), not an
+  // A/D ratio — advances ÷ declines keeps its one meaning at the Kpi.
+  const advShare = source && source.c.advances + source.c.declines > 0 ? source.c.advances / (source.c.advances + source.c.declines) : null;
   // arc geometry: circumference of r=40 is 251.3
   const C = 251.3;
   const seg = (v: number) => (v / (source?.c.total ?? 1)) * C;
@@ -83,15 +91,15 @@ export function BreadthDonut({
               />
             ) : null}
             <text x="58" y="56" fill="var(--text-primary)" fontSize="22" fontWeight="800" textAnchor="middle" fontFamily="ui-monospace, Menlo, monospace">
-              {ratio === null ? "—" : ratio.toFixed(2)}
+              {advShare === null ? "—" : advShare.toFixed(2)}
             </text>
-            <text x="58" y="72" fill="var(--text-muted)" fontSize="8" fontWeight="700" textAnchor="middle">A / D</text>
+            <text x="58" y="72" fill="var(--text-muted)" fontSize="8" fontWeight="700" textAnchor="middle">ADV SHARE</text>
           </svg>
           <div className="stack" style={{ gap: 6, flex: 1, minWidth: 160 }}>
             <div className="row"><span className="ks"><span className="pos">●</span> Advancing</span><strong className="mono pos">{source.c.advances}</strong></div>
             <div className="row"><span className="ks"><span className="neg">●</span> Declining</span><strong className="mono neg">{source.c.declines}</strong></div>
             <div className="row"><span className="ks"><span className="muted">●</span> Unchanged</span><strong className="mono">{source.c.unchanged}</strong></div>
-            <div className="ks" style={{ fontSize: 11 }}>A/D ratio = advances ÷ (advances + declines) · {source.basis}</div>
+            <div className="ks" style={{ fontSize: 11 }}>Advancing share = advances ÷ (advances + declines) · {source.basis}</div>
           </div>
         </div>
       )}

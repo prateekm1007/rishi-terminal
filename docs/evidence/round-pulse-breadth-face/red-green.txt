@@ -1,0 +1,24 @@
+== RED (main 9a7babda, before the fix) ==
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 1 passed (5)
+   Start at  04:18:01
+   Duration  215ms (transform 47%, tests 31%, import 9%, setup 7%, worker 6%)
+
+
+== GREEN (fix/pulse-breadth-face) ==
+ Test Files  5 passed (5)
+      Tests  35 passed (35)
+
+== live capture (2026-12-31T20:15Z, the audited conflict) ==
+GET /api/pulse/breadth ->
+  breadth.breadth  = {advances:10, declines:1, unchanged:0, total:11, advanceDeclineRatio:10}
+  equityBreadth    = {advances:36, declines:14, unchanged:0}
+  -> Breadth tab Kpi 'A/D Ratio'      = (10).toFixed(2) = '10.00' (sector indices, adv/dec)
+  -> donut center+caption (pre-fix)   = 36/(36+14)      = '0.72'  (NIFTY-50 constituents, proportion)
+  Both said 'A/D' — the audit's '10.00 vs 0.72'.
+
+== local battery (fix/pulse-breadth-face @ 9a7babda) ==
+  vitest run (FULL): exit 0 (background run bvpse8ol6, 20:23Z)
+  lint:ratchet:      216 <= baseline 217  PASS
+  tsc --noEmit:      0 errors

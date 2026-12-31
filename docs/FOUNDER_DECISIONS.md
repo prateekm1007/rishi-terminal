@@ -103,7 +103,7 @@ Not required: a FRED API key (the lane reads keyless fredgraph.csv DGS series). 
 
 ## FD-36 — Rishi persona count: render the count actually evaluated; never hardcode 20 or 21 (31 Dec 2026)
 
-**Status:** DECIDED. Founder ruling delivered in the post-#681 builder order (2026-12-30/31): "never hardcode 20 or 21 personas. Show the count actually evaluated." This fixes the ENGINEERING treatment of the open 20-vs-21 registry question (v8.8 spec p.9: v8.7 architecture says 21, Compare Arena and the v8.8 candidate show 20) WITHOUT selecting a canonical number by engineering assumption. The canonical registry size remains a separate owner/product decision.
+**Status:** DECIDED. Ruling made by the Auditor under explicit owner delegation ("I delegate all owners actions to you") in the 2026-12-31 audit session; recorded as: "never hardcode 20 or 21 personas. Show the count actually evaluated." This fixes the ENGINEERING treatment of the open 20-vs-21 registry question (v8.8 spec p.9: v8.7 architecture says 21, Compare Arena and the v8.8 candidate show 20) WITHOUT selecting a canonical number by engineering assumption. The canonical registry size remains a separate owner/product decision.
 
 **Rule.** Every stock/Rishi surface derives the displayed persona count from the evaluated set length (`persona_rows.length`, `verdicts.length`, council rows actually scored, or the equivalent registry slice). No component, i18n value, metadata string, fixture or test may hardcode `20 Rishi frameworks` / `21 …` as a product claim. When zero personas are evaluated (seed/missing/provider-gated data), the surface shows the honest zero/unavailable state rather than a nominal count.
 

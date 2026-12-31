@@ -1,0 +1,23 @@
+
+$ # GREEN — page says YIELD and binds YTM to the observation
+$ npx vitest run test/bondQuotePresentation.test.ts test/bondStaleLabel.test.ts test/pr-l.bondProxy.test.ts
+ Test Files  3 passed (3)
+      Tests  17 passed (17)
+exit=0
+
+$ npx eslint components/bonds/BondDetailClient.tsx lib/bonds/quotePresentation.ts test/bondQuotePresentation.test.ts
+
+✖ 1 problem (0 errors, 1 warning)
+
+exit=0
+
+$ npm run lint:ratchet
+Ratchet holds. Reduce the count to lower the bar.
+exit=0
+
+$ npx tsc --noEmit
+exit=0
+
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+exit=0

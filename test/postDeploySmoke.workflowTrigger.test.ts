@@ -54,8 +54,7 @@ describe("post-deploy-smoke trigger contract", () => {
     // not weaken the smoke: on timeout the smoke still runs and its own version check
     // reports the served SHA.
     expect(text).toMatch(/Wait for the live origin to serve the deployed SHA/);
-    expect(text).toMatch(/curl[^
-]*\/api\/version/);
+    expect(text).toMatch(/curl[^\n]*\/api\/version/);
     expect(text).toMatch(/deadline=\$\(\(SECONDS \+ \d+\)\)/);
     expect(text).toContain("rollout wait timed out");
     expect(text).toContain('--expect-sha "$EXPECT"');

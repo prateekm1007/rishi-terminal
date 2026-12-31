@@ -44,6 +44,22 @@ export function policyRateForCurrency(
 }
 
 /**
+ * The pair's currencies that have NO observed policy rate (task
+ * forex-base-copy, 2026-12-31). The observed series cover USD and INR
+ * only, so on /forex/EURINR this is ["EUR"] — and the page's
+ * unavailability copy must NAME that currency rather than imply the
+ * base is USD ("FRED FEDFUNDS" on a EUR pair was the live defect).
+ */
+export function missingPolicyRateCurrencies(
+  base: string,
+  quote: string,
+  usd: PolicyRateObs | null,
+  inr: PolicyRateObs | null,
+): string[] {
+  return [...new Set([base, quote])].filter((c) => policyRateForCurrency(c, usd, inr) === null);
+}
+
+/**
  * Pure CIP forward. `baseRatePct`/`quoteRatePct` are annualised percentages
  * (e.g. 3.88 for 3.88%); `tenorMonths` > 0. Null on any null, non-finite or
  * non-positive spot, non-finite rate, or non-positive tenor.

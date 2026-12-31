@@ -1,0 +1,18 @@
+# v88-commodity-findings — GREEN (after the fixes in lib/commodityDetail/bundle.ts and components/commodityWorkspace/CommodityWorkspaceView.tsx)
+# base origin/main 3739548ace2893eaa3772b046ef3988830eea0e5; captured 2026-12-31T05:17:03Z UTC
+# The SAME final test files as red.txt: only lib/commodityDetail/bundle.ts and components/commodityWorkspace/CommodityWorkspaceView.tsx differ.
+
+$ npx vitest run test/v88CommodityDetail.test.ts test/v88CommodityWorkspace.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-commodity-findings
+
+
+ Test Files  2 passed (2)
+      Tests  65 passed (65)
+   Start at  13:17:04
+   Duration  2.07s (transform 47%, import 33%, tests 20%, setup 1%)
+
+EXIT=0

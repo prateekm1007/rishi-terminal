@@ -157,6 +157,23 @@ type Fetcher = (input: string | URL | Request, init?: RequestInit) => Promise<Re
 const json = (body: unknown, status = 200): Response => ({ ok: status >= 200 && status < 300, status, json: async () => body }) as Response;
 const upstream = (handle: (u: URL) => unknown | Promise<unknown>): Fetcher => async (input) => json(await handle(new URL(String(input))));
 
+/** The reason the bundle fails closed on: a quote with no observation time cannot be aged (C35). */
+const NO_OBSERVATION_TIME_REASON = "the futures leg disclosed no observation time — no freshness claim can be made";
+
+/** The same healthy Yahoo with the MCX FUTURES leg's observation time withheld —
+ *  `regularMarketTime` null, or the key absent: the two shapes a payload that
+ *  discloses no observation time takes. Only that leg's answer changes (it still
+ *  carries a price); the USD/INR leg and every other answer are unchanged. */
+const healthyWithoutObservationTime = (u: URL, shape: "null" | "absent"): unknown => {
+  const h = healthy(u) as { chart: { result: Array<{ meta: Record<string, unknown> }> } };
+  const yahoo = decodeURIComponent(u.pathname.split("/chart/")[1] ?? "");
+  if (yahoo === "GC=F" && !u.searchParams.get("interval") && !u.searchParams.get("range")) {
+    if (shape === "null") h.chart.result[0]!.meta.regularMarketTime = null;
+    else delete h.chart.result[0]!.meta.regularMarketTime;
+  }
+  return h;
+};
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
@@ -429,6 +446,24 @@ describe("MCX-derived rows — DERIVED quote, no history numbers anywhere", () =
     assertNoMarketNumbers(res.bundle);
     expect(res.bundle.quote.unavailable_reason).toContain("derivation leg did not answer");
   });
+
+  // Positive control: the test above — the same legs WITH an observation time serve 200 and the number.
+  it.each(["null", "absent"] as const)("GOLDMCX whose futures leg discloses no observation time (regularMarketTime %s) → 503, no-store, NO numbers — a price that cannot be aged is never served", async (shape) => {
+    const res = await build("GOLDMCX", "1M", upstream((u) => healthyWithoutObservationTime(u, shape)));
+    expect(res.httpStatus).toBe(503);
+    expect(res.cacheControl).toBe("no-store");
+    assertNoMarketNumbers(res.bundle);
+    expect(res.bundle.quote).toMatchObject({
+      status: "UNAVAILABLE", value_type: "unavailable", ltp: null, observed_at: null,
+      unavailable_reason: NO_OBSERVATION_TIME_REASON, limitations: [`unavailable: ${NO_OBSERVATION_TIME_REASON}`],
+    });
+    expect(res.bundle.evidence.every((e) => e.value === null && e.status === "UNAVAILABLE")).toBe(true);
+    // the class shape of an MCX row is kept: no spot section (the served value IS the derived quote)
+    expect(res.bundle.unavailable.spot).toBeUndefined();
+    for (const key of ["futures_curve", "expiry", "roll", "inventory"] as const) {
+      expect(res.bundle.unavailable[key]?.status, key).toBe("UNAVAILABLE");
+    }
+  });
 });
 
 describe("C19 — independent references: range position, SMA(20), RSI(14)", () => {
@@ -482,6 +517,40 @@ describe("C19 — independent references: range position, SMA(20), RSI(14)", () 
     expect(weekly.volume.latest).toBeGreaterThan(0);
     expect(weekly.volume.avg_20d).toBeNull();
     expect(weekly.volume.limitations.join(" ")).toContain("20-bar average unavailable — the weekly series is not daily");
+  });
+});
+
+describe("the 52-week range — the roll disclosure (C1/C34): on the block and on every range.* evidence record", () => {
+  /** ONE factual limitation: it names the series and the mechanism — never that a roll occurred. */
+  const RANGE_ROLL_NOTE =
+    "the 52-week low, high and position are read off Yahoo's unadjusted continuous front-month series; a contract roll inside the window shifts the series by the spread between the expiring and the next contract and can set or move the low, the high and the position (no roll adjustment is applied; dated contract data is unavailable)";
+  const QUOTE_ROLL_NOTE =
+    "the previous close is the prior daily bar of Yahoo's continuous front-month series; a contract roll between the two bars contributes to the change (no roll adjustment is applied)";
+
+  it.each([["GOLD", "1M"], ["GOLD", "1D"], ["CORN", "1M"]] as const)("%s %s: range_52w.limitations and each range.* record carry the roll note exactly once", async (symbol, tf) => {
+    const b = (await build(symbol, tf, upstream(healthy))).bundle;
+    expect(b.range_52w.status).not.toBe("UNAVAILABLE");
+    expect(b.range_52w.limitations.filter((l) => l === RANGE_ROLL_NOTE)).toHaveLength(1);
+    const records = b.evidence.filter((e) => e.metric_id.startsWith("range."));
+    expect(records.map((e) => e.metric_id)).toEqual(["range.low_52w", "range.high_52w", "range.position_pct"]);
+    for (const e of records) {
+      expect(e.value, e.metric_id).not.toBeNull();
+      expect(e.limitations.filter((l) => l === RANGE_ROLL_NOTE), e.metric_id).toHaveLength(1);
+    }
+    // the range carries its OWN disclosure, not the quote's two-bar one; the quote keeps its own
+    expect(b.quote.limitations).toContain(QUOTE_ROLL_NOTE);
+    expect(b.range_52w.limitations).not.toContain(QUOTE_ROLL_NOTE);
+    expect(b.quote.limitations).not.toContain(RANGE_ROLL_NOTE);
+  });
+
+  it("the note rides only with numbers: an MCX row's unavailable range and its null range.* records carry none of it", async () => {
+    const mcx = (await build("GOLDMCX", "1M", upstream(healthy))).bundle;
+    expect(mcx.range_52w.status).toBe("UNAVAILABLE");
+    expect(mcx.range_52w.limitations.join(" ")).not.toContain("52-week low, high and position");
+    for (const id of ["range.low_52w", "range.high_52w", "range.position_pct"]) {
+      expect(evidenceOf(mcx, id).value, id).toBeNull();
+      expect(evidenceOf(mcx, id).limitations.join(" "), id).not.toContain("52-week low, high and position");
+    }
   });
 });
 
@@ -667,6 +736,14 @@ describe("the route — gates before any upstream call; cache headers by outcome
     const limited = await call("GOLD");
     expect(limited.status).toBe(429);
     expect(limited.cache).toBe("no-store");
+  });
+
+  it("an MCX row whose futures leg discloses no observation time → 503 no-store, no numbers, through the route", async () => {
+    const r = await call("GOLDMCX", "tf=1M", upstream((u) => healthyWithoutObservationTime(u, "absent")));
+    expect(r.status).toBe(503);
+    expect(r.cache).toBe("no-store");
+    assertNoMarketNumbers(r.body);
+    expect(r.body.quote).toMatchObject({ status: "UNAVAILABLE", ltp: null, unavailable_reason: NO_OBSERVATION_TIME_REASON });
   });
 });
 

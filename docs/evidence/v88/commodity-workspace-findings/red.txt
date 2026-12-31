@@ -1,0 +1,147 @@
+# v88-commodity-findings — RED (tests written first; implementation untouched)
+# base origin/main 3739548ace2893eaa3772b046ef3988830eea0e5; captured 2026-12-31T05:16:09Z UTC
+# The SAME final test files as green.txt: lib/commodityDetail/bundle.ts and components/commodityWorkspace/CommodityWorkspaceView.tsx are origin/main's.
+
+$ npx vitest run test/v88CommodityDetail.test.ts test/v88CommodityWorkspace.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-commodity-findings
+
+ ❯ test/v88CommodityDetail.test.ts (37 tests | 6 failed) 135ms
+   ❯ MCX-derived rows — DERIVED quote, no history numbers anywhere (4)
+     × GOLDMCX whose futures leg discloses no observation time (regularMarketTime null) → 503, no-store, NO numbers — a price that cannot be aged is never served 10ms
+     × GOLDMCX whose futures leg discloses no observation time (regularMarketTime absent) → 503, no-store, NO numbers — a price that cannot be aged is never served 1ms
+   ❯ the 52-week range — the roll disclosure (C1/C34): on the block and on every range.* evidence record (4)
+     × GOLD 1M: range_52w.limitations and each range.* record carry the roll note exactly once 3ms
+     × GOLD 1D: range_52w.limitations and each range.* record carry the roll note exactly once 2ms
+     × CORN 1M: range_52w.limitations and each range.* record carry the roll note exactly once 2ms
+   ❯ the route — gates before any upstream call; cache headers by outcome (4)
+     × an MCX row whose futures leg discloses no observation time → 503 no-store, no numbers, through the route 2ms
+stderr | test/v88CommodityWorkspace.test.ts
+[stockDetail/ohlcv] GC=F 1d/1y unavailable: yahoo chart http error: HTTP 500
+[stockDetail/ohlcv] GC=F 1d/6mo unavailable: yahoo chart http error: HTTP 500
+
+stderr | test/v88CommodityWorkspace.test.ts
+[commodityDetail/bundle] GOLD 1M: failing closed (yahoo chart http error)
+
+ ❯ test/v88CommodityWorkspace.test.ts (28 tests | 3 failed) 129ms
+   ❯ the workspace view — every surface in every phase, numbers only when ready (9)
+     × defence in depth: a metric card whose resolved state is UNAVAILABLE says Unavailable even when the bundle still carries a value — no number in the card 10ms
+   ❯ the derived spot fallback links to its quote evidence (C1/C34) (4)
+     × an MCX row: the spot card shows the derived quote under the QUOTE evidence key — whose records carry the value and the derivation lineage 6ms
+     × the chart panel's Spot mode on an MCX row: the derived line with an Inspect control bound to the quote key; a continuous row's panel carries no control 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/v88CommodityDetail.test.ts > MCX-derived rows — DERIVED quote, no history numbers anywhere > GOLDMCX whose futures leg discloses no observation time (regularMarketTime null) → 503, no-store, NO numbers — a price that cannot be aged is never served
+ FAIL  test/v88CommodityDetail.test.ts > MCX-derived rows — DERIVED quote, no history numbers anywhere > GOLDMCX whose futures leg discloses no observation time (regularMarketTime absent) → 503, no-store, NO numbers — a price that cannot be aged is never served
+AssertionError: expected 200 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 200
+
+ ❯ test/v88CommodityDetail.test.ts:453:28
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  test/v88CommodityDetail.test.ts > the 52-week range — the roll disclosure (C1/C34): on the block and on every range.* evidence record > GOLD 1M: range_52w.limitations and each range.* record carry the roll note exactly once
+ FAIL  test/v88CommodityDetail.test.ts > the 52-week range — the roll disclosure (C1/C34): on the block and on every range.* evidence record > GOLD 1D: range_52w.limitations and each range.* record carry the roll note exactly once
+ FAIL  test/v88CommodityDetail.test.ts > the 52-week range — the roll disclosure (C1/C34): on the block and on every range.* evidence record > CORN 1M: range_52w.limitations and each range.* record carry the roll note exactly once
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ test/v88CommodityDetail.test.ts:533:74
+    531|     const b = (await build(symbol, tf, upstream(healthy))).bundle;
+    532|     expect(b.range_52w.status).not.toBe("UNAVAILABLE");
+    533|     expect(b.range_52w.limitations.filter((l) => l === RANGE_ROLL_NOTE…
+       |                                                                          ^
+    534|     const records = b.evidence.filter((e) => e.metric_id.startsWith("r…
+    535|     expect(records.map((e) => e.metric_id)).toEqual(["range.low_52w", …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  test/v88CommodityDetail.test.ts > the route — gates before any upstream call; cache headers by outcome > an MCX row whose futures leg discloses no observation time → 503 no-store, no numbers, through the route
+AssertionError: expected 200 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 200
+
+ ❯ test/v88CommodityDetail.test.ts:743:22
+    741|   it("an MCX row whose futures leg discloses no observation time → 503…
+    742|     const r = await call("GOLDMCX", "tf=1M", upstream((u) => healthyWi…
+    743|     expect(r.status).toBe(503);
+       |                      ^
+    744|     expect(r.cache).toBe("no-store");
+    745|     assertNoMarketNumbers(r.body);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  test/v88CommodityWorkspace.test.ts > the workspace view — every surface in every phase, numbers only when ready > defence in depth: a metric card whose resolved state is UNAVAILABLE says Unavailable even when the bundle still carries a value — no number in the card
+AssertionError: referencePrice: expected '3,491.60 $/oz' to be 'commodityWorkspace.unavailableWord' // Object.is equality
+
+Expected: "commodityWorkspace.unavailableWord"
+Received: "3,491.60 $/oz"
+
+ ❯ test/v88CommodityWorkspace.test.ts:435:41
+    433|       const card = cardHtml(html, key);
+    434|       expect(card, key).toMatch(/data-provenance-state="UNAVAILABLE"/);
+    435|       expect(cardValue(html, key), key).toBe("commodityWorkspace.unava…
+       |                                         ^
+    436|       // no such number anywhere in the rendered card (its text, marku…
+    437|       expect(card.replace(/<[^>]+>/g, ""), key).not.toMatch(/\d/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  test/v88CommodityWorkspace.test.ts > the derived spot fallback links to its quote evidence (C1/C34) > an MCX row: the spot card shows the derived quote under the QUOTE evidence key — whose records carry the value and the derivation lineage
+AssertionError: expected '<h4>commodityWorkspace.spot</h4><span…' to contain 'data-evidence="commodities:GOLDMCX:qu…'
+
+Expected: "data-evidence="commodities:GOLDMCX:quote""
+Received: "<h4>commodityWorkspace.spot</h4><span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap"><span class="cw-metric-value">95,816.00 /10g</span><span class="v81-badge-pair" style="display:inline-flex;gap:4px;flex-wrap:wrap"><span class="badge b-sky" data-provenance-state="DELAYED">DELAYED</span><span class="badge b-nt" data-provenance-derived="true" title="Computed here from labelled inputs — not an observed value">DERIVED</span></span></span><p class="sdw-note">international future GC=F (USD) × USD/INR spot; USD per troy ounce converted to 10 g (troy ounce = 31.1034768 g) — the registry's MCX convention, not an MCX quote</p><button type="button" class="sdw-btn" data-evidence="commodities:GOLDMCX:curve.spot">commodityWorkspace.inspect</button>"
+
+ ❯ test/v88CommodityWorkspace.test.ts:461:18
+    459|     const html = mcxRender().replace(/&#x27;/g, "'");
+    460|     const spot = cardHtml(html, "spot");
+    461|     expect(spot).toContain('data-evidence="commodities:GOLDMCX:quote"'…
+       |                  ^
+    462|     expect(spot).not.toContain("curve.spot");
+    463|     expect(cardValue(html, "spot")).toBe(`${fmt(goldmcx.quote.ltp!)} $…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  test/v88CommodityWorkspace.test.ts > the derived spot fallback links to its quote evidence (C1/C34) > the chart panel's Spot mode on an MCX row: the derived line with an Inspect control bound to the quote key; a continuous row's panel carries no control
+AssertionError: expected '<p>commodityWorkspace.spotDerived 95,…' to contain 'data-evidence="commodities:GOLDMCX:qu…'
+
+Expected: "data-evidence="commodities:GOLDMCX:quote""
+Received: "<p>commodityWorkspace.spotDerived 95,816.00 /10g · international future GC=F (USD) × USD/INR spot; USD per troy ounce converted to 10 g (troy ounce = 31.1034768 g) — the registry's MCX convention, not an MCX quote</p>"
+
+ ❯ test/v88CommodityWorkspace.test.ts:492:19
+    490|     expect(panel).toContain(`${fmt(goldmcx.quote.ltp!)} ${goldmcx.quot…
+    491|     // the control this test is about: bound to the QUOTE key, the rec…
+    492|     expect(panel).toContain(`data-evidence="commodities:GOLDMCX:quote"…
+       |                   ^
+    493|     expect(panel).toContain(">commodityWorkspace.inspect</button>");
+    494|     expect(panel).not.toContain("curve.spot");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  9 failed | 56 passed (65)
+   Start at  13:16:09
+   Duration  1.97s (transform 54%, import 30%, tests 15%, setup 1%)
+
+EXIT=1

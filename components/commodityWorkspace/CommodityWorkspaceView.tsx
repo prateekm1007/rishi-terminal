@@ -11,12 +11,18 @@
 // Every surface is present in every phase (v8.8 §09 — no layout shift when
 // the bundle lands): loading holds the skeleton, unavailable shows the rail
 // and the metrics with UNAVAILABLE badges and the reason, never a number.
-// Numbers come only from the bundle; missing values render `—`.
+// Numbers come only from the bundle; missing values render `—`. A metric
+// card whose RESOLVED state is UNAVAILABLE renders Unavailable even when the
+// bundle still carries a value beside that state (defence in depth behind the
+// server's own fail-closed — never the surface that prints such a number).
 //
 // Evidence entry points use the blueprint's document-level `[data-evidence]`
 // convention — `commodities:<symbol>:<metric>` keys
 // (lib/commodityDetail/workspaceStore.recordsForEvidenceKey); a key naming
-// ANOTHER symbol never opens this drawer.
+// ANOTHER symbol never opens this drawer. Every entry point resolves to the
+// records that carry the number it sits under: the MCX spot fallback (the
+// derived quote, card and Spot-mode line alike) uses the quote key — never
+// the null UNAVAILABLE `curve.spot` record, which substantiates nothing.
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
@@ -100,6 +106,14 @@ interface MetricCard {
   withheld?: string | null;
 }
 
+/** Defence in depth (C2/C18): a card whose RESOLVED state is UNAVAILABLE reads
+ *  Unavailable — never a value the bundle may still carry beside that state (a
+ *  served bundle can carry `ltp` under an UNAVAILABLE quote status; the server
+ *  fails closed on it, and this surface must not be the one that prints it).
+ *  A non-UNAVAILABLE state with a null value keeps `—` (a missing value). */
+const withheldIfUnavailable = (word: string) => (m: MetricCard): MetricCard =>
+  m.state === "UNAVAILABLE" ? { ...m, value: word, unit: null, derivation: undefined } : m;
+
 export function CommodityWorkspaceView(props: CommodityWorkspaceViewProps) {
   const { t } = useLanguage();
   const {
@@ -148,7 +162,8 @@ export function CommodityWorkspaceView(props: CommodityWorkspaceViewProps) {
     ready && (s === "DELAYED" || s === "STALE" || s === "CACHED") ? s : "UNAVAILABLE";
   const unavailableWord = t("commodityWorkspace.unavailableWord");
 
-  const metricCards: MetricCard[] = ready && quote && range
+  // The cards as declared, then the one defence-in-depth pass over all of them.
+  const declaredCards: MetricCard[] = ready && quote && range
     ? [
         { key: "referencePrice", label: t("commodityWorkspace.referencePrice"), value: fmt2(quote.ltp), unit, state: stateOf(quote.status), metric: "quote" },
         { key: "previousClose", label: t("commodityWorkspace.previousClose"), value: fmt2(quote.previous_close), unit, state: stateOf(quote.status), metric: "quote" },
@@ -164,13 +179,18 @@ export function CommodityWorkspaceView(props: CommodityWorkspaceViewProps) {
         { key: "volumeLatest", label: t("commodityWorkspace.volumeLatest"), value: fmtInt(bundle.volume.latest), unit: null, state: stateOf(bundle.volume.status), metric: "volume" },
         { key: "volumeAvg20", label: t("commodityWorkspace.volumeAvg20"), value: fmtInt(bundle.volume.avg_20d), unit: null, state: bundle.volume.avg_20d === null ? "UNAVAILABLE" : stateOf(bundle.volume.status), derivation: "DERIVED", metric: "volume" },
         { key: "contractLabel", label: t("commodityWorkspace.contractLabel"), value: bundle.contract_label.label ?? unavailableWord, unit: null, state: stateOf(bundle.contract_label.status), metric: "contract_label", withheld: bundle.contract_label.reason },
-        { key: "spot", label: t("commodityWorkspace.spot"), value: un?.spot ? unavailableWord : fmt2(quote.ltp), unit: un?.spot ? null : unit, state: un?.spot ? "UNAVAILABLE" : stateOf(quote.status), derivation: un?.spot ? undefined : "DERIVED", metric: "curve.spot", withheld: un?.spot?.reason ?? bundle.quote.derivation },
+        // The spot fallback is the DERIVED quote, so its evidence entry point is the QUOTE
+        // records (which carry the value and its lineage) — never the null UNAVAILABLE
+        // `curve.spot` record, which substantiates nothing. A continuous row has a real
+        // `curve.spot` section and keeps that key (the class rule, with its reason).
+        { key: "spot", label: t("commodityWorkspace.spot"), value: un?.spot ? unavailableWord : fmt2(quote.ltp), unit: un?.spot ? null : unit, state: un?.spot ? "UNAVAILABLE" : stateOf(quote.status), derivation: un?.spot ? undefined : "DERIVED", metric: un?.spot ? "curve.spot" : "quote", withheld: un?.spot?.reason ?? bundle.quote.derivation },
         { key: "futuresCurve", label: t("commodityWorkspace.futuresCurve"), value: unavailableWord, unit: null, state: "UNAVAILABLE", metric: "curve.futures_curve", withheld: un?.futures_curve.reason },
         { key: "expiry", label: t("commodityWorkspace.expiryLabel"), value: unavailableWord, unit: null, state: "UNAVAILABLE", metric: "curve.expiry", withheld: un?.expiry.reason },
         { key: "roll", label: t("commodityWorkspace.roll"), value: unavailableWord, unit: null, state: "UNAVAILABLE", metric: "curve.roll", withheld: un?.roll.reason },
         { key: "inventory", label: t("commodityWorkspace.inventory"), value: unavailableWord, unit: null, state: "UNAVAILABLE", metric: "curve.inventory", withheld: un?.inventory.reason },
       ]
     : [];
+  const metricCards: MetricCard[] = declaredCards.map(withheldIfUnavailable(unavailableWord));
 
   /** The class rule text a mode shows instead of a chart. */
   const modeNote = (m: CommodityMode): string | null => {
@@ -213,6 +233,10 @@ export function CommodityWorkspaceView(props: CommodityWorkspaceViewProps) {
     "curve.inventory": t("commodityWorkspace.inventory"),
   };
   const statusLine = `${t("commodityWorkspace.unavailableTitle")} ${symbol} (${timeframe}). ${unavailableReason ?? ""}`;
+  /** The Spot mode on an MCX-derived row: no spot section exists, so the panel shows the
+   *  DERIVED quote — and its evidence entry point is the QUOTE records (the value and its
+   *  lineage), the same key as the spot card. */
+  const spotDerived = ready && mode === "spot" && un !== null && !un.spot;
 
   return (
     <section className="sdw cw-workspace" data-phase={phase} data-cw-symbol={symbol} aria-label={t("commodityWorkspace.chartTitle")}>
@@ -314,12 +338,17 @@ export function CommodityWorkspaceView(props: CommodityWorkspaceViewProps) {
             ) : (
               <div className="sdw-unavail" role="status" data-cw-mode-unavailable={MODE_ATTRIBUTE[mode]}>
                 <p>
-                  {mode === "spot" && !bundle.unavailable.spot
-                    ? `${t("commodityWorkspace.spotDerived")} ${fmt2(bundle.quote.ltp)} ${bundle.quote.unit} · ${bundle.quote.derivation ?? ""}`
+                  {spotDerived && quote
+                    ? `${t("commodityWorkspace.spotDerived")} ${fmt2(quote.ltp)} ${quote.unit} · ${quote.derivation ?? ""}`
                     : modeNote(mode)
                       ?? (mode === "front_month" ? declaredReason ?? (visible.length === 0 ? t("commodityWorkspace.noVisibleBars") : null) : null)
                       ?? bundle.price_series.limitations.join(" ")}
                 </p>
+                {spotDerived && (
+                  <button type="button" className="sdw-btn" data-evidence={ev("quote")}>
+                    {t("commodityWorkspace.inspect")}
+                  </button>
+                )}
                 {mode === "front_month" && <p>{t("commodityWorkspace.modeFrontMonthNote")}</p>}
               </div>
             )

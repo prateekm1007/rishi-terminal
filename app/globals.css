@@ -2353,7 +2353,9 @@ html:not([data-theme]) [style*="rgba(10, 15, 28"] {
   display: grid; grid-template-columns: 1fr; gap: 12px;
 }
 @media (min-width: 768px) {
-  .home-news-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* 2 columns since the sports column was removed (founder order
+     2026-01-01) — this rule is used only by the homepage news bento. */
+  .home-news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .home-news-col {
   background: var(--bg-surface);

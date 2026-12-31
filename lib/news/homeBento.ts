@@ -10,7 +10,6 @@ export interface HomeNewsHeadline {
 export interface HomeNewsBentoData {
   market: HomeNewsHeadline[];
   finance: HomeNewsHeadline[];
-  sports: HomeNewsHeadline[];
 }
 
 export interface HomeNewsBundle extends HomeNewsBentoData {
@@ -22,7 +21,6 @@ export interface HomeNewsBundle extends HomeNewsBentoData {
 export const EMPTY_HOME_NEWS_BENTO: HomeNewsBentoData = {
   market: [],
   finance: [],
-  sports: [],
 };
 
 function toHeadline(item: LiveNewsItem): HomeNewsHeadline | null {
@@ -93,18 +91,23 @@ export function selectFiveThings(
   return out;
 }
 
-/** Split live RSS rows into the homepage's three public columns. */
+/**
+ * Split live RSS rows into the homepage's two public columns. Sports was
+ * removed from the terminal's customer surfaces by founder order
+ * (v8.8.4 live audit, 2026-01-01 — supersedes the 2026-12-28 ALL-includes-
+ * Sports override): the SPORTS aggregate is no longer fetched for the
+ * bento, so sports rows never enter this data. The API
+ * (lib/news/server.ts) still serves the SPORTS region as a data endpoint.
+ */
 export function splitHomeNewsBento(
   india: LiveNewsItem[],
   global: LiveNewsItem[],
   crypto: LiveNewsItem[],
-  sports: LiveNewsItem[],
 ): HomeNewsBentoData {
   const finance = [...global, ...crypto].sort((a, b) => a.minutesAgo - b.minutesAgo);
   return {
     market: takeHeadlines(india),
     finance: takeHeadlines(finance),
-    sports: takeHeadlines(sports),
   };
 }
 
@@ -112,14 +115,13 @@ export const EMPTY_HOME_NEWS_BUNDLE: HomeNewsBundle = { ...EMPTY_HOME_NEWS_BENTO
 
 export async function loadHomeNewsBento(): Promise<HomeNewsBundle> {
   try {
-    const [india, global, crypto, sports] = await Promise.all([
+    const [india, global, crypto] = await Promise.all([
       aggregateLiveNews("INDIA"),
       aggregateLiveNews("GLOBAL"),
       aggregateLiveNews("CRYPTO"),
-      aggregateLiveNews("SPORTS"),
     ]);
     return {
-      ...splitHomeNewsBento(india, global, crypto, sports),
+      ...splitHomeNewsBento(india, global, crypto),
       fiveThings: selectFiveThings(india, global, crypto),
     };
   } catch {

@@ -1,0 +1,54 @@
+# news-sports-removal — fail-first evidence (C5), session [steward-31f9]
+# Founder order (v8.8.4 live audit, 2026-01-01): "remove Sports News from
+# / and /news" — SUPERSEDES the 2026-12-28 owner override recorded at
+# app/news/page.tsx. Tree at RED: main 2aa0aa77.
+
+## RED
+
+$ npx vitest run test/newsSportsRemoval.test.ts
+ Tests  7 failed | 1 passed (8)   (the pass = the positive-control pin)
+
+## GREEN — the pin file + every news-touching regression suite
+
+$ npx vitest run test/newsSportsRemoval.test.ts test/homeNewsBento.e328.test.ts \
+    test/w4.newsHonesty.test.ts test/v3LiveSix.ea06.test.ts \
+    test/liveBadgeHonesty.ea526b21.test.ts test/p4SecondaryRoutes.sourcePins.test.ts \
+    test/liveClaims.zero.test.ts test/c36.changeFields.test.ts test/movers.panel.test.ts
+ Test Files  9 passed (9)
+      Tests  125 passed (125)
+
+## Supersession gate maintenance (each pin UPDATED, not weakened — the new
+## contract is the founder's 2026-01-01 order; the old pins encoded the
+## 2026-12-28 override it replaces)
+
+- test/homeNewsBento.e328.test.ts — the splitter mapping pin (SPORTS→Sports)
+  becomes the sports-dropped pin; the "Sports News" render pin flips to
+  not.toContain.
+- test/v3LiveSix.ea06.test.ts — "the news page tabs include the restored
+  Sports tab" becomes "the news page tabs exclude Sports"; the API pin
+  (route serves region 'SPORTS') is UNCHANGED — the API contract did not move.
+- test/movers.panel.test.ts — the TodayPanel "honest literals" pin drops
+  "Sports News" (not.toContain) and its fixture loses the sports field.
+
+## Intermediate corrections, recorded
+
+- My splitter expectation had the wrong freshness order (fixture ages, not
+  a code defect) — corrected to the split's own freshest-first contract.
+- My first LiveNewsItem fixtures were type-incomplete (tsc TS2740/TS2741:
+  missing region + 10 fields) — replaced with a type-complete factory.
+
+## Gates — all exit 0 / below baseline
+
+$ npx tsc --noEmit          -> exit 0
+$ npm run lint:ratchet      -> 216 warnings (Baseline: 217)
+$ npm run validate:encoding -> passed
+$ npx eslint <4 changed files> -> 0 errors
+
+## Scope note (C13)
+
+The API layer (lib/news/server.ts, selectRssFeeds, the RSS feed list) still
+serves the SPORTS region as a data endpoint — that file is owned by open
+PR #725 (news-xml-entities). Pipeline removal is a follow-up lane once #725
+lands. app/globals.css carries ONE line (the bento grid 3→2 columns, a rule
+used only by the removed column's component); flagged for rebase against
+open PR #733 which also touches globals.css (disjoint hunks).

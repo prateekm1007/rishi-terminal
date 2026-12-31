@@ -29,7 +29,7 @@ function item(partial: Partial<LiveNewsItem> & { headline: string; region: LiveN
 }
 
 describe("splitHomeNewsBento", () => {
-  it("maps INDIA to Market, GLOBAL+CRYPTO to Finance, SPORTS to Sports, and caps at 3", () => {
+  it("maps INDIA to Market, GLOBAL+CRYPTO to Finance, caps at 3 — sports was removed (founder order 2026-01-01)", () => {
     const split = splitHomeNewsBento(
       [
         item({ headline: "M1", region: "INDIA", minutesAgo: 1 }),
@@ -39,11 +39,9 @@ describe("splitHomeNewsBento", () => {
       ],
       [item({ headline: "G1", region: "GLOBAL", minutesAgo: 8 })],
       [item({ headline: "C1", region: "CRYPTO", minutesAgo: 3 })],
-      [item({ headline: "S1", region: "SPORTS", minutesAgo: 7, category: "Cricket" })],
     );
     expect(split.market.map((row) => row.headline)).toEqual(["M1", "M2", "M3"]);
     expect(split.finance.map((row) => row.headline)).toEqual(["C1", "G1"]);
-    expect(split.sports.map((row) => row.headline)).toEqual(["S1"]);
   });
 
   it("drops blank headlines instead of inventing copy", () => {
@@ -51,11 +49,9 @@ describe("splitHomeNewsBento", () => {
       [item({ headline: "   ", region: "INDIA" })],
       [],
       [],
-      [],
     );
     expect(split.market).toEqual([]);
     expect(split.finance).toEqual([]);
-    expect(split.sports).toEqual([]);
   });
 });
 
@@ -72,7 +68,9 @@ describe("homepage news bento source pins", () => {
     expect(read("components/dashboard/HomeNewsBento.tsx")).toContain("View All News");
     expect(read("components/dashboard/HomeNewsBento.tsx")).toContain("Market News");
     expect(read("components/dashboard/HomeNewsBento.tsx")).toContain("Finance News");
-    expect(read("components/dashboard/HomeNewsBento.tsx")).toContain("Sports News");
+    // Sports News column removed by founder order (v8.8.4 live audit,
+    // 2026-01-01) — superseding the 2026-12-28 ALL-includes-Sports override.
+    expect(read("components/dashboard/HomeNewsBento.tsx")).not.toContain("Sports News");
     expect(read("components/dashboard/HomeNewsBento.tsx")).toContain("— UNAVAILABLE");
   });
 });

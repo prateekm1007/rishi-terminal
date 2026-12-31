@@ -191,10 +191,13 @@ describe("/news — public allowlist (Markets, Finance, Sports) and backslash sa
     expect(stamped).not.toContain("\\");
   });
 
-  it("the news page tabs include the restored Sports tab", () => {
+  it("the news page tabs exclude Sports (founder order 2026-01-01 supersedes the 2026-12-28 restore)", () => {
     const page = read("app/news/page.tsx");
     expect(page).toContain("isPublicNewsItem");
-    expect(page).toContain("(['ALL', 'INDIA', 'GLOBAL', 'CRYPTO', 'SPORTS'] as Region[])");
+    expect(page).toContain("(['ALL', 'INDIA', 'GLOBAL', 'CRYPTO'] as Region[])");
+    expect(page).not.toContain("('ALL', 'INDIA', 'GLOBAL', 'CRYPTO', 'SPORTS'");
+    // the API route still serves the SPORTS region as a data endpoint —
+    // the surface removal does not change the API contract
     expect(read("app/api/news/route.ts")).toContain("item.region === 'SPORTS'");
   });
 });

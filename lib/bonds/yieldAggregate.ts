@@ -20,9 +20,13 @@ export interface YieldObservedBond {
   ytm: number | null;
   ytmIsLive: boolean;
   ytmIsCached: boolean;
+  /** IN10YS (2027-01-01): a cached replay past the one-week cache window —
+   *  the row renders STALE and drags the currency average's weakest state
+   *  down with it (no same-metric badge mix on one tile). */
+  ytmIsStale?: boolean;
 }
 
-export type YieldFreshness = 'live' | 'cached' | null;
+export type YieldFreshness = 'live' | 'cached' | 'stale' | null;
 
 export interface YieldAverage {
   currency: string;
@@ -33,7 +37,8 @@ export interface YieldAverage {
   cached: number;
   /** Bonds of this currency on the page — the denominator. */
   total: number;
-  /** The weakest state in the pool: any cached replay downgrades the group. */
+  /** The weakest state in the pool: any stale replay downgrades below any
+   *  cached one; any cached below live. */
   weakest: YieldFreshness;
 }
 
@@ -50,7 +55,7 @@ export function averageObservedYieldsByCurrency(bonds: readonly YieldObservedBon
   groups: YieldAverage[];
   unclassified: number;
 } {
-  const buckets = new Map<string, { observed: number[]; live: number; cached: number; total: number }>();
+  const buckets = new Map<string, { observed: number[]; live: number; cached: number; stale: number; total: number }>();
   let unclassified = 0;
   for (const b of bonds) {
     const currency = bondCurrency(b.country);
@@ -58,10 +63,11 @@ export function averageObservedYieldsByCurrency(bonds: readonly YieldObservedBon
       unclassified += 1;
       continue;
     }
-    const bucket = buckets.get(currency) ?? { observed: [], live: 0, cached: 0, total: 0 };
+    const bucket = buckets.get(currency) ?? { observed: [], live: 0, cached: 0, stale: 0, total: 0 };
     bucket.total += 1;
     if (b.ytmIsLive) bucket.live += 1;
     if (b.ytmIsCached) bucket.cached += 1;
+    if (b.ytmIsStale) bucket.stale += 1;
     if (typeof b.ytm === 'number' && Number.isFinite(b.ytm) && (b.ytmIsLive || b.ytmIsCached)) {
       bucket.observed.push(b.ytm);
     }
@@ -79,25 +85,27 @@ export function averageObservedYieldsByCurrency(bonds: readonly YieldObservedBon
       live: bucket.live,
       cached: bucket.cached,
       total: bucket.total,
-      weakest: observed === 0 ? null : bucket.cached > 0 ? 'cached' : 'live',
+      // weakest: stale < cached < live — the tile names the worst member.
+      weakest: observed === 0 ? null : bucket.stale > 0 ? 'stale' : bucket.cached > 0 ? 'cached' : 'live',
     });
   }
   return { groups, unclassified };
 }
 
 /** Chip text and tooltip for one group — names the numerator and denominator. */
-export function describeYieldAverage(group: YieldAverage, liveLabel = 'LIVE', cachedLabel = 'CACHED'): {
+export function describeYieldAverage(group: YieldAverage, liveLabel = 'LIVE', cachedLabel = 'CACHED', staleLabel = 'STALE'): {
   chip: string;
   tooltip: string;
 } {
   if (group.average === null || group.weakest === null) {
     return { chip: 'UNAVAILABLE', tooltip: `No observed ${group.currency} yield — no average is shown` };
   }
-  const state = group.weakest === 'live' ? liveLabel : cachedLabel;
+  const state = group.weakest === 'live' ? liveLabel : group.weakest === 'stale' ? staleLabel : cachedLabel;
   return {
     chip: `${state} ${group.observed}/${group.total}`,
     tooltip:
       `Average over observed ${group.currency} yields only (${group.live} live, ${group.cached} cached) ` +
-      `out of ${group.total} ${group.currency} bonds; yields in other currencies are averaged separately`,
+      `out of ${group.total} ${group.currency} bonds; yields in other currencies are averaged separately` +
+      (group.weakest === 'stale' ? ' — at least one observation is past the one-week cache window (STALE)' : ''),
   };
 }

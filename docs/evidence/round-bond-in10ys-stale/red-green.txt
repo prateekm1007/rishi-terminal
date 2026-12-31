@@ -1,0 +1,22 @@
+== RED (main 0a695a17, before the fix) ==
+     × a cached observation 5 months old renders stale — the IN10YS case 10ms
+     × the client hook's lastUpdated is read as the observation time (same concept) 1ms
+     × no observation time → the transport's own status stands (fail-closed on age) 1ms
+     × the boundary is one trading week — named, exported, and honored on both sides 1ms
+     × the label and the chip both say STALE; the value survives (an observation with its age disclosed) 1ms
+     × the aggregate ranks stale below cached — a page of mixed ages never claims CACHED 1ms
+     × the row carries a stale chip state with its own disclosure title 3ms
+     × the initial render shows LOADING, never a REFERENCE claim (the flash) 1ms
+     × the AVG-yield tile names stale when any member row is stale (no same-metric badge mix) 1ms
+     × stale and loading are chip states with their own styles 1ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+== GREEN (fix/bond-in10ys-stale @ 9a7babda) ==
+  vitest in-file:  14/14 (tsc clean)
+  lint:ratchet:    215 <= baseline 217
+
+== live capture (register item 4, 2027-01-01) ==
+  /bonds/IN10YS: observation 1 Aug 2026 (yahoo-etf-proxy), ~5 months old,
+  badged CACHED on both the bonds table and the detail hero — the claim the
+  STALE state replaces. Boundary: one trading week (7x24h); a 29-Dec US
+  yield (3 days) stays CACHED, the 1-Aug observation becomes STALE.

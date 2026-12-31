@@ -79,13 +79,17 @@ export default function BondsPage() {
       // status via the ONE presentation owner; live and cached are
       // tracked separately (ytmIsLive / ytmIsCached).
       const ytmState = presentationState(liveData);
-      if (ytmState === 'live' || ytmState === 'cached' || ytmState === 'delayed' || ytmState === 'research') {
+      if (ytmState === 'live' || ytmState === 'cached' || ytmState === 'stale' || ytmState === 'delayed' || ytmState === 'research') {
         return {
           ...bond,
           ytm: liveData!.price as number,
           change24h: liveData!.change,
           ytmIsLive: ytmState === 'live',
           ytmIsCached: ytmState === 'cached' || ytmState === 'delayed' || ytmState === 'research',
+          // IN10YS (2027-01-01): a replay past the one-week cache window —
+          // the value renders, the chip says STALE (the age is disclosed by
+          // the presentation owner; a 5-month-old CACHED claim was the lie).
+          ytmIsStale: ytmState === 'stale',
           maturity: bondMaturityState(bond.maturityDate),
         };
       }
@@ -102,11 +106,12 @@ export default function BondsPage() {
             change24h: null,
             ytmIsLive: false,
             ytmIsCached: true,
+            ytmIsStale: false,
             maturity: bondMaturityState(bond.maturityDate),
           };
         }
       }
-      return { ...bond, change24h: null, ytmIsLive: false, ytmIsCached: false, maturity: bondMaturityState(bond.maturityDate) };
+      return { ...bond, change24h: null, ytmIsLive: false, ytmIsCached: false, ytmIsStale: false, maturity: bondMaturityState(bond.maturityDate) };
     });
   }, [prices, bondList, macro]);
 
@@ -396,8 +401,32 @@ export default function BondsPage() {
                       </span>
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', fontWeight: 700, fontSize: 16, color: ytmColor(bond.ytm), fontFamily: 'monospace' }}>
-                      {(bond.ytmIsLive || bond.ytmIsCached) && bond.ytm !== null ? `${bond.ytm.toFixed(2)}%${bond.maturity === 'matured' ? ' (at maturity)' : ''}` : '—'}
-                      <ProvenanceChip state={chipStateForPresentation(bond.ytmIsLive ? 'live' : bond.ytmIsCached ? 'cached' : 'static')} title={bond.ytmIsLive ? 'Live yield observation' : bond.ytmIsCached ? 'Cached stored yield — a replay, not a fresh observation' : 'Live yield unavailable — static reference yield withheld (AUDIT P0)'} />
+                      {(bond.ytmIsLive || bond.ytmIsCached || bond.ytmIsStale) && bond.ytm !== null ? `${bond.ytm.toFixed(2)}%${bond.maturity === 'matured' ? ' (at maturity)' : ''}` : '—'}
+                      {/* IN10YS + flash fix (2027-01-01): while the batch and
+                          macro fetches are in flight the chip is LOADING —
+                          never a REFERENCE claim over data not yet on the
+                          client; once data lands the chip carries the row's
+                          real state, STALE included (a replay older than the
+                          one-week cache window). */}
+                      <ProvenanceChip
+                        state={
+                          loading && !macro
+                            ? chipStateForPresentation('loading')
+                            : chipStateForPresentation(
+                                bond.ytmIsStale ? 'stale'
+                                : bond.ytmIsLive ? 'live'
+                                : bond.ytmIsCached ? 'cached'
+                                : 'static',
+                              )
+                        }
+                        title={
+                          loading && !macro ? 'Fetching observations — no claim yet'
+                          : bond.ytmIsStale ? 'Stale stored yield — older than the one-week cache window; the age is disclosed, never badged CACHED'
+                          : bond.ytmIsLive ? 'Live yield observation'
+                          : bond.ytmIsCached ? 'Cached stored yield — a replay, not a fresh observation'
+                          : 'Live yield unavailable — static reference yield withheld (AUDIT P0)'
+                        }
+                      />
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
                       {new Date(bond.maturityDate).toLocaleDateString('en-IN', { year: 'numeric', month: 'short' })}

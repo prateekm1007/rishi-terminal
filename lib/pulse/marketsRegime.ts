@@ -87,6 +87,40 @@ export function netFlowLabel(
   return 'Balanced Flow';
 }
 
+export interface CrossMarketCorrelation {
+  /** The qualitative read of the observed US vs India day moves. */
+  correlation: 'High' | 'Moderate' | 'Low' | 'Unavailable';
+  usTrend: 'Positive' | 'Negative' | 'Unavailable';
+  indiaTrend: 'Positive' | 'Negative' | 'Unavailable';
+}
+
+/**
+ * The Cross-Market Correlation panel (token: pulse-global-sectors). Same
+ * arithmetic the /pulse/markets grid computes inline (US avg vs India avg
+ * sign and gap), extracted to the ONE regime module so the Global tab's
+ * copy cannot drift from it: same-side averages within 1 point read High,
+ * same-side beyond that Moderate, opposite sides Low. A side with no
+ * observed change answers Unavailable — never a trend from no data.
+ */
+export function crossMarketCorrelation(
+  usChanges: ReadonlyArray<number | null | undefined>,
+  indiaChanges: ReadonlyArray<number | null | undefined>,
+): CrossMarketCorrelation {
+  const us = usChanges.filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+  const india = indiaChanges.filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+  if (us.length === 0 || india.length === 0) {
+    return { correlation: 'Unavailable', usTrend: 'Unavailable', indiaTrend: 'Unavailable' };
+  }
+  const usAvg = us.reduce((a, b) => a + b, 0) / us.length;
+  const indiaAvg = india.reduce((a, b) => a + b, 0) / india.length;
+  const correlation = usAvg * indiaAvg > 0 ? (Math.abs(usAvg - indiaAvg) < 1 ? 'High' : 'Moderate') : 'Low';
+  return {
+    correlation,
+    usTrend: usAvg > 0 ? 'Positive' : 'Negative',
+    indiaTrend: indiaAvg > 0 ? 'Positive' : 'Negative',
+  };
+}
+
 /** The IST calendar date of a provider observation timestamp ("23 Dec
  *  2026"), or null when the transport disclosed none / an unparseable
  *  value. The component renders "vs prev close · as of <date>" from this

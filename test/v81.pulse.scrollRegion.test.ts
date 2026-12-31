@@ -16,11 +16,11 @@ import { ScrollRegion } from '../components/pulse/ScrollRegion';
 
 const PULSE_FILES = [
   'app/pulse/page.tsx',
+  'components/pulse/GlobalTab.tsx',
+  'components/pulse/SectorsTab.tsx',
   'components/pulse/FxShockSlider.tsx',
   'components/pulse/YieldCurveChart.tsx',
-  'components/pulse/SectorBars.tsx',
   'components/pulse/RRGChart.tsx',
-  'components/pulse/BreadthDonut.tsx',
   'components/pulse/LensReads.tsx',
 ];
 
@@ -39,7 +39,7 @@ describe('Pulse scroll containers are keyboard-reachable (scrollable-region-focu
       regions += (src.match(/<ScrollRegion\b/g) ?? []).length;
       expect(src, `${f} uses tbl-wrap outside ScrollRegion`).not.toMatch(/className=\{?[^\n]*tbl-wrap/);
     }
-    expect(regions).toBe(6); // rotation, currency matrix, sector moves, block deals, FX impacts, yield curve
+    expect(regions).toBe(7); // currency matrix + block deals (page), crypto + forex tables (GlobalTab), sector table (SectorsTab), FX impacts, yield curve — pulse-global-sectors rebuilt the Global/Sectors panes; SectorBars/BreadthDonut left with the merged Sectors tab
   });
 
   it('ScrollRegion renders role=region, an aria-label and tabIndex=0, keeping the tbl-wrap class and style', () => {

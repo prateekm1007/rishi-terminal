@@ -124,24 +124,38 @@ describe("[pulse-shell-6tab] routing — one ?tab source of truth, Overview defa
   });
 
   it("the legacy panes still exist behind the new keys — no content lost in the re-route", () => {
-    // the legacy content the six panes inherit (remount, not removal)
+    // the legacy content the six panes inherit (remount, not removal).
+    // pulse-global-sectors (PR 2) REBUILT the Global and Sectors panes per
+    // the locked mockup: world markets lives inside the Global desk (the
+    // same 8 symbols /pulse/markets observed), and breadth + rotation
+    // merged into the Sectors tab (the withdrawn philosopher placeholder
+    // table left the pane by design — its successor pins are below).
     expect(PAGE).toContain("No block-deal observation in the provider payload");
     expect(PAGE).toContain("blocks?.timestamp");
-    expect(PAGE).toContain("SECTOR_ROTATION");
-    expect(PAGE).toContain("breadthCountsFace(breadth?.breadth)");
-    // the honest breadth-unavailable line rides the panes (OverviewTab and
-    // the legacy BreadthDonut both render it when nothing was observed)
-    expect(read("components/pulse/OverviewTab.tsx")).toContain("No advance/decline observation in the current payload");
-    expect(read("components/pulse/BreadthDonut.tsx")).toContain("No advance/decline observation in the current payload");
     expect(PAGE).toContain("MACRO_INDICATORS_LIVE");
     expect(PAGE).toContain("CURRENCY_SENSITIVITY");
     expect(PAGE).toContain("YieldCurveChart");
-    expect(PAGE).toContain("/pulse/markets");
     // the deals pane's block table is guarded by the deals key (the block
     // sits at the tail of the tab content, so the slice runs to end-of-file)
     const deals = sliceBetween(PAGE, "tab === 'deals'", "\u0000");
     expect(deals).toContain("No block-deal observation in the provider payload");
     expect(deals).toContain("blocks?.timestamp");
+  });
+
+  it("the PR2 successors carry the rebuilt Global/Sectors content", () => {
+    expect(PAGE).toContain("<GlobalTab");
+    expect(PAGE).toContain("<SectorsTab");
+    // the world data rides the same symbols the standalone route observed
+    const globalTab = read("components/pulse/GlobalTab.tsx");
+    expect(globalTab).toContain("WORLD_ROSTER");
+    expect(globalTab).toContain("useLivePrices(");
+    // deep links to the former standalone world route keep answering
+    expect(existsSync(path.join(process.cwd(), "app/pulse/markets/page.tsx"))).toBe(true);
+    // the merged Sectors tab keeps the honest breadth-unavailable line
+    expect(read("components/pulse/SectorsTab.tsx")).toContain("No advance/decline observation in the current payload");
+    expect(read("components/pulse/OverviewTab.tsx")).toContain("No advance/decline observation in the current payload");
+    // the withdrawn philosopher placeholder table does not come back
+    expect(PAGE).not.toContain("SECTOR_ROTATION");
   });
 });
 

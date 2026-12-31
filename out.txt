@@ -1,0 +1,60 @@
+Thu Dec 31 07:39:05 UTC 2026
+{"sha":"5794bfb2aac0e1fd96e6f53bd60ec05e744b0712","shaSource":"VERCEL_GIT_COMMIT_SHA","host":"aws-ecs","now":"2026-12-31T07:39:06.278Z","node":"v22.24.0"}
+PASS  version — live sha 5794bfb2aac0 (matches expected)
+PASS  movers-session — movers panel absent from first-byte HTML (no today claim to audit)
+edge-headers  bare-cache /stock/SBIN — age: — · x-vercel-cache: —
+PASS  bare-cache page-integrity /stock/SBIN — <h1 present: true; title marker: true; 107984 bytes
+PASS  bare-cache section /stock/SBIN "Key Metrics" — 3 occurrence(s)
+PASS  bare-cache section /stock/SBIN "Peer Comparison" — 2 occurrence(s)
+PASS  bare-cache verdict-state /stock/SBIN "RISHI COMMENTARY" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+PASS  bare-cache verdict-state /stock/SBIN "Pillar Breakdown" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+PASS  bare-cache price /stock/SBIN "PRICE UNAVAILABLE" — 0 occurrence(s) (must be 0)
+PASS  bare-cache release-marker /stock/SBIN "Licence pending" vs recorded state "licensed" — 0 occurrence(s) — consistent
+FAIL  bare-cache render-freshness /stock/SBIN — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 12:53 IST</span></span><span class="shell-ticker-item" data-"
+PASS  page-integrity /stock/SBIN — <h1 present: true; title marker: true; 107984 bytes
+PASS  section /stock/SBIN "Key Metrics" — 3 occurrence(s)
+PASS  section /stock/SBIN "Peer Comparison" — 2 occurrence(s)
+PASS  verdict-state /stock/SBIN "RISHI COMMENTARY" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+PASS  verdict-state /stock/SBIN "Pillar Breakdown" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+PASS  price /stock/SBIN "PRICE UNAVAILABLE" — 0 occurrence(s) (must be 0)
+PASS  release-marker /stock/SBIN "Licence pending" vs recorded state "licensed" — 0 occurrence(s) — consistent
+FAIL  render-freshness /stock/SBIN — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 12:53 IST</span></span><span class="shell-ticker-item" data-"
+edge-headers  bare-cache /stock/BANKBARODA — age: — · x-vercel-cache: —
+PASS  bare-cache page-integrity /stock/BANKBARODA — <h1 present: true; title marker: true; 108011 bytes
+PASS  bare-cache section /stock/BANKBARODA "Key Metrics" — 3 occurrence(s)
+PASS  bare-cache section /stock/BANKBARODA "Peer Comparison" — 2 occurrence(s)
+PASS  bare-cache verdict-state /stock/BANKBARODA "RISHI COMMENTARY" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+PASS  bare-cache verdict-state /stock/BANKBARODA "Pillar Breakdown" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+PASS  bare-cache price /stock/BANKBARODA "PRICE UNAVAILABLE" — 0 occurrence(s) (must be 0)
+FAIL  bare-cache render-freshness /stock/BANKBARODA — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 12:53 IST</span></span><span class="shell-ticker-item" data-"
+PASS  page-integrity /stock/BANKBARODA — <h1 present: true; title marker: true; 108011 bytes
+PASS  section /stock/BANKBARODA "Key Metrics" — 3 occurrence(s)
+PASS  section /stock/BANKBARODA "Peer Comparison" — 2 occurrence(s)
+PASS  verdict-state /stock/BANKBARODA "RISHI COMMENTARY" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+PASS  verdict-state /stock/BANKBARODA "Pillar Breakdown" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+PASS  price /stock/BANKBARODA "PRICE UNAVAILABLE" — 0 occurrence(s) (must be 0)
+FAIL  render-freshness /stock/BANKBARODA — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 12:53 IST</span></span><span class="shell-ticker-item" data-"
+edge-headers  bare-cache seedleak RELIANCE — age: — · x-vercel-cache: —
+PASS  bare-cache seedleak RELIANCE page-integrity — <h1 present: true; title marker: true; 117866 bytes
+PASS  bare-cache seedleak RELIANCE record-control — record class: seed (seed=1 missing=0 ledger=6 verdict-surfaces=0/2 [])
+PASS  bare-cache seedleak RELIANCE "HIGH Data" — 0 occurrence(s) (must be 0 — the QVPS coverage grade was renamed to coverage, P0-1 rule 2)
+PASS  bare-cache seedleak RELIANCE "REDUCE" — 0 occurrence(s) (must be 0 — the action vocabulary is retired, P0-6)
+PASS  bare-cache seedleak RELIANCE old QVPS badge "v2.0 · <grade> Data" — 0 occurrence(s) (must be 0 — retired markup, renders a score for a seed record)
+PASS  bare-cache seedleak RELIANCE QVPS score on seed record — 0 occurrence(s) of the tile label (must be 0 on seed/missing — P0-1; 0 on the page overall)
+FAIL  bare-cache render-freshness RELIANCE — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 12:53 IST</span></span><span class="shell-ticker-item" data-"
+PASS  seedleak RELIANCE page-integrity — <h1 present: true; title marker: true; 117866 bytes
+PASS  seedleak RELIANCE record-control — record class: seed (seed=1 missing=0 ledger=6 verdict-surfaces=0/2 [])
+PASS  seedleak RELIANCE "HIGH Data" — 0 occurrence(s) (must be 0 — the QVPS coverage grade was renamed to coverage, P0-1 rule 2)
+PASS  seedleak RELIANCE "REDUCE" — 0 occurrence(s) (must be 0 — the action vocabulary is retired, P0-6)
+PASS  seedleak RELIANCE old QVPS badge "v2.0 · <grade> Data" — 0 occurrence(s) (must be 0 — retired markup, renders a score for a seed record)
+PASS  seedleak RELIANCE QVPS score on seed record — 0 occurrence(s) of the tile label (must be 0 on seed/missing — P0-1; 0 on the page overall)
+FAIL  render-freshness RELIANCE — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 12:53 IST</span></span><span class="shell-ticker-item" data-"
+PASS  rishis roster region — region present: true (positive control)
+PASS  release-marker /rishis "CHAT-ONLY" — 1 occurrence(s) (must be >= 1 — RISHI-21)
+PASS  bare-cache rishis roster region — region present: true (positive control)
+PASS  bare-cache release-marker /rishis "CHAT-ONLY" — 1 occurrence(s) (must be >= 1 — RISHI-21)
+PASS  nullzero "Promoter Hold0.0%" — 0 occurrence(s) (must be 0)
+PASS  nullzero "D/E Ratio0.0x" — 0 occurrence(s) (must be 0)
+PASS  nullzero panel control "hidden for banks" — 1 occurrence(s) (must be >= 1)
+post-deploy-smoke: FAIL — 6 failed check(s)
+exit=1

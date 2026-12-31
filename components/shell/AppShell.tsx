@@ -76,6 +76,10 @@ export function AppShell({
   const askRequest = useSyncExternalStore(subscribeAsk, readAskRequest, () => null);
   const askOpen = manualAskOpen || askRequest !== null;
   const askQuestion = askRequest?.question ?? "";
+  // v8.8.4 (ask-rishi-contract): the research-chat context a stock-detail
+  // Research Chat section handed the shell — the sheet's composer gate
+  // reads it (chat-unconfigured / seed-only instrument disable).
+  const askResearch = askRequest?.research ?? null;
   const closeAsk = () => {
     setManualAskOpen(false);
     if (askRequest) consumeAsk(askRequest);
@@ -268,7 +272,7 @@ export function AppShell({
       <main className="shell-main">{children}</main>
 
       {registryOpen ? <MetricRegistryDrawer open onClose={() => setRegistryOpen(false)} entries={registryEntries} /> : null}
-      {askOpen ? <AskRishiSheet key={askQuestion} open onClose={closeAsk} defaultQuestion={askQuestion} /> : null}
+      {askOpen ? <AskRishiSheet key={askQuestion} open onClose={closeAsk} defaultQuestion={askQuestion} research={askResearch} /> : null}
     </div>
   );
 }

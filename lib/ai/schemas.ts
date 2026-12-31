@@ -361,6 +361,13 @@ export const ChatWireSchema = z.object({
     /** Q4 Commit A: why the reply is not grounded (empty when grounded).
      *  Auditable provenance — the client can show/disclose the reason. */
     groundingRejections: z.array(z.string()).default([]),
+    /** v8.8.4 (ask-rishi-contract): the validated answer's uncertainties —
+     *  the things the loop could NOT verify, as the model returned them —
+     *  passed through by the route (toChatWire) so the five-field reply
+     *  contract's Clear Limitations field renders what the provider
+     *  actually returned. Server-stamped onto the wire; absent on legacy
+     *  wires. */
+    uncertainties: z.array(z.string()).default([]),
     /** §11 latency attribution, router/route-stamped. Optional: absent on
      *  legacy wires; the probe/canary surfaces record it. */
     timings: AiTimingsSchema.optional(),

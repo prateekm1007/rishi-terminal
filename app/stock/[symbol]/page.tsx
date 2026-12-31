@@ -364,6 +364,10 @@ export default async function StockPage({ params }: StockPageProps) {
       <section id="sd-sec-chart" className="sd-chart-host" aria-label="Chart">
         <StockDetailWorkspaceLazy key={key} symbol={key} companyName={stock.name} sector={stock.sector} identity={workspaceIdentity} />
       </section>
+      {/* v8.8.4 (ask-rishi-contract): the Research Chat inherits the page's
+          own observed-inputs gate — the same verdictsAllowed(dataQuality)
+          the verdict area reads — so a seed-only instrument disables the
+          research-chat composer with the reason stated inline. */}
       <StockPageClient
         stock={stock}
         consensus={sanitized}
@@ -377,7 +381,7 @@ export default async function StockPage({ params }: StockPageProps) {
         parallel={parallel}
         hasLedgerVerdict={showLedgerVerdict}
         evidenceSection={<EvidenceSection dataQuality={consensus.dataQuality} allowed={verdictsAllowed(consensus.dataQuality)} quoteSource={quoteFace.source} quoteStatus={quoteFace.status} />}
-        chatSection={<ChatSection symbol={stock.symbol} name={stock.name} />}
+        chatSection={<ChatSection symbol={stock.symbol} name={stock.name} observedInputs={verdictsAllowed(consensus.dataQuality)} />}
       />
       <section id="sd-sec-story" className="sd-section" aria-label="Story">
       <StorybookIsland asset="stocks" symbol={key} name={stock.name} sector={stock.sector} aliases={[stock.name]}

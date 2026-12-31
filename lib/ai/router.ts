@@ -1269,6 +1269,11 @@ export function toChatWire(answer: AiAnswer): ChatWire {
       // main text is the server-generated verified surface).
       ...(grounded && answer.commentary ? { commentary: answer.commentary } : {}),
       groundingRejections: grounded ? [] : answer.groundingRejections ?? [],
+      // v8.8.4 (ask-rishi-contract): the validated answer's uncertainties —
+      // what the loop could NOT verify — ride the wire (the five-field
+      // reply contract's Clear Limitations field renders them verbatim;
+      // an answer without them renders the honest Not-disclosed slot).
+      uncertainties: answer.uncertainties ?? [],
       toolCalls: answer.toolCalls ?? [],
       // §11: latency attribution rides when present (router-stamped).
       ...(answer.timings ? { timings: answer.timings } : {}),

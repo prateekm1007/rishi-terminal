@@ -56,14 +56,25 @@ export const FEED_FILTERS: Record<StorybookAsset, readonly string[]> = {
   bonds: ['All', 'News'],
 };
 
-/** The Pro comparative series — ONLY from the existing /api/history data. */
+/** The Pro comparative series — ONLY from the existing /api/history data.
+ *  crypto: the note is a `{name}` template expanded with the ACTIVE asset's
+ *  symbol (the #746 comparativeNote pattern) — the pre-fix fixed literal read
+ *  "BTC vs ETH" on every crypto page (/crypto/ETH included). The BTC page
+ *  reads byte-identical after expansion; no other page borrows BTC's copy. */
 export const COMPARATIVE: Record<StorybookAsset, { label: string; symbol: string; note: string }> = {
   stocks: { label: 'NIFTY 50', symbol: 'NIFTY50', note: 'stock vs NIFTY' },
-  crypto: { label: 'ETH', symbol: 'ETH', note: 'BTC vs ETH (the asset vs ETH)' },
+  crypto: { label: 'ETH', symbol: 'ETH', note: '{name} vs ETH (the asset vs ETH)' },
   forex: { label: 'GBP/USD', symbol: 'GBP/USD', note: 'pair vs GBP/USD' },
   commodities: { label: 'SILVER', symbol: 'SILVER', note: 'Gold vs Silver (the asset vs Silver)' },
   bonds: { label: 'US 10Y', symbol: 'US10Y', note: 'India 10Y G-Sec yield vs US 10Y Treasury yield — bonds carry no instrument history on /api/history, so this series renders the honest empty state' },
 };
+
+/** Expand a comparative note's `{name}` slot with the ACTIVE asset's own
+ *  name (the #746 commodity-lane pattern, shared here for the crypto
+ *  comparative) — a note with no placeholder passes through unchanged. */
+export function expandComparativeNote(note: string, activeName: string): string {
+  return note.replace('{name}', () => activeName);
+}
 
 /** C34 (task bond-in10ys-stale-and-fields): the bonds comparative is the
  *  OTHER 10Y sovereign — the India 10Y G-Sec yield compares against the US
@@ -75,6 +86,14 @@ export function comparativeFor(
   asset: StorybookAsset,
   symbol: string,
 ): { label: string; symbol: string; note: string } {
+  // C34 (cross-asset-evidence-and-copy): the crypto comparative is the
+  // OTHER major — BTC compares against ETH and vice versa, so the ETH page
+  // never compares the instrument with itself (its note reads "ETH vs BTC",
+  // mirroring the bonds 10Y flip below). Every other coin keeps the ETH
+  // benchmark; the note's `{name}` template carries the ACTIVE symbol.
+  if (asset === 'crypto' && symbol.toUpperCase() === 'ETH') {
+    return { label: 'BTC', symbol: 'BTC', note: 'ETH vs BTC (the asset vs BTC)' };
+  }
   if (asset !== 'bonds') return COMPARATIVE[asset];
   return symbol.toUpperCase() === 'US10Y'
     ? { label: 'IN 10Y', symbol: 'IN10YS', note: 'US 10Y Treasury yield vs India 10Y G-Sec yield — bonds carry no instrument history on /api/history, so this series renders the honest empty state' }

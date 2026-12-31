@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 
 import type { Bond } from '../../data/bonds';
 import { usePrice } from '../../hooks/useLivePrices';
@@ -12,6 +12,15 @@ import { dataQualityFromAssetInputs, verdictsAllowed } from '../../lib/dataQuali
 import { ProvenanceChip, chipStateForPresentation } from '../shared/ProvenanceChip';
 import { presentationState } from '../../lib/pricePresentation';
 import { bondQuotePresentation } from '../../lib/bonds/quotePresentation';
+// cross-asset-evidence-and-copy: the metric-level Evidence Drawer — the
+// stock detail's [data-evidence] convention, on the bond page too.
+import { EvidenceDrawer } from '../ui/EvidenceDrawer';
+import { EvidenceRecordList } from '../shared/EvidenceRecordList';
+import {
+  bondQuoteEvidenceRecords,
+  evidenceRecordsForTrigger,
+} from '../../lib/assetsDetail/evidence';
+import type { StockEvidenceRecord } from '../../lib/stockDetail/evidence';
 
 function scoreColor(v: number) {
   return v >= 75 ? '#22C55E' : v >= 55 ? '#D4AF37' : '#EF4444';
@@ -27,6 +36,29 @@ const BOND_METRIC_WHY: Record<string, string> = {
   'Modified Duration': 'Unavailable — no observed modified duration',
   'Coupon': 'Unavailable — no observed coupon',
   'Spread': 'Unavailable — no observed spread',
+};
+
+// cross-asset-evidence-and-copy: the [data-evidence] key each metric-grid
+// tile opens (the drawer is wired by the document-level listener below).
+const BOND_TILE_EVIDENCE: Record<string, string> = {
+  'YTM': 'bond.ytm',
+  'Clean Price': 'bond.clean_price',
+  'Modified Duration': 'bond.modified_duration',
+  'Coupon': 'bond.coupon',
+  'Spread': 'bond.spread',
+};
+
+const evidenceTriggerStyle: CSSProperties = {
+  fontSize: 10,
+  fontWeight: 700,
+  letterSpacing: 0.5,
+  fontFamily: 'monospace',
+  padding: '2px 8px',
+  borderRadius: 4,
+  border: '1px solid rgba(212,175,55,0.35)',
+  background: 'transparent',
+  color: '#D4AF37',
+  cursor: 'pointer',
 };
 
 export function BondDetailClient({ bond, renderedAtMs }: { bond: Bond; renderedAtMs: number }) {
@@ -68,6 +100,30 @@ export function BondDetailClient({ bond, renderedAtMs }: { bond: Bond; renderedA
   // yield in the quote's price field), so the page says YIELD, never PRICE,
   // and the YTM block shows that same observation instead of a placeholder.
   const quote = bondQuotePresentation(priceSt, displayPrice, observedIso, displayNow);
+
+  // cross-asset-evidence-and-copy: the metric-level Evidence Drawer — the
+  // same 9-field record shape the stock detail shows (source, observation
+  // age, freshness, limitations), built ONLY from what this page's wire
+  // actually observed. Fields with no upstream data render as explicit
+  // UNAVAILABLE records (C36) — never an invented observation.
+  const evidenceRecords: StockEvidenceRecord[] = bondQuoteEvidenceRecords({
+    symbol: bond.symbol,
+    entry: livePriceData,
+    nowMs: displayNow,
+  });
+  const [evidenceDrawer, setEvidenceDrawer] = useState<{ title: string; records: StockEvidenceRecord[] } | null>(null);
+  // The stock detail's shared [data-evidence] convention: any control on the
+  // page naming a registered key opens the drawer for that metric.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const key = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-evidence]')?.dataset.evidence;
+      if (!key) return;
+      const opened = evidenceRecordsForTrigger(evidenceRecords, key);
+      if (opened !== null) setEvidenceDrawer(opened);
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, [evidenceRecords]);
 
   // S0G-2: seed rows carry null numerics. Derived scores below use 0
   // placeholders only when unobserved — all verdict renders are gated
@@ -218,6 +274,9 @@ export function BondDetailClient({ bond, renderedAtMs }: { bond: Bond; renderedA
           <div style={{ fontSize: 12, color: '#888', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
             <span>{quote.headline}</span>
             <ProvenanceChip state={chipStateForPresentation(priceSt)} label={quote.chipLabel} title={quote.chipTitle} />
+            <button type="button" data-evidence="bond.yield" aria-label="Observed bond yield evidence" style={evidenceTriggerStyle}>
+              Evidence
+            </button>
           </div>
           <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace' }}>
             {quote.yieldText}
@@ -235,8 +294,11 @@ export function BondDetailClient({ bond, renderedAtMs }: { bond: Bond; renderedA
           </div>
         </div>
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: 12, color: '#888' }}>
-            YTM · {quote.ytmState}
+          <div style={{ fontSize: 12, color: '#888', display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'flex-end' }}>
+            <span>YTM · {quote.ytmState}</span>
+            <button type="button" data-evidence="bond.ytm" aria-label="Yield to maturity evidence" style={evidenceTriggerStyle}>
+              Evidence
+            </button>
           </div>
           <div style={{ fontSize: 22, fontWeight: 700 }}>{quote.yieldText}</div>
           <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>Duration: —</div>
@@ -249,6 +311,10 @@ export function BondDetailClient({ bond, renderedAtMs }: { bond: Bond; renderedA
         gap: 16,
         marginBottom: 24
       }}>
+        {/* cross-asset-evidence-and-copy: every headline metric tile opens
+            its evidence record (BOND_TILE_EVIDENCE) — the observed YTM (the
+            same single yield observation) and each analytics field no ingest
+            observes, which stays its explicit Unavailable why (C36). */}
         {[
           ['YTM', quote.yieldText],
           ['Clean Price', `—`],
@@ -267,6 +333,11 @@ export function BondDetailClient({ bond, renderedAtMs }: { bond: Bond; renderedA
             <div style={{ fontSize:22,fontWeight:700 }}>{value}</div>
             {BOND_METRIC_WHY[label] && (
               <div style={{ fontSize:11, color:'#94A3B8', marginTop:4 }}>{BOND_METRIC_WHY[label]}</div>
+            )}
+            {BOND_TILE_EVIDENCE[label] && (
+              <button type="button" data-evidence={BOND_TILE_EVIDENCE[label]} aria-label={`${label} evidence`} style={{ ...evidenceTriggerStyle, marginTop: 6 }}>
+                Evidence
+              </button>
             )}
           </div>
         ))}
@@ -420,6 +491,17 @@ export function BondDetailClient({ bond, renderedAtMs }: { bond: Bond; renderedA
           ))}
         </div>
       </div>
+
+      {/* cross-asset-evidence-and-copy: the metric-level Evidence Drawer —
+          the shared 9-field records for whatever [data-evidence] control the
+          viewer opened (the stock detail's own drawer shape). */}
+      <EvidenceDrawer
+        open={evidenceDrawer !== null}
+        title={evidenceDrawer?.title ?? 'Evidence'}
+        onClose={() => setEvidenceDrawer(null)}
+      >
+        <EvidenceRecordList records={evidenceDrawer?.records ?? []} nowMs={displayNow} />
+      </EvidenceDrawer>
     </main>
   );
 }

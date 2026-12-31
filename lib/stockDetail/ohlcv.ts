@@ -348,6 +348,15 @@ function lastTradingDayOfMonth(y: number, m: number): { y: number; m: number; d:
   return { y, m, d: 1 };
 }
 
+/** The data-quality note for dropped bars, with count-aware grammar:
+ *  "1 incomplete bar dropped", never "1 incomplete bars dropped" (the
+ *  plural on one was the audit copy defect; the disclosure is unchanged).
+ *  Used by the price-series limitations the Evidence Drawer's records
+ *  carry, so the drawer and the console agree with the count. */
+export function incompleteBarsDroppedNote(barsDropped: number): string {
+  return `${barsDropped} incomplete bar${barsDropped === 1 ? "" : "s"} dropped (a missing, non-finite or non-positive OHLCV field)`;
+}
+
 /** Whether the bar's whole period has elapsed at `nowMs`, judged against the NSE
  *  calendar (a bar is final once the last session it covers has closed). */
 export function barIsFinal(tsMs: number, interval: YahooInterval, nowMs: number): boolean {
@@ -444,7 +453,7 @@ async function fetchSeries(args: {
 
   const barsDropped = raw.rows - bars.length;
   if (barsDropped > 0) {
-    console.warn(`[stockDetail/ohlcv] ${args.yahooSymbol} ${spec.interval}/${range}: ${barsDropped} incomplete bars dropped`);
+    console.warn(`[stockDetail/ohlcv] ${args.yahooSymbol} ${spec.interval}/${range}: ${barsDropped} incomplete bar${barsDropped === 1 ? "" : "s"} dropped`);
   }
   const warmUp = firstVisibleIndex(bars, spec, args.nowMs, exchangeOffsetMs(raw.meta));
   const timestamps = bars.map((b) => b.ts * 1000);
@@ -481,7 +490,7 @@ async function fetchSeries(args: {
       : " Last adjclose differs from the last close.";
 
   if (barsDropped > 0) {
-    limitations.push(`${barsDropped} incomplete bars dropped (a missing, non-finite or non-positive OHLCV field)`);
+    limitations.push(incompleteBarsDroppedNote(barsDropped));
   }
   const lastTs = timestamps[timestamps.length - 1];
   if (lastTs !== undefined && !barIsFinal(lastTs, spec.interval, args.nowMs)) {

@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { FOREX_MACRO_RISHIS } from '../../lib/forex/roster'; // PR-U: canonical roster
 // Audit 2026-12-27: the lens formulas are pure and live beside the roster,
@@ -17,6 +17,28 @@ import { cipForward, policyRateForCurrency, CIP_TENOR_MONTHS, type PolicyRateObs
 import { dataQualityFromAssetInputs, verdictsAllowed } from '../../lib/dataQuality';
 import { presentationState, priceChartHeading } from '../../lib/pricePresentation';
 import { ProvenanceChip, chipStateForPresentation } from '../shared/ProvenanceChip';
+// cross-asset-evidence-and-copy: the metric-level Evidence Drawer — the
+// stock detail's [data-evidence] convention, on the forex page too.
+import { EvidenceDrawer } from '../ui/EvidenceDrawer';
+import { EvidenceRecordList } from '../shared/EvidenceRecordList';
+import {
+  forexQuoteEvidenceRecords,
+  evidenceRecordsForTrigger,
+} from '../../lib/assetsDetail/evidence';
+import type { StockEvidenceRecord } from '../../lib/stockDetail/evidence';
+
+const evidenceTriggerStyle: CSSProperties = {
+  fontSize: 10,
+  fontWeight: 700,
+  letterSpacing: 0.5,
+  fontFamily: 'monospace',
+  padding: '2px 8px',
+  borderRadius: 4,
+  border: '1px solid rgba(212,175,55,0.35)',
+  background: 'transparent',
+  color: '#D4AF37',
+  cursor: 'pointer',
+};
 
 const TABS = [
   { id: 'overview',     label: 'Overview',         desc: 'Pair snapshot' },
@@ -138,6 +160,35 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
   // reference must never render bare (chip) or under a LIVE chart
   // heading. pricePresentation is the ONE owner of these states.
   const spotPresentationState = presentationState(livePriceData);
+
+  // cross-asset-evidence-and-copy: the metric-level Evidence Drawer — the
+  // same 9-field record shape the stock detail shows, built ONLY from what
+  // this page's wire actually observed (the spot entry) and the registry's
+  // static legs. No leg is observed anywhere (the wire carries a single
+  // rate), so the leg records render explicit UNAVAILABLE with their why
+  // (C36) — never an invented observation.
+  const evidenceRecords: StockEvidenceRecord[] = forexQuoteEvidenceRecords({
+    symbol: forexSymbol,
+    baseCurrency: pair.baseCurrency,
+    quoteCurrency: pair.quoteCurrency,
+    bid: pair.bid,
+    ask: pair.ask,
+    spread: pair.spread,
+    entry: livePriceData,
+  });
+  const [evidenceDrawer, setEvidenceDrawer] = useState<{ title: string; records: StockEvidenceRecord[] } | null>(null);
+  // The stock detail's shared [data-evidence] convention: any control on the
+  // page naming a registered key opens the drawer for that metric.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const key = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-evidence]')?.dataset.evidence;
+      if (!key) return;
+      const opened = evidenceRecordsForTrigger(evidenceRecords, key);
+      if (opened !== null) setEvidenceDrawer(opened);
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, [evidenceRecords]);
   const macroQuality = dataQualityFromAssetInputs({
     spotRate: { source: hasLiveSpot ? 'live' : 'reference', value: livePair.spotRate },
     change24h: { source: hasLiveSpot ? 'live' : 'reference', value: livePair.change24h },
@@ -269,7 +320,12 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
                 {change1D === null ? '— 24h change not observed' : `${change1D >= 0 ? '+' : ''}${change1D.toFixed(2)}%`}
               </div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Spread: {hasLiveSpot && livePair.spread !== null ? livePair.spread.toFixed(4) : '—'}</div>
-              <div style={{ marginTop: 6 }}><ProvenanceChip state={chipStateForPresentation(spotPresentationState)} /></div>
+              <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'flex-end' }}>
+                <ProvenanceChip state={chipStateForPresentation(spotPresentationState)} />
+                <button type="button" data-evidence="forex.spot_rate" aria-label="Observed FX rate evidence" style={evidenceTriggerStyle}>
+                  Evidence
+                </button>
+              </div>
               <div className="bento-card" style={{ marginTop: 12, textAlign: 'left', borderColor: 'var(--warn-border)', background: 'var(--bg-elevated)' }}>
                 Heuristic-Reference Disclaimer (Required): Displayed macro-Rishi scores are deterministic heuristic references — NOT the canonical Rishi consensus engine.
               </div>
@@ -309,7 +365,12 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
 
             {/* Bid/Ask/Spread */}
             <div className="card-sacred" style={{ padding: 24 }}>
-              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16 }}>BID / ASK / SPREAD</div>
+              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span>BID / ASK / SPREAD</span>
+                <button type="button" data-evidence="forex.quote_legs" aria-label="Quote legs evidence" style={evidenceTriggerStyle}>
+                  Evidence
+                </button>
+              </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 14 }}>
                 {[
                   { label: 'Bid', value: hasLiveSpot && livePair.bid !== null ? livePair.bid.toFixed(4) : '—', color: '#22C55E' },
@@ -323,6 +384,19 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
                   </div>
                 ))}
               </div>
+              {/* cross-asset-evidence-and-copy (audit disclosure): the quote
+                  legs render their em dashes while the rate above prints.
+                  The wire (lib/livePrice's forex transports — Yahoo quote or
+                  the ExchangeRate-API rate table) carries ONE rate and no
+                  legs, and the pair registry carries none either (S0G-2), so
+                  the legs are simply NOT OBSERVED — this is not a second
+                  snapshot of a two-sided quote, and no mid is derived
+                  without both legs (C36). */}
+              {hasLiveSpot && livePair.spotRate !== null && (livePair.bid === null || livePair.ask === null) && (
+                <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 14, lineHeight: 1.6 }}>
+                  Bid and ask are not observed — the wire carries a single observed rate, not a two-sided quote; the mid cannot be derived without both legs.
+                </div>
+              )}
             </div>
 
           </div>
@@ -722,6 +796,17 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
         )}
 
       </div>
+
+      {/* cross-asset-evidence-and-copy: the metric-level Evidence Drawer —
+          the shared 9-field records for whatever [data-evidence] control the
+          viewer opened (the stock detail's own drawer shape). */}
+      <EvidenceDrawer
+        open={evidenceDrawer !== null}
+        title={evidenceDrawer?.title ?? 'Evidence'}
+        onClose={() => setEvidenceDrawer(null)}
+      >
+        <EvidenceRecordList records={evidenceDrawer?.records ?? []} />
+      </EvidenceDrawer>
     </div>
   );
 }

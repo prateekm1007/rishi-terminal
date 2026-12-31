@@ -57,8 +57,12 @@ export default async function ForexDetailPage({ params }: PageProps) {
     <NamespaceProvider ns={{ chart, kg, storybook, replay }}>
       {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
           modules, which stay mounted below inside the OPEN "Pro details"
-          disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}
-      <StorybookIsland asset="forex" symbol={forexPair.pair} name={`${forexPair.baseCurrency}/${forexPair.quoteCurrency}`} aliases={[forexPair.name]} />
+          disclosure (data-storybook-pro-details) — nothing is deleted or hidden.
+          cross-asset-evidence-and-copy: the title slot carries the pair's
+          LONG name ("Euro / Indian Rupee") — the pre-fix template put the
+          same "EUR/INR" pair string in both the name and symbol slots, so
+          the header read "EUR/INR · EUR/INR". */}
+      <StorybookIsland asset="forex" symbol={forexPair.pair} name={forexPair.name} aliases={[forexPair.name]} />
       <ProDetails>
       <ForexDetailClient pair={forexPair} />
       </ProDetails>

@@ -150,6 +150,23 @@ export default function CryptoPage() {
     ), [prices]);
   const totalVolume24h = liveVolumes.length > 0 ? liveVolumes.reduce((s, v) => s + v, 0) : null;
 
+  // cross-asset-evidence-and-copy (C36 partial-aggregate disclosure): the
+  // 24H VOLUME card prints the CoinMarketCap GLOBAL total (all crypto)
+  // while the visible asset list is this page's tracked universe — two
+  // different figures. The disclosure distinguishes them, with counts:
+  // the global total vs the tracked-universe subtotal, and the subtotal
+  // only sums the assets with an OBSERVED volume (a partial aggregate is
+  // never presented as the market total). Null when neither figure can be
+  // stated — an all-dashes card needs no disambiguation.
+  const volumeDisclosure =
+    globalMetrics?.totalVolume24hUsd != null
+      ? totalVolume24h === null
+        ? `Global total — all crypto. No tracked-universe volume observed (0 of ${CRYPTO_ASSETS.length} assets).`
+        : `Global total — all crypto. The ${CRYPTO_ASSETS.length} tracked assets on this page sum to ${formatUsdCompact(totalVolume24h)} (${liveVolumes.length} with observed volume).`
+      : totalVolume24h !== null
+        ? `Tracked-universe subtotal — ${liveVolumes.length} of ${CRYPTO_ASSETS.length} assets with observed volume; not the global market total.`
+        : null;
+
   const fgColor = 'var(--text-muted)';
 
   // Calculate metrics with the fetched prices
@@ -284,6 +301,9 @@ export default function CryptoPage() {
                 <ProvenanceChip state={stat.state} title={stat.title} />
               </div>
               <div style={{ fontSize: 16, fontWeight: 700, fontFamily: 'monospace', color: stat.color }}>{stat.value}</div>
+              {stat.label === t('crypto.volume24h') && volumeDisclosure !== null && (
+                <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.5 }}>{volumeDisclosure}</div>
+              )}
             </div>
           ))}
         </div>

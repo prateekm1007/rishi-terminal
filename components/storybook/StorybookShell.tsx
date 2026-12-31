@@ -19,7 +19,7 @@ import { formatUsdCompact } from '@/lib/format';
 import { CRYPTO_ONCHAIN } from '@/data/crypto';
 import {
   ASSET_ACCENTS, DEFAULT_TIMEFRAME, DOCK_PERSONAS, LIVE_SYMBOLS,
-  comparativeFor, defaultPersonaId, isStorybookTimeframe,
+  comparativeFor, defaultPersonaId, expandComparativeNote, isStorybookTimeframe,
   type StorybookAsset, type StorybookTimeframe,
 } from '@/lib/storybook/assetConfig';
 import { MAX_MESSAGE_CHARS } from '@/lib/storybook/askRishi';
@@ -438,7 +438,7 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
             ) : (
               <ProMode
                 asset={asset} symbol={symbol} name={name} tr={tr} accent={accent} kpis={kpis}
-                compare={{ label: comparative.label, note: comparative.note, points: compare.points, loading: compare.loading, error: compare.error !== null }}
+                compare={{ label: comparative.label, note: expandComparativeNote(comparative.note, symbol), points: compare.points, loading: compare.loading, error: compare.error !== null }}
                 selfPoints={chart.points} feed={{ items: shownFeed, filter: feedFilter, onFilter: setFeedFilter }}
                 extras={extras} evidenceNote={evidenceNote} onHandoff={askRishiWithContext}
               />

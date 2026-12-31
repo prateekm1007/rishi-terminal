@@ -32,7 +32,7 @@ test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
       await page.goto(`/pulse?tab=${tab}`, { waitUntil: "domcontentloaded" });
       await page.waitForTimeout(900);
       expect(errors, `client errors on /pulse?tab=${tab}: ${errors.join("; ")}`).toEqual([]);
-      await expect(page.locator("h1")).toContainText("Economy Plus");
+      await expect(page.locator("h1")).toContainText("Markets");
       // the one regime banner — never a duplicate (P0-PARITY)
       await expect(page.getByText("CURRENT MACRO REGIME")).toHaveCount(1);
     });

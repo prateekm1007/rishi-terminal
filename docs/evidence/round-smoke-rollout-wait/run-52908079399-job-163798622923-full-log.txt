@@ -1,0 +1,278 @@
+﻿2026-12-31T05:22:58.7511417Z Current runner version: '2.338.2'
+2026-12-31T05:22:58.7529809Z ##[group]Runner Image Provisioner
+2026-12-31T05:22:58.7530373Z Hosted Compute Agent
+2026-12-31T05:22:58.7530825Z Version: 20261207.648
+2026-12-31T05:22:58.7531205Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-31T05:22:58.7531620Z Build Date: 2026-12-07T12:11:09Z
+2026-12-31T05:22:58.7532119Z Worker ID: {cadd8ed0-a6de-46d0-9ad8-3dc9e9b9e5a4}
+2026-12-31T05:22:58.7532543Z Region: centralus
+2026-12-31T05:22:58.7532911Z Cloud: Azure
+2026-12-31T05:22:58.7533246Z ##[endgroup]
+2026-12-31T05:22:58.7534049Z ##[group]Operating System
+2026-12-31T05:22:58.7534561Z Ubuntu
+2026-12-31T05:22:58.7534876Z 26.04.1
+2026-12-31T05:22:58.7535218Z LTS
+2026-12-31T05:22:58.7535538Z ##[endgroup]
+2026-12-31T05:22:58.7535902Z ##[group]Runner Image
+2026-12-31T05:22:58.7536309Z Image: ubuntu-26.04
+2026-12-31T05:22:58.7536650Z Version: 20261214.36.1
+2026-12-31T05:22:58.7537514Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-31T05:22:58.7538430Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-31T05:22:58.7539044Z ##[endgroup]
+2026-12-31T05:22:58.7539842Z ##[group]GITHUB_TOKEN Permissions
+2026-12-31T05:22:58.7541107Z Contents: read
+2026-12-31T05:22:58.7541489Z Metadata: read
+2026-12-31T05:22:58.7541964Z Packages: read
+2026-12-31T05:22:58.7542543Z ##[endgroup]
+2026-12-31T05:22:58.7544735Z Secret source: Actions
+2026-12-31T05:22:58.7545640Z Cache mode: write
+2026-12-31T05:22:58.7546552Z Prepare workflow directory
+2026-12-31T05:22:58.7758743Z Prepare all required actions
+2026-12-31T05:22:58.7803981Z Getting action download info
+2026-12-31T05:22:59.1105118Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-31T05:22:59.2284165Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-31T05:22:59.4329583Z Complete job name: Live content smoke (production)
+2026-12-31T05:22:59.4849572Z ##[group]Run actions/checkout@v4
+2026-12-31T05:22:59.4849991Z with:
+2026-12-31T05:22:59.4850257Z   ref: 3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:22:59.4850605Z   repository: prateekm1007/rishi-terminal
+2026-12-31T05:22:59.4852531Z   token: ***
+2026-12-31T05:22:59.4852773Z   ssh-strict: true
+2026-12-31T05:22:59.4853017Z   ssh-user: git
+2026-12-31T05:22:59.4853267Z   persist-credentials: true
+2026-12-31T05:22:59.4853537Z   clean: true
+2026-12-31T05:22:59.4853788Z   sparse-checkout-cone-mode: true
+2026-12-31T05:22:59.4854074Z   fetch-depth: 1
+2026-12-31T05:22:59.4854319Z   fetch-tags: false
+2026-12-31T05:22:59.4854575Z   show-progress: true
+2026-12-31T05:22:59.4854824Z   lfs: false
+2026-12-31T05:22:59.4855060Z   submodules: false
+2026-12-31T05:22:59.4855307Z   set-safe-directory: true
+2026-12-31T05:22:59.4855589Z   allow-unsafe-pr-checkout: false
+2026-12-31T05:22:59.4855942Z ##[endgroup]
+2026-12-31T05:22:59.5509021Z Syncing repository: prateekm1007/rishi-terminal
+2026-12-31T05:22:59.5510872Z ##[group]Getting Git version info
+2026-12-31T05:22:59.5511518Z Working directory is '/home/runner/work/rishi-terminal/rishi-terminal'
+2026-12-31T05:22:59.5512481Z [command]/usr/bin/git version
+2026-12-31T05:22:59.5532069Z git version 2.56.1
+2026-12-31T05:22:59.5545844Z ##[endgroup]
+2026-12-31T05:22:59.5556536Z Temporarily overriding HOME='/home/runner/work/_temp/2d45856d-db08-4b07-8b15-ef98fdfff978' before making global git config changes
+2026-12-31T05:22:59.5557714Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-31T05:22:59.5560311Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rishi-terminal/rishi-terminal
+2026-12-31T05:22:59.5613810Z Deleting the contents of '/home/runner/work/rishi-terminal/rishi-terminal'
+2026-12-31T05:22:59.5617600Z ##[group]Initializing the repository
+2026-12-31T05:22:59.5621034Z [command]/usr/bin/git init /home/runner/work/rishi-terminal/rishi-terminal
+2026-12-31T05:22:59.5719028Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-31T05:22:59.5719764Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-31T05:22:59.5720273Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-31T05:22:59.5720987Z hint: call:
+2026-12-31T05:22:59.5721217Z hint:
+2026-12-31T05:22:59.5721533Z hint: 	git config --global init.defaultBranch <name>
+2026-12-31T05:22:59.5721867Z hint:
+2026-12-31T05:22:59.5722185Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-31T05:22:59.5722683Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-31T05:22:59.5723154Z hint:
+2026-12-31T05:22:59.5723389Z hint: 	git branch -m <name>
+2026-12-31T05:22:59.5723649Z hint:
+2026-12-31T05:22:59.5723995Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-31T05:22:59.5728392Z Initialized empty Git repository in /home/runner/work/rishi-terminal/rishi-terminal/.git/
+2026-12-31T05:22:59.5738415Z [command]/usr/bin/git remote add origin https://github.com/prateekm1007/rishi-terminal
+2026-12-31T05:22:59.5788679Z ##[endgroup]
+2026-12-31T05:22:59.5789348Z ##[group]Disabling automatic garbage collection
+2026-12-31T05:22:59.5791389Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-31T05:22:59.5830505Z ##[endgroup]
+2026-12-31T05:22:59.5830921Z ##[group]Setting up auth
+2026-12-31T05:22:59.5841595Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-31T05:22:59.5888633Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-31T05:22:59.6240335Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-31T05:22:59.6268568Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-31T05:22:59.6484769Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-31T05:22:59.6512164Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-31T05:22:59.6724509Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-31T05:22:59.6756847Z ##[endgroup]
+2026-12-31T05:22:59.6757453Z ##[group]Fetching the repository
+2026-12-31T05:22:59.6763028Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:23:02.1971093Z From https://github.com/prateekm1007/rishi-terminal
+2026-12-31T05:23:02.1972257Z  * branch            3b8de957f59308dea4716a16c640f80f4bf94c34 -> FETCH_HEAD
+2026-12-31T05:23:02.1991132Z ##[endgroup]
+2026-12-31T05:23:02.1992007Z ##[group]Determining the checkout info
+2026-12-31T05:23:02.1992791Z ##[endgroup]
+2026-12-31T05:23:02.1993286Z [command]/usr/bin/git sparse-checkout disable
+2026-12-31T05:23:02.2026813Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-31T05:23:02.2086729Z ##[group]Checking out the ref
+2026-12-31T05:23:02.2087447Z [command]/usr/bin/git checkout --progress --force 3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:23:02.4380464Z Note: switching to '3b8de957f59308dea4716a16c640f80f4bf94c34'.
+2026-12-31T05:23:02.4381723Z 
+2026-12-31T05:23:02.4383021Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-31T05:23:02.4384402Z changes and commit them, and you can discard any commits you make in this
+2026-12-31T05:23:02.4385798Z state without impacting any branches by switching back to a branch.
+2026-12-31T05:23:02.4386598Z 
+2026-12-31T05:23:02.4387174Z If you want to create a new branch to retain commits you create, you may
+2026-12-31T05:23:02.4388863Z do so (now or later) by using -c with the switch command. Example:
+2026-12-31T05:23:02.4389735Z 
+2026-12-31T05:23:02.4390076Z   git switch -c <new-branch-name>
+2026-12-31T05:23:02.4390602Z 
+2026-12-31T05:23:02.4390948Z Or undo this operation with:
+2026-12-31T05:23:02.4391440Z 
+2026-12-31T05:23:02.4391740Z   git switch -
+2026-12-31T05:23:02.4392178Z 
+2026-12-31T05:23:02.4392855Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-31T05:23:02.4393795Z 
+2026-12-31T05:23:02.4394525Z HEAD is now at 3b8de95 Merge pull request #695 from prateekm1007/fix/smoke-rollout-wait
+2026-12-31T05:23:02.4398042Z ##[endgroup]
+2026-12-31T05:23:02.4440401Z [command]/usr/bin/git log -1 --format=%H
+2026-12-31T05:23:02.4464239Z 3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:23:02.4643169Z ##[group]Run actions/setup-node@v4
+2026-12-31T05:23:02.4643394Z with:
+2026-12-31T05:23:02.4643576Z   node-version: 22
+2026-12-31T05:23:02.4643760Z   always-auth: false
+2026-12-31T05:23:02.4643960Z   check-latest: false
+2026-12-31T05:23:02.4645401Z   token: ***
+2026-12-31T05:23:02.4645569Z ##[endgroup]
+2026-12-31T05:23:02.5953248Z Found in cache @ /opt/hostedtoolcache/node/22.24.0/x64
+2026-12-31T05:23:02.5955886Z (node:2123) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-31T05:23:02.5956373Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-31T05:23:02.5957925Z ##[group]Environment details
+2026-12-31T05:23:05.5671379Z node: v22.24.0
+2026-12-31T05:23:05.5671742Z npm: 10.9.9
+2026-12-31T05:23:05.5671950Z yarn: 1.22.22
+2026-12-31T05:23:05.5673034Z ##[endgroup]
+2026-12-31T05:23:05.6268183Z ##[group]Run set -euo pipefail
+2026-12-31T05:23:05.6268518Z [36;1mset -euo pipefail[0m
+2026-12-31T05:23:05.6268792Z [36;1m# deploy-aws-ecs completes when the ECS service update is accepted; the[0m
+2026-12-31T05:23:05.6269130Z [36;1m# new task serves some minutes later (observed 2026-12-31: ~5 min, and the[0m
+2026-12-31T05:23:05.6269756Z [36;1m# automatic smoke failed only on `version — live sha <previous> != expected`).[0m
+2026-12-31T05:23:05.6270103Z [36;1m# Poll /api/version until it reports the deployed SHA, then let the smoke[0m
+2026-12-31T05:23:05.6270433Z [36;1m# assert it. Bounded: on timeout the smoke still runs and fails on its own[0m
+2026-12-31T05:23:05.6270761Z [36;1m# version check — nothing is skipped and nothing is reported green here.[0m
+2026-12-31T05:23:05.6271069Z [36;1mdeadline=$((SECONDS + ${ROLLOUT_WAIT_SECONDS:-900}))[0m
+2026-12-31T05:23:05.6271311Z [36;1mwhile [ "$SECONDS" -lt "$deadline" ]; do[0m
+2026-12-31T05:23:05.6271936Z [36;1m  served="$(curl -fsS --max-time 20 "$RISHI_BASE_URL/api/version" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(JSON.parse(s).sha||"")}catch{process.stdout.write("")}})' || true)"[0m
+2026-12-31T05:23:05.6272541Z [36;1m  echo "$(date -u +%H:%M:%SZ) served=${served:-<none>} expected=$EXPECT"[0m
+2026-12-31T05:23:05.6272850Z [36;1m  if [ -n "$served" ] && [ "$served" = "$EXPECT" ]; then exit 0; fi[0m
+2026-12-31T05:23:05.6273100Z [36;1m  sleep "${ROLLOUT_POLL_SECONDS:-20}"[0m
+2026-12-31T05:23:05.6273293Z [36;1mdone[0m
+2026-12-31T05:23:05.6273613Z [36;1mecho "rollout wait timed out after ${ROLLOUT_WAIT_SECONDS:-900}s; the smoke's version check will report the served SHA"[0m
+2026-12-31T05:23:05.6588887Z shell: /usr/bin/bash -e {0}
+2026-12-31T05:23:05.6589137Z env:
+2026-12-31T05:23:05.6589566Z   RISHI_BASE_URL: https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws
+2026-12-31T05:23:05.6589922Z   EXPECT: 3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:23:05.6590137Z   ROLLOUT_WAIT_SECONDS: 900
+2026-12-31T05:23:05.6590310Z   ROLLOUT_POLL_SECONDS: 20
+2026-12-31T05:23:05.6590491Z ##[endgroup]
+2026-12-31T05:23:06.3436827Z 05:23:06Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:23:26.9764028Z 05:23:26Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:23:47.5928951Z 05:23:47Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:24:08.1807244Z 05:24:08Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:24:28.7398806Z 05:24:28Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:24:49.2950914Z 05:24:49Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:25:09.9242259Z 05:25:09Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:25:30.5232874Z 05:25:30Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:25:51.1584863Z 05:25:51Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:26:11.7957190Z 05:26:11Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:26:32.4506212Z 05:26:32Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:26:53.1192884Z 05:26:53Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:27:13.8023899Z 05:27:13Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:27:34.4160556Z 05:27:34Z served=3b8de957f59308dea4716a16c640f80f4bf94c34 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:27:34.4211163Z ##[group]Run set -euo pipefail
+2026-12-31T05:27:34.4211361Z [36;1mset -euo pipefail[0m
+2026-12-31T05:27:34.4211502Z [36;1mecho "event: workflow_run"[0m
+2026-12-31T05:27:34.4211662Z [36;1mecho "target base: $RISHI_BASE_URL"[0m
+2026-12-31T05:27:34.4211839Z [36;1mif [ "workflow_run" = "workflow_run" ]; then[0m
+2026-12-31T05:27:34.4212051Z [36;1m  EXPECT="3b8de957f59308dea4716a16c640f80f4bf94c34"[0m
+2026-12-31T05:27:34.4212309Z [36;1m  echo "deploy workflow_run conclusion=success head_branch=main head_sha=$EXPECT"[0m
+2026-12-31T05:27:34.4212527Z [36;1melse[0m
+2026-12-31T05:27:34.4212644Z [36;1m  EXPECT=""[0m
+2026-12-31T05:27:34.4212814Z [36;1m  echo "manual workflow_dispatch expect_sha=${EXPECT:-<none>}"[0m
+2026-12-31T05:27:34.4213002Z [36;1mfi[0m
+2026-12-31T05:27:34.4213157Z [36;1m# With an expected SHA, fail unless the live origin serves it.[0m
+2026-12-31T05:27:34.4213393Z [36;1m# Without one (manual exploratory run), the smoke still executes[0m
+2026-12-31T05:27:34.4213723Z [36;1m# every content probe and REPORTS the served SHA (C2/C42).[0m
+2026-12-31T05:27:34.4213924Z [36;1mif [ -n "$EXPECT" ]; then[0m
+2026-12-31T05:27:34.4214157Z [36;1m  node scripts/ci/postDeploySmoke.mjs --base "$RISHI_BASE_URL" --expect-sha "$EXPECT"[0m
+2026-12-31T05:27:34.4214386Z [36;1melse[0m
+2026-12-31T05:27:34.4214542Z [36;1m  node scripts/ci/postDeploySmoke.mjs --base "$RISHI_BASE_URL"[0m
+2026-12-31T05:27:34.4214726Z [36;1mfi[0m
+2026-12-31T05:27:34.4245308Z shell: /usr/bin/bash -e {0}
+2026-12-31T05:27:34.4245442Z env:
+2026-12-31T05:27:34.4245659Z   RISHI_BASE_URL: https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws
+2026-12-31T05:27:34.4245896Z ##[endgroup]
+2026-12-31T05:27:34.4290223Z event: workflow_run
+2026-12-31T05:27:34.4290695Z target base: https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws
+2026-12-31T05:27:34.4291486Z deploy workflow_run conclusion=success head_branch=main head_sha=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:27:35.3131126Z PASS  version — live sha 3b8de957f593 (matches expected)
+2026-12-31T05:27:37.0749146Z PASS  movers-session — no snapshot yet (honest empty state)
+2026-12-31T05:27:37.3700962Z edge-headers  bare-cache /stock/SBIN — age: — · x-vercel-cache: —
+2026-12-31T05:27:37.3702830Z PASS  bare-cache page-integrity /stock/SBIN — <h1 present: true; title marker: true; 102227 bytes
+2026-12-31T05:27:37.3703583Z PASS  bare-cache section /stock/SBIN "Key Metrics" — 3 occurrence(s)
+2026-12-31T05:27:37.3704144Z PASS  bare-cache section /stock/SBIN "Peer Comparison" — 2 occurrence(s)
+2026-12-31T05:27:37.3705263Z PASS  bare-cache verdict-state /stock/SBIN "RISHI COMMENTARY" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+2026-12-31T05:27:37.3706146Z PASS  bare-cache verdict-state /stock/SBIN "Pillar Breakdown" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+2026-12-31T05:27:37.3706702Z PASS  bare-cache price /stock/SBIN "PRICE UNAVAILABLE" — 0 occurrence(s) (must be 0)
+2026-12-31T05:27:37.3712177Z PASS  bare-cache release-marker /stock/SBIN "Licence pending" vs recorded state "licensed" — 0 occurrence(s) — consistent
+2026-12-31T05:27:37.3718273Z PASS  bare-cache render-freshness /stock/SBIN — no observation line (unavailable page) — nothing to age
+2026-12-31T05:27:37.5609893Z PASS  page-integrity /stock/SBIN — <h1 present: true; title marker: true; 102227 bytes
+2026-12-31T05:27:37.5610523Z PASS  section /stock/SBIN "Key Metrics" — 3 occurrence(s)
+2026-12-31T05:27:37.5620271Z PASS  section /stock/SBIN "Peer Comparison" — 2 occurrence(s)
+2026-12-31T05:27:37.5620942Z PASS  verdict-state /stock/SBIN "RISHI COMMENTARY" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+2026-12-31T05:27:37.5621718Z PASS  verdict-state /stock/SBIN "Pillar Breakdown" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+2026-12-31T05:27:37.5622350Z PASS  price /stock/SBIN "PRICE UNAVAILABLE" — 0 occurrence(s) (must be 0)
+2026-12-31T05:27:37.5623468Z PASS  release-marker /stock/SBIN "Licence pending" vs recorded state "licensed" — 0 occurrence(s) — consistent
+2026-12-31T05:27:37.5623897Z PASS  render-freshness /stock/SBIN — no observation line (unavailable page) — nothing to age
+2026-12-31T05:27:37.7718505Z edge-headers  bare-cache /stock/BANKBARODA — age: — · x-vercel-cache: —
+2026-12-31T05:27:37.7719021Z PASS  bare-cache page-integrity /stock/BANKBARODA — <h1 present: true; title marker: true; 102361 bytes
+2026-12-31T05:27:37.7725664Z PASS  bare-cache section /stock/BANKBARODA "Key Metrics" — 3 occurrence(s)
+2026-12-31T05:27:37.7726202Z PASS  bare-cache section /stock/BANKBARODA "Peer Comparison" — 2 occurrence(s)
+2026-12-31T05:27:37.7726756Z PASS  bare-cache verdict-state /stock/BANKBARODA "RISHI COMMENTARY" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+2026-12-31T05:27:37.7727295Z PASS  bare-cache verdict-state /stock/BANKBARODA "Pillar Breakdown" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+2026-12-31T05:27:37.7727767Z PASS  bare-cache price /stock/BANKBARODA "PRICE UNAVAILABLE" — 0 occurrence(s) (must be 0)
+2026-12-31T05:27:37.7728204Z PASS  bare-cache render-freshness /stock/BANKBARODA — no observation line (unavailable page) — nothing to age
+2026-12-31T05:27:37.9579963Z PASS  page-integrity /stock/BANKBARODA — <h1 present: true; title marker: true; 102361 bytes
+2026-12-31T05:27:37.9580625Z PASS  section /stock/BANKBARODA "Key Metrics" — 3 occurrence(s)
+2026-12-31T05:27:37.9581135Z PASS  section /stock/BANKBARODA "Peer Comparison" — 2 occurrence(s)
+2026-12-31T05:27:37.9581844Z PASS  verdict-state /stock/BANKBARODA "RISHI COMMENTARY" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+2026-12-31T05:27:37.9582682Z PASS  verdict-state /stock/BANKBARODA "Pillar Breakdown" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+2026-12-31T05:27:37.9583354Z PASS  price /stock/BANKBARODA "PRICE UNAVAILABLE" — 0 occurrence(s) (must be 0)
+2026-12-31T05:27:37.9584034Z PASS  render-freshness /stock/BANKBARODA — no observation line (unavailable page) — nothing to age
+2026-12-31T05:27:38.1581238Z edge-headers  bare-cache seedleak RELIANCE — age: — · x-vercel-cache: —
+2026-12-31T05:27:38.1582066Z PASS  bare-cache seedleak RELIANCE page-integrity — <h1 present: true; title marker: true; 108609 bytes
+2026-12-31T05:27:38.1585947Z PASS  bare-cache seedleak RELIANCE record-control — record class: seed (seed=1 missing=0 ledger=0 verdict-surfaces=0/2 [])
+2026-12-31T05:27:38.1587311Z PASS  bare-cache seedleak RELIANCE "HIGH Data" — 0 occurrence(s) (must be 0 — the QVPS coverage grade was renamed to coverage, P0-1 rule 2)
+2026-12-31T05:27:38.1588140Z PASS  bare-cache seedleak RELIANCE "REDUCE" — 0 occurrence(s) (must be 0 — the action vocabulary is retired, P0-6)
+2026-12-31T05:27:38.1589062Z PASS  bare-cache seedleak RELIANCE old QVPS badge "v2.0 · <grade> Data" — 0 occurrence(s) (must be 0 — retired markup, renders a score for a seed record)
+2026-12-31T05:27:38.1590283Z PASS  bare-cache seedleak RELIANCE QVPS score on seed record — 0 occurrence(s) of the tile label (must be 0 on seed/missing — P0-1; 0 on the page overall)
+2026-12-31T05:27:38.1591091Z PASS  bare-cache render-freshness RELIANCE — no observation line (unavailable page) — nothing to age
+2026-12-31T05:27:38.5480313Z PASS  seedleak RELIANCE page-integrity — <h1 present: true; title marker: true; 108609 bytes
+2026-12-31T05:27:38.5482485Z PASS  seedleak RELIANCE record-control — record class: seed (seed=1 missing=0 ledger=0 verdict-surfaces=0/2 [])
+2026-12-31T05:27:38.5483378Z PASS  seedleak RELIANCE "HIGH Data" — 0 occurrence(s) (must be 0 — the QVPS coverage grade was renamed to coverage, P0-1 rule 2)
+2026-12-31T05:27:38.5484176Z PASS  seedleak RELIANCE "REDUCE" — 0 occurrence(s) (must be 0 — the action vocabulary is retired, P0-6)
+2026-12-31T05:27:38.5485058Z PASS  seedleak RELIANCE old QVPS badge "v2.0 · <grade> Data" — 0 occurrence(s) (must be 0 — retired markup, renders a score for a seed record)
+2026-12-31T05:27:38.5486524Z PASS  seedleak RELIANCE QVPS score on seed record — 0 occurrence(s) of the tile label (must be 0 on seed/missing — P0-1; 0 on the page overall)
+2026-12-31T05:27:38.5487269Z PASS  render-freshness RELIANCE — no observation line (unavailable page) — nothing to age
+2026-12-31T05:27:39.2584556Z PASS  rishis roster region — region present: true (positive control)
+2026-12-31T05:27:39.2585249Z PASS  release-marker /rishis "CHAT-ONLY" — 1 occurrence(s) (must be >= 1 — RISHI-21)
+2026-12-31T05:27:40.2803665Z PASS  bare-cache rishis roster region — region present: true (positive control)
+2026-12-31T05:27:40.2804398Z PASS  bare-cache release-marker /rishis "CHAT-ONLY" — 1 occurrence(s) (must be >= 1 — RISHI-21)
+2026-12-31T05:27:40.5463130Z PASS  nullzero "Promoter Hold0.0%" — 0 occurrence(s) (must be 0)
+2026-12-31T05:27:40.5463635Z PASS  nullzero "D/E Ratio0.0x" — 0 occurrence(s) (must be 0)
+2026-12-31T05:27:40.5464165Z PASS  nullzero panel control "hidden for banks" — 1 occurrence(s) (must be >= 1)
+2026-12-31T05:27:40.5464967Z post-deploy-smoke: PASS (https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws, sha 3b8de957f593)
+2026-12-31T05:27:40.5593843Z Post job cleanup.
+2026-12-31T05:27:40.6347547Z (node:2430) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-31T05:27:40.6348134Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-31T05:27:40.6536070Z Post job cleanup.
+2026-12-31T05:27:40.7144678Z [command]/usr/bin/git version
+2026-12-31T05:27:40.7177394Z git version 2.56.1
+2026-12-31T05:27:40.7201892Z Temporarily overriding HOME='/home/runner/work/_temp/52a61dcb-9463-4aa0-88b2-e55cffad1e71' before making global git config changes
+2026-12-31T05:27:40.7202746Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-31T05:27:40.7205030Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rishi-terminal/rishi-terminal
+2026-12-31T05:27:40.7238681Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-31T05:27:40.7267732Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-31T05:27:40.7530204Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-31T05:27:40.7554326Z http.https://github.com/.extraheader
+2026-12-31T05:27:40.7561612Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-31T05:27:40.7591755Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-31T05:27:40.7828016Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-31T05:27:40.7855291Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-31T05:27:40.8181596Z Cleaning up orphan processes
+2026-12-31T05:27:40.8421300Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

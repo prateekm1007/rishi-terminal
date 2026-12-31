@@ -111,8 +111,10 @@ drilled and timed (`scripts/drill/rollbackDrill.mjs`, evidence in
    procedure; the log carries both SHAs and the timestamps. Exit 2 `ROLLOUT
    NOT SERVED`: the release never came up within 600 s (the logged last served
    SHA says what did). Exit 3 `ORIGIN UNREACHABLE`: three consecutive polls were
-   unverified (non-200, timeout, unparseable body) — an unverified poll is never
-   counted as a rollback. Exit 0 `ROLLOUT STABLE`: served and held for the
+   unverified (non-200, timeout, unparseable body), or the final sample at the
+   end of the hold could not be verified — an unverified poll is never counted
+   as a rollback, and no stable verdict is reported over an unverified or
+   unresolved end. Exit 0 `ROLLOUT STABLE`: served and held for the
    whole window; any other non-zero code (4 internal, 64 usage) also fails the
    job. The job reports success only once the stable window has elapsed, so a
    green `deploy-aws-ecs` run now means the release was served and stayed

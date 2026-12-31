@@ -1,0 +1,101 @@
+# CODEX P2 — "Reject an inconclusive final mismatch" (PR #706 thread on scripts/ci/deployVerify.mjs:574, head efb7bba3).
+# Fail-first: the three tests against the PUSHED code (HEAD efb7bba3) = RED, then on the fixed tree = GREEN.
+
+## RED — before the fix
+$ npx vitest run test/deployVerify.test.ts -t "INCONCLUSIVE final mismatch|inconclusive final mismatch"
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-deploy-verify
+
+ ❯ test/deployVerify.test.ts (53 tests | 3 failed | 50 skipped) 37ms
+   ❯ (ii) decision logic — injected polls, fake clock (41)
+     × an INCONCLUSIVE final mismatch (one unverified confirmation) gets one more confirmation round: resolved transient → success 13ms
+     × an inconclusive final mismatch that stays unresolved after the second round → exit 3, never a stable verdict 2ms
+     × an inconclusive final mismatch whose second round differs → ROLLBACK DETECTED 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > an INCONCLUSIVE final mismatch (one unverified confirmation) gets one more confirmation round: resolved transient → success
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ test/deployVerify.test.ts:565:34
+    563|     const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), …
+    564|     expect(r.result.exitCode).toBe(dv.EXIT.OK);
+    565|     expect(r.summary.transients).toBe(1);
+       |                                  ^
+    566|     expect(r.summary.inconclusive).toBe(0);
+    567|     expect(r.seen.map((t) => (t - START_MS) / 1000)).toEqual([0, 20, 4…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > an inconclusive final mismatch that stays unresolved after the second round → exit 3, never a stable verdict
+AssertionError: expected +0 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 0
+
+ ❯ test/deployVerify.test.ts:572:31
+    570|   it("an inconclusive final mismatch that stays unresolved after the s…
+    571|     const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), …
+    572|     expect(r.result.exitCode).toBe(dv.EXIT.UNREACHABLE);
+       |                               ^
+    573|     expect(r.all).toContain("ORIGIN UNREACHABLE");
+    574|     expect(r.all).toContain("could not be resolved");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > an inconclusive final mismatch whose second round differs → ROLLBACK DETECTED
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ test/deployVerify.test.ts:581:31
+    579|   it("an inconclusive final mismatch whose second round differs → ROLL…
+    580|     const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), …
+    581|     expect(r.result.exitCode).toBe(dv.EXIT.ROLLBACK);
+       |                               ^
+    582|     expect(r.all).toContain("ROLLBACK DETECTED");
+    583|     expect(r.clock.at()).toBe(START_MS + 130_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 50 skipped (53)
+   Start at  15:04:37
+   Duration  291ms (transform 53%, import 21%, tests 20%, setup 3%, worker 2%)
+
+
+exit code: 1
+
+## GREEN — after the fix (one more confirmation round at the deadline; unresolved → exit 3)
+$ npx vitest run test/deployVerify.test.ts -t "INCONCLUSIVE final mismatch|inconclusive final mismatch"
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-deploy-verify
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 50 skipped (53)
+   Start at  15:05:00
+   Duration  252ms (transform 56%, import 24%, tests 14%, setup 3%, worker 2%)
+
+
+exit code: 0

@@ -36,7 +36,10 @@
 //     NOT reset. An UNVERIFIED final sample proves nothing and is retried
 //     ~10 s apart until a sample verifies or the unverified streak (3 in a
 //     row) ends the run with exit 3 — a stable verdict is never reported over
-//     an unverified end.
+//     an unverified end. A final mismatch whose confirmations come back
+//     inconclusive gets ONE more confirmation round; if it is still unresolved
+//     the run ends with exit 3 — never a stable verdict over an unresolved
+//     mismatch either.
 //   A non-200 / timeout / unparseable body is an UNVERIFIED poll and is never
 //     counted as a mismatch: it only breaks the consecutive-match streak and
 //     feeds a streak of its own — 3 consecutive unverified polls → exit 3
@@ -566,9 +569,27 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
       }
       if (d.type === "unreachable") return unreachable();
       if (d.type === "needs-confirmation") {
-        const c = await confirmMismatch(obs, tPoll);
+        let c = await confirmMismatch(obs, tPoll);
         if (state.unverifiedStreak >= cfg.unverifiedLimit) return unreachable();
         if (c.rollback) return rollbackFinish(obs, tPoll, c.confirmations);
+        if (!c.confirmations.every((x) => x.side === "match")) {
+          // Inconclusive at the deadline: no later regular poll exists to
+          // resolve an observed mismatch, so ONE more confirmation round runs
+          // (~10 s apart, inside the budget). Both match → transient; any
+          // differing → rollback; still unresolved → exit 3: a stable verdict
+          // is never reported over an unresolved mismatch (Codex P2, head efb7bba3).
+          if (now() >= state.hardDeadline) return budgetGone(now());
+          c = await confirmMismatch(obs, tPoll);
+          if (state.unverifiedStreak >= cfg.unverifiedLimit) return unreachable();
+          if (c.rollback) return rollbackFinish(obs, tPoll, c.confirmations);
+          if (!c.confirmations.every((x) => x.side === "match")) {
+            return finish(
+              EXIT.UNREACHABLE,
+              `the final sample served ${obs.sha} at ${iso(tPoll)} and the mismatch could not be resolved after two confirmation rounds ` +
+                `(${c.confirmations.map((x) => x.side).join(", ")}) — a stable verdict needs a verified end`,
+            );
+          }
+        }
         noteConfirmations(c.confirmations, "the stable window has elapsed");
       }
       return finish(

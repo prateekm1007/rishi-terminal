@@ -1,6 +1,6 @@
 # RED — fail-first (C5), task deploy-rollout-stability.
 # Captured with the FINAL test/deployVerify.test.ts against the BASE of this branch (origin/main at capture time):
-#   origin/main              d0c7f5697e34a36dcc2f8a914f14a92db3a62b94; the working tree carried its deploy-aws-ecs.yml and docs/DR.md for this capture (HEAD at capture: ad26c004)
+#   origin/main              d0c7f5697e34a36dcc2f8a914f14a92db3a62b94; the working tree carried its deploy-aws-ecs.yml and docs/DR.md for this capture (HEAD at capture: efb7bba3)
 #   scripts/ci/deployVerify.mjs  absent (`ls` -> "No such file or directory")
 #   .github/workflows/deploy-aws-ecs.yml  base blob (`grep -c "Verify rollout"` -> 0)
 #   docs/DR.md               base blob (`grep -c deploy-rollout-stability` -> 0)
@@ -14,18 +14,18 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  RUN  v5.0.2 /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-deploy-verify
 
- ❯ test/deployVerify.test.ts (50 tests | 10 failed | 38 skipped) 243ms
+ ❯ test/deployVerify.test.ts (53 tests | 10 failed | 41 skipped) 235ms
    ❯ (i) deploy-aws-ecs workflow shape — the verify step (7)
-     × runs scripts/ci/deployVerify.mjs with --sha bound to the pushed SHA, directly after the update-service step, as the last step 19ms
-     × bites: a verify step placed BEFORE the update-service step is rejected 3ms
+     × runs scripts/ci/deployVerify.mjs with --sha bound to the pushed SHA, directly after the update-service step, as the last step 20ms
+     × bites: a verify step placed BEFORE the update-service step is rejected 1ms
      × bites: --sha bound to anything but the pushed SHA is rejected 1ms
      × bites: a hard-coded stable window (hold not tunable / disabled) is rejected 1ms
-     × bites: a second deployVerify step in the job is rejected 4ms
+     × bites: a second deployVerify step in the job is rejected 5ms
    ❯ (iii) the gate bites end to end — real CLI, local /api/version server (5)
      × flip: expected sha for a few polls, then the old sha → exit 1 ROLLBACK DETECTED 37ms
-     × stable: exit 0 ROLLOUT STABLE 28ms
-     × never: exit 2 ROLLOUT NOT SERVED with the sha that was served 62ms
-     × unreachable: exit 3 ORIGIN UNREACHABLE after three unverified polls 28ms
+     × stable: exit 0 ROLLOUT STABLE 45ms
+     × never: exit 2 ROLLOUT NOT SERVED with the sha that was served 46ms
+     × unreachable: exit 3 ORIGIN UNREACHABLE after three unverified polls 30ms
      × usage: a bad --sha fails with exit 64 before any request 33ms
 
 ⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
@@ -129,13 +129,13 @@ AssertionError: expected '' to contain 'ROLLBACK DETECTED'
 
 - ROLLBACK DETECTED
 
- ❯ test/deployVerify.test.ts:784:22
-    782|     // its contract (0/1/2/3/64) must not be read back from the module.
-    783|     expect(r.status, out).toBe(1);
-    784|     expect(r.stdout).toContain("ROLLBACK DETECTED");
+ ❯ test/deployVerify.test.ts:810:22
+    808|     // its contract (0/1/2/3/64) must not be read back from the module.
+    809|     expect(r.status, out).toBe(1);
+    810|     expect(r.stdout).toContain("ROLLBACK DETECTED");
        |                      ^
-    785|     expect(r.stdout).toContain(NEW_SHA);
-    786|     expect(r.stdout).toContain(OLD_SHA);
+    811|     expect(r.stdout).toContain(NEW_SHA);
+    812|     expect(r.stdout).toContain(OLD_SHA);
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
 
@@ -168,13 +168,13 @@ Node.js v24.24.0
 - 0
 + 1
 
- ❯ test/deployVerify.test.ts:806:27
-    804|     const r = await runCli(s.port);
-    805|     const out = `${r.stdout}\n-- stderr --\n${r.stderr}`;
-    806|     expect(r.status, out).toBe(0);
+ ❯ test/deployVerify.test.ts:832:27
+    830|     const r = await runCli(s.port);
+    831|     const out = `${r.stdout}\n-- stderr --\n${r.stderr}`;
+    832|     expect(r.status, out).toBe(0);
        |                           ^
-    807|     expect(r.stdout).toContain("ROLLOUT STABLE");
-    808|     expect(r.stdout).not.toContain("ROLLBACK");
+    833|     expect(r.stdout).toContain("ROLLOUT STABLE");
+    834|     expect(r.stdout).not.toContain("ROLLBACK");
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
 
@@ -207,13 +207,13 @@ Node.js v24.24.0
 - 2
 + 1
 
- ❯ test/deployVerify.test.ts:820:27
-    818|     const r = await runCli(s.port);
-    819|     const out = `${r.stdout}\n-- stderr --\n${r.stderr}`;
-    820|     expect(r.status, out).toBe(2);
+ ❯ test/deployVerify.test.ts:846:27
+    844|     const r = await runCli(s.port);
+    845|     const out = `${r.stdout}\n-- stderr --\n${r.stderr}`;
+    846|     expect(r.status, out).toBe(2);
        |                           ^
-    821|     expect(r.stdout).toContain("ROLLOUT NOT SERVED");
-    822|     expect(r.stdout).toContain(OLD_SHA);
+    847|     expect(r.stdout).toContain("ROLLOUT NOT SERVED");
+    848|     expect(r.stdout).toContain(OLD_SHA);
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
 
@@ -246,13 +246,13 @@ Node.js v24.24.0
 - 3
 + 1
 
- ❯ test/deployVerify.test.ts:834:27
-    832|     const r = await runCli(s.port);
-    833|     const out = `${r.stdout}\n-- stderr --\n${r.stderr}`;
-    834|     expect(r.status, out).toBe(3);
+ ❯ test/deployVerify.test.ts:860:27
+    858|     const r = await runCli(s.port);
+    859|     const out = `${r.stdout}\n-- stderr --\n${r.stderr}`;
+    860|     expect(r.status, out).toBe(3);
        |                           ^
-    835|     expect(r.stdout).toContain("ORIGIN UNREACHABLE");
-    836|     const j = lastJson(r.stdout);
+    861|     expect(r.stdout).toContain("ORIGIN UNREACHABLE");
+    862|     const j = lastJson(r.stdout);
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
 
@@ -265,21 +265,21 @@ AssertionError: expected 1 to be 64 // Object.is equality
 - 64
 + 1
 
- ❯ test/deployVerify.test.ts:847:22
-    845|     // answer and the hits assertion below would fail on a real request
-    846|     const r = await runCliAsync([CLI, "--sha", "nope", "--base", `http…
-    847|     expect(r.status).toBe(64);
+ ❯ test/deployVerify.test.ts:873:22
+    871|     // answer and the hits assertion below would fail on a real request
+    872|     const r = await runCliAsync([CLI, "--sha", "nope", "--base", `http…
+    873|     expect(r.status).toBe(64);
        |                      ^
-    848|     expect(r.stderr).toMatch(/--sha/);
-    849|     expect(r.stdout).not.toMatch(/ROLLOUT|ROLLBACK|ORIGIN/);
+    874|     expect(r.stderr).toMatch(/--sha/);
+    875|     expect(r.stdout).not.toMatch(/ROLLOUT|ROLLBACK|ORIGIN/);
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
 
 
  Test Files  1 failed | 1 passed (2)
-      Tests  10 failed | 12 passed | 38 skipped (60)
-   Start at  14:54:17
-   Duration  783ms (tests 57%, transform 22%, import 17%, setup 2%, worker 2%)
+      Tests  10 failed | 12 passed | 41 skipped (63)
+   Start at  15:05:49
+   Duration  793ms (tests 52%, transform 27%, import 16%, setup 3%, worker 1%)
 
 
 exit code: 1

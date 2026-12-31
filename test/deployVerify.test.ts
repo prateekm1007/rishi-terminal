@@ -557,6 +557,32 @@ describe("(ii) decision logic — injected polls, fake clock", () => {
     expect(r.seen.map((t) => (t - START_MS) / 1000)).toEqual([0, 20, 40, 60, 80, 100, 110, 120]);
   });
 
+  it("an INCONCLUSIVE final mismatch (one unverified confirmation) gets one more confirmation round: resolved transient → success", async () => {
+    // final sample at 100 = old; c1 at 110 unverified, c2 at 120 new → inconclusive;
+    // at the deadline no later regular poll exists, so round 2 (130, 140) decides.
+    const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(OLD_SHA), timeout(), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA)], { stableSeconds: 60 });
+    expect(r.result.exitCode).toBe(dv.EXIT.OK);
+    expect(r.summary.transients).toBe(1);
+    expect(r.summary.inconclusive).toBe(0);
+    expect(r.seen.map((t) => (t - START_MS) / 1000)).toEqual([0, 20, 40, 60, 80, 100, 110, 120, 130, 140]);
+  });
+
+  it("an inconclusive final mismatch that stays unresolved after the second round → exit 3, never a stable verdict", async () => {
+    const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(OLD_SHA), timeout(), ok(NEW_SHA), timeout(), ok(NEW_SHA)], { stableSeconds: 60 });
+    expect(r.result.exitCode).toBe(dv.EXIT.UNREACHABLE);
+    expect(r.all).toContain("ORIGIN UNREACHABLE");
+    expect(r.all).toContain("could not be resolved");
+    expect(r.all).not.toContain("ROLLOUT STABLE");
+    expect(r.seen.map((t) => (t - START_MS) / 1000)).toEqual([0, 20, 40, 60, 80, 100, 110, 120, 130, 140]);
+  });
+
+  it("an inconclusive final mismatch whose second round differs → ROLLBACK DETECTED", async () => {
+    const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(OLD_SHA), timeout(), ok(NEW_SHA), ok(OLD_SHA), ok(OLD_SHA)], { stableSeconds: 60 });
+    expect(r.result.exitCode).toBe(dv.EXIT.ROLLBACK);
+    expect(r.all).toContain("ROLLBACK DETECTED");
+    expect(r.clock.at()).toBe(START_MS + 130_000);
+  });
+
   it("an unverified final sample then a verified MISMATCH on retry is confirmed like any mismatch → exit 1", async () => {
     const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), timeout(), ok(OLD_SHA), ok(OLD_SHA), ok(OLD_SHA)], { stableSeconds: 60 });
     expect(r.result.exitCode).toBe(dv.EXIT.ROLLBACK);

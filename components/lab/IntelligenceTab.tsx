@@ -413,7 +413,7 @@ export default function IntelligenceTab({ rows }: Props) {
                   <Link href={`/stock/${g.symbol}`} style={{ color: 'var(--accent)', fontFamily: 'monospace', fontWeight: 800, textDecoration: 'none' }}>
                     {g.symbol}
                   </Link>
-                  <span style={{ marginLeft: 10, fontSize: 12, color: 'var(--text-secondary)' }}>{g.name}</span>
+                  <span style={{ marginLeft: 10, fontSize: 12, color: 'var(--text-secondary)' }}>· {g.name}</span>
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontSize: 11, color: 'var(--neg-fg)' }}>{g.issue}</div>
@@ -438,7 +438,7 @@ export default function IntelligenceTab({ rows }: Props) {
                   <Link href={`/stock/${c.symbol}`} style={{ color: 'var(--accent)', fontFamily: 'monospace', fontWeight: 900, fontSize: 14, textDecoration: 'none' }}>
                     {c.symbol}
                   </Link>
-                  <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{c.name}</span>
+                  <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>· {c.name}</span>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: 12, alignItems: 'center' }}>
                   <div style={{ textAlign: 'left' }}>

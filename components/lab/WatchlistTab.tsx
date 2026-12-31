@@ -340,7 +340,7 @@ export default function WatchlistTab({ rows }: Props) {
             <option value="added">{t('watchlist.sortRecentlyAdded')}</option>
             <option value="score">{t('watchlist.sortRishiScore')}</option>
             <option value="conviction">{t('watchlist.sortConvictionLevel')}</option>
-            <option value="change">{t('lab.sort.change24h')}</option>
+            <option value="change">{t('watchlist.sortChange24h')}</option>
           </select>
         </div>
         <div style={{ fontSize: 12, color: 'var(--text-muted)', alignSelf: 'flex-end', paddingBottom: 2 }}>
@@ -406,7 +406,10 @@ export default function WatchlistTab({ rows }: Props) {
                         </div>
                       </td>
                       <td style={{ padding: '12px 12px', fontSize: 11, color: 'var(--accent)', fontWeight: 700 }}>{i.topBull}</td>
-                      <td style={{ padding: '12px 12px' }}>
+                      {/* P2 (founder fix queue 2026-12-31): sticky-right so the
+                          remove × stays visible when the wide table scrolls
+                          horizontally (the audit saw it clipped off the edge). */}
+                      <td style={{ padding: '12px 12px', position: 'sticky', right: 0, background: 'var(--bg-elevated)', boxShadow: '-6px 0 12px -8px rgba(0,0,0,0.35)' }}>
                         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                           <button onClick={() => openPromoteDialog(i.symbol)} style={btnGold}>{t('watchlist.promote')}</button>
                           <button
@@ -415,7 +418,7 @@ export default function WatchlistTab({ rows }: Props) {
                           >
                             {isExpanded ? '▲ Hide' : '▼ Thesis'}
                           </button>
-                          <button onClick={() => removeItem(i.symbol)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14 }} title={t('watchlist.remove')}>✕</button>
+                          <button onClick={() => removeItem(i.symbol)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14 }} title={t('watchlist.remove')}>×</button>
                         </div>
                       </td>
                     </tr>

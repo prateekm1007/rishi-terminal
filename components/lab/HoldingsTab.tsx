@@ -299,7 +299,7 @@ export default function HoldingsTab({ rows }: Props) {
                       </td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-primary)' }}>{h.shares.toLocaleString()}</td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-primary)' }}>{h.avgPrice.toLocaleString('en-IN')}</td>
-                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-primary)' }}>{h.livePrice === null ? '—' : h.livePrice.toLocaleString('en-IN')}</td>
+                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-primary)' }}>{h.livePrice === null ? '—' : h.livePrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-secondary)' }}>{formatCurrency(h.invested)}</td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-primary)' }}>{h.current === null ? 'Unavailable' : formatCurrency(h.current)}</td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: h.pl === null ? 'var(--text-muted)' : plColor(h.pl), fontWeight: 600 }}>{h.pl === null ? '—' : formatCurrency(h.pl)}</td>

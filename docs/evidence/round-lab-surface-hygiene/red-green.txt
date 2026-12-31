@@ -1,0 +1,32 @@
+# lab-surface-hygiene — fail-first evidence (C5), session [steward-31f9]
+# Founder fix queue 2026-12-31 (/lab audit P2). Tree at RED: main beb60e93.
+
+## RED
+
+$ npx vitest run test/labSurfaceHygiene.test.ts
+ Tests  4 failed | 0 passed (4)
+
+Two intermediate corrections, recorded: (1) the first en.json edit was made
+with a json.dumps round-trip that reformatted 109 lines for a one-key change
+— reverted; the shipped diff is ONE line (+ "sortChange24h"). (2) the
+symbol/name negative pin first matched the FIXED span too (the separator
+prefix does not break "{g.name}</span>"); the pin now anchors on the content
+start (>{g.name}) so it fails only when no separator exists.
+
+## GREEN — the pin file + the i18n regression suites
+
+$ npx vitest run test/labSurfaceHygiene.test.ts test/bundleBoundary.language.test.ts \
+    test/pr-s.i18nWatchlist.test.ts
+ Test Files  3 passed (3)
+      Tests  55 passed (55)
+
+(bundleBoundary.language.test.ts's KNOWN_MISSING baseline still holds: "lab"
+remains absent from en.json — this PR stops ONE usage; the namespace is
+still intentionally un-created, so the recorded baseline stays accurate.)
+
+## Gates — all exit 0 / at baseline
+
+$ npx tsc --noEmit          -> exit 0
+$ npm run lint:ratchet      -> 217 warnings (Baseline: 217)
+$ npm run validate:encoding -> passed
+$ git diff --stat messages/en.json -> 1 insertion

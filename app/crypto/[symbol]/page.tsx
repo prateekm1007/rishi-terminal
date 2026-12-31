@@ -59,7 +59,7 @@ export default async function CryptoPage({ params }: PageProps) {
       {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
           modules, which stay mounted below inside the OPEN "Pro details"
           disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}
-      <StorybookIsland key={asset.symbol} asset="crypto" symbol={asset.symbol} name={asset.name} sector={asset.sector} aliases={[asset.name]} />
+      <StorybookIsland asset="crypto" key={asset.symbol} symbol={asset.symbol} name={asset.name} sector={asset.sector} aliases={[asset.name]} />
       <ProDetails>
       <CryptoDetailClient asset={asset} />
       </ProDetails>

@@ -8,24 +8,36 @@
 // /api/history), the fundamentals hook, /api/crypto/analytics, /api/macro/live,
 // /api/gurus and /api/news. Missing inputs render honest states (— / not
 // observed); no clock, no randomness, no fabricated number.
+//
+// story-snapshot (v8.8.4): ONE canonical instrument snapshot per page. For the
+// two classes that own a detail bundle — stocks (/api/stock-detail) and
+// commodities (/api/commodity-detail) — the Story's quote and 52-week range are
+// THAT bundle's (the same GET the page's workspace makes), so the Story agrees
+// with the header, the chart panel, the metrics and the Evidence table. The
+// routing is the pure storySnapshot (lib/storybook/facts).
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useLanguage } from '@/lib/language';
 import { useLivePrices, type PriceData } from '@/hooks/useLivePrices';
 import { usePriceHistory } from '@/hooks/usePriceHistory';
 import { useBulkFundamentals, useFundamentals } from '@/hooks/useFundamentals';
 import { fundamentalsLiveness } from '@/lib/liveFundamentals';
-import { observedPrice, presentationState } from '@/lib/pricePresentation';
+import { observedPrice } from '@/lib/pricePresentation';
 import { formatUsdCompact } from '@/lib/format';
 import { CRYPTO_ONCHAIN } from '@/data/crypto';
+import { fetchStockDetailBundle } from '@/lib/stockDetail/clientBundle';
+import { fetchCommodityDetailBundle } from '@/lib/commodityDetail/clientBundle';
+import type { CommodityTimeframe } from '@/lib/commodityDetail/constants';
+import type { Timeframe } from '@/lib/stockDetail/indicatorSeries';
 import {
-  ASSET_ACCENTS, COMPARATIVE, DEFAULT_TIMEFRAME, DOCK_PERSONAS, LIVE_SYMBOLS,
-  defaultPersonaId, isStorybookTimeframe,
+  ASSET_ACCENTS, COMPARATIVE, DEFAULT_TIMEFRAME, DETAIL_BUNDLE_ASSETS, DOCK_PERSONAS, LIVE_SYMBOLS,
+  defaultPersonaId, detailBundleTimeframe, isStorybookTimeframe,
   type StorybookAsset, type StorybookTimeframe,
 } from '@/lib/storybook/assetConfig';
 import { MAX_MESSAGE_CHARS } from '@/lib/storybook/askRishi';
 import { buildBriefCards, type BriefFacts } from '@/lib/storybook/brief';
-import { eventDate, gapPts, istStamp, pctOrDash, quoteText, windowFacts } from '@/lib/storybook/facts';
-import { buildChapterBeats, buildHero, buildVerdictBadge, type AthFacts, type ChapterFacts, type HeroInput, type QuoteFacts, type Tr } from '@/lib/storybook/hero';
+import { eventDate, gapPts, istStamp, pctOrDash, quoteText, storySnapshot, type StoryBundle } from '@/lib/storybook/facts';
+import { buildChapterBeats, buildHero, buildVerdictBadge, type AthFacts, type ChapterFacts, type HeroInput, type Tr } from '@/lib/storybook/hero';
 import { filterNewsForAsset, storyEventContext, type NewsItemLike } from '@/lib/storybook/storyEvents';
 import type { Curve } from '@/lib/storybook/yieldShock';
 import { AdvisorDock, type DockTab } from './AdvisorDock';
@@ -54,7 +66,10 @@ export interface StorybookShellProps {
   peerSymbols?: readonly string[];
   /** Stocks only — the five QVPS pillar scores (existing computed scores). */
   radarAxes?: readonly RadarAxis[];
-  /** Stocks only — the page's SSR price peek, keyed by symbol. */
+  /** Stocks only — the page's SSR price peek, keyed by symbol. Since
+   *  story-snapshot it is NOT the Story's quote (the page's detail bundle is);
+   *  it only seeds the batch hook, which a bundle class reads for other
+   *  symbols. */
   initialPrices?: Record<string, PriceData> | null;
 }
 
@@ -83,6 +98,36 @@ function readPoll(key: string): number | null {
 }
 interface GuruWire { score: number | null; outputType: string }
 
+/** story-snapshot (v8.8.4): the page's OWN detail bundle — the same GET the
+ *  page's workspace makes, for the same interval (detailBundleTimeframe), so the
+ *  two consumers request the SAME URL and share ONE request through the same
+ *  client boundary (the C34 symbol-isolation guard that protects the chart
+ *  panel protects the Story). Null until it lands and when it is unavailable;
+ *  the Story then shows its honest not-observed state and never a batch quote
+ *  (storySnapshot). State is set only from the async callbacks; a bundle left
+ *  over from a previous symbol is rejected by the router's own symbol check. */
+function useStoryBundle(
+  asset: StorybookAsset,
+  symbol: string,
+  timeframe: Timeframe | CommodityTimeframe | null,
+): StoryBundle | null {
+  const source = DETAIL_BUNDLE_ASSETS[asset];
+  const [bundle, setBundle] = useState<StoryBundle | null>(null);
+  useEffect(() => {
+    if (!source || !timeframe) return;
+    const controller = new AbortController();
+    let cancelled = false;
+    const request = source.kind === 'stock'
+      ? fetchStockDetailBundle(symbol, timeframe as Timeframe, { signal: controller.signal })
+      : fetchCommodityDetailBundle(symbol, timeframe as CommodityTimeframe, { signal: controller.signal });
+    request
+      .then((res) => { if (!cancelled && !controller.signal.aborted) setBundle(res.ok ? res.bundle : null); })
+      .catch(() => { if (!cancelled) setBundle(null); });
+    return () => { cancelled = true; controller.abort(); };
+  }, [source, symbol, timeframe]);
+  return bundle;
+}
+
 export function StorybookShell({ asset, symbol, name, sector = null, aliases = [], unit = null, verdict = null, peerSymbols = [], radarAxes = [], initialPrices = null }: StorybookShellProps) {
   const { t } = useLanguage();
   const tr = useCallback<Tr>((key, params) => fmt(t(`storybook.${key}`), params), [t]);
@@ -100,8 +145,21 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
   const [feedFilter, setFeedFilter] = useState('All');
 
   // ── existing feeds ─────────────────────────────────────────────────
-  const liveSymbols = useMemo(() => [symbol, ...LIVE_SYMBOLS[asset]], [asset, symbol]);
+  // story-snapshot: a class with a detail bundle never polls the batch for its
+  // OWN symbol (stocks then have no batch symbol at all) — the extra symbols
+  // are always other instruments.
+  const liveSymbols = useMemo(
+    () => (DETAIL_BUNDLE_ASSETS[asset] ? [...LIVE_SYMBOLS[asset]] : [symbol, ...LIVE_SYMBOLS[asset]]),
+    [asset, symbol],
+  );
   const live = useLivePrices(liveSymbols, 60_000, initialPrices ?? undefined);
+  // The shell mounts through next/dynamic ssr:false (the CommodityWorkspace
+  // pattern), so this read never runs during the page's prerender. The Story's
+  // one bundle request targets the SAME interval the page's workspace requests
+  // first — one URL, shared.
+  const tfParam = useSearchParams().get('tf');
+  const bundleTimeframe = useMemo(() => detailBundleTimeframe(asset, tfParam), [asset, tfParam]);
+  const bundle = useStoryBundle(asset, symbol, bundleTimeframe);
   const chart = usePriceHistory(symbol, tf);
   const facts1y = usePriceHistory(symbol, '1Y');
   const compare = usePriceHistory(COMPARATIVE[asset].symbol, tf);
@@ -157,15 +215,31 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
 
   // ── live facts (null-safe end to end) ─────────────────────────────
   const entry: PriceData | null = live.prices[symbol] ?? null;
-  const state = presentationState(entry);
-  const quote: QuoteFacts = {
-    price: observedPrice(entry), changePct: entry?.changePercent24h ?? null, changeAbs: entry?.changeAbs ?? null,
-    observedAt: entry?.lastUpdated ?? null, source: entry?.source ?? null, state,
-  };
-  const range = useMemo(() => windowFacts(facts1y.points), [facts1y.points]);
+  // story-snapshot (v8.8.4): ONE canonical instrument per page. Stocks and
+  // commodities read the page's detail bundle (quote + 52-week range) and
+  // nothing else — with no bundle yet they are honestly not-observed; crypto,
+  // forex and bonds have no bundle and keep the batch quote and the 1Y window.
+  const { quote, range } = useMemo(
+    () => storySnapshot(asset, { symbol, bundle, entry, points: facts1y.points }),
+    [asset, symbol, bundle, entry, facts1y.points],
+  );
+  const state = quote.state;
+  const obsMs = quote.observedAt ? Date.parse(quote.observedAt) : null;
+  // The asset's OWN price / 1D move / observation time is the bundle's for a
+  // class with a bundle (never the batch entry's — on the GOLD page the gold
+  // leg IS this instrument) and the batch entry's otherwise; every other symbol
+  // is always the batch's.
+  const bundleClass = DETAIL_BUNDLE_ASSETS[asset] !== undefined;
+  const isSelf = (key: string): boolean => bundleClass && key === symbol;
   const px = (key: string): PriceData | null => live.prices[key] ?? null;
-  const chg = (key: string): number | null => px(key)?.changePercent24h ?? null;
-  const obs = (key: string): number | null => observedPrice(px(key));
+  const chg = (key: string): number | null => (isSelf(key) ? quote.changePct : px(key)?.changePercent24h ?? null);
+  const obs = (key: string): number | null => (isSelf(key) ? quote.price : observedPrice(px(key)));
+  /** The observation time (epoch ms) behind obs(key) / chg(key). */
+  const at = (key: string): number | null => {
+    if (isSelf(key)) return obsMs;
+    const iso = px(key)?.lastUpdated;
+    return iso ? Date.parse(iso) : null;
+  };
 
   // crypto
   const coinPrice = n(analytics?.coin?.price), fromAth = n(analytics?.coin?.fromAthPct), ath = n(analytics?.coin?.ath), sma200 = n(analytics?.coin?.sma200);
@@ -213,7 +287,9 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
   const beats = buildChapterBeats(asset, chapterFacts, tr);
   const briefFacts: BriefFacts = {
     debtToEquity: de, roce, revenueCagrPct: rev, fundamentalsStamp, window: range, dominance, ath: athFacts, changePct: quote.changePct, policy,
-    provenance: entry ? { state: state.toUpperCase(), source: entry.source, time: entry.lastUpdated } : null, crosses, spread, metals,
+    // The provenance line names the SAME state / source / instant the hero does (the snapshot's).
+    provenance: quote.price !== null || state !== 'unavailable'
+      ? { state: state.toUpperCase(), source: quote.source, time: quote.observedAt } : null, crosses, spread, metals,
     curve: asset === 'bonds' ? curve : null, in10y,
   };
   const cards = buildBriefCards(asset, briefFacts, tr);
@@ -234,7 +310,6 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
   const events = useMemo(() => filterNewsForAsset(asset, news, symbol, aliases), [asset, news, symbol, aliases]);
 
   // ── Pro Mode inputs ────────────────────────────────────────────────
-  const obsMs = quote.observedAt ? Date.parse(quote.observedAt) : null;
   const kpi = (label: string, value: string, unit: string | null, dateMs: number | null, observed: boolean): Kpi => ({ label, value, unit, dateMs, observed });
   const pos = range && range.positionPct !== null ? String(range.positionPct) : '—';
   const kpis: Kpi[] = (() => {
@@ -262,9 +337,9 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
         kpi('Rate', quoteText('forex', quote.price), null, obsMs, quote.price !== null),
         kpi('24h', pctOrDash(quote.changePct), null, obsMs, quote.changePct !== null),
         kpi('52W position', pos, '%', range?.lastT ?? null, range !== null && range.positionPct !== null),
-        kpi('USD/INR', quoteText('forex', crosses.usd), null, px('USD/INR')?.lastUpdated ? Date.parse(px('USD/INR')!.lastUpdated as string) : null, crosses.usd !== null),
-        kpi('EUR/INR', quoteText('forex', crosses.eur), null, px('EUR/INR')?.lastUpdated ? Date.parse(px('EUR/INR')!.lastUpdated as string) : null, crosses.eur !== null),
-        kpi('GBP/INR', quoteText('forex', crosses.gbp), null, px('GBP/INR')?.lastUpdated ? Date.parse(px('GBP/INR')!.lastUpdated as string) : null, crosses.gbp !== null),
+        kpi('USD/INR', quoteText('forex', crosses.usd), null, at('USD/INR'), crosses.usd !== null),
+        kpi('EUR/INR', quoteText('forex', crosses.eur), null, at('EUR/INR'), crosses.eur !== null),
+        kpi('GBP/INR', quoteText('forex', crosses.gbp), null, at('GBP/INR'), crosses.gbp !== null),
       ];
       case 'commodities': {
         const unitText = typeof unit === 'string' ? unit : null;
@@ -273,8 +348,8 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
           kpi('Price', face(symbol), unitText, obsMs, quote.price !== null),
           kpi('1D', pctOrDash(quote.changePct), null, obsMs, quote.changePct !== null),
           kpi('52W position', pos, '%', range?.lastT ?? null, range !== null && range.positionPct !== null),
-          kpi('GOLD 1D', pctOrDash(metals.gold), null, px('GOLD')?.lastUpdated ? Date.parse(px('GOLD')!.lastUpdated as string) : null, metals.gold !== null),
-          kpi('SILVER 1D', pctOrDash(metals.silver), null, px('SILVER')?.lastUpdated ? Date.parse(px('SILVER')!.lastUpdated as string) : null, metals.silver !== null),
+          kpi('GOLD 1D', pctOrDash(metals.gold), null, at('GOLD'), metals.gold !== null),
+          kpi('SILVER 1D', pctOrDash(metals.silver), null, at('SILVER'), metals.silver !== null),
           kpi('Brent−WTI', spread === null ? '—' : spread.toFixed(2), 'USD/bbl', null, spread !== null),
         ];
       }

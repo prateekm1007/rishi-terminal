@@ -1,0 +1,36 @@
+$ # RED — the FINAL test file against the base branch's components/libs (the three edited source files stashed)
+$ # base: origin/fix/replay-story-formatting f522b7df (the live defect was audited at 5794bfb2)
+$ git stash push -q -- components/storybook/StorybookShell.tsx lib/storybook/facts.ts lib/storybook/assetConfig.tsx
+$ npx vitest run test/storySnapshotUnify.test.ts
+ ❯ test/storySnapshotUnify.test.ts (20 tests | 20 failed) 20ms
+     × fail-first: the old 52-week derivation (min/max of the 1Y closes) is NOT the bundle's daily high/low range 6ms
+     × the quote is the bundle quote — price, both changes, source, observation time, state 1ms
+     × the range is the bundle range — daily low/high, the bundle's own position (1 dp), its as_of and bar count 1ms
+     × the hero prints the bundle's numbers and never the batch price or the 1Y extremes 0ms
+     × the freshness state is the presentation owner's — the header's own state word for a Yahoo observation 0ms
+     × the quote is the bundle quote (last daily close), not the batch regular-market price 0ms
+     × the range is `range_52w` (daily low/high), not the 1Y closes' extremes 0ms
+     × through the router: the GOLD hero shows 3,533.60 (−0.86%) over 3,425.20–5,586.20 0ms
+     × no bundle (not landed, network failure, 503) → not observed; the batch entry and the 1Y series are NOT consulted 1ms
+     × an UNAVAILABLE quote block carries no price — the 503 reason carrier, a null/non-finite/zero ltp 0ms
+     × never a seed or a reference: a bundle whose quote is UNAVAILABLE yields nothing even when other blocks carry numbers 0ms
+     × an UNAVAILABLE range is no range, even with low/high numbers present 0ms
+     × a range without a position, a quote, or its as_of is not shown (the Story prints a range only with its position) 0ms
+     × C36: the absolute and the percentage change stay separate fields — neither is derived from the other 0ms
+     × the position is never clamped here (the bundle keeps it raw; clamping is a render concern) 0ms
+     × STALE is an aged observation: the price stays and the state word is the owner's "delayed" — never hidden, never "unavailable" beside a price 0ms
+     × a bundle bound to another symbol is not this instrument's snapshot (C34 backstop) 0ms
+     × a quote without an observation instant still shows its price and discloses no time 0ms
+     × crypto / forex / bonds: the batch quote and the 1Y window are unchanged 0ms
+     × the shell routes the Story snapshot through the pure router; the inline batch-quote and 1Y-window derivations are gone 6ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯
+6 TypeError: storyQuoteFromBundle is not a function
+6 TypeError: storyRangeFromBundle is not a function
+7 TypeError: storySnapshot is not a function
+ FAIL  test/storySnapshotUnify.test.ts > story-snapshot — source pin > the shell routes the Story snapshot through the pure router; the inline batch-quote and 1Y-window derivations are gone
+AssertionError: expected '\'use client\'; … to contain 'storySnapshot(asset,'
+ Test Files  1 failed (1)
+      Tests  20 failed (20)
+   Duration  351ms (transform 58%, import 23%, tests 13%, setup 4%, worker 2%)
+exit=1
+$ git stash pop -q

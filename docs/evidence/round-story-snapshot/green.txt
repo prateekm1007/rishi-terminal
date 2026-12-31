@@ -1,0 +1,36 @@
+$ # GREEN — the same test on the fixed tree
+$ npx vitest run test/storySnapshotUnify.test.ts
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Duration  278ms (transform 65%, import 22%, tests 8%, setup 3%, worker 2%)
+exit=0
+
+$ # GREEN — components and libs changed (test/storyEvents*.test.ts matches no file in this repo; the other globs do)
+$ npx vitest run test/storySnapshotUnify.test.ts test/p3BarsReplay*.test.ts test/p2StoryboardDock*.test.ts test/storyEvents*.test.ts test/replayStoryFormatting.test.ts
+ Test Files  6 passed (6)
+      Tests  135 passed (135)
+   Duration  1.67s (transform 53%, import 29%, tests 13%, setup 2%, worker 2%)
+exit=0
+
+$ # FULL suite
+$ npx vitest run
+ Test Files  408 passed (408)
+      Tests  4437 passed (4437)
+   Duration  137.41s (tests 61%, import 29%, transform 7%, setup 2%, worker 2%)
+exit=0
+
+$ npx tsc --noEmit
+exit=0
+
+$ npx eslint components/storybook/StorybookShell.tsx lib/storybook/facts.ts lib/storybook/assetConfig.tsx test/storySnapshotUnify.test.ts
+exit=0 (0 problems)
+
+$ npm run lint:ratchet
+ESLint ratchet: 0 errors, 217 warnings (total 217)
+Baseline: 217
+Ratchet holds. Reduce the count to lower the bar.
+exit=0
+
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+exit=0

@@ -33,7 +33,10 @@
 //     confirmation ends the run with exit 1 ROLLBACK DETECTED (the second
 //     would add nothing). If both confirmations serve the expected sha →
 //     "transient mismatch" is logged and the hold continues; the window is
-//     NOT reset.
+//     NOT reset. An UNVERIFIED final sample proves nothing and is retried
+//     ~10 s apart until a sample verifies or the unverified streak (3 in a
+//     row) ends the run with exit 3 — a stable verdict is never reported over
+//     an unverified end.
 //   A non-200 / timeout / unparseable body is an UNVERIFIED poll and is never
 //     counted as a mismatch: it only breaks the consecutive-match streak and
 //     feeds a streak of its own — 3 consecutive unverified polls → exit 3
@@ -545,12 +548,22 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
       // 5106562207): the last regular poll is up to one interval old, and the
       // hold must not be declared over an unobserved interval. The sample goes
       // through the same rules as any stable-phase poll — a confirmed rollback
-      // ends the run here too.
-      const { obs, tPoll } = await pollOnce();
-      state.finalSample = obs.kind;
-      if (tPoll >= state.hardDeadline) return budgetGone(tPoll);
-      say(`final sample at +${Math.round((tPoll - state.startedAt) / 1000)} s — ${obs.kind === "unverified" ? `UNVERIFIED ${obs.detail}` : `${obs.detail} sha ${obs.sha}`}`);
-      const d = advance(state, obs, tPoll);
+      // ends the run here too. An UNVERIFIED sample proves nothing, so it is
+      // retried ~10 s apart until a sample verifies or the unverified streak
+      // (3 in a row) ends the run with exit 3: a stable verdict is never
+      // reported over an unverified end (Codex P2, head ad26c004).
+      let obs;
+      let tPoll;
+      let d;
+      for (let attempt = 0; ; attempt += 1) {
+        if (attempt > 0) await sleep(cfg.confirmGapMs);
+        ({ obs, tPoll } = await pollOnce());
+        state.finalSample = obs.kind;
+        if (tPoll >= state.hardDeadline) return budgetGone(tPoll);
+        say(`final sample${attempt ? ` retry ${attempt}` : ""} at +${Math.round((tPoll - state.startedAt) / 1000)} s — ${obs.kind === "unverified" ? `UNVERIFIED ${obs.detail}` : `${obs.detail} sha ${obs.sha}`}`);
+        d = advance(state, obs, tPoll);
+        if (d.type !== "continue" || d.note !== "unverified") break;
+      }
       if (d.type === "unreachable") return unreachable();
       if (d.type === "needs-confirmation") {
         const c = await confirmMismatch(obs, tPoll);

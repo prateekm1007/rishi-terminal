@@ -535,12 +535,34 @@ describe("(ii) decision logic — injected polls, fake clock", () => {
     expect(r.clock.at()).toBe(START_MS + 120_000);
   });
 
-  it("a final sample that is unverified is reported (finalSample) and does not undo a verified hold", async () => {
+  it("an unverified final sample is RETRIED ~10 s later; the verified retry decides (match → success)", async () => {
+    // served t=40, stable 60 → deadline 100; the sample at 100 times out, the
+    // retry at 110 matches (Codex P2, PR #706: a stable verdict needs a verified
+    // final sample — exit 0 over an unverified one re-opens the last gap).
     const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), timeout(), ok(NEW_SHA)], { stableSeconds: 60 });
     expect(r.result.exitCode).toBe(dv.EXIT.OK);
     expect(r.all).toMatch(/final sample .*UNVERIFIED/);
-    expect(r.summary.finalSample).toBe("unverified");
+    expect(r.all).toMatch(/final sample retry 1/);
+    expect(r.summary.finalSample).toBe("match");
     expect(r.summary.unverified).toBe(1);
+    expect(r.seen.map((t) => (t - START_MS) / 1000)).toEqual([0, 20, 40, 60, 80, 100, 110]);
+  });
+
+  it("three unverified final attempts in a row (~10 s apart) → exit 3, never a stable verdict over an unverified end", async () => {
+    const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), timeout(), timeout(), timeout()], { stableSeconds: 60 });
+    expect(r.result.exitCode).toBe(dv.EXIT.UNREACHABLE);
+    expect(r.all).toContain("ORIGIN UNREACHABLE");
+    expect(r.all).not.toContain("ROLLOUT STABLE");
+    expect(r.summary.unverified).toBe(3);
+    expect(r.seen.map((t) => (t - START_MS) / 1000)).toEqual([0, 20, 40, 60, 80, 100, 110, 120]);
+  });
+
+  it("an unverified final sample then a verified MISMATCH on retry is confirmed like any mismatch → exit 1", async () => {
+    const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), timeout(), ok(OLD_SHA), ok(OLD_SHA), ok(OLD_SHA)], { stableSeconds: 60 });
+    expect(r.result.exitCode).toBe(dv.EXIT.ROLLBACK);
+    expect(r.all).toContain("ROLLBACK DETECTED");
+    expect(r.summary.finalSample).toBe("mismatch");
+    expect(r.clock.at()).toBe(START_MS + 120_000); // retry at 110, differing confirmation at 120
   });
 
   it("every ordinary success ends with a matched final sample AT the deadline — no unobserved interval", async () => {

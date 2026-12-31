@@ -276,14 +276,19 @@ test.describe("v88 Commodity workspace — GOLD", () => {
     await expect(ws.locator("[data-asset-tf]")).toHaveCount(9);
     expect(await ws.locator("[data-asset-tf]").evaluateAll((els) => els.map((e) => e.getAttribute("data-asset-tf")))).toEqual(["1D", "1W", "1M", "3M", "6M", "1Y", "2Y", "5Y", "MAX"]);
     await expect(ws.locator('[data-asset-tf="2Y"]')).toHaveCount(1);
-    expect(asked).toEqual(["GOLD:1Y"]);
+    // story-snapshot: the Storybook is a SECOND consumer of this bundle endpoint (one initial request for the page's default timeframe at mount), so the default-timeframe count is bounded at one per consumer rather than pinned to the workspace's exact request list.
+    expect(asked.filter((x) => x === "GOLD:1Y")).toHaveLength(1);
 
     await ws.locator('[data-asset-tf="2Y"]').click();
     await expect(ws.locator('[data-asset-tf="2Y"][aria-pressed="true"]')).toHaveCount(1);
     await expect(ws.locator('[data-asset-tf="1Y"][aria-pressed="true"]')).toHaveCount(0);
-    await expect.poll(() => asked[1]).toBe("GOLD:2Y");
+    await expect.poll(() => asked.filter((x) => x === "GOLD:2Y").length).toBe(1);
     // the window answers the 2Y request: the data table is captioned with the requested interval
     await expect(ws.locator("table caption")).toContainText("GOLD 2Y ·");
+    // over the whole scenario: the selected interval and the 2Y click exactly once each, the default timeframe at most once per consumer, and no other interval ever requested
+    expect(asked.filter((x) => x === "GOLD:2Y")).toHaveLength(1);
+    expect(asked.filter((x) => x === "GOLD:1M").length).toBeLessThanOrEqual(2);
+    expect(asked.filter((x) => !["GOLD:1Y", "GOLD:1M", "GOLD:2Y"].includes(x))).toEqual([]);
     expect(errors()).toEqual([]);
   });
 

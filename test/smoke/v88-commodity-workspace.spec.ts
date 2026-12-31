@@ -276,6 +276,7 @@ test.describe("v88 Commodity workspace — GOLD", () => {
     await expect(ws.locator("[data-asset-tf]")).toHaveCount(9);
     expect(await ws.locator("[data-asset-tf]").evaluateAll((els) => els.map((e) => e.getAttribute("data-asset-tf")))).toEqual(["1D", "1W", "1M", "3M", "6M", "1Y", "2Y", "5Y", "MAX"]);
     await expect(ws.locator('[data-asset-tf="2Y"]')).toHaveCount(1);
+    // story-snapshot: the Storybook reads the same bundle URL (?tf=1Y here) and the client boundary shares ONE request per URL, so the workspace's exact request list is the page's.
     expect(asked).toEqual(["GOLD:1Y"]);
 
     await ws.locator('[data-asset-tf="2Y"]').click();
@@ -284,6 +285,8 @@ test.describe("v88 Commodity workspace — GOLD", () => {
     await expect.poll(() => asked[1]).toBe("GOLD:2Y");
     // the window answers the 2Y request: the data table is captioned with the requested interval
     await expect(ws.locator("table caption")).toContainText("GOLD 2Y ·");
+    // over the whole scenario the Storybook added no request of its own
+    expect(asked).toEqual(["GOLD:1Y", "GOLD:2Y"]);
     expect(errors()).toEqual([]);
   });
 

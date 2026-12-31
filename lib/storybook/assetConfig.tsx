@@ -16,6 +16,8 @@ import { PERSONA_DISPLAY } from '@/lib/chat/registryDisplay';
 import { CRYPTO_GURUS } from '@/lib/gurus/crypto';
 import { COMMODITY_GURUS } from '@/lib/gurus/commodity';
 import { FOREX_MACRO_RISHIS } from '@/lib/forex/roster';
+import type { Timeframe } from '@/lib/stockDetail/indicatorSeries';
+import { DEFAULT_COMMODITY_TIMEFRAME, isCommodityTimeframe, type CommodityTimeframe } from '@/lib/commodityDetail/constants';
 
 export type StorybookAsset = 'stocks' | 'crypto' | 'forex' | 'commodities' | 'bonds';
 export const STORYBOOK_ASSETS: readonly StorybookAsset[] = ['stocks', 'crypto', 'forex', 'commodities', 'bonds'];
@@ -65,7 +67,11 @@ export const COMPARATIVE: Record<StorybookAsset, { label: string; symbol: string
   bonds: { label: 'IN 10Y', symbol: 'IN10YS', note: 'US vs IN 10Y — bonds carry no instrument history on /api/history, so this series renders the honest empty state' },
 };
 
-/** Extra live symbols each class reads from the SAME /api/prices/batch hook. */
+/** Extra live symbols each class reads from the SAME /api/prices/batch hook —
+ *  OTHER instruments only (the metals legs, the INR crosses, the curve). The
+ *  asset's OWN quote is never one of them for a class with a detail bundle
+ *  (DETAIL_BUNDLE_ASSETS): the batch's regular-market print is a different
+ *  price from the bundle's last daily close, and the Story shows the bundle's. */
 export const LIVE_SYMBOLS: Record<StorybookAsset, readonly string[]> = {
   stocks: [],
   crypto: ['ETH'],
@@ -73,6 +79,35 @@ export const LIVE_SYMBOLS: Record<StorybookAsset, readonly string[]> = {
   commodities: ['GOLD', 'SILVER', 'WTI', 'BRENT'],
   bonds: ['US2Y', 'US5Y', 'US10Y', 'US30Y', 'IN10YS'],
 };
+
+/** story-snapshot (v8.8.4): ONE canonical instrument snapshot per page. The
+ *  classes listed here own a detail bundle, and the Story's quote and 52-week
+ *  range come from THAT bundle — the same GET the page's workspace makes, never
+ *  the prices batch or the 1Y series' min/max. `timeframe` is the workspace's
+ *  own default interval, so the Story's request is the page's initial one (the
+ *  quote and the range are read from the daily series and do not depend on it).
+ *  A class absent here has no bundle and keeps the batch quote. */
+export type DetailBundleSource =
+  | { kind: 'stock'; timeframe: Timeframe }
+  | { kind: 'commodity'; timeframe: CommodityTimeframe };
+export const DETAIL_BUNDLE_ASSETS: Partial<Record<StorybookAsset, DetailBundleSource>> = {
+  // StockDetailWorkspace reads no `?tf=`: it always starts at this default.
+  stocks: { kind: 'stock', timeframe: '1Y' },
+  commodities: { kind: 'commodity', timeframe: DEFAULT_COMMODITY_TIMEFRAME },
+};
+
+/** The interval the Story's ONE bundle request targets — exactly the interval the
+ *  page's workspace requests first, so the two consumers ask for the SAME URL and
+ *  share ONE request (lib/stockDetail/clientBundle, BundleRequestShare). The
+ *  commodity workspace reads `?tf=` (validated; its default otherwise); the stock
+ *  workspace reads no `?tf=`. The quote and the range do not depend on the
+ *  interval. Null for a class without a bundle. */
+export function detailBundleTimeframe(asset: StorybookAsset, tfParam: string | null): Timeframe | CommodityTimeframe | null {
+  const source = DETAIL_BUNDLE_ASSETS[asset];
+  if (!source) return null;
+  // isCommodityTimeframe matches case-insensitively, so the upper-cased value is a valid interval.
+  return source.kind === 'commodity' && isCommodityTimeframe(tfParam) ? (tfParam.toUpperCase() as CommodityTimeframe) : source.timeframe;
+}
 
 export interface DockPersona {
   id: string;

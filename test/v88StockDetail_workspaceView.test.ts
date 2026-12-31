@@ -105,6 +105,7 @@ describe("StockDetailWorkspaceView (ready bundle)", () => {
         source: "nse:equity_l:2026-10-01",
         listedOn: "2004-08-25",
         exchange: "NSE",
+        exchangeSymbol: "TCS",
       },
     });
     expect(withIdentity).toContain("NSE:TCS:INE467B01029");

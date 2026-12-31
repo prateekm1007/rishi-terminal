@@ -31,7 +31,7 @@ import type { ProvenanceState } from "@/lib/lab/metricRegistry";
 import { yahooTickerFromSymbol } from "@/lib/registry/yahooTicker";
 import { isValidSymbolInput, normalizeSymbolInput } from "@/lib/registry/validateInput";
 import { buildInstrumentId, type IdentityStatus } from "@/lib/registry/equityIdentity";
-import { getIdentityRecord } from "@/lib/registry/equityIdentityTable";
+import { identityFieldsFor } from "@/lib/registry/equityIdentityTable";
 import {
   TIMEFRAMES,
   adxSeries,
@@ -101,6 +101,8 @@ export interface InstrumentBlock {
   /** Provenance token for the identity row (e.g. nse:equity_l:2026-10-01). */
   identity_source: string;
   listed_on: string | null;
+  /** The official/exchange symbol bound by the identity (differs from `symbol` for NAME/ALIAS rows); null when unresolved. */
+  exchange_symbol: string | null;
   /** The registry's name for the symbol (never the upstream's long name). */
   company_name: string | null;
   exchange: string | null;
@@ -114,30 +116,31 @@ export interface InstrumentBlock {
 }
 
 /**
- * Canonical identity fields for one requested symbol. The generated identity
- * table is the source; a symbol missing from it fails closed to an
- * UNRESOLVED exchange-scoped id rather than borrowing another instrument's
- * ISIN (C34, C1).
+ * Canonical identity fields for one requested symbol, through the ONE owner
+ * (`identityFieldsFor` in lib/registry/equityIdentityTable). The instrument id
+ * uses the identity table's exchange only: an UNRESOLVED identity never borrows
+ * the seed registry's venue (the page and the bundle used to disagree here).
  */
-function instrumentIdentityFields(symbol: string, exchange: string | null): Pick<
+function instrumentIdentityFields(symbol: string): Pick<
   InstrumentBlock,
-  "instrument_id" | "isin" | "identity_status" | "identity_source" | "listed_on"
+  "instrument_id" | "isin" | "identity_status" | "identity_source" | "listed_on" | "exchange_symbol"
 > {
-  const identity = getIdentityRecord(symbol);
-  const ex = exchange ?? identity?.exchange ?? "NSE";
-  const isin = identity?.isin ?? null;
+  const f = identityFieldsFor(symbol);
   return {
-    instrument_id: buildInstrumentId(ex, symbol, isin),
-    isin,
-    identity_status: identity?.status ?? "UNRESOLVED",
-    identity_source: identity?.source ?? "seed:placeholder",
-    listed_on: identity?.listedOn ?? null,
+    instrument_id: f?.instrumentId ?? buildInstrumentId("", symbol.toUpperCase(), null),
+    isin: f?.isin ?? null,
+    identity_status: f?.status ?? "UNRESOLVED",
+    identity_source: f?.source ?? "seed:placeholder",
+    listed_on: f?.listedOn ?? null,
+    exchange_symbol: f?.exchangeSymbol ?? null,
   };
 }
 
 export interface QuoteBlock {
   symbol: string;
   status: ProvenanceState;
+  /** The provider the quote's series came from (the daily series' source) — never typed into a component. */
+  source: "yahoo" | null;
   unavailable_reason?: UnavailableReason;
   observed_at: number | null;
   ltp: number | null;
@@ -293,10 +296,10 @@ function unavailableBundle(args: {
         exchange: exchangeOrNull(registry?.exchange),
         currency: null,
         instrument_type: null,
-        ...instrumentIdentityFields(symbol, exchangeOrNull(registry?.exchange)),
+        ...instrumentIdentityFields(symbol),
         identifiers: { symbol, yahoo_symbol: args.yahooSymbol, yahoo_meta_symbol: null },
       },
-      quote: { ...base, observed_at: null, ...nullQuote, limitations: [`unavailable: ${reason}`] },
+      quote: { ...base, source: null, observed_at: null, ...nullQuote, limitations: [`unavailable: ${reason}`] },
       range: {
         ...base, low_52w: null, high_52w: null, as_of: null, bars_used: 0,
         adjustment_basis: "unadjusted", range_position_pct: null,
@@ -450,7 +453,7 @@ export async function buildStockDetailBundle(args: {
       exchange,
       currency: daily.provider_meta?.currency ?? null,
       instrument_type: daily.provider_meta?.instrument_type ?? null,
-      ...instrumentIdentityFields(symbol, exchange),
+      ...instrumentIdentityFields(symbol),
       identifiers: {
         symbol,
         yahoo_symbol: yahooSymbol,
@@ -458,7 +461,7 @@ export async function buildStockDetailBundle(args: {
       },
     },
     quote: {
-      symbol, status: quoteStatus, observed_at: quoteObservedAt, ...quote, limitations: quoteLimitations,
+      symbol, status: quoteStatus, source: daily.source, observed_at: quoteObservedAt, ...quote, limitations: quoteLimitations,
     },
     range: {
       symbol, status: daily.status, low_52w: range.low_52w, high_52w: range.high_52w, as_of: range.as_of,

@@ -253,7 +253,8 @@ describe("V88 bundle — positive snapshot (one symbol, one series)", () => {
       identity_status: "OFFICIAL",
       identity_source: "nse:equity_l:2026-10-01",
       listed_on: "2004-08-25",
-      identifiers: { symbol: "TCS", yahoo_symbol: "TCS.NS", yahoo_meta_symbol: "TCS.NS" },
+      exchange_symbol: "TCS",
+      identifiers: { symbol: "TCS", yahoo_symbol: "TCS.NS", yahoo_meta_symbol: "TCS.NS" }
     });
   });
 

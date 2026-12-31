@@ -335,14 +335,20 @@ export function buildIdentityRecords(
     if (symbols.length < 2) continue;
     const ranked = symbols
       .map((symbol) => ({ symbol, rank: confidence[records[symbol]!.status] }))
-      .sort((a, b) => b.rank - a.rank || a.symbol.localeCompare(b.symbol));
-    const winner = ranked[0]!.symbol;
-    for (const { symbol } of ranked.slice(1)) {
+      .sort((a, b) => b.rank - a.rank || (a.symbol < b.symbol ? -1 : a.symbol > b.symbol ? 1 : 0));
+    // v88eqid2: only a STRICTLY higher confidence may keep the ISIN. Two bindings
+    // at the same confidence are equally unproven — both are downgraded; there is
+    // no alphabetical "winner" (independent review finding on #684).
+    const keep = ranked.filter((r) => r.rank > (ranked[1]?.rank ?? -1)).map((r) => r.symbol);
+    for (const { symbol } of ranked) {
+      if (keep.includes(symbol)) continue;
       const weak = records[symbol]!;
       const previousStatus = weak.status;
       weak.limitations = [
         ...weak.limitations,
-        `identity collision: ISIN ${isin} is authoritatively bound to ${winner}; the weaker ${previousStatus} binding was downgraded to UNRESOLVED rather than sharing the identity`,
+        keep.length === 0
+          ? `identity collision: ISIN ${isin} is claimed by ${symbols.join(", ")} at equal confidence — none is authoritatively bound, so all were downgraded to UNRESOLVED rather than sharing the identity`
+          : `identity collision: ISIN ${isin} is authoritatively bound to ${keep.join(", ")}; the weaker ${previousStatus} binding was downgraded to UNRESOLVED rather than sharing the identity`,
       ];
       weak.isin = null;
       weak.exchangeSymbol = null;

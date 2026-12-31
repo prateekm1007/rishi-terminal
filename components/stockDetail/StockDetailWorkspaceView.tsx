@@ -46,6 +46,8 @@ export interface WorkspaceIdentity {
   source: string;
   listedOn: string | null;
   exchange: string | null;
+  /** The official/exchange symbol the identity bound; null when unresolved. */
+  exchangeSymbol: string | null;
 }
 
 export interface StockDetailWorkspaceViewProps {
@@ -127,6 +129,7 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
         isin: bundle.instrument.isin,
         status: bundle.instrument.identity_status,
         source: bundle.instrument.identity_source,
+        exchangeSymbol: bundle.instrument.exchange_symbol ?? null,
         listedOn: bundle.instrument.listed_on,
         exchange: bundle.instrument.exchange,
       }
@@ -250,6 +253,9 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
             <p className="sdw-sub" data-testid="sdw-identity-line">
               <code>{identityView.instrumentId}</code>
               {identityView.isin ? <> · ISIN {identityView.isin}</> : null}
+              {identityView.exchangeSymbol && identityView.exchangeSymbol !== symbol ? (
+                <> · official symbol <span data-testid="sdw-exchange-symbol">{identityView.exchangeSymbol}</span></>
+              ) : null}
               {" · "}
               <span data-testid="sdw-identity-status">{identityView.status}</span>
             </p>
@@ -283,12 +289,12 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
         {quote && (
           <div className="sdw-quotebox">
             <div className="sdw-price">{fmt2(quote.ltp)}</div>
-            <div className={quote.absolute_change !== null && quote.absolute_change < 0 ? "sdw-change sdw-down" : "sdw-change sdw-up"}>
+            <div data-testid="sdw-change" className={quote.absolute_change === null ? "sdw-change sdw-flat" : quote.absolute_change < 0 ? "sdw-change sdw-down" : "sdw-change sdw-up"}>
               {fmtSigned2(quote.absolute_change)} ({fmtSignedPct(quote.percentage_change)})
             </div>
             <div className="sdw-basis">
-              <span className="sdw-chip">{quote.status}</span> Last daily close · delayed snapshot (Yahoo
-              Finance chart API)
+              <span className="sdw-chip">{quote.status}</span> Last daily close · delayed snapshot
+              {quote.source ? <> · <span data-testid="sdw-quote-source">{quote.source}</span></> : null}
             </div>
           </div>
         )}
@@ -544,6 +550,7 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
               <div><dt>Instrument ID</dt><dd><code>{drawer.identity.instrumentId}</code></dd></div>
               <div><dt>ISIN</dt><dd>{drawer.identity.isin ?? "Unavailable — identity unconfirmed"}</dd></div>
               <div><dt>Exchange</dt><dd>{drawer.identity.exchange ?? "—"}</dd></div>
+              <div><dt>Exchange symbol</dt><dd>{drawer.identity.exchangeSymbol ?? "—"}</dd></div>
               <div><dt>Identity status</dt><dd>{drawer.identity.status}</dd></div>
               <div><dt>Listed</dt><dd>{drawer.identity.listedOn ?? "—"}</dd></div>
               <div><dt>Source</dt><dd><code>{drawer.identity.source}</code></dd></div>

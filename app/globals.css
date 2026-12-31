@@ -2425,6 +2425,8 @@ html[data-theme="emerald-dark"] .home-news-source { border-color: #7C8BA0; }
 .sdw-change { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .sdw-up { color: var(--accent); }
 .sdw-down { color: var(--neg-fg); }
+/* v88eqid2: a null change is neutral — never the up colour (rule 16) */
+.sdw-flat { color: var(--text-secondary); }
 .sdw-basis { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 .sdw-chip { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .4px; border: 1px solid var(--accent-border); color: var(--accent); background: var(--accent-bg); border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
 .sdw-chip-off { border-color: var(--border-subtle); color: var(--text-muted); background: transparent; }

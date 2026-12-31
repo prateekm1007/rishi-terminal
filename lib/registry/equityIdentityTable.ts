@@ -10,7 +10,9 @@ import "server-only";
 import tableRaw from "./equityIdentity.generated.json";
 import {
   buildCanonicalRegistry,
+  buildInstrumentId,
   type CanonicalRegistry,
+  type IdentityStatus,
   type EquityIdentityInput,
 } from "./equityIdentity";
 import type { IdentityTableFile, IdentityTableRecord } from "./equityIdentityBuild";
@@ -23,6 +25,38 @@ export const IDENTITY_TABLE_SOURCE = table.source;
 export function getIdentityRecord(symbol: string): IdentityTableRecord | null {
   if (!symbol) return null;
   return table.records[symbol.toUpperCase()] ?? null;
+}
+
+export interface IdentityFields {
+  /** `EXCHANGE:SYMBOL:ISIN` — the exchange is the identity table's; an unresolved identity gets no venue (`UNKNOWN:`). */
+  instrumentId: string;
+  isin: string | null;
+  status: IdentityStatus;
+  source: string;
+  listedOn: string | null;
+  exchange: string | null;
+  /** The official/exchange symbol the identity bound (differs from the app symbol for NAME/ALIAS rows). */
+  exchangeSymbol: string | null;
+}
+
+/** The canonical identity fields for one app symbol, or null when the symbol is not in the generated table.
+ *  ONE owner (rule 14): the stock page's server identity prop and the stock-detail bundle both read it, so a symbol can never carry two different ids. */
+export function identityFieldsFor(symbol: string): IdentityFields | null {
+  const r = getIdentityRecord(symbol);
+  if (!r) return null;
+  // An UNRESOLVED row still carries the seed registry's venue for the resolver,
+  // but it is not a verified listing: it claims no venue in the id or to clients.
+  const resolved = r.status !== "UNRESOLVED";
+  const exchange = resolved ? r.exchange : null;
+  return {
+    instrumentId: buildInstrumentId(exchange ?? "", symbol.toUpperCase(), r.isin),
+    isin: r.isin,
+    status: r.status,
+    source: r.source,
+    listedOn: r.listedOn,
+    exchange,
+    exchangeSymbol: resolved ? r.exchangeSymbol : null,
+  };
 }
 
 let cachedRegistry: CanonicalRegistry | null = null;

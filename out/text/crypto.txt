@@ -1,0 +1,220 @@
+▣
+CACHED
+LAST OBSERVED MARKET DATA
+NIFTY 50
+25,089.25
+▲ 0.04%
+Yahoo Finance · Thu 31 Dec, 11:46 IST
+SENSEX
+81,560.47
+▲ 0.02%
+Yahoo Finance · Thu 31 Dec, 11:31 IST
+BANK NIFTY
+62,343.85
+▼ 0.49%
+Yahoo Finance · Thu 31 Dec, 11:46 IST
+SPX
+7,331.44
+▼ 0.84%
+Yahoo Finance · Thu 31 Dec, 03:01 IST
+DJI
+49,962.51
+▼ 0.98%
+Yahoo Finance · Thu 31 Dec, 03:02 IST
+IXIC
+24,729.82
+▼ 0.83%
+Yahoo Finance · Thu 31 Dec, 03:45 IST
+DAX
+26,585.06
+▲ 0.34%
+Yahoo Finance · Wed 30 Dec, 22:30 IST
+FTSE
+10,948.63
+▲ 0.03%
+Yahoo Finance · Wed 30 Dec, 22:05 IST
+HSI
+22,773.48
+▲ 0.22%
+Yahoo Finance · Thu 31 Dec, 09:38 IST
+BTC
+$51,355.37
+▲ 5.52%
+CoinMarketCap · Thu 31 Dec, 11:31 IST
+ETH
+$1,652.91
+▲ 4.90%
+CoinMarketCap · Thu 31 Dec, 11:31 IST
+GOLD
+$3,576.1
+▲ 0.33%
+Yahoo Finance · Thu 31 Dec, 11:34 IST
+SILVER
+$42.16
+▲ 1.66%
+Yahoo Finance · Thu 31 Dec, 11:34 IST
+WTI
+$79.39
+▲ 0.58%
+Yahoo Finance · Thu 31 Dec, 11:34 IST
+SOL
+$61.26
+▲ 1.84%
+CoinMarketCap · Thu 31 Dec, 11:31 IST
+‹
+›
+R
+Rishi Terminal
+Today
+Markets
+Stocks
+Commodities
+Bonds
+Portfolio Lab
+News
+Alerts
+Rishis
+/
+EN
+▼
+Dark
+Emerald
+Ask Rishi
+Account ▾
+Rishi Terminal / Markets
+Overview
+Macro Regime
+Sector Rotation
+Evidence
+Currency
+Daily Brief
+Breadth
+Block Deals
+World Markets
+Crypto
+Forex
+RISHI TERMINAL > CRYPTO
+Crypto Markets
+
+Digital assets analyzed through Satoshi Bodhi, Vitalik Veda, and Michael Saylor philosophies.
+
+● CACHED 12/12
+Observed 6:15:01 am
+TOTAL MARKET CAP
+CACHED
+$1.84T
+24H VOLUME
+CACHED
+$606B
+AVG RSI
+CACHED
+50.7
+SENTIMENT
+CACHED
+Extreme Fear
+BTC DOMINANCE
+CACHED
+56.01%
+FEAR & GREED
+CACHED
+19
+CRYPTO FEAR AND GREED INDEX
+CACHED
+19 Extreme Fear
+Yesterday: 10
+Last Week: 13
+Last Month: 12
+Extreme Fear (0)
+Neutral (50)
+Extreme Greed (100)
+ALL CRYPTO ASSETS - CLICK TO EXPLORE
+All
+Layer 1
+DeFi
+Exchange Token
+Layer 2
+Oracle
+ASSET	PRICE	CHANGE 24H	MARKET CAP	VOLUME 24H
+
+₿ BTC
+Bitcoin
+	$51,355.37 CACHED	+5.52%	$1.03T	$27.2B CACHED
+
+⟠ ETH
+Ethereum
+	$1,652.91 CACHED	+4.90%	$201.6B	$9.3B CACHED
+
+🔶 BNB
+Binance Coin
+	$477.83 CACHED	+3.93%	$62.7B	$786.6M CACHED
+
+◎ SOL
+Solana
+	$61.26 CACHED	+1.84%	$36.5B	$2.1B CACHED
+
+₳ ADA
+Cardano
+	$0.13 CACHED	+3.88%	$4.8B	$343.5M CACHED
+
+🔺 AVAX
+Avalanche
+	$5.75 CACHED	+3.09%	$2.6B	$121.6M CACHED
+
+⬤ DOT
+Polkadot
+	$0.55 CACHED	+2.96%	$941.5M	$58.5M CACHED
+
+⬡ POL
+Polygon
+	$0.06 CACHED	+4.02%	$607.3M	$55.1M CACHED
+
+🔗 LINK
+Chainlink
+	$7.83 CACHED	+4.36%	$6.1B	$163.8M CACHED
+
+🦄 UNI
+Uniswap
+	$4.98 CACHED	+7.49%	$3.1B	$343.2M CACHED
+
+👻 AAVE
+Aave
+	$98.13 CACHED	+7.24%	$1.5B	$138.5M CACHED
+
+🏦 SKY
+Sky (formerly Maker)
+	$0.04 CACHED	+1.69%	$1B	$22.2M CACHED
+CRYPTO PHILOSOPHERS
+Heuristic reference — static reference inputs, not a verdict
+Source: Rishi Terminal static reference dataset · Attribution: Rishi Terminal — compile-time reference inputs, not a market-data provider feed · As of: — no provable capture date for the static reference inputs
+BTC
+Satoshi Bodhi
+SIMULATED PERSONA
+Sound-money maximalist framework. Bitcoin as a store of value, decentralization above all else.
+—
+Heuristic reference — static reference inputs, not a verdict
+ETH
+Vitalik Veda
+SIMULATED PERSONA
+Protocol-fundamentalist framework. Ethereum as a world computer; the scalability-security-decentralization trilemma.
+—
+Heuristic reference — static reference inputs, not a verdict
+MS
+Michael Saylor
+SIMULATED PERSONA
+Corporate-treasury framework. Bitcoin as digital property; the MicroStrategy balance-sheet strategy popularized the template.
+—
+Heuristic reference — static reference inputs, not a verdict
+⚠️
+IMPORTANT DISCLAIMER
+
+NOT INVESTMENT ADVICE. Rishi Terminal is an educational research platform. All data, scores, AI insights, and analysis are for informational purposes only and do not constitute financial, investment, legal, or tax advice.
+
+PAST PERFORMANCE ≠ FUTURE RESULTS. All stock scores, fundamentals, and technical indicators shown are algorithmic opinions — not buy/sell recommendations. Markets carry risk of capital loss.
+
+DATA SOURCES. Crypto: CoinMarketCap quotes where labelled LIVE or CACHED (the per-row chip states freshness); analytics are static reference — illustrative.Data may be delayed or incomplete. Always verify from official exchange sources before making decisions. Consult a SEBI-registered financial advisor.
+
+I UNDERSTAND — CONTINUE TO TERMINAL
+
+By continuing you confirm this is for educational use only.
+
+⚠️ NOT INVESTMENT ADVICE · Educational research tool only. Crypto: CoinMarketCap quotes where labelled LIVE or CACHED (the per-row chip states freshness); analytics are static reference — illustrative. · Past performance ≠ future results. · Consult a SEBI-registered advisor before investing. · Full Disclaimer

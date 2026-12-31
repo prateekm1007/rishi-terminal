@@ -1,0 +1,403 @@
+▣
+CACHED
+LAST OBSERVED MARKET DATA
+NIFTY 50
+25,087.75
+▲ 0.04%
+Yahoo Finance · Thu 31 Dec, 11:48 IST
+SENSEX
+81,577.36
+▲ 0.04%
+Yahoo Finance · Thu 31 Dec, 11:33 IST
+BANK NIFTY
+62,361.95
+▼ 0.47%
+Yahoo Finance · Thu 31 Dec, 11:48 IST
+SPX
+7,331.44
+▼ 0.84%
+Yahoo Finance · Thu 31 Dec, 03:01 IST
+DJI
+49,962.51
+▼ 0.98%
+Yahoo Finance · Thu 31 Dec, 03:02 IST
+IXIC
+24,729.82
+▼ 0.83%
+Yahoo Finance · Thu 31 Dec, 03:45 IST
+DAX
+26,585.06
+▲ 0.34%
+Yahoo Finance · Wed 30 Dec, 22:30 IST
+FTSE
+10,948.63
+▲ 0.03%
+Yahoo Finance · Wed 30 Dec, 22:05 IST
+HSI
+22,773.48
+▲ 0.22%
+Yahoo Finance · Thu 31 Dec, 09:38 IST
+BTC
+$51,213.75
+▲ 5.08%
+CoinMarketCap · Thu 31 Dec, 11:46 IST
+ETH
+$1,650.05
+▲ 4.56%
+CoinMarketCap · Thu 31 Dec, 11:46 IST
+GOLD
+$3,576.1
+▲ 0.33%
+Yahoo Finance · Thu 31 Dec, 11:34 IST
+SILVER
+$42.16
+▲ 1.66%
+Yahoo Finance · Thu 31 Dec, 11:34 IST
+WTI
+$79.39
+▲ 0.58%
+Yahoo Finance · Thu 31 Dec, 11:34 IST
+SOL
+$61.3
+▲ 1.81%
+CoinMarketCap · Thu 31 Dec, 11:46 IST
+‹
+›
+R
+Rishi Terminal
+Today
+Markets
+Stocks
+Commodities
+Bonds
+Portfolio Lab
+News
+Alerts
+Rishis
+/
+EN
+▼
+Dark
+Emerald
+Ask Rishi
+Account ▾
+Rishi Terminal / Commodities
+Instruments
+RISHI TERMINAL > COMMODITIES
+Commodity Markets
+
+Jim Rogers, Rick Rule, Daniel Yergin - supercycles, precious metals, and energy geopolitics.
+
+Partially live • Observed 6:04:59 am
+COMMODITIES
+17
+Global Markets
+LIVE 9/17
+GOLD (XAU/USD)
+CACHED
+$3,576.10
++0.33%
+SILVER (XAG/USD)
+CACHED
+$42.16
++1.66%
+WTI CRUDE
+CACHED
+$79.39
++0.58%
+BRENT CRUDE
+LIVE
+$87.54
++0.41%
+ALL
+PRECIOUS METALS
+ENERGY
+BASE METALS
+AGRICULTURE
+MCX INDIA
+🥇
+Gold
+GOLD • Precious Metals • USD / troy oz
+—
+No Verdict
+$3,576.10
+CACHED
++0.33%
+RISHI SCORES
+SIMULATED PERSONA
+JI
+—
+RI
+—
+DA
+—
+🥈
+Silver
+SILVER • Precious Metals • USD / troy oz
+—
+No Verdict
+$42.16
+CACHED
++1.66%
+RISHI SCORES
+SIMULATED PERSONA
+JI
+—
+RI
+—
+DA
+—
+⚪
+Platinum
+PLATINUM • Precious Metals • USD / troy oz
+—
+No Verdict
+$1,429.00
+LIVE
++2.91%
+RISHI SCORES
+SIMULATED PERSONA
+JI
+—
+RI
+—
+DA
+—
+⚫
+Palladium
+PALLADIUM • Precious Metals • USD / troy oz
+—
+No Verdict
+$922.50
+LIVE
+-0.04%
+RISHI SCORES
+SIMULATED PERSONA
+JI
+—
+RI
+—
+DA
+—
+🛢️
+Crude Oil WTI
+WTI • Energy • USD / bbl
+—
+No Verdict
+$79.39
+CACHED
++0.58%
+RISHI SCORES
+SIMULATED PERSONA
+JI
+—
+RI
+—
+DA
+—
+🛢️
+Brent Crude
+BRENT • Energy • USD / bbl
+—
+No Verdict
+$87.54
+LIVE
++0.41%
+RISHI SCORES
+SIMULATED PERSONA
+JI
+—
+RI
+—
+DA
+—
+🔥
+Natural Gas
+NATGAS • Energy • USD / MMBtu
+—
+No Verdict
+$2.75
+LIVE
+-0.54%
+RISHI SCORES
+SIMULATED PERSONA
+JI
+—
+RI
+—
+DA
+—
+🔶
+Copper
+COPPER • Base Metals • USD / lb
+—
+No Verdict
+$6.31
+LIVE
++16.14%
+RISHI SCORES
+SIMULATED PERSONA
+JI
+—
+RI
+—
+DA
+—
+🟡
+Aluminum
+ALUMINUM • Base Metals • USD / ton
+—
+No Verdict
+$2,571.00
+LIVE
+-0.44%
+RISHI SCORES
+SIMULATED PERSONA
+JI
+—
+RI
+—
+DA
+—
+⬛
+Zinc
+ZINC • Base Metals • USD / ton
+—
+No Verdict
+—
+UNAVAILABLE
+—
+RISHI SCORES
+SIMULATED PERSONA
+JI
+—
+RI
+—
+DA
+—
+🌾
+Wheat
+WHEAT • Agriculture • USD / bu
+—
+No Verdict
+$5.52
+LIVE
++0.68%
+RISHI SCORES
+SIMULATED PERSONA
+JI
+—
+RI
+—
+DA
+—
+🌽
+Corn
+CORN • Agriculture • USD / bu
+—
+No Verdict
+$4.44
+LIVE
+-0.34%
+RISHI SCORES
+SIMULATED PERSONA
+JI
+—
+RI
+—
+DA
+—
+🫘
+Soybeans
+SOYBEAN • Agriculture • USD / bu
+—
+No Verdict
+$12.69
+LIVE
++0.57%
+RISHI SCORES
+SIMULATED PERSONA
+JI
+—
+RI
+—
+DA
+—
+☁️
+Cotton
+COTTON • Agriculture • USD / lb
+—
+No Verdict
+—
+UNAVAILABLE
+—
+RISHI SCORES
+SIMULATED PERSONA
+JI
+—
+RI
+—
+DA
+—
+🥇
+Gold MCX
+GOLDMCX • MCX India • INR / 10g
+—
+No Verdict
+₹107,796.44
+DERIVED
+—
+RISHI SCORES
+SIMULATED PERSONA
+JI
+—
+RI
+—
+DA
+—
+🥈
+Silver MCX
+SILVERMCX • MCX India • INR / kg
+—
+No Verdict
+₹127,085.31
+DERIVED
+—
+RISHI SCORES
+SIMULATED PERSONA
+JI
+—
+RI
+—
+DA
+—
+🛢️
+Crude Oil MCX
+CRUDEOILMCX • MCX India • INR / bbl
+—
+No Verdict
+₹7,443.37
+DERIVED
+—
+RISHI SCORES
+SIMULATED PERSONA
+JI
+—
+RI
+—
+DA
+—
+⚠️
+IMPORTANT DISCLAIMER
+
+NOT INVESTMENT ADVICE. Rishi Terminal is an educational research platform. All data, scores, AI insights, and analysis are for informational purposes only and do not constitute financial, investment, legal, or tax advice.
+
+PAST PERFORMANCE ≠ FUTURE RESULTS. All stock scores, fundamentals, and technical indicators shown are algorithmic opinions — not buy/sell recommendations. Markets carry risk of capital loss.
+
+DATA SOURCES. Commodities: quotes labelled LIVE or CACHED where observed; rows labelled REFERENCE are a static dataset — illustrative, not current.Data may be delayed or incomplete. Always verify from official exchange sources before making decisions. Consult a SEBI-registered financial advisor.
+
+I UNDERSTAND — CONTINUE TO TERMINAL
+
+By continuing you confirm this is for educational use only.
+
+⚠️ NOT INVESTMENT ADVICE · Educational research tool only. Commodities: quotes labelled LIVE or CACHED where observed; rows labelled REFERENCE are a static dataset — illustrative, not current. · Past performance ≠ future results. · Consult a SEBI-registered advisor before investing. · Full Disclaimer

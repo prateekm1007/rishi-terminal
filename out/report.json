@@ -1,0 +1,3221 @@
+{
+ "start": "2026-12-31T05:48:11.868Z",
+ "pages": {
+  "/": {
+   "console": [],
+   "errors": [],
+   "bad": [],
+   "clicks": [
+    [
+     "‹",
+     "disabled"
+    ],
+    [
+     "›",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "EN ▼",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Dark",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Emerald",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Ask Rishi",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Account ▾",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Ask Rishi ↵",
+     "disabled"
+    ],
+    [
+     "HINDCOPPER +8.05%",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Explain: NIFTY 50 ▲ 0.12%",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Stress-test my book",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Compare Stocks",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Open Portfolio Lab →",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Hayek",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Friedman",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Keynes",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "📡 Economy Plus Macro regime & rotation",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "⚖️ Compare Side-by-side analysis",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "I UNDERSTAND — CONTINUE TO TERMINAL",
+     "changed"
+    ],
+    [
+     "Full Disclaimer",
+     "gone"
+    ]
+   ],
+   "ms": 5076,
+   "status": 200,
+   "final": "/",
+   "title": "Rishi Terminal - Sacred Investment Intelligence",
+   "h": [
+    "H1 Today",
+    "H2 Your book",
+    "H2 India Benchmarks",
+    "H2 Market Mood",
+    "H2 US Treasury Yield Curve",
+    "H2 World Markets",
+    "H2 Global Multi-Asset Desk",
+    "H2 Important moves",
+    "H3 Today Top 5 Winners",
+    "H3 Today Top 5 Losers",
+    "H3 Today Top 5 Movers",
+    "H2 News drivers",
+    "H2 News",
+    "H2 Economist Lens",
+    "H2 ₿ Cryptocurrency",
+    "H2 🌐 All Markets",
+    "H2 🧘 21 Legendary Investors",
+    "H2 IMPORTANT DISCLAIMER"
+   ],
+   "links": [
+    "/",
+    "/pulse",
+    "/stocks",
+    "/commodities",
+    "/bonds",
+    "/lab",
+    "/news",
+    "/alerts",
+    "/rishis",
+    "/lab?tab=compare",
+    "/lab?tab=holdings",
+    "/pulse/markets",
+    "/crypto",
+    "/stock/HINDALCO",
+    "/stock/BSE",
+    "/stock/TCS",
+    "/stock/TATACONSUM",
+    "/stock/SHRIRAMFIN",
+    "/stock/ULTRACEMCO",
+    "/stock/SUNPHARMA",
+    "/stock/BAJFINANCE",
+    "/stock/ONGC",
+    "/stock/TFCILTD",
+    "/stock/KANORICHEM",
+    "/stock/HINDCOPPER",
+    "/stock/POLYCAB",
+    "/stock/DBL",
+    "/chat?q=Last%20dividend%20stock%20record%20date%20of%202026%3A%20IRCON%2C%20RVNL%20-%20Check%20amount%2C%20payout%20timeline",
+    "/chat?q=Trump%20imposes%2015%25%20tariff%20on%20refined%20copper%20imports%20from%20January%201",
+    "/chat?q=Bitcoin%20dev%20stands%20by%20Waystone%20compromise%20despite%20NSA%20warning",
+    "/chat?q=MCX%20copper%20rate%20today%3A%20Prices%20up%207%25%20per%20kg%20after%20Donald%20Trump's%20fresh%20tariff%20announcement%20-%20What%20investors%20should%20know",
+    "/chat?q=U.S.%20stock%20futures%20tick%20down%20after%20Wall%20Street%E2%80%99s%20third%20straight%20decline",
+    "/methodology",
+    "/crypto/BTC",
+    "/crypto/ETH",
+    "/crypto/SOL",
+    "/crypto/BNB",
+    "/forex",
+    "/pulse?tab=macro"
+   ],
+   "controls": 20
+  },
+  "/stocks": {
+   "console": [],
+   "errors": [],
+   "bad": [],
+   "clicks": [
+    [
+     "‹",
+     "disabled"
+    ],
+    [
+     "›",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "EN ▼",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Dark",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Emerald",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Ask Rishi",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Account ▾",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Compare",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "All Stocks",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "🦁 Jhunjhunwala Mode",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "🧘 Damani Mode",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "🎩 Buffett Mode",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "📘 Graham Mode",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "🚀 Lynch Mode",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "💊 Pharma Deterioration Mode",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "⚠️ Growth Trap Mode",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "💎 Smallcap Gem Mode",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Expression",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Natural language",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "RUN QUERY",
+     "disabled"
+    ],
+    [
+     "pe > 0 and roe > 15",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "sector = \"Banking\" and de < 1",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "consensus is not null and consensus >= 75",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "mktcap > 10000 and revcagr > 10",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "All",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Seeded",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Live",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Symbol",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "P/E",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Rishi",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Rishi",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ]
+   ],
+   "ms": 12936,
+   "status": 200,
+   "final": "/stocks",
+   "title": "Stocks — India equities | Rishi Terminal",
+   "h": [
+    "H1 Stocks",
+    "H2 IMPORTANT DISCLAIMER"
+   ],
+   "links": [
+    "/",
+    "/pulse",
+    "/stocks",
+    "/commodities",
+    "/bonds",
+    "/lab",
+    "/news",
+    "/alerts",
+    "/rishis",
+    "/lab?tab=compare",
+    "/stock/360ONE",
+    "/stock/3MINDIA",
+    "/stock/5PAISA",
+    "/stock/AARTIDRUGS",
+    "/stock/AARTIIND",
+    "/stock/AAVAS",
+    "/stock/ABB",
+    "/stock/ABBOTINDIA",
+    "/stock/ABCL",
+    "/stock/ABFRL",
+    "/stock/ABSLAMC",
+    "/stock/ACC",
+    "/stock/ADANIENT",
+    "/stock/ADANIGREEN",
+    "/stock/ADANIPORTS",
+    "/stock/ADANIPOWER",
+    "/stock/ADANITRANS",
+    "/stock/ADVENZYMES",
+    "/stock/AEGISLOG",
+    "/stock/AETHER",
+    "/stock/AFFLE",
+    "/stock/AHLUCONT",
+    "/stock/AIAENG",
+    "/stock/AJANTPHARM",
+    "/stock/AJMERA",
+    "/stock/AKZOINDIA",
+    "/stock/ALEMBICLTD",
+    "/stock/ALKALI",
+    "/stock/ALKEM",
+    "/stock/ALKYLAMINE",
+    "/stock/ALLCARGO",
+    "/stock/ALLSEC",
+    "/stock/AMARAJABAT",
+    "/stock/AMBER",
+    "/stock/AMBUJACEM",
+    "/stock/ANANDRATHI",
+    "/stock/ANANTRAJ",
+    "/stock/ANDHRAPET",
+    "/stock/ANGELONE",
+    "/stock/ANURAS",
+    "/stock/APARINDS",
+    "/stock/APEX",
+    "/stock/APLAPOLLO",
+    "/stock/APLLTD",
+    "/stock/APOLLOHOSP",
+    "/stock/APOLLOPIPE",
+    "/stock/APOLLOTYRE",
+    "/stock/APTUS",
+    "/stock/ARMANFIN",
+    "/stock/AROHAN",
+    "/stocks?page=2",
+    "/stocks?page=3",
+    "/stocks?page=4",
+    "/stocks?page=5",
+    "/stocks?page=6",
+    "/stocks?page=7",
+    "/stocks?page=8",
+    "/stocks?page=9",
+    "/stocks?page=10",
+    "/stocks?page=11",
+    "/stocks?page=12",
+    "/stocks?page=13",
+    "/stocks?page=14",
+    "/stocks?page=15",
+    "/stocks?page=16",
+    "/stocks?page=17",
+    "/stocks?page=18"
+   ],
+   "controls": 82
+  },
+  "/stock/RELIANCE": {
+   "console": [
+    "Failed to load resource: the server responded with a status of 503 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 502 ()",
+    "Failed to load resource: the server responded with a status of 502 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "[LivePriceWidget] fetch error: Error: API error\n    at https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/_next/static/chunks/3expyu0rant-n.js:1:4298"
+   ],
+   "errors": [
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided"
+   ],
+   "bad": [
+    "503 /api/stock-detail/RELIANCE?tf=1Y",
+    "429 /api/fundamentals?type=quarterly&symbol=RELIANCE",
+    "429 /api/history?symbol=NIFTY50&tf=1M",
+    "429 /api/history?symbol=RELIANCE&tf=1M",
+    "429 /api/fundamentals?symbol=RELIANCE&type=quarterly",
+    "429 /api/prices/batch",
+    "429 /api/history?symbol=RELIANCE&tf=1Y",
+    "502 /api/history?symbol=RELIANCE&tf=1M",
+    "502 /api/history?symbol=RELIANCE&tf=1Y",
+    "429 /api/prices/batch",
+    "429 /api/prices/batch",
+    "429 /api/prices/batch",
+    "429 /api/fundamentals?type=quarterly&symbol=RELIANCE",
+    "429 /api/fundamentals?symbol=RELIANCE&type=shareholding",
+    "429 /api/prices/batch",
+    "429 /api/fundamentals?type=shareholding&symbol=RELIANCE",
+    "429 /api/history?symbol=NIFTY50&tf=1M",
+    "429 /api/fundamentals?symbol=RELIANCE&type=quarterly",
+    "429 /api/prices/batch",
+    "429 /api/prices/batch"
+   ],
+   "clicks": [
+    [
+     "‹",
+     "disabled"
+    ],
+    [
+     "›",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "EN ▼",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Dark",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Emerald",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Ask Rishi",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Account ▾",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1. Chart",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "2. Fundamentals",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "3. Financials",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "4. Shareholding",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "5. Peers",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "6. Rishi Wisdom",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "7. Evidence & Filings",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "8. Research Chat",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "9. Story",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1D",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1W",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1M",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "3M",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "6M",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1Y",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "3Y",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "5Y",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "MAX",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Candles",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Area",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Volume",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "SMA 20",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Bollinger (20, 2)",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "VWAP (first visible bar)",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Support / Resistance",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "‹",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "›",
+     "disabled"
+    ],
+    [
+     "Latest bar",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Accessible chart data table (53 visible bars)",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Identity & registry",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Quote evidence",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Technical evidence",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Evidence",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Evidence",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "📜 Wisdom",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "💬 Chat",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Inspect",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Inspect",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Ask Rishi about RELIANCE",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Story",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Pro",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "10m",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1D",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1W",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1M",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "6M",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1Y",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "5Y",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "MAX",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "10m",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "15m",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ]
+   ],
+   "ms": 5342,
+   "status": 200,
+   "final": "/stock/RELIANCE",
+   "title": "Reliance Industries (RELIANCE) — no verdict (seed data) | Rishi Terminal",
+   "h": [
+    "H2 Reliance Industries RELIANCE",
+    "H3 TECHNICAL PULSE",
+    "H3 52-WEEK RANGE",
+    "H3 VOLUME",
+    "H3 EVIDENCE",
+    "H1 Reliance Industries",
+    "H2 Profitability, leverage & capital efficiency",
+    "H2 Quarterly performance",
+    "H2 Ownership structure",
+    "H2 Peer comparison",
+    "H2 Framework assessments & disagreement",
+    "H2 Where every number comes from",
+    "H2 Ask Rishi about RELIANCE",
+    "H3 WHERE IT STANDS",
+    "H3 WHERE IT SITS IN ITS CYCLE",
+    "H3 WHAT THE NUMBERS SAY ABOUT RISK",
+    "H3 YOUR TURN: WHICH CHAPTER MATTERED MOST TO YOU?",
+    "H2 IMPORTANT DISCLAIMER"
+   ],
+   "links": [
+    "/",
+    "/pulse",
+    "/stocks",
+    "/commodities",
+    "/bonds",
+    "/lab",
+    "/news",
+    "/alerts",
+    "/rishis",
+    "/stock/RELIANCE",
+    "/stock/TORNTPOWER",
+    "/stock/GSPL",
+    "/stock/ONGC",
+    "/stock/NTPC",
+    "/stock/ADANIGREEN",
+    "/methodology",
+    "/alerts?symbol=RELIANCE&price=1221.800048828125"
+   ],
+   "controls": 107
+  },
+  "/stock/LUPIN": {
+   "console": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "[LivePriceWidget] fetch error: Error: API error\n    at https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/_next/static/chunks/3expyu0rant-n.js:1:4298",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
+   "errors": [
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided"
+   ],
+   "bad": [
+    "429 /api/prices/batch",
+    "429 /api/fundamentals?symbol=LUPIN",
+    "429 /api/fundamentals",
+    "429 /api/prices/batch",
+    "429 /api/prices/batch",
+    "429 /api/fundamentals?type=shareholding&symbol=LUPIN",
+    "429 /api/fundamentals?symbol=LUPIN&type=shareholding",
+    "429 /api/fundamentals?type=quarterly&symbol=LUPIN",
+    "429 /api/fundamentals?symbol=LUPIN&type=quarterly",
+    "429 /api/fundamentals",
+    "429 /api/history?symbol=NIFTY50&tf=1M",
+    "429 /api/history?symbol=LUPIN&tf=1M",
+    "429 /api/prices/batch",
+    "429 /api/fundamentals?symbol=LUPIN",
+    "429 /api/history?symbol=LUPIN&tf=1Y",
+    "429 /api/prices/batch",
+    "429 /api/fundamentals?symbol=LUPIN",
+    "429 /api/prices/batch",
+    "429 /api/fundamentals",
+    "429 /api/prices/batch"
+   ],
+   "clicks": [
+    [
+     "‹",
+     "disabled"
+    ],
+    [
+     "›",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "EN ▼",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Dark",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Emerald",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Ask Rishi",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Account ▾",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1. Chart",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "2. Fundamentals",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "3. Financials",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "4. Shareholding",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "5. Peers",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "6. Rishi Wisdom",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "7. Evidence & Filings",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "8. Research Chat",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "9. Story",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1D",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1W",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1M",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "3M",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "6M",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1Y",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "3Y",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "5Y",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "MAX",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Candles",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Area",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Volume",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "SMA 20",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Bollinger (20, 2)",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "VWAP (first visible bar)",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Support / Resistance",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "‹",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "›",
+     "disabled"
+    ],
+    [
+     "Latest bar",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Accessible chart data table (53 visible bars)",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Identity & registry",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Quote evidence",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Technical evidence",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Evidence",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Evidence",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "📜 Wisdom",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "💬 Chat",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Inspect",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Inspect",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Ask Rishi about LUPIN",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Story",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Pro",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "10m",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1D",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1W",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1M",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "6M",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1Y",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "5Y",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "MAX",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "10m",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "15m",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ]
+   ],
+   "ms": 5301,
+   "status": 200,
+   "final": "/stock/LUPIN",
+   "title": "Lupin Limited (LUPIN) — no verdict (seed data) | Rishi Terminal",
+   "h": [
+    "H2 Lupin Limited LUPIN",
+    "H3 TECHNICAL PULSE",
+    "H3 52-WEEK RANGE",
+    "H3 VOLUME",
+    "H3 EVIDENCE",
+    "H1 Lupin Limited",
+    "H2 Profitability, leverage & capital efficiency",
+    "H2 Quarterly performance",
+    "H2 Ownership structure",
+    "H2 Peer comparison",
+    "H2 Framework assessments & disagreement",
+    "H2 Where every number comes from",
+    "H2 Ask Rishi about LUPIN",
+    "H3 WHERE IT STANDS",
+    "H3 WHERE IT SITS IN ITS CYCLE",
+    "H3 WHAT THE NUMBERS SAY ABOUT RISK",
+    "H3 YOUR TURN: WHICH CHAPTER MATTERED MOST TO YOU?",
+    "H2 IMPORTANT DISCLAIMER"
+   ],
+   "links": [
+    "/",
+    "/pulse",
+    "/stocks",
+    "/commodities",
+    "/bonds",
+    "/lab",
+    "/news",
+    "/alerts",
+    "/rishis",
+    "/stock/LUPIN",
+    "/stock/SUNPHARMA",
+    "/stock/DRREDDY",
+    "/stock/CIPLA",
+    "/stock/DIVISLAB",
+    "/stock/AUROPHARMA",
+    "/methodology",
+    "/alerts?symbol=LUPIN&price=2105.60009765625"
+   ],
+   "controls": 107
+  },
+  "/stock/DIXON": {
+   "console": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "[LivePriceWidget] fetch error: Error: API error\n    at https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/_next/static/chunks/3expyu0rant-n.js:1:4298",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
+   "errors": [
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided"
+   ],
+   "bad": [
+    "429 /api/prices/batch",
+    "429 /api/fundamentals?symbol=DIXON&type=shareholding",
+    "429 /api/fundamentals?type=quarterly&symbol=DIXON",
+    "429 /api/fundamentals?type=shareholding&symbol=DIXON",
+    "429 /api/prices/batch",
+    "429 /api/history?symbol=DIXON&tf=1M",
+    "429 /api/history?symbol=DIXON&tf=1Y",
+    "429 /api/history?symbol=NIFTY50&tf=1M",
+    "429 /api/fundamentals?symbol=DIXON&type=quarterly",
+    "429 /api/prices/batch",
+    "429 /api/prices/batch",
+    "429 /api/prices/batch",
+    "429 /api/prices/batch",
+    "429 /api/fundamentals?symbol=DIXON&type=shareholding",
+    "429 /api/fundamentals?type=quarterly&symbol=DIXON",
+    "429 /api/fundamentals?type=shareholding&symbol=DIXON",
+    "429 /api/history?symbol=DIXON&tf=1Y",
+    "429 /api/history?symbol=DIXON&tf=1M",
+    "429 /api/history?symbol=NIFTY50&tf=1M",
+    "429 /api/fundamentals?symbol=DIXON&type=quarterly"
+   ],
+   "clicks": [
+    [
+     "‹",
+     "disabled"
+    ],
+    [
+     "›",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "EN ▼",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Dark",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Emerald",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Ask Rishi",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Account ▾",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1. Chart",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "2. Fundamentals",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "3. Financials",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "4. Shareholding",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "5. Peers",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "6. Rishi Wisdom",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "7. Evidence & Filings",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "8. Research Chat",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "9. Story",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1D",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1W",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1M",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "3M",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "6M",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1Y",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "3Y",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "5Y",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "MAX",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Candles",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Area",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Volume",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "SMA 20",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Bollinger (20, 2)",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "VWAP (first visible bar)",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Support / Resistance",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "‹",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "›",
+     "disabled"
+    ],
+    [
+     "Latest bar",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Accessible chart data table (53 visible bars)",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Identity & registry",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Quote evidence",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Technical evidence",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Evidence",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Evidence",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "📜 Wisdom",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "💬 Chat",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Inspect",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Inspect",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Ask Rishi about DIXON",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Story",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Pro",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "10m",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1D",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1W",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1M",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "6M",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1Y",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "5Y",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "MAX",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "local high 8 Dec 2026 ₹13,666.00",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "local low 11 Dec 2026 ₹12,421.00",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ]
+   ],
+   "ms": 5570,
+   "status": 200,
+   "final": "/stock/DIXON",
+   "title": "Dixon Technologies (DIXON) — no verdict (seed data) | Rishi Terminal",
+   "h": [
+    "H2 Dixon Technologies DIXON",
+    "H3 TECHNICAL PULSE",
+    "H3 52-WEEK RANGE",
+    "H3 VOLUME",
+    "H3 EVIDENCE",
+    "H1 Dixon Technologies",
+    "H2 Profitability, leverage & capital efficiency",
+    "H2 Quarterly performance",
+    "H2 Ownership structure",
+    "H2 Peer comparison",
+    "H2 Framework assessments & disagreement",
+    "H2 Where every number comes from",
+    "H2 Ask Rishi about DIXON",
+    "H3 WHERE IT STANDS",
+    "H3 WHERE IT SITS IN ITS CYCLE",
+    "H3 WHAT THE NUMBERS SAY ABOUT RISK",
+    "H3 YOUR TURN: WHICH CHAPTER MATTERED MOST TO YOU?",
+    "H2 IMPORTANT DISCLAIMER"
+   ],
+   "links": [
+    "/",
+    "/pulse",
+    "/stocks",
+    "/commodities",
+    "/bonds",
+    "/lab",
+    "/news",
+    "/alerts",
+    "/rishis",
+    "/stock/DIXON",
+    "/stock/VOLTAS",
+    "/stock/KAYNES",
+    "/stock/CROMPTON",
+    "/stock/WHIRLPOOL",
+    "/stock/AMBER",
+    "/methodology",
+    "/alerts?symbol=DIXON&price=11539"
+   ],
+   "controls": 110
+  },
+  "/bonds": {
+   "console": [],
+   "errors": [],
+   "bad": [],
+   "clicks": [
+    [
+     "‹",
+     "disabled"
+    ],
+    [
+     "›",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "EN ▼",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Dark",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Emerald",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Ask Rishi",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Account ▾",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "All",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "G-Sec",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "SDL",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Corporate",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "T-Bill",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "US-Treasury",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Maturity",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "I UNDERSTAND — CONTINUE TO TERMINAL",
+     "changed"
+    ],
+    [
+     "Full Disclaimer",
+     "gone"
+    ]
+   ],
+   "ms": 7315,
+   "status": 200,
+   "final": "/bonds",
+   "title": "Bonds — G-Secs, SDLs, corporates, US Treasuries | Rishi Terminal",
+   "h": [
+    "H1 BONDS",
+    "H2 IMPORTANT DISCLAIMER"
+   ],
+   "links": [
+    "/",
+    "/pulse",
+    "/stocks",
+    "/commodities",
+    "/bonds",
+    "/lab",
+    "/news",
+    "/alerts",
+    "/rishis",
+    "/bonds/screener"
+   ],
+   "controls": 16
+  },
+  "/forex": {
+   "console": [],
+   "errors": [],
+   "bad": [],
+   "clicks": [
+    [
+     "‹",
+     "disabled"
+    ],
+    [
+     "›",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "EN ▼",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Dark",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Emerald",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Ask Rishi",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Account ▾",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Overview",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Macro Regime",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Sector Rotation",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Evidence",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Currency",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Daily Brief",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Breadth",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Block Deals",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "I UNDERSTAND — CONTINUE TO TERMINAL",
+     "changed"
+    ],
+    [
+     "Full Disclaimer",
+     "gone"
+    ]
+   ],
+   "ms": 4823,
+   "status": 200,
+   "final": "/forex",
+   "title": "Forex — USD/INR, majors and crosses | Rishi Terminal",
+   "h": [
+    "H1 FOREX",
+    "H2 IMPORTANT DISCLAIMER"
+   ],
+   "links": [
+    "/",
+    "/pulse",
+    "/stocks",
+    "/commodities",
+    "/bonds",
+    "/lab",
+    "/news",
+    "/alerts",
+    "/rishis",
+    "/pulse?tab=overview",
+    "/pulse?tab=macro",
+    "/pulse?tab=rotation",
+    "/pulse?tab=evidence",
+    "/pulse?tab=currency",
+    "/pulse?tab=brief",
+    "/pulse?tab=breadth",
+    "/pulse?tab=blocks",
+    "/pulse/markets",
+    "/crypto",
+    "/forex",
+    "/forex/rishis"
+   ],
+   "controls": 17
+  },
+  "/crypto": {
+   "console": [],
+   "errors": [],
+   "bad": [],
+   "clicks": [
+    [
+     "‹",
+     "disabled"
+    ],
+    [
+     "›",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "EN ▼",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Dark",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Emerald",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Ask Rishi",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Account ▾",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Overview",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Macro Regime",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Sector Rotation",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Evidence",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Currency",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Daily Brief",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Breadth",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Block Deals",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "All",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Layer 1",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "DeFi",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Exchange Token",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Layer 2",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Oracle",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "I UNDERSTAND — CONTINUE TO TERMINAL",
+     "changed"
+    ],
+    [
+     "Full Disclaimer",
+     "gone"
+    ]
+   ],
+   "ms": 4628,
+   "status": 200,
+   "final": "/crypto",
+   "title": "Crypto Markets — BTC, ETH and top assets | Rishi Terminal",
+   "h": [
+    "H1 Crypto Markets",
+    "H2 IMPORTANT DISCLAIMER"
+   ],
+   "links": [
+    "/",
+    "/pulse",
+    "/stocks",
+    "/commodities",
+    "/bonds",
+    "/lab",
+    "/news",
+    "/alerts",
+    "/rishis",
+    "/pulse?tab=overview",
+    "/pulse?tab=macro",
+    "/pulse?tab=rotation",
+    "/pulse?tab=evidence",
+    "/pulse?tab=currency",
+    "/pulse?tab=brief",
+    "/pulse?tab=breadth",
+    "/pulse?tab=blocks",
+    "/pulse/markets",
+    "/crypto",
+    "/forex"
+   ],
+   "controls": 23
+  },
+  "/commodities": {
+   "console": [],
+   "errors": [],
+   "bad": [],
+   "clicks": [
+    [
+     "‹",
+     "disabled"
+    ],
+    [
+     "›",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "EN ▼",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Dark",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Emerald",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Ask Rishi",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Account ▾",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "ALL",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "PRECIOUS METALS",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "ENERGY",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "BASE METALS",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "AGRICULTURE",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "MCX INDIA",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "I UNDERSTAND — CONTINUE TO TERMINAL",
+     "changed"
+    ],
+    [
+     "Full Disclaimer",
+     "gone"
+    ]
+   ],
+   "ms": 4589,
+   "status": 200,
+   "final": "/commodities",
+   "title": "Commodities — gold, silver, crude, base metals | Rishi Terminal",
+   "h": [
+    "H1 Commodity Markets",
+    "H2 IMPORTANT DISCLAIMER"
+   ],
+   "links": [
+    "/",
+    "/pulse",
+    "/stocks",
+    "/commodities",
+    "/bonds",
+    "/lab",
+    "/news",
+    "/alerts",
+    "/rishis"
+   ],
+   "controls": 15
+  },
+  "/commodities/GOLD": {
+   "console": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
+   "errors": [
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided",
+    "RangeError: Incorrect locale information provided"
+   ],
+   "bad": [
+    "429 /api/prices/batch",
+    "429 /api/prices/batch",
+    "429 /api/history?symbol=SILVER&tf=1M",
+    "429 /api/history?symbol=GOLD&tf=1M",
+    "429 /api/history?symbol=GOLD&tf=1Y",
+    "429 /api/prices/batch",
+    "429 /api/prices/batch",
+    "429 /api/prices/batch",
+    "429 /api/prices/batch",
+    "429 /api/history?symbol=GOLD&tf=1M",
+    "429 /api/history?symbol=GOLD&tf=1Y",
+    "429 /api/history?symbol=SILVER&tf=1M"
+   ],
+   "clicks": [
+    [
+     "‹",
+     "disabled"
+    ],
+    [
+     "›",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "EN ▼",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Dark",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Emerald",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Ask Rishi",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Account ▾",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Story",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Pro",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "10m",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1D",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1W",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1M",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "6M",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1Y",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "5Y",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "MAX",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "local high 9 Dec 2026 3,801.80",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Dated event Thu, 31 Dec 2026 09:42:46 +0530 Gold p",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Dated event Wed, 30 Dec 2026 16:39:14 GMT Gold in ",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "10m",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "15m",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "30m",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1H",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "4H",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "↺ Replay",
+     "disabled"
+    ],
+    [
+     "⏮ −1H",
+     "disabled"
+    ],
+    [
+     "◂",
+     "disabled"
+    ],
+    [
+     "▶",
+     "disabled"
+    ],
+    [
+     "1×",
+     "disabled"
+    ],
+    [
+     "2×",
+     "disabled"
+    ],
+    [
+     "4×",
+     "disabled"
+    ],
+    [
+     "▸",
+     "disabled"
+    ],
+    [
+     "Live ⏭",
+     "disabled"
+    ],
+    [
+     "GO TO",
+     "disabled"
+    ],
+    [
+     "12",
+     "disabled"
+    ],
+    [
+     "18",
+     "disabled"
+    ],
+    [
+     "All",
+     "disabled"
+    ],
+    [
+     "◂",
+     "disabled"
+    ],
+    [
+     "▸",
+     "disabled"
+    ],
+    [
+     "News · 2026-12-31 · Gold heads for 4th monthly los",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "News · Thu, 31 De · Gold prices set for biggest sl",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "News · 2026-12-31 · Gold heads for worst year sinc",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "News · Thu, 31 De · Commodity Corner: Oil rises ov",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "News · Thu, 31 De · Gold is on track for its worst",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "News · Thu, 31 De · Stock Market Today: Gift Nifty",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Price move",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Spread",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "52-week band",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Ask Rishi",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "AI Brief & Risks",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "RA Rakesh Jhunjhunwala Conviction Multibagger",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "RA Radhakishan Damani Zero-Debt Fortress",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "AS Ashish Kacholia Whale Small-Cap Hunter",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "VI Vijay Kedia SMILE Formula",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Explain today's metals move and the Brent–WTI spre",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Which quote sources and observation times are on r",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Where does this commodity sit in its 52-week windo",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Jump to Pro details ↓",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Pro details — the page's existing modules (always ",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1. Chart",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "2. Metrics",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "3. Research",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "4. Evidence",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "5. Research Chat",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "GRAPH",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1D",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "1W",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ]
+   ],
+   "ms": 9475,
+   "status": 200,
+   "final": "/commodities/GOLD",
+   "title": "Gold (GOLD) — commodity Rishi consensus | Rishi Terminal",
+   "h": [
+    "H3 WHERE IT STANDS",
+    "H3 WHERE IT SITS IN ITS CYCLE",
+    "H3 WHAT THE NUMBERS SAY ABOUT RISK",
+    "H3 YOUR TURN: WHICH CHAPTER MATTERED MOST TO YOU?",
+    "H1 🥇GoldGOLD",
+    "H3 Spot, contract month & roll chart",
+    "H3 DATA STATE",
+    "H3 OBSERVATION AGE",
+    "H3 PROVIDER",
+    "H3 EXPIRY",
+    "H2 Instrument metrics",
+    "H2 Gold · research modules",
+    "H2 Where every number comes from",
+    "H2 Gold",
+    "H2 IMPORTANT DISCLAIMER"
+   ],
+   "links": [
+    "/",
+    "/pulse",
+    "/stocks",
+    "/commodities",
+    "/bonds",
+    "/lab",
+    "/news",
+    "/alerts",
+    "/rishis",
+    "/methodology"
+   ],
+   "controls": 121
+  },
+  "/rishis": {
+   "console": [],
+   "errors": [],
+   "bad": [],
+   "clicks": [
+    [
+     "‹",
+     "disabled"
+    ],
+    [
+     "›",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "EN ▼",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Dark",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Emerald",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Ask Rishi",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Account ▾",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Explain your scoring framework with one concrete e",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Where does this framework have blind spots?",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "How would this framework read a bank or a lender?",
+     "ERR elementHandle.click: Timeout 2500ms exceeded."
+    ],
+    [
+     "Send →",
+     "disabled"
+    ],
+    [
+     "Send Debate →",
+     "disabled"
+    ],
+    [
+     "I UNDERSTAND — CONTINUE TO TERMINAL",
+     "changed"
+    ],
+    [
+     "Full Disclaimer",
+     "gone"
+    ]
+   ],
+   "ms": 4292,
+   "status": 200,
+   "final": "/rishis",
+   "title": "Chat with Rishis — AI simulation | Rishi Terminal",
+   "h": [
+    "H1 🧘 Chat with Rishis",
+    "H2 ⚔️ Live Debate Arena",
+    "H2 IMPORTANT DISCLAIMER"
+   ],
+   "links": [
+    "/",
+    "/pulse",
+    "/stocks",
+    "/commodities",
+    "/bonds",
+    "/lab",
+    "/news",
+    "/alerts",
+    "/rishis"
+   ],
+   "controls": 16
+  }
+ },
+ "flows": {},
+ "perf": {}
+}

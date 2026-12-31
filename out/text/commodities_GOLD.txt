@@ -1,0 +1,502 @@
+▣
+CACHED
+LAST OBSERVED MARKET DATA
+NIFTY 50
+25,080.85
+▲ 0.01%
+Yahoo Finance · Thu 31 Dec, 11:49 IST
+SENSEX
+81,570.08
+▲ 0.03%
+Yahoo Finance · Thu 31 Dec, 11:34 IST
+BANK NIFTY
+62,361.4
+▼ 0.47%
+Yahoo Finance · Thu 31 Dec, 11:49 IST
+SPX
+7,331.44
+▼ 0.84%
+Yahoo Finance · Thu 31 Dec, 03:01 IST
+DJI
+49,962.51
+▼ 0.98%
+Yahoo Finance · Thu 31 Dec, 03:02 IST
+IXIC
+24,729.82
+▼ 0.83%
+Yahoo Finance · Thu 31 Dec, 03:45 IST
+DAX
+26,585.06
+▲ 0.34%
+Yahoo Finance · Wed 30 Dec, 22:30 IST
+FTSE
+10,948.63
+▲ 0.03%
+Yahoo Finance · Wed 30 Dec, 22:05 IST
+HSI
+22,773.48
+▲ 0.22%
+Yahoo Finance · Thu 31 Dec, 09:38 IST
+BTC
+$51,213.75
+▲ 5.08%
+CoinMarketCap · Thu 31 Dec, 11:46 IST
+ETH
+$1,650.05
+▲ 4.56%
+CoinMarketCap · Thu 31 Dec, 11:46 IST
+GOLD
+$3,576.1
+▲ 0.33%
+Yahoo Finance · Thu 31 Dec, 11:34 IST
+SILVER
+$42.16
+▲ 1.66%
+Yahoo Finance · Thu 31 Dec, 11:34 IST
+WTI
+$79.39
+▲ 0.58%
+Yahoo Finance · Thu 31 Dec, 11:34 IST
+SOL
+$61.3
+▲ 1.81%
+CoinMarketCap · Thu 31 Dec, 11:46 IST
+‹
+›
+R
+Rishi Terminal
+Today
+Markets
+Stocks
+Commodities
+Bonds
+Portfolio Lab
+News
+Alerts
+Rishis
+/
+EN
+▼
+Dark
+Emerald
+Ask Rishi
+Account ▾
+Rishi Terminal / Commodities
+Instruments
+WORLD FORCES BOARD
+Gold · GOLD
+Story
+Pro
+
+Gold was observed at 3,576.10 (+0.33%) as of Thu 31 Dec, 11:34 IST · yahoo.
+
+Over the 52-week window the series ranged 3,515.40–5,247.90; the last observation sits at 3.5% of that range.
+Brent–WTI spread 8.15 USD/bbl.
+Metals 1D move: gold +0.33% · silver +1.66%.
+Verdict
+No Verdict
+
+Observation time (UTC, verbatim): 2026-12-31T06:04:58.000Z · GOLD · Gold
+
+10m
+1D
+1W
+1M
+6M
+1Y
+5Y
+MAX
+INTRADAY BAR REPLAY · GOLD
+UNAVAILABLE — intraday bars not observed · Yahoo Finance · unavailable — intraday bars not observed
+10m
+15m
+30m
+1H
+4H
+↺ Replay
+⏮ −1H
+◂
+▶
+1×
+2×
+4×
+▸
+Live ⏭
+GO TO
+VIEW
+12
+18
+All
+◂
+▸
+Active bar: —
+— UNAVAILABLE — intraday bars not observed · Yahoo Finance · unavailable — intraday bars not observed
+replay controls stay disabled until closed bars are observed
+TOUCH ANY DOT FOR THE STORY
+News · 2026-12-31 · Gold heads for 4th monthly loss on hawkish Fed outlook, set for annual drop
+News · Thu, 31 De · Gold prices set for biggest slump since 2013: Gold loan borrowers face margin calls; could you lose pledged jewellery?
+News · 2026-12-31 · Gold heads for worst year since 2013 as rate hikes dim its shine - Reuters
+News · Thu, 31 De · Commodity Corner: Oil rises over 2% on Middle East tensions; gold subdued on hawkish Fed outlook - Moneycontrol.com
+News · Thu, 31 De · Gold is on track for its worst year since 2013 as iron ore and oil prices extend declines. - Pluang
+News · Thu, 31 De · Stock Market Today: Gift Nifty, US Fed Minutes To Gold Rates; Five Key Factors That May Drive Sensex, Nifty 50 On December 31 - NDTV Profit
+WHERE IT STANDS
+
+Last observed 3,576.10 (+0.33%) as of Thu 31 Dec, 11:34 IST.
+
+WHERE IT SITS IN ITS CYCLE
+
+The 52-week window ran 3,515.40–5,247.90; the last point sits at 3.5% of it.
+
+WHAT THE NUMBERS SAY ABOUT RISK
+
+Brent–WTI spread 8.15 USD/bbl.
+
+YOUR TURN: WHICH CHAPTER MATTERED MOST TO YOU?
+Price move
+Spread
+52-week band
+
+Recorded on this device only — nothing is sent to a server.
+
+Ask Rishi
+AI Brief & Risks
+SIMULATED PERSONA
+Persona
+Jim Rogers · lens
+Rick Rule · lens
+Daniel Yergin · lens
+Rakesh Jhunjhunwala
+Radhakishan Damani
+Ashish Kacholia
+Vijay Kedia
+Porinju Veliyath
+Raamdeo Agrawal
+Nemish Shah
+Basant Maheshwari
+Warren Buffett
+Benjamin Graham
+Peter Lynch
+Charlie Munger
+Joel Greenblatt
+Mohnish Pabrai
+Philip Fisher
+Howard Marks
+Seth Klarman
+John Templeton
+Walter Schloss
+Jim Chanos
+George Soros
+RA
+Rakesh Jhunjhunwala
+Conviction Multibagger
+RA
+Radhakishan Damani
+Zero-Debt Fortress
+AS
+Ashish Kacholia
+Whale Small-Cap Hunter
+VI
+Vijay Kedia
+SMILE Formula
+Explain today's metals move and the Brent–WTI spread
+Which quote sources and observation times are on record?
+Where does this commodity sit in its 52-week window?
+Ask Rishi
+One question per ask — the conversation lives on the Chat with Rishis page.
+
+Rishis are AI simulations inspired by famous investors and are not affiliated with any real person. Replies describe live data; never a real person's quote. Not investment advice.
+
+Jump to Pro details ↓
+Pro details — the page's existing modules (always reachable)
+1. Chart
+2. Metrics
+3. Research
+4. Evidence
+5. Research Chat
+GRAPH
+RISHI TERMINAL
+/
+COMMODITIES
+/
+GOLD
+← Back to Commodities
+🥇GoldGOLD
+
+Continuous front-month future · $/oz · USD · Yahoo continuous contract GC=F
+
+Precious Metals
+|
+Global
+|
+Rishi Consensus: — No Verdict
+3,576.1$/oz
+24h change (absolute)
++11.9 $/oz
+24h change (percent)
++0.33%
+Delayed · Yahoo Finance
+Observed Thu 31 Dec, 11:34 IST
+Spot, contract month & roll chart
+
+Commodity histories require contract-month, settlement and roll-adjusted series; only the front-month continuous contract is served.
+
+3,533.60 $/oz
+−30.60 (−0.86%)
+DELAYED
+ · USD · $/oz · last daily close · delayed snapshot · 31 Dec 2026, 11:34 IST
+1D
+1W
+1M
+3M
+6M
+1Y
+2Y
+5Y
+MAX
+Spot
+Front Month
+Futures Curve
+Only Front Month has a history; Spot and Futures curve stay Unavailable without dated contract-level observations.
+	
+	
+
+
+
+	
+	
+
+
+
+	
+	
+
+	
+	
+‹
+Bar 20 of 20 · 30 Dec 2026, 10:30 IST · O 3,558.70 H 3,583.00 L 3,524.70 C 3,533.60 $/oz · Vol 103,476 · SMA20 3,689.77 · Boll 3,689.77 · RSI 35.83 · MACD hist -6.13
+›
+Latest bar
+
+Prices in USD · $/oz · Yahoo continuous contract GC=F
+
+Accessible chart data table (20)
+DATA STATE
+Quote
+DELAYED
+Value type
+observed
+Basis
+last daily close · delayed snapshot
+OBSERVATION AGE
+Observed
+31 Dec 2026, 11:34 IST
+age at fetch
+14m
+PROVIDER
+Source
+Yahoo Finance chart API
+Contract
+GC=F
+Contract label
+Unavailable
+EXPIRY
+Expires at
+01 Jan 2027, 04:30 IST
+Unit
+USD · $/oz
+Conversion
+none
+2 · METRICS
+Instrument metrics
+
+Every metric carries its own evidence and provenance.
+
+Reference price
+3,533.60 $/oz
+DELAYED
+Inspect evidence
+Previous close
+3,564.20 $/oz
+DELAYED
+Inspect evidence
+24h change (absolute)
+−30.60 $/oz
+DELAYED
+DERIVED
+Inspect evidence
+24h change (percent)
+−0.86% %
+DELAYED
+DERIVED
+Inspect evidence
+52-week low
+3,425.20 $/oz
+DELAYED
+DERIVED
+Inspect evidence
+52-week high
+5,586.20 $/oz
+DELAYED
+DERIVED
+Inspect evidence
+52-week position
+5.0% %
+DELAYED
+DERIVED
+Inspect evidence
+Last chart close
+3,533.60 $/oz
+DELAYED
+Inspect evidence
+RSI (14)
+35.83
+DELAYED
+DERIVED
+Inspect evidence
+SMA (20)
+3,689.77 $/oz
+DELAYED
+DERIVED
+Inspect evidence
+MACD histogram (12, 26, 9)
+−6.13 $/oz
+DELAYED
+DERIVED
+Inspect evidence
+Latest bar volume
+103,476
+DELAYED
+Inspect evidence
+Average volume (20 daily bars)
+122,951
+DELAYED
+DERIVED
+Inspect evidence
+Contract label
+Unavailable
+UNAVAILABLE
+
+Yahoo chart meta shortName is not exposed by the shared chart transport (lib/stockDetail/ohlcv.ts); no contract label is served in its place
+
+Inspect evidence
+Spot
+Unavailable
+UNAVAILABLE
+
+Spot unavailable — no separate spot observation; the served value is the front-month continuous contract.
+
+Inspect evidence
+Futures curve
+Unavailable
+UNAVAILABLE
+
+Futures curve unavailable — no dated contract-level observations: Yahoo serves a continuous front-month series with no contract month, expiry, roll or inventory detail.
+
+Inspect evidence
+Contract expiry
+Unavailable
+UNAVAILABLE
+
+Contract expiry unavailable — no dated contract-level observations: Yahoo serves a continuous front-month series with no contract month, expiry, roll or inventory detail; the provider's continuous-contract label is not an expiry.
+
+Inspect evidence
+Roll yield
+Unavailable
+UNAVAILABLE
+
+Roll yield unavailable — no dated contract-level observations: Yahoo serves a continuous front-month series with no contract month, expiry, roll or inventory detail.
+
+Inspect evidence
+Inventory
+Unavailable
+UNAVAILABLE
+
+Inventory unavailable — no exchange stock-report observation is connected for this instrument.
+
+Inspect evidence
+3 · RESEARCH
+Gold · research modules
+Overview
+Price & Fundamentals
+Technicals
+Indicators & Signals
+Rishi Wisdom
+Commodity Philosopher Scores
+Knowledge Graph
+Bulls vs Bears & Edge
+3 COMMODITY RISHI CONSENSUS · HEURISTIC REFERENCE
+Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring). Rishi names mark simulated lenses on public frameworks — Jim Rogers, Daniel Yergin and Rick Rule are real analysts, and these scores are NOT their views.
+Heuristic reference — static reference inputs, not a verdict
+Source: Rishi Terminal static reference dataset · Attribution: Rishi Terminal — compile-time reference inputs, not a market-data provider feed · As of: — no provable capture date for the static reference inputs
+—
+No Verdict — the indicator inputs are static reference data
+JR
+—
+Jim Rogers
+RR
+—
+Rick Rule
+DY
+—
+Daniel Yergin
+COMMODITY FUNDAMENTALS
+52-WEEK PRICE RANGE
+Low: Unavailable
+High: Unavailable
+No reference 52-week range for GOLD — no position is published.
+RISHI INSIGHTS
+Heuristic reference — static reference inputs, not a verdict
+Source: Rishi Terminal static reference dataset · Attribution: Rishi Terminal — compile-time reference inputs, not a market-data provider feed · As of: — no provable capture date for the static reference inputs
+Jim Rogers
+SIMULATED PERSONA
+—/100
+—
+Contrarian cycle timing: unloved commodities, held through the cycle, historically outperformed loved ones.
+Rick Rule
+SIMULATED PERSONA
+—/100
+—
+A monetary-hardness lens: scarcity, replacement cost and jurisdictional risk separate real assets from paper claims.
+Daniel Yergin
+SIMULATED PERSONA
+—/100
+—
+Energy history as the base layer of geopolitics: supply, transit chokepoints and transition costs drive the cycle.
+4. EVIDENCE
+Where every number comes from
+METRIC GROUP	SOURCE	STATE	INSPECT
+Quote and previous close	Yahoo Finance chart API — last daily close basis	DELAYED or STALE (never LIVE)	Inspect
+Chart / price series	Selected interval's bars, same unit as the quote	DELAYED or STALE	Inspect
+Technical indicators	SMA(20), Bollinger(20,2), RSI(14), MACD(12,26,9) of the same bars	DERIVED	Inspect
+52-week range position	Last ≤252 daily bars	DERIVED	Inspect
+Volume	Selected interval's bars	DELAYED or STALE	Inspect
+Contract label	Yahoo chart meta (not exposed by the transport)	Unavailable — nothing invented	Inspect
+Spot	No separate spot observation	Unavailable — front-month continuous served	Inspect
+Futures curve	Needs dated contract-level observations	Unavailable — nothing estimated	Inspect
+Contract expiry	Needs dated contract-level observations	Unavailable — nothing estimated	Inspect
+Roll yield	Needs dated contract-level observations	Unavailable — nothing estimated	Inspect
+Inventory	No exchange stock-report feed connected	Unavailable — nothing estimated	Inspect
+
+Instrument: GOLD · continuous_front_month_future · $/oz · Missing fields render as — and never as a fabricated quote · Methodology
+
+5. RESEARCH CHAT
+Gold
+
+Chat uses the existing /api/chat path through the shell's Ask Rishi sheet, prefilled with this instrument.
+
+Ask Rishi about GOLD
+Open Rishi Chat
+⚠️
+IMPORTANT DISCLAIMER
+
+NOT INVESTMENT ADVICE. Rishi Terminal is an educational research platform. All data, scores, AI insights, and analysis are for informational purposes only and do not constitute financial, investment, legal, or tax advice.
+
+PAST PERFORMANCE ≠ FUTURE RESULTS. All stock scores, fundamentals, and technical indicators shown are algorithmic opinions — not buy/sell recommendations. Markets carry risk of capital loss.
+
+DATA SOURCES. Commodities: quotes labelled LIVE or CACHED where observed; rows labelled REFERENCE are a static dataset — illustrative, not current.Data may be delayed or incomplete. Always verify from official exchange sources before making decisions. Consult a SEBI-registered financial advisor.
+
+I UNDERSTAND — CONTINUE TO TERMINAL
+
+By continuing you confirm this is for educational use only.
+
+⚠️ NOT INVESTMENT ADVICE · Educational research tool only. Commodities: quotes labelled LIVE or CACHED where observed; rows labelled REFERENCE are a static dataset — illustrative, not current. · Past performance ≠ future results. · Consult a SEBI-registered advisor before investing. · Full Disclaimer

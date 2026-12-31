@@ -1,0 +1,421 @@
+▣
+CACHED
+LAST OBSERVED MARKET DATA
+NIFTY 50
+25,109.15
+▲ 0.12%
+Yahoo Finance · Thu 31 Dec, 11:17 IST
+SENSEX
+81,715.97
+▲ 0.21%
+Yahoo Finance · Thu 31 Dec, 11:02 IST
+BANK NIFTY
+62,395.85
+▼ 0.41%
+Yahoo Finance · Thu 31 Dec, 11:17 IST
+SPX
+7,331.44
+▼ 0.84%
+Yahoo Finance · Thu 31 Dec, 03:01 IST
+DJI
+49,962.51
+▼ 0.98%
+Yahoo Finance · Thu 31 Dec, 03:02 IST
+IXIC
+24,729.82
+▼ 0.83%
+Yahoo Finance · Thu 31 Dec, 03:45 IST
+DAX
+26,585.06
+▲ 0.34%
+Yahoo Finance · Wed 30 Dec, 22:30 IST
+FTSE
+10,948.63
+▲ 0.03%
+Yahoo Finance · Wed 30 Dec, 22:05 IST
+HSI
+22,773.48
+▲ 0.22%
+Yahoo Finance · Thu 31 Dec, 09:38 IST
+BTC
+$51,175.48
+▲ 5.26%
+CoinMarketCap · Thu 31 Dec, 11:16 IST
+ETH
+$1,646.2
+▲ 4.75%
+CoinMarketCap · Thu 31 Dec, 11:16 IST
+GOLD
+$3,588
+▲ 0.67%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+SILVER
+$42.36
+▲ 2.13%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+WTI
+$79.19
+▲ 0.33%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+SOL
+$61.11
+▲ 1.47%
+CoinMarketCap · Thu 31 Dec, 11:16 IST
+‹
+›
+R
+Rishi Terminal
+Today
+Markets
+Stocks
+Commodities
+Bonds
+Portfolio Lab
+News
+Alerts
+Rishis
+/
+EN
+▼
+Dark
+Emerald
+Ask Rishi
+Account ▾
+Rishi Terminal / Today
+Today
+
+2026-12-31 IST
+·
+Live intraday NSE session (Today)
+·
+◐
+DELAYED
+·
+Sources: Yahoo Finance, Investing News (news headline) · observed Thu 31 Dec, 11:17 IST, Thu 31 Dec, 11:02 IST
+
+Ask Rishi ↵
+TRY:
+HINDCOPPER +8.05%
+Explain: NIFTY 50 ▲ 0.12%
+Stress-test my book
+Compare Stocks
+Screen 898 Stocks
+Your book
+
+Value, holding-period return and today's P&L of the holdings you saved in the Lab. A sample book is never substituted.
+
+YOUR PORTFOLIO LAB
+No holdings saved yet. Add positions in the Lab to see value, holding-period return and the day's P&L here.
+Open Portfolio Lab →
+India Benchmarks
+
+Index levels and the day's moves. Each value carries its own source and observation time.
+
+NIFTY 50
+25,109.15
+Yahoo Finance · Thu 31 Dec, 11:17 IST
+▲ 0.12%
+SENSEX
+81,715.97
+Yahoo Finance · Thu 31 Dec, 11:02 IST
+▲ 0.21%
+BANK NIFTY
+62,395.85
+Yahoo Finance · Thu 31 Dec, 11:17 IST
+▼ 0.41%
+Market Mood
+
+Scored from NSE advances vs declines when both are observed. Separate from Council Consensus.
+
+50 / 100 · Neutral
+◐
+DELAYED
+US Treasury Yield Curve
+
+US Treasury yields by maturity, in percent per annum.
+
+2Y
+4.85
+5Y
+4.89
+10Y
+5.07
+30Y
+5.46
+▣
+CACHED
+
+FRED stored yields · percent per annum
+
+Bonds →
+World Markets
+
+Index levels in points · each tile carries its source and observation time
+
+Open World Markets →
+S&P 500
+7,331.44
+▼ 0.84%
+Yahoo Finance · Thu 31 Dec, 03:01 IST
+index points
+DOW JONES
+49,962.51
+▼ 0.98%
+Yahoo Finance · Thu 31 Dec, 03:02 IST
+index points
+NASDAQ
+24,729.82
+▼ 0.83%
+Yahoo Finance · Thu 31 Dec, 03:45 IST
+index points
+DAX
+26,585.06
+▲ 0.34%
+Yahoo Finance · Wed 30 Dec, 22:30 IST
+index points
+FTSE 100
+10,948.63
+▲ 0.03%
+Yahoo Finance · Wed 30 Dec, 22:05 IST
+index points
+HANG SENG
+22,773.48
+▲ 0.22%
+Yahoo Finance · Thu 31 Dec, 09:38 IST
+index points
+Global Multi-Asset Desk
+
+USD quotes · source and observation time per card
+
+BITCOIN
+$51,167.59
+—
+CoinMarketCap · Thu 31 Dec, 11:16 IST
+USD
+ETHEREUM
+$1,645.99
+—
+CoinMarketCap · Thu 31 Dec, 11:16 IST
+USD
+GOLD
+$3,588
+▲ 0.67%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+USD
+SILVER
+$42.36
+▲ 2.13%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+USD
+WTI CRUDE
+$79.19
+▲ 0.33%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+USD
+Important moves
+
+Top gainers and losers of the labelled session
+
+Today Top 5 Winners
+1
+HINDALCO — Hindalco Industries
+Source: NSE · Thu 31 Dec, 11:15 IST
+₹917.65
+▲ +4.87% (+42.60)
+2
+BSE — BSE Limited
+Source: NSE · Thu 31 Dec, 11:15 IST
+₹4,111.9
+▲ +3.68% (+145.90)
+3
+TCS — Tata Consultancy Services
+Source: NSE · Thu 31 Dec, 11:15 IST
+₹2,510.5
+▲ +3.21% (+78.10)
+4
+TATACONSUM — Tata Consumer
+Source: NSE · Thu 31 Dec, 11:15 IST
+₹1,080.1
+▲ +2.17% (+22.90)
+5
+SHRIRAMFIN — Shriram Finance
+Source: NSE · Thu 31 Dec, 11:15 IST
+₹835.35
+▲ +2.12% (+17.35)
+Today Top 5 Losers
+1
+ULTRACEMCO — UltraTech Cement
+Source: NSE · Thu 31 Dec, 11:15 IST
+₹11,452
+▼ -4.53% (-543.00)
+2
+SUNPHARMA — Sun Pharmaceutical
+Source: NSE · Thu 31 Dec, 11:15 IST
+₹2,123.6
+▼ -3.74% (-82.60)
+3
+BAJFINANCE — Bajaj Finance
+Source: NSE · Thu 31 Dec, 11:15 IST
+₹1,081.5
+▼ -3.04% (-33.90)
+4
+TMPV
+Source: NSE · Thu 31 Dec, 11:15 IST
+₹243
+▼ -2.59% (-6.45)
+5
+ONGC — Oil and Natural Gas Corporation
+Source: NSE · Thu 31 Dec, 11:15 IST
+₹215.8
+▼ -1.71% (-3.75)
+Today Top 5 Movers
+1
+TFCILTD — Tourism Finance Corporation
+Yahoo Finance · Thu 31 Dec, 11:13 IST
+₹99.9
+▼ -20.00% (-24.97)
+2
+KANORICHEM — Kanoria Chemicals
+Yahoo Finance · Thu 31 Dec, 11:06 IST
+₹174.1
+▲ +9.03% (+14.42)
+3
+HINDCOPPER — Hindustan Copper
+Yahoo Finance · Thu 31 Dec, 11:13 IST
+₹376.05
+▲ +8.05% (+28.00)
+4
+POLYCAB — Polycab India
+Yahoo Finance · Thu 31 Dec, 10:48 IST
+₹7,273
+▲ +7.76% (+523.50)
+5
+DBL — Dilip Buildcon
+Yahoo Finance · Thu 31 Dec, 10:53 IST
+₹365.5
+▲ +7.60% (+25.80)
+List: NSE's own movers ranking — Nifty 50 (licensed use, NSE/MD/DATA/PERM/2026/0847). Movers list: computed from this session's cached observations — 820 tracked symbols observed of 898 screened symbols (via NSE and Yahoo Finance). Market data — may be delayed, incomplete, or wrong; each row carries its own source and observation time. Not investment advice.
+Stock of the Day: HINDCOPPER — Hindustan Copper · ₹376.05 ▲ +8.05% (+28.00) · ₹16,86,36,45,992 traded today — the session's most-traded stock by value (live market data, not a verdict)
+Yahoo Finance · Thu 31 Dec, 11:13 IST · top of 819 symbols observed with today's session data (of 898 screened symbols)
+News drivers
+
+Up to five headlines drawn in turn from the India, global and crypto feeds, freshest first. Each carries its publisher and age.
+
+All news →
+Last dividend stock record date of 2026: IRCON, RVNL - Check amount, payout timeline
+Mint Markets · 17m ago · India
+Ask Rishi →
+Trump imposes 15% tariff on refined copper imports from January 1
+Investing News · 11m ago · Global
+Ask Rishi →
+Bitcoin dev stands by Waystone compromise despite NSA warning
+CoinTelegraph · 38m ago · Crypto
+Ask Rishi →
+MCX copper rate today: Prices up 7% per kg after Donald Trump's fresh tariff announcement - What investors should know
+Mint Markets · 19m ago · India
+Ask Rishi →
+U.S. stock futures tick down after Wall Street’s third straight decline
+Investing News · 11m ago · Global
+Ask Rishi →
+Verdicts produced today: 3 — 3 verdicts produced today on live fundamentals — latest: INFY (Balanced Risk-Reward, 63.0/100, delayed live data (undated provider observations)) · fundamentals via Screener.in · candidate set: RELIANCE, TCS, INFY, ITC, HDFCBANK · produced 31 Dec, 09:15 IST. A heuristic score, not investment advice.
+News
+View All News →
+Market News
+Last dividend stock record date of 2026: IRCON, RVNL - Check amount, payout timeline
+Mint Markets · 17m ago
+MCX copper rate today: Prices up 7% per kg after Donald Trump's fresh tariff announcement - What investors should know
+Mint Markets · 19m ago
+LIC gets ₹506 crore GST demand notice: What is tax dispute about?
+Mint Companies · 21m ago
+Finance News
+Trump imposes 15% tariff on refined copper imports from January 1
+Investing News · 11m ago
+U.S. stock futures tick down after Wall Street’s third straight decline
+Investing News · 11m ago
+Chinese copper stocks surge as U.S. tariff decision lifts metal prices
+Investing News · 14m ago
+Sports News
+Sir Kane Williamson: Former NZ captain set to receive knighthood
+ESPNCricinfo · 2h ago
+Nathan Smith's landmark year capped with 'quickest spell I've bowled in my life'
+ESPNCricinfo · 2h ago
+Allan Border Medal on fifth day of Sydney Test as CA make award voting changes
+ESPNCricinfo · 3h ago
+Forward-return tracking: started (2026-10-14 — 97 verdict baselines recorded; forward returns measurable from completed sessions since 2026-10-14) — methodology carries the same line.
+Economist Lens
+
+Each lens reads the same observed macro values through one economist's framework.
+
+Hayek
+Friedman
+Keynes
+SIMULATED PERSONA
+
+US 2Y at 4.85% and the 10Y at 5.07% put the 10Y–2Y spread at +0.22 points — the curve is nearly flat, a relative price the rate structure is coordinating around. USD/INR is not observed right now — no rupee read is made.
+
+Simulated illustrative persona read of live macro data — a description of observed values, not a real person’s view and not advice.
+
+Top Conviction Stocks
+—
+—
+UNAVAILABLE
+
+3 live-fundamentals verdicts produced today — the ranked panels populate once the daily pool reaches 5.
+
+₿ Cryptocurrency
+View All →
+₿
+BTC
+Bitcoin
+$51,175.48
++5.26%
+Ξ
+ETH
+Ethereum
+$1,646.20
++4.75%
+◎
+SOL
+Solana
+$61.11
++1.47%
+B
+BNB
+BNB
+$477.03
++3.69%
+🌐 All Markets
+💱
+Forex
+10 currency pairs
+🥇
+Commodities
+Reference data — live pricing pending
+📜
+Bonds
+Reference data — live pricing pending
+📡
+Economy Plus
+Macro regime & rotation
+⚖️
+Compare
+Side-by-side analysis
+🧘 21 Legendary Investors
+
+Buffett, Graham, Lynch, Damani, Jhunjhunwala — timeless frameworks applied to every stock in our universe. Upside and downside theses. Every day.
+
+🧘 Meet the Rishis
+⚠️
+IMPORTANT DISCLAIMER
+
+NOT INVESTMENT ADVICE. Rishi Terminal is an educational research platform. All data, scores, AI insights, and analysis are for informational purposes only and do not constitute financial, investment, legal, or tax advice.
+
+PAST PERFORMANCE ≠ FUTURE RESULTS. All stock scores, fundamentals, and technical indicators shown are algorithmic opinions — not buy/sell recommendations. Markets carry risk of capital loss.
+
+DATA SOURCES. Equity data: NSE India quote API under licence (Source: NSE) with delayed Yahoo Finance fallback and history where labelled; fundamentals seeded illustratively where marked.Data may be delayed or incomplete. Always verify from official exchange sources before making decisions. Consult a SEBI-registered financial advisor.
+
+I UNDERSTAND — CONTINUE TO TERMINAL
+
+By continuing you confirm this is for educational use only.
+
+⚠️ NOT INVESTMENT ADVICE · Educational research tool only. Equity data: NSE India quote API under licence (Source: NSE) with delayed Yahoo Finance fallback and history where labelled; fundamentals seeded illustratively where marked. · Past performance ≠ future results. · Consult a SEBI-registered advisor before investing. · Full Disclaimer

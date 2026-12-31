@@ -1,0 +1,189 @@
+▣
+CACHED
+LAST OBSERVED MARKET DATA
+NIFTY 50
+25,081.7
+▲ 0.01%
+Yahoo Finance · Thu 31 Dec, 11:44 IST
+SENSEX
+81,573.74
+▲ 0.03%
+Yahoo Finance · Thu 31 Dec, 11:29 IST
+BANK NIFTY
+62,317.45
+▼ 0.54%
+Yahoo Finance · Thu 31 Dec, 11:44 IST
+SPX
+7,331.44
+▼ 0.84%
+Yahoo Finance · Thu 31 Dec, 03:01 IST
+DJI
+49,962.51
+▼ 0.98%
+Yahoo Finance · Thu 31 Dec, 03:02 IST
+IXIC
+24,729.82
+▼ 0.83%
+Yahoo Finance · Thu 31 Dec, 03:45 IST
+DAX
+26,585.06
+▲ 0.34%
+Yahoo Finance · Wed 30 Dec, 22:30 IST
+FTSE
+10,948.63
+▲ 0.03%
+Yahoo Finance · Wed 30 Dec, 22:05 IST
+HSI
+22,773.48
+▲ 0.22%
+Yahoo Finance · Thu 31 Dec, 09:38 IST
+BTC
+$51,355.37
+▲ 5.52%
+CoinMarketCap · Thu 31 Dec, 11:31 IST
+ETH
+$1,652.91
+▲ 4.90%
+CoinMarketCap · Thu 31 Dec, 11:31 IST
+GOLD
+$3,588
+▲ 0.67%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+SILVER
+$42.36
+▲ 2.13%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+WTI
+$79.19
+▲ 0.33%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+SOL
+$61.26
+▲ 1.84%
+CoinMarketCap · Thu 31 Dec, 11:31 IST
+‹
+›
+R
+Rishi Terminal
+Today
+Markets
+Stocks
+Commodities
+Bonds
+Portfolio Lab
+News
+Alerts
+Rishis
+/
+EN
+▼
+Dark
+Emerald
+Ask Rishi
+Account ▾
+Rishi Terminal / Markets
+Overview
+Macro Regime
+Sector Rotation
+Evidence
+Currency
+Daily Brief
+Breadth
+Block Deals
+World Markets
+Crypto
+Forex
+Macro Rishis
+RISHI TERMINAL > FOREX
+FOREX
+
+Currency markets with macro lenses — live rates where labelled LIVE, reference data otherwise
+
+⚡ Live • Updated 11:45:09 am IST
+PAIRS
+10
+4 INR Cross Rates
+AVG VOLATILITY
+REFERENCE
+—
+24H VOLUME
+REFERENCE
+—
+USD/INR SPOT
+LIVE
+93.75
++0.08%
+EUR/INR SPOT
+LIVE
+99.33
++0.05%
+GBP/INR SPOT
+LIVE
+119.08
++0.12%
+CURRENCY PAIRS
+PAIR	SPOT	24H CHANGE
+
+EUR/USD
+LIVE
+Euro / US Dollar
+	1.060	-0.05%
+
+GBP/USD
+LIVE
+British Pound / US Dollar
+	1.270	-0.03%
+
+USD/JPY
+CACHED
+US Dollar / Japanese Yen
+	162.46	—
+
+USD/INR
+LIVE
+US Dollar / Indian Rupee
+	93.75	+0.08%
+
+EUR/INR
+LIVE
+Euro / Indian Rupee
+	99.33	+0.05%
+
+GBP/INR
+LIVE
+British Pound / Indian Rupee
+	119.08	+0.12%
+
+JPY/INR
+LIVE
+Japanese Yen / Indian Rupee
+	0.5771	+0.08%
+
+AUD/USD
+LIVE
+Australian Dollar / US Dollar
+	0.6497	+0.32%
+
+NZD/USD
+LIVE
+New Zealand Dollar / US Dollar
+	0.5348	-0.01%
+
+USD/CHF
+CACHED
+US Dollar / Swiss Franc
+	0.8685	—
+⚠️
+IMPORTANT DISCLAIMER
+
+NOT INVESTMENT ADVICE. Rishi Terminal is an educational research platform. All data, scores, AI insights, and analysis are for informational purposes only and do not constitute financial, investment, legal, or tax advice.
+
+PAST PERFORMANCE ≠ FUTURE RESULTS. All stock scores, fundamentals, and technical indicators shown are algorithmic opinions — not buy/sell recommendations. Markets carry risk of capital loss.
+
+DATA SOURCES. Forex: quotes labelled LIVE or CACHED where observed; rows labelled REFERENCE are a static dataset — illustrative, not current. Verify current rates with your broker before acting.Data may be delayed or incomplete. Always verify from official exchange sources before making decisions. Consult a SEBI-registered financial advisor.
+
+I UNDERSTAND — CONTINUE TO TERMINAL
+
+By continuing you confirm this is for educational use only.
+
+⚠️ NOT INVESTMENT ADVICE · Educational research tool only. Forex: quotes labelled LIVE or CACHED where observed; rows labelled REFERENCE are a static dataset — illustrative, not current. Verify current rates with your broker before acting. · Past performance ≠ future results. · Consult a SEBI-registered advisor before investing. · Full Disclaimer

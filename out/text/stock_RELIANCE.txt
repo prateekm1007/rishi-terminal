@@ -1,0 +1,530 @@
+▣
+CACHED
+LAST OBSERVED MARKET DATA
+NIFTY 50
+25,093.1
+▲ 0.06%
+Yahoo Finance · Thu 31 Dec, 11:24 IST
+SENSEX
+81,675.37
+▲ 0.16%
+Yahoo Finance · Thu 31 Dec, 11:09 IST
+BANK NIFTY
+62,348.65
+▼ 0.49%
+Yahoo Finance · Thu 31 Dec, 11:24 IST
+SPX
+7,331.44
+▼ 0.84%
+Yahoo Finance · Thu 31 Dec, 03:01 IST
+DJI
+49,962.51
+▼ 0.98%
+Yahoo Finance · Thu 31 Dec, 03:02 IST
+IXIC
+24,729.82
+▼ 0.83%
+Yahoo Finance · Thu 31 Dec, 03:45 IST
+DAX
+26,585.06
+▲ 0.34%
+Yahoo Finance · Wed 30 Dec, 22:30 IST
+FTSE
+10,948.63
+▲ 0.03%
+Yahoo Finance · Wed 30 Dec, 22:05 IST
+HSI
+22,773.48
+▲ 0.22%
+Yahoo Finance · Thu 31 Dec, 09:38 IST
+BTC
+$51,175.48
+▲ 5.26%
+CoinMarketCap · Thu 31 Dec, 11:16 IST
+ETH
+$1,646.2
+▲ 4.75%
+CoinMarketCap · Thu 31 Dec, 11:16 IST
+GOLD
+$3,588
+▲ 0.67%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+SILVER
+$42.36
+▲ 2.13%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+WTI
+$79.19
+▲ 0.33%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+SOL
+$61.11
+▲ 1.47%
+CoinMarketCap · Thu 31 Dec, 11:16 IST
+‹
+›
+R
+Rishi Terminal
+Today
+Markets
+Stocks
+Commodities
+Bonds
+Portfolio Lab
+News
+Alerts
+Rishis
+/
+EN
+▼
+Dark
+Emerald
+Ask Rishi
+Account ▾
+Rishi Terminal / Stock
+1. Chart
+2. Fundamentals
+3. Financials
+4. Shareholding
+5. Peers
+6. Rishi Wisdom
+7. Evidence & Filings
+8. Research Chat
+9. Story
+Rishi Terminal / Stocks / RELIANCE
+Reliance Industries RELIANCE
+
+NSE · Energy · Prev close 1,220.70
+
+NSE:RELIANCE:INE002A01018 · ISIN INE002A01018 · OFFICIAL
+
+Observed 31 Dec 2026, 11:25 IST (2026-12-31 05:55 UTC) · age at fetch 0m · expiry 01 Jan 2027, 09:15 IST
+
+1,221.90
++1.20 (+0.10%)
+DELAYED Last daily close · delayed snapshot · yahoo
+← Back to Screener
+1D
+1W
+1M
+3M
+6M
+1Y
+3Y
+5Y
+MAX
+Candles
+Area
+Volume
+SMA 20
+Bollinger (20, 2)
+VWAP (first visible bar)
+Support / Resistance
+Unavailable
+	
+	
+
+
+
+	
+	
+
+
+
+	
+	
+
+	
+	
+‹
+Bar 53 of 53 · 31 Dec 2026, 11:25 IST · O 1,220.70 H 1,224.50 L 1,215.60 C 1,221.50 · Vol 18,89,166 · SMA20 1,259.50 · Boll mid 1,259.50 · RSI 42.50 · MACD hist -2.15 · VWAP 1,328.54
+›
+Latest bar
+Accessible chart data table (53 visible bars)
+TECHNICAL PULSE
+RSI (14)
+42.50
+ADX (14)
+22.45
+MACD hist (12, 26, 9)
+-2.15
+VWAP (first visible bar)
+1,328.54 · Below by 8.06%
+52-WEEK RANGE
+Low
+1,152.20
+High
+1,611.80
+Position
+15.2%
+VOLUME
+Latest bar volume
+18,89,166
+Average volume (20 daily bars)
+Unavailable — needs 20 daily observations
+
+Current series cadence is weekly; a 20-day average is only computed from daily bars.
+
+EVIDENCE
+Identity & registryQuote evidenceTechnical evidence
+
+Chart: TradingView Lightweight Charts™ (Apache-2.0). Indicators computed from this bundle's visible series; warm-up bars feed calculations only and are not plotted.
+
+Illustrative sample data — not current, not investment advice. · consensus, QVPS, metrics and verdicts on this page are illustrative placeholders
+Reliance Industries
+RELIANCE
+Energy
+|
+NSE
+|
+No verdict on this page — seed data · ledger record below
+PRICE
+Delayed · Yahoo Finance
+₹1,222.40
+▲ +0.14%
+(+1.70)
+as of Thu 31 Dec, 09:56 IST · stale
+2 · FUNDAMENTALS
+Profitability, leverage & capital efficiency
+Evidence
+Suppressed: No Consensus Score · No per-Rishi Verdicts · No Council · No QVPS (illustrative seed inputs only).
+Key Metrics
+VENDOR · NO AS-OF
+P/E Ratio
+20.2x
+ROE
+8.9%
+ROCE
+10.3%
+D/E Ratio
+0.4x
+OPM
+16.0%
+Revenue CAGR
+6.0%
+EPS CAGR
+5.0%
+Mkt Cap
+1655.0K Cr
+VALUATION SNAPSHOT
+P/B Ratio
+Price / Book
+2.27x
+Basis
+seed-price basis
+PEG Ratio
+P/E / Growth
+4.04
+FCF Yield
+FCF / Mkt Cap
+2.72%
+Promoter
+Promoter Hold
+50.4%
+3 · FINANCIALS
+Quarterly performance
+Evidence
+Quarterly Results
+RELIANCE · Last 8 Quarters
+LIVE
+Revenue
+Net Profit
+OPM %
+21.9K
+Dec '24
+22.6K
+Mar '25
+30.8K
+Jun '25
+22.1K
+Sep '25
+22.3K
+Dec '25
+20.6K
+Mar '26
+23.2K
+Jun '26
+29.6K
+Sep '26
+QoQ Revenue+11.1%
+QoQ Profit+27.4%
+OPM17.0%
+4 · SHAREHOLDING
+Ownership structure
+Evidence
+Shareholding Pattern
+As of Sep 2026
+LIVE
+Promoter
+50.4%
+FII
+16.7%
+DII
+21.6%
+Public
+11.1%
+PROMOTER HOLDING TREND
+50.1%
+24
+50.1%
+25
+50.1%
+25
+50.0%
+25
+50.0%
+25
+50.0%
+26
+50.5%
+26
+50.4%
+26
+✓ Strong promoter confidence in business · DII holding strong
+5 · PEERS
+Peer comparison
+Evidence
+Peer Comparison
+COMPANY	PRICE	MARKET CAP	P/E	ROE
+
+Reliance Industries
+RELIANCE
+	₹1222.40	1655.0K Cr	20.2x	8.9%
+
+Torrent Power
+TORNTPOWER
+	₹1240.40	62.5K Cr	25.8x	12.8%
+
+GSPL
+GSPL
+	₹277.00	15.1K Cr	14.4x	9.9%
+
+Oil and Natural Gas Corporation
+ONGC
+	₹215.75	271.5K Cr	5.4x	11.6%
+
+NTPC Limited
+NTPC
+	₹314.00	305.2K Cr	10.2x	15.1%
+
+Adani Green Energy
+ADANIGREEN
+	₹1046.80	172.4K Cr	88.3x	11.4%
+6 · RISHI WISDOM
+Framework assessments & disagreement
+Evidence
+NO VERDICT — ILLUSTRATIVE SEED DATA
+
+This record’s fundamentals are illustrative seed inputs (data quality: seed) — not observations from a live source. Every score, verdict, debate or ranking computed from them would present placeholder numbers as analysis, so none is shown: no consensus score, no per-Rishi verdicts, no council, no Quality-Value Pillar Score.
+
+What brings verdicts back: live fundamentals covering every scored field of this record. The moment the data quality is live or delayed, the verdict surfaces render here again. Until then the page keeps what is real: prices with their own source and observation time, the provenance-labelled metrics below, and the peer table.
+
+How verdicts are produced →
+📜 Wisdom
+💬 Chat
+No historical parallels detected
+7 · EVIDENCE & FILINGS
+Where every number comes from
+METRIC GROUP	SOURCE	STATE	INSPECT
+Quote and market context	yahoo-bulk	CACHED	Inspect
+Chart / technical indicators	Selected timeframe's bars	Derived from the timeframe's bars	Inspect
+52-week range position	Chart snapshot	Derived from the chart's own high and low	Inspect
+Support and resistance levels	Not computed on this page	Unavailable — nothing estimated	Inspect
+Fundamentals (P/E, P/B, ROE, D/E)	Per-metric provenance in section 2	Seed — illustrative, not an observation	Inspect
+Quarterly financials	Live fundamentals feed (section 3)	
+DELAYED
+ live feed answered · delayed by publication	Inspect
+Shareholding	Live fundamentals feed (section 4)	
+DELAYED
+ live feed answered · delayed by publication	Inspect
+Peer comparison	Peer record + live fundamentals and batch prices (section 5)	Seed P/E and ROE are labelled seed in the table	Inspect
+Rishi assessment (consensus)	Framework scores computed on this page (simulated interpretations — not the investors' views)	Unavailable — nothing shown in its place	Inspect
+Individual Rishi assessment	Framework scores computed on this page (simulated interpretations — not the investors' views)	Unavailable — nothing shown in its place	Inspect
+Corporate filings	Filings feed	Not connected on this page	Inspect
+
+Source ID: seed · Methodology: /methodology · Missing fields render as — and never as a fabricated quote.
+
+8 · RESEARCH CHAT
+Ask Rishi about RELIANCE
+
+Chat uses the existing /api/chat path through the shell's Ask Rishi sheet, prefilled with this symbol.
+
+Ask Rishi about RELIANCE
+Open Rishi Chat
+Reliance Industries · RELIANCE · no verdict produced (seed data)
+Methodology →
+COMPANY BIOGRAPHY
+Reliance Industries · RELIANCE · Energy
+Story
+Pro
+
+Reliance Industries was observed at ₹1,222.40 (+0.14%) as of Thu 31 Dec, 09:56 IST · yahoo-bulk.
+
+Over the 52-week window the series ranged ₹1,164.90–₹1,592.30; the last observation sits at 13.2% of that range.
+Verdict
+No Verdict
+This page's inputs are seed data; the permanent ledger's own record for this symbol is rendered by the page below.
+
+Observation time (UTC, verbatim): 2026-12-31T04:26:11+00:00 · RELIANCE · Reliance Industries
+
+10m
+1D
+1W
+1M
+6M
+1Y
+5Y
+MAX
+INTRADAY BAR REPLAY · RELIANCE INDUSTRIES
+Source: Yahoo Finance · delayed · 5m bars rolled to 10m
+10m
+15m
+30m
+1H
+4H
+↺ Replay
+⏮ −1H
+◂
+▶
+1×
+2×
+4×
+▸
+Live ⏭
+GO TO
+09:15
+09:25
+09:35
+09:45
+09:55
+10:05
+10:15
+10:25
+10:35
+10:45
+10:55
+11:05
+11:15
+VIEW
+12
+18
+All
+◂
+▸
+Active bar: 11:15
+Support 1215.699951171875
+Resistance 1224.199951171875
+VWAP (session so far)
+09:15
+09:35
+09:55
+10:15
+10:35
+10:55
+11:15
+10m BEFORE VS. SELECTED
+Prev → Selected
+11:05 → 11:15
+Prev → Selected
+₹1,222.10 → ₹1,221.80
+Δ price · Δ %
+-₹0.30 · ▼ -0.02%
+Volume ratio ×
+×1.44
+Above/Below VWAP %
+above ▲ +0.02%
+Prices in
+INR
+Ask what changed →
+Set alert at ₹1,221.80 →
+TOUCH ANY DOT FOR THE STORY
+No dated events on record
+WHERE IT STANDS
+
+Last observed ₹1,222.40 (+0.14%) as of Thu 31 Dec, 09:56 IST.
+
+WHERE IT SITS IN ITS CYCLE
+
+The 52-week window ran ₹1,164.90–₹1,592.30; the last point sits at 13.2% of it.
+
+WHAT THE NUMBERS SAY ABOUT RISK
+
+Debt-to-equity 0.43 · ROCE 10.3% · revenue CAGR +6.00%.
+
+YOUR TURN: WHICH CHAPTER MATTERED MOST TO YOU?
+Quality & debt
+Growth & cash flow
+Price & cycle
+
+Recorded on this device only — nothing is sent to a server.
+
+Ask Rishi
+AI Brief & Risks
+SIMULATED PERSONA
+Persona
+Rakesh Jhunjhunwala
+Radhakishan Damani
+Ashish Kacholia
+Vijay Kedia
+Porinju Veliyath
+Raamdeo Agrawal
+Nemish Shah
+Basant Maheshwari
+Warren Buffett
+Benjamin Graham
+Peter Lynch
+Charlie Munger
+Joel Greenblatt
+Mohnish Pabrai
+Philip Fisher
+Howard Marks
+Seth Klarman
+John Templeton
+Walter Schloss
+Jim Chanos
+George Soros
+RA
+Rakesh Jhunjhunwala
+Conviction Multibagger
+RA
+Radhakishan Damani
+Zero-Debt Fortress
+AS
+Ashish Kacholia
+Whale Small-Cap Hunter
+VI
+Vijay Kedia
+SMILE Formula
+Explain today's price move in plain words
+What does the debt and cash-flow picture look like on the numbers?
+Which chapter of this company's story is weakest on the data?
+Ask Rishi
+One question per ask — the conversation lives on the Chat with Rishis page.
+
+Rishis are AI simulations inspired by famous investors and are not affiliated with any real person. Replies describe live data; never a real person's quote. Not investment advice.
+
+Jump to Pro details ↓
+Pro details — the page's existing modules (always reachable)
+VERDICT IN THE PERMANENT RECORD
+60
+Balanced Risk-Reward
+/100 · heuristic score, not advice
+
+Produced 31 Dec, 09:15 IST on delayed live fundamentals (undated provider observations) · engine rishi-merit-v1 · IST day 2026-12-31 · fundamentals via screener.
+
+This page's own metrics are illustrative seed data, so the page does not recompute a verdict from them. The number above is what the day's production run recorded, against the inputs it recorded — it is not derived from the placeholder fundamentals shown here, and it is not investment advice. See methodology.
+
+⚠️
+IMPORTANT DISCLAIMER
+
+NOT INVESTMENT ADVICE. Rishi Terminal is an educational research platform. All data, scores, AI insights, and analysis are for informational purposes only and do not constitute financial, investment, legal, or tax advice.
+
+PAST PERFORMANCE ≠ FUTURE RESULTS. All stock scores, fundamentals, and technical indicators shown are algorithmic opinions — not buy/sell recommendations. Markets carry risk of capital loss.
+
+DATA SOURCES. Equity data: NSE India quote API under licence (Source: NSE) with delayed Yahoo Finance fallback and history where labelled; fundamentals seeded illustratively where marked.Data may be delayed or incomplete. Always verify from official exchange sources before making decisions. Consult a SEBI-registered financial advisor.
+
+I UNDERSTAND — CONTINUE TO TERMINAL
+
+By continuing you confirm this is for educational use only.
+
+⚠️ NOT INVESTMENT ADVICE · Educational research tool only. Equity data: NSE India quote API under licence (Source: NSE) with delayed Yahoo Finance fallback and history where labelled; fundamentals seeded illustratively where marked. · Past performance ≠ future results. · Consult a SEBI-registered advisor before investing. · Full Disclaimer

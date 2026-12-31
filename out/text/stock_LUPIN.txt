@@ -1,0 +1,471 @@
+—
+UNAVAILABLE
+MARKET DATA
+NIFTY 50
+—
+—
+no source yet
+SENSEX
+—
+—
+no source yet
+BANK NIFTY
+—
+—
+no source yet
+SPX
+—
+—
+no source yet
+DJI
+—
+—
+no source yet
+IXIC
+—
+—
+no source yet
+DAX
+—
+—
+no source yet
+FTSE
+—
+—
+no source yet
+HSI
+—
+—
+no source yet
+BTC
+—
+—
+no source yet
+ETH
+—
+—
+no source yet
+GOLD
+—
+—
+no source yet
+SILVER
+—
+—
+no source yet
+WTI
+—
+—
+no source yet
+SOL
+—
+—
+no source yet
+‹
+›
+R
+Rishi Terminal
+Today
+Markets
+Stocks
+Commodities
+Bonds
+Portfolio Lab
+News
+Alerts
+Rishis
+/
+EN
+▼
+Dark
+Emerald
+Ask Rishi
+Account ▾
+Rishi Terminal / Stock
+1. Chart
+2. Fundamentals
+3. Financials
+4. Shareholding
+5. Peers
+6. Rishi Wisdom
+7. Evidence & Filings
+8. Research Chat
+9. Story
+Rishi Terminal / Stocks / LUPIN
+Lupin Limited LUPIN
+
+NSE · Pharma · Prev close 2,122.80
+
+NSE:LUPIN:INE326A01037 · ISIN INE326A01037 · OFFICIAL
+
+Observed 31 Dec 2026, 11:31 IST (2026-12-31 06:01 UTC) · age at fetch 0m · expiry 01 Jan 2027, 09:15 IST
+
+2,097.50
+-25.30 (-1.19%)
+DELAYED Last daily close · delayed snapshot · yahoo
+← Back to Screener
+1D
+1W
+1M
+3M
+6M
+1Y
+3Y
+5Y
+MAX
+Candles
+Area
+Volume
+SMA 20
+Bollinger (20, 2)
+VWAP (first visible bar)
+Support / Resistance
+Unavailable
+	
+	
+
+
+
+	
+	
+
+
+
+	
+	
+
+	
+	
+‹
+Bar 53 of 53 · 31 Dec 2026, 11:31 IST · O 2,128.70 H 2,128.70 L 2,082.30 C 2,097.50 · Vol 3,99,443 · SMA20 2,062.16 · Boll mid 2,062.16 · RSI 48.03 · MACD hist 19.18 · VWAP 2,232.63
+›
+Latest bar
+Accessible chart data table (53 visible bars)
+TECHNICAL PULSE
+RSI (14)
+48.03
+ADX (14)
+23.34
+MACD hist (12, 26, 9)
+19.18
+VWAP (first visible bar)
+2,232.63 · Below by 6.05%
+52-WEEK RANGE
+Low
+1,892.90
+High
+2,529.50
+Position
+32.1%
+VOLUME
+Latest bar volume
+3,99,443
+Average volume (20 daily bars)
+Unavailable — needs 20 daily observations
+
+Current series cadence is weekly; a 20-day average is only computed from daily bars.
+
+EVIDENCE
+Identity & registryQuote evidenceTechnical evidence
+
+Chart: TradingView Lightweight Charts™ (Apache-2.0). Indicators computed from this bundle's visible series; warm-up bars feed calculations only and are not plotted.
+
+Illustrative sample data — not current, not investment advice. · consensus, QVPS, metrics and verdicts on this page are illustrative placeholders
+Lupin Limited
+LUPIN
+Pharma
+|
+NSE
+|
+No verdict — seed data
+PRICE
+UNAVAILABLE
+—
+—
+—
+2 · FUNDAMENTALS
+Profitability, leverage & capital efficiency
+Evidence
+Suppressed: No Consensus Score · No per-Rishi Verdicts · No Council · No QVPS (illustrative seed inputs only).
+Key Metrics
+SEED
+P/E Ratio
+28.0x
+ROE
+12.0%
+ROCE
+14.0%
+D/E Ratio
+0.4x
+OPM
+16.0%
+Revenue CAGR
+8.0%
+EPS CAGR
+10.0%
+Mkt Cap
+95.0K Cr
+VALUATION SNAPSHOT
+P/B Ratio
+Price / Book
+2.09x
+Basis
+seed-price basis
+PEG Ratio
+P/E / Growth
+2.80
+FCF Yield
+FCF / Mkt Cap
+4.42%
+Promoter
+Promoter Hold
+—
+3 · FINANCIALS
+Quarterly performance
+Evidence
+Quarterly Results
+LUPIN · Last 8 Quarters
+UNAVAILABLE
+4 · SHAREHOLDING
+Ownership structure
+Evidence
+Shareholding Pattern
+LUPIN
+UNAVAILABLE
+5 · PEERS
+Peer comparison
+Evidence
+Peer Comparison
+COMPANY	PRICE	MARKET CAP	P/E	ROE
+
+Lupin Limited
+LUPIN
+	—	—	28.0xSEED	12.0%SEED
+
+Sun Pharmaceutical
+SUNPHARMA
+	—	—	32.0xSEED	16.0%SEED
+
+Dr Reddys Laboratories
+DRREDDY
+	—	—	20.0xSEED	18.0%SEED
+
+Cipla Limited
+CIPLA
+	—	—	26.0xSEED	14.0%SEED
+
+Divis Laboratories
+DIVISLAB
+	—	—	65.0xSEED	12.0%SEED
+
+Aurobindo Pharma
+AUROPHARMA
+	—	—	18.0xSEED	14.0%SEED
+6 · RISHI WISDOM
+Framework assessments & disagreement
+Evidence
+NO VERDICT — ILLUSTRATIVE SEED DATA
+
+This record’s fundamentals are illustrative seed inputs (data quality: seed) — not observations from a live source. Every score, verdict, debate or ranking computed from them would present placeholder numbers as analysis, so none is shown: no consensus score, no per-Rishi verdicts, no council, no Quality-Value Pillar Score.
+
+What brings verdicts back: live fundamentals covering every scored field of this record. The moment the data quality is live or delayed, the verdict surfaces render here again. Until then the page keeps what is real: prices with their own source and observation time, the provenance-labelled metrics below, and the peer table.
+
+How verdicts are produced →
+📜 Wisdom
+💬 Chat
+No historical parallels detected
+7 · EVIDENCE & FILINGS
+Where every number comes from
+METRIC GROUP	SOURCE	STATE	INSPECT
+Quote and market context	—	Not disclosed	Inspect
+Chart / technical indicators	Selected timeframe's bars	Derived from the timeframe's bars	Inspect
+52-week range position	Chart snapshot	Derived from the chart's own high and low	Inspect
+Support and resistance levels	Not computed on this page	Unavailable — nothing estimated	Inspect
+Fundamentals (P/E, P/B, ROE, D/E)	Per-metric provenance in section 2	Seed — illustrative, not an observation	Inspect
+Quarterly financials	Live fundamentals feed (section 3)	
+UNAVAILABLE
+ feed unavailable — nothing shown in its place	Inspect
+Shareholding	Live fundamentals feed (section 4)	
+UNAVAILABLE
+ feed unavailable — nothing shown in its place	Inspect
+Peer comparison	Peer record + live fundamentals and batch prices (section 5)	Seed P/E and ROE are labelled seed in the table	Inspect
+Rishi assessment (consensus)	Framework scores computed on this page (simulated interpretations — not the investors' views)	Unavailable — nothing shown in its place	Inspect
+Individual Rishi assessment	Framework scores computed on this page (simulated interpretations — not the investors' views)	Unavailable — nothing shown in its place	Inspect
+Corporate filings	Filings feed	Not connected on this page	Inspect
+
+Source ID: seed · Methodology: /methodology · Missing fields render as — and never as a fabricated quote.
+
+8 · RESEARCH CHAT
+Ask Rishi about LUPIN
+
+Chat uses the existing /api/chat path through the shell's Ask Rishi sheet, prefilled with this symbol.
+
+Ask Rishi about LUPIN
+Open Rishi Chat
+Lupin Limited · LUPIN · no verdict produced (seed data)
+Methodology →
+COMPANY BIOGRAPHY
+Lupin Limited · LUPIN · Pharma
+Story
+Pro
+
+Lupin Limited: no live price observation on record — price not observed.
+
+Verdict
+No Verdict
+
+No observation time disclosed · LUPIN · Lupin Limited
+
+10m
+1D
+1W
+1M
+6M
+1Y
+5Y
+MAX
+The series could not be loaded.
+INTRADAY BAR REPLAY · LUPIN LIMITED
+Source: Yahoo Finance · delayed · 5m bars rolled to 10m
+10m
+15m
+30m
+1H
+4H
+↺ Replay
+⏮ −1H
+◂
+▶
+1×
+2×
+4×
+▸
+Live ⏭
+GO TO
+09:15
+09:25
+09:35
+09:45
+09:55
+10:05
+10:15
+10:25
+10:35
+10:45
+10:55
+11:05
+11:15
+VIEW
+12
+18
+All
+◂
+▸
+Active bar: 11:15
+Support 2082.300048828125
+Resistance 2128.699951171875
+VWAP (session so far)
+09:15
+09:35
+09:55
+10:15
+10:35
+10:55
+11:15
+10m BEFORE VS. SELECTED
+Prev → Selected
+11:05 → 11:15
+Prev → Selected
+₹2,104.50 → ₹2,105.60
+Δ price · Δ %
++₹1.10 · ▲ +0.05%
+Volume ratio ×
+×2.70
+Above/Below VWAP %
+above ▲ +0.22%
+Prices in
+INR
+Ask what changed →
+Set alert at ₹2,105.60 →
+TOUCH ANY DOT FOR THE STORY
+No dated events on record
+WHERE IT STANDS
+
+Not observed — this input is not on record for Lupin Limited.
+
+WHERE IT SITS IN ITS CYCLE
+
+Not observed — this input is not on record for Lupin Limited.
+
+WHAT THE NUMBERS SAY ABOUT RISK
+
+Not observed — this input is not on record for Lupin Limited.
+
+YOUR TURN: WHICH CHAPTER MATTERED MOST TO YOU?
+Quality & debt
+Growth & cash flow
+Price & cycle
+
+Recorded on this device only — nothing is sent to a server.
+
+Ask Rishi
+AI Brief & Risks
+SIMULATED PERSONA
+Persona
+Rakesh Jhunjhunwala
+Radhakishan Damani
+Ashish Kacholia
+Vijay Kedia
+Porinju Veliyath
+Raamdeo Agrawal
+Nemish Shah
+Basant Maheshwari
+Warren Buffett
+Benjamin Graham
+Peter Lynch
+Charlie Munger
+Joel Greenblatt
+Mohnish Pabrai
+Philip Fisher
+Howard Marks
+Seth Klarman
+John Templeton
+Walter Schloss
+Jim Chanos
+George Soros
+RA
+Rakesh Jhunjhunwala
+Conviction Multibagger
+RA
+Radhakishan Damani
+Zero-Debt Fortress
+AS
+Ashish Kacholia
+Whale Small-Cap Hunter
+VI
+Vijay Kedia
+SMILE Formula
+Explain today's price move in plain words
+What does the debt and cash-flow picture look like on the numbers?
+Which chapter of this company's story is weakest on the data?
+Ask Rishi
+One question per ask — the conversation lives on the Chat with Rishis page.
+
+Rishis are AI simulations inspired by famous investors and are not affiliated with any real person. Replies describe live data; never a real person's quote. Not investment advice.
+
+Jump to Pro details ↓
+Pro details — the page's existing modules (always reachable)
+⚠️
+IMPORTANT DISCLAIMER
+
+NOT INVESTMENT ADVICE. Rishi Terminal is an educational research platform. All data, scores, AI insights, and analysis are for informational purposes only and do not constitute financial, investment, legal, or tax advice.
+
+PAST PERFORMANCE ≠ FUTURE RESULTS. All stock scores, fundamentals, and technical indicators shown are algorithmic opinions — not buy/sell recommendations. Markets carry risk of capital loss.
+
+DATA SOURCES. Equity data: NSE India quote API under licence (Source: NSE) with delayed Yahoo Finance fallback and history where labelled; fundamentals seeded illustratively where marked.Data may be delayed or incomplete. Always verify from official exchange sources before making decisions. Consult a SEBI-registered financial advisor.
+
+I UNDERSTAND — CONTINUE TO TERMINAL
+
+By continuing you confirm this is for educational use only.
+
+⚠️ NOT INVESTMENT ADVICE · Educational research tool only. Equity data: NSE India quote API under licence (Source: NSE) with delayed Yahoo Finance fallback and history where labelled; fundamentals seeded illustratively where marked. · Past performance ≠ future results. · Consult a SEBI-registered advisor before investing. · Full Disclaimer

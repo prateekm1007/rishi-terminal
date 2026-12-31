@@ -1,0 +1,1040 @@
+▣
+CACHED
+LAST OBSERVED MARKET DATA
+NIFTY 50
+25,104.1
+▲ 0.10%
+Yahoo Finance · Thu 31 Dec, 11:19 IST
+SENSEX
+81,699.95
+▲ 0.19%
+Yahoo Finance · Thu 31 Dec, 11:04 IST
+BANK NIFTY
+62,358.85
+▼ 0.47%
+Yahoo Finance · Thu 31 Dec, 11:19 IST
+SPX
+7,331.44
+▼ 0.84%
+Yahoo Finance · Thu 31 Dec, 03:01 IST
+DJI
+49,962.51
+▼ 0.98%
+Yahoo Finance · Thu 31 Dec, 03:02 IST
+IXIC
+24,729.82
+▼ 0.83%
+Yahoo Finance · Thu 31 Dec, 03:45 IST
+DAX
+26,585.06
+▲ 0.34%
+Yahoo Finance · Wed 30 Dec, 22:30 IST
+FTSE
+10,948.63
+▲ 0.03%
+Yahoo Finance · Wed 30 Dec, 22:05 IST
+HSI
+22,773.48
+▲ 0.22%
+Yahoo Finance · Thu 31 Dec, 09:38 IST
+BTC
+$51,175.48
+▲ 5.26%
+CoinMarketCap · Thu 31 Dec, 11:16 IST
+ETH
+$1,646.2
+▲ 4.75%
+CoinMarketCap · Thu 31 Dec, 11:16 IST
+GOLD
+$3,588
+▲ 0.67%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+SILVER
+$42.36
+▲ 2.13%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+WTI
+$79.19
+▲ 0.33%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+SOL
+$61.11
+▲ 1.47%
+CoinMarketCap · Thu 31 Dec, 11:16 IST
+‹
+›
+R
+Rishi Terminal
+Today
+Markets
+Stocks
+Commodities
+Bonds
+Portfolio Lab
+News
+Alerts
+Rishis
+/
+EN
+▼
+Dark
+Emerald
+Ask Rishi
+Account ▾
+Rishi Terminal / Stocks
+Screener
+Compare
+
+RISHI›STOCKS
+
+Stocks
+
+Filter 898 Indian stocks by Rishi wisdom — Buffett Mode, Damani Mode, Graham Mode, Deterioration Mode & more
+
+TOTAL COVERAGE
+898
+NSE / BSE stocks
+RISHI SCREENING MODES
+All Stocks
+🦁
+Jhunjhunwala Mode
+🧘
+Damani Mode
+🎩
+Buffett Mode
+📘
+Graham Mode
+🚀
+Lynch Mode
+💊
+Pharma Deterioration Mode
+⚠️
+Growth Trap Mode
+💎
+Smallcap Gem Mode
+CUSTOM QUERY — SERVER-SIDE ENGINE (SAFE PARSER, NO EVAL)
+Expression
+Natural language
+RUN QUERY
+fields: pe roe mktcap de revcagr fcf consensus tensionSpread symbol name sector category dataQuality · operators: > >= < <= = != and or not ( ) ·examples: pe > 0 and roe > 15 · sector = "Banking" and de < 1 · consensus is not null and consensus >= 75 · mktcap > 10000 and revcagr > 10
+Sign in to save screens. Queries and CSV export work without an account.
+HIGH CONVICTION
+0 of 898
+qualify — no live-fundamentals row yet
+LOW P/E
+0 of 898
+qualify — no live-fundamentals row yet
+LARGE CAP
+0 of 898
+qualify — no live-fundamentals row yet
+HIGH ROE
+0 of 898
+qualify — no live-fundamentals row yet
+DEBT-FREE
+0 of 898
+qualify — no live-fundamentals row yet
+
+0 of 898 rows can be screened — no live-fundamentals row yet (all 898 carry illustrative seed data, and a seed row never qualifies for a screen)
+
+Illustrative sample data — not current, not investment advice. · fundamentals on this page are illustrative seed placeholders; a Verdict cell shows a number only where the row data-quality gate allows one
+All
+Agri
+Auto
+Auto Ancillaries
+Aviation
+Banking
+Biotech
+Building Materials
+Capital Goods
+Cement
+Chemicals
+Conglomerate
+Consumer
+Defence
+E-commerce
+Education
+Electricals
+Electronics
+Energy
+Engineering
+Entertainment
+Exchange
+FMCG
+Fintech
+Food
+Healthcare
+Hospitality
+IT
+Industrials
+Infra
+Insurance
+Internet
+Jewellery
+Logistics
+Media
+Metals
+Mining
+NBFC
+Oil & Gas
+Packaging
+Paints
+Paper
+Pharma
+Pipes
+Polymers
+Power
+Railways
+Realty
+Renewables
+Retail
+Steel
+Telecom
+Textiles
+Transport
+Utilities
+All
+Seeded
+Live
+Symbol	PRICE	P/E	P/B	ROE	SOURCE	VERDICT
+360ONE
+Rishi
+360 One WAM
+	₹1,281.60	
+32.0x
+◇
+SEEDED
+	
+3.9x
+◇
+SEEDED
+	
+20.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+3MINDIA
+Rishi
+3M India
+	₹25,985.00	
+55.0x
+◇
+SEEDED
+	
+13.3x
+◇
+SEEDED
+	
+14.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+5PAISA
+Rishi
+5paisa Capital
+	₹287.25	
+22.0x
+◇
+SEEDED
+	
+2.9x
+◇
+SEEDED
+	
+14.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+AARTIDRUGS
+Rishi
+Aarti Drugs
+	₹502.75	
+28.0x
+◇
+SEEDED
+	
+1.9x
+◇
+SEEDED
+	
+16.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+AARTIIND
+Rishi
+Aarti Industries
+	₹433.20	
+45.0x
+◇
+SEEDED
+	
+5.7x
+◇
+SEEDED
+	
+14.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+AAVAS
+Rishi
+Aavas Financiers
+	₹1,096.20	
+22.0x
+◇
+SEEDED
+	
+3.7x
+◇
+SEEDED
+	
+14.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ABB
+Rishi
+ABB India
+	₹7,428.00	
+85.0x
+◇
+SEEDED
+	
+13.5x
+◇
+SEEDED
+	
+22.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ABBOTINDIA
+Rishi
+Abbott India
+	₹27,365.00	
+45.0x
+◇
+SEEDED
+	
+7.4x
+◇
+SEEDED
+	
+24.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ABCL
+Rishi
+Aditya Birla Capital
+	₹403.15	
+22.0x
+◇
+SEEDED
+	
+2.2x
+◇
+SEEDED
+	
+12.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ABFRL
+Rishi
+Aditya Birla Fashion
+	₹32.40	—
+—
+UNAVAILABLE
+	
+6.2x
+◇
+SEEDED
+	
+8.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ABSLAMC
+Rishi
+Aditya Birla Sun Life AMC
+	₹888.05	
+24.0x
+◇
+SEEDED
+	
+2.3x
+◇
+SEEDED
+	
+20.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ACC
+Rishi
+ACC Limited
+	₹1,025.00	
+18.0x
+◇
+SEEDED
+	
+6.3x
+◇
+SEEDED
+	
+16.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ADANIENT
+Rishi
+Adani Enterprises
+	₹2,228.40	
+85.0x
+◇
+SEEDED
+	
+4.8x
+◇
+SEEDED
+	
+10.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ADANIGREEN
+Rishi
+Adani Green Energy
+	₹1,046.20	—
+—
+UNAVAILABLE
+	
+15.0x
+◇
+SEEDED
+	
+8.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ADANIPORTS
+Rishi
+Adani Ports and SEZ
+	₹1,834.40	
+25.0x
+◇
+SEEDED
+	
+4.3x
+◇
+SEEDED
+	
+16.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ADANIPOWER
+Rishi
+Adani Power
+	₹184.35	
+6.0x
+◇
+SEEDED
+	
+4.6x
+◇
+SEEDED
+	
+28.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ADANITRANS
+Rishi
+Adani Transmission
+	—
+—
+UNAVAILABLE
+	
+45.0x
+◇
+SEEDED
+	
+3.4x
+◇
+SEEDED
+	
+12.0%
+◇
+SEEDED
+	seed	No verdict
+ADVENZYMES
+Rishi
+Advanced Enzyme Technologies
+	₹295.30	
+35.0x
+◇
+SEEDED
+	
+1.7x
+◇
+SEEDED
+	
+18.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+AEGISLOG
+Rishi
+Aegis Logistics
+	₹1,612.00	
+28.0x
+◇
+SEEDED
+	
+3.1x
+◇
+SEEDED
+	
+18.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+AETHER
+Rishi
+Aether Industries
+	₹2,096.00	
+45.0x
+◇
+SEEDED
+	
+3.5x
+◇
+SEEDED
+	
+18.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+AFFLE
+Rishi
+Affle India
+	₹1,543.00	
+52.0x
+◇
+SEEDED
+	
+5.0x
+◇
+SEEDED
+	
+16.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+AHLUCONT
+Rishi
+Ahluwalia Contracts
+	₹487.95	
+28.0x
+◇
+SEEDED
+	
+4.6x
+◇
+SEEDED
+	
+18.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+AIAENG
+Rishi
+AIA Engineering
+	₹3,070.40	
+35.0x
+◇
+SEEDED
+	
+15.4x
+◇
+SEEDED
+	
+20.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+AJANTPHARM
+Rishi
+Ajanta Pharma
+	₹3,299.00	
+38.0x
+◇
+SEEDED
+	
+9.8x
+◇
+SEEDED
+	
+24.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+AJMERA
+Rishi
+Ajmera Realty
+	₹127.91	
+22.0x
+◇
+SEEDED
+	
+3.1x
+◇
+SEEDED
+	
+14.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+AKZOINDIA
+Rishi
+Akzo Nobel
+	—
+—
+UNAVAILABLE
+	
+52.0x
+◇
+SEEDED
+	
+11.5x
+◇
+SEEDED
+	
+18.0%
+◇
+SEEDED
+	seed	No verdict
+ALEMBICLTD
+Rishi
+Alembic Limited
+	₹97.03	
+22.0x
+◇
+SEEDED
+	
+0.5x
+◇
+SEEDED
+	
+12.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ALKALI
+Rishi
+Alkali Metals
+	₹70.90	
+22.0x
+◇
+SEEDED
+	
+0.6x
+◇
+SEEDED
+	
+12.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ALKEM
+Rishi
+Alkem Laboratories
+	₹5,265.00	
+32.0x
+◇
+SEEDED
+	
+23.4x
+◇
+SEEDED
+	
+18.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ALKYLAMINE
+Rishi
+Alkyl Amines
+	₹1,441.90	
+35.0x
+◇
+SEEDED
+	
+8.7x
+◇
+SEEDED
+	
+20.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ALLCARGO
+Rishi
+Allcargo Logistics
+	₹8.12	
+18.0x
+◇
+SEEDED
+	
+1.5x
+◇
+SEEDED
+	
+14.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ALLSEC
+Rishi
+Allsec Technologies
+	—
+—
+UNAVAILABLE
+	
+28.0x
+◇
+SEEDED
+	
+1.8x
+◇
+SEEDED
+	
+16.0%
+◇
+SEEDED
+	seed	No verdict
+AMARAJABAT
+Rishi
+Amara Raja Energy & Mobility
+	₹686.80	
+28.0x
+◇
+SEEDED
+	
+1.8x
+◇
+SEEDED
+	
+18.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+AMBER
+Rishi
+Amber Enterprises India
+	₹6,038.50	
+55.0x
+◇
+SEEDED
+	
+5.5x
+◇
+SEEDED
+	
+12.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+AMBUJACEM
+Rishi
+Ambuja Cements
+	₹317.10	
+20.0x
+◇
+SEEDED
+	
+1.7x
+◇
+SEEDED
+	
+16.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ANANDRATHI
+Rishi
+Anand Rathi Wealth
+	₹2,476.60	
+35.0x
+◇
+SEEDED
+	
+15.4x
+◇
+SEEDED
+	
+38.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ANANTRAJ
+Rishi
+Anant Raj
+	₹391.20	
+28.0x
+◇
+SEEDED
+	
+2.2x
+◇
+SEEDED
+	
+14.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ANDHRAPET
+Rishi
+Andhra Petrochemicals
+	₹30.62	
+12.0x
+◇
+SEEDED
+	
+1.5x
+◇
+SEEDED
+	
+12.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ANGELONE
+Rishi
+Angel One
+	₹380.20	
+22.0x
+◇
+SEEDED
+	
+7.4x
+◇
+SEEDED
+	
+30.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ANURAS
+Rishi
+Anupam Rasayan India
+	₹1,239.60	
+42.0x
+◇
+SEEDED
+	
+1.9x
+◇
+SEEDED
+	
+12.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+APARINDS
+Rishi
+Apar Industries
+	₹14,383.00	
+42.0x
+◇
+SEEDED
+	
+35.6x
+◇
+SEEDED
+	
+35.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+APEX
+Rishi
+Apex Frozen Foods
+	₹317.90	
+18.0x
+◇
+SEEDED
+	
+1.1x
+◇
+SEEDED
+	
+14.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+APLAPOLLO
+Rishi
+APL Apollo Tubes
+	₹1,554.70	
+22.0x
+◇
+SEEDED
+	
+4.3x
+◇
+SEEDED
+	
+28.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+APLLTD
+Rishi
+Alembic Pharma
+	₹1,118.00	
+32.0x
+◇
+SEEDED
+	
+4.3x
+◇
+SEEDED
+	
+16.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+APOLLOHOSP
+Rishi
+Apollo Hospitals
+	₹9,504.50	
+32.0x
+◇
+SEEDED
+	
+5.3x
+◇
+SEEDED
+	
+18.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+APOLLOPIPE
+Rishi
+Apollo Pipes
+	₹408.40	
+45.0x
+◇
+SEEDED
+	
+2.7x
+◇
+SEEDED
+	
+16.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+APOLLOTYRE
+Rishi
+Apollo Tyres
+	₹423.45	
+18.0x
+◇
+SEEDED
+	
+1.9x
+◇
+SEEDED
+	
+14.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+APTUS
+Rishi
+Aptus Value Housing
+	₹162.56	
+22.0x
+◇
+SEEDED
+	
+1.5x
+◇
+SEEDED
+	
+14.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+ARMANFIN
+Rishi
+Arman Financial Services
+	₹1,404.70	
+28.0x
+◇
+SEEDED
+	
+1.9x
+◇
+SEEDED
+	
+18.0%
+◇
+SEEDED
+	Yahoo Finance	No verdict
+AROHAN
+Rishi
+Arohan Financial Services
+	—
+—
+UNAVAILABLE
+	
+10.0x
+◇
+SEEDED
+	
+2.8x
+◇
+SEEDED
+	
+10.0%
+◇
+SEEDED
+	seed	No verdict
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+⚠️
+IMPORTANT DISCLAIMER
+
+NOT INVESTMENT ADVICE. Rishi Terminal is an educational research platform. All data, scores, AI insights, and analysis are for informational purposes only and do not constitute financial, investment, legal, or tax advice.
+
+PAST PERFORMANCE ≠ FUTURE RESULTS. All stock scores, fundamentals, and technical indicators shown are algorithmic opinions — not buy/sell recommendations. Markets carry risk of capital loss.
+
+DATA SOURCES. Equity data: NSE India quote API under licence (Source: NSE) with delayed Yahoo Finance fallback and history where labelled; fundamentals seeded illustratively where marked.Data may be delayed or incomplete. Always verify from official exchange sources before making decisions. Consult a SEBI-registered financial advisor.
+
+I UNDERSTAND — CONTINUE TO TERMINAL
+
+By continuing you confirm this is for educational use only.
+
+⚠️ NOT INVESTMENT ADVICE · Educational research tool only. Equity data: NSE India quote API under licence (Source: NSE) with delayed Yahoo Finance fallback and history where labelled; fundamentals seeded illustratively where marked. · Past performance ≠ future results. · Consult a SEBI-registered advisor before investing. · Full Disclaimer

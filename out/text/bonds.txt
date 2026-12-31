@@ -1,0 +1,202 @@
+▣
+CACHED
+LAST OBSERVED MARKET DATA
+NIFTY 50
+25,073.65
+▼ 0.02%
+Yahoo Finance · Thu 31 Dec, 11:43 IST
+SENSEX
+81,612.98
+▲ 0.08%
+Yahoo Finance · Thu 31 Dec, 11:28 IST
+BANK NIFTY
+62,304.9
+▼ 0.56%
+Yahoo Finance · Thu 31 Dec, 11:43 IST
+SPX
+7,331.44
+▼ 0.84%
+Yahoo Finance · Thu 31 Dec, 03:01 IST
+DJI
+49,962.51
+▼ 0.98%
+Yahoo Finance · Thu 31 Dec, 03:02 IST
+IXIC
+24,729.82
+▼ 0.83%
+Yahoo Finance · Thu 31 Dec, 03:45 IST
+DAX
+26,585.06
+▲ 0.34%
+Yahoo Finance · Wed 30 Dec, 22:30 IST
+FTSE
+10,948.63
+▲ 0.03%
+Yahoo Finance · Wed 30 Dec, 22:05 IST
+HSI
+22,773.48
+▲ 0.22%
+Yahoo Finance · Thu 31 Dec, 09:38 IST
+BTC
+$51,355.37
+▲ 5.52%
+CoinMarketCap · Thu 31 Dec, 11:31 IST
+ETH
+$1,652.91
+▲ 4.90%
+CoinMarketCap · Thu 31 Dec, 11:31 IST
+GOLD
+$3,588
+▲ 0.67%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+SILVER
+$42.36
+▲ 2.13%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+WTI
+$79.19
+▲ 0.33%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+SOL
+$61.26
+▲ 1.84%
+CoinMarketCap · Thu 31 Dec, 11:31 IST
+‹
+›
+R
+Rishi Terminal
+Today
+Markets
+Stocks
+Commodities
+Bonds
+Portfolio Lab
+News
+Alerts
+Rishis
+/
+EN
+▼
+Dark
+Emerald
+Ask Rishi
+Account ▾
+Rishi Terminal / Bonds
+Instruments
+Screener
+RISHI TERMINAL > BONDS
+BONDS
+
+Sovereign and corporate debt — reference yields, labelled live where a live quote exists
+
+Stored yields as of 29 Dec, 12:00 am
+TOTAL BONDS
+14
+Sovereign & Corporate · 1 matured shown separately
+G-SECS
+4
+SDLS
+3
+CORPORATE
+3
+T-BILLS
+0
+US TREASURIES
+4
+AVG YTM
+CACHED 5/15
+5.42%
+AVG DURATION
+UNAVAILABLE
+—
+US TREASURY YIELD CURVECACHED
+2Y 4.85
+5Y 4.89
+10Y 5.07
+30Y 5.46
+
+FRED stored yields · percent per annum
+
+All
+G-Sec
+SDL
+Corporate
+T-Bill
+US-Treasury
+SORT BY
+Maturity
+NAME	TYPE	YTM	MATURITY	DURATION	RATING
+
+India 10Y G-Sec
+IN10YS
+	G-Sec	6.84%CACHED	Apr 2036	—	SOV
+
+US Treasury 30Y
+US30Y
+	US-Treasury	5.46%CACHED	Jan 2056	—	SOV
+
+US Treasury 10Y
+US10Y
+	US-Treasury	5.07%CACHED	Jan 2036	—	SOV
+
+US Treasury 5Y
+US5Y
+	US-Treasury	4.89%CACHED	Jan 2031	—	SOV
+
+US Treasury 2Y
+US2Y
+	US-Treasury	4.85%CACHED	Jan 2028	—	SOV
+
+India 6Y G-Sec
+IN6YS
+	G-Sec	—REFERENCE	Jan 2032	—	SOV
+
+India 15Y G-Sec
+IN15YS
+	G-Sec	—REFERENCE	Jun 2041	—	SOV
+
+India 2Y G-Sec
+IN2YS
+	G-Sec	—REFERENCE	Jan 2028	—	SOV
+
+Maharashtra SDL 10Y
+MAHARASHTRA_SDL
+	SDL	—REFERENCE	Mar 2036	—	SOV
+
+Karnataka SDL 10Y
+KARNATAKA_SDL
+	SDL	—REFERENCE	Apr 2036	—	SOV
+
+Tamil Nadu SDL 10Y
+TAMIL_NADU_SDL
+	SDL	—REFERENCE	May 2036	—	SOV
+
+Reliance Corporate Bond 10Y
+RELIANCE_CORP
+	Corporate	—REFERENCE	Feb 2036	—	AA
+
+HDFC Bank Corporate Bond 10Y
+HDFC_CORP
+	Corporate	—REFERENCE	Mar 2036	—	AA+
+
+Tata Capital NCD 7Y
+TATACAP_CORP
+	Corporate	—REFERENCE	Jan 2033	—	AA+
+
+India T-Bill 182D
+IN182DTB
+	T-Bill	—REFERENCE	Nov 2026MATURED	—	SOV
+⚠️
+IMPORTANT DISCLAIMER
+
+NOT INVESTMENT ADVICE. Rishi Terminal is an educational research platform. All data, scores, AI insights, and analysis are for informational purposes only and do not constitute financial, investment, legal, or tax advice.
+
+PAST PERFORMANCE ≠ FUTURE RESULTS. All stock scores, fundamentals, and technical indicators shown are algorithmic opinions — not buy/sell recommendations. Markets carry risk of capital loss.
+
+DATA SOURCES. Bond yields: stored yields labelled LIVE or CACHED where observed; static reference yields withheld where unavailable.Data may be delayed or incomplete. Always verify from official exchange sources before making decisions. Consult a SEBI-registered financial advisor.
+
+I UNDERSTAND — CONTINUE TO TERMINAL
+
+By continuing you confirm this is for educational use only.
+
+⚠️ NOT INVESTMENT ADVICE · Educational research tool only. Bond yields: stored yields labelled LIVE or CACHED where observed; static reference yields withheld where unavailable. · Past performance ≠ future results. · Consult a SEBI-registered advisor before investing. · Full Disclaimer

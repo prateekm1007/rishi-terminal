@@ -1,0 +1,522 @@
+▣
+CACHED
+LAST OBSERVED MARKET DATA
+NIFTY 50
+25,065.35
+▼ 0.05%
+Yahoo Finance · Thu 31 Dec, 11:36 IST
+SENSEX
+81,638.25
+▲ 0.11%
+Yahoo Finance · Thu 31 Dec, 11:22 IST
+BANK NIFTY
+62,286.05
+▼ 0.59%
+Yahoo Finance · Thu 31 Dec, 11:37 IST
+SPX
+7,331.44
+▼ 0.84%
+Yahoo Finance · Thu 31 Dec, 03:01 IST
+DJI
+49,962.51
+▼ 0.98%
+Yahoo Finance · Thu 31 Dec, 03:02 IST
+IXIC
+24,729.82
+▼ 0.83%
+Yahoo Finance · Thu 31 Dec, 03:45 IST
+DAX
+26,585.06
+▲ 0.34%
+Yahoo Finance · Wed 30 Dec, 22:30 IST
+FTSE
+10,948.63
+▲ 0.03%
+Yahoo Finance · Wed 30 Dec, 22:05 IST
+HSI
+22,773.48
+▲ 0.22%
+Yahoo Finance · Thu 31 Dec, 09:38 IST
+BTC
+$51,355.37
+▲ 5.52%
+CoinMarketCap · Thu 31 Dec, 11:31 IST
+ETH
+$1,652.91
+▲ 4.90%
+CoinMarketCap · Thu 31 Dec, 11:31 IST
+GOLD
+$3,588
+▲ 0.67%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+SILVER
+$42.36
+▲ 2.13%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+WTI
+$79.19
+▲ 0.33%
+Yahoo Finance · Thu 31 Dec, 10:34 IST
+SOL
+$61.26
+▲ 1.84%
+CoinMarketCap · Thu 31 Dec, 11:31 IST
+‹
+›
+R
+Rishi Terminal
+Today
+Markets
+Stocks
+Commodities
+Bonds
+Portfolio Lab
+News
+Alerts
+Rishis
+/
+EN
+▼
+Dark
+Emerald
+Ask Rishi
+Account ▾
+Rishi Terminal / Stock
+1. Chart
+2. Fundamentals
+3. Financials
+4. Shareholding
+5. Peers
+6. Rishi Wisdom
+7. Evidence & Filings
+8. Research Chat
+9. Story
+Rishi Terminal / Stocks / DIXON
+Dixon Technologies DIXON
+
+NSE · Electronics · Prev close 11,400.00
+
+NSE:DIXON:INE935N01020 · ISIN INE935N01020 · OFFICIAL
+
+Observed 31 Dec 2026, 11:37 IST (2026-12-31 06:07 UTC) · age at fetch 0m · expiry 01 Jan 2027, 09:15 IST
+
+11,530.00
++130.00 (+1.14%)
+DELAYED Last daily close · delayed snapshot · yahoo
+← Back to Screener
+1D
+1W
+1M
+3M
+6M
+1Y
+3Y
+5Y
+MAX
+Candles
+Area
+Volume
+SMA 20
+Bollinger (20, 2)
+VWAP (first visible bar)
+Support / Resistance
+Unavailable
+	
+	
+
+
+
+	
+	
+
+
+
+	
+	
+
+	
+	
+‹
+Bar 53 of 53 · 31 Dec 2026, 11:37 IST · O 11,499.00 H 11,762.00 L 11,311.00 C 11,530.00 · Vol 3,74,677 · SMA20 12,691.85 · Boll mid 12,691.85 · RSI 41.80 · MACD hist -146.77 · VWAP 11,816.58
+›
+Latest bar
+Accessible chart data table (53 visible bars)
+TECHNICAL PULSE
+RSI (14)
+41.80
+ADX (14)
+16.75
+MACD hist (12, 26, 9)
+-146.77
+VWAP (first visible bar)
+11,816.58 · Below by 2.43%
+52-WEEK RANGE
+Low
+9,600.00
+High
+15,000.00
+Position
+35.7%
+VOLUME
+Latest bar volume
+3,74,677
+Average volume (20 daily bars)
+Unavailable — needs 20 daily observations
+
+Current series cadence is weekly; a 20-day average is only computed from daily bars.
+
+EVIDENCE
+Identity & registryQuote evidenceTechnical evidence
+
+Chart: TradingView Lightweight Charts™ (Apache-2.0). Indicators computed from this bundle's visible series; warm-up bars feed calculations only and are not plotted.
+
+Illustrative sample data — not current, not investment advice. · consensus, QVPS, metrics and verdicts on this page are illustrative placeholders
+Dixon Technologies
+DIXON
+Electronics
+|
+NSE
+|
+No verdict — seed data
+PRICE
+Delayed · Yahoo Finance
+₹11,568.00
+▲ +1.47%
+(+168.00)
+Thu 31 Dec, 11:23 IST · market open · intraday quote
+2 · FUNDAMENTALS
+Profitability, leverage & capital efficiency
+Evidence
+Suppressed: No Consensus Score · No per-Rishi Verdicts · No Council · No QVPS (illustrative seed inputs only).
+Key Metrics
+VENDOR · NO AS-OF
+P/E Ratio
+45.4x
+ROE
+25.2%
+ROCE
+29.2%
+D/E Ratio
+0.2x
+OPM
+3.2%
+Revenue CAGR
+59.0%
+EPS CAGR
+56.0%
+Mkt Cap
+70.5K Cr
+VALUATION SNAPSHOT
+P/B Ratio
+Price / Book
+28.56x
+Basis
+seed-price basis
+PEG Ratio
+P/E / Growth
+0.81
+FCF Yield
+FCF / Mkt Cap
+7.09%
+Promoter
+Promoter Hold
+28.5%
+3 · FINANCIALS
+Quarterly performance
+Evidence
+Quarterly Results
+DIXON · Last 8 Quarters
+LIVE
+Revenue
+Net Profit
+OPM %
+216
+Dec '24
+465
+Mar '25
+280
+Jun '25
+746
+Sep '25
+321
+Dec '25
+298
+Mar '26
+718
+Jun '26
+411
+Sep '26
+QoQ Revenue+123.8%
+QoQ Profit-42.8%
+OPM2.7%
+4 · SHAREHOLDING
+Ownership structure
+Evidence
+Shareholding Pattern
+As of Sep 2026
+LIVE
+Promoter
+28.5%
+FII
+19.0%
+DII
+28.7%
+Public
+23.8%
+PROMOTER HOLDING TREND
+32.4%
+24
+32.3%
+25
+28.9%
+25
+28.9%
+25
+28.8%
+25
+28.7%
+26
+28.6%
+26
+28.5%
+26
+⚠ Dispersed ownership — monitor insider buying · DII holding strong
+5 · PEERS
+Peer comparison
+Evidence
+Peer Comparison
+COMPANY	PRICE	MARKET CAP	P/E	ROE
+
+Dixon Technologies
+DIXON
+	₹11530.00	70.5K Cr	45.4x	25.2%
+
+Voltas Limited
+VOLTAS
+	₹1060.10	35.1K Cr	72.5x	6.1%
+
+Kaynes Technology India
+KAYNES
+	₹2325.20	15.7K Cr	58.9x	9.1%
+
+Crompton Greaves Consumer
+CROMPTON
+	₹209.84	13.5K Cr	27.6x	10.6%
+
+Whirlpool of India
+WHIRLPOOL
+	₹752.75	9.6K Cr	36.4x	7.7%
+
+Amber Enterprises India
+AMBER
+	₹6034.50	21.3K Cr	126.0x	6.0%
+6 · RISHI WISDOM
+Framework assessments & disagreement
+Evidence
+NO VERDICT — ILLUSTRATIVE SEED DATA
+
+This record’s fundamentals are illustrative seed inputs (data quality: seed) — not observations from a live source. Every score, verdict, debate or ranking computed from them would present placeholder numbers as analysis, so none is shown: no consensus score, no per-Rishi verdicts, no council, no Quality-Value Pillar Score.
+
+What brings verdicts back: live fundamentals covering every scored field of this record. The moment the data quality is live or delayed, the verdict surfaces render here again. Until then the page keeps what is real: prices with their own source and observation time, the provenance-labelled metrics below, and the peer table.
+
+How verdicts are produced →
+📜 Wisdom
+💬 Chat
+No historical parallels detected
+7 · EVIDENCE & FILINGS
+Where every number comes from
+METRIC GROUP	SOURCE	STATE	INSPECT
+Quote and market context	—	Not disclosed	Inspect
+Chart / technical indicators	Selected timeframe's bars	Derived from the timeframe's bars	Inspect
+52-week range position	Chart snapshot	Derived from the chart's own high and low	Inspect
+Support and resistance levels	Not computed on this page	Unavailable — nothing estimated	Inspect
+Fundamentals (P/E, P/B, ROE, D/E)	Per-metric provenance in section 2	Seed — illustrative, not an observation	Inspect
+Quarterly financials	Live fundamentals feed (section 3)	
+DELAYED
+ live feed answered · delayed by publication	Inspect
+Shareholding	Live fundamentals feed (section 4)	
+DELAYED
+ live feed answered · delayed by publication	Inspect
+Peer comparison	Peer record + live fundamentals and batch prices (section 5)	Seed P/E and ROE are labelled seed in the table	Inspect
+Rishi assessment (consensus)	Framework scores computed on this page (simulated interpretations — not the investors' views)	Unavailable — nothing shown in its place	Inspect
+Individual Rishi assessment	Framework scores computed on this page (simulated interpretations — not the investors' views)	Unavailable — nothing shown in its place	Inspect
+Corporate filings	Filings feed	Not connected on this page	Inspect
+
+Source ID: seed · Methodology: /methodology · Missing fields render as — and never as a fabricated quote.
+
+8 · RESEARCH CHAT
+Ask Rishi about DIXON
+
+Chat uses the existing /api/chat path through the shell's Ask Rishi sheet, prefilled with this symbol.
+
+Ask Rishi about DIXON
+Open Rishi Chat
+Dixon Technologies · DIXON · no verdict produced (seed data)
+Methodology →
+COMPANY BIOGRAPHY
+Dixon Technologies · DIXON · Electronics
+Story
+Pro
+
+Dixon Technologies was observed at ₹11,530.00 (+1.14%) as of Thu 31 Dec, 11:37 IST · yahoo-bulk.
+
+Over the 52-week window the series ranged ₹9,920.50–₹14,850.00; the last observation sits at 32.7% of that range.
+Verdict
+No Verdict
+
+Observation time (UTC, verbatim): 2026-12-31T06:07:26+00:00 · DIXON · Dixon Technologies
+
+10m
+1D
+1W
+1M
+6M
+1Y
+5Y
+MAX
+INTRADAY BAR REPLAY · DIXON TECHNOLOGIES
+Source: Yahoo Finance · delayed · 5m bars rolled to 10m
+10m
+15m
+30m
+1H
+4H
+↺ Replay
+⏮ −1H
+◂
+▶
+1×
+2×
+4×
+▸
+Live ⏭
+GO TO
+09:15
+09:25
+09:35
+09:45
+09:55
+10:05
+10:15
+10:25
+10:35
+10:45
+10:55
+11:05
+11:15
+11:25
+VIEW
+12
+18
+All
+◂
+▸
+Active bar: 11:25
+Support 11319
+Resistance 11761
+VWAP (session so far)
+09:15
+09:35
+09:55
+10:15
+10:35
+10:55
+11:15
+11:25
+10m BEFORE VS. SELECTED
+Prev → Selected
+11:15 → 11:25
+Prev → Selected
+₹11,563.00 → ₹11,539.00
+Δ price · Δ %
+-₹24.00 · ▼ -0.21%
+Volume ratio ×
+×1.15
+Above/Below VWAP %
+below ▲ +0.02%
+Prices in
+INR
+Ask what changed →
+Set alert at ₹11,539.00 →
+TOUCH ANY DOT FOR THE STORY
+No dated events on record
+WHERE IT STANDS
+
+Last observed ₹11,530.00 (+1.14%) as of Thu 31 Dec, 11:37 IST.
+
+WHERE IT SITS IN ITS CYCLE
+
+The 52-week window ran ₹9,920.50–₹14,850.00; the last point sits at 32.7% of it.
+
+WHAT THE NUMBERS SAY ABOUT RISK
+
+Debt-to-equity 0.21 · ROCE 29.2% · revenue CAGR +59.00%.
+
+YOUR TURN: WHICH CHAPTER MATTERED MOST TO YOU?
+Quality & debt
+Growth & cash flow
+Price & cycle
+
+Recorded on this device only — nothing is sent to a server.
+
+Ask Rishi
+AI Brief & Risks
+SIMULATED PERSONA
+Persona
+Rakesh Jhunjhunwala
+Radhakishan Damani
+Ashish Kacholia
+Vijay Kedia
+Porinju Veliyath
+Raamdeo Agrawal
+Nemish Shah
+Basant Maheshwari
+Warren Buffett
+Benjamin Graham
+Peter Lynch
+Charlie Munger
+Joel Greenblatt
+Mohnish Pabrai
+Philip Fisher
+Howard Marks
+Seth Klarman
+John Templeton
+Walter Schloss
+Jim Chanos
+George Soros
+RA
+Rakesh Jhunjhunwala
+Conviction Multibagger
+RA
+Radhakishan Damani
+Zero-Debt Fortress
+AS
+Ashish Kacholia
+Whale Small-Cap Hunter
+VI
+Vijay Kedia
+SMILE Formula
+Explain today's price move in plain words
+What does the debt and cash-flow picture look like on the numbers?
+Which chapter of this company's story is weakest on the data?
+Ask Rishi
+One question per ask — the conversation lives on the Chat with Rishis page.
+
+Rishis are AI simulations inspired by famous investors and are not affiliated with any real person. Replies describe live data; never a real person's quote. Not investment advice.
+
+Jump to Pro details ↓
+Pro details — the page's existing modules (always reachable)
+⚠️
+IMPORTANT DISCLAIMER
+
+NOT INVESTMENT ADVICE. Rishi Terminal is an educational research platform. All data, scores, AI insights, and analysis are for informational purposes only and do not constitute financial, investment, legal, or tax advice.
+
+PAST PERFORMANCE ≠ FUTURE RESULTS. All stock scores, fundamentals, and technical indicators shown are algorithmic opinions — not buy/sell recommendations. Markets carry risk of capital loss.
+
+DATA SOURCES. Equity data: NSE India quote API under licence (Source: NSE) with delayed Yahoo Finance fallback and history where labelled; fundamentals seeded illustratively where marked.Data may be delayed or incomplete. Always verify from official exchange sources before making decisions. Consult a SEBI-registered financial advisor.
+
+I UNDERSTAND — CONTINUE TO TERMINAL
+
+By continuing you confirm this is for educational use only.
+
+⚠️ NOT INVESTMENT ADVICE · Educational research tool only. Equity data: NSE India quote API under licence (Source: NSE) with delayed Yahoo Finance fallback and history where labelled; fundamentals seeded illustratively where marked. · Past performance ≠ future results. · Consult a SEBI-registered advisor before investing. · Full Disclaimer

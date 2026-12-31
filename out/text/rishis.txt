@@ -1,0 +1,271 @@
+▣
+CACHED
+LAST OBSERVED MARKET DATA
+NIFTY 50
+25,087.9
+▲ 0.04%
+Yahoo Finance · Thu 31 Dec, 11:54 IST
+SENSEX
+81,552.78
+▲ 0.01%
+Yahoo Finance · Thu 31 Dec, 11:39 IST
+BANK NIFTY
+62,381.75
+▼ 0.43%
+Yahoo Finance · Thu 31 Dec, 11:54 IST
+SPX
+7,331.44
+▼ 0.84%
+Yahoo Finance · Thu 31 Dec, 03:01 IST
+DJI
+49,962.51
+▼ 0.98%
+Yahoo Finance · Thu 31 Dec, 03:02 IST
+IXIC
+24,729.82
+▼ 0.83%
+Yahoo Finance · Thu 31 Dec, 03:45 IST
+DAX
+26,585.06
+▲ 0.34%
+Yahoo Finance · Wed 30 Dec, 22:30 IST
+FTSE
+10,948.63
+▲ 0.03%
+Yahoo Finance · Wed 30 Dec, 22:05 IST
+HSI
+22,773.48
+▲ 0.22%
+Yahoo Finance · Thu 31 Dec, 09:38 IST
+BTC
+$51,213.75
+▲ 5.08%
+CoinMarketCap · Thu 31 Dec, 11:46 IST
+ETH
+$1,650.05
+▲ 4.56%
+CoinMarketCap · Thu 31 Dec, 11:46 IST
+GOLD
+$3,576.1
+▲ 0.33%
+Yahoo Finance · Thu 31 Dec, 11:34 IST
+SILVER
+$42.16
+▲ 1.66%
+Yahoo Finance · Thu 31 Dec, 11:34 IST
+WTI
+$79.39
+▲ 0.58%
+Yahoo Finance · Thu 31 Dec, 11:34 IST
+SOL
+$61.3
+▲ 1.81%
+CoinMarketCap · Thu 31 Dec, 11:46 IST
+‹
+›
+R
+Rishi Terminal
+Today
+Markets
+Stocks
+Commodities
+Bonds
+Portfolio Lab
+News
+Alerts
+Rishis
+/
+EN
+▼
+Dark
+Emerald
+Ask Rishi
+Account ▾
+Rishi Terminal / Rishis
+Illustrative sample data — not current, not investment advice. · persona cards are simulated frameworks, not live market observations
+HOME > CHAT WITH RISHIS
+🧘 Chat with Rishis
+AI SIMULATIONS — fictional interpretations for education, not the real persons. Not investment advice.
+🦁
+Rakesh Jhunjhunwala
+Conviction Multibagger
+LEGEND
+🧘
+Radhakishan Damani
+Zero-Debt Fortress
+LEGEND
+🦋
+Ashish Kacholia
+Whale Small-Cap Hunter
+MASTER
+😊
+Vijay Kedia
+SMILE Formula
+MASTER
+🔥
+Porinju Veliyath
+Contrarian Deep Value
+MASTER
+⚖️
+Raamdeo Agrawal
+QGLP Framework
+MASTER
+📈
+Nemish Shah
+Steady Compounder
+MASTER
+🛒
+Basant Maheshwari
+Consumption Growth
+MASTER
+🎩
+Warren Buffett
+Quality Moat
+LEGEND
+📚
+Benjamin Graham
+Deep Value
+LEGEND
+🚀
+Peter Lynch
+GARP
+LEGEND
+🦉
+Charlie Munger
+Mental Models
+LEGEND
+✨
+Joel Greenblatt
+Magic Formula
+MASTER
+🎯
+Mohnish Pabrai
+Dhandho Cloner
+MASTER
+🔬
+Philip Fisher
+Scuttlebutt Growth
+MASTER
+🔄
+Howard Marks
+Risk Cycle
+MASTER
+🛡️
+Seth Klarman
+Asymmetric Safety
+MASTER
+🌏
+John Templeton
+Maximum Pessimism
+LEGEND
+💎
+Walter Schloss
+Cigar Butt
+MASTER
+🐻
+Jim Chanos
+Forensic Analyst
+MASTER
+CHAT-ONLY
+🌊
+George Soros
+Reflexivity Macro
+MASTER
+🦁
+Rakesh Jhunjhunwala
+LEGEND
+Conviction Multibagger · Bharat
+Growth · Multi-Year · Large Cap
+🦁
+Rakesh Jhunjhunwala
+Big Bull of India. Concentrated bets on high-growth companies with deep conviction.
+FORMULA
+P/CF Ratio (25%) + Growth Composite (25%) + Quality ROCE/Debt/FCF (20%) + Promoter Conviction (20%) + Neutral Base (10%)
+Ask anything about stocks, markets or investing ↓
+Simulated persona — a framework illustration, not the real investor. Replies carry their model provenance — no model is named until one answers.
+Explain your scoring framework with one concrete example
+Where does this framework have blind spots?
+How would this framework read a bank or a lender?
+Send →
+Powered by Live AI · model shown on reply · 0 messages · Chat history preserved per Rishi
+⚔️ Live Debate Arena
+SIMULATED personas — documented frameworks only; not the real investors, not advice. No score is shown: none exists in data.
+Rakesh Jhunjhunwala
+Radhakishan Damani
+Ashish Kacholia
+Vijay Kedia
+Porinju Veliyath
+Raamdeo Agrawal
+Nemish Shah
+Basant Maheshwari
+Warren Buffett
+Benjamin Graham
+Peter Lynch
+Charlie Munger
+Joel Greenblatt
+Mohnish Pabrai
+Philip Fisher
+Howard Marks
+Seth Klarman
+John Templeton
+Walter Schloss
+Jim Chanos
+George Soros
+Rakesh Jhunjhunwala
+SIMULATED PERSONA
+STANCE
+
+Bold conviction betting on India growth. Comfortable with volatility for multibagger potential. Formula: P/CF Ratio (25%) + Growth Composite (25%) + Quality ROCE/Debt/FCF (20%) + Promoter Conviction (20%) + Neutral Base (10%)
+
+BLIND SPOT
+
+under a different rate regime the band itself would need re-derivation (a founder-visible change, not a silent one). · OCF = 0 (seed placeholder) nulls the P/CF pillar and the verdict. · The 25-35× band is calibrated to the Indian mid-cap regime of the seed; · Banks (P/CF against operating cash flow is not how the business is read).
+
+docs/methodology/jhunjhunwala.md — Known failure modes / Sectors where it does not apply
+Rakesh Jhunjhunwala
+Radhakishan Damani
+Ashish Kacholia
+Vijay Kedia
+Porinju Veliyath
+Raamdeo Agrawal
+Nemish Shah
+Basant Maheshwari
+Warren Buffett
+Benjamin Graham
+Peter Lynch
+Charlie Munger
+Joel Greenblatt
+Mohnish Pabrai
+Philip Fisher
+Howard Marks
+Seth Klarman
+John Templeton
+Walter Schloss
+Jim Chanos
+George Soros
+Radhakishan Damani
+SIMULATED PERSONA
+STANCE
+
+Conservative compounder. Fortress balance sheets. Margin of safety in every position. Formula: Zero-Debt Filter (30%) + ROCE Sustainability (25%) + Cash Flow Predictability (20%) + Defensive Moat (15%) + Neutral Base (10%)
+
+BLIND SPOT
+
+missing inputs but a real bank D/E would misread here. · null instead of scoring (T11). · Banks: D/E is structurally high and is the business — the scorer nulls on · Seed revenue placeholders make the FCF margin meaningless; those records · Banks and leveraged financials; utilities where regulated debt is the asset base.
+
+docs/methodology/damani.md — Known failure modes / Sectors where it does not apply
+Send Debate →
+⚠️
+IMPORTANT DISCLAIMER
+
+NOT INVESTMENT ADVICE. Rishi Terminal is an educational research platform. All data, scores, AI insights, and analysis are for informational purposes only and do not constitute financial, investment, legal, or tax advice.
+
+PAST PERFORMANCE ≠ FUTURE RESULTS. All stock scores, fundamentals, and technical indicators shown are algorithmic opinions — not buy/sell recommendations. Markets carry risk of capital loss.
+
+DATA SOURCES. Equity data: NSE India quote API under licence (Source: NSE) with delayed Yahoo Finance fallback and history where labelled; fundamentals seeded illustratively where marked.Data may be delayed or incomplete. Always verify from official exchange sources before making decisions. Consult a SEBI-registered financial advisor.
+
+I UNDERSTAND — CONTINUE TO TERMINAL
+
+By continuing you confirm this is for educational use only.
+
+⚠️ NOT INVESTMENT ADVICE · Educational research tool only. Equity data: NSE India quote API under licence (Source: NSE) with delayed Yahoo Finance fallback and history where labelled; fundamentals seeded illustratively where marked. · Past performance ≠ future results. · Consult a SEBI-registered advisor before investing. · Full Disclaimer

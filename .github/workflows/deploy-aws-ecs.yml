@@ -29,6 +29,15 @@ on:
       - "!.github/**"
   workflow_dispatch: {}
 
+# P0 rollout-safety (audit 2026-12-31): serialize production deploys.
+# Overlapping pushes/dispatches QUEUE — they must never race
+# update-express-gateway-service, because two near-simultaneous updates mimic
+# the canary auto-rollback the verifier watches for. cancel-in-progress is
+# false: a live rollout is never cancelled mid-flight.
+concurrency:
+  group: deploy-aws-ecs
+  cancel-in-progress: false
+
 permissions:
   id-token: write
   contents: read
@@ -42,6 +51,11 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # P1 bound (audit 2026-12-31): never let a hung deploy run unbounded.
+    # Envelope = image build/push (~10m) + deployVerify worst case
+    # (settle 600s + stable 900s + 2m ≈ 27m) + margin. The verifier self-bounds
+    # its own runtime; this is the outer GitHub Actions kill switch.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -88,7 +102,14 @@ jobs:
               "--region", region,
               "--output", "json",
           ])
-          pc = json.loads(out)["service"]["activeConfigurations"][0]["primaryContainer"]
+          service = json.loads(out).get("service") or {}
+          configs = service.get("activeConfigurations") or []
+          # P1: never index/mutate an unsettled or missing active configuration.
+          if not configs or not (configs[0] or {}).get("primaryContainer"):
+              raise SystemExit(
+                  "deploy-aws-ecs: refusing blind mutation — activeConfigurations[0].primaryContainer missing"
+              )
+          pc = configs[0]["primaryContainer"]
           pc["image"] = image
 
           env_list = [e for e in pc.get("environment", []) if e.get("name") != "VERCEL_GIT_COMMIT_SHA"]
@@ -110,3 +131,27 @@ jobs:
           finally:
               os.remove(pc_path)
           PYEOF
+
+      # Rollout verification (task deploy-rollout-stability, 2026-12-31). The
+      # update step above returns once the service update is ACCEPTED, not
+      # once it is live: run 52898139168 reported success at 04:04:15Z, release
+      # 41b83eec served from ~04:06Z and had reverted to e6e8aff6 by 04:14:29Z
+      # with no workflow, revert or second deploy in this repo (ECS Express
+      # Mode rolls a canary back on its own 5XX alarms). This step polls
+      # /api/version until the pushed SHA is served (3 consecutive polls within
+      # 600 s), holds it for STABLE_SECONDS, and FAILS the job on rollback —
+      # so a green deploy job is evidence that the release stayed live.
+      # 900 s is an ASSUMPTION: the measured auto-rollback hit within ~6–10
+      # minutes of the shift, and the Express Mode alarm evaluation window is
+      # not documented in this repo. Tune via the ECS_ROLLOUT_STABLE_SECONDS
+      # repository variable (unset or empty -> 900; a non-integer or
+      # out-of-range value fails this step closed, exit 64). Expected duration:
+      # time-to-served (≤ 10 min) + the 15 min hold when stable, i.e. ~17-25
+      # min; ~10 min when the rollout never serves. Exit codes: 0 stable |
+      # 1 ROLLBACK DETECTED | 2 ROLLOUT NOT SERVED | 3 ORIGIN UNREACHABLE |
+      # 4 internal | 64 usage.
+      # Details and rationale: scripts/ci/deployVerify.mjs.
+      - name: Verify rollout (wait for the rollout; hold the canary and alarm window; fail on rollback)
+        env:
+          STABLE_SECONDS: ${{ vars.ECS_ROLLOUT_STABLE_SECONDS || '900' }}
+        run: node scripts/ci/deployVerify.mjs --sha "$GITHUB_SHA" --base "$NEXT_PUBLIC_BASE_URL" --settle-seconds 600 --stable-seconds "${STABLE_SECONDS}"

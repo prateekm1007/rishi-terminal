@@ -99,6 +99,39 @@ drilled and timed (`scripts/drill/rollbackDrill.mjs`, evidence in
    *Drill status: NOT DRILLED as a rollback on production (C40 drill
    pending — the procedure is derived from the deploy workflow's own
    trigger, tag and update logic, not from an executed rollback).*
+
+   **The deploy job now verifies the rollout and fails on rollback** (task
+   deploy-rollout-stability, 2026-12-31 — the lift condition of the auditor's
+   HOLD on #695). `deploy-aws-ecs` no longer reports success when the service
+   update is merely accepted: its last step runs `scripts/ci/deployVerify.mjs`,
+   which polls `/api/version` until the pushed SHA is served (3 consecutive
+   polls within 600 s), holds it for 900 s (the `ECS_ROLLOUT_STABLE_SECONDS`
+   repository variable; unset → 900), and then decides. Exit 1 `ROLLBACK
+   DETECTED`: the service reverted from the pushed release — start this
+   procedure; the log carries both SHAs and the timestamps. Exit 2 `ROLLOUT
+   NOT SERVED`: the release never came up within 600 s (the logged last served
+   SHA says what did). Exit 3 `ORIGIN UNREACHABLE`: three consecutive polls were
+   unverified (non-200, timeout, unparseable body), or the final sample at the
+   end of the hold could not be verified — an unverified poll is never counted
+   as a rollback, and no stable verdict is reported over an unverified or
+   unresolved end. Exit 0 `ROLLOUT STABLE`: served and held for the
+   whole window; any other non-zero code (4 internal, 64 usage) also fails the
+   job. The job reports success only once the stable window has elapsed, so a
+   green `deploy-aws-ecs` run now means the release was served and stayed
+   served — this closes the "green run is not proof of live" gap in step 1 for
+   deploys made after this change. The 900 s window is an assumption until the
+   Express Mode alarm evaluation window is confirmed from AWS evidence; tune
+   the variable rather than editing the workflow. **Caveat for step 2a:**
+   `gh workflow run --ref rollback/<sha12>` runs the workflow file as it is at
+   that tag, so a tag on a commit that predates this change dispatches the
+   workflow WITHOUT the verification step and can report success as soon as
+   the update is accepted; after such a dispatch, verify the rollback by hand
+   from a checkout at or after this change, naming the origin explicitly
+   (a local shell does not export the workflow's `NEXT_PUBLIC_BASE_URL`):
+   `node scripts/ci/deployVerify.mjs --sha <GOOD> --base https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws`
+   — the same origin the workflow file sets — and read the exit code the same
+   way (0 served within 600 s and held 900 s by default; 1 the service moved
+   away from `GOOD`).
 3. **Restore the data tier — only what exists today.** With
    `pitr_enabled: false` on the free plan there is **no point-in-time
    target**, and per the Supabase documentation quoted above **no

@@ -1,0 +1,108 @@
+# CODEX P2 — "Require a verified final sample before reporting stable" (PR #706 thread on scripts/ci/deployVerify.mjs:561, head ad26c004).
+# Fail-first: the three tests against the PUSHED code (HEAD ad26c004) = RED, then on the fixed tree = GREEN.
+
+## RED — before the fix
+$ npx vitest run test/deployVerify.test.ts -t "unverified final sample|unverified final attempts"
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-deploy-verify
+
+ ❯ test/deployVerify.test.ts (50 tests | 3 failed | 46 skipped) 61ms
+   ❯ (ii) decision logic — injected polls, fake clock (38)
+     × an unverified final sample is RETRIED ~10 s later; the verified retry decides (match → success) 16ms
+     × three unverified final attempts in a row (~10 s apart) → exit 3, never a stable verdict over an unverified end 6ms
+     × an unverified final sample then a verified MISMATCH on retry is confirmed like any mismatch → exit 1 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > an unverified final sample is RETRIED ~10 s later; the verified retry decides (match → success)
+AssertionError: expected 'deploy-verify 2026-12-31T04:04:15.000…' to match /final sample retry 1/
+
+- Expected:
+/final sample retry 1/
+
++ Received:
+"deploy-verify 2026-12-31T04:04:15.000Z poll #1 sha 0123456789abcdef0123456789abcdef01234567 — settle: 1/3 consecutive
+deploy-verify 2026-12-31T04:04:35.000Z poll #2 sha 0123456789abcdef0123456789abcdef01234567 — settle: 2/3 consecutive
+deploy-verify 2026-12-31T04:04:55.000Z ROLLOUT SERVED — 3 consecutive poll(s) served 0123456789abcdef0123456789abcdef01234567 at +40 s; holding the stable window for 60 s (until 2026-12-31T04:05:55.000Z)
+deploy-verify 2026-12-31T04:05:15.000Z poll #4 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 20 s
+deploy-verify 2026-12-31T04:05:35.000Z poll #5 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 40 s
+deploy-verify 2026-12-31T04:05:55.000Z final sample at +100 s — UNVERIFIED transport error: The operation was aborted due to timeout
+deploy-verify 2026-12-31T04:05:55.000Z ROLLOUT STABLE — 0123456789abcdef0123456789abcdef01234567 served at 2026-12-31T04:04:55.000Z and held for 60 s — 2 stable-phase poll(s) matched, 1 unverified, 0 transient mismatch(es), 0 inconclusive confirmation(s); 6 poll(s) in total; final sample unverified
+{\"tool\":\"deployVerify\",\"verdict\":\"stable\",\"exitCode\":0,\"message\":\"ROLLOUT STABLE\",\"expectedSha\":\"0123456789abcdef0123456789abcdef01234567\",\"servedSha\":\"0123456789abcdef0123456789abcdef01234567\",\"base\":\"https://example.test\",\"path\":\"/api/version\",\"startedAt\":\"2026-12-31T04:04:15.000Z\",\"servedAt\":\"2026-12-31T04:04:55.000Z\",\"endedAt\":\"2026-12-31T04:05:55.000Z\",\"elapsedSeconds\":100,\"settleSeconds\":600,\"stableSeconds\":60,\"intervalSeconds\":20,\"consecutive\":3,\"polls\":6,\"bestConsecutive\":3,\"settleOther\":0,\"mismatches\":0,\"stableMatch\":2,\"unverified\":1,\"unverifiedLimit\":3,\"transients\":0,\"inconclusive\":0,\"lastServedSha\":\"0123456789abcdef0123456789abcdef01234567\",\"rollback\":null,\"finalSample\":\"unverified\"}"
+
+ ❯ test/deployVerify.test.ts:545:19
+    543|     expect(r.result.exitCode).toBe(dv.EXIT.OK);
+    544|     expect(r.all).toMatch(/final sample .*UNVERIFIED/);
+    545|     expect(r.all).toMatch(/final sample retry 1/);
+       |                   ^
+    546|     expect(r.summary.finalSample).toBe("match");
+    547|     expect(r.summary.unverified).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > three unverified final attempts in a row (~10 s apart) → exit 3, never a stable verdict over an unverified end
+AssertionError: expected +0 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 0
+
+ ❯ test/deployVerify.test.ts:553:31
+    551|   it("three unverified final attempts in a row (~10 s apart) → exit 3,…
+    552|     const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), …
+    553|     expect(r.result.exitCode).toBe(dv.EXIT.UNREACHABLE);
+       |                               ^
+    554|     expect(r.all).toContain("ORIGIN UNREACHABLE");
+    555|     expect(r.all).not.toContain("ROLLOUT STABLE");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > an unverified final sample then a verified MISMATCH on retry is confirmed like any mismatch → exit 1
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ test/deployVerify.test.ts:562:31
+    560|   it("an unverified final sample then a verified MISMATCH on retry is …
+    561|     const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), …
+    562|     expect(r.result.exitCode).toBe(dv.EXIT.ROLLBACK);
+       |                               ^
+    563|     expect(r.all).toContain("ROLLBACK DETECTED");
+    564|     expect(r.summary.finalSample).toBe("mismatch");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed | 46 skipped (50)
+   Start at  14:53:01
+   Duration  456ms (transform 51%, tests 22%, import 21%, setup 3%, worker 2%)
+
+
+exit code: 1
+
+## GREEN — after the fix (the final sample is retried until verified; three unverified in a row → exit 3)
+$ npx vitest run test/deployVerify.test.ts -t "unverified final sample|unverified final attempts"
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-deploy-verify
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 46 skipped (50)
+   Start at  14:53:27
+   Duration  394ms (transform 58%, import 21%, tests 13%, setup 6%, worker 2%)
+
+
+exit code: 0

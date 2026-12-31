@@ -1,0 +1,10 @@
+$ # RED — final test file against main's files (edits stashed)
+$ git stash push -q components/shell/AppShell.tsx && npx vitest run test/siteFooter.test.ts
+     × bites: a semantic <footer> is rendered after <main>, inside the shell 27ms
+     × carries the four standing destinations the audit named 5ms
+     × the footer copy keeps the standing disclaimers (free product, not advice, simulated personas) 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/siteFooter.test.ts > the shell footer > bites: a semantic <footer> is rendered after <main>, inside the shell
+ FAIL  test/siteFooter.test.ts > the shell footer > carries the four standing destinations the audit named
+exit=1
+$ git stash pop -q (globals.css is additive; untracked by the RED pin)

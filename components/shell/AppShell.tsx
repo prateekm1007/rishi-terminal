@@ -267,6 +267,23 @@ export function AppShell({
 
       <main className="shell-main">{children}</main>
 
+      {/* Site footer (task site-footer, 2026-12-31 — founder Pass-2 audit:
+          "no semantic <footer> element and zero footer links"). One shared,
+          semantic footer on every shell-rendered page: the free-access
+          statement, the four standing destinations, and the standing
+          disclaimer line the product already carries elsewhere. */}
+      <footer className="shell-footer">
+        <div className="shell-footer-links">
+          <Link href="/pricing">Pricing</Link>
+          <Link href="/methodology">Methodology</Link>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+        </div>
+        <p className="shell-footer-note">
+          Free — no tiers, no checkout. Educational research tool; not investment advice. Rishis are AI simulations, not the real investors.
+        </p>
+      </footer>
+
       {registryOpen ? <MetricRegistryDrawer open onClose={() => setRegistryOpen(false)} entries={registryEntries} /> : null}
       {askOpen ? <AskRishiSheet key={askQuestion} open onClose={closeAsk} defaultQuestion={askQuestion} /> : null}
     </div>

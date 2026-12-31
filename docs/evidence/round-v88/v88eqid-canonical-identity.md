@@ -256,6 +256,17 @@ Fix (no threshold weakened):
   → **3 passed**; identity/view/bundle/client suites → **79 passed** (4 files),
   full v88 group **119/119**; `tsc` 0; changed-file ESLint 0 errors (the one
   `Date.now` purity warning is the pre-existing page warning, shifted line).
+- The first three CI runs still reported the identical `0.011089` c5 value, so
+  a CLS-source probe was run (CDP + `layout-shift` sources). Root mechanism:
+  the added identity line made the head's left column tall enough that the
+  LATE observation-timestamp line (quote bundle arrival) pushed it past the
+  84 px quote-box height, growing `.sdw-head` and moving `.sdw-toprow`/
+  `.sdw-controls` by ~15 px. Final root-cause fix: the observation line is now
+  an always-mounted reserved slot (`.sdw-observed-slot`, min-height 1.5 em) so
+  its text cannot grow the head; the c5 spec now logs `CLS_FAILURE_SOURCES`
+  (moving nodes) if the gate ever trips again — threshold unchanged. Probe
+  after the fix: the toprow/controls shift is gone; the only first-3.2 s shift
+  is the pre-existing global ticker track (`0.00342`, present on main).
 
 ### E.2 Independent Auditor verdict on `e237c78`: FAIL → B1 fixed
 

@@ -2420,6 +2420,9 @@ html[data-theme="emerald-dark"] .home-news-source { border-color: #7C8BA0; }
 .sdw-name { font-size: 24px; font-weight: 800; margin: 0; letter-spacing: .2px; }
 .sdw-sym { font-size: 13px; font-weight: 700; color: var(--accent); border: 1px solid var(--accent-border); border-radius: 6px; padding: 1px 7px; vertical-align: middle; }
 .sdw-sub { font-size: 12px; color: var(--text-secondary); margin: 4px 0 0; }
+/* Reserved line for the async observation timestamp: its text arriving must
+   not grow .sdw-head and shift the chart controls (c5 CLS gate). */
+.sdw-observed-slot { min-height: 1.5em; }
 .sdw-quotebox { text-align: right; }
 .sdw-price { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .sdw-change { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }

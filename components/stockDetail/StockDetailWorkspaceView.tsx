@@ -234,9 +234,12 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
               <span data-testid="sdw-identity-status">{identityView.status}</span>
             </p>
           )}
-          {quote && (
-            <p className="sdw-sub">
-              {quote.observed_at !== null && Number.isFinite(quote.observed_at) ? (
+          {/* Always-mounted slot: its line height is reserved before the quote
+              arrives so the async observation text cannot grow the head and
+              shift the chart controls (c5 CLS gate). */}
+          <p className="sdw-sub sdw-observed-slot" aria-hidden={!quote}>
+            {quote ? (
+              quote.observed_at !== null && Number.isFinite(quote.observed_at) ? (
                 <>
                   Observed {formatIstDateTime(quote.observed_at)} ({utcLabel(quote.observed_at)}) · age at
                   fetch {fmtAge(quote.observed_at, bundle?.generated_at ?? null)} · expiry{" "}
@@ -246,9 +249,11 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
                 </>
               ) : (
                 "Observed — (no upstream observation time; never replaced by fetch time)"
-              )}
-            </p>
-          )}
+              )
+            ) : (
+              " "
+            )}
+          </p>
         </div>
         {!quote && phase === "loading" && (
           <div className="sdw-quotebox sdw-skel-quote" aria-hidden="true">

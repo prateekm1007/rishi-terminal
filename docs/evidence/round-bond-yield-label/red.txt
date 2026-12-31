@@ -1,0 +1,10 @@
+$ # RED — final test file, page not yet changed
+$ npx vitest run test/bondQuotePresentation.test.ts
+     × the change unit is percentage points, never percent 5ms
+     × bites: no price wording and no hard-coded YTM placeholder remain 21ms
+     × imports bondQuotePresentation 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/bondQuotePresentation.test.ts > bondQuotePresentation > the change unit is percentage points, never percent
+AssertionError: expected '6.84%' to be '6.85%' // Object.is equality
+ FAIL  test/bondQuotePresentation.test.ts > BondDetailClient uses the helper > bites: no price wording and no hard-coded YTM placeholder remain
+AssertionError: expected '\'use client\';\n\nimport type { Bond…' not to contain '\'LAST OBSERVED PRICE\''

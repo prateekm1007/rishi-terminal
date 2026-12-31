@@ -9,6 +9,7 @@ import type { UniversalAsset } from '../../lib/types/asset';
 import { dataQualityFromAssetInputs, verdictsAllowed } from '../../lib/dataQuality';
 import { ProvenanceChip, chipStateForPresentation } from '../shared/ProvenanceChip';
 import { presentationState } from '../../lib/pricePresentation';
+import { bondQuotePresentation } from '../../lib/bonds/quotePresentation';
 
 function scoreColor(v: number) {
   return v >= 75 ? '#22C55E' : v >= 55 ? '#D4AF37' : '#EF4444';
@@ -28,9 +29,15 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
   const priceSt = presentationState(livePriceData);
   const hasObservedPrice = priceSt === 'live' || priceSt === 'cached';
   const displayPrice = hasObservedPrice ? (livePriceData!.price as number) : null;
-  const priceState: 'live' | 'cached' | 'unavailable' =
-    priceSt === 'live' ? 'live' : priceSt === 'cached' ? 'cached' : 'unavailable';
-  const displayChange: number | null = livePriceData?.changePercent24h ?? null;
+  // Bond feeds carry the day's YIELD move in `change` (percentage points;
+  // lib/livePrice's FRED and proxy paths both leave changePercent24h null),
+  // so the day's move reads `change` — never the percent field.
+  const displayChange: number | null = livePriceData?.change ?? null;
+  // Task bond-yield-label (2026-12-31): for every bond this page serves the
+  // observed number is a YIELD in percent (lib/livePrice stores the provider
+  // yield in the quote's price field), so the page says YIELD, never PRICE,
+  // and the YTM block shows that same observation instead of a placeholder.
+  const quote = bondQuotePresentation(priceSt, displayPrice);
 
   // S0G-2: seed rows carry null numerics. Derived scores below use 0
   // placeholders only when unobserved — all verdict renders are gated
@@ -179,22 +186,22 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
       }}>
         <div>
           <div style={{ fontSize: 12, color: '#888', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span>{priceState === 'live' ? 'LIVE PRICE' : priceState === 'cached' ? 'LAST OBSERVED PRICE' : 'PRICE UNAVAILABLE'}</span>
-            <ProvenanceChip state={chipStateForPresentation(priceSt)} title={priceSt === 'live' ? 'Live price observation' : priceSt === 'cached' ? 'Cached observation — a replay, not a fresh quote' : 'No observed price — static registry price withheld (AUDIT P0)'} />
+            <span>{quote.headline}</span>
+            <ProvenanceChip state={chipStateForPresentation(priceSt)} title={quote.chipTitle} />
           </div>
           <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace' }}>
-            {hasObservedPrice && displayPrice !== null ? displayPrice.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—'}
+            {quote.yieldText}
           </div>
           <div style={{ fontSize: 13, fontFamily: 'monospace', marginTop: 4,
             color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
-            {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)}%`}
+            {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)} ${quote.changeUnit}`}
           </div>
         </div>
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontSize: 12, color: '#888' }}>
-            YTM <span style={{ color: '#94A3B8' }}>· UNAVAILABLE</span>
+            YTM · {quote.ytmState}
           </div>
-          <div style={{ fontSize: 22, fontWeight: 700 }}>—</div>
+          <div style={{ fontSize: 22, fontWeight: 700 }}>{quote.yieldText}</div>
           <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>Duration: —</div>
         </div>
       </div>
@@ -206,7 +213,7 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
         marginBottom: 24
       }}>
         {[
-          ['YTM', `—`],
+          [quote.ytmState === 'UNAVAILABLE' ? 'YTM' : `YTM · ${quote.ytmState}`, quote.yieldText],
           ['Duration', `—`],
           ['Spread', `—`],
           ['Coupon', `—`],

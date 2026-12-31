@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   FEED_LICENCE_REGISTER,
@@ -5,6 +7,7 @@ import {
   feedPublicEligible,
   feedStorageEligible,
   FILINGS_DATA_PERMISSION,
+  SCREENER_PERMISSION,
 } from "@/lib/licensing";
 import {
   fetchCmcCryptoQuotes,
@@ -80,6 +83,29 @@ describe("licence register (C26 single live decisions file)", () => {
     const row = feedLicenceRow("nse-bse-filings");
     expect(row?.display).toBe(FILINGS_DATA_PERMISSION.record);
     expect(row?.publicSurface).toBe(false); // migration 040: NOT WIRED reader yet
+  });
+
+  it("Screener row mirrors the founder-confirmed record: letter pending, no invented terms, not licensed (PR follow-up to #691)", () => {
+    const row = feedLicenceRow("screener-fundamentals");
+    expect(row?.display).toBe(SCREENER_PERMISSION.record);
+    expect(row?.derived).toBe(SCREENER_PERMISSION.record);
+    expect(row?.display).not.toBe("licensed");
+    expect(SCREENER_PERMISSION.letterRef).toBeNull();
+    expect(SCREENER_PERMISSION.asOf).toBe("2026-12-31");
+    // no storage / redistribution / public claim may rest on an unarchived letter
+    expect(row?.storage).toBe(false);
+    expect(row?.redistribution).toBe(false);
+    expect(row?.publicSurface).toBe(false);
+    expect(feedPublicEligible("screener-fundamentals", CMC_ENV)).toBe(false);
+    expect(feedStorageEligible("screener-fundamentals", CMC_ENV)).toBe(false);
+  });
+
+  it("the Screener record mirrors docs/FOUNDER_DECISIONS.md (one decisions file, C26)", () => {
+    const decisions = readFileSync(path.resolve(__dirname, "../docs/FOUNDER_DECISIONS.md"), "utf8");
+    const line = decisions.split("\n").find((l) => l.startsWith("| Screener.in"));
+    expect(line).toBeDefined();
+    expect(line).toContain(SCREENER_PERMISSION.record);
+    expect(line).toContain("| `null` |");
   });
 
   it("NSE quote row carries the letter attribution and 0847 provenance", () => {

@@ -58,7 +58,7 @@ when adopted: deployment secrets, server-side, never committed, never
 only (T42).
 
 ## Licensing restrictions recorded
-1. Screener.in scrape — display/redistribution rights unresolved (founder-flagged)
+1. Screener.in scrape — founder-confirmed 2026-12-31, letter pending archive (`SCREENER_PERMISSION` in `lib/licensing.ts`, register row `screener-fundamentals`, `letterRef: null`); scope, attribution, storage, term and redistribution conditions are not recorded until the letter is archived — see the Screener.in row of `docs/FOUNDER_DECISIONS.md`
 2. FMP free plan — display requires licensing agreement
 3. Yahoo ToS — no bulk redistribution; derived single-symbol display with attribution
 4. CoinGecko — attribution required for display

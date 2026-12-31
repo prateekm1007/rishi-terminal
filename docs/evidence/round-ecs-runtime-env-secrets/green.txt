@@ -1,0 +1,19 @@
+
+$ # GREEN
+$ npx vitest run test/ecsRuntimeEnv.test.ts
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+exit=0
+$ npx eslint scripts/ci/ecsRuntimeEnv.mjs test/ecsRuntimeEnv.test.ts
+exit=0
+$ npx tsc --noEmit
+exit=0
+$ npm run check:workflows
+workflow-lint: PASS — 16 workflow(s) checked
+exit=0
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+exit=0
+$ npm run lint:ratchet
+Ratchet holds. Reduce the count to lower the bar.
+exit=0

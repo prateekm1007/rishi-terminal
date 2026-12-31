@@ -1,0 +1,10 @@
+$ # RED — final test file against main's module (module edits stashed)
+$ git stash push -q scripts/ci/ecsRuntimeEnv.mjs && npx vitest run test/ecsRuntimeEnv.test.ts
+     × bites: a name the service manages as a Secrets Manager reference is never written as env (run 52954014089) 6ms
+     × reports secret-managed allow-listed names by NAME only, and never sends them in the update 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/ecsRuntimeEnv.test.ts > upsertRuntimeEnv — pure merge > bites: a name the service manages as a Secrets Manager reference is never written as env (run 52954014089)
+ FAIL  test/ecsRuntimeEnv.test.ts > runSync — every exit path, with I/O injected > reports secret-managed allow-listed names by NAME only, and never sends them in the update
+ Test Files  1 failed (1)
+exit=1
+$ git stash pop -q

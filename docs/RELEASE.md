@@ -204,7 +204,12 @@ provisioned from the repository's Actions secrets by the manual workflow
 `sync-ecs-runtime-env`: update the secret, then run the workflow with the
 confirmation input `SYNC`. It writes only allow-listed, non-empty values,
 prints names and lengths only, skips the service update when nothing changed,
-and re-reads the service to verify the write. Names outside the allow-list
+and re-reads the service to verify the write. A name the service manages as
+a Secrets Manager reference is reported by name and never written: ECS
+Express Mode rejects an environment entry that shares a name with a secret
+(`run 52954014089`), so such a value is rotated in Secrets Manager (an IAM
+`secretsmanager:PutSecretValue` grant for the deploy role, or the console),
+not through the container env. Names outside the allow-list
 (`CRON_SECRET`, `ANON_ID_PEPPER`, `ALERTS_UNSUB_SECRET`, the Supabase keys)
 are refused and stay console-managed until a founder order adds them.
 `CHAT_API_KEY_BACKUP` is a repository secret held for a key rotation; the

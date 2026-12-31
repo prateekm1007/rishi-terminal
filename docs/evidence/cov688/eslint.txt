@@ -1,0 +1,15 @@
+# Issue #688 — ESLint on every changed/new file
+# branch: feat/cov688-overlay-coverage
+# base: 5a47f445 (origin/main)
+# eslint version: v9.39.4 (flat config eslint.config.mjs)
+# command:
+#   node node_modules/eslint/bin/eslint.js \
+#     lib/screener/overlayCoverage.ts \
+#     scripts/dataQuality/seedOnlyCount.ts \
+#     test/overlayCoverage.contract.test.ts \
+#     test/ingestLicenceSafeStatus.overlayCoverage.test.ts \
+#     app/api/ingest/licence-safe/status/route.ts
+# result: exit 0 — no errors and no warnings on the changed files.
+
+ESLINT_EXIT=0
+(no output — clean)

@@ -11,9 +11,47 @@ import { configuredEnvNames } from "@/lib/ingest/configuredEnv";
 import { feedPublicEligible, feedResearchServeEligible, researchFeedGateEnabled } from "@/lib/licensing";
 import { KEYED_PROVIDERS } from "@/lib/ingest/keyedFeeds";
 import { probeResearchStatusLatest } from "@/lib/ingest/researchStatusProbe";
+import { STOCKS } from "@/data/stocks";
+import { getFundamentalsOverlay } from "@/lib/screener/liveOverlay";
+import { overlayVerdict } from "@/lib/screener/overlayVerdict";
+import { summarizeOverlayCoverage } from "@/lib/screener/overlayCoverage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+/**
+ * #688 runtime fundamentals-overlay coverage gauge. `symbols` is the raw
+ * live Map size; the remaining fields are the pure coverage summary over
+ * STOCKS scored through the real overlayVerdict. The overlay is independent
+ * of the licence-safe DB path, so the gauge is read once up front and added
+ * to BOTH response branches; a gauge failure degrades to zeros and can never
+ * change this route's auth, status code or existing fields.
+ */
+interface FundamentalsOverlayGauge {
+  symbols: number;
+  total: number;
+  overlayKeys: number;
+  byDataQuality: Record<string, number>;
+  seedOnly: number;
+}
+
+const EMPTY_OVERLAY_GAUGE: FundamentalsOverlayGauge = {
+  symbols: 0,
+  total: 0,
+  overlayKeys: 0,
+  byDataQuality: {},
+  seedOnly: 0,
+};
+
+async function readFundamentalsOverlayGauge(): Promise<FundamentalsOverlayGauge> {
+  try {
+    const overlay = await getFundamentalsOverlay();
+    const summary = summarizeOverlayCoverage(STOCKS, overlay, overlayVerdict);
+    return { symbols: overlay.size, ...summary };
+  } catch {
+    return { ...EMPTY_OVERLAY_GAUGE, byDataQuality: {} };
+  }
+}
 
 interface ObservationRow {
   feed_id: string;
@@ -28,6 +66,9 @@ interface ObservationRow {
 
 export async function GET() {
   const asOf = new Date().toISOString();
+  // #688: live fundamentals-overlay coverage (read before the DB try so the
+  // same gauge rides the 503 branch — the overlay does not depend on the DB).
+  const fundamentalsOverlay = await readFundamentalsOverlayGauge();
   // Every keyed provider the code knows about, present-or-absent. The values
   // are never read out — only the presence of a non-empty env var (the gate
   // `buildFreshnessReport` uses). KEYED_PROVIDERS is the single census, so a
@@ -104,14 +145,14 @@ export async function GET() {
     }));
 
     return NextResponse.json(
-      { status: "OK", db: true, asOf, configuredEnv, feeds, providers },
+      { status: "OK", db: true, asOf, configuredEnv, feeds, providers, fundamentalsOverlay },
       { headers: { "Cache-Control": "no-store, max-age=0" } },
     );
   } catch (e) {
     console.error("[licence-safe/status] failed:", e instanceof Error ? e.message : e);
     const report = buildFreshnessReport([], new Date(), presentEnv, researchGate);
     return NextResponse.json(
-      { status: "UNAVAILABLE", db: false, asOf, configuredEnv, feeds: report.map((v) => ({ ...v, latest: [] })), providers },
+      { status: "UNAVAILABLE", db: false, asOf, configuredEnv, feeds: report.map((v) => ({ ...v, latest: [] })), providers, fundamentalsOverlay },
       { status: 503, headers: { "Cache-Control": "no-store, max-age=0" } },
     );
   }

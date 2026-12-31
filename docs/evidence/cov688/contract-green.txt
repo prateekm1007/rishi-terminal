@@ -1,0 +1,19 @@
+# Issue #688 — GREEN: test/overlayCoverage.contract.test.ts
+# branch: feat/cov688-overlay-coverage
+# base: 5a47f445 (origin/main)
+# command: node node_modules/vitest/vitest.mjs run test/overlayCoverage.contract.test.ts --reporter=verbose
+# run after creating lib/screener/overlayCoverage.ts
+# result: exit 0 — 1 file, 5/5 tests passed.
+
+ RUN  v5.0.2 C:/Users/Administrator/AppData/Local/Temp/opencode/wt-688
+
+ ✓ test/overlayCoverage.contract.test.ts > #688 summarizeOverlayCoverage — pure counting contract > counts total, universe-covered overlay keys, the DQ tally and seed-only rows 3ms
+ ✓ test/overlayCoverage.contract.test.ts > #688 summarizeOverlayCoverage — pure counting contract > an empty overlay is all seed and zero covered keys 1ms
+ ✓ test/overlayCoverage.contract.test.ts > #688 summarizeOverlayCoverage — pure counting contract > tallies non-seed vocabulary buckets without hard-coding them 1ms
+ ✓ test/overlayCoverage.contract.test.ts > #688 real registry + real overlayVerdict — static baseline > STOCKS has exactly 898 keys and an empty overlay makes every verdict seed 201ms
+ ✓ test/overlayCoverage.contract.test.ts > #688 real registry + real overlayVerdict — static baseline > a warmed TCS entry is covered and moves exactly one row out of seed-only 65ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  10:21:36
+   Duration  2.68s (import 45%, transform 43%, tests 11%, setup 1%)

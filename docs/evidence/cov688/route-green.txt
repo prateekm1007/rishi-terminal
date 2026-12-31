@@ -1,0 +1,21 @@
+# Issue #688 — GREEN: test/ingestLicenceSafeStatus.overlayCoverage.test.ts
+# branch: feat/cov688-overlay-coverage
+# base: 5a47f445 (origin/main)
+# command: node node_modules/vitest/vitest.mjs run test/ingestLicenceSafeStatus.overlayCoverage.test.ts --reporter=verbose
+# run after adding fundamentalsOverlay to app/api/ingest/licence-safe/status/route.ts
+# result: exit 0 — 1 file, 3/3 tests passed. The route keeps all prior fields
+#         and status semantics on BOTH branches; the empty live overlay
+#         reports the 898 seed baseline, a seeded TCS entry reports 1 covered
+#         / 897 seed-only, and a DB failure still returns 503 UNAVAILABLE
+#         with the gauge attached.
+
+ RUN  v5.0.2 C:/Users/Administrator/AppData/Local/Temp/opencode/wt-688
+
+ ✓ test/ingestLicenceSafeStatus.overlayCoverage.test.ts > #688 GET /api/ingest/licence-safe/status — fundamentalsOverlay gauge > keeps all prior OK fields and adds the static-baseline gauge (empty overlay → 898 seed) 189ms
+ ✓ test/ingestLicenceSafeStatus.overlayCoverage.test.ts > #688 GET /api/ingest/licence-safe/status — fundamentalsOverlay gauge > reflects a warmed overlay: one covered symbol moves out of the seed-only bucket 186ms
+ ✓ test/ingestLicenceSafeStatus.overlayCoverage.test.ts > #688 GET /api/ingest/licence-safe/status — fundamentalsOverlay gauge > preserves the 503 UNAVAILABLE semantics on DB failure and still reports the gauge 133ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  10:27:15
+   Duration  4.42s (transform 43%, import 43%, tests 13%, setup 1%)

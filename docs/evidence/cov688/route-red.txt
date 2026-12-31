@@ -1,0 +1,56 @@
+# Issue #688 — FAIL-FIRST RED: test/ingestLicenceSafeStatus.overlayCoverage.test.ts
+# branch: feat/cov688-overlay-coverage
+# base: 5a47f445 (origin/main)
+# command: node node_modules/vitest/vitest.mjs run test/ingestLicenceSafeStatus.overlayCoverage.test.ts
+# run BEFORE adding fundamentalsOverlay to app/api/ingest/licence-safe/status/route.ts
+# result: exit 1 — 2/2 fail on the missing new key. All PRE-EXISTING field
+#         assertions (status/db/asOf/configuredEnv/feeds/providers) passed,
+#         i.e. the route loads and returns 200 under the mocks; only the new
+#         gauge is absent.
+
+ RUN  v5.0.2 C:/Users/Administrator/AppData/Local/Temp/opencode/wt-688
+
+ ❯ test/ingestLicenceSafeStatus.overlayCoverage.test.ts (2 tests | 2 failed) 28ms
+   ❯ #688 GET /api/ingest/licence-safe/status — fundamentalsOverlay gauge (2)
+     × keeps all prior OK fields and adds the static-baseline gauge (empty overlay → 898 seed) 23ms
+     × reflects a warmed overlay: one covered symbol moves out of the seed-only bucket 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/ingestLicenceSafeStatus.overlayCoverage.test.ts > #688 GET /api/ingest/licence-safe/status —
+fundamentalsOverlay gauge > keeps all prior OK fields and adds the static-baseline gauge (empty overlay → 898 seed)
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ test/ingestLicenceSafeStatus.overlayCoverage.test.ts:99:38
+     97|
+     98|     // New #688 runtime gauge.
+     99|     expect(body.fundamentalsOverlay).toBeTruthy();
+       |                                      ^
+    100|     expect(body.fundamentalsOverlay.symbols).toBe(0);
+    101|     expect(body.fundamentalsOverlay.total).toBe(898);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/ingestLicenceSafeStatus.overlayCoverage.test.ts > #688 GET /api/ingest/licence-safe/status —
+fundamentalsOverlay gauge > reflects a warmed overlay: one covered symbol moves out of the seed-only bucket
+TypeError: Cannot read properties of undefined (reading 'symbols')
+ ❯ test/ingestLicenceSafeStatus.overlayCoverage.test.ts:114:37
+    112|     const body = await res.json();
+    113|
+    114|     expect(body.fundamentalsOverlay.symbols).toBe(1);
+       |                                     ^
+    115|     expect(body.fundamentalsOverlay.overlayKeys).toBe(1);
+    116|     expect(body.fundamentalsOverlay.total).toBe(898);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  10:15:34
+   Duration  2.90s (import 81%, transform 15%, setup 2%, tests 1%, worker 1%)

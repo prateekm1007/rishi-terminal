@@ -1,0 +1,3 @@
+$ npx vitest run test/v88CommodityDetail.test.ts   (after the 1D rule: GREEN)
+ Test Files  1 passed (1)
+      Tests  30 passed (30)

@@ -47,6 +47,7 @@ import { checkRateLimit } from "@/lib/rateLimit";
 import { resetProviderHealth } from "@/lib/registry/providerHealth";
 import {
   CommoditySymbolIsolationError,
+  UNAVAILABLE_REASONS,
   assertCommoditySymbolIsolation,
   buildCommodityDetailBundle,
   type CommodityDetailBundle,
@@ -140,6 +141,12 @@ const healthy = (u: URL, overrides: { symbol?: string; currency?: string | null;
   const symbol = overrides.symbol ?? yahoo;
   const currency = overrides.currency === undefined ? spec.currency : overrides.currency;
   const rmt = overrides.rmt === undefined ? RMT : overrides.rmt;
+  // Provider-faithful: Yahoo declares `validRanges` starting at "1mo" for every continuous futures
+  // contract and answers the 1-day / 5-minute window with ZERO bars (measured 2026-12-31 on
+  // GC=F, CL=F, ZC=F, HG=F, SI=F, NG=F); the meta still names the contract.
+  if (interval === "5m") {
+    return { chart: { result: [{ meta: { symbol, currency: currency ?? "", regularMarketTime: rmt }, timestamp: [], indicators: { quote: [{ open: [], high: [], low: [], close: [], volume: [] }] } }], error: null } };
+  }
   if (interval === "" && range === "") return chart(RAW[yahoo]!, { symbol, currency: currency ?? "", scale: spec.scale, rmt }); // the MCX futures leg
   if (interval === "1d" && range === "1y") return chart(RAW[yahoo]!, { symbol, currency: currency ?? "", scale: spec.scale, rmt });
   const t = tuples(COUNT[interval] ?? 60, STEP_SEC[interval] ?? DAY, RMT, spec.base);
@@ -660,5 +667,74 @@ describe("the route — gates before any upstream call; cache headers by outcome
     const limited = await call("GOLD");
     expect(limited.status).toBe(429);
     expect(limited.cache).toBe("no-store");
+  });
+});
+
+describe("1D — a DECLARED provider limitation, not an upstream failure (FD-37 rules 4 and 7)", () => {
+  // Measured 2026-12-31 against Yahoo's chart API for GC=F, CL=F, ZC=F, HG=F, SI=F and NG=F:
+  // every continuous futures contract declares meta.validRanges starting at "1mo" and answers a
+  // 1-day / 5-minute request with ZERO bars (7-day / 15-minute answers ~580). So 1D is not a
+  // transient gap to fail closed on — it is a class fact to state. The chart, the indicators
+  // computed on it and the latest visible volume become an explicit UNAVAILABLE with the reason;
+  // the daily-observation sections (quote, 52-week range) still ship.
+  it("1D ships the daily-observation sections and states the declared reason on the chart-derived ones — and never asks the provider for a 1-day chart", async () => {
+    const seen: URL[] = [];
+    const fetchImpl: Fetcher = async (input) => {
+      const u = new URL(String(input));
+      seen.push(u);
+      return json(healthy(u));
+    };
+    const r = await build("GOLD", "1D", fetchImpl);
+    expect(r.httpStatus, "a declared limitation is a served bundle, not a 503").toBe(200);
+    expect(r.cacheControl).not.toMatch(/no-store/);
+    const b = r.bundle;
+    for (const section of [b.price_series, b.technicals, b.volume] as const) {
+      expect(section.status).toBe("UNAVAILABLE");
+      expect(section.unavailable_reason).toBe(UNAVAILABLE_REASONS.oneDay);
+      expect(section.limitations.join(" ")).toContain(UNAVAILABLE_REASONS.oneDay);
+    }
+    expect(b.price_series.close).toEqual([]);
+    expect(b.technicals.sma20).toEqual([]);
+    expect(b.technicals.last_valid_value).toBeNull();
+    expect(b.volume.latest).toBeNull();
+    expect(b.volume.avg_20d).toBeNull();
+    // the daily observation still ships
+    expect(b.quote.status).not.toBe("UNAVAILABLE");
+    expect(b.quote.ltp).not.toBeNull();
+    expect(b.range_52w.status).not.toBe("UNAVAILABLE");
+    expect(b.range_52w.low_52w).not.toBeNull();
+    // evidence: the chart-derived numbers are null with the reason; the daily ones are present
+    for (const id of ["price_series.last_close", "technicals.sma20", "technicals.rsi14", "technicals.macd", "volume.latest", "volume.avg_20d"]) {
+      const e = evidenceOf(b, id);
+      expect(e.value, id).toBeNull();
+      expect(e.status, id).toBe("UNAVAILABLE");
+      expect(e.limitations.join(" "), id).toContain(UNAVAILABLE_REASONS.oneDay);
+    }
+    for (const id of ["quote.ltp", "range.low_52w", "range.high_52w"]) {
+      expect(evidenceOf(b, id).value, id).not.toBeNull();
+    }
+    // one upstream chart call only — the daily 52-week series; no 1-day request is made
+    const chartCalls = seen
+      .filter((u) => u.pathname.includes("/chart/"))
+      .map((u) => `${u.searchParams.get("range")}/${u.searchParams.get("interval")}`);
+    expect(chartCalls).toEqual(["1y/1d"]);
+  });
+
+  it("the daily fetch failing on a 1D request still fails the whole bundle closed (503, no-store, no numbers)", async () => {
+    const r = await build("GOLD", "1D", upstream(() => json({}, 503)));
+    expect(r.httpStatus).toBe(503);
+    expect(r.cacheControl).toMatch(/no-store/);
+    assertNoMarketNumbers(r.bundle);
+  });
+
+  it("1W is NOT covered by the declared rule: a failed 1-week chart still fails the bundle closed", async () => {
+    const failing: Fetcher = async (input) => {
+      const u = new URL(String(input));
+      return u.searchParams.get("interval") === "15m" ? json({ chart: { result: null, error: { code: "Not Found" } } }) : json(healthy(u));
+    };
+    const r = await build("GOLD", "1W", failing);
+    expect(r.httpStatus).toBe(503);
+    expect(r.cacheControl).toMatch(/no-store/);
+    assertNoMarketNumbers(r.bundle);
   });
 });

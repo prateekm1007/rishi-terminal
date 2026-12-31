@@ -54,6 +54,7 @@ import {
   fetchOhlcvSeries,
   range52W,
   rangePosition,
+  unavailablePriceSeries,
   type PriceSeries,
   type ProviderMeta,
 } from "@/lib/stockDetail/ohlcv";
@@ -96,6 +97,13 @@ export const UNAVAILABLE_REASONS = {
   inventory: "Inventory unavailable — no exchange stock-report observation is connected for this instrument.",
   spot: "Spot unavailable — no separate spot observation; the served value is the front-month continuous contract.",
   mcxHistory: "no history instrument for MCX-derived rows",
+  /** A DECLARED provider limitation (FD-37 rule 4) — measured 2026-12-31 on GC=F, CL=F, ZC=F,
+   *  HG=F, SI=F and NG=F: `meta.validRanges` starts at "1mo"; a 1-day / 5-minute request
+   *  returns zero bars while 7-day / 15-minute returns ~580. The chart, the indicators computed
+   *  on it and the latest visible volume are UNAVAILABLE with this reason; the daily observation
+   *  (quote, 52-week range) still ships. 1W is not covered by it (it is served). */
+  oneDay:
+    "1-day history unavailable — Yahoo's chart API declares no range shorter than one month for continuous futures contracts (validRanges start at 1 month) and returns zero bars for a 1-day request; use 1W or longer",
 } as const;
 
 // ── Block shapes: declared once in ./types.ts (client-safe) and re-exported here ──
@@ -426,13 +434,23 @@ export async function buildCommodityDetailBundle(args: {
   }
 
   // ── Continuous front-month rows: two upstream calls, one per purpose ──
-  const [series, dailyRaw] = await withFetchImpl(args.fetchImpl, () =>
-    Promise.all([
-      fetchOhlcvSeries({ symbol, yahooSymbol, timeframe: FETCH_TIMEFRAME[timeframe], nowMs }),
-      fetchDailySeries52W({ symbol, yahooSymbol, nowMs }),
-    ]),
-  );
-  const failed = [series, dailyRaw].find((s) => s.status === "UNAVAILABLE");
+  // 1D is a DECLARED provider limitation (UNAVAILABLE_REASONS.oneDay), not an
+  // upstream failure: the chart window is not requested at all, and its
+  // sections are built below as an explicit UNAVAILABLE with the reason while
+  // the daily observation (quote, 52-week range) still ships.
+  const declaredOneDay = timeframe === "1D";
+  const seriesUnavailableReason: string | null = declaredOneDay ? UNAVAILABLE_REASONS.oneDay : null;
+  const [series, dailyRaw] = await withFetchImpl(args.fetchImpl, async () => {
+    const daily = fetchDailySeries52W({ symbol, yahooSymbol, nowMs });
+    if (declaredOneDay) {
+      return [
+        unavailablePriceSeries({ symbol, yahooSymbol, timeframe: FETCH_TIMEFRAME[timeframe], spec: TIMEFRAME_SPECS[FETCH_TIMEFRAME[timeframe]], nowMs, reason: "no usable OHLCV bars" }),
+        await daily,
+      ] as const;
+    }
+    return Promise.all([fetchOhlcvSeries({ symbol, yahooSymbol, timeframe: FETCH_TIMEFRAME[timeframe], nowMs }), daily]);
+  });
+  const failed = dailyRaw.status === "UNAVAILABLE" ? dailyRaw : !declaredOneDay && series.status === "UNAVAILABLE" ? series : null;
   if (failed) {
     const reason = failed.unavailable_reason ?? "no usable OHLCV bars";
     console.error(`[commodityDetail/bundle] ${symbol} ${timeframe}: failing closed (${reason})`);
@@ -498,8 +516,9 @@ export async function buildCommodityDetailBundle(args: {
   };
   const seriesAt = series.observed_at;
   const seriesFresh = commodityObservationFreshness(seriesAt, nowMs);
+  const seriesState = seriesUnavailableReason !== null ? ("UNAVAILABLE" as const) : seriesFresh.status;
   const seriesLimitations = uniq([
-    ...series.limitations,
+    ...(seriesUnavailableReason !== null ? [`unavailable: ${seriesUnavailableReason}`] : series.limitations),
     ...(conversionNote ? [conversionNote] : []),
     ...(quotedIn === null ? ["Yahoo's chart meta carried no quoting currency; the static cents/dollars rule was applied"] : [`quoting unit per Yahoo's own meta: ${quotedIn}`]),
     ...(reWindowed ? [`2Y window cut from the ${series.range} ${series.interval} fetch; the leading ${warmUp} bar(s) feed the indicators only`] : []),
@@ -511,7 +530,7 @@ export async function buildCommodityDetailBundle(args: {
   const latestVolume = visibleVolumes.length > 0 ? visibleVolumes[visibleVolumes.length - 1] : null;
   const avg20 = isDaily ? averageVolume20(visibleVolumes) : null;
   const volumeLimitations = [
-    ...(isDaily ? [] : [`20-bar average unavailable — the ${series.cadence} series is not daily`]),
+    ...(seriesUnavailableReason !== null ? [] : isDaily ? [] : [`20-bar average unavailable — the ${series.cadence} series is not daily`]),
     ...seriesLimitations,
   ];
 
@@ -555,7 +574,7 @@ export async function buildCommodityDetailBundle(args: {
       unit, currency: instrument.currency, derivation: null, limitations: quoteLimitations,
     },
     price_series: {
-      symbol, status: seriesFresh.status, timeframe, timeframe_fetched: FETCH_TIMEFRAME[timeframe],
+      symbol, status: seriesState, timeframe, timeframe_fetched: FETCH_TIMEFRAME[timeframe], unavailable_reason: seriesUnavailableReason ?? undefined,
       yahoo_symbol: yahooSymbol, yahoo_meta_symbol: meta?.symbol ?? null,
       interval: series.interval, range: series.range, cadence: series.cadence, provider_meta: metaConverted,
       unit_conversion: unitConversion, adjustment_basis: "unadjusted",
@@ -563,16 +582,19 @@ export async function buildCommodityDetailBundle(args: {
       timestamps: series.timestamps, open: scale(series.open, factor), high: scale(series.high, factor),
       low: scale(series.low, factor), close, volume: series.volume,
       warm_up: warmUp, visible_bars: n - warmUp, bars_dropped: series.bars_dropped,
-      freshness: { state: seriesFresh.status, expires_at: seriesFresh.expiresAtMs },
+      freshness: { state: seriesState, expires_at: seriesFresh.expiresAtMs },
       limitations: seriesLimitations,
     },
     technicals: {
-      symbol, timeframe, status: seriesFresh.status, observed_at: seriesAt, bars: n, parameters: p,
+      symbol, timeframe, status: seriesState, unavailable_reason: seriesUnavailableReason ?? undefined, observed_at: seriesAt, bars: n, parameters: p,
       sma20, bollinger: boll, rsi14, macd,
       last_valid_value: Object.values(lastValid).some((v) => v !== null) ? lastValid : null,
       limitations: seriesLimitations,
     },
-    volume: { symbol, status: seriesFresh.status, latest: latestVolume, avg_20d: avg20, cadence: series.cadence, limitations: volumeLimitations },
+    volume: {
+      symbol, status: seriesState, unavailable_reason: seriesUnavailableReason ?? undefined,
+      latest: latestVolume, avg_20d: avg20, cadence: seriesUnavailableReason !== null ? null : series.cadence, limitations: volumeLimitations,
+    },
     range_52w: {
       symbol, status: commodityObservationFreshness(quoteObservedAt, nowMs).status,
       low_52w: range.low_52w, high_52w: range.high_52w, as_of: range.as_of, bars_used: range.bars_used,

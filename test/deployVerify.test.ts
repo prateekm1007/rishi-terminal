@@ -436,8 +436,11 @@ describe("(ii) decision logic — injected polls, fake clock", () => {
   it("a mismatch on the LAST poll before the stable deadline is still investigated before any verdict", async () => {
     // served t=40, stable 60 → deadline 100. Polls at 60 (new) and 80 (old):
     // the mismatch gets its confirmations at 90 and 100 (both new → transient),
-    // and only then does the elapsed window decide. The deadline is checked
-    // at the top of the loop, so no poll ever lands ON the deadline.
+    // and only then does the elapsed window decide. The STABLE deadline is
+    // checked at the top of the loop; a stable-phase answer still advances
+    // when it returns late (a late mismatch is investigated — the hold never
+    // ends on an unanswered mismatch). The SETTLE deadline is different: see
+    // the "re-checked when a poll RETURNS" tests below.
     const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(OLD_SHA), ok(NEW_SHA)], { stableSeconds: 60 });
     expect(r.result.exitCode).toBe(dv.EXIT.OK);
     expect(r.summary.transients).toBe(1);
@@ -474,6 +477,35 @@ describe("(ii) decision logic — injected polls, fake clock", () => {
     });
     expect(result.exitCode).toBe(dv.EXIT.INTERNAL);
     expect(lines.join("\n")).toContain("TIME BUDGET EXHAUSTED");
+  });
+
+  it("the settle deadline is re-checked when a poll RETURNS: a completing match that lands after the window is NOT SERVED", async () => {
+    // Polls start at 0, 25 and 50 s and each takes 15 s: the third match
+    // completes at 65 s — after the 60 s settle window. Top-of-loop checks
+    // alone let it count as served (Codex P2, PR #706 thread 5106444555).
+    const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA)], { settleSeconds: 60, intervalSeconds: 10, stableSeconds: 30 }, 15_000);
+    expect(r.result.exitCode).toBe(dv.EXIT.NOT_SERVED);
+    expect(r.all).toContain("ROLLOUT NOT SERVED");
+    expect(r.all).toContain("AFTER the window");
+    expect(r.all).toContain(NEW_SHA); // the late answer is reported…
+    expect(r.summary.servedAt).toBeNull(); // …but never counted as served
+    expect(r.summary.bestConsecutive).toBe(2);
+    expect(r.clock.at()).toBe(START_MS + 65_000);
+  });
+
+  it("a late answer never advances ANY state: a third unverified landing after the window is NOT SERVED, not exit 3", async () => {
+    const r = await runScript([timeout(), timeout(), timeout()], { settleSeconds: 60, intervalSeconds: 10 }, 15_000);
+    expect(r.result.exitCode).toBe(dv.EXIT.NOT_SERVED);
+    expect(r.all).toContain("AFTER the window");
+    expect(r.summary.unverified).toBe(2);
+    expect(r.clock.at()).toBe(START_MS + 65_000);
+  });
+
+  it("the hard budget is re-checked when a poll returns: exit 4 the moment the budget is gone, not one interval later", async () => {
+    const r = await runScript([ok(NEW_SHA)], {}, 2_000_000); // one poll takes 2000 s > 600 + 900 + 120
+    expect(r.result.exitCode).toBe(dv.EXIT.INTERNAL);
+    expect(r.all).toContain("TIME BUDGET EXHAUSTED");
+    expect(r.clock.at()).toBe(START_MS + 2_000_000);
   });
 
   it("refuses invalid options (fail closed): sha must be 40-hex, base http(s), positive integers", async () => {

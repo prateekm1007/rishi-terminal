@@ -14,8 +14,10 @@
 // alone that it stayed live.
 //
 // What it does. Polls GET {base}/api/version ({"sha": "<40-hex>", ...}) and
-// runs two phases (every deadline is checked at the TOP of the loop, so no
-// poll ever lands on a deadline — a tie fails closed):
+// runs two phases (every deadline is checked at the TOP of the loop and again
+// the moment an answer returns — a request takes up to 15 s, so an answer
+// that completes after the settle window is reported but never counted; a
+// tie fails closed):
 //   SETTLE (≤ --settle-seconds, default 600 s, one poll per
 //     --interval-seconds, default 20 s): the rollout counts as SERVED only
 //     after --consecutive (default 3) consecutive polls return HTTP 200 with
@@ -433,24 +435,30 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
   const unreachable = () =>
     finish(EXIT.UNREACHABLE, `${cfg.unverifiedLimit} consecutive unverified poll(s) — last: ${state.lastDetail}`);
 
+  // Exit 2 with whatever was last served. `late` marks an answer that
+  // completed after the window: it is reported but never counted.
+  const notServed = (late, t) => {
+    const lastAnswer = state.lastSha
+      ? `last served sha ${state.lastSha} (${state.lastDetail})`
+      : `no verified answer was ever received (last poll: ${state.lastDetail ?? "none"})`;
+    return finish(
+      EXIT.NOT_SERVED,
+      `${options.settleSeconds} s elapsed with at most ${state.bestConsecutive}/${cfg.consecutive} consecutive match(es); ` +
+        `${lastAnswer}` +
+        (late ? ` — this last poll completed at +${Math.round((t - state.startedAt) / 1000)} s, AFTER the window, and is not counted` : "") +
+        `; expected ${cfg.expectedSha}`,
+    );
+  };
+  const budgetGone = (t) =>
+    finish(
+      EXIT.INTERNAL,
+      `TIME BUDGET EXHAUSTED — settle + stable + ${cfg.slackMs / 1000} s exceeded at ${iso(t)} (budget ${iso(state.hardDeadline)}); failing closed rather than guessing`,
+    );
+
   for (;;) {
     const tTop = now();
-    if (tTop >= state.hardDeadline) {
-      return finish(
-        EXIT.INTERNAL,
-        `TIME BUDGET EXHAUSTED — settle + stable + ${cfg.slackMs / 1000} s exceeded at ${iso(state.hardDeadline)}; failing closed rather than guessing`,
-      );
-    }
-    if (state.phase === "settle" && tTop >= state.settleDeadline) {
-      const lastAnswer = state.lastSha
-        ? `last served sha ${state.lastSha} (${state.lastDetail})`
-        : `no verified answer was ever received (last poll: ${state.lastDetail ?? "none"})`;
-      return finish(
-        EXIT.NOT_SERVED,
-        `${options.settleSeconds} s elapsed with at most ${state.bestConsecutive}/${cfg.consecutive} consecutive match(es); ` +
-          `${lastAnswer}; expected ${cfg.expectedSha}`,
-      );
-    }
+    if (tTop >= state.hardDeadline) return budgetGone(tTop);
+    if (state.phase === "settle" && tTop >= state.settleDeadline) return notServed(false, tTop);
     if (state.phase === "stable" && tTop >= state.stableDeadline) {
       return finish(
         EXIT.OK,
@@ -464,6 +472,18 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
     state.polls += 1;
     const obs = classify(raw);
     const tPoll = now();
+
+    // Deadlines are re-checked the moment the answer returns — a real request
+    // takes up to 15 s, so an answer that started inside the window can land
+    // outside it. Such an answer is reported but never advances the state:
+    // neither the served streak nor the unverified streak (a tie fails closed).
+    if (tPoll >= state.hardDeadline) return budgetGone(tPoll);
+    if (state.phase === "settle" && tPoll >= state.settleDeadline) {
+      if (obs.sha) state.lastSha = obs.sha; // reported below; an unverified late answer keeps the earlier sha
+      state.lastDetail = obs.detail;
+      say(`poll #${state.polls} ${obs.kind.toUpperCase()} — ${obs.detail} — completed after the settle window; not counted`);
+      return notServed(true, tPoll);
+    }
     const d = advance(state, obs, tPoll);
 
     if (d.type === "unreachable") return unreachable();

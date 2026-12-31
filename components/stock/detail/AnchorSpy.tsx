@@ -3,7 +3,8 @@
 import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 
-import { STOCK_DETAIL_SECTIONS, type StockDetailSection } from "./stockDetailSections";
+import { STOCK_DETAIL_SECTIONS } from "./stockDetailSections";
+import type { AnchorSection } from "./AnchorNav";
 
 /** v8.8 §05: the stock page has no tab workflow any more — legacy `?tab=` links
  *  (overview, fundamentals, technicals, price-action, wisdom, chat, evidence,
@@ -24,20 +25,30 @@ const LEGACY_TAB_TO_SECTION: Record<string, string> = {
  *  (the sticky anchor strip's height, matching the sections' scroll-margin-top). */
 const HEADER_OFFSET_PX = 56;
 
+export interface AnchorSpyProps {
+  onActive: (id: string) => void;
+  /** Defaults to the stock detail's sections (v8.8.4: the commodity workspace passes its own). */
+  sections?: readonly AnchorSection[];
+  /** Defaults to the stock detail's legacy tab map. */
+  legacyTabs?: Readonly<Record<string, string>>;
+}
+
 /** Scroll-spy for the anchor navigation (v8.8 §09): the current section is the
  *  LAST one whose top has passed the sticky strip — deterministic for any scroll
  *  position, where "first intersecting section" lagged one section behind.
  *  Plus the legacy-tab scroll. Loaded on demand so the page's first-load bundle
  *  carries the anchor links and nothing else from this feature. */
-export function AnchorSpy({ onActive }: { onActive: (id: string) => void }) {
+export function AnchorSpy({ onActive, sections, legacyTabs }: AnchorSpyProps) {
   const tab = useSearchParams().get("tab");
+  const sectionList: readonly AnchorSection[] = sections ?? STOCK_DETAIL_SECTIONS;
+  const tabMap: Readonly<Record<string, string>> = legacyTabs ?? LEGACY_TAB_TO_SECTION;
 
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
-      let current: StockDetailSection["id"] = STOCK_DETAIL_SECTIONS[0].id;
-      for (const s of STOCK_DETAIL_SECTIONS) {
+      let current: string = sectionList[0].id;
+      for (const s of sectionList) {
         const el = document.getElementById(s.id);
         if (el && el.getBoundingClientRect().top - HEADER_OFFSET_PX <= 8) current = s.id;
       }
@@ -54,13 +65,13 @@ export function AnchorSpy({ onActive }: { onActive: (id: string) => void }) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [onActive]);
+  }, [onActive, sectionList]);
 
   useEffect(() => {
-    const id = tab ? LEGACY_TAB_TO_SECTION[tab.toLowerCase()] : undefined;
+    const id = tab ? tabMap[tab.toLowerCase()] : undefined;
     const el = id ? document.getElementById(id) : null;
     if (el) el.scrollIntoView({ block: "start" });
-  }, [tab]);
+  }, [tab, tabMap]);
 
   return null;
 }

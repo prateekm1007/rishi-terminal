@@ -1,0 +1,61 @@
+# CODEX P2 — "Enforce the hard deadline during final confirmations" (PR #706 thread on scripts/ci/deployVerify.mjs:503, head 4ce07e55).
+# Fail-first: the new test against the PUSHED code (HEAD 4ce07e55) = RED, then on the fixed tree = GREEN.
+
+## RED — before the fix
+$ npx vitest run test/deployVerify.test.ts -t "hard budget is enforced during the final"
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-deploy-verify
+
+ ❯ test/deployVerify.test.ts (54 tests | 1 failed | 53 skipped) 37ms
+   ❯ (ii) decision logic — injected polls, fake clock (42)
+     × the hard budget is enforced during the final confirmation rounds — never exit 0 past the budget (Codex P2, head 4ce07e55) 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > the hard budget is enforced during the final confirmation rounds — never exit 0 past the budget (Codex P2, head 4ce07e55)
+AssertionError: expected +0 to be 4 // Object.is equality
+
+- Expected
++ Received
+
+- 4
++ 0
+
+ ❯ test/deployVerify.test.ts:639:31
+    637|       { settleSeconds: 610, stableSeconds: 900, intervalSeconds: 280 }…
+    638|     );
+    639|     expect(r.result.exitCode).toBe(dv.EXIT.INTERNAL);
+       |                               ^
+    640|     expect(r.all).toContain("TIME BUDGET EXHAUSTED");
+    641|     expect(r.all).not.toContain("ROLLOUT STABLE");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 53 skipped (54)
+   Start at  15:18:39
+   Duration  316ms (transform 54%, import 21%, tests 20%, setup 3%, worker 2%)
+
+
+exit code: 1
+
+## GREEN — after the fix (hard budget enforced after every confirmation poll and before any stable verdict)
+$ npx vitest run test/deployVerify.test.ts -t "hard budget is enforced during the final"
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-deploy-verify
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 53 skipped (54)
+   Start at  15:19:45
+   Duration  260ms (transform 57%, import 24%, tests 14%, setup 3%, worker 2%)
+
+
+exit code: 0

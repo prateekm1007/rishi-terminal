@@ -1,5 +1,5 @@
 # BITES — the gate end to end (C5/C33), task deploy-rollout-stability.
-# Tree at capture: HEAD efb7bba3e2df3e76532751dc65f372ae6d2d1030 (= origin/main d0c7f5697e34a36dcc2f8a914f14a92db3a62b94) + the uncommitted task files
+# Tree at capture: HEAD 4ce07e5552568d38713f126ad4dbd0e904d844d0 (= origin/main d0c7f5697e34a36dcc2f8a914f14a92db3a62b94) + the uncommitted task files
 #   scripts/ci/deployVerify.mjs, .github/workflows/deploy-aws-ecs.yml, test/deployVerify.test.ts, docs/DR.md
 # Synthetic shas (not real commits): expected=0123456789abcdef0123456789abcdef01234567 previous=fedcba9876543210fedcba9876543210fedcba98
 # Flags: --settle-seconds 10 --stable-seconds 10 --interval-seconds 1 --consecutive 2 (the 10 s confirmation gap is the CLI's own, not configurable)
@@ -26,65 +26,65 @@
 #   });
 
 ### scenario: flip
-$ node /tmp/dv-tools/scratch-origin.mjs flip 0 &   # listening on 127.0.0.1:45489
-$ node scripts/ci/deployVerify.mjs --sha 0123456789abcdef0123456789abcdef01234567 --base http://127.0.0.1:45489 --settle-seconds 10 --stable-seconds 10 --interval-seconds 1 --consecutive 2
-deploy-verify 2026-12-31T07:06:40.987Z poll #1 sha 0123456789abcdef0123456789abcdef01234567 — settle: 1/2 consecutive
-deploy-verify 2026-12-31T07:06:41.991Z ROLLOUT SERVED — 2 consecutive poll(s) served 0123456789abcdef0123456789abcdef01234567 at +1 s; holding the stable window for 10 s (until 2026-12-31T07:06:51.991Z)
-deploy-verify 2026-12-31T07:06:42.995Z poll #3 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 1 s
-deploy-verify 2026-12-31T07:06:43.998Z poll #4 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 2 s
-deploy-verify 2026-12-31T07:06:45.000Z poll #5 MISMATCH sha fedcba9876543210fedcba9876543210fedcba98 != expected 0123456789abcdef0123456789abcdef01234567 — re-polling to confirm
-deploy-verify 2026-12-31T07:06:55.009Z confirmation 1 HTTP 200 sha fedcba9876543210fedcba9876543210fedcba98 — differs
-deploy-verify 2026-12-31T07:06:55.010Z ROLLBACK DETECTED — expected 0123456789abcdef0123456789abcdef01234567 but served fedcba9876543210fedcba9876543210fedcba98 at 2026-12-31T07:06:45.000Z, confirmed at 2026-12-31T07:06:55.009Z (differs fedcba9876543210fedcba9876543210fedcba98) — the service is no longer on this release: an automatic canary rollback, or a NEWER deploy-aws-ecs run updating the service. Check the deploy-aws-ecs run list before rolling anything back; for a rollback apply the procedure in docs/DR.md
-{"tool":"deployVerify","verdict":"rollback","exitCode":1,"message":"ROLLBACK DETECTED","expectedSha":"0123456789abcdef0123456789abcdef01234567","servedSha":"0123456789abcdef0123456789abcdef01234567","base":"http://127.0.0.1:45489","path":"/api/version","startedAt":"2026-12-31T07:06:40.939Z","servedAt":"2026-12-31T07:06:41.991Z","endedAt":"2026-12-31T07:06:55.010Z","elapsedSeconds":14,"settleSeconds":10,"stableSeconds":10,"intervalSeconds":1,"consecutive":2,"polls":6,"bestConsecutive":2,"settleOther":0,"mismatches":1,"stableMatch":2,"unverified":0,"unverifiedLimit":3,"transients":0,"inconclusive":0,"lastServedSha":"fedcba9876543210fedcba9876543210fedcba98","rollback":{"expectedSha":"0123456789abcdef0123456789abcdef01234567","servedSha":"fedcba9876543210fedcba9876543210fedcba98","mismatchAt":"2026-12-31T07:06:45.000Z","confirmations":[{"at":"2026-12-31T07:06:55.009Z","sha":"fedcba9876543210fedcba9876543210fedcba98","side":"differs"}]},"finalSample":null}
-exit code: 1   (wall 14109 ms)
+$ node /tmp/dv-tools/scratch-origin.mjs flip 0 &   # listening on 127.0.0.1:37039
+$ node scripts/ci/deployVerify.mjs --sha 0123456789abcdef0123456789abcdef01234567 --base http://127.0.0.1:37039 --settle-seconds 10 --stable-seconds 10 --interval-seconds 1 --consecutive 2
+deploy-verify 2026-12-31T07:20:36.651Z poll #1 sha 0123456789abcdef0123456789abcdef01234567 — settle: 1/2 consecutive
+deploy-verify 2026-12-31T07:20:37.655Z ROLLOUT SERVED — 2 consecutive poll(s) served 0123456789abcdef0123456789abcdef01234567 at +1 s; holding the stable window for 10 s (until 2026-12-31T07:20:47.655Z)
+deploy-verify 2026-12-31T07:20:38.657Z poll #3 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 1 s
+deploy-verify 2026-12-31T07:20:39.660Z poll #4 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 2 s
+deploy-verify 2026-12-31T07:20:40.662Z poll #5 MISMATCH sha fedcba9876543210fedcba9876543210fedcba98 != expected 0123456789abcdef0123456789abcdef01234567 — re-polling to confirm
+deploy-verify 2026-12-31T07:20:50.666Z confirmation 1 HTTP 200 sha fedcba9876543210fedcba9876543210fedcba98 — differs
+deploy-verify 2026-12-31T07:20:50.666Z ROLLBACK DETECTED — expected 0123456789abcdef0123456789abcdef01234567 but served fedcba9876543210fedcba9876543210fedcba98 at 2026-12-31T07:20:40.661Z, confirmed at 2026-12-31T07:20:50.666Z (differs fedcba9876543210fedcba9876543210fedcba98) — the service is no longer on this release: an automatic canary rollback, or a NEWER deploy-aws-ecs run updating the service. Check the deploy-aws-ecs run list before rolling anything back; for a rollback apply the procedure in docs/DR.md
+{"tool":"deployVerify","verdict":"rollback","exitCode":1,"message":"ROLLBACK DETECTED","expectedSha":"0123456789abcdef0123456789abcdef01234567","servedSha":"0123456789abcdef0123456789abcdef01234567","base":"http://127.0.0.1:37039","path":"/api/version","startedAt":"2026-12-31T07:20:36.608Z","servedAt":"2026-12-31T07:20:37.655Z","endedAt":"2026-12-31T07:20:50.666Z","elapsedSeconds":14,"settleSeconds":10,"stableSeconds":10,"intervalSeconds":1,"consecutive":2,"polls":6,"bestConsecutive":2,"settleOther":0,"mismatches":1,"stableMatch":2,"unverified":0,"unverifiedLimit":3,"transients":0,"inconclusive":0,"lastServedSha":"fedcba9876543210fedcba9876543210fedcba98","rollback":{"expectedSha":"0123456789abcdef0123456789abcdef01234567","servedSha":"fedcba9876543210fedcba9876543210fedcba98","mismatchAt":"2026-12-31T07:20:40.661Z","confirmations":[{"at":"2026-12-31T07:20:50.666Z","sha":"fedcba9876543210fedcba9876543210fedcba98","side":"differs"}]},"finalSample":null}
+exit code: 1   (wall 14095 ms)
 
 ### scenario: stable
-$ node /tmp/dv-tools/scratch-origin.mjs stable 0 &   # listening on 127.0.0.1:38303
-$ node scripts/ci/deployVerify.mjs --sha 0123456789abcdef0123456789abcdef01234567 --base http://127.0.0.1:38303 --settle-seconds 10 --stable-seconds 10 --interval-seconds 1 --consecutive 2
-deploy-verify 2026-12-31T07:06:55.503Z poll #1 sha 0123456789abcdef0123456789abcdef01234567 — settle: 1/2 consecutive
-deploy-verify 2026-12-31T07:06:56.507Z ROLLOUT SERVED — 2 consecutive poll(s) served 0123456789abcdef0123456789abcdef01234567 at +1 s; holding the stable window for 10 s (until 2026-12-31T07:07:06.507Z)
-deploy-verify 2026-12-31T07:06:57.510Z poll #3 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 1 s
-deploy-verify 2026-12-31T07:06:58.514Z poll #4 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 2 s
-deploy-verify 2026-12-31T07:06:59.518Z poll #5 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 3 s
-deploy-verify 2026-12-31T07:07:00.520Z poll #6 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 4 s
-deploy-verify 2026-12-31T07:07:01.523Z poll #7 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 5 s
-deploy-verify 2026-12-31T07:07:02.526Z poll #8 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 6 s
-deploy-verify 2026-12-31T07:07:03.531Z poll #9 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 7 s
-deploy-verify 2026-12-31T07:07:04.534Z poll #10 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 8 s
-deploy-verify 2026-12-31T07:07:05.536Z poll #11 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 9 s
-deploy-verify 2026-12-31T07:07:06.509Z final sample at +11 s — HTTP 200 sha 0123456789abcdef0123456789abcdef01234567
-deploy-verify 2026-12-31T07:07:06.510Z ROLLOUT STABLE — 0123456789abcdef0123456789abcdef01234567 served at 2026-12-31T07:06:56.507Z and held for 10 s — 10 stable-phase poll(s) matched, 0 unverified, 0 transient mismatch(es), 0 inconclusive confirmation(s); 12 poll(s) in total; final sample match
-{"tool":"deployVerify","verdict":"stable","exitCode":0,"message":"ROLLOUT STABLE","expectedSha":"0123456789abcdef0123456789abcdef01234567","servedSha":"0123456789abcdef0123456789abcdef01234567","base":"http://127.0.0.1:38303","path":"/api/version","startedAt":"2026-12-31T07:06:55.457Z","servedAt":"2026-12-31T07:06:56.507Z","endedAt":"2026-12-31T07:07:06.510Z","elapsedSeconds":11,"settleSeconds":10,"stableSeconds":10,"intervalSeconds":1,"consecutive":2,"polls":12,"bestConsecutive":2,"settleOther":0,"mismatches":0,"stableMatch":10,"unverified":0,"unverifiedLimit":3,"transients":0,"inconclusive":0,"lastServedSha":"0123456789abcdef0123456789abcdef01234567","rollback":null,"finalSample":"match"}
-exit code: 0   (wall 11091 ms)
+$ node /tmp/dv-tools/scratch-origin.mjs stable 0 &   # listening on 127.0.0.1:35629
+$ node scripts/ci/deployVerify.mjs --sha 0123456789abcdef0123456789abcdef01234567 --base http://127.0.0.1:35629 --settle-seconds 10 --stable-seconds 10 --interval-seconds 1 --consecutive 2
+deploy-verify 2026-12-31T07:20:51.180Z poll #1 sha 0123456789abcdef0123456789abcdef01234567 — settle: 1/2 consecutive
+deploy-verify 2026-12-31T07:20:52.184Z ROLLOUT SERVED — 2 consecutive poll(s) served 0123456789abcdef0123456789abcdef01234567 at +1 s; holding the stable window for 10 s (until 2026-12-31T07:21:02.184Z)
+deploy-verify 2026-12-31T07:20:53.187Z poll #3 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 1 s
+deploy-verify 2026-12-31T07:20:54.190Z poll #4 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 2 s
+deploy-verify 2026-12-31T07:20:55.192Z poll #5 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 3 s
+deploy-verify 2026-12-31T07:20:56.194Z poll #6 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 4 s
+deploy-verify 2026-12-31T07:20:57.198Z poll #7 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 5 s
+deploy-verify 2026-12-31T07:20:58.200Z poll #8 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 6 s
+deploy-verify 2026-12-31T07:20:59.204Z poll #9 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 7 s
+deploy-verify 2026-12-31T07:21:00.206Z poll #10 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 8 s
+deploy-verify 2026-12-31T07:21:01.208Z poll #11 sha 0123456789abcdef0123456789abcdef01234567 — stable: held for 9 s
+deploy-verify 2026-12-31T07:21:02.188Z final sample at +11 s — HTTP 200 sha 0123456789abcdef0123456789abcdef01234567
+deploy-verify 2026-12-31T07:21:02.188Z ROLLOUT STABLE — 0123456789abcdef0123456789abcdef01234567 served at 2026-12-31T07:20:52.184Z and held for 10 s — 10 stable-phase poll(s) matched, 0 unverified, 0 transient mismatch(es), 0 inconclusive confirmation(s); 12 poll(s) in total; final sample match
+{"tool":"deployVerify","verdict":"stable","exitCode":0,"message":"ROLLOUT STABLE","expectedSha":"0123456789abcdef0123456789abcdef01234567","servedSha":"0123456789abcdef0123456789abcdef01234567","base":"http://127.0.0.1:35629","path":"/api/version","startedAt":"2026-12-31T07:20:51.117Z","servedAt":"2026-12-31T07:20:52.184Z","endedAt":"2026-12-31T07:21:02.188Z","elapsedSeconds":11,"settleSeconds":10,"stableSeconds":10,"intervalSeconds":1,"consecutive":2,"polls":12,"bestConsecutive":2,"settleOther":0,"mismatches":0,"stableMatch":10,"unverified":0,"unverifiedLimit":3,"transients":0,"inconclusive":0,"lastServedSha":"0123456789abcdef0123456789abcdef01234567","rollback":null,"finalSample":"match"}
+exit code: 0   (wall 11112 ms)
 
 ### scenario: never
-$ node /tmp/dv-tools/scratch-origin.mjs never 0 &   # listening on 127.0.0.1:41217
-$ node scripts/ci/deployVerify.mjs --sha 0123456789abcdef0123456789abcdef01234567 --base http://127.0.0.1:41217 --settle-seconds 10 --stable-seconds 10 --interval-seconds 1 --consecutive 2
-deploy-verify 2026-12-31T07:07:06.996Z poll #1 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
-deploy-verify 2026-12-31T07:07:08.000Z poll #2 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
-deploy-verify 2026-12-31T07:07:09.003Z poll #3 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
-deploy-verify 2026-12-31T07:07:10.005Z poll #4 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
-deploy-verify 2026-12-31T07:07:11.008Z poll #5 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
-deploy-verify 2026-12-31T07:07:12.010Z poll #6 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
-deploy-verify 2026-12-31T07:07:13.014Z poll #7 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
-deploy-verify 2026-12-31T07:07:14.016Z poll #8 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
-deploy-verify 2026-12-31T07:07:15.019Z poll #9 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
-deploy-verify 2026-12-31T07:07:16.022Z poll #10 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
-deploy-verify 2026-12-31T07:07:16.954Z ROLLOUT NOT SERVED — 10 s elapsed with at most 0/2 consecutive match(es); last served sha fedcba9876543210fedcba9876543210fedcba98 (HTTP 200); expected 0123456789abcdef0123456789abcdef01234567
-{"tool":"deployVerify","verdict":"not-served","exitCode":2,"message":"ROLLOUT NOT SERVED","expectedSha":"0123456789abcdef0123456789abcdef01234567","servedSha":null,"base":"http://127.0.0.1:41217","path":"/api/version","startedAt":"2026-12-31T07:07:06.954Z","servedAt":null,"endedAt":"2026-12-31T07:07:16.954Z","elapsedSeconds":10,"settleSeconds":10,"stableSeconds":10,"intervalSeconds":1,"consecutive":2,"polls":10,"bestConsecutive":0,"settleOther":10,"mismatches":0,"stableMatch":0,"unverified":0,"unverifiedLimit":3,"transients":0,"inconclusive":0,"lastServedSha":"fedcba9876543210fedcba9876543210fedcba98","rollback":null,"finalSample":null}
-exit code: 2   (wall 10037 ms)
+$ node /tmp/dv-tools/scratch-origin.mjs never 0 &   # listening on 127.0.0.1:43191
+$ node scripts/ci/deployVerify.mjs --sha 0123456789abcdef0123456789abcdef01234567 --base http://127.0.0.1:43191 --settle-seconds 10 --stable-seconds 10 --interval-seconds 1 --consecutive 2
+deploy-verify 2026-12-31T07:21:02.692Z poll #1 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
+deploy-verify 2026-12-31T07:21:03.695Z poll #2 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
+deploy-verify 2026-12-31T07:21:04.697Z poll #3 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
+deploy-verify 2026-12-31T07:21:05.699Z poll #4 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
+deploy-verify 2026-12-31T07:21:06.702Z poll #5 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
+deploy-verify 2026-12-31T07:21:07.704Z poll #6 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
+deploy-verify 2026-12-31T07:21:08.709Z poll #7 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
+deploy-verify 2026-12-31T07:21:09.710Z poll #8 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
+deploy-verify 2026-12-31T07:21:10.713Z poll #9 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
+deploy-verify 2026-12-31T07:21:11.715Z poll #10 sha fedcba9876543210fedcba9876543210fedcba98 — settle: served fedcba9876543210fedcba9876543210fedcba98 (expected 0123456789abcdef0123456789abcdef01234567); tolerated while the tasks swap
+deploy-verify 2026-12-31T07:21:12.641Z ROLLOUT NOT SERVED — 10 s elapsed with at most 0/2 consecutive match(es); last served sha fedcba9876543210fedcba9876543210fedcba98 (HTTP 200); expected 0123456789abcdef0123456789abcdef01234567
+{"tool":"deployVerify","verdict":"not-served","exitCode":2,"message":"ROLLOUT NOT SERVED","expectedSha":"0123456789abcdef0123456789abcdef01234567","servedSha":null,"base":"http://127.0.0.1:43191","path":"/api/version","startedAt":"2026-12-31T07:21:02.641Z","servedAt":null,"endedAt":"2026-12-31T07:21:12.641Z","elapsedSeconds":10,"settleSeconds":10,"stableSeconds":10,"intervalSeconds":1,"consecutive":2,"polls":10,"bestConsecutive":0,"settleOther":10,"mismatches":0,"stableMatch":0,"unverified":0,"unverifiedLimit":3,"transients":0,"inconclusive":0,"lastServedSha":"fedcba9876543210fedcba9876543210fedcba98","rollback":null,"finalSample":null}
+exit code: 2   (wall 10041 ms)
 
 ### scenario: unreachable
-$ node /tmp/dv-tools/scratch-origin.mjs unreachable 0 &   # listening on 127.0.0.1:39455
-$ node scripts/ci/deployVerify.mjs --sha 0123456789abcdef0123456789abcdef01234567 --base http://127.0.0.1:39455 --settle-seconds 10 --stable-seconds 10 --interval-seconds 1 --consecutive 2
-deploy-verify 2026-12-31T07:07:17.442Z poll #1 UNVERIFIED — HTTP 503 body "down" (streak 1/3)
-deploy-verify 2026-12-31T07:07:18.446Z poll #2 UNVERIFIED — HTTP 503 body "down" (streak 2/3)
-deploy-verify 2026-12-31T07:07:19.450Z ORIGIN UNREACHABLE — 3 consecutive unverified poll(s) — last: HTTP 503 body "down"
-{"tool":"deployVerify","verdict":"unreachable","exitCode":3,"message":"ORIGIN UNREACHABLE","expectedSha":"0123456789abcdef0123456789abcdef01234567","servedSha":null,"base":"http://127.0.0.1:39455","path":"/api/version","startedAt":"2026-12-31T07:07:17.399Z","servedAt":null,"endedAt":"2026-12-31T07:07:19.450Z","elapsedSeconds":2,"settleSeconds":10,"stableSeconds":10,"intervalSeconds":1,"consecutive":2,"polls":3,"bestConsecutive":0,"settleOther":0,"mismatches":0,"stableMatch":0,"unverified":3,"unverifiedLimit":3,"transients":0,"inconclusive":0,"lastServedSha":null,"rollback":null,"finalSample":null}
-exit code: 3   (wall 2131 ms)
+$ node /tmp/dv-tools/scratch-origin.mjs unreachable 0 &   # listening on 127.0.0.1:41077
+$ node scripts/ci/deployVerify.mjs --sha 0123456789abcdef0123456789abcdef01234567 --base http://127.0.0.1:41077 --settle-seconds 10 --stable-seconds 10 --interval-seconds 1 --consecutive 2
+deploy-verify 2026-12-31T07:21:13.128Z poll #1 UNVERIFIED — HTTP 503 body "down" (streak 1/3)
+deploy-verify 2026-12-31T07:21:14.132Z poll #2 UNVERIFIED — HTTP 503 body "down" (streak 2/3)
+deploy-verify 2026-12-31T07:21:15.135Z ORIGIN UNREACHABLE — 3 consecutive unverified poll(s) — last: HTTP 503 body "down"
+{"tool":"deployVerify","verdict":"unreachable","exitCode":3,"message":"ORIGIN UNREACHABLE","expectedSha":"0123456789abcdef0123456789abcdef01234567","servedSha":null,"base":"http://127.0.0.1:41077","path":"/api/version","startedAt":"2026-12-31T07:21:13.085Z","servedAt":null,"endedAt":"2026-12-31T07:21:15.135Z","elapsedSeconds":2,"settleSeconds":10,"stableSeconds":10,"intervalSeconds":1,"consecutive":2,"polls":3,"bestConsecutive":0,"settleOther":0,"mismatches":0,"stableMatch":0,"unverified":3,"unverifiedLimit":3,"transients":0,"inconclusive":0,"lastServedSha":null,"rollback":null,"finalSample":null}
+exit code: 3   (wall 2130 ms)
 
 ### scenario: usage (bad --sha; must fail closed before any request)
-$ node scripts/ci/deployVerify.mjs --sha nope --base http://127.0.0.1:43139
+$ node scripts/ci/deployVerify.mjs --sha nope --base http://127.0.0.1:46349
 Usage: node scripts/ci/deployVerify.mjs --sha <40-hex> --base <origin> [--settle-seconds 600] [--stable-seconds 900] [--interval-seconds 20] [--consecutive 3] [--path /api/version]
   --sha              the 40-hex commit SHA the rollout must serve (GITHUB_SHA)
   --base             origin, http(s)://… (NEXT_PUBLIC_BASE_URL)
@@ -149,21 +149,22 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
  ↓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > the final sample obeys the unverified streak: two unverified regular polls then an unverified final sample → exit 3
  ↓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > a long cadence stays inside settle + stable + 2 min: deadline checks land ON the deadline, not one interval later
  ↓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > a long cadence reports NOT SERVED at the settle deadline, not one interval later
+ ↓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > the hard budget is enforced during the final confirmation rounds — never exit 0 past the budget (Codex P2, head 4ce07e55)
  ↓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > refuses invalid options (fail closed): sha must be 40-hex, base http(s), positive integers
  ↓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > classifier (C32): what counts as match / mismatch / unverified
  ↓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > confirmation evaluator (C32)
  ↓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > CLI argument parsing (C2 fail closed): usage errors carry exit 64, never a verdict code
  ↓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > importing the module has no side effects (main() is guarded)
- ✓ test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > flip: expected sha for a few polls, then the old sha → exit 1 ROLLBACK DETECTED 14105ms
- ✓ test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > stable: exit 0 ROLLOUT STABLE 11099ms
+ ✓ test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > flip: expected sha for a few polls, then the old sha → exit 1 ROLLBACK DETECTED 14108ms
+ ✓ test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > stable: exit 0 ROLLOUT STABLE 11084ms
  ✓ test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > never: exit 2 ROLLOUT NOT SERVED with the sha that was served 10039ms
- ✓ test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > unreachable: exit 3 ORIGIN UNREACHABLE after three unverified polls 2088ms
- ✓ test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > usage: a bad --sha fails with exit 64 before any request 38ms
+ ✓ test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > unreachable: exit 3 ORIGIN UNREACHABLE after three unverified polls 2087ms
+ ✓ test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > usage: a bad --sha fails with exit 64 before any request 35ms
 
  Test Files  1 passed (1)
-      Tests  5 passed | 48 skipped (53)
-   Start at  15:07:20
-   Duration  37.62s (tests 100%)
+      Tests  5 passed | 49 skipped (54)
+   Start at  15:21:16
+   Duration  37.58s (tests 100%)
 
 
 exit code: 0

@@ -52,8 +52,9 @@
 //     stable + 2 min for every allowed cadence: every request carries a 15 s
 //     timeout, each sleep is clamped to the phase deadline so the next check
 //     lands ON it (a 300 s interval would otherwise overshoot the final
-//     sample past the budget), and the hard budget is enforced (exit 4 if it
-//     is ever reached — it should not be).
+//     sample past the budget), and the hard budget is enforced after every
+//     poll — confirmations included — and before any stable verdict (exit 4 if
+//     it is ever reached; with the defaults it should not be).
 //
 // Default-window rationale — stated as what it is: an ASSUMPTION. The
 // measured auto-rollback hit within ~6–10 minutes of the shift (04:04:15Z
@@ -497,6 +498,7 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
     say(`poll #${state.polls} MISMATCH sha ${obs.sha} != expected ${cfg.expectedSha} — re-polling to confirm`);
     const confirmations = [];
     let rollback = false;
+    let overBudget = false;
     for (let k = 1; k <= 2; k += 1) {
       await sleep(cfg.confirmGapMs);
       const c = classify(await poll());
@@ -504,6 +506,9 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
       const side = confirmationSide(c, cfg.expectedSha);
       confirmations.push({ at: iso(now()), sha: c.sha, side });
       say(`confirmation ${k} ${c.detail}${c.sha ? ` sha ${c.sha}` : ""} — ${side}`);
+      // The hard budget is enforced after EVERY poll, confirmations included.
+      overBudget = now() >= state.hardDeadline;
+      if (overBudget) break;
       if (side === "unverified") {
         state.unverified += 1;
         state.unverifiedStreak += 1;
@@ -517,7 +522,7 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
         break;
       }
     }
-    return { rollback, confirmations };
+    return { rollback, confirmations, overBudget };
   };
 
   /**
@@ -570,6 +575,7 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
       if (d.type === "unreachable") return unreachable();
       if (d.type === "needs-confirmation") {
         let c = await confirmMismatch(obs, tPoll);
+        if (c.overBudget) return budgetGone(now());
         if (state.unverifiedStreak >= cfg.unverifiedLimit) return unreachable();
         if (c.rollback) return rollbackFinish(obs, tPoll, c.confirmations);
         if (!c.confirmations.every((x) => x.side === "match")) {
@@ -580,6 +586,7 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
           // is never reported over an unresolved mismatch (Codex P2, head efb7bba3).
           if (now() >= state.hardDeadline) return budgetGone(now());
           c = await confirmMismatch(obs, tPoll);
+          if (c.overBudget) return budgetGone(now());
           if (state.unverifiedStreak >= cfg.unverifiedLimit) return unreachable();
           if (c.rollback) return rollbackFinish(obs, tPoll, c.confirmations);
           if (!c.confirmations.every((x) => x.side === "match")) {
@@ -592,6 +599,8 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
         }
         noteConfirmations(c.confirmations, "the stable window has elapsed");
       }
+      // Never a stable verdict past the hard budget.
+      if (now() >= state.hardDeadline) return budgetGone(now());
       return finish(
         EXIT.OK,
         `${cfg.expectedSha} served at ${iso(state.servedAt)} and held for ${options.stableSeconds} s — ` +
@@ -640,6 +649,7 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
 
     // needs-confirmation: a stable-phase mismatch.
     const c = await confirmMismatch(obs, tPoll);
+    if (c.overBudget) return budgetGone(now());
     if (state.unverifiedStreak >= cfg.unverifiedLimit) return unreachable();
     if (c.rollback) return rollbackFinish(obs, tPoll, c.confirmations);
     noteConfirmations(c.confirmations, "continuing (the stable window is not reset)");

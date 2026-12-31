@@ -627,6 +627,21 @@ describe("(ii) decision logic — injected polls, fake clock", () => {
     expect(r.seen.map((t) => (t - START_MS) / 1000)).toEqual([15, 310, 605]);
   });
 
+  it("the hard budget is enforced during the final confirmation rounds — never exit 0 past the budget (Codex P2, head 4ce07e55)", async () => {
+    // --settle-seconds 610 --stable-seconds 900 --interval-seconds 280, 15 s requests:
+    // served at 605; final sample 1520 unverified, retry 1545 unverified, retry 1570 = old;
+    // round 1: 1595 unverified, 1620 match (inconclusive); round 2 starts at 1630 — the budget
+    // is 1630 — so its first confirmation (1645) must end the run, not report success at 1670.
+    const r = await runScript(
+      [ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), timeout(), timeout(), ok(OLD_SHA), timeout(), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA)],
+      { settleSeconds: 610, stableSeconds: 900, intervalSeconds: 280 }, 15_000,
+    );
+    expect(r.result.exitCode).toBe(dv.EXIT.INTERNAL);
+    expect(r.all).toContain("TIME BUDGET EXHAUSTED");
+    expect(r.all).not.toContain("ROLLOUT STABLE");
+    expect(r.clock.at()).toBe(START_MS + 1645_000);
+  });
+
   it("refuses invalid options (fail closed): sha must be 40-hex, base http(s), positive integers", async () => {
     const clock = makeClock(START_MS);
     const { poll } = scripted([ok(NEW_SHA)], clock);

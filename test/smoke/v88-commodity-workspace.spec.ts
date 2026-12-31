@@ -5,7 +5,7 @@
  * equity detail's metrics are never forced onto commodities. The commodity
  * page's contract, over `npm run start` (the smoke suite's webServer):
  *   - /commodities/GOLD: ONE `.asset-native-workspace`, an `.asset-ws-hero`
- *     whose <h2> names the instrument, the five anchors (Chart · Metrics ·
+ *     whose <h1> (the page's one) names the instrument, the five anchors (Chart · Metrics ·
  *     Research · Evidence · Research Chat), the data rail, and the absolute /
  *     percent moves as TWO separate values (C36);
  *   - `?tf=1Y` selects 1Y — exactly one pressed interval; one control per
@@ -226,8 +226,11 @@ test.describe("v88 Commodity workspace — GOLD", () => {
     await gotoReady(page, GOLD);
 
     await expect(page.locator(".asset-native-workspace")).toHaveCount(1);
-    await expect(page.locator(".asset-native-workspace .asset-ws-hero h2")).toContainText("Gold");
-    await expect(page.locator(".asset-native-workspace .asset-ws-hero h2 .cw-sym")).toHaveText("GOLD");
+    await expect(page.locator(".asset-native-workspace .asset-ws-hero h1")).toContainText("Gold");
+    await expect(page.locator(".asset-native-workspace .asset-ws-hero h1 .cw-sym")).toHaveText("GOLD");
+    // exemplar parity with /stock/[symbol]: the page's ONE h1 is the instrument name
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("h1")).toContainText("Gold");
     await expect(page.locator(".asset-ws-hero")).toContainText("← Back to Commodities");
 
     // the five anchors, in order, each pointing at its section
@@ -385,7 +388,7 @@ test.describe("v88 Commodity workspace — CORN, a cents-quoted contract", () =>
     await routeBatchQuote(page, CORN_SPEC, 4.6525);
     await gotoReady(page, CORN);
 
-    await expect(page.locator(".asset-native-workspace .asset-ws-hero h2")).toContainText("Corn");
+    await expect(page.locator(".asset-native-workspace .asset-ws-hero h1")).toContainText("Corn");
     const heroValue = page.getByTestId("commodity-workspace-value");
     await expect(heroValue).toContainText("4.65");
     await expect(heroValue).toContainText("$/bu");

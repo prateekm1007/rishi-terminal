@@ -20,7 +20,8 @@
  *      buttons, the rail in every phase, metric cards with blueprint evidence
  *      keys, and NO number in the unavailable phase.
  *   6. CommodityDetailClient: the identity header wraps `.asset-native-workspace`
- *      with an `.asset-ws-hero h2`; the two change channels are two nodes.
+ *      with ONE `<h1>` — the instrument name (exemplar parity with /stock/[symbol]);
+ *      the two change channels are two nodes.
  */
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -57,6 +58,7 @@ import {
 import { buildCommodityDetailBundle } from "@/lib/commodityDetail/bundle";
 import { CommodityDetailClient } from "@/components/commodities/CommodityDetailClient";
 import { CommodityWorkspaceView, MODE_ATTRIBUTE } from "@/components/commodityWorkspace/CommodityWorkspaceView";
+import { formatIstDateTime } from "@/lib/priceChartContract";
 import { COMMODITY_WORKSPACE_SECTIONS } from "@/components/commodityWorkspace/sections";
 import { COMMODITIES } from "@/data/markets";
 import { currencyForUnit } from "@/lib/commodityDetail/constants";
@@ -280,6 +282,7 @@ describe("anchors — the shared strip, the commodity sections", () => {
   });
 });
 
+const fmt = (n: number): string => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const renderView = (over: Partial<React.ComponentProps<typeof CommodityWorkspaceView>>) =>
   renderToStaticMarkup(
     React.createElement(CommodityWorkspaceView, {
@@ -302,6 +305,26 @@ describe("the workspace view — every surface in every phase, numbers only when
       expect(html).toContain('data-chart-mode="Futures Curve"');
       expect(html.match(/data-sd-anchor|<nav/)).toBeNull(); // the strip lives in the page, not the view
     }
+  });
+
+  it("a DECLARED limitation names itself: the chart panel shows the bundle's own reason — never the generic empty-window line — and the quote and range still show", async () => {
+    const oneDay = (await buildCommodityDetailBundle({ symbol: "GOLD", timeframe: "1D", nowMs: NOW, fetchImpl: upstream })).bundle;
+    expect(oneDay.price_series.status).toBe("UNAVAILABLE");
+    expect(oneDay.price_series.unavailable_reason).toBeTruthy();
+    const html = renderView({ phase: "ready", timeframe: "1D", bundle: oneDay });
+    // static markup escapes the apostrophe in "Yahoo's"
+    expect(html.replace(/&#x27;/g, "'")).toContain(oneDay.price_series.unavailable_reason);
+    expect(html).not.toContain("commodityWorkspace.noVisibleBars");
+    expect(html).not.toContain("data-sdw-chart");
+    expect(html).toContain("data-cw-mode-unavailable=\"Front Month\"");
+    // the daily observation still shows
+    expect(html).toContain(fmt(oneDay.quote.ltp!));
+    expect(html).toContain("commodityWorkspace.low52w");
+  });
+
+  it("the chart's close readout carries its own instant: the dated daily close, never a competing live price", () => {
+    const html = renderView({ phase: "ready", bundle: gold });
+    expect(html).toContain(`commodityWorkspace.dailyCloseBasis · ${formatIstDateTime(gold.quote.observed_at!)}`);
   });
 
   it("loading: a skeleton, the rail marked aria-hidden, and no number", () => {
@@ -388,11 +411,17 @@ describe("the page component — identity header, anchors, research modules", ()
   const render = (over: Partial<React.ComponentProps<typeof CommodityDetailClient>> = {}) =>
     renderToStaticMarkup(React.createElement(CommodityDetailClient, { commodity: GOLD, instrument, ...over }));
 
-  it("wraps the page in `.asset-native-workspace`; the identity header `.asset-ws-hero` carries an <h2> with the instrument name and the sub-line", () => {
+  it("wraps the page in `.asset-native-workspace`; the identity header `.asset-ws-hero` carries the page's ONE <h1> — the instrument name — and the sub-line, with one breadcrumb", () => {
     const html = render();
     expect(html).toContain('class="asset-native-workspace');
     expect(html).toMatch(/<header class="asset-ws-hero"[^>]*>/);
-    expect(html).toMatch(/<h2 class="asset-ws-name">[\s\S]*?Gold[\s\S]*?<span class="cw-sym">GOLD<\/span>/);
+    expect(html).toMatch(/<h1 class="asset-ws-name">[\s\S]*?Gold[\s\S]*?<span class="cw-sym">GOLD<\/span>/);
+    // one page identity: exactly one h1, and no eyebrow repeating the breadcrumb
+    expect(html.match(/<h1[ >]/g)).toHaveLength(1);
+    expect(html).not.toContain("cw-eyebrow");
+    expect(html).not.toContain("INSTRUMENT RESEARCH");
+    // the breadcrumb and the back link share one row
+    expect(html).toMatch(/<div class="cw-head"><nav class="cw-crumb"[\s\S]*?<a class=\"sdw-btn sdw-back\" href=\"\/commodities\">← Back to Commodities<\/a><\/div>/);
     expect(html).toMatch(/Continuous front-month future · \$\/oz · USD · Yahoo continuous contract GC=F/);
     expect(html).toContain("← Back to Commodities");
     expect(html).toContain('href="/commodities"');

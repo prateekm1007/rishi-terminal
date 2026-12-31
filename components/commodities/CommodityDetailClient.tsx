@@ -439,23 +439,26 @@ export function CommodityDetailClient({ commodity, defaultTab = 'overview', inst
         <span style={{ fontSize: 7, fontWeight: 700, color: '#000', marginTop: 2 }}>GRAPH</span>
       </button>
 
-      {/* Identity header (v8.8.4): one canonical instrument */}
+      {/* Identity header (v8.8.4): one canonical instrument. Structure follows the live equity
+          exemplar (/stock/[symbol]), where the page's ONE <h1> is the instrument name: a single
+          breadcrumb with the back link in the same row, and no eyebrow repeating the breadcrumb. */}
       <header className="asset-ws-hero" data-cw-hero>
-        <nav className="cw-crumb" aria-label="Breadcrumb">
-          <Link href="/" style={{ color: 'var(--accent-gold)', textDecoration: 'none' }}>RISHI TERMINAL</Link>
-          {' / '}
-          <Link href="/commodities" style={{ color: 'var(--accent-gold)', textDecoration: 'none' }}>COMMODITIES</Link>
-          {' / '}
-          <span aria-current="page">{commodity.symbol}</span>
-        </nav>
-        <Link className="sdw-btn sdw-back" href="/commodities">← Back to Commodities</Link>
+        <div className="cw-head">
+          <nav className="cw-crumb" aria-label="Breadcrumb">
+            <Link href="/" style={{ color: 'var(--accent-gold)', textDecoration: 'none' }}>RISHI TERMINAL</Link>
+            {' / '}
+            <Link href="/commodities" style={{ color: 'var(--accent-gold)', textDecoration: 'none' }}>COMMODITIES</Link>
+            {' / '}
+            <span aria-current="page">{commodity.symbol}</span>
+          </nav>
+          <Link className="sdw-btn sdw-back" href="/commodities">← Back to Commodities</Link>
+        </div>
         <div>
-          <h1 className="cw-eyebrow">COMMODITIES / {commodity.symbol} · INSTRUMENT RESEARCH</h1>
-          <h2 className="asset-ws-name">
+          <h1 className="asset-ws-name">
             <span style={{ fontSize: 26, marginRight: 8 }} aria-hidden="true">{commodity.emoji}</span>
             {commodity.name}
             <span className="cw-sym">{commodity.symbol}</span>
-          </h2>
+          </h1>
           <p className="cw-sub" data-cw-instrument-line>
             {kindLabel} · {instrument.unit} · {instrument.currency ?? '—'} · {yahooLabel}
           </p>

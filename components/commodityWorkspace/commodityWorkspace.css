@@ -30,8 +30,10 @@
 }
 .cw-crumb { font-size: 12px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .cw-crumb a { color: var(--accent); }
-.cw-eyebrow { margin: 0; font-size: 12px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; font-weight: 600; }
-.asset-ws-hero h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: .2px; line-height: 1.2; }
+.asset-ws-hero h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: .2px; line-height: 1.2; }
+/* One breadcrumb with the back link in the same row (exemplar parity: /stock/[symbol]). */
+.cw-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cw-head .sdw-back { width: auto; flex: 0 0 auto; }
 .cw-sym { font-size: 13px; font-weight: 700; color: var(--accent); border: 1px solid var(--accent-border); border-radius: 6px; padding: 1px 7px; vertical-align: middle; margin-left: 8px; }
 .cw-sub { font-size: 12px; color: var(--text-secondary); margin: 0; }
 .cw-quoterow { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
@@ -45,7 +47,7 @@
 .cw-change-value.cw-down { color: var(--neg-fg); }
 .cw-stamp { font-size: 11px; color: var(--text-muted); font-family: monospace; }
 @media (max-width: 900px) {
-  .asset-ws-hero h2 { font-size: 22px; }
+  .asset-ws-hero h1 { font-size: 22px; }
   .cw-price { font-size: 26px; }
 }
 

@@ -1,0 +1,16 @@
+=== POST-DISABLE SAMPLING start 08:59:11Z ===
+{"fresh":761,"total":898}
+=== sample 1 08:59:42Z ===
+[{"symbol":"BANKBARODA","observed_at":"2026-12-31 08:55:54+00","refreshed_at":"2026-12-31 08:58:14.803+00"},{"symbol":"INFY","observed_at":"2026-12-31 08:59:17+00","refreshed_at":"2026-12-31 08:59:20.668+00"},{"symbol":"RELIANCE","observed_at":"2026-12-31 08:14:26+00","refreshed_at":"2026-12-31 08:58:14.803+00"},{"symbol":"SBIN","observed_at":"2026-12-31 08:36:58+00","refreshed_at":"2026-12-31 08:58:14.803+00"}]
+=== sample 2 09:00:14Z ===
+[{"symbol":"BANKBARODA","observed_at":"2026-12-31 08:55:54+00","refreshed_at":"2026-12-31 08:58:14.803+00"},{"symbol":"INFY","observed_at":"2026-12-31 08:59:17+00","refreshed_at":"2026-12-31 08:59:20.668+00"},{"symbol":"RELIANCE","observed_at":"2026-12-31 08:14:26+00","refreshed_at":"2026-12-31 08:58:14.803+00"},{"symbol":"SBIN","observed_at":"2026-12-31 08:36:58+00","refreshed_at":"2026-12-31 08:58:14.803+00"}]
+=== sample 3 09:00:45Z ===
+[{"symbol":"BANKBARODA","observed_at":"2026-12-31 08:55:54+00","refreshed_at":"2026-12-31 08:58:14.803+00"},{"symbol":"INFY","observed_at":"2026-12-31 08:59:17+00","refreshed_at":"2026-12-31 09:00:24.576+00"},{"symbol":"RELIANCE","observed_at":"2026-12-31 09:00:33+00","refreshed_at":"2026-12-31 09:00:38.793+00"},{"symbol":"SBIN","observed_at":"2026-12-31 08:36:58+00","refreshed_at":"2026-12-31 08:58:14.803+00"}]
+=== sample 4 09:01:17Z ===
+[{"symbol":"BANKBARODA","observed_at":"2026-12-31 08:55:54+00","refreshed_at":"2026-12-31 08:58:14.803+00"},{"symbol":"INFY","observed_at":"2026-12-31 08:59:17+00","refreshed_at":"2026-12-31 09:00:24.576+00"},{"symbol":"RELIANCE","observed_at":"2026-12-31 09:00:33+00","refreshed_at":"2026-12-31 09:00:38.793+00"},{"symbol":"SBIN","observed_at":"2026-12-31 08:36:58+00","refreshed_at":"2026-12-31 08:58:14.803+00"}]
+=== sample 5 09:01:49Z ===
+[{"symbol":"BANKBARODA","observed_at":"2026-12-31 08:55:54+00","refreshed_at":"2026-12-31 08:58:14.803+00"},{"symbol":"INFY","observed_at":"2026-12-31 09:01:24+00","refreshed_at":"2026-12-31 09:01:28.831+00"},{"symbol":"RELIANCE","observed_at":"2026-12-31 09:00:33+00","refreshed_at":"2026-12-31 09:00:38.793+00"},{"symbol":"SBIN","observed_at":"2026-12-31 08:36:58+00","refreshed_at":"2026-12-31 08:58:14.803+00"}]
+=== sample 6 09:02:20Z ===
+[{"symbol":"BANKBARODA","observed_at":"2026-12-31 08:55:54+00","refreshed_at":"2026-12-31 08:58:14.803+00"},{"symbol":"INFY","observed_at":"2026-12-31 09:01:24+00","refreshed_at":"2026-12-31 09:01:28.831+00"},{"symbol":"RELIANCE","observed_at":"2026-12-31 09:00:33+00","refreshed_at":"2026-12-31 09:00:38.793+00"},{"symbol":"SBIN","observed_at":"2026-12-31 08:36:58+00","refreshed_at":"2026-12-31 08:58:14.803+00"}]
+{"fresh":762,"total":898}
+SAMPLING_DONE

@@ -1,0 +1,5 @@
+$ npx vitest run   (final tree cdb1f3a5, 2026-12-31T03:30:50Z)
+ Test Files  402 passed (402)
+      Tests  4354 passed (4354)
+   Duration  131.96s (tests 60%, import 30%, transform 7%, setup 2%, worker 2%)
+exit=0

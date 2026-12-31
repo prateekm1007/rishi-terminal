@@ -101,3 +101,34 @@ zero page errors on every visit (asserted in the smoke spec).
 - Yahoo `regularMarketTime: null` (ZINC, COTTON) is rejected by the shared zod
   schema in `lib/stockDetail/ohlcv.ts` (forbidden here) — those rows fail closed
   as "payload malformed" rather than serving a quote without an observation time.
+
+## Review follow-ups (owner-delegate, after the build agent's handoff)
+
+Raw: `one-day-{red,green}.txt`, `declared-reason-ui-red-green.txt`,
+`first-load-final.txt`, `playwright-full-final.txt`, `vitest-full-final.txt`, `gates-final.txt`,
+`screenshots-final.txt`, `api-local-probe.txt`.
+
+- 1D is a DECLARED provider limitation, not an upstream failure. Measured against Yahoo's chart
+  API on GC=F, CL=F, ZC=F, HG=F, SI=F, NG=F: `meta.validRanges` starts at `1mo`; 1-day/5-minute and
+  5-day/15-minute answer zero bars; 7-day/15-minute answers ~580. Before: the whole workspace
+  failed closed (503 "no usable OHLCV bars") on 1D. Now: no chart request is made; price_series,
+  technicals and volume are an explicit UNAVAILABLE with the reason; quote and 52-week range
+  still ship (200). RED with a provider-faithful fixture: `expected 503 to be 200`; GREEN 30/30.
+- Identity header follows the live equity exemplar (/stock/[symbol]: the page's ONE h1 is the
+  instrument). The first cut repeated the breadcrumb (eyebrow h1 above a full-width back box).
+- The chart panel states a declared reason (`price_series.unavailable_reason`) instead of the
+  generic empty-window line, and its close readout carries its own instant — the hero shows the
+  latest delayed tick, the chart a DATED daily close; they can point in opposite directions and
+  must not read as one competing live price. RED with the view change stashed (2 failed), GREEN.
+- Final tree: vitest 402 files / 4,354 tests; Playwright 129 passed; tsc/eslint 0 errors;
+  ratchet holds (217); routeAudit PASS; ISR PASS; PROVENANCE.md byte-identical to main;
+  first-load /commodities/GOLD|CORN|GOLDMCX 172.8 kB (12 scripts) vs /stock/RELIANCE 171.8 kB,
+  under the 200 kB hard budget. Screenshots retaken with the disclaimer dismissed.
+- Today Ask-bar smoke spec (hydration race from #680; CI run 52876402730): proven under a harness
+  holding ONLY the Ask bar's client chunk for 8 s — spec on main FAILS with the CI signature,
+  fixed spec passes, plain run passes. Carried in its own PR (B-25 branch-token rule), which
+  holds the raw battery output (`today-ask-hydration-battery.txt`).
+- Not in this slice (reported): shared LwcDetailChart axis labels overlap and 1-decimal axis for
+  sub-10 prices (same on /stock/[symbol]); ZINC/COTTON fail closed when Yahoo returns
+  `regularMarketTime: null` (shared zod schema); `contract_label` null — the shared transport does
+  not expose Yahoo `shortName`.

@@ -1,0 +1,3 @@
+$ npx playwright test   (whole smoke suite, production build, EVIDENCE_FIXTURES_ENABLED=1 RANKINGS_ENABLED=true) 2026-12-31T03:27:26Z
+  129 passed (2.4m)
+exit=0

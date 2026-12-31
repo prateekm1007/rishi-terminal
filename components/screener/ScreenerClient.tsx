@@ -17,6 +17,7 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
+import { readScreenerBack, saveScreenerBack } from '@/lib/screener/backContext';
 import type { ScreenerPickerRow } from '@/lib/transport/slimWire';
 import type { StatPillCounts } from '@/app/stocks/page';
 import { StockTable, type StockTableQuery } from '@/components/screener/StockTable';
@@ -95,6 +96,24 @@ export function ScreenerClient({ rows, totalCount, universeCount, pillCounts, pi
   const [intelligenceSubject, setIntelligenceSubject] = useState<string | null>(null);
 
   const [pendingPreset, setPendingPreset] = useState<string | null | undefined>(undefined);
+
+  // P0-4 (founder fix queue 2026-01-01): save the screener's last view
+  // (URL search + scroll) when the user LEAVES for a detail page, and
+  // restore the scroll best-effort when they come back to the same view
+  // (the "← Back to Screener" link pushes the saved search). Fail-closed:
+  // no/corrupt entry, or a different view -> nothing is restored.
+  useEffect(() => {
+    const saved = readScreenerBack();
+    if (!saved) return;
+    if (window.location.search !== saved.search) return;
+    const frame = requestAnimationFrame(() => window.scrollTo(0, saved.scrollY));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  useEffect(() => {
+    return () => {
+      saveScreenerBack(window.location.search, window.scrollY);
+    };
+  }, []);
   const activePreset = queryRows ? null : (pendingPreset !== undefined ? pendingPreset : query.preset);
   const activePresetData = SCREENER_PRESETS.find(p => p.id === activePreset);
   useEffect(() => {

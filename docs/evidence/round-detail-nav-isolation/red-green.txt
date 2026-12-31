@@ -1,0 +1,47 @@
+# detail-nav-isolation — fail-first evidence (C5), session [steward-31f9]
+# Founder fix queue (v8.8.4 live audit 2026-01-01, P0-4). Tree at RED: main d01acbc6.
+
+## RED — the seven defect pins
+
+$ npx vitest run test/detailNavIsolation.test.ts
+ Tests  7 failed | 6 passed (13)
+(the 6 passes are the new helper module's own contract tests; the 7 RED are
+the integration pins: 5 unkeyed island mounts, the screener's missing
+save/restore, the back link's static-only href)
+
+## GREEN
+
+$ npx vitest run test/detailNavIsolation.test.ts test/v88StockDetail_workspaceView.test.ts \
+    test/v88CommodityWorkspace.test.ts
+ Test Files  3 passed (3)
+      Tests  47 passed (47)
+
+One intermediate RED, recorded: the workspace view's useRouter() broke the
+existing server-render harness ("invariant expected app router to be
+mounted") — the harness now provides the App Router mock (vi.mock
+next/navigation), and my first harness patch double-imported vi (PARSE_ERROR
+— caught by the suite, fixed).
+
+## Gates — all exit 0 / below baseline
+
+$ npx tsc --noEmit          -> exit 0
+$ npm run lint:ratchet      -> 216 warnings (Baseline: 217)
+$ npm run validate:encoding -> passed
+$ npx eslint <4 changed files> -> 0 errors (the one ScreenerClient warning is pre-existing)
+
+## The two root causes, for the record
+
+- STALE SYMBOL STATE: all five <StorybookIsland> mounts were unkeyed, so a
+  soft /stock/LUPIN -> /stock/RELIANCE transition carried the old
+  instrument's island state (mode, timeframe, dock tab, persona, question,
+  poll vote) into the new page — the v8.8.4 §3 isolation class. The
+  chart-first workspace above already carried key={symbol}; the island was
+  the omission. Each mount now keys by its instrument. (The transient
+  soft-nav PAINT — old page visible until the new RSC payload lands — is
+  App Router behavior, distinct from state bleed; the keys fix the bleed.)
+- BACK TO SCREENER: the link was static href="/stocks", dropping the ?q=
+  filter and scroll. ScreenerClient now saves {search, scrollY} to
+  sessionStorage on unmount (lib/screener/backContext, fail-closed parse);
+  the back link pushes the saved search on click (static href = fallback);
+  the screener restores scroll best-effort on mount, only for the same
+  view. Deep links with no saved context behave exactly as before.

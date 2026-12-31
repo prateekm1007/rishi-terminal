@@ -19,6 +19,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
+// The back link reads the saved screener context via useRouter on click;
+// the server-render harness provides the App Router context mock.
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: (href: string) => href, replace: () => null, back: () => null, prefetch: () => null }),
+}));
 import { StockDetailWorkspaceView } from "@/components/stockDetail/StockDetailWorkspaceView";
 import type { StockDetailBundle } from "@/lib/stockDetail/bundle";
 

@@ -58,7 +58,7 @@ export default async function ForexDetailPage({ params }: PageProps) {
       {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
           modules, which stay mounted below inside the OPEN "Pro details"
           disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}
-      <StorybookIsland asset="forex" symbol={forexPair.pair} name={`${forexPair.baseCurrency}/${forexPair.quoteCurrency}`} aliases={[forexPair.name]} />
+      <StorybookIsland key={forexPair.pair} asset="forex" symbol={forexPair.pair} name={`${forexPair.baseCurrency}/${forexPair.quoteCurrency}`} aliases={[forexPair.name]} />
       <ProDetails>
       <ForexDetailClient pair={forexPair} />
       </ProDetails>

@@ -146,6 +146,33 @@ export interface NseIndicesPermission extends FounderConfirmedPermission {
   notCovered: readonly string[];
 }
 
+/** Screener.in — quarterly results, shareholding and fundamentals. Recorded
+ *  31 December 2026 as a founder confirmation (the Screener.in row of
+ *  docs/FOUNDER_DECISIONS.md): the founder confirmed the licence; no
+ *  instrument was inspected, so scope, attribution, storage, term and
+ *  redistribution conditions are NOT recorded here and `letterRef` is null.
+ *  It borrows no terms from the records above or below. NOT WIRED as a gate
+ *  (C21): the stock-page fundamentals, quarterly and shareholding readers
+ *  predate this record and do not consult it — this record states provenance
+ *  only and opens no switch. */
+export interface ScreenerPermission extends FounderConfirmedPermission {
+  /** The datasets the application reads from this provider — not a statement of licensed scope. */
+  covers: readonly string[];
+  /** Explicitly not recorded until the letter is archived. */
+  notCovered: readonly string[];
+}
+
+export const SCREENER_PERMISSION: ScreenerPermission = {
+  record: "founder-confirmed; letter pending archive",
+  asOf: "2026-12-31",
+  authority: "Founder's statement, 31 December 2026 (docs/FOUNDER_DECISIONS.md, Screener.in row)",
+  letterRef: null,
+  covers: ["quarterly results", "shareholding", "fundamentals"],
+  notCovered: [
+    "scope, attribution, storage, term and redistribution conditions — not recorded until the letter is archived",
+  ],
+};
+
 /** NSE Indices data: Nifty 50 constituents (as in #443) and the
  *  Nifty 500 TRI. Distinct from `FILINGS_DATA_PERMISSION` and from
  *  the NSE quote-API letter above. NOT WIRED (C21): no NSE Indices
@@ -467,6 +494,20 @@ export const FEED_LICENCE_REGISTER: readonly FeedLicenceRow[] = [
     cadence: "event-driven (existing filings-ingest workflow, off until enabled)",
     publicSurface: false,
     note: "Mirrors FILINGS_DATA_PERMISSION verbatim — no terms invented. Existing lane: official NSE/BSE announcements downloaded once, SHA-256 + page provenance (migration 040, lib/filings). No public reader is wired yet (040 NOT WIRED), so publicSurface stays false until one is.",
+  },
+  {
+    id: "screener-fundamentals",
+    providerId: "screener",
+    dataset: "fundamentals-quarterly-shareholding",
+    display: "founder-confirmed; letter pending archive",
+    derived: "founder-confirmed; letter pending archive",
+    storage: false,
+    redistribution: false,
+    attribution: "Screener.in",
+    freshnessBudgetMs: 6 * H,
+    cadence: "in-process overlay (lib/screener/liveOverlay): one bounded batch per minute, 6h TTL; not an Actions lane",
+    publicSurface: false,
+    note: "Mirrors SCREENER_PERMISSION — no terms invented. Founder-confirmed 2026-12-31, letter pending archive, letterRef null. Scraped fundamentals are not persistable (lib/cache/storageRights), so storage stays false; no redistribution or public-surface claim may rest on an unarchived letter. The stock-page fundamentals, quarterly and shareholding readers predate this register row and do not consult it; this row records the rights state and changes no reader. The freshness budget is the existing overlay TTL (6h), stated here for the status report only.",
   },
   {
     id: "finnhub-news",

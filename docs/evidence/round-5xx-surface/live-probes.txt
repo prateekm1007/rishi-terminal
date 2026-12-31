@@ -44,3 +44,46 @@ $ for s in ZINC COTTON: curl -s $BASE/api/commodity-detail/$s | python3 -c "prin
 ZINC quote.status= UNAVAILABLE | quote.unavailable_reason= 'yahoo chart payload malformed' | price_series.unavailable_reason= 'yahoo chart payload malformed' | generated_at= 2026-12-31T05:14:45.072Z
 COTTON quote.status= UNAVAILABLE | quote.unavailable_reason= 'yahoo chart payload malformed' | price_series.unavailable_reason= 'yahoo chart payload malformed' | generated_at= 2026-12-31T05:14:45.767Z
 probe_time_utc=2026-12-31T05:14:45Z
+
+# ---- Addendum: the same probes against the ECS host (the smoke's target), generated 2026-12-31T05:43:40Z. The probes above were against the Vercel deployment (host vercel, sha 3739548a) - see the note in 5xx-surface.md. ----
+$ curl -s $ECS/api/version
+{"sha":"3b8de957f59308dea4716a16c640f80f4bf94c34","shaSource":"VERCEL_GIT_COMMIT_SHA","host":"aws-ecs","now":"2026-12-31T05:43:41.019Z","node":"v22.24.0"}
+
+$ curl -s -o /dev/null -D - -w 'status=%{http_code} t=%{time_total}s\n' $ECS/api/screens
+HTTP/2 401 
+status=401 t=0.654049s
+probe_time_utc=2026-12-31T05:43:41Z
+
+$ curl -s -o /dev/null -D - -w 'status=%{http_code} t=%{time_total}s\n' $ECS/api/commodity-detail/ZINC
+HTTP/2 503 
+cache-control: no-store
+status=503 t=1.914937s
+probe_time_utc=2026-12-31T05:43:43Z
+
+$ curl -s -o /dev/null -D - -w 'status=%{http_code} t=%{time_total}s\n' $ECS/api/commodity-detail/COTTON
+HTTP/2 503 
+cache-control: no-store
+status=503 t=1.363455s
+probe_time_utc=2026-12-31T05:43:45Z
+
+$ curl -s -o /dev/null -D - -w 'status=%{http_code} t=%{time_total}s\n' $ECS/api/health
+HTTP/2 200 
+cache-control: no-store, max-age=0
+status=200 t=1.276252s
+probe_time_utc=2026-12-31T05:43:46Z
+
+$ curl -s -o /dev/null -D - -w 'status=%{http_code} t=%{time_total}s\n' $ECS/api/history/breadth
+HTTP/2 200 
+cache-control: public, s-maxage=43200, stale-while-revalidate=3600
+status=200 t=1.528285s
+probe_time_utc=2026-12-31T05:43:47Z
+
+$ curl -s -o /dev/null -D - -w 'status=%{http_code} t=%{time_total}s\n' $ECS/api/pulse/breadth
+HTTP/2 200 
+cache-control: public, s-maxage=60, stale-while-revalidate=120
+status=200 t=0.906680s
+probe_time_utc=2026-12-31T05:43:48Z
+
+$ for s in ZINC COTTON: quote.status / quote.unavailable_reason / price_series.unavailable_reason on $ECS
+ZINC quote.status= UNAVAILABLE | quote.unavailable_reason= 'yahoo chart payload malformed' | price_series.unavailable_reason= 'yahoo chart payload malformed' | generated_at= 2026-12-31T05:43:49.621Z
+COTTON quote.status= UNAVAILABLE | quote.unavailable_reason= 'yahoo chart payload malformed' | price_series.unavailable_reason= 'yahoo chart payload malformed' | generated_at= 2026-12-31T05:43:50.895Z

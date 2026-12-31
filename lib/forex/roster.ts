@@ -47,7 +47,7 @@ export const FOREX_MACRO_RISHIS: ForexMacroRishi[] = [
     name: 'Stanley Druckenmiller',
     initials: 'SD',
     lens: 'Macro Momentum',
-    philosophy: 'Earnings dont move the overall market; the Federal Reserve does.',
+    philosophy: 'Earnings don’t move the overall market; the Federal Reserve does.',
     bio: 'Managed the Quantum Fund alongside Soros (public record). Macro, currency and rate specialist.',
     title: 'Macro Master',
     origin: 'Global',

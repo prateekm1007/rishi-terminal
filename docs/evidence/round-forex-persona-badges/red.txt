@@ -1,0 +1,9 @@
+$ # RED — final test file against main's files (edits stashed)
+$ git stash push -q app/forex/rishis/page.tsx lib/forex/roster.ts && npx vitest run test/forexPersonaBadges.test.ts
+     × bites: every card carries the SAME simulated-persona chip the crypto guru cards use 18ms
+     × bites: no uncontracted "dont" in the philosophy lines 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/forexPersonaBadges.test.ts > the page > bites: every card carries the SAME simulated-persona chip the crypto guru cards use
+ FAIL  test/forexPersonaBadges.test.ts > the roster copy > bites: no uncontracted "dont" in the philosophy lines
+exit=1
+$ git stash pop -q

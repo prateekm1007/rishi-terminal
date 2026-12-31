@@ -15,7 +15,7 @@ decision on "India equities only until G-C". Hiding them from nav and
 returning a "not available yet" state is BLOCKED: FD-3 — not the
 coder's call (Constitution art. 31).
 
-Snapshot: 2026-12-31 · seed: 6 · sourced: 14 · static-editorial: 0 · none: 18
+Snapshot: 2026-12-31 · seed: 6 · sourced: 14 · static-editorial: 1 · none: 17
 
 | Route | Classification | Seed label | Notes |
 |---|---|---|---|
@@ -39,6 +39,7 @@ Snapshot: 2026-12-31 · seed: 6 · sourced: 14 · static-editorial: 0 · none: 1
 | /news | sourced | — |  |
 | /pulse | sourced | — |  |
 | /pulse/markets | sourced | — |  |
+| /forex/rishis | static-editorial | — | FD-3 scope |
 | /auth/callback | none | — |  |
 | /auth/signin | none | — |  |
 | /bonds/rishis | none | — | FD-3 scope |
@@ -48,7 +49,6 @@ Snapshot: 2026-12-31 · seed: 6 · sourced: 14 · static-editorial: 0 · none: 1
 | /fno/backtester | none | — | FD-3 scope |
 | /fno/options | none | — | FD-3 scope |
 | /forex/pairs | none | — | FD-3 scope |
-| /forex/rishis | none | — | FD-3 scope |
 | /investors | none | — |  |
 | /methodology/* | none | — |  |
 | /methodology/audit | none | — |  |

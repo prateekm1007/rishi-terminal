@@ -174,8 +174,16 @@ export function buildEvidenceRecord(input: BuildEvidenceInput): StockEvidenceRec
     ? { provenance, freshness: "delayed", valueType, cadence, derivation, observationAge: "", expiry: null }
     : { ...registryDims(observed, valueType, derivation, cadence, provenance), expiry };
   const status = observationStatus(observed, input.nowMs, valueType);
+  // Task evidence-drawer-state (2026-12-31): the record's freshness
+  // dimension must AGREE with the resolved badge. The registry union is
+  // live|delayed|cached; a STALE verdict is a CACHED observation past its
+  // expiry (that is how observationStatus derives it), so the record says
+  // "cached" — never "delayed" under a STALE heading (the founder audit's
+  // contradiction on /stock/LUPIN's quote-range drawer).
+  const freshness: MetricDimensions["freshness"] = status === "STALE" ? "cached" : dims.freshness;
   return {
     ...dims,
+    freshness,
     symbol: input.symbol,
     metric_id: input.metric_id,
     value,

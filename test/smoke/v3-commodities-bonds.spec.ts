@@ -38,8 +38,12 @@ async function acceptDisclaimer(page: import("@playwright/test").Page) {
   });
 }
 
-test.describe("v3 homepage empty boxes and 3-category news bento", () => {
-  test("/ has no empty SOD/verdicts boxes and renders Market/Finance/Sports bento in Emerald Light and Dark", async ({ browser }) => {
+test.describe("v3 homepage empty boxes and the 2-category news bento", () => {
+  // SPORTS REMOVAL (founder order, live audit 2027-01-01): Sports left
+  // the homepage bento and /news — this spec SUPERSEDES the 2026-12-28
+  // "restores the Sports tab" override (both cases below). The bento is
+  // Market/Finance (2 columns); the sports surfaces are pinned ABSENT.
+  test("/ has no empty SOD/verdicts boxes and renders the Market/Finance bento with no Sports column, in Emerald Light and Dark", async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 937 },
       storageState: { cookies: [], origins: [] },
@@ -57,7 +61,8 @@ test.describe("v3 homepage empty boxes and 3-category news bento", () => {
     await expect(bento).toBeVisible({ timeout: 15_000 });
     await expect(bento.getByText("Market News", { exact: true })).toBeVisible();
     await expect(bento.getByText("Finance News", { exact: true })).toBeVisible();
-    await expect(bento.getByText("Sports News", { exact: true })).toBeVisible();
+    // the sports column is gone (supersedes the 2026-12-28 3-column pin)
+    await expect(bento.getByText("Sports News", { exact: true })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "View All News →" })).toBeVisible();
     await expect(page.locator("[data-today-tracking-footer]")).toContainText("Forward-return tracking");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "emerald-light");
@@ -66,13 +71,13 @@ test.describe("v3 homepage empty boxes and 3-category news bento", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "emerald-dark");
     await expect(bento.getByText("Market News", { exact: true })).toBeVisible();
     await expect(bento.getByText("Finance News", { exact: true })).toBeVisible();
-    await expect(bento.getByText("Sports News", { exact: true })).toBeVisible();
+    await expect(bento.getByText("Sports News", { exact: true })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "View All News →" })).toBeVisible();
 
     await context.close();
   });
 
-  test("/news restores the Sports tab", async ({ browser }) => {
+  test("/news has no SPORTS region tab (supersedes the 2026-12-28 restore)", async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 937 },
       storageState: { cookies: [], origins: [] },
@@ -80,7 +85,10 @@ test.describe("v3 homepage empty boxes and 3-category news bento", () => {
     const page = await context.newPage();
     await acceptDisclaimer(page);
     await page.goto("/news", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("button", { name: /SPORTS/ })).toBeVisible({ timeout: 20_000 });
+    // positive control: the public region pills render (ALL leads)
+    await expect(page.getByRole("button", { name: /^ALL/ })).toBeVisible({ timeout: 20_000 });
+    // the SPORTS region tab is gone, by founder order
+    await expect(page.getByRole("button", { name: /SPORTS/ })).toHaveCount(0);
     await context.close();
   });
 });

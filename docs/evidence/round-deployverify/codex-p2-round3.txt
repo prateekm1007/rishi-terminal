@@ -1,0 +1,121 @@
+# CODEX round 3 (PR #706, head f31a3ca4): P2 threads 5106661211 (budget for the poll interval) and 5106561209/5106661209 (rollback wording).
+# Fail-first: the new and updated tests against the PUSHED code (HEAD f31a3ca4) = RED, then on the fixed tree = GREEN.
+
+## RED — before the fix
+$ npx vitest run test/deployVerify.test.ts -t "long cadence|LAST regular poll|flip after settle"
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-deploy-verify
+
+ ❯ test/deployVerify.test.ts (48 tests | 4 failed | 44 skipped) 47ms
+   ❯ (ii) decision logic — injected polls, fake clock (36)
+     × flip after settle → exit 1 ROLLBACK DETECTED with both shas and timestamps 18ms
+     × a mismatch on the LAST regular poll before the stable deadline is still investigated, and the hold still ends on a final sample 3ms
+     × a long cadence stays inside settle + stable + 2 min: deadline checks land ON the deadline, not one interval later 1ms
+     × a long cadence reports NOT SERVED at the settle deadline, not one interval later 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > flip after settle → exit 1 ROLLBACK DETECTED with both shas and timestamps
+AssertionError: expected 'deploy-verify 2026-12-31T04:07:05.000…' to match /deploy-aws-ecs run/
+
+- Expected:
+/deploy-aws-ecs run/
+
++ Received:
+"deploy-verify 2026-12-31T04:07:05.000Z ROLLBACK DETECTED — expected 0123456789abcdef0123456789abcdef01234567 but served fedcba9876543210fedcba9876543210fedcba98 at 2026-12-31T04:06:55.000Z, confirmed at 2026-12-31T04:07:05.000Z (differs fedcba9876543210fedcba9876543210fedcba98) — the service is no longer on this release (automatic canary rollback or a competing deploy); apply the rollback procedure in docs/DR.md"
+
+ ❯ test/deployVerify.test.ts:297:21
+    295|     // a newer deploy is the other way to see a different sha: say so …
+    296|     // anyone rolls anything back (Codex P2 thread 5106561209)
+    297|     expect(verdict).toMatch(/deploy-aws-ecs run/);
+       |                     ^
+    298|     // old at 0 and 20; new from poll 3 → 3 consecutive complete at t=…
+    299|     // old again at 160 (mismatch); confirmation at 170 differs → run …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > a mismatch on the LAST regular poll before the stable deadline is still investigated, and the hold still ends on a final sample
+AssertionError: expected 120 to be 100 // Object.is equality
+
+- Expected
++ Received
+
+- 100
++ 120
+
+ ❯ test/deployVerify.test.ts:453:38
+    451|     expect(r.result.exitCode).toBe(dv.EXIT.OK);
+    452|     expect(r.summary.transients).toBe(1);
+    453|     expect(r.summary.elapsedSeconds).toBe(100);
+       |                                      ^
+    454|     expect(r.seen.map((t) => (t - START_MS) / 1000)).toEqual([0, 20, 4…
+    455|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > a long cadence stays inside settle + stable + 2 min: deadline checks land ON the deadline, not one interval later
+AssertionError: expected 4 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 4
+
+ ❯ test/deployVerify.test.ts:568:31
+    566|     // past the hard budget and exited 4 although the release was stab…
+    567|     const r = await runScript([ok(NEW_SHA)], { settleSeconds: 610, sta…
+    568|     expect(r.result.exitCode).toBe(dv.EXIT.OK);
+       |                               ^
+    569|     expect(r.summary.servedAt).toBe(iso(START_MS + 605_000));
+    570|     expect(r.seen.map((t) => (t - START_MS) / 1000)).toEqual([15, 310,…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > a long cadence reports NOT SERVED at the settle deadline, not one interval later
+AssertionError: expected 4 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 4
+
+ ❯ test/deployVerify.test.ts:577:31
+    575|   it("a long cadence reports NOT SERVED at the settle deadline, not on…
+    576|     const r = await runScript([ok(OLD_SHA)], { settleSeconds: 610, sta…
+    577|     expect(r.result.exitCode).toBe(dv.EXIT.NOT_SERVED);
+       |                               ^
+    578|     expect(r.summary.elapsedSeconds).toBe(610);
+    579|     expect(r.seen.map((t) => (t - START_MS) / 1000)).toEqual([15, 310,…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 44 skipped (48)
+   Start at  14:35:55
+   Duration  435ms (transform 49%, import 28%, tests 17%, setup 5%, worker 1%)
+
+
+exit code: 1
+
+## GREEN — after the fix (sleeps clamped to the deadline; rollback wording names a newer deploy)
+$ npx vitest run test/deployVerify.test.ts -t "long cadence|LAST regular poll|flip after settle"
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-deploy-verify
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 44 skipped (48)
+   Start at  14:36:19
+   Duration  409ms (transform 48%, import 34%, tests 12%, setup 5%, worker 2%)
+
+
+exit code: 0

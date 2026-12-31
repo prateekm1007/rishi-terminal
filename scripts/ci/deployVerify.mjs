@@ -43,8 +43,11 @@
 //     poll decides.
 //   Success → exit 0 ROLLOUT STABLE. Every outcome prints human lines and
 //     ends with one JSON summary line. Total runtime is bounded by settle +
-//     stable + 2 min: every request carries a 15 s timeout, and the hard
-//     budget is enforced (exit 4 if it is ever reached — it should not be).
+//     stable + 2 min for every allowed cadence: every request carries a 15 s
+//     timeout, each sleep is clamped to the phase deadline so the next check
+//     lands ON it (a 300 s interval would otherwise overshoot the final
+//     sample past the budget), and the hard budget is enforced (exit 4 if it
+//     is ever reached — it should not be).
 //
 // Default-window rationale — stated as what it is: an ASSUMPTION. The
 // measured auto-rollback hit within ~6–10 minutes of the shift (04:04:15Z
@@ -475,7 +478,7 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
       EXIT.ROLLBACK,
       `expected ${cfg.expectedSha} but served ${obs.sha} at ${iso(tPoll)}, confirmed at ` +
         confirmations.map((c) => `${c.at} (${c.side}${c.sha ? ` ${c.sha}` : ""})`).join(", ") +
-        " — the service is no longer on this release (automatic canary rollback or a competing deploy); apply the rollback procedure in docs/DR.md",
+        " — the service is no longer on this release: an automatic canary rollback, or a NEWER deploy-aws-ecs run updating the service. Check the deploy-aws-ecs run list before rolling anything back; for a rollback apply the procedure in docs/DR.md",
     );
   };
 
@@ -509,6 +512,17 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
       }
     }
     return { rollback, confirmations };
+  };
+
+  /**
+   * Sleep one interval, but never past the phase deadline: the next check
+   * lands ON the deadline instead of up to one interval after it, so the
+   * settle + stable + 2 min budget holds for every allowed cadence (a 300 s
+   * interval would otherwise overshoot the final sample past the budget).
+   */
+  const nap = async () => {
+    const deadline = state.phase === "settle" ? state.settleDeadline : state.stableDeadline;
+    await sleep(Math.min(cfg.intervalMs, Math.max(0, deadline - now())));
   };
 
   /** Count and log a stable-phase mismatch that was NOT a rollback. */
@@ -578,7 +592,7 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
       } else {
         say(`poll #${state.polls} sha ${obs.sha} — stable: held for ${Math.round((tPoll - state.servedAt) / 1000)} s`);
       }
-      await sleep(cfg.intervalMs);
+      await nap();
       continue;
     }
     if (d.type === "served") {
@@ -586,7 +600,7 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
         `ROLLOUT SERVED — ${cfg.consecutive} consecutive poll(s) served ${cfg.expectedSha} at +${Math.round((tPoll - state.startedAt) / 1000)} s; ` +
           `holding the stable window for ${options.stableSeconds} s (until ${iso(state.stableDeadline)})`,
       );
-      await sleep(cfg.intervalMs);
+      await nap();
       continue;
     }
 
@@ -595,7 +609,7 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
     if (state.unverifiedStreak >= cfg.unverifiedLimit) return unreachable();
     if (c.rollback) return rollbackFinish(obs, tPoll, c.confirmations);
     noteConfirmations(c.confirmations, "continuing (the stable window is not reset)");
-    await sleep(cfg.intervalMs);
+    await nap();
   }
 }
 

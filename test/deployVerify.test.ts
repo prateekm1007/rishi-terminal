@@ -292,6 +292,9 @@ describe("(ii) decision logic — injected polls, fake clock", () => {
     const verdict = r.lines.find((l) => l.includes("ROLLBACK DETECTED")) ?? "";
     expect(verdict).toContain(NEW_SHA);
     expect(verdict).toContain(OLD_SHA);
+    // a newer deploy is the other way to see a different sha: say so before
+    // anyone rolls anything back (Codex P2 thread 5106561209)
+    expect(verdict).toMatch(/deploy-aws-ecs run/);
     // old at 0 and 20; new from poll 3 → 3 consecutive complete at t=80 (served);
     // old again at 160 (mismatch); confirmation at 170 differs → run ends there
     expect(r.summary.servedAt).toBe(iso(START_MS + 80_000));
@@ -441,14 +444,14 @@ describe("(ii) decision logic — injected polls, fake clock", () => {
     // transient). The STABLE deadline is checked at the top of the loop; a
     // stable-phase answer still advances when it returns late (a late mismatch
     // is investigated — the hold never ends on an unanswered mismatch). The
-    // window has elapsed at 120, so the final sample is taken there (new) →
-    // success. The SETTLE deadline is different: see the "re-checked when a
-    // poll RETURNS" tests below.
+    // second confirmation lands exactly on the deadline, so the final sample
+    // is taken right there (new) → success. The SETTLE deadline is different:
+    // see the "re-checked when a poll RETURNS" tests below.
     const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(OLD_SHA), ok(NEW_SHA)], { stableSeconds: 60 });
     expect(r.result.exitCode).toBe(dv.EXIT.OK);
     expect(r.summary.transients).toBe(1);
-    expect(r.summary.elapsedSeconds).toBe(120);
-    expect(r.seen.map((t) => (t - START_MS) / 1000)).toEqual([0, 20, 40, 60, 80, 90, 100, 120]);
+    expect(r.summary.elapsedSeconds).toBe(100);
+    expect(r.seen.map((t) => (t - START_MS) / 1000)).toEqual([0, 20, 40, 60, 80, 90, 100, 100]);
   });
 
   it("runtime bound: every verdict lands within settle + stable + 2 min, even with slow polls", async () => {
@@ -555,6 +558,25 @@ describe("(ii) decision logic — injected polls, fake clock", () => {
     expect(r.result.exitCode).toBe(dv.EXIT.UNREACHABLE);
     expect(r.all).toContain("ORIGIN UNREACHABLE");
     expect(r.summary.unverified).toBe(3);
+  });
+
+  it("a long cadence stays inside settle + stable + 2 min: deadline checks land ON the deadline, not one interval later", async () => {
+    // Codex P2, PR #706 thread 5106661211: --settle-seconds 610 --stable-seconds 900
+    // --interval-seconds 280 with 15 s requests served at ~605 s, then overslept
+    // past the hard budget and exited 4 although the release was stable.
+    const r = await runScript([ok(NEW_SHA)], { settleSeconds: 610, stableSeconds: 900, intervalSeconds: 280 }, 15_000);
+    expect(r.result.exitCode).toBe(dv.EXIT.OK);
+    expect(r.summary.servedAt).toBe(iso(START_MS + 605_000));
+    expect(r.seen.map((t) => (t - START_MS) / 1000)).toEqual([15, 310, 605, 900, 1195, 1490, 1520]); // final sample at the 1505 s deadline + 15 s
+    expect(r.summary.elapsedSeconds).toBe(1520);
+    expect(r.summary.elapsedSeconds).toBeLessThanOrEqual(610 + 900 + 120);
+  });
+
+  it("a long cadence reports NOT SERVED at the settle deadline, not one interval later", async () => {
+    const r = await runScript([ok(OLD_SHA)], { settleSeconds: 610, stableSeconds: 60, intervalSeconds: 280 }, 15_000);
+    expect(r.result.exitCode).toBe(dv.EXIT.NOT_SERVED);
+    expect(r.summary.elapsedSeconds).toBe(610);
+    expect(r.seen.map((t) => (t - START_MS) / 1000)).toEqual([15, 310, 605]);
   });
 
   it("refuses invalid options (fail closed): sha must be 40-hex, base http(s), positive integers", async () => {

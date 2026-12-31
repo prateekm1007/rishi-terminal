@@ -29,7 +29,10 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
   const priceSt = presentationState(livePriceData);
   const hasObservedPrice = priceSt === 'live' || priceSt === 'cached';
   const displayPrice = hasObservedPrice ? (livePriceData!.price as number) : null;
-  const displayChange: number | null = livePriceData?.changePercent24h ?? null;
+  // Bond feeds carry the day's YIELD move in `change` (percentage points;
+  // lib/livePrice's FRED and proxy paths both leave changePercent24h null),
+  // so the day's move reads `change` — never the percent field.
+  const displayChange: number | null = livePriceData?.change ?? null;
   // Task bond-yield-label (2026-12-31): for every bond this page serves the
   // observed number is a YIELD in percent (lib/livePrice stores the provider
   // yield in the quote's price field), so the page says YIELD, never PRICE,
@@ -210,7 +213,7 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
         marginBottom: 24
       }}>
         {[
-          ['YTM', quote.yieldText],
+          [quote.ytmState === 'UNAVAILABLE' ? 'YTM' : `YTM · ${quote.ytmState}`, quote.yieldText],
           ['Duration', `—`],
           ['Spread', `—`],
           ['Coupon', `—`],

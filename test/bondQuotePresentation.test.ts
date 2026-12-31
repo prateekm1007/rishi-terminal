@@ -57,7 +57,10 @@ describe('BondDetailClient uses the helper', () => {
     // positive control: the quote header and the YTM block still exist
     expect(PAGE).toContain('quote.headline');
     expect(PAGE).toContain('YTM · {quote.ytmState}');
-    expect(PAGE).toContain("['YTM', quote.yieldText]");
+    expect(PAGE).toContain("`YTM · ${quote.ytmState}`, quote.yieldText");
+    // the day's move reads the bond feed's yield-point delta, not the percent field
+    expect(PAGE).toContain('const displayChange: number | null = livePriceData?.change ?? null;');
+    expect(PAGE).not.toContain('livePriceData?.changePercent24h ?? null;');
   });
 
   it('imports bondQuotePresentation', () => {

@@ -29,6 +29,15 @@ on:
       - "!.github/**"
   workflow_dispatch: {}
 
+# P0 rollout-safety (audit 2026-12-31): serialize production deploys.
+# Overlapping pushes/dispatches QUEUE — they must never race
+# update-express-gateway-service, because two near-simultaneous updates mimic
+# the canary auto-rollback the verifier watches for. cancel-in-progress is
+# false: a live rollout is never cancelled mid-flight.
+concurrency:
+  group: deploy-aws-ecs
+  cancel-in-progress: false
+
 permissions:
   id-token: write
   contents: read
@@ -42,6 +51,11 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # P1 bound (audit 2026-12-31): never let a hung deploy run unbounded.
+    # Envelope = image build/push (~10m) + deployVerify worst case
+    # (settle 600s + stable 900s + 2m ≈ 27m) + margin. The verifier self-bounds
+    # its own runtime; this is the outer GitHub Actions kill switch.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -88,7 +102,14 @@ jobs:
               "--region", region,
               "--output", "json",
           ])
-          pc = json.loads(out)["service"]["activeConfigurations"][0]["primaryContainer"]
+          service = json.loads(out).get("service") or {}
+          configs = service.get("activeConfigurations") or []
+          # P1: never index/mutate an unsettled or missing active configuration.
+          if not configs or not (configs[0] or {}).get("primaryContainer"):
+              raise SystemExit(
+                  "deploy-aws-ecs: refusing blind mutation — activeConfigurations[0].primaryContainer missing"
+              )
+          pc = configs[0]["primaryContainer"]
           pc["image"] = image
 
           env_list = [e for e in pc.get("environment", []) if e.get("name") != "VERCEL_GIT_COMMIT_SHA"]

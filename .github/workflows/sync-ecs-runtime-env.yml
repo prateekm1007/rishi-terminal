@@ -1,0 +1,82 @@
+# Carries the allow-listed runtime secrets from GitHub Actions REPOSITORY
+# secrets into the ECS Express Mode service's primary container.
+#
+# Why a separate, dispatch-only workflow (task ecs-runtime-env, 2026-12-31):
+# deploy-aws-ecs.yml swaps only the image and VERCEL_GIT_COMMIT_SHA and
+# preserves the container's env block on every deploy. That kept deploys from
+# clobbering runtime secrets, but it also left no in-repo path to provision or
+# rotate one — the chat key (CHAT_API_KEY) could only be typed into the AWS
+# console. This workflow is that path.
+#
+# Safety (C2, C23):
+#   - Manual trigger only, with a typed confirmation, so every run is an
+#     attributed operator action; nothing here runs on push or pull_request.
+#   - Each secret reaches exactly one step `env:` entry; the `secrets` context
+#     is never serialized. The CLI reads values from its own environment and
+#     prints NAMES and LENGTHS only.
+#   - The CLI refuses any name outside scripts/ci/ecsRuntimeEnv.mjs's
+#     RUNTIME_ENV_ALLOW_LIST, never writes an empty value over a working one,
+#     and skips the service update when nothing changed.
+#   - concurrency: the SAME group should be used by deploy-aws-ecs.yml, so a
+#     deploy and an env sync can never update the service at the same time
+#     (cancel-in-progress: false — an accepted service update is never
+#     cancelled mid-flight).
+#   - main-ref only (review 2026-12-31): a workflow_dispatch can select any
+#     branch, and the run then executes THAT branch's copy of this file and
+#     of the script with the repository secrets in scope. The job refuses to
+#     run unless github.ref is refs/heads/main, so only the reviewed copy
+#     ever touches a secret.
+name: sync-ecs-runtime-env
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type SYNC to apply the repository secrets below to the ECS runtime env"
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: ecs-service-update
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-southeast-2
+  ECS_SERVICE_ARN: arn:aws:ecs:ap-southeast-2:182056672179:service/rishi-terminal/rishi-terminal
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ECS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Upsert allow-listed runtime env from repository secrets (names and lengths only)
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          CHAT_API_BASE_URL: ${{ secrets.CHAT_API_BASE_URL }}
+          CHAT_API_KEY: ${{ secrets.CHAT_API_KEY }}
+          CHAT_MODEL: ${{ secrets.CHAT_MODEL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
+          TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          COINGECKO_DEMO_API_KEY: ${{ secrets.COINGECKO_DEMO_API_KEY }}
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+          CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
+        run: |
+          node scripts/ci/ecsRuntimeEnv.mjs --apply --confirm "$CONFIRM" \
+            --service-arn "$ECS_SERVICE_ARN" --region "$AWS_REGION" \
+            --name CHAT_API_BASE_URL --name CHAT_API_KEY --name CHAT_MODEL --name GEMINI_API_KEY \
+            --name ALPHA_VANTAGE_API_KEY --name TWELVE_DATA_API_KEY --name FINNHUB_API_KEY \
+            --name COINGECKO_DEMO_API_KEY --name FMP_API_KEY --name CMC_API_KEY

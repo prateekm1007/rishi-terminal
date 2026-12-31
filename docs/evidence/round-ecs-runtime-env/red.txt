@@ -1,0 +1,21 @@
+$ # RED — the final test file against the base tree (implementation module + workflow absent)
+$ git stash -u -q -- scripts/ci/ecsRuntimeEnv.mjs .github/workflows/sync-ecs-runtime-env.yml && npx vitest run test/ecsRuntimeEnv.test.ts
+ ❯ test/ecsRuntimeEnv.test.ts:22:1
+     20| import yaml from "js-yaml";
+     21|
+     22| import {
+       | ^
+     23|   CONFIRM_TOKEN,
+     24|   EXIT,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  16:20:53
+   Duration  187ms (transform 60%, setup 25%, worker 15%, environment 1%)
+
+exit=1
+Already up to date.
+$ git stash pop -q   # implementation restored

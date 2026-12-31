@@ -1,0 +1,338 @@
+# READ-ONLY AWS diagnostic for the 2026-12-31 ECS rollback (task ecs-rollback-diagnostic).
+#
+# What happened, per the task brief (not re-verified in this repo): release
+# 41b83eec748b8bda34930154d9fd79d6a2a1dcc5 deployed at 04:01:49Z (deploy run
+# 52898139168), served from about 04:06Z, and had reverted to
+# e6e8aff66e1aedadb40028905258fb06be2a9aac by 04:14:29Z with no workflow,
+# revert or second deploy in this repo. The cause is not visible from outside
+# AWS. This workflow collects the AWS evidence: service status and deployments,
+# service events, CloudWatch alarm history, and ALB 5XX per minute.
+#
+# How it is kept read-only (C23 - a workflow is production code that holds secrets):
+#   - permissions are exactly the OIDC token and read access; no checkout, no artifact;
+#   - the CLI runs in ONE wrapper, which refuses any subcommand that is not the
+#     local help text or describe-/list-/get-/search- BEFORE it is invoked;
+#   - the only secret named is the deploy role ARN, mirrored from deploy-aws-ecs.yml;
+#   - plaintext environment VALUES returned by the Express service description are
+#     masked before anything reaches the step summary or the job log.
+#
+# Triggers: workflow_dispatch only. A pull_request trigger (paths: this file)
+# was tried and removed: run 52909175292 (2026-12-31T05:32Z, pull_request,
+# branch fix/ecs-rollback-diagnostic) failed at the OIDC step with
+# "Could not assume role with OIDC: Not authorized to perform
+# sts:AssumeRoleWithWebIdentity" - the role does not admit the pull_request
+# subject, so a PR run is a permanently red check that never reads anything.
+# Consequence: the evidence is produced by dispatching this workflow on main
+# after merge (the same role the deploy workflow uses on main refs), or by an
+# owner widening the IAM trust policy - not recommended for pull_request
+# subjects, which would hand every same-repo PR run the deploy role's rights.
+# GitHub only allows dispatching a workflow that already exists on the default
+# branch.
+name: ecs-rollback-diagnostic
+
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "Window start, UTC ISO 8601. Alarm history starts 1 hour earlier."
+        required: false
+        type: string
+        default: "2026-12-31T04:01:00Z"
+      until:
+        description: "Window end, UTC ISO 8601. Alarm history ends 1 hour later."
+        required: false
+        type: string
+        default: "2026-12-31T04:14:00Z"
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: ecs-rollback-diagnostic
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-southeast-2
+  ECS_SERVICE_ARN: arn:aws:ecs:ap-southeast-2:182056672179:service/rishi-terminal/rishi-terminal
+  ECS_CLUSTER: rishi-terminal
+  ECS_SERVICE_NAME: rishi-terminal
+
+jobs:
+  diagnose:
+    name: Read-only AWS evidence (describe/list/get/search only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Report event and tool versions (no credentials in this step)
+        run: |
+          echo "event=${GITHUB_EVENT_NAME} ref=${GITHUB_REF} sha=${GITHUB_SHA} run=${GITHUB_RUN_ID} attempt=${GITHUB_RUN_ATTEMPT}"
+          aws --version
+          jq --version
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ECS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # A dispatch that clears a window input falls back to the same constant
+      # that workflow_dispatch shows as its default, so the window is never empty.
+      - name: Read AWS evidence (read-only; refusals are collected, not fatal)
+        env:
+          SINCE: ${{ inputs.since || '2026-12-31T04:01:00Z' }}
+          UNTIL: ${{ inputs.until || '2026-12-31T04:14:00Z' }}
+        run: |
+          set +e
+          SUMMARY="${GITHUB_STEP_SUMMARY}"
+          STATE="$RUNNER_TEMP/ecs-rollback-diagnostic"
+          mkdir -p "$STATE"
+          : > "$STATE/refusals.txt"
+          echo 0 > "$STATE/reads"
+          echo 0 > "$STATE/refused"
+
+          heading() { printf '\n%s\n' "$1" >> "$SUMMARY"; }
+          code() { printf '~~~~\n%s\n~~~~\n' "$1" >> "$SUMMARY"; }
+
+          heading "## ecs-rollback-diagnostic - READ-ONLY AWS evidence"
+          code "event=${GITHUB_EVENT_NAME}
+          ref=${GITHUB_REF}
+          sha=${GITHUB_SHA}
+          run=${GITHUB_RUN_ID} attempt=${GITHUB_RUN_ATTEMPT}
+          window: since=${SINCE} until=${UNTIL} (alarm history spans 1 hour either side)
+          region=${AWS_REGION}
+          service=${ECS_SERVICE_ARN}
+          policy: only the local help text and describe-/list-/get-/search- subcommands are invoked; every refusal is listed verbatim under REFUSALS."
+
+          # Window validation: fail closed on anything that is not a timestamp.
+          since_epoch="$(date -u -d "$SINCE" +%s 2>/dev/null)"
+          until_epoch="$(date -u -d "$UNTIL" +%s 2>/dev/null)"
+          if [ -z "$since_epoch" ] || [ -z "$until_epoch" ] || [ "$until_epoch" -le "$since_epoch" ]; then
+            echo "::error title=invalid window::since and until must be ISO-8601 timestamps with until after since (got since='${SINCE}' until='${UNTIL}')"
+            code "INVALID WINDOW: since='${SINCE}' until='${UNTIL}' - no AWS read was attempted."
+            exit 1
+          fi
+          hist_start="$(date -u -d "@$((since_epoch - 3600))" +%Y-%m-%dT%H:%M:%SZ)"
+          hist_end="$(date -u -d "@$((until_epoch + 3600))" +%Y-%m-%dT%H:%M:%SZ)"
+
+          # _aws <api|doc> <heading> <view> <aws args...> - the ONLY place the CLI runs.
+          #   api  : a counted AWS read; a non-zero exit is a REFUSAL (annotation + listing).
+          #   doc  : the CLI's own local help text; not an API call, not counted.
+          #   view : a shell function rendering what reaches both the summary and the log.
+          #   A successful API output is masked BEFORE it is cached, rendered or
+          #   logged, so a plaintext environment value never persists anywhere.
+          _aws() {
+            local kind="$1" label="$2" view="$3"; shift 3
+            local svc="$1" sub="$2"
+            # Runtime allow-list: even a name harvested from the runner's own help
+            # text is invoked only if it is documentation or a read-only verb.
+            case "$sub" in
+              help|describe-*|list-*|get-*|search-*) ;;
+              *) echo "::error title=blocked locally::non-read subcommand is never invoked: ${svc} ${sub}"; return 0 ;;
+            esac
+            local extra=()
+            [ "$sub" = help ] || extra=(--no-cli-pager --output json)
+            set +e; out="$(aws "$@" "${extra[@]}" 2>&1)"; rc=$?
+            if [ "$rc" -eq 0 ] && [ "$sub" != help ]; then out="$(printf '%s' "$out" | mask_env)"; fi
+            printf '%s\n' "$out" > "$STATE/last.out"
+            echo "$rc" > "$STATE/last.rc"
+            local shown
+            if [ "$rc" -eq 0 ]; then
+              shown="$(printf '%s' "$out" | "$view")"
+              if [ -n "$out" ] && [ -z "$shown" ]; then shown="[view '${view}' produced nothing; output withheld pending review]"; fi
+            else
+              shown="$out"
+            fi
+            printf '%s\n' "$shown"
+            if [ "$kind" = api ]; then echo $(( $(cat "$STATE/reads") + 1 )) > "$STATE/reads"; fi
+            heading "## $label"
+            code "\$ aws $*
+          exit=$rc
+          $shown"
+            if [ $rc -ne 0 ]; then
+              first="$(printf '%s' "$out" | head -n 1)"
+              if [ "$kind" = api ]; then
+                echo "::error title=AWS refused rc=$rc::$(printf '%s' "$out" | head -c 600 | tr '\n\r' '  ' | sed 's/%/%25/g')"
+                printf -- '- rc=%s %s → aws %s\n' "$rc" "$first" "$*" >> "$STATE/refusals.txt"
+                echo $(( $(cat "$STATE/refused") + 1 )) > "$STATE/refused"
+              else
+                echo "::warning title=CLI help text unavailable rc=$rc::$(printf '%s' "$out" | head -c 300 | tr '\n\r' '  ' | sed 's/%/%25/g')"
+              fi
+            fi
+            return 0
+          }
+          aws_api() { _aws api "$@"; }
+          aws_doc() { _aws doc "$@"; }
+
+          mask_env() {
+            # Mask plaintext environment VALUES (the Express service description
+            # returns them). If the output cannot be masked, it is withheld.
+            local masked
+            masked="$(jq 'walk(if type == "object" and has("environment") and (.environment | type) == "array" then .environment |= map(if has("value") then .value = "<redacted>" else . end) else . end)' 2>/dev/null)" && [ -n "$masked" ] || { echo "[withheld: the output did not pass the environment-value mask]"; return 0; }
+            printf '%s\n' "$masked"
+          }
+          is_json() { jq -e . "$1" > /dev/null 2>&1; }
+          view_raw() { cat; }
+          view_help() { grep -i -n express || echo "(no line of the help text mentions express)"; }
+          view_alarms() {
+            jq -r '
+              "alarms=\(.MetricAlarms | length) more_pages=\(if .NextToken then "yes - NextToken present: alarms beyond --max-records 100 were NOT scanned" else "no" end)",
+              (.MetricAlarms[] | select(((.AlarmName // "") + " " + (.AlarmDescription // "")) | test("ecs|rishi-terminal|rishi"; "i"))
+                | "CANDIDATE \(.AlarmName) | state=\(.StateValue) | threshold=\(.Threshold // "-") \(.ComparisonOperator // "-") for \(.Period // "-")s x\(.EvaluationPeriods // "-") | \(.Namespace // "-") \(.MetricName // "-") | state updated \(.StateUpdatedTimestamp // "-") | \(.AlarmDescription // "-")"),
+              (.MetricAlarms[] | select(((.AlarmName // "") + " " + (.AlarmDescription // "")) | test("ecs|rishi-terminal|rishi"; "i") | not)
+                | "other \(.AlarmName) | state=\(.StateValue)")'
+          }
+          view_alarm_history() {
+            # Only StateUpdate items are shown; anything else the API returns alongside is counted, not hidden.
+            jq -r '"items returned=\(.AlarmHistoryItems | length) StateUpdate=\([.AlarmHistoryItems[]? | select(.HistoryItemType == "StateUpdate")] | length)", (.AlarmHistoryItems | sort_by(.Timestamp)[] | select(.HistoryItemType == "StateUpdate") | "\(.Timestamp) \(.HistoryData)")'
+          }
+          view_elbs() {
+            jq -r '"load balancers=\(.LoadBalancers | length) (the filter below keeps names containing rishi)", (.LoadBalancers[] | select((.LoadBalancerName // "") | test("rishi"; "i")) | "\(.LoadBalancerArn) | type=\(.Type) | state=\(.State.Code // "-") | dns=\(.DNSName // "-")")'
+          }
+          view_metrics() {
+            jq -r 'if (.Datapoints | length) == 0 then "datapoints=0 - no data points were returned for this window and dimension" else "datapoints=\(.Datapoints | length) total=\(.Datapoints | map(.Sum) | add) max=\(.Datapoints | map(.Sum) | max)", (.Datapoints | sort_by(.Timestamp)[] | "\(.Timestamp) Sum=\(.Sum)") end'
+          }
+
+          aws_api "1. STS get-caller-identity (the assumed role; not a secret)" view_raw sts get-caller-identity --region "$AWS_REGION"
+
+          aws_api "2. ECS describe-express-gateway-service (status, current deployment, health-check path, ingress; environment VALUES masked)" view_raw ecs describe-express-gateway-service --service-arn "$ECS_SERVICE_ARN" --region "$AWS_REGION"
+          if [ "$(cat "$STATE/last.rc")" -eq 0 ] && cp "$STATE/last.out" "$STATE/express.out" && is_json "$STATE/express.out"; then
+            heading "### 2a. Express service digest (names only, no values)"
+            code "$(jq -r '.service | "status=\(.status.statusCode // "-") reason=\(.status.statusReason // "-")\ncurrentDeployment=\(.currentDeployment // "-")\nupdatedAt=\(.updatedAt // "-")", (.activeConfigurations[]? | "revision=\(.serviceRevisionArn // "-") healthCheckPath=\(.healthCheckPath // "-") port=\(.primaryContainer.containerPort // "-") image=\(.primaryContainer.image // "-") logGroup=\(.primaryContainer.awsLogsConfiguration.logGroup // "-") envNames=\([.primaryContainer.environment[]?.name] | join(","))"), (.ingressPaths[]? | "ingress \(.accessType // "-") \(.endpoint // "-")")' "$STATE/express.out" 2>&1)"
+          fi
+
+          aws_api "3. ECS describe-services (classic deployments + events)" view_raw ecs describe-services --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE_NAME" --region "$AWS_REGION"
+          if [ "$(cat "$STATE/last.rc")" -eq 0 ] && cp "$STATE/last.out" "$STATE/services.out" && is_json "$STATE/services.out"; then
+            heading "### 3a. Deployments and events digest"
+            code "$(jq -r '"failures=\(.failures | length)", (.failures[]? | "failure \(.arn // "-"): \(.reason // "-") \(.detail // "-")"), (.services[]? | .deployments[]? | "deployment \(.status // "-") rollout=\(.rolloutState // "-") reason=\(.rolloutStateReason // "-") created=\(.createdAt // "-") updated=\(.updatedAt // "-") completed=\(.completedAt // "-") taskDef=\(.taskDefinition // "-") desired=\(.desiredCount // "-") running=\(.runningCount // "-")"), (.services[]? | .events[]? | "\(.createdAt // "-") \(.message // "-")")' "$STATE/services.out" 2>&1)"
+          fi
+
+          aws_doc "4. CLI help text on this runner, lines mentioning express (local documentation; no API call)" view_help ecs help
+          if [ "$(cat "$STATE/last.rc")" -eq 0 ]; then
+            express_cmds="$(grep -o -E '\b[a-z]+(-[a-z0-9]+)+\b' "$STATE/last.out" | grep -i express | sort -u)"
+          else
+            express_cmds=""
+          fi
+          express_list_cmds="$(printf '%s\n' $express_cmds | grep -E '^list-')"
+          heading "### 4a. Express-specific list command on this runner"
+          if [ -z "$express_list_cmds" ]; then
+            code "None. This runner's ECS help text lists no express-specific list-* command, so none was invoked (command names are never invented). Express-named names it does list: $(printf '%s ' $express_cmds)"
+          else
+            code "Listed by this runner and invoked below: $express_list_cmds. All express-named names it lists: $express_cmds"
+            for c in $express_list_cmds; do
+              case "$c" in
+                list-*) aws_api "4a. ECS $c (name harvested from this runner's help text)" - ecs "$c" --region "$AWS_REGION" ;;
+              esac
+            done
+          fi
+
+          aws_api "5. CloudWatch describe-alarms, up to 100 records, every state (the StateValue enum is OK|ALARM|INSUFFICIENT_DATA; no filter is applied)" view_alarms cloudwatch describe-alarms --max-records 100 --region "$AWS_REGION"
+          if [ "$(cat "$STATE/last.rc")" -eq 0 ] && cp "$STATE/last.out" "$STATE/alarms.out" && is_json "$STATE/alarms.out"; then
+            candidates="$(jq -r '.MetricAlarms[] | select(((.AlarmName // "") + " " + (.AlarmDescription // "")) | test("ecs|rishi-terminal|rishi"; "i")) | .AlarmName' "$STATE/alarms.out")"
+            heading "### 5a. Candidate alarms (name or description mentions ECS / rishi-terminal / rishi) and their StateUpdate history, $hist_start to $hist_end"
+            if [ -z "$candidates" ]; then
+              code "No candidate alarm, so no alarm history was requested."
+            else
+              code "candidates:
+          $candidates"
+            fi
+            printf '%s\n' "$candidates" | while IFS= read -r a; do
+              [ -n "$a" ] || continue
+              aws_api "5b. CloudWatch describe-alarm-history StateUpdate: $a" view_alarm_history cloudwatch describe-alarm-history --alarm-name "$a" --start-date "$hist_start" --end-date "$hist_end" --history-item-type StateUpdate --region "$AWS_REGION"
+            done
+          fi
+
+          heading "## 6. ALB 5XX (AWS/ApplicationELB, 60-second Sum, $SINCE to $UNTIL)"
+          code "The LoadBalancer dimension is the service's load balancer. Discovery tries, in order:
+          a) the Express service description: ingressPaths and any string containing loadbalancer/ or targetgroup/
+          b) describe-services: services[].loadBalancers[] (load balancer names)
+          c) ELBv2 describe-load-balancers: names containing rishi, or names named by (b)"
+          aws_api "6a. ELBv2 describe-load-balancers (discovery)" view_elbs elbv2 describe-load-balancers --region "$AWS_REGION"
+          lb_arns=""
+          from_services=""
+          if [ "$(cat "$STATE/last.rc")" -eq 0 ]; then
+            cp "$STATE/last.out" "$STATE/elbs.out"
+            if [ -f "$STATE/services.out" ]; then
+              from_services="$(jq -r '.services[]?.loadBalancers[]? | .loadBalancerName // empty' "$STATE/services.out" 2>/dev/null | sort -u)"
+            fi
+            lb_arns="$(jq -r '.LoadBalancers[] | select((.LoadBalancerName // "") | test("rishi"; "i")) | .LoadBalancerArn' "$STATE/elbs.out")"
+            for n in $from_services; do
+              lb_arns="$lb_arns
+          $(jq -r --arg n "$n" '.LoadBalancers[] | select(.LoadBalancerName == $n) | .LoadBalancerArn' "$STATE/elbs.out")"
+            done
+            lb_arns="$(printf '%s\n' "$lb_arns" | sort -u)"
+          fi
+          heading "### 6b. What each discovery route found"
+          if [ -f "$STATE/express.out" ]; then
+            code "a) Express service description:
+          $(jq -r '(.service.ingressPaths[]? | "ingress \(.accessType // "-") \(.endpoint // "-")"), ([.. | strings | select(test("loadbalancer/|targetgroup/"))] | unique | if length == 0 then "no string containing loadbalancer/ or targetgroup/" else .[] end)' "$STATE/express.out" 2>&1)"
+          else
+            code "a) Express service description: unavailable (refused or not read), see section 2."
+          fi
+          if [ -f "$STATE/services.out" ]; then
+            code "b) describe-services loadBalancers[]:
+          $(jq -r 'if ([.services[]?.loadBalancers[]?] | length) == 0 then "none" else .services[]?.loadBalancers[]? | "\(.loadBalancerName // "-") targetGroup=\(.targetGroupArn // "-") container=\(.containerName // "-") port=\(.containerPort // "-")" end' "$STATE/services.out" 2>&1)"
+          else
+            code "b) describe-services: unavailable (refused or not read), see section 3."
+          fi
+          if [ -f "$STATE/elbs.out" ]; then
+            code "c) ELBv2 load balancers in this account and region:
+          $(jq -r 'if (.LoadBalancers | length) == 0 then "none" else .LoadBalancers[] | "\(.LoadBalancerName) type=\(.Type) state=\(.State.Code // "-")" end' "$STATE/elbs.out" 2>&1)"
+          else
+            code "c) ELBv2 describe-load-balancers: unavailable (refused), see section 6a."
+          fi
+          if [ -z "$lb_arns" ]; then
+            if [ -n "$from_services" ]; then
+              code "RESULT: route (b) named load balancer(s) [$(printf '%s ' $from_services | sed 's/ $//')] but ELBv2 returned no matching ARN (or was refused), so NO get-metric-statistics call was made and there is no AWS/ApplicationELB series to report for this window."
+            else
+              code "RESULT: no load balancer was found for the service by any route above, so NO get-metric-statistics call was made and there is no AWS/ApplicationELB series to report for this window."
+            fi
+          else
+            for arn in $lb_arns; do
+              lb_dim="${arn#*loadbalancer/}"
+              lb_name="$(printf '%s' "$lb_dim" | cut -d/ -f1-2)"
+              for m in HTTPCode_ELB_5XX_Count HTTPCode_Target_5XX_Count RequestCount; do
+                aws_api "6c. CloudWatch $m on $lb_name, 60-second Sum" view_metrics cloudwatch get-metric-statistics --namespace AWS/ApplicationELB --metric-name "$m" --dimensions "Name=LoadBalancer,Value=$lb_dim" --start-time "$SINCE" --end-time "$UNTIL" --period 60 --statistics Sum --region "$AWS_REGION"
+              done
+            done
+          fi
+
+          heading "## Scope note"
+          code "This step changed nothing in AWS. A refusal is an annotation and a REFUSALS entry; the job fails only if every counted read was refused."
+          echo "===== READ_STEP_SUMMARY BEGIN ====="
+          cat "$SUMMARY"
+          echo "===== READ_STEP_SUMMARY END ====="
+          exit 0
+
+      - name: REFUSALS
+        if: always()
+        run: |
+          set +e
+          STATE="$RUNNER_TEMP/ecs-rollback-diagnostic"
+          reads="$(cat "$STATE/reads" 2>/dev/null)"; reads="${reads:-0}"
+          refused="$(cat "$STATE/refused" 2>/dev/null)"; refused="${refused:-0}"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "## REFUSALS" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$reads" -eq 0 ]; then
+            echo "- no AWS read was attempted (the credential step or the window validation did not pass). Nothing was collected." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$refused" -eq 0 ]; then
+            echo "- none. All ${reads} counted AWS read(s) were accepted." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- ${refused} of ${reads} counted AWS read(s) were refused. Exact AWS error text (first line) and the command:" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "~~~~" >> "$GITHUB_STEP_SUMMARY"
+            cat "$STATE/refusals.txt" >> "$GITHUB_STEP_SUMMARY"
+            echo "~~~~" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          printf 'reads=%s refused=%s\n' "$reads" "$refused"
+          # Job conclusion: failure ONLY when every counted read was refused (and
+          # at least one was attempted), so an all-refused run shows as a failed
+          # check. A partial refusal is visible above and as a step annotation.
+          if [ "$reads" -gt 0 ] && [ "$refused" -eq "$reads" ]; then
+            echo "::error title=every AWS read was refused::${refused} of ${reads} counted AWS read(s) were refused"
+            echo "===== REFUSALS_SUMMARY BEGIN ====="; cat "$GITHUB_STEP_SUMMARY"; echo "===== REFUSALS_SUMMARY END ====="
+            exit 1
+          fi
+          echo "===== REFUSALS_SUMMARY BEGIN ====="; cat "$GITHUB_STEP_SUMMARY"; echo "===== REFUSALS_SUMMARY END ====="
+          exit 0

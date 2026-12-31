@@ -1,5 +1,5 @@
 # GATES — task deploy-rollout-stability, raw per-gate output (C42: each gate is PASS, FAIL or SKIPPED; none skipped here).
-# Tree: HEAD c458595fc0c6b05b4175de087c378d2b8abc5c86 + this evidence file (uncommitted at capture, committed right after — a file cannot contain the hash of the commit that holds it).
+# Tree: HEAD 88afc2e4f3cee5c5728a31e2b3ffcf3f8a009527 + this evidence file (uncommitted at capture, committed right after — a file cannot contain the hash of the commit that holds it).
 # Base: origin/main = d0c7f5697e34a36dcc2f8a914f14a92db3a62b94
 
 ## 1. workflow lint + the deploy-aws-ecs paths policy (checkDeployEcsWorkflow)
@@ -36,7 +36,7 @@ exit code: 0
 
 ## 5. branch hygiene — the form CI runs for a PR: ci.yml passes --base "origin/${{ github.base_ref }}"; this PR has base main (see test/c7b.stackedBranchCheck.test.ts)
 $ node scripts/ci/branchCheck.mjs --base origin/main
-branch-check: PASS (fix/deploy-rollout-stability) — 1 token(s) [deploy-rollout-stability], 7 commit(s) audited against d0c7f5697e34
+branch-check: PASS (fix/deploy-rollout-stability) — 1 token(s) [deploy-rollout-stability], 9 commit(s) audited against d0c7f5697e34
 exit code: 0
 
 ## 5b. the bare npm script: it audits merge-base(HEAD, origin/main)..HEAD, which for this branch is the same range
@@ -45,8 +45,7 @@ $ npm run check:branch
 > rishi-terminal@0.1.0 check:branch
 > node scripts/ci/branchCheck.mjs
 
-branch-check: WARNING: branch base is 2 commit(s) behind origin/main — rebase before reporting (Tier-1 checklist, v2)
-branch-check: PASS (fix/deploy-rollout-stability) — 1 token(s) [deploy-rollout-stability], 7 commit(s) audited against 3b8de957f593
+branch-check: PASS (fix/deploy-rollout-stability) — 1 token(s) [deploy-rollout-stability], 9 commit(s) audited against d0c7f5697e34
 exit code: 0
 
 ## 6. diff against the base (task commit 1; this evidence file is added by commit 2)
@@ -57,11 +56,11 @@ $ git diff --stat origin/main...HEAD
  .../round-deployverify/codex-p2-final-sample.txt   | 179 +++++
  .../round-deployverify/codex-p2-late-poll.txt      | 101 +++
  .../round-deployverify/codex-p2-round3.txt         | 121 +++
- docs/evidence/round-deployverify/gates.txt         |  65 ++
+ docs/evidence/round-deployverify/gates.txt         |  67 ++
  docs/evidence/round-deployverify/green.txt         |  78 ++
  docs/evidence/round-deployverify/red.txt           | 285 +++++++
  scripts/ci/deployVerify.mjs                        | 702 +++++++++++++++++
  test/deployVerify.test.ts                          | 830 +++++++++++++++++++++
- 11 files changed, 2580 insertions(+)
+ 11 files changed, 2582 insertions(+)
 
 gates with a non-zero exit: 0

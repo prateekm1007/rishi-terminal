@@ -28,6 +28,10 @@ export interface TapeItem {
   price: string;
   pct: string;
   tone: string;
+  /** THIS entry's own observation time, IST — or null when the feed
+   *  disclosed none (renders —; never the fetch time, never a shared
+   *  snapshot stamp). */
+  asof: string | null;
 }
 
 export interface LensCard {
@@ -101,6 +105,7 @@ export function PulseOverview({
             <p className="mp-tape-name">{it.sym}</p>
             <p className="mp-tape-price">{it.price}</p>
             <p className="mp-tape-chg" style={{ color: it.tone }}>{it.pct}</p>
+            <p className="mp-tape-asof">{it.asof ?? '—'}</p>
           </div>
         ))}
       </div>

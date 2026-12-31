@@ -43,6 +43,7 @@ import { lensTakeaway } from '../../lib/pulse/lens';
 import { observedChangePct } from '../../lib/pulse/overviewChange';
 import { LENS_LABEL, parseLensKey, type LensKey } from '../../lib/economistLens';
 import { buildYieldCurve, type QuoteLike } from '../../lib/pulse/yieldCurve';
+import { formatIstStamp } from '../../lib/pricePresentation';
 import { buildRrgBoard } from '../../lib/pulse/rrg';
 import { pulseRegistryEntries } from '../../lib/pulse/registry';
 import { useMetricRegistryPublisher } from '../../components/v81/registryStore';
@@ -443,12 +444,21 @@ export default function MarketPulsePage() {
       { sym: 'GOLD', key: 'GOLD', dp: 2 },
       { sym: 'BTC', key: 'BTC', dp: 0 },
     ];
-    return items.map((it) => ({
-      sym: it.sym,
-      price: priceStr(it.key, it.dp),
-      pct: pctStr(it.key) || '—',
-      tone: toneFor(it.key),
-    }));
+    return items.map((it) => {
+      // Per-figure provenance (C35): each tape card stamps ITS OWN
+      // observation time — the entry's server-disclosed lastUpdated via
+      // formatIstStamp (the ONE IST formatter) — or — when the feed
+      // disclosed none. Never the fetch time, never a shared stamp.
+      const lu = live(it.key)?.lastUpdated;
+      const asofMs = typeof lu === 'string' && lu && Number.isFinite(Date.parse(lu)) ? Date.parse(lu) : null;
+      return {
+        sym: it.sym,
+        price: priceStr(it.key, it.dp),
+        pct: pctStr(it.key) || '—',
+        tone: toneFor(it.key),
+        asof: asofMs !== null ? formatIstStamp(new Date(asofMs)) : null,
+      };
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prices]);
 
@@ -465,7 +475,14 @@ export default function MarketPulsePage() {
     }
   })();
 
-  const stamp = breadthStamp ? new Date(breadthStamp).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : null;
+  // The snapshot dateline rides IST (locked design) — formatIstStamp is
+  // arithmetic IST, so SSR and hydration agree byte-for-byte (Rule 18).
+  // An unparsable stamp renders no clock at all — never a fabricated one.
+  const stamp = (() => {
+    if (!breadthStamp) return null;
+    const ms = Date.parse(breadthStamp);
+    return Number.isFinite(ms) ? formatIstStamp(new Date(ms)) : null;
+  })();
 
   // ── Render: the locked broadsheet shell ───────────────────────────────
   return (

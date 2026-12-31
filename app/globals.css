@@ -2644,6 +2644,7 @@ html[data-theme="emerald-dark"] .home-news-source { border-color: #7C8BA0; }
 .mp-tape-name { font-size: 11.5px; font-weight: 600; color: var(--mp-mute); margin: 0 0 4px; letter-spacing: 0.03em; }
 .mp-tape-price { font-size: 19px; font-weight: 500; color: var(--mp-ink); margin: 0 0 2px; }
 .mp-tape-chg { font-size: 13px; font-weight: 500; margin: 0; }
+.mp-tape-asof { font-size: 11.5px; color: var(--mp-mute); margin: 0; font-family: var(--mp-font-mono), 'IBM Plex Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* grids + aside */
 .mp-split-7-5 { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px 44px; align-items: start; }

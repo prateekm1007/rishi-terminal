@@ -162,6 +162,44 @@ describe("pulse six-tab — Global, Macro, Evidence (locked content)", () => {
   });
 });
 
+describe("pulse six-tab — per-figure provenance (founder spec, 2027-01-01)", () => {
+  it("the Overview tape carries a per-symbol IST as-of line — or — when the feed disclosed none", () => {
+    const page = read("app/pulse/page.tsx");
+    const overview = readNew("components/pulse/sixTab/PulseOverview.tsx");
+    // the page derives each tape item's as-of from THAT entry's own
+    // observation time via formatIstStamp (the ONE IST formatter) — never
+    // the fetch time, never a shared snapshot stamp (C35: observation
+    // provenance is per-figure)
+    expect(page).toMatch(/import\s*\{[^}]*formatIstStamp[^}]*\}\s*from\s*'\.\.\/\.\.\/lib\/pricePresentation'/);
+    expect(page).toMatch(/lastUpdated/);
+    expect(page).toContain("asof:");
+    expect(overview).toContain("mp-tape-asof");
+    expect(overview).toContain("{it.asof ?? '—'}");
+    // the tape item TYPE carries the as-of channel
+    expect(overview).toMatch(/asof:\s*string\s*\|\s*null/);
+    // the broadsheet scope styles the as-of line
+    expect(read("app/globals.css")).toContain(".mp-tape-asof");
+  });
+
+  it("the dateline rides IST — never a UTC-rendered snapshot stamp", () => {
+    const page = read("app/pulse/page.tsx");
+    expect(page).not.toContain("+ ' UTC'");
+    // an unparsable stamp renders — (no fabricated clock): the parse is
+    // guarded before formatting
+    expect(page).toMatch(/formatIstStamp/);
+    expect(page).toMatch(/Date\.parse\(breadthStamp\)/);
+    expect(page).toMatch(/Number\.isFinite\(ms\)/);
+  });
+
+  it("the forex table renders the wire's per-row LIVE / CACHED state — UNAVAILABLE without an observation", () => {
+    const globalTab = readNew("components/pulse/sixTab/PulseGlobal.tsx");
+    // the batch wire emits exactly LIVE | CACHED (app/api/prices/batch/route.ts)
+    expect(globalTab).toMatch(/status === 'LIVE' \? 'LIVE' : 'CACHED'/);
+    expect(globalTab).toMatch(/status === 'LIVE' \? 'mp-tag-live' : 'mp-tag-cached'/);
+    expect(globalTab).toContain("UNAVAILABLE");
+  });
+});
+
 describe("pulse six-tab — the broadsheet design system (locked visuals)", () => {
   const css = read("app/globals.css");
   const layout = read("app/pulse/layout.tsx");

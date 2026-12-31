@@ -174,7 +174,7 @@ export function PulseGlobal({ activeLens = 'None' }: { activeLens?: 'None' | 'Al
                       <td className="r mp-mono">{hasObs ? spot!.toFixed(p.pair.includes('JPY') ? 2 : 4) : '—'}</td>
                       <td className="r mp-mono" style={{ color: tone(chg) }}>{hasObs ? pct(chg) : '—'}</td>
                       <td className="mp-mono">{indicative ? '—' : `${p.bid} / ${p.ask}`}</td>
-                      <td><span className={`mp-tag ${hasObs ? 'mp-tag-cached' : 'mp-tag-mut'}`}>{hasObs ? 'CACHED' : 'UNAVAILABLE'}</span></td>
+                      <td><span className={`mp-tag ${hasObs ? (q?.status === 'LIVE' ? 'mp-tag-live' : 'mp-tag-cached') : 'mp-tag-mut'}`}>{hasObs ? (q?.status === 'LIVE' ? 'LIVE' : 'CACHED') : 'UNAVAILABLE'}</span></td>
                     </tr>
                   );
                 })}

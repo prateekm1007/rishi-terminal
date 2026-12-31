@@ -1,0 +1,7 @@
+# gate diagnostic — resolve one symbol exactly as lib/screener/overlayVerdict does (npx tsx --conditions=react-server scripts/diag-overlay-resolve.ts SYMBOL), outside any Next.js context, 2026-12-31T14:26:34Z
+== HDFCBANK
+fetched: { source: 'screener',resolved: yes pe: 'live:16.3', roe: 'live:13.6', roce: 'live:7.02', opm: 'seed:48', de: 'seed:null', promo: 'seed:26.1', revcagr: 'live:27', epscagr: 'live:18', mktcap: 'live:1308866', bvps: 'live:391', pb: 'derived:4.2199',report.dataQuality: seed consensus: null
+== RELIANCE
+fetched: { source: 'screener',resolved: yes pe: 'live:20.3', roe: 'live:8.91', roce: 'live:10.3', opm: 'live:16', de: 'live:0.429182849712623', promo: 'live:50.4', revcagr: 'live:6', epscagr: 'live:5', mktcap: 'live:1665855', bvps: 'live:698', pb: 'derived:3.5817',report.dataQuality: delayed consensus: 59
+== TCS
+fetched: { source: 'screener',resolved: yes pe: 'live:16.7', roe: 'live:51.8', roce: 'live:63', opm: 'live:26', de: 'live:0.09923856588170037', promo: 'live:71.8', revcagr: 'live:6', epscagr: 'live:8', mktcap: 'live:911360', bvps: 'live:329', pb: 'derived:10.9422',report.dataQuality: delayed consensus: 70

@@ -1,0 +1,12 @@
+[after-fix] 08:23:52 phase 1 start — no requests for 130 s (log: /tmp/overlay-after.log)
+[after-fix] 08:26:02 phase 1 end: dynamic-usage errors=0 scraper lines=2
+[after-fix] 08:26:02 phase 2 — page renders
+  /stock/HDFCBANK -> 200 0.098654s
+  /stock/RELIANCE -> 200 0.220837s
+  /stocks -> 200 0.110210s
+[after-fix] 08:26:02 phase 3 start — 130 s after the renders
+[after-fix] 08:28:12 phase 3 end: dynamic-usage errors=0 scraper lines=6
+[after-fix] 08:28:15 status read: {"ok":true,"mode":"cursor-batch","batchSize":12,"refreshed":12,"stats":{"size":33,"lastRefreshAt":1798705695343,"refreshing":false},"universeHead":["HDFCBANK","ICICIBANK","SBIN","KOTAKBANK","AXISBANK","INDUSINDBK","BANDHANBNK","BANKBARODA","PNB","CANBK","BAJFINANCE","BAJAJFINSV"]}
+  size=33 refreshed_by_this_read=12 filled_before_the_read=21
+[after-fix] symbols whose scrape failed with Dynamic server usage: 
+[after-fix] 08:28:15 done

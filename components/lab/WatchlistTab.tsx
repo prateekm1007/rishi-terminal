@@ -409,7 +409,8 @@ export default function WatchlistTab({ rows }: Props) {
                       {/* P2 (founder fix queue 2026-12-31): sticky-right so the
                           remove × stays visible when the wide table scrolls
                           horizontally (the audit saw it clipped off the edge). */}
-                      <td style={{ padding: '12px 12px', position: 'sticky', right: 0, background: 'var(--bg-elevated)', boxShadow: '-6px 0 12px -8px rgba(0,0,0,0.35)' }}>
+                      <td style={{ padding: '12px 12px', position: 'sticky', right: 0, background: 'var(--bg-surface)', boxShadow: '-6px 0 12px -8px rgba(0,0,0,0.35)' }}>
+                      {/* bg = the PAGE surface this table sits on: painting the elevated token instead changed the composite under the gold-tinted buttons and dropped the Promote button to 4.46:1 (axe color-contrast, CI run 2). */}
                         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                           <button onClick={() => openPromoteDialog(i.symbol)} style={btnGold}>{t('watchlist.promote')}</button>
                           <button

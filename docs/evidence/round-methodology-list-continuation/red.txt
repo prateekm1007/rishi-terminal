@@ -1,0 +1,10 @@
+$ # RED — final test file against main's parser (lib fix stashed)
+$ git stash push -q lib/methodology/markdown.ts && npx vitest run test/methodology.markdown.test.ts
+     × a wrapped bullet's continuation line stays inside its bullet (task methodology-list-continuation) 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/methodology.markdown.test.ts > S2-01 — markdown subset parser > a wrapped bullet's continuation line stays inside its bullet (task methodology-list-continuation)
+AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+exit=1
+$ git stash pop -q

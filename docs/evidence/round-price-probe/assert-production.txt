@@ -1,0 +1,5 @@
+# probe-price-surfaces.mjs --assert on production, 2026-12-31T14:31:13Z (head with the observation-time verdict)
+DIXON exit=1 agreement: {"batchPrice": 11557, "bundleLtp": 11699, "differencePct": 1.229, "batchObservedAt": "2026-12-31T08:53:56+00:00", "bundleObservedAt": 1798711784000, "observationGapMin": 76, "verdict": "DISAGREE (different observation times: 76 min apart \u2014 the surfaces show two moments, not one)"}
+  stderr: price surfaces DISAGREE (different observation times: 76 min apart — the surfaces show two moments, not one): batch 11557 (2026-12-31T08:53:56+00:00) vs stock-detail LTP 11699 (1798711784000), 1.229 %
+RELIANCE exit=1 agreement: {"batchPrice": 1220.6, "bundleLtp": 1231, "differencePct": 0.852, "batchObservedAt": "2026-12-31T09:00:33+00:00", "bundleObservedAt": 1798711784000, "observationGapMin": 69, "verdict": "DISAGREE (different observation times: 69 min apart \u2014 the surfaces show two moments, not one)"}
+  stderr: price surfaces DISAGREE (different observation times: 69 min apart — the surfaces show two moments, not one): batch 1220.6 (2026-12-31T09:00:33+00:00) vs stock-detail LTP 1231 (1798711784000), 0.852 %

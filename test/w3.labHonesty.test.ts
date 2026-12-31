@@ -96,8 +96,12 @@ describe("W3.4c/d + W3.1r — Overview/Holdings rendering honesty (source pins)"
   const holdings = readFileSync("components/lab/HoldingsTab.tsx", "utf8");
 
   it("What-If amount carries its currency", () => {
+    // The legacy OverviewTab simulator (which rendered the literal "Amount (₹)"
+    // label) was removed 2026-12-31 — the B.1 What-If Shield is the one
+    // simulator, and it carries the currency through formatINR(toPaise(…)).
+    const b1 = readFileSync("components/lab/v81/OverviewB1.tsx", "utf8");
     expect(overview).not.toContain("Amount ()");
-    expect(overview).toContain("Amount (₹)");
+    expect(b1).toContain("formatINR(toPaise(wfAmount)");
   });
 
   it("no animated count-up on CURRENT VALUE (no transient wrong totals)", () => {

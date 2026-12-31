@@ -37,6 +37,7 @@ import { ProvenanceBadge } from "@/components/v81/ProvenanceBadge";
 import { ResilienceGauge } from "@/components/v81/ResilienceGauge";
 import { StressCard } from "@/components/v81/StressCard";
 import { StoryProToggle } from "@/components/v81/StoryProToggle";
+import { RESILIENCE_RULES } from "@/components/v81/MetricRegistryDrawer";
 
 export interface B1Holding {
   symbol: string;
@@ -89,14 +90,19 @@ export function OverviewB1({
   holdings,
   instruments = [],
   secondary,
-  onInspectFormulas,
+  singlePurchaseDate = false,
 }: {
   holdings: B1Holding[];
   /** Instruments the What-If Shield can add (the Lab's own screened universe). */
   instruments?: { symbol: string; name?: string }[];
   secondary?: B1SecondaryKpis;
-  /** Opens the shell's Metric Registry drawer (the 6 formulas live there). */
-  onInspectFormulas?: () => void;
+  /**
+   * True while every holding shares one purchase date — then the book has a
+   * single measurement period and HPR IS the TWRR (the same equivalence the
+   * lower TWRR card's own memo relies on). The HPR subline states it instead
+   * of the blanket (and on this page self-contradicting) TWRR denial.
+   */
+  singlePurchaseDate?: boolean;
 }) {
   const [mode, setMode] = useState<"story" | "pro">("story");
 
@@ -209,7 +215,8 @@ export function OverviewB1({
   return (
     <div className="v81 stack" data-overview-b1>
       <div className="row">
-        <div className="lbl pos">Version B.1 · Locked Spec — exact math, 9-field Metric Registry, zero unverified return bars</div>
+        {/* Lab Pro shows the page's exact math (the six locked formulas);
+            Story keeps the calm narrative — the toggle drives real rendering. */}
         <StoryProToggle value={mode} onChange={setMode} />
       </div>
 
@@ -227,7 +234,7 @@ export function OverviewB1({
       {/* 3. KPIs */}
       <div className="g4" data-b1-primary-kpis>
         <div className="kpi primary"><div className="kpi-top"><span className="lbl">Current value</span><ProvenanceBadge state="CACHED" derivation="DERIVED" /></div><div className="kv">{agg.totalPaise > 0 ? formatINR(agg.totalPaise) : "—"}</div><div className="ks">Invested {agg.investedPaise > 0 ? formatINR(agg.investedPaise) : "—"}</div></div>
-        <div className="kpi primary"><div className="kpi-top"><span className="lbl">Holding period return</span><span className="badge b-am">{agg.hpr ? "HPR" : "—"}</span></div><div className="kv">{agg.hpr ? agg.hpr.display : "—"}</div><div className="ks">{agg.hpr ? `${formatSignedINR(agg.totalPaise - agg.investedPaise)} unrealized · not TWRR` : "Add cost basis to compute"}</div></div>
+        <div className="kpi primary"><div className="kpi-top"><span className="lbl">Holding period return</span><span className="badge b-am">{agg.hpr ? "HPR" : "—"}</span></div><div className="kv">{agg.hpr ? agg.hpr.display : "—"}</div><div className="ks">{agg.hpr ? `${formatSignedINR(agg.totalPaise - agg.investedPaise)} unrealized · ${singlePurchaseDate ? "single purchase date — HPR equals TWRR" : "HPR (flows make TWRR differ)"}` : "Add cost basis to compute"}</div></div>
         <div className="kpi primary"><div className="kpi-top"><span className="lbl">Concentration</span><span className="badge b-rd">DERIVED</span></div><div className="kv">{agg.maxSectorPct === null ? "—" : `${agg.maxSectorPct.toFixed(0)}% ${agg.topSector ?? ""}`}</div><div className="ks">{agg.count} holding{agg.count === 1 ? "" : "s"} · Div {resilience ? resilience.components.find((c) => c.key === "diversification")?.norm?.toFixed(0) ?? "—" : "—"}/100</div></div>
         <div className="kpi primary"><div className="kpi-top"><span className="lbl">Daily P&amp;L (prev close)</span><span className={`badge ${agg.dailyComplete ? "b-em" : "b-nt"}`}>{agg.dailyComplete ? "Exact" : "Unavailable"}</span></div><div className="kv">{agg.dailyPnlDisplay ?? "—"}</div><div className="ks">Σ qty × (LTP − prev close), paise-exact</div></div>
       </div>
@@ -254,9 +261,23 @@ export function OverviewB1({
             </div>
           </div>
           <div className="row" style={{ marginTop: 10 }}>
-            <button type="button" className="btn-ghost" onClick={onInspectFormulas}>Inspect 6 Formulas &amp; Registry →</button>
             <span className="ks" style={{ fontSize: 10.5 }}>Listed holdings treated as liquid · 2008 drawdown from the illustrative stress map · 1Y volatility unavailable (excluded)</span>
           </div>
+          {mode === "pro" ? (
+            <div style={{ marginTop: 10 }} data-b1-formulas aria-label="The six locked resilience formulas">
+              <div className="lbl">The 6 locked formulas · Lab Pro</div>
+              <table className="mono" style={{ width: "100%", fontSize: 11, borderCollapse: "collapse" }}>
+                <tbody>
+                  {RESILIENCE_RULES.map((r) => (
+                    <tr key={r.component} style={{ borderBottom: "1px solid rgba(148,163,184,0.15)" }}>
+                      <td style={{ padding: "4px 10px 4px 0", color: "var(--text-secondary)", whiteSpace: "nowrap" }}>{r.component} · {r.weight}</td>
+                      <td style={{ padding: "4px 0" }}>{r.formula}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
         </section>
         <section className="card alt" data-b1-seasons aria-label="Four-season weather check">
           <div className="row"><h2 style={{ margin: 0 }}>4-Season Weather Check</h2><span className="badge b-pu">Simulated</span></div>
@@ -282,7 +303,7 @@ export function OverviewB1({
         <div className="row" style={{ marginTop: 10 }}>
           <input type="range" min={1000} max={100000} step={1000} value={wfAmount} onChange={(e) => setWfAmount(Number(e.target.value))} aria-label="Allocation in INR" style={{ flex: "1 1 260px" }} />
           <span className="mono" style={{ fontWeight: 800, fontSize: 18 }}>{formatINR(toPaise(wfAmount), 0)}</span>
-          <button type="button" className="btn-ghost" onClick={() => { setWfAmount(0); setWfState("CURRENT"); }}>Reset ₹0</button>
+          <button type="button" className="btn-ghost" onClick={() => { setWfAmount(20000); setWfState("CURRENT"); }}>Reset</button>
           <button type="button" className="btn-primary" onClick={saveHypothetical} disabled={!wfResult} data-wf-save>Save Hypothetical Scenario</button>
         </div>
         <div className="row" style={{ marginTop: 6 }}>

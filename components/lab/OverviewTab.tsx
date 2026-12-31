@@ -54,9 +54,6 @@ export default function OverviewTab({ rows }: Props) {
     setPortfolioLoaded(true);
   }, []);
 
-  const [whatIfSymbol, setWhatIfSymbol] = useState('');
-  const [whatIfAmount, setWhatIfAmount] = useState<number>(50000);
-
   const [histLoading, setHistLoading] = useState(false);
   const [historyBySymbol, setHistoryBySymbol] = useState<Record<string, HistoryPoint[]>>({});
   const [benchHistory, setBenchHistory] = useState<HistoryPoint[]>([]);
@@ -383,6 +380,14 @@ const [beta, setBeta] = useState<number | null>(null);
     return calcXIRR(cfs);
   }, [holdings, totals.totalCurrent]);
 
+  // One purchase date across the book: the period return IS the TWRR (and
+  // the B.1 HPR card states that equivalence instead of a blanket denial).
+  const flowDateCount = useMemo(
+    () => new Set(holdings.map((h) => toISODateOnly(parseDateSafe(h.addedDate)))).size,
+    [holdings],
+  );
+  const singlePurchaseDate = flowDateCount <= 1;
+
   const twrrTotalPct = useMemo(() => {
     if (holdings.length === 0 || totals.totalCurrent === null || totals.totalCurrent <= 0) return null;
     const liveMarks: Record<string, number | null> = {};
@@ -393,8 +398,7 @@ const [beta, setBeta] = useState<number | null>(null);
     // One purchase date: the period return of the marked book IS the
     // valuation return TOTAL P&L already shows. History-close TWRR can
     // print a different sign (fill price ≠ that day's close).
-    const flowDates = new Set(holdings.map((h) => toISODateOnly(parseDateSafe(h.addedDate))));
-    if (flowDates.size <= 1 && typeof totals.totalPLPct === 'number' && Number.isFinite(totals.totalPLPct)) {
+    if (singlePurchaseDate && typeof totals.totalPLPct === 'number' && Number.isFinite(totals.totalPLPct)) {
       return totals.totalPLPct;
     }
     const twrr = calcTWRRTotal(holdings, new Date(), historyBySymbol, liveMarks);
@@ -405,7 +409,7 @@ const [beta, setBeta] = useState<number | null>(null);
       return totals.totalPLPct;
     }
     return null;
-  }, [holdings, prices, totals.totalCurrent, totals.totalPLPct, historyKey]);
+  }, [holdings, prices, totals.totalCurrent, totals.totalPLPct, historyKey, singlePurchaseDate]);
   const overallRiskScore = useMemo(() => {
     // PR-O: an unpriced portfolio has no risk score — null, not a 0-100 number
     // computed from three unknowns.
@@ -515,20 +519,6 @@ const [beta, setBeta] = useState<number | null>(null);
     );
   }
 
-  const whatIfRow = rowMap.get(whatIfSymbol.trim().toUpperCase()) ?? null;
-  // T14: what-if uses the live quote only; seed prices are never presented as current
-  const whatIfLtp = whatIfSymbol ? (prices[whatIfSymbol.trim().toUpperCase()]?.price ?? 0) : 0;
-  const whatIfShares = (whatIfLtp > 0) ? (whatIfAmount / whatIfLtp) : 0;
-  const whatIfScore = whatIfRow?.consensus ?? null;
-
-  // PR-O: with no priced portfolio there is no new value to project.
-  // W3.1r: with no SCORED portfolio (or an unscored candidate) there is
-  // no projected score either — null renders '—', never a 0-blended dial.
-  const whatIfNewValue = totals.totalCurrent === null ? null : totals.totalCurrent + whatIfAmount;
-  const whatIfNewScore = (whatIfNewValue !== null && whatIfNewValue > 0 && totals.totalCurrent !== null && totals.avgScore !== null && whatIfScore !== null)
-    ? Math.round(((totals.avgScore * totals.totalCurrent) + (whatIfScore * whatIfAmount)) / whatIfNewValue)
-    : null;
-
   // P4-SECONDARY-ROUTES: story-arc headline from the portfolio's own data
   // (top winner + concentration risk; honest fallbacks in the pure helper —
   // the Empty state above is unchanged).
@@ -553,9 +543,13 @@ const [beta, setBeta] = useState<number | null>(null);
         secondary={{
           frameworkAvg: null,
           scoreSpread: null,
-          fcfYieldPct: null,
+          // P0 (founder fix queue 2026-12-31): the B.1 FCF card and the Risk
+          // Summary below consume the SAME computed value — one canonical
+          // number per page, never "—" upstairs and +3.08% downstairs.
+          fcfYieldPct: fcfYieldPct,
           macroRegime: null,
         }}
+        singlePurchaseDate={singlePurchaseDate}
       />
       <div data-testid="lab-headline" style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.45, color: 'var(--text-primary)', borderLeft: '3px solid var(--accent)', paddingLeft: 14 }}>
         {headline.text}
@@ -704,61 +698,11 @@ const [beta, setBeta] = useState<number | null>(null);
         <ConvictionDuel symbols={symbols} />
       </div>
 
-      {/* What-If Simulator */}
-      <div style={{ ...card, background: 'var(--bg-surface)' }}>
-        <div style={label}>🔮 What-If Simulator</div>
-        <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 12 }}>
-          <div>
-            <label style={{ fontSize: 11, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>{t("overview.symbol")}</label>
-            <input
-              type="text"
-              value={whatIfSymbol}
-              onChange={e => setWhatIfSymbol(e.target.value)}
-              placeholder="e.g. TCS"
-              list="stocks-list"
-              style={{ width: '100%', padding: 8, background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)', borderRadius: 4, color: 'var(--text-primary)', fontSize: 12, fontFamily: 'monospace' }}
-            />
-            <datalist id="stocks-list">
-              {rows.map(r => <option key={r.symbol} value={r.symbol} />)}
-            </datalist>
-          </div>
-          <div>
-            <label style={{ fontSize: 11, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>Amount (₹)</label>
-            <input
-              type="number"
-              value={whatIfAmount}
-              onChange={e => setWhatIfAmount(Number(e.target.value))}
-              style={{ width: '100%', padding: 8, background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)', borderRadius: 4, color: 'var(--text-primary)', fontSize: 12, fontFamily: 'monospace' }}
-            />
-          </div>
-        </div>
-        {whatIfRow && (
-          <div style={{ marginTop: 16, padding: 12, background: 'rgba(56,189,248,0.1)', borderRadius: 6 }}>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 8 }}>Impact if you add {whatIfShares.toFixed(2)} shares of {whatIfSymbol.toUpperCase()} @ {formatCurrency(whatIfLtp)}:</div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, fontSize: 11 }}>
-              <div>
-                <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}>{t("overview.newPortfolioValue")}</div>
-                <div style={{ color: 'var(--info-cyan)', fontWeight: 700 }}>{formatCurrency(whatIfNewValue)}</div>
-              </div>
-              <div>
-                <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}>{t("overview.newRishiScore")}</div>
-                <div style={{ color: whatIfNewScore === null ? 'var(--text-muted)' : scoreColor(whatIfNewScore), fontWeight: 700 }}>
-                  {whatIfNewScore === null ? '—' : `${whatIfNewScore}/100`}
-                </div>
-              </div>
-              <div>
-                <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}>{t("overview.scoreImpact")}</div>
-                <div style={{ color: plColor(whatIfNewScore === null || totals.avgScore === null ? null : whatIfNewScore - totals.avgScore), fontWeight: 700 }}>
-                  {whatIfNewScore === null || totals.avgScore === null
-                    ? '—'
-                    : `${whatIfNewScore - totals.avgScore >= 0 ? '+' : ''}${whatIfNewScore - totals.avgScore}`}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
+      {/* P1 (founder fix queue 2026-12-31): the legacy what-if simulator was
+          removed — the B.1 What-If Shield (locked PDF p.6–p.7, rendered at the
+          top of this page) is the ONE simulator; two side-by-side simulators
+          presenting different projections for the same book failed the
+          single-canonical-snapshot rule. */}
       {histLoading && <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>Loading historical data...</div>}
       {histError && <div style={{ padding: 20, textAlign: 'center', color: 'var(--neg-fg)', fontSize: 12 }}>Error: {histError}</div>}
     </div>

@@ -23,6 +23,8 @@ interface Props {
   resistanceText: string;
   vwapText: string;
   ariaLabel: string;
+  /** Formats a price level with the instrument's precision contract (S/R labels). */
+  formatLevel: (v: number) => string;
 }
 
 const W = 640;
@@ -33,7 +35,7 @@ const PRICE_H = H - VOL_H - PAD * 2 - 12; // room for the x labels
 const UP = 'var(--accent, #22c55e)';
 const DOWN = 'var(--neg-fg, #ef4444)';
 
-export function ReplayChart({ bars, vwap, sr, watermark, watermarkText, supportText, resistanceText, vwapText, ariaLabel }: Props) {
+export function ReplayChart({ bars, vwap, sr, watermark, watermarkText, supportText, resistanceText, vwapText, ariaLabel, formatLevel }: Props) {
   const n = bars.length;
   if (n === 0) {
     return <div className="p3-replay__chart p3-replay__chart--empty" role="img" aria-label={ariaLabel}>—</div>;
@@ -95,13 +97,13 @@ export function ReplayChart({ bars, vwap, sr, watermark, watermarkText, supportT
       {finite(sr.support) && (
         <g>
           <line x1={PAD} x2={W - PAD} y1={y(sr.support)} y2={y(sr.support)} stroke="#94a3b8" strokeDasharray="4 3" strokeWidth={1} />
-          <text x={W - PAD} y={y(sr.support) - 3} textAnchor="end" className="p3-replay__level">{supportText} {sr.support}</text>
+          <text x={W - PAD} y={y(sr.support) - 3} textAnchor="end" className="p3-replay__level">{supportText} {formatLevel(sr.support)}</text>
         </g>
       )}
       {finite(sr.resistance) && (
         <g>
           <line x1={PAD} x2={W - PAD} y1={y(sr.resistance)} y2={y(sr.resistance)} stroke="#94a3b8" strokeDasharray="4 3" strokeWidth={1} />
-          <text x={W - PAD} y={y(sr.resistance) - 3} textAnchor="end" className="p3-replay__level">{resistanceText} {sr.resistance}</text>
+          <text x={W - PAD} y={y(sr.resistance) - 3} textAnchor="end" className="p3-replay__level">{resistanceText} {formatLevel(sr.resistance)}</text>
         </g>
       )}
       {vwapPath && (

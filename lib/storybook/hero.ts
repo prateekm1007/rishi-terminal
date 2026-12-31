@@ -67,7 +67,7 @@ export function buildHero(asset: StorybookAsset, input: HeroInput, tr: Tr): Hero
         ? { template: 'c.dominanceLive', params: { value: plainPct(d.value), source: d.source ?? '—', date: istStamp(d.asOf) ?? d.asOf ?? '—' } }
         : { template: 'c.dominanceRef', params: { value: plainPct(d.value) } });
       const a = input.ath;
-      if (a && a.fromAthPct !== null) clauses.push({ template: 'c.ath', params: { fromAth: pctOrDash(a.fromAthPct), ath: a.ath === null ? '—' : priceText('usd-crypto', a.ath) } });
+      if (a && a.fromAthPct !== null) clauses.push({ template: 'c.ath', params: { fromAth: plainPct(a.fromAthPct), ath: a.ath === null ? '—' : priceText('usd-crypto', a.ath) } });
       const m = input.ma200;
       if (m && m.price !== null && m.ma !== null) clauses.push({ template: 'c.ma200', params: { side: tr(m.price >= m.ma ? 'c.above' : 'c.below'), ma: priceText('usd-crypto', m.ma) } });
       break;
@@ -141,7 +141,7 @@ export function buildChapterBeats(asset: StorybookAsset, f: ChapterFacts, tr: Tr
         ? tr('b.deText', { de: f.debtToEquity.toFixed(2), roce: f.roce.toFixed(1), rev: pctOrDash(f.revenueCagrPct).replace('%', '') }) : notObserved;
       break;
     case 'crypto':
-      risk = f.ath && f.ath.fromAthPct !== null ? tr('b.athText', { fromAth: pctOrDash(f.ath.fromAthPct) }) : notObserved;
+      risk = f.ath && f.ath.fromAthPct !== null ? tr('b.athText', { fromAth: plainPct(f.ath.fromAthPct) }) : notObserved;
       break;
     case 'forex':
       risk = f.changePct !== null && f.changePct !== undefined ? tr('b.changeText', { change: pctOrDash(f.changePct) }) : notObserved;

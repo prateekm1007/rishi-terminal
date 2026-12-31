@@ -5,7 +5,7 @@
 // shell as data computed by the pure builders; this file adds no numbers.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { STORYBOOK_TIMEFRAMES, type StorybookAsset, type StorybookTimeframe } from '@/lib/storybook/assetConfig';
-import { istDate, quoteText, type Pt } from '@/lib/storybook/facts';
+import { eventDate, istDate, quoteText, type Pt } from '@/lib/storybook/facts';
 import type { HeroNarrative, Tr } from '@/lib/storybook/hero';
 import { rollUpAskRishiContext } from '@/lib/storybook/askRishi';
 import { placeStoryDots, seriesPath, STORY_CHART_LAYOUT, storyEventContext, type StoryEvent } from '@/lib/storybook/storyEvents';
@@ -153,7 +153,7 @@ export function StoryMode({ asset, symbol, name, tr, accent, tf, onTf, chart, he
           {dated.length === 0 && <span className="sb-muted" data-story-strip-empty="true">{tr('chart.noEvents')}</span>}
           {dated.slice(0, 6).map((e) => (
             <button key={e.id} type="button" className={`sb-chip sb-chip-event sb-cat-${e.category.toLowerCase()}`} onClick={() => setSel({ kind: 'event', id: e.id })}>
-              {e.category} · {e.pubDate ? e.pubDate.slice(0, 10) : '—'} · {e.headline}
+              {e.category} · {eventDate(e.pubDate) ?? '—'} · {e.headline}
             </button>
           ))}
           {story}

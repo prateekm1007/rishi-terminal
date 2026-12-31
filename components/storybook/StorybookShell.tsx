@@ -24,7 +24,7 @@ import {
 } from '@/lib/storybook/assetConfig';
 import { MAX_MESSAGE_CHARS } from '@/lib/storybook/askRishi';
 import { buildBriefCards, type BriefFacts } from '@/lib/storybook/brief';
-import { gapPts, istStamp, pctOrDash, quoteText, windowFacts } from '@/lib/storybook/facts';
+import { eventDate, gapPts, istStamp, pctOrDash, quoteText, windowFacts } from '@/lib/storybook/facts';
 import { buildChapterBeats, buildHero, buildVerdictBadge, type AthFacts, type ChapterFacts, type HeroInput, type QuoteFacts, type Tr } from '@/lib/storybook/hero';
 import { filterNewsForAsset, storyEventContext, type NewsItemLike } from '@/lib/storybook/storyEvents';
 import type { Curve } from '@/lib/storybook/yieldShock';
@@ -288,7 +288,7 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
       ];
     }
   })();
-  const feedItems: FeedItem[] = events.map((e) => ({ id: e.id, title: e.headline, source: e.source, date: e.pubDate ? e.pubDate.slice(0, 10) : null, category: e.category, url: e.url, handoff: storyEventContext(e, tr('story.feedItem')) }));
+  const feedItems: FeedItem[] = events.map((e) => ({ id: e.id, title: e.headline, source: e.source, date: eventDate(e.pubDate), category: e.category, url: e.url, handoff: storyEventContext(e, tr('story.feedItem')) }));
   const shownFeed = feedItems.filter((f) => feedFilter === 'All' || f.category === feedFilter);
 
   let extras: ReactNode = null;

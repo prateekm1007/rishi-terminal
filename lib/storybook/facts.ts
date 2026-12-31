@@ -29,6 +29,15 @@ export function pctOrDash(p: number | null | undefined, digits = 2): string {
 export function plainPct(p: number | null | undefined, digits = 2): string {
   return typeof p === 'number' && Number.isFinite(p) ? p.toFixed(digits) : '—';
 }
+/** "31 Dec 2026" in IST from a verbatim upstream pubDate (RFC 822 or ISO);
+ *  null when absent or unparsable. Replaces `pubDate.slice(0, 10)`, which cut
+ *  "Thu, 31 Dec 2026 …" down to "Thu, 31 De" on the live timeline chips
+ *  (task replay-story-formatting, 2026-12-31). */
+export function eventDate(pubDate: string | null | undefined): string | null {
+  if (typeof pubDate !== 'string' || !pubDate) return null;
+  const ms = Date.parse(pubDate);
+  return Number.isFinite(ms) ? istDate(ms) : null;
+}
 /** Deterministic IST stamp from a disclosed observation ISO string. */
 export function istStamp(iso: string | null | undefined): string | null {
   return typeof iso === 'string' && iso ? formatIstStamp(new Date(Date.parse(iso))) : null;

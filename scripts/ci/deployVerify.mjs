@@ -494,7 +494,7 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
    * DIFFERING confirmation ends the sequence (the second would add nothing).
    * Unverified confirmations join the unverified streak.
    */
-  const confirmMismatch = async (obs, tPoll) => {
+  const confirmMismatch = async (obs) => {
     say(`poll #${state.polls} MISMATCH sha ${obs.sha} != expected ${cfg.expectedSha} — re-polling to confirm`);
     const confirmations = [];
     let rollback = false;
@@ -574,7 +574,7 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
       }
       if (d.type === "unreachable") return unreachable();
       if (d.type === "needs-confirmation") {
-        let c = await confirmMismatch(obs, tPoll);
+        let c = await confirmMismatch(obs);
         if (c.overBudget) return budgetGone(now());
         if (state.unverifiedStreak >= cfg.unverifiedLimit) return unreachable();
         if (c.rollback) return rollbackFinish(obs, tPoll, c.confirmations);
@@ -585,7 +585,7 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
           // differing → rollback; still unresolved → exit 3: a stable verdict
           // is never reported over an unresolved mismatch (Codex P2, head efb7bba3).
           if (now() >= state.hardDeadline) return budgetGone(now());
-          c = await confirmMismatch(obs, tPoll);
+          c = await confirmMismatch(obs);
           if (c.overBudget) return budgetGone(now());
           if (state.unverifiedStreak >= cfg.unverifiedLimit) return unreachable();
           if (c.rollback) return rollbackFinish(obs, tPoll, c.confirmations);
@@ -648,7 +648,7 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
     }
 
     // needs-confirmation: a stable-phase mismatch.
-    const c = await confirmMismatch(obs, tPoll);
+    const c = await confirmMismatch(obs);
     if (c.overBudget) return budgetGone(now());
     if (state.unverifiedStreak >= cfg.unverifiedLimit) return unreachable();
     if (c.rollback) return rollbackFinish(obs, tPoll, c.confirmations);

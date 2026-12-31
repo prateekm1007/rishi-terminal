@@ -82,8 +82,10 @@ describe("ecs-deploy-hygiene — founder order 2026-12-31 item 3", () => {
   });
 
   it("2. the update-service call pins the image by immutable digest", () => {
-    // the digest is captured from ECR after the push …
-    expect(DEPLOY_WF).toMatch(/aws ecr describe-images/);
+    // the digest comes from buildx's own metadata file (no ecr:DescribeImages
+    // IAM needed — the deploy role does not hold that action; run 52984303940)
+    expect(DEPLOY_WF).toContain("--metadata-file");
+    expect(DEPLOY_WF).toContain('."containerimage.digest"');
     expect(DEPLOY_WF).toContain("IMAGE_DIGEST");
     // … validated fail-closed, then the service image is repository@digest
     expect(DEPLOY_WF).toContain('digest.startswith("sha256:")');

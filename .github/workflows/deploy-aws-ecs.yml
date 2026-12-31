@@ -88,6 +88,11 @@ jobs:
           # so the update-service step can pin by digest — a mutable tag can
           # be re-pushed under the same name; a digest cannot. The tags stay
           # for humans; the service never references them again.
+          # Digest source: buildx's OWN --metadata-file (the pushed manifest
+          # list digest) — first production run 52984303940 proved the deploy
+          # role holds NO ecr:DescribeImages (AccessDenied), so the digest is
+          # taken from the build result, not from an ECR describe call; no new
+          # IAM is required.
           docker buildx build \
             --build-arg NEXT_PUBLIC_SUPABASE_URL="${{ vars.NEXT_PUBLIC_SUPABASE_URL }}" \
             --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}" \
@@ -96,14 +101,12 @@ jobs:
             --cache-to type=gha,mode=max \
             -t "$ECR_REGISTRY/$ECR_REPOSITORY:ecs-${IMAGE_TAG:0:12}" \
             -t "$ECR_REGISTRY/$ECR_REPOSITORY:latest" \
-            --push .
-          DIGEST="$(aws ecr describe-images \
-            --repository-name "$ECR_REPOSITORY" \
-            --image-ids imageTag="ecs-${IMAGE_TAG:0:12}" \
-            --query 'imageDetails[0].imageDigest' --output text)"
+            --push \
+            --metadata-file /tmp/buildx-metadata.json .
+          DIGEST="$(jq -r '."containerimage.digest"' /tmp/buildx-metadata.json)"
           case "$DIGEST" in
             sha256:*) ;;
-            *) echo "no immutable sha256 digest resolved for ecs-${IMAGE_TAG:0:12} (got: $DIGEST)" >&2; exit 1 ;;
+            *) echo "no immutable sha256 digest in buildx metadata for ecs-${IMAGE_TAG:0:12} (got: $DIGEST)" >&2; exit 1 ;;
           esac
           echo "IMAGE_DIGEST=$DIGEST" >> "$GITHUB_ENV"
 

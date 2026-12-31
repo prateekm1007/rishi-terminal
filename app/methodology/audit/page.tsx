@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 
 import { AUDIT_ITEMS, auditCounts } from '@/components/v81/auditItems';
 import { routeMetadata } from '@/lib/seo/routeMetadata';
@@ -7,11 +8,16 @@ import { routeMetadata } from '@/lib/seo/routeMetadata';
  * Full Audit — INTERNAL tooling, v8.7 Master Implementation Spec §07:
  * "Keep competitor research & QA evidence strictly internal — never ship
  * inside customer-facing production interface." The list is no longer a
- * button in the shell (PR for token v81-phase4-shell); it stays reachable
- * by URL for QA, like the rest of /methodology, and is kept out of the
- * search index. The 26 items and their earned statuses are the SAME
- * module the former drawer rendered (components/v81/auditItems.ts) —
- * nothing was deleted.
+ * button in the shell (PR for token v81-phase4-shell), and the 26 items
+ * and their earned statuses are the SAME module the former drawer
+ * rendered (components/v81/auditItems.ts) — nothing was deleted.
+ *
+ * AUDIT 2027-01-01 (P0-2, founder order "remove/gate"): reachable-by-URL
+ * WAS the exposure — production served this register at 200 (live check
+ * 2026-12-31T20:26Z) while §07 says internal tooling never ships on the
+ * customer surface. The page now fails closed exactly like
+ * /evidence-fixtures: it renders only when AUDIT_REGISTER_ENABLED=1 (a
+ * QA build); production 404s. QA keeps the register on a gated build.
  */
 export const metadata = {
   ...routeMetadata({
@@ -30,6 +36,10 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 export default function FullAuditPage() {
+  // AUDIT 2027-01-01 (P0-2): fail closed off production (v8.7 §07) — the
+  // fixtures-route pattern. Only a QA build (AUDIT_REGISTER_ENABLED=1)
+  // renders the register; production is a 404, never a partial state.
+  if (process.env.AUDIT_REGISTER_ENABLED !== "1") notFound();
   const c = auditCounts();
   return (
     <main className="page-bg v81">

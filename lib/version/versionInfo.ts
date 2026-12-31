@@ -29,6 +29,12 @@ export type VersionInfo = {
 };
 
 const SHA_VARS = [
+  // APP_GIT_COMMIT_SHA is the host-neutral name the ECS deploy workflow
+  // writes (renamed 2026-12-31, founder order item 3 — "shaSource":
+  // "VERCEL_GIT_COMMIT_SHA" on "host": "aws-ecs" confused every reader).
+  // VERCEL_GIT_COMMIT_SHA stays as the FALLBACK so the Vercel backup —
+  // which injects its own variable natively — still reports its SHA.
+  "APP_GIT_COMMIT_SHA",
   "VERCEL_GIT_COMMIT_SHA",
   "NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA",
   "GIT_COMMIT_SHA",

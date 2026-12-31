@@ -4,11 +4,13 @@
 #   - Repository variables for public build args (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY)
 name: deploy-aws-ecs
 
-# Production path filter (audit 2026-12-30, FD-34). Before this, EVERY push to
-# main built an image and rolled the service — the docs-only merges #669
-# (06:11Z) and #666 (06:41Z) each rolled ECS — while the C8 cadence gate exempts
-# exactly those merges because "the ignored build step skips them". That was a
-# Vercel-era premise. The list below equals ECS_DEPLOY_PATHS in
+# Production path filter (audit 2026-12-30, FD-34; !test/** added 2026-12-31,
+# founder order item 3). Before this, EVERY push to main built an image and
+# rolled the service — the docs-only merges #669 (06:11Z) and #666 (06:41Z)
+# each rolled ECS — and after the FD-34 fix the TEST-ONLY merges #708
+# (07:23:55Z, run 52923078907) and #710 (08:43:55Z, run 52933556205) still
+# each built an image and rolled production ECS, because test/** was never in
+# the skip scope. The list below equals ECS_DEPLOY_PATHS in
 # scripts/ci/deployEcsPaths.mjs (enforced by workflowLint on every CI run); it
 # mirrors the C8 deploy-skip scope with one deliberate difference:
 # docs/methodology/** still deploys, because the Dockerfile bakes those files
@@ -27,15 +29,21 @@ on:
       - "!scripts/ci/**"
       - "!artifacts/**"
       - "!.github/**"
+      - "!test/**"
   workflow_dispatch: {}
 
-# P0 rollout-safety (audit 2026-12-31): serialize production deploys.
+# P0 rollout-safety (audit 2026-12-31): serialize ECS SERVICE updates.
 # Overlapping pushes/dispatches QUEUE — they must never race
 # update-express-gateway-service, because two near-simultaneous updates mimic
 # the canary auto-rollback the verifier watches for. cancel-in-progress is
 # false: a live rollout is never cancelled mid-flight.
+# The group is `ecs-service-update`, SHARED with sync-ecs-runtime-env.yml
+# (#709): a deploy and a manual env sync update the same primaryContainer, so
+# they serialize with EACH OTHER, not just deploy-with-deploy — the loser of
+# an interleaved pair would describe the pre-update container and write it
+# back, silently reverting the winner's image or env.
 concurrency:
-  group: deploy-aws-ecs
+  group: ecs-service-update
   cancel-in-progress: false
 
 permissions:
@@ -74,14 +82,30 @@ jobs:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           IMAGE_TAG: ${{ github.sha }}
         run: |
-          docker build \
+          # Founder order 2026-12-31 item 3 (pipeline P1 #4): buildx + the
+          # GitHub Actions layer cache instead of a cold docker build every
+          # time, and capture the IMMUTABLE sha256 digest of the pushed image
+          # so the update-service step can pin by digest — a mutable tag can
+          # be re-pushed under the same name; a digest cannot. The tags stay
+          # for humans; the service never references them again.
+          docker buildx build \
             --build-arg NEXT_PUBLIC_SUPABASE_URL="${{ vars.NEXT_PUBLIC_SUPABASE_URL }}" \
             --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}" \
             --build-arg NEXT_PUBLIC_BASE_URL="${{ env.NEXT_PUBLIC_BASE_URL }}" \
+            --cache-from type=gha \
+            --cache-to type=gha,mode=max \
             -t "$ECR_REGISTRY/$ECR_REPOSITORY:ecs-${IMAGE_TAG:0:12}" \
-            -t "$ECR_REGISTRY/$ECR_REPOSITORY:latest" .
-          docker push "$ECR_REGISTRY/$ECR_REPOSITORY:ecs-${IMAGE_TAG:0:12}"
-          docker push "$ECR_REGISTRY/$ECR_REPOSITORY:latest"
+            -t "$ECR_REGISTRY/$ECR_REPOSITORY:latest" \
+            --push .
+          DIGEST="$(aws ecr describe-images \
+            --repository-name "$ECR_REPOSITORY" \
+            --image-ids imageTag="ecs-${IMAGE_TAG:0:12}" \
+            --query 'imageDetails[0].imageDigest' --output text)"
+          case "$DIGEST" in
+            sha256:*) ;;
+            *) echo "no immutable sha256 digest resolved for ecs-${IMAGE_TAG:0:12} (got: $DIGEST)" >&2; exit 1 ;;
+          esac
+          echo "IMAGE_DIGEST=$DIGEST" >> "$GITHUB_ENV"
 
       - name: Update ECS Express Mode service (preserve env & Secrets Manager refs)
         env:
@@ -94,7 +118,16 @@ jobs:
           service_arn = os.environ["ECS_SERVICE_ARN"]
           region = os.environ["AWS_REGION"]
           sha = os.environ["IMAGE_TAG"]
-          image = f"{os.environ['ECR_REGISTRY']}/{os.environ['ECR_REPOSITORY']}:ecs-{sha[:12]}"
+          # Founder order 2026-12-31 item 3: pin the image by its immutable
+          # digest — never by a mutable tag. Fail closed when the digest was
+          # not captured (the build step guards this too).
+          digest = os.environ.get("IMAGE_DIGEST", "").strip()
+          if not digest.startswith("sha256:"):
+              raise SystemExit(
+                  "deploy-aws-ecs: no immutable sha256 digest captured for this build — "
+                  "refusing to pin a mutable tag (founder order 2026-12-31, pipeline P1 #4)"
+              )
+          image = f"{os.environ['ECR_REGISTRY']}/{os.environ['ECR_REPOSITORY']}@{digest}"
 
           out = subprocess.check_output([
               "aws", "ecs", "describe-express-gateway-service",
@@ -112,8 +145,14 @@ jobs:
           pc = configs[0]["primaryContainer"]
           pc["image"] = image
 
-          env_list = [e for e in pc.get("environment", []) if e.get("name") != "VERCEL_GIT_COMMIT_SHA"]
-          env_list.append({"name": "VERCEL_GIT_COMMIT_SHA", "value": sha})
+          # Founder order 2026-12-31 item 3: the ECS deploy writes the commit
+          # SHA under the host-neutral name APP_GIT_COMMIT_SHA (the old
+          # Vercel-named var confused /api/version's shaSource on the aws-ecs
+          # host). The legacy name is dropped from the container on write;
+          # lib/version/versionInfo.ts keeps VERCEL_GIT_COMMIT_SHA as a
+          # FALLBACK so the Vercel backup still reports its SHA.
+          env_list = [e for e in pc.get("environment", []) if e.get("name") not in ("VERCEL_GIT_COMMIT_SHA", "APP_GIT_COMMIT_SHA")]
+          env_list.append({"name": "APP_GIT_COMMIT_SHA", "value": sha})
           pc["environment"] = env_list
 
           with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as tf:

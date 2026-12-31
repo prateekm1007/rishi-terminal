@@ -21,11 +21,12 @@
 #      the change-set rules below still apply.
 #   3. Production, docs-only ranges: skip when EVERY changed path since the
 #      deployment base is inside docs/**, matches *.md at any depth, or is
-#      inside scripts/ci/**, artifacts/** or .github/** (Z1 adds artifacts
-#      — PR #115 built because of evidence JSON files; 2026-12-27 adds
-#      .github/** — a workflow-only merge does not change the deployed
+#      inside scripts/ci/**, artifacts/**, .github/** or test/** (Z1 adds
+#      artifacts — PR #115 built because of evidence JSON files; 2026-12-27
+#      adds .github/** — a workflow-only merge does not change the deployed
 #      bundle, and rebuilding for it burns the same Hobby quota rule 3
-#      exists to protect).
+#      exists to protect; 2026-12-31 adds test/** — founder order item 3,
+#      the same skip scope as the ECS deploy paths and the C8 cadence gate).
 #   4. Production diff base (Z1, fixes the multi-commit defect): diff
 #      against VERCEL_GIT_PREVIOUS_SHA when present and reachable, else
 #      HEAD^. The HEAD^ fallback mis-served multi-commit pushes whose last
@@ -103,9 +104,10 @@ else
   fi
 fi
 
-# 3. Docs-only range check (Z1 adds artifacts/** to the skip scope).
-if git diff --quiet "${BASE}" HEAD -- . ':!docs' ':!*.md' ':!scripts/ci' ':!artifacts' ':!.github'; then
-  echo "vercel-ignore: only docs/**, *.md, scripts/ci/**, artifacts/** or .github/** changed — skipping deployment." >&2
+# 3. Docs-only range check (Z1 adds artifacts/** to the skip scope;
+#    2026-12-31 adds test/**, founder order item 3).
+if git diff --quiet "${BASE}" HEAD -- . ':!docs' ':!*.md' ':!scripts/ci' ':!artifacts' ':!.github' ':!test'; then
+  echo "vercel-ignore: only docs/**, *.md, scripts/ci/**, artifacts/**, .github/** or test/** changed — skipping deployment." >&2
   exit 0
 fi
 

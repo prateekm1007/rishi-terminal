@@ -15,9 +15,12 @@
 # Bearer-gated and logs the forced flag.
 #
 # Configurable target host: repository variable RISHI_BASE_URL (the AWS ECS
-# URL since the cutover; the Vercel fallback below only applies when the
-# variable is unset). QUOTES_WARM_SECRET and CRON_SECRET in GitHub Actions
-# must match the target host's runtime values or the legs fail auth.
+# URL since the cutover). The DEFAULT below is the canonical FD-34 ECS origin
+# — never the demoted Vercel host (founder order 2026-12-31 item 3: if the
+# variable ever clears, a manual warm run must still hit the ECS service; the
+# 2026-12-31 lane incident showed where a Vercel default lands). QUOTES_WARM_
+# SECRET and CRON_SECRET in GitHub Actions must match the target host's
+# runtime values or the legs fail auth.
 
 name: quotes-warm
 
@@ -44,7 +47,7 @@ jobs:
   warm:
     runs-on: ubuntu-latest
     env:
-      BASE_URL: ${{ vars.RISHI_BASE_URL || 'https://rishi-terminal.vercel.app' }}
+      BASE_URL: ${{ vars.RISHI_BASE_URL || 'https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws' }}
     steps:
       - name: Index strip ingest (NIFTY 50 / SENSEX — INDEXSTRIP, FD-32)
         # Non-fatal by design: a missing/failed leg renders the strip's

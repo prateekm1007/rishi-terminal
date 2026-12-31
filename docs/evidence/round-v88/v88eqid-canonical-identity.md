@@ -107,7 +107,11 @@ audit's RRVL finding tightened the name rule; see §E.
 3. The proxy's empty-body 404 for unknown `/stock/<symbol>` (browser
    download) and the Peer Comparison self-anchor row are **separate narrow
    PRs** (`v88nf404`, `v88peer`) — not bundled here.
-4. 75 identity rows await curation; this is disclosed per row, not hidden.
+4. **80** identity rows are UNRESOLVED and await curation (the first attempt's
+   `75 unresolved / 48 name` counts were superseded by the strict full-token
+   name-containment rule plus the single-acronym-token guard; the current,
+   single source of truth is **772 OFFICIAL · 3 ALIAS · 43 NAME · 80
+   UNRESOLVED = 898**). Every unresolved row is disclosed individually.
 
 ## B. Evidence
 
@@ -219,8 +223,9 @@ table contains only public exchange reference data.
 - Risk: low — additive server fields + one presentational card + generated
   static JSON; no migration, no new env, no workflow change, no dependency.
 - Known defects / dependencies: BSE registry connection (external data
-  decision), 75 unresolved identities (curation), proxy empty 404 and peer
-  self-anchor (separate PRs), C38–C41 production certification unchanged.
+  decision), 80 unresolved identities (curation; current audited count), proxy
+  empty 404 and peer self-anchor (separate PRs), C38–C41 production
+  certification unchanged.
 - Rollback: revert the single PR merge. No schema/data migration to reverse;
   remove the generated JSON and the five bundle fields (additive only).
 
@@ -229,10 +234,12 @@ table contains only public exchange reference data.
 The evidence above is what was executed and observed on this branch and on
 the pre-change live deployment. It establishes the identity slice and its
 regression coverage; it does **not** establish full Phase 1 completion
-(research sections, BSE registry, 75-row curation remain), Phase 2/3,
+(research sections, BSE registry, 80-row identity curation remain), Phase 2/3,
 independent audit approval, or C38–C41 production readiness. CI and the
 independent Auditor lane remain the acceptance gates; the Builder does not
-self-certify.
+self-certify. (Counts in this declaration were corrected to the audited
+772/3/43/80; the earlier 75/48 figures describe only the superseded first
+commit.)
 
 ## E. Correction round — independent audit FAIL (B1) + first-CI CLS failure, fixed
 

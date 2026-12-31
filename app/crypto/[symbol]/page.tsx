@@ -22,8 +22,12 @@ export async function generateMetadata({ params }: { params: Promise<{ symbol: s
   if (!asset) {
     return { title: 'Crypto asset not found | Rishi Terminal' };
   }
-  const title = `${asset.name} (${asset.symbol}) — 3 crypto Rishi consensus | Rishi Terminal`;
-  const description = `${asset.name} (${asset.symbol}) through three crypto Rishi lenses — heuristic reference scores, reference price and on-chain analytics, labelled per field.`;
+  // Task crypto-meta-title (2026-12-31): the heading's count is runtime data
+  // (rishiScores.length — verdicts actually produced, 2 for BTC on 2026-12-31
+  // while this title said 3), and metadata cannot know it. The title and
+  // description state no count; the page's own heading keeps the live number.
+  const title = `${asset.name} (${asset.symbol}) — crypto Rishi consensus | Rishi Terminal`;
+  const description = `${asset.name} (${asset.symbol}) through the crypto Rishi lenses — heuristic reference scores, reference price and on-chain analytics, labelled per field.`;
   const url = `${SITE_URL}/crypto/${asset.symbol}`;
   return {
     title,

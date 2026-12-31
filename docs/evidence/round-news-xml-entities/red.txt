@@ -1,0 +1,7 @@
+$ # RED — final test file against main's server.ts (edits stashed)
+$ git stash push -q lib/news/server.ts && npx vitest run test/newsXmlEntities.test.ts
+ FAIL  test/newsXmlEntities.test.ts [ test/newsXmlEntities.test.ts ]
+ Test Files  1 failed (1)
+      Tests  no tests
+exit=1
+$ git stash pop -q

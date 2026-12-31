@@ -1,0 +1,25 @@
+== RED (main f8f65a06, before the fix) ==
+     × the tab union is EXACTLY the locked six 6ms
+     × /pulse defaults to OVERVIEW — the page, the URL sync, and the shell strip agree 1ms
+     × the tab pills carry aria-current and drive the URL (?tab= sync — the stuck-Evidence bug) 6ms
+     × the shell sub-tab strip is the SAME six — no 12-entry fragmentation 6ms
+     × zero Economy Plus branding on the pulse surfaces; /pulse/markets redirects into Global 1ms
+     × A/D Ratio (adv ÷ dec) and Advance Share (adv ÷ total) are distinct, labeled metrics 1ms
+     × the sector advance/decline count EXCLUDES the NIFTY 50 benchmark 1ms
+     × the A/D figure rides the ONE face from #742 — never a second formula 1ms
+     × the rotation map is honestly SIMULATED — badge + derivation caption 1ms
+     × the sortable sector table separates the NIFTY 50 benchmark row from the 10 sector rows 1ms
+     × crypto 24H volume is disambiguated: whole-market vs the listed subset 1ms
+     × forex carries the non-simultaneous print disclosure 0ms
+     × macro splits World Bank annuals (ANNUAL OK) from the withdrawn high-frequency rows 0ms
+     × the India 10Y observation rides the STALE state — never a CACHED claim past the cache window 0ms
+     × the evidence tab carries the 6-state freshness vocabulary and the zero-fabricated-win-rates manifesto 0ms
+     × the pulse scope carries the locked palette (light + dark) and the three locked typefaces 4ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+== GREEN (fix/pulse-six-tab @ ef0e6982) ==
+  pulse neighborhood: 87/87 (10 files)
+  full vitest battery: exit 0 (run bat6cgnuh)
+  lint:ratchet: 213 <= baseline 217
+  tsc --noEmit: 0 errors
+  PROVENANCE.md: regenerated (/pulse/markets sourced -> none — it is a redirect)

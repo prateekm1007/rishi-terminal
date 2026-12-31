@@ -64,14 +64,7 @@ export default async function CommodityPage({ params }: PageProps) {
       {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
           modules, which stay mounted below inside the OPEN "Pro details"
           disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}
-      {/* story-snapshot (v8.8.4): the commodity bundle exists only CLIENT-side —
-          CommodityWorkspace fetches GET /api/commodity-detail/<SYMBOL>, exactly
-          one request per interval. This page holds no observation at SSR (the
-          registry rows carry reference values, not observations — C35), so it
-          hands the Story null rather than a second fetch: the Story shows its
-          honest not-observed state for this instrument until the page can pass
-          the workspace's own bundle down. */}
-      <StorybookIsland asset="commodities" symbol={commodity.symbol} name={commodity.name} unit={commodity.unit} aliases={[commodity.name]} initialDetailBundle={null} />
+      <StorybookIsland asset="commodities" symbol={commodity.symbol} name={commodity.name} unit={commodity.unit} aliases={[commodity.name]} />
       <ProDetails>
       <CommodityDetailClient key={commodity.symbol} commodity={commodity} instrument={instrument ?? undefined} />
       </ProDetails>

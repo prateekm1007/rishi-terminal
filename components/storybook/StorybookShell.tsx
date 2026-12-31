@@ -18,8 +18,8 @@ import { observedPrice, presentationState } from '@/lib/pricePresentation';
 import { formatUsdCompact } from '@/lib/format';
 import { CRYPTO_ONCHAIN } from '@/data/crypto';
 import {
-  ASSET_ACCENTS, COMPARATIVE, DEFAULT_TIMEFRAME, DOCK_PERSONAS, LIVE_SYMBOLS,
-  defaultPersonaId, isStorybookTimeframe,
+  ASSET_ACCENTS, DEFAULT_TIMEFRAME, DOCK_PERSONAS, LIVE_SYMBOLS,
+  comparativeFor, defaultPersonaId, isStorybookTimeframe,
   type StorybookAsset, type StorybookTimeframe,
 } from '@/lib/storybook/assetConfig';
 import { MAX_MESSAGE_CHARS } from '@/lib/storybook/askRishi';
@@ -104,7 +104,11 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
   const live = useLivePrices(liveSymbols, 60_000, initialPrices ?? undefined);
   const chart = usePriceHistory(symbol, tf);
   const facts1y = usePriceHistory(symbol, '1Y');
-  const compare = usePriceHistory(COMPARATIVE[asset].symbol, tf);
+  // C34 (bond-in10ys-stale-and-fields): the comparative derives from the
+  // PAGE (the other 10Y sovereign), not the class table alone — /bonds/IN10YS
+  // compares against the US 10Y Treasury yield, never against itself.
+  const comparative = comparativeFor(asset, symbol);
+  const compare = usePriceHistory(comparative.symbol, tf);
   const peerList = useMemo(() => (asset === 'stocks' ? [...peerSymbols] : []), [asset, peerSymbols]);
   const fund = useFundamentals(asset === 'stocks' ? symbol : '');
   const bulk = useBulkFundamentals(peerList);
@@ -182,7 +186,20 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
   const curve: Curve = asset === 'bonds'
     ? ['US2Y', 'US5Y', 'US10Y', 'US30Y'].map((key) => { const live = obs(key); const m = live === null ? macroYield(key) : null; return { tenor: key.slice(2), years: tenorYears[key.slice(2)] ?? null, yieldPct: live ?? m?.value ?? null }; })
     : [];
-  const in10y = asset === 'bonds' ? (obs('IN10YS') ?? n(rec(macro?.india10yPct)?.value)) : null;
+  // C36 (bond-in10ys-stale-and-fields): ONE observation for the IN 10Y
+  // field. The number comes from the live batch entry, and the as-of
+  // printed beside it is THAT SAME entry's disclosed observation period
+  // (the wire's `lastUpdated` carries the FRED series period for cached
+  // replays — corrective gate 3). The live defect printed the entry's
+  // 6.84 (observed 2026-08-01) beside the macro row's 2026-11-01 date.
+  // The macro fallback stays for the empty-entry case, value and date
+  // together.
+  const in10yEntry = asset === 'bonds' ? px('IN10YS') : null;
+  const in10yObserved = in10yEntry !== null ? observedPrice(in10yEntry) : null;
+  const in10y = asset === 'bonds' ? (in10yObserved ?? n(rec(macro?.india10yPct)?.value)) : null;
+  const in10yAsOf = in10yObserved !== null
+    ? (typeof in10yEntry?.lastUpdated === 'string' && in10yEntry.lastUpdated ? in10yEntry.lastUpdated.slice(0, 10) : null)
+    : s(rec(macro?.india10yPct)?.asOf);
   const y10 = curve.find((p) => p.tenor === '10Y')?.yieldPct ?? null;
   const y2 = curve.find((p) => p.tenor === '2Y')?.yieldPct ?? null;
   const slope = asset === 'bonds' ? gapPts(y10, y2) : null;
@@ -284,7 +301,7 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
         kpi('US 5Y', curve[1]?.yieldPct === null || curve[1] === undefined ? '—' : String(curve[1].yieldPct), '%', null, curve[1]?.yieldPct != null),
         kpi('US 10Y', y10 === null ? '—' : y10.toFixed(2), '%', null, y10 !== null),
         kpi('US 30Y', curve[3]?.yieldPct == null ? '—' : curve[3].yieldPct?.toFixed(2) ?? '—', '%', null, curve[3]?.yieldPct != null),
-        kpi('IN 10Y', in10y === null ? '—' : in10y.toFixed(2), '%', null, in10y !== null),
+        kpi('IN 10Y', in10y === null ? '—' : in10y.toFixed(2), '%', in10yObserved !== null && in10yEntry?.lastUpdated ? Date.parse(in10yEntry.lastUpdated) : null, in10y !== null),
       ];
     }
   })();
@@ -353,7 +370,7 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
     extras = (
       <div className="sb-pro-modules">
         <GlobalYields tr={tr} rows={[
-          { label: 'IN 10Y', value: in10y, asOf: s(rec(macro?.india10yPct)?.asOf) },
+          { label: 'IN 10Y', value: in10y, asOf: in10yAsOf },
           macroRow('US 10Y', 'US10Y'), { label: 'UK 10Y', value: null, asOf: null }, { label: 'DE 10Y', value: null, asOf: null },
           { label: 'JP 10Y', value: null, asOf: null }, { label: 'CN 10Y', value: null, asOf: null },
         ]} />
@@ -421,7 +438,7 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
             ) : (
               <ProMode
                 asset={asset} symbol={symbol} name={name} tr={tr} accent={accent} kpis={kpis}
-                compare={{ label: COMPARATIVE[asset].label, note: COMPARATIVE[asset].note, points: compare.points, loading: compare.loading, error: compare.error !== null }}
+                compare={{ label: comparative.label, note: comparative.note, points: compare.points, loading: compare.loading, error: compare.error !== null }}
                 selfPoints={chart.points} feed={{ items: shownFeed, filter: feedFilter, onFilter: setFeedFilter }}
                 extras={extras} evidenceNote={evidenceNote} onHandoff={askRishiWithContext}
               />

@@ -40,7 +40,15 @@ export async function fetchStoredFredYield(
       .select(ROW_COLS)
       .eq("feed_id", "fred-csv-yields")
       .eq("symbol", seriesId)
-      .order("fetched_at", { ascending: false })
+      // C36 (bond-in10ys-stale-and-fields): order by the OBSERVATION period,
+      // not fetched_at. One ingest run writes every kept point of a series
+      // with the same fetched_at, so a fetched_at sort breaks its ties
+      // arbitrarily and the bond tile served the 2026-08-01 row while the
+      // macro card (liveMacroFromRows → latestFor, max period) read the
+      // 2026-11-01 row — two snapshots of one field on one page. The latest
+      // PERIOD is the one canonical observation; the macro path already
+      // picks exactly that.
+      .order("period", { ascending: false })
       .limit(1);
     if (error || !data || data.length === 0) return null;
     const v = finiteValue(data[0].value);

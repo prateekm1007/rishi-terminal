@@ -1,0 +1,54 @@
+$ # GREEN — the same test file on the fixed tree
+$ npx vitest run test/bondIn10ysStaleFields.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/work/bond-in10ys
+
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  06:12:36
+   Duration  278ms (transform 61%, import 27%, tests 5%, worker 4%, setup 3%)
+
+exit=0
+
+$ # Full battery (C5 — raw outputs on the fixed tree)
+$ npx vitest run   # full suite
+ Test Files  416 passed (416)
+      Tests  4549 passed (4549)
+VITEST_FULL_EXIT=0
+
+$ npx tsc --noEmit
+exit=0
+
+$ npm run lint:ratchet
+ESLint ratchet: 0 errors, 217 warnings (total 217)
+Baseline: 217
+Ratchet holds. Reduce the count to lower the bar.
+exit=0
+
+$ npm run validate:encoding
+
+✅ Encoding validation passed — no mojibake detected
+exit=0
+
+$ npx tsx scripts/provenanceAudit.ts
+provenanceAudit (P0-05): 38 pages
+  seed: 6 · sourced: 14 · static-editorial: 0 · none: 18
+  docs/PROVENANCE.md written
+exit=0 (docs/PROVENANCE.md diff empty — no drift)
+
+$ git diff --stat docs/PROVENANCE.md
+drift-lines=0
+
+$ node scripts/ci/branchCheck.mjs --base origin/fix/bond-ytm-dedupe fix/bond-in10ys-stale-and-fields   # C7B audit of THIS PR's commits
+branch-check: PASS (fix/bond-in10ys-stale-and-fields) — 1 token(s) [bond-in10ys-stale-and-fields], 1 commit(s) audited against 9dca5fbfe892
+exit=0
+
+$ node scripts/ci/branchCheck.mjs fix/bond-in10ys-stale-and-fields   # default base (merge-base with origin/main) — the stacked-range C7B transient until #727 merges, see test/c7b.stackedBranchCheck.test.ts
+branch-check: FAIL (fix/bond-in10ys-stale-and-fields)
+  ✗ multiple task tokens in one branch: bond-in10ys-stale-and-fields, bond-ytm-dedupe — one item, one PR, one branch (C7)
+  ✗ branch 'fix/bond-in10ys-stale-and-fields' does not carry commit token 'bond-ytm-dedupe' (normalized 'bondytmdedupe' not found in 'fixbondin10ysstaleandfields') — B-25: assert the branch name before committing
+exit=0

@@ -1,0 +1,2682 @@
+$ # RED — fail-first (C5): the final test file against the un-fixed tree
+$ # (branch fix/bond-in10ys-stale-and-fields at 9dca5fbf, working tree otherwise clean)
+$ npx vitest run test/bondIn10ysStaleFields.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/work/bond-in10ys
+
+ ❯ test/bondIn10ysStaleFields.test.ts (16 tests | 14 failed) 44ms
+   ❯ bond yield staleness (C35) — a five-month-old observation is STALE, never CACHED (4)
+     × the 2026-08-01 observation on the 2026-12-31 page is STALE and still shows its number 7ms
+     × the boundary is the monthly release cycle: 60 days is a replay, 61 days is stale 1ms
+     × bites: once the observation has aged out, no state is called CACHED and no headline claims a fresh replay 1ms
+   ❯ one canonical observation (C36) — the latest stored period serves, not an arbitrary tie (2)
+     × the 2026-11-01 row wins when one ingest run wrote both rows at the same fetched_at 3ms
+     × a later-fetched older period never beats a newer observation period 1ms
+   ❯ comparative identity (C34) — IN10YS is the India 10Y G-Sec yield (2)
+     × the bonds comparative is the US 10Y Treasury, never the page itself 4ms
+     × comparativeFor: the India 10Y compares against the US 10Y and vice versa 1ms
+   ❯ BondDetailClient — risk notice, staleness inputs and per-field Unavailable whys (5)
+     × the yield presentation carries the never-risk-free notice 6ms
+     × the observation time and the display clock feed the presentation 6ms
+     × every unobserved metric states why — never an invented number 3ms
+     × the ±100 bps rate-shock table is unavailable with its reason 2ms
+     × credit quality is the registry identity, not a CRA rating 2ms
+   ❯ Story/Pro coherence (C36) — one observation for the IN 10Y field (2)
+     × the shell binds the IN 10Y value and its as-of to the same entry 2ms
+     × the bond page hands the client the regeneration clock 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/bondIn10ysStaleFields.test.ts > bond yield staleness (C35) — a five-month-old observation is STALE, never CACHED > the 2026-08-01 observation on the 2026-12-31 page is STALE and still shows its number
+AssertionError: expected 'CACHED' to be 'STALE' // Object.is equality
+
+Expected: "STALE"
+Received: "CACHED"
+
+ ❯ test/bondIn10ysStaleFields.test.ts:41:24
+     39|   it('the 2026-08-01 observation on the 2026-12-31 page is STALE and s…
+     40|     const p = bondQuotePresentation('cached', 6.84, '2026-08-01T00:00:…
+     41|     expect(p.ytmState).toBe('STALE');
+       |                        ^
+     42|     expect(p.headline).toBe('STALE YIELD');
+     43|     expect(p.chipLabel).toBe('STALE');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  test/bondIn10ysStaleFields.test.ts > bond yield staleness (C35) — a five-month-old observation is STALE, never CACHED > the boundary is the monthly release cycle: 60 days is a replay, 61 days is stale
+AssertionError: expected 'CACHED' to be 'STALE' // Object.is equality
+
+Expected: "STALE"
+Received: "CACHED"
+
+ ❯ test/bondIn10ysStaleFields.test.ts:50:93
+     48|   it('the boundary is the monthly release cycle: 60 days is a replay, …
+     49|     expect(bondQuotePresentation('cached', 7.28, '2026-11-01T00:00:00.…
+     50|     expect(bondQuotePresentation('cached', 7.28, '2026-10-31T00:00:00.…
+       |                                                                                             ^
+     51|     expect(bondQuotePresentation('cached', 6.9, '2026-12-01T00:00:00.0…
+     52|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  test/bondIn10ysStaleFields.test.ts > bond yield staleness (C35) — a five-month-old observation is STALE, never CACHED > bites: once the observation has aged out, no state is called CACHED and no headline claims a fresh replay
+AssertionError: expected 'CACHED' not to be 'CACHED' // Object.is equality
+ ❯ test/bondIn10ysStaleFields.test.ts:66:30
+     64|     for (const iso of ['2026-08-01T00:00:00.000Z', '2026-01-01T00:00:0…
+     65|       const p = bondQuotePresentation('cached', 6.84, iso, NOW);
+     66|       expect(p.ytmState).not.toBe('CACHED');
+       |                              ^
+     67|       expect(p.headline).not.toBe('LAST OBSERVED YIELD');
+     68|       expect(p.chipLabel).toBe('STALE');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  test/bondIn10ysStaleFields.test.ts > one canonical observation (C36) — the latest stored period serves, not an arbitrary tie > the 2026-11-01 row wins when one ingest run wrote both rows at the same fetched_at
+AssertionError: expected { value: 6.84, …(1) } to deeply equal { value: 7.28, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "observedAt": "2026-11-01T00:00:00.000Z",
+-   "value": 7.28,
++   "observedAt": "2026-08-01T00:00:00.000Z",
++   "value": 6.84,
+  }
+
+ ❯ test/bondIn10ysStaleFields.test.ts:119:15
+    117|       sortingDb([row('2026-08-01', 6.84), row('2026-11-01', 7.28)]) as…
+    118|     );
+    119|     expect(y).toEqual({ value: 7.28, observedAt: '2026-11-01T00:00:00.…
+       |               ^
+    120|   });
+    121|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  test/bondIn10ysStaleFields.test.ts > one canonical observation (C36) — the latest stored period serves, not an arbitrary tie > a later-fetched older period never beats a newer observation period
+AssertionError: expected 6.84 to be 7.28 // Object.is equality
+
+- Expected
++ Received
+
+- 7.28
++ 6.84
+
+ ❯ test/bondIn10ysStaleFields.test.ts:126:22
+    124|     const newer = { ...row('2026-11-01', 7.28), fetched_at: '2026-12-2…
+    125|     const y = await fetchStoredFredYield('INDIRLTLT01STM', sortingDb([…
+    126|     expect(y?.value).toBe(7.28);
+       |                      ^
+    127|   });
+    128| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  test/bondIn10ysStaleFields.test.ts > comparative identity (C34) — IN10YS is the India 10Y G-Sec yield > the bonds comparative is the US 10Y Treasury, never the page itself
+AssertionError: expected { label: 'IN 10Y', …(2) } to match object { label: 'US 10Y', symbol: 'US10Y' }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "label": "US 10Y",
+-   "symbol": "US10Y",
++   "label": "IN 10Y",
++   "symbol": "IN10YS",
+  }
+
+ ❯ test/bondIn10ysStaleFields.test.ts:132:31
+    130| describe('comparative identity (C34) — IN10YS is the India 10Y G-Sec y…
+    131|   it('the bonds comparative is the US 10Y Treasury, never the page its…
+    132|     expect(COMPARATIVE.bonds).toMatchObject({ label: 'US 10Y', symbol:…
+       |                               ^
+    133|     expect(COMPARATIVE.bonds.note).toContain('India 10Y G-Sec yield vs…
+    134|     expect(COMPARATIVE.bonds.note).not.toMatch(/US vs IN/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  test/bondIn10ysStaleFields.test.ts > comparative identity (C34) — IN10YS is the India 10Y G-Sec yield > comparativeFor: the India 10Y compares against the US 10Y and vice versa
+AssertionError: comparativeFor exists: expected undefined to be type of 'function'
+
+Expected: "function"
+Received: "undefined"
+
+ ❯ test/bondIn10ysStaleFields.test.ts:141:41
+    139|       comparativeFor?: (asset: string, symbol: string) => { label: str…
+    140|     }).comparativeFor;
+    141|     expect(fn, 'comparativeFor exists').toBeTypeOf('function');
+       |                                         ^
+    142|     const in10 = fn!('bonds', 'IN10YS');
+    143|     expect(in10.symbol).toBe('US10Y');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  test/bondIn10ysStaleFields.test.ts > BondDetailClient — risk notice, staleness inputs and per-field Unavailable whys > the yield presentation carries the never-risk-free notice
+AssertionError: expected '\'use client\';\n\nimport type { Bond…' to contain 'Never risk-free — carries duration ri…'
+
+- Expected
++ Received
+
+- Never risk-free — carries duration risk
++ 'use client';
++
++ import type { Bond } from '../../data/bonds';
++ import { usePrice } from '../../hooks/useLivePrices';
++ import { AssetPriceChart } from '../terminal/AssetPriceChart';
++ import { AssetTerminal } from '../terminal/AssetTerminal';
++ import { adaptBond } from '../../lib/adapters/bondAdapter';
++ import type { UniversalAsset } from '../../lib/types/asset';
++ import { dataQualityFromAssetInputs, verdictsAllowed } from '../../lib/dataQuality';
++ import { ProvenanceChip, chipStateForPresentation } from '../shared/ProvenanceChip';
++ import { presentationState } from '../../lib/pricePresentation';
++ import { bondQuotePresentation } from '../../lib/bonds/quotePresentation';
++
++ function scoreColor(v: number) {
++   return v >= 75 ? '#22C55E' : v >= 55 ? '#D4AF37' : '#EF4444';
++ }
++
++ export function BondDetailClient({ bond }: { bond: Bond }) {
++   const { price: livePriceData } = usePrice(bond.symbol);
++   // G7 (audit 2026-10-02, Coder Directions): value + source state + observation
++   // time travel TOGETHER. A live observation renders as LIVE; the static
++   // registry price renders as REFERENCE — never "LIVE PRICE" over a fallback
++   // value. An unobserved change renders as an em dash, never a fabricated
++   // 0.00% (a zero change is a real market observation, not unavailability).
++   // Full-tab audit 2026-12-27: liveness keyed on price-presence, so a
++   // CACHED stored yield wore the "LIVE PRICE" hero label. The state now
++   // derives from the entry status via the ONE presentation owner; the
++   // static registry price never feeds the hero or the chart asset.
++   const priceSt = presentationState(livePriceData);
++   const hasObservedPrice = priceSt === 'live' || priceSt === 'cached';
++   const displayPrice = hasObservedPrice ? (livePriceData!.price as number) : null;
++   // Bond feeds carry the day's YIELD move in `change` (percentage points;
++   // lib/livePrice's FRED and proxy paths both leave changePercent24h null),
++   // so the day's move reads `change` — never the percent field.
++   const displayChange: number | null = livePriceData?.change ?? null;
++   // Task bond-yield-label (2026-12-31): for every bond this page serves the
++   // observed number is a YIELD in percent (lib/livePrice stores the provider
++   // yield in the quote's price field), so the page says YIELD, never PRICE,
++   // and the YTM block shows that same observation instead of a placeholder.
++   const quote = bondQuotePresentation(priceSt, displayPrice);
++
++   // S0G-2: seed rows carry null numerics. Derived scores below use 0
++   // placeholders only when unobserved — all verdict renders are gated
++   // by verdictsAllowedHere, so placeholders never surface as verdicts.
++   const hasObs = bond.duration !== null && bond.spread !== null && bond.ytm !== null
++     && bond.couponRate !== null && bond.maturityYears !== null && bond.price !== null;
++   const durationScore =
++     bond.duration === null ? 0 :
++     bond.duration < 3 ? 85 :
++     bond.duration < 7 ? 70 :
++     bond.duration < 12 ? 55 : 40;
++
++   const creditScore =
++     // Round-5 audit (finding 5): 'SOV' = sovereign obligation — the highest
++     // credit quality in this taxonomy, not the fallback bucket.
++     bond.rating === 'SOV' ? 95 :
++     bond.rating === 'AAA' ? 90 :
++     bond.rating === 'AA+' ? 80 :
++     bond.rating === 'AA' ? 70 : 50;
++
++   const spreadScore =
++     bond.spread === null ? 0 :
++     bond.spread < 25 ? 90 :
++     bond.spread < 75 ? 70 :
++     bond.spread < 150 ? 55 : 40;
++
++   // AUDIT P0: convexity/DV01/real-yield/term-premium/duration-bucket and
++   // curve-position were arithmetic on the static registry's inconsistent
++   // coupon/ytm/duration — removed; those panels render unavailable.
++
++   const termPremium =
++     (bond.ytm === null || bond.couponRate === null) ? null
++     : Number(Math.max(0, bond.ytm - bond.couponRate).toFixed(2));
++
++   const curveRegime =
++     bond.maturityYears === null || bond.ytm === null ? "UNAVAILABLE"
++     : bond.maturityYears >= 10 && bond.ytm > 7
++       ? "STEEPENING"
++       : bond.maturityYears >= 10
++       ? "NEUTRAL"
++       : "FRONT-END DOMINATED";
++
++   const overall = Math.round(
++     (durationScore + creditScore + spreadScore) / 3
++   );
++
++   // P0-5 (round 47, founder order: every surface calls the ONE verdict
++   // gate): the bond-rishi heuristic scores read duration, credit and
++   // spread from the STATIC bond registry (data/bonds.ts); a live price
++   // observation cannot make the verdict inputs live. Mixed provenance
++   // rolls up to "seed" — no verdict until live-sourced inputs land.
++   const bondQuality = dataQualityFromAssetInputs({
++     price: { source: priceSt === 'live' ? 'live' : 'reference', value: displayPrice },
++     duration: { source: 'reference', value: bond.duration },
++     ytm: { source: 'reference', value: bond.ytm },
++     spread: { source: 'reference', value: bond.spread ?? null },
++   });
++   const verdictsAllowedHere = verdictsAllowed(bondQuality);
++
++   const bondRishis = [
++     {
++       name: 'Bill Gross',
++       tag: 'Bond King',
++       score: Math.round((durationScore * 0.40) + (spreadScore * 0.35) + (creditScore * 0.25)),
++       signal: bond.duration !== null && bond.duration <= 5 ? 'DURATION CONTROLLED' : 'WATCH RATE RISK',
++       thesis: bond.duration !== null && bond.duration <= 5 ? 'Shorter duration keeps rate shocks contained.' : 'Extended duration needs tighter rate-risk discipline.' ,
++     },
++     {
++       name: 'Jeffrey Gundlach',
++       tag: 'DoubleLine',
++       // S0G audit: a null term premium (unobserved ytm/coupon) is
++       // insufficient data for the score — null, never a 0-premium
++       // fabrication absorbed into the weighted sum (T11).
++       score: termPremium === null ? null : Math.round((spreadScore * 0.40) + (Math.max(0, 100 - Math.abs(termPremium) * 10) * 0.30) + (durationScore * 0.30)),
++       signal: termPremium === null ? 'INSUFFICIENT DATA' : curveRegime === 'STEEPENING' ? 'CURVE COMPENSATION' : 'CURVE IS FLAT',
++       thesis: termPremium === null ? 'No observed term premium — no verdict, never an estimate.' : termPremium > 0 ? 'Positive term premium supports selective carry.' : 'Curve compensation is thin; prefer quality and carry.',
++     },
++     {
++       name: 'Mohamed El-Erian',
++       tag: 'Macro Strategist',
++       score: Math.round((creditScore * 0.45) + (durationScore * 0.25) + (spreadScore * 0.30)),
++       signal: creditScore >= 80 ? 'QUALITY DEFENSIVE' : 'RISK SELECTIVE',
++       thesis: creditScore >= 80 ? 'High-grade balance sheets fit defensive macro portfolios.' : 'Watch liquidity and spread volatility.',
++     },
++   ];
++
++
++   // Commit 4 (audit 2026-12): the UniversalAsset is built by the ONE
++   // bondAdapter (lib/adapters) — the live price observation and the
++   // honest null change (rule 16) override the adapter's seed YTM, and
++   // the display country/type travel as optional header fields instead
++   // of the hand-rolled inline shape.
++   const chartAsset = {
++     ...adaptBond(bond),
++     price: displayPrice,
++     // Commit L3 (§9): null is a real state — an unobserved change stays
++     // null (rendered as an em dash below), never a 0.00% filler. The unused
++     // marketCap/volume24h shape-fillers are OMITTED (absence ≠ 0).
++     change24h: displayChange,
++     country: bond.country,
++     sector: bond.type,
++   } as unknown as UniversalAsset;
++
++   return (
++     <main style={{ maxWidth: 1400, margin: '0 auto', padding: 24 }}>
++       <div style={{ marginBottom: 24 }}>
++         <div style={{ marginBottom: 24 }}>
++           {/* Universal asset header (Commit 4: adapters wired; the
++               AI-context disclosure shows the exact prompt block the
++               evidence pipeline assembles for this asset). */}
++           {hasObservedPrice ? (
++             <>
++               <div style={{ marginBottom: 12 }}>
++                 <AssetTerminal asset={chartAsset} />
++               </div>
++               <AssetPriceChart asset={chartAsset} />
++             </>
++           ) : (
++             <div style={{ border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, padding: 20, color: '#888', fontSize: 13 }}>
++               Price chart unavailable — no observed bond price (live or cached); static registry prices are withheld (AUDIT P0).
++             </div>
++           )}
++         </div>
++         <div style={{ fontSize: 12, color: '#888', marginBottom: 8 }}>
++           BONDS
++         </div>
++
++         <h1 style={{ fontSize: 32, marginBottom: 8 }}>
++           {bond.name}
++         </h1>
++
++         <div style={{ color: '#999' }}>
++           {bond.issuer} • {bond.type} • {bond.country}
++         </div>
++       </div>
++
++
++       <div style={{
++         display: 'flex',
++         justifyContent: 'space-between',
++         alignItems: 'flex-end',
++         marginBottom: 24,
++         padding: '16px 20px',
++         border: '1px solid rgba(255,255,255,0.1)',
++         borderRadius: 12
++       }}>
++         <div>
++           <div style={{ fontSize: 12, color: '#888', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
++             <span>{quote.headline}</span>
++             <ProvenanceChip state={chipStateForPresentation(priceSt)} title={quote.chipTitle} />
++           </div>
++           <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace' }}>
++             {quote.yieldText}
++           </div>
++           <div style={{ fontSize: 13, fontFamily: 'monospace', marginTop: 4,
++             color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
++             {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)} ${quote.changeUnit}`}
++           </div>
++         </div>
++         <div style={{ textAlign: 'right' }}>
++           <div style={{ fontSize: 12, color: '#888' }}>
++             YTM · {quote.ytmState}
++           </div>
++           <div style={{ fontSize: 22, fontWeight: 700 }}>{quote.yieldText}</div>
++           <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>Duration: —</div>
++         </div>
++       </div>
++
++       <div style={{
++         display: 'grid',
++         gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))',
++         gap: 16,
++         marginBottom: 24
++       }}>
++         {[
++           ['YTM', quote.yieldText],
++           ['Duration', `—`],
++           ['Spread', `—`],
++           ['Coupon', `—`],
++           ['Rating', bond.rating],
++           ['Maturity', bond.maturityDate]
++         ].map(([label,value]) => (
++           <div key={label} style={{
++             border:'1px solid rgba(255,255,255,0.1)',
++             borderRadius:12,
++             padding:16
++           }}>
++             <div style={{ fontSize:12,color:'#888' }}>{label}</div>
++             <div style={{ fontSize:22,fontWeight:700 }}>{value}</div>
++           </div>
++         ))}
++       </div>
++
++       <div style={{
++         display:'grid',
++         gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',
++         gap:16
++       }}>
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Duration Risk</h3>
++           <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
++             —
++           </div>
++           <div>Unavailable — static reference duration withheld</div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Credit Quality</h3>
++           <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
++             —
++           </div>
++           <div>{bond.rating}</div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Spread Analysis</h3>
++           <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
++             —
++           </div>
++           {/* PR-W2 (2026-12-26): a missing observation carries no unit —
++               the old copy dressed a null value as a bps figure. */}
++           <div>No spread observation disclosed</div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Convexity</h3>
++           <div style={{ fontSize:28, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>DV01</h3>
++           <div style={{ fontSize:28, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Overall Bond Score <span style={{ fontSize: 10, fontWeight: 400, color: '#94A3B8' }}>(heuristic reference — not the canonical Rishi consensus)</span></h3>
++           <div style={{
++             fontSize:32,
++             fontWeight:700,
++             color: verdictsAllowedHere ? scoreColor(overall) : '#94A3B8'
++           }}>
++             {verdictsAllowedHere ? overall : '—'}
++           </div>
++           {!verdictsAllowedHere && (
++             <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 6 }}>
++               No Verdict — the duration, credit and spread inputs are static reference data.
++             </div>
++           )}
++         </div>
++       </div>
++     
++       <div style={{
++         display:'grid',
++         gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',
++         gap:16,
++         marginTop:16
++       }}>
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Yield Curve Position</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Duration Bucket</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Real Yield</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Term Premium</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Rate Sensitivity</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Curve Regime</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++       </div>
++
++       <div style={{ marginTop: 24, border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, padding: 20 }}>
++         <div style={{ fontSize: 12, color: '#888', marginBottom: 12, letterSpacing: 1 }}>BOND RISHIS · HEURISTIC REFERENCE</div>
++         <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring)</div>
++         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 16 }}>
++           {bondRishis.map(r => (
++             <div key={r.name} style={{ border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: 16, background: 'rgba(255,255,255,0.02)' }}>
++               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
++                 <div>
++                   <div style={{ fontSize: 16, fontWeight: 700 }}>{r.name}</div>
++                   <div style={{ fontSize: 11, color: '#888', marginTop: 2 }}>{r.tag}</div>
++                 </div>
++                 {/* S0G audit: a null score (insufficient data, T11) renders
++                     the em dash — never a color lookup on null. */}
++                 <div style={{ fontSize: 26, fontWeight: 700, color: verdictsAllowedHere && r.score !== null ? scoreColor(r.score) : '#94A3B8' }}>{verdictsAllowedHere && r.score !== null ? r.score : '—'}</div>
++               </div>
++               <div style={{ marginTop: 10, fontSize: 11, color: verdictsAllowedHere && r.score !== null ? scoreColor(r.score) : '#94A3B8', fontWeight: 700, letterSpacing: 0.6 }}>{verdictsAllowedHere && r.score !== null ? r.signal : 'NO VERDICT — SEED DATA'}</div>
++               <div style={{ marginTop: 8, fontSize: 12, color: '#cbd5e1', lineHeight: 1.5 }}>
++                 {verdictsAllowedHere
++                   ? r.thesis
++                   : 'No verdict — this framework reads duration, credit and spread from the static reference registry. Verdicts return when live-sourced bond inputs land.'}
++               </div>
++             </div>
++           ))}
++         </div>
++       </div>
++     </main>
++   );
++ }
++
+
+ ❯ test/bondIn10ysStaleFields.test.ts:171:18
+    169|
+    170|   it('the yield presentation carries the never-risk-free notice', () =…
+    171|     expect(PAGE).toContain('Never risk-free — carries duration risk');
+       |                  ^
+    172|   });
+    173|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  test/bondIn10ysStaleFields.test.ts > BondDetailClient — risk notice, staleness inputs and per-field Unavailable whys > the observation time and the display clock feed the presentation
+AssertionError: expected '\'use client\';\n\nimport type { Bond…' to contain 'const observedIso = livePriceData?.la…'
+
+- Expected
++ Received
+
+- const observedIso = livePriceData?.lastUpdated ?? null;
++ 'use client';
++
++ import type { Bond } from '../../data/bonds';
++ import { usePrice } from '../../hooks/useLivePrices';
++ import { AssetPriceChart } from '../terminal/AssetPriceChart';
++ import { AssetTerminal } from '../terminal/AssetTerminal';
++ import { adaptBond } from '../../lib/adapters/bondAdapter';
++ import type { UniversalAsset } from '../../lib/types/asset';
++ import { dataQualityFromAssetInputs, verdictsAllowed } from '../../lib/dataQuality';
++ import { ProvenanceChip, chipStateForPresentation } from '../shared/ProvenanceChip';
++ import { presentationState } from '../../lib/pricePresentation';
++ import { bondQuotePresentation } from '../../lib/bonds/quotePresentation';
++
++ function scoreColor(v: number) {
++   return v >= 75 ? '#22C55E' : v >= 55 ? '#D4AF37' : '#EF4444';
++ }
++
++ export function BondDetailClient({ bond }: { bond: Bond }) {
++   const { price: livePriceData } = usePrice(bond.symbol);
++   // G7 (audit 2026-10-02, Coder Directions): value + source state + observation
++   // time travel TOGETHER. A live observation renders as LIVE; the static
++   // registry price renders as REFERENCE — never "LIVE PRICE" over a fallback
++   // value. An unobserved change renders as an em dash, never a fabricated
++   // 0.00% (a zero change is a real market observation, not unavailability).
++   // Full-tab audit 2026-12-27: liveness keyed on price-presence, so a
++   // CACHED stored yield wore the "LIVE PRICE" hero label. The state now
++   // derives from the entry status via the ONE presentation owner; the
++   // static registry price never feeds the hero or the chart asset.
++   const priceSt = presentationState(livePriceData);
++   const hasObservedPrice = priceSt === 'live' || priceSt === 'cached';
++   const displayPrice = hasObservedPrice ? (livePriceData!.price as number) : null;
++   // Bond feeds carry the day's YIELD move in `change` (percentage points;
++   // lib/livePrice's FRED and proxy paths both leave changePercent24h null),
++   // so the day's move reads `change` — never the percent field.
++   const displayChange: number | null = livePriceData?.change ?? null;
++   // Task bond-yield-label (2026-12-31): for every bond this page serves the
++   // observed number is a YIELD in percent (lib/livePrice stores the provider
++   // yield in the quote's price field), so the page says YIELD, never PRICE,
++   // and the YTM block shows that same observation instead of a placeholder.
++   const quote = bondQuotePresentation(priceSt, displayPrice);
++
++   // S0G-2: seed rows carry null numerics. Derived scores below use 0
++   // placeholders only when unobserved — all verdict renders are gated
++   // by verdictsAllowedHere, so placeholders never surface as verdicts.
++   const hasObs = bond.duration !== null && bond.spread !== null && bond.ytm !== null
++     && bond.couponRate !== null && bond.maturityYears !== null && bond.price !== null;
++   const durationScore =
++     bond.duration === null ? 0 :
++     bond.duration < 3 ? 85 :
++     bond.duration < 7 ? 70 :
++     bond.duration < 12 ? 55 : 40;
++
++   const creditScore =
++     // Round-5 audit (finding 5): 'SOV' = sovereign obligation — the highest
++     // credit quality in this taxonomy, not the fallback bucket.
++     bond.rating === 'SOV' ? 95 :
++     bond.rating === 'AAA' ? 90 :
++     bond.rating === 'AA+' ? 80 :
++     bond.rating === 'AA' ? 70 : 50;
++
++   const spreadScore =
++     bond.spread === null ? 0 :
++     bond.spread < 25 ? 90 :
++     bond.spread < 75 ? 70 :
++     bond.spread < 150 ? 55 : 40;
++
++   // AUDIT P0: convexity/DV01/real-yield/term-premium/duration-bucket and
++   // curve-position were arithmetic on the static registry's inconsistent
++   // coupon/ytm/duration — removed; those panels render unavailable.
++
++   const termPremium =
++     (bond.ytm === null || bond.couponRate === null) ? null
++     : Number(Math.max(0, bond.ytm - bond.couponRate).toFixed(2));
++
++   const curveRegime =
++     bond.maturityYears === null || bond.ytm === null ? "UNAVAILABLE"
++     : bond.maturityYears >= 10 && bond.ytm > 7
++       ? "STEEPENING"
++       : bond.maturityYears >= 10
++       ? "NEUTRAL"
++       : "FRONT-END DOMINATED";
++
++   const overall = Math.round(
++     (durationScore + creditScore + spreadScore) / 3
++   );
++
++   // P0-5 (round 47, founder order: every surface calls the ONE verdict
++   // gate): the bond-rishi heuristic scores read duration, credit and
++   // spread from the STATIC bond registry (data/bonds.ts); a live price
++   // observation cannot make the verdict inputs live. Mixed provenance
++   // rolls up to "seed" — no verdict until live-sourced inputs land.
++   const bondQuality = dataQualityFromAssetInputs({
++     price: { source: priceSt === 'live' ? 'live' : 'reference', value: displayPrice },
++     duration: { source: 'reference', value: bond.duration },
++     ytm: { source: 'reference', value: bond.ytm },
++     spread: { source: 'reference', value: bond.spread ?? null },
++   });
++   const verdictsAllowedHere = verdictsAllowed(bondQuality);
++
++   const bondRishis = [
++     {
++       name: 'Bill Gross',
++       tag: 'Bond King',
++       score: Math.round((durationScore * 0.40) + (spreadScore * 0.35) + (creditScore * 0.25)),
++       signal: bond.duration !== null && bond.duration <= 5 ? 'DURATION CONTROLLED' : 'WATCH RATE RISK',
++       thesis: bond.duration !== null && bond.duration <= 5 ? 'Shorter duration keeps rate shocks contained.' : 'Extended duration needs tighter rate-risk discipline.' ,
++     },
++     {
++       name: 'Jeffrey Gundlach',
++       tag: 'DoubleLine',
++       // S0G audit: a null term premium (unobserved ytm/coupon) is
++       // insufficient data for the score — null, never a 0-premium
++       // fabrication absorbed into the weighted sum (T11).
++       score: termPremium === null ? null : Math.round((spreadScore * 0.40) + (Math.max(0, 100 - Math.abs(termPremium) * 10) * 0.30) + (durationScore * 0.30)),
++       signal: termPremium === null ? 'INSUFFICIENT DATA' : curveRegime === 'STEEPENING' ? 'CURVE COMPENSATION' : 'CURVE IS FLAT',
++       thesis: termPremium === null ? 'No observed term premium — no verdict, never an estimate.' : termPremium > 0 ? 'Positive term premium supports selective carry.' : 'Curve compensation is thin; prefer quality and carry.',
++     },
++     {
++       name: 'Mohamed El-Erian',
++       tag: 'Macro Strategist',
++       score: Math.round((creditScore * 0.45) + (durationScore * 0.25) + (spreadScore * 0.30)),
++       signal: creditScore >= 80 ? 'QUALITY DEFENSIVE' : 'RISK SELECTIVE',
++       thesis: creditScore >= 80 ? 'High-grade balance sheets fit defensive macro portfolios.' : 'Watch liquidity and spread volatility.',
++     },
++   ];
++
++
++   // Commit 4 (audit 2026-12): the UniversalAsset is built by the ONE
++   // bondAdapter (lib/adapters) — the live price observation and the
++   // honest null change (rule 16) override the adapter's seed YTM, and
++   // the display country/type travel as optional header fields instead
++   // of the hand-rolled inline shape.
++   const chartAsset = {
++     ...adaptBond(bond),
++     price: displayPrice,
++     // Commit L3 (§9): null is a real state — an unobserved change stays
++     // null (rendered as an em dash below), never a 0.00% filler. The unused
++     // marketCap/volume24h shape-fillers are OMITTED (absence ≠ 0).
++     change24h: displayChange,
++     country: bond.country,
++     sector: bond.type,
++   } as unknown as UniversalAsset;
++
++   return (
++     <main style={{ maxWidth: 1400, margin: '0 auto', padding: 24 }}>
++       <div style={{ marginBottom: 24 }}>
++         <div style={{ marginBottom: 24 }}>
++           {/* Universal asset header (Commit 4: adapters wired; the
++               AI-context disclosure shows the exact prompt block the
++               evidence pipeline assembles for this asset). */}
++           {hasObservedPrice ? (
++             <>
++               <div style={{ marginBottom: 12 }}>
++                 <AssetTerminal asset={chartAsset} />
++               </div>
++               <AssetPriceChart asset={chartAsset} />
++             </>
++           ) : (
++             <div style={{ border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, padding: 20, color: '#888', fontSize: 13 }}>
++               Price chart unavailable — no observed bond price (live or cached); static registry prices are withheld (AUDIT P0).
++             </div>
++           )}
++         </div>
++         <div style={{ fontSize: 12, color: '#888', marginBottom: 8 }}>
++           BONDS
++         </div>
++
++         <h1 style={{ fontSize: 32, marginBottom: 8 }}>
++           {bond.name}
++         </h1>
++
++         <div style={{ color: '#999' }}>
++           {bond.issuer} • {bond.type} • {bond.country}
++         </div>
++       </div>
++
++
++       <div style={{
++         display: 'flex',
++         justifyContent: 'space-between',
++         alignItems: 'flex-end',
++         marginBottom: 24,
++         padding: '16px 20px',
++         border: '1px solid rgba(255,255,255,0.1)',
++         borderRadius: 12
++       }}>
++         <div>
++           <div style={{ fontSize: 12, color: '#888', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
++             <span>{quote.headline}</span>
++             <ProvenanceChip state={chipStateForPresentation(priceSt)} title={quote.chipTitle} />
++           </div>
++           <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace' }}>
++             {quote.yieldText}
++           </div>
++           <div style={{ fontSize: 13, fontFamily: 'monospace', marginTop: 4,
++             color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
++             {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)} ${quote.changeUnit}`}
++           </div>
++         </div>
++         <div style={{ textAlign: 'right' }}>
++           <div style={{ fontSize: 12, color: '#888' }}>
++             YTM · {quote.ytmState}
++           </div>
++           <div style={{ fontSize: 22, fontWeight: 700 }}>{quote.yieldText}</div>
++           <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>Duration: —</div>
++         </div>
++       </div>
++
++       <div style={{
++         display: 'grid',
++         gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))',
++         gap: 16,
++         marginBottom: 24
++       }}>
++         {[
++           ['YTM', quote.yieldText],
++           ['Duration', `—`],
++           ['Spread', `—`],
++           ['Coupon', `—`],
++           ['Rating', bond.rating],
++           ['Maturity', bond.maturityDate]
++         ].map(([label,value]) => (
++           <div key={label} style={{
++             border:'1px solid rgba(255,255,255,0.1)',
++             borderRadius:12,
++             padding:16
++           }}>
++             <div style={{ fontSize:12,color:'#888' }}>{label}</div>
++             <div style={{ fontSize:22,fontWeight:700 }}>{value}</div>
++           </div>
++         ))}
++       </div>
++
++       <div style={{
++         display:'grid',
++         gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',
++         gap:16
++       }}>
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Duration Risk</h3>
++           <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
++             —
++           </div>
++           <div>Unavailable — static reference duration withheld</div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Credit Quality</h3>
++           <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
++             —
++           </div>
++           <div>{bond.rating}</div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Spread Analysis</h3>
++           <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
++             —
++           </div>
++           {/* PR-W2 (2026-12-26): a missing observation carries no unit —
++               the old copy dressed a null value as a bps figure. */}
++           <div>No spread observation disclosed</div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Convexity</h3>
++           <div style={{ fontSize:28, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>DV01</h3>
++           <div style={{ fontSize:28, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Overall Bond Score <span style={{ fontSize: 10, fontWeight: 400, color: '#94A3B8' }}>(heuristic reference — not the canonical Rishi consensus)</span></h3>
++           <div style={{
++             fontSize:32,
++             fontWeight:700,
++             color: verdictsAllowedHere ? scoreColor(overall) : '#94A3B8'
++           }}>
++             {verdictsAllowedHere ? overall : '—'}
++           </div>
++           {!verdictsAllowedHere && (
++             <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 6 }}>
++               No Verdict — the duration, credit and spread inputs are static reference data.
++             </div>
++           )}
++         </div>
++       </div>
++     
++       <div style={{
++         display:'grid',
++         gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',
++         gap:16,
++         marginTop:16
++       }}>
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Yield Curve Position</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Duration Bucket</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Real Yield</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Term Premium</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Rate Sensitivity</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Curve Regime</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++       </div>
++
++       <div style={{ marginTop: 24, border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, padding: 20 }}>
++         <div style={{ fontSize: 12, color: '#888', marginBottom: 12, letterSpacing: 1 }}>BOND RISHIS · HEURISTIC REFERENCE</div>
++         <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring)</div>
++         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 16 }}>
++           {bondRishis.map(r => (
++             <div key={r.name} style={{ border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: 16, background: 'rgba(255,255,255,0.02)' }}>
++               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
++                 <div>
++                   <div style={{ fontSize: 16, fontWeight: 700 }}>{r.name}</div>
++                   <div style={{ fontSize: 11, color: '#888', marginTop: 2 }}>{r.tag}</div>
++                 </div>
++                 {/* S0G audit: a null score (insufficient data, T11) renders
++                     the em dash — never a color lookup on null. */}
++                 <div style={{ fontSize: 26, fontWeight: 700, color: verdictsAllowedHere && r.score !== null ? scoreColor(r.score) : '#94A3B8' }}>{verdictsAllowedHere && r.score !== null ? r.score : '—'}</div>
++               </div>
++               <div style={{ marginTop: 10, fontSize: 11, color: verdictsAllowedHere && r.score !== null ? scoreColor(r.score) : '#94A3B8', fontWeight: 700, letterSpacing: 0.6 }}>{verdictsAllowedHere && r.score !== null ? r.signal : 'NO VERDICT — SEED DATA'}</div>
++               <div style={{ marginTop: 8, fontSize: 12, color: '#cbd5e1', lineHeight: 1.5 }}>
++                 {verdictsAllowedHere
++                   ? r.thesis
++                   : 'No verdict — this framework reads duration, credit and spread from the static reference registry. Verdicts return when live-sourced bond inputs land.'}
++               </div>
++             </div>
++           ))}
++         </div>
++       </div>
++     </main>
++   );
++ }
++
+
+ ❯ test/bondIn10ysStaleFields.test.ts:175:18
+    173|
+    174|   it('the observation time and the display clock feed the presentation…
+    175|     expect(PAGE).toContain('const observedIso = livePriceData?.lastUpd…
+       |                  ^
+    176|     expect(PAGE).toContain('bondQuotePresentation(priceSt, displayPric…
+    177|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  test/bondIn10ysStaleFields.test.ts > BondDetailClient — risk notice, staleness inputs and per-field Unavailable whys > every unobserved metric states why — never an invented number
+AssertionError: expected '\'use client\';\n\nimport type { Bond…' to contain '[\'Clean Price\', `—`]'
+
+- Expected
++ Received
+
+- ['Clean Price', `—`]
++ 'use client';
++
++ import type { Bond } from '../../data/bonds';
++ import { usePrice } from '../../hooks/useLivePrices';
++ import { AssetPriceChart } from '../terminal/AssetPriceChart';
++ import { AssetTerminal } from '../terminal/AssetTerminal';
++ import { adaptBond } from '../../lib/adapters/bondAdapter';
++ import type { UniversalAsset } from '../../lib/types/asset';
++ import { dataQualityFromAssetInputs, verdictsAllowed } from '../../lib/dataQuality';
++ import { ProvenanceChip, chipStateForPresentation } from '../shared/ProvenanceChip';
++ import { presentationState } from '../../lib/pricePresentation';
++ import { bondQuotePresentation } from '../../lib/bonds/quotePresentation';
++
++ function scoreColor(v: number) {
++   return v >= 75 ? '#22C55E' : v >= 55 ? '#D4AF37' : '#EF4444';
++ }
++
++ export function BondDetailClient({ bond }: { bond: Bond }) {
++   const { price: livePriceData } = usePrice(bond.symbol);
++   // G7 (audit 2026-10-02, Coder Directions): value + source state + observation
++   // time travel TOGETHER. A live observation renders as LIVE; the static
++   // registry price renders as REFERENCE — never "LIVE PRICE" over a fallback
++   // value. An unobserved change renders as an em dash, never a fabricated
++   // 0.00% (a zero change is a real market observation, not unavailability).
++   // Full-tab audit 2026-12-27: liveness keyed on price-presence, so a
++   // CACHED stored yield wore the "LIVE PRICE" hero label. The state now
++   // derives from the entry status via the ONE presentation owner; the
++   // static registry price never feeds the hero or the chart asset.
++   const priceSt = presentationState(livePriceData);
++   const hasObservedPrice = priceSt === 'live' || priceSt === 'cached';
++   const displayPrice = hasObservedPrice ? (livePriceData!.price as number) : null;
++   // Bond feeds carry the day's YIELD move in `change` (percentage points;
++   // lib/livePrice's FRED and proxy paths both leave changePercent24h null),
++   // so the day's move reads `change` — never the percent field.
++   const displayChange: number | null = livePriceData?.change ?? null;
++   // Task bond-yield-label (2026-12-31): for every bond this page serves the
++   // observed number is a YIELD in percent (lib/livePrice stores the provider
++   // yield in the quote's price field), so the page says YIELD, never PRICE,
++   // and the YTM block shows that same observation instead of a placeholder.
++   const quote = bondQuotePresentation(priceSt, displayPrice);
++
++   // S0G-2: seed rows carry null numerics. Derived scores below use 0
++   // placeholders only when unobserved — all verdict renders are gated
++   // by verdictsAllowedHere, so placeholders never surface as verdicts.
++   const hasObs = bond.duration !== null && bond.spread !== null && bond.ytm !== null
++     && bond.couponRate !== null && bond.maturityYears !== null && bond.price !== null;
++   const durationScore =
++     bond.duration === null ? 0 :
++     bond.duration < 3 ? 85 :
++     bond.duration < 7 ? 70 :
++     bond.duration < 12 ? 55 : 40;
++
++   const creditScore =
++     // Round-5 audit (finding 5): 'SOV' = sovereign obligation — the highest
++     // credit quality in this taxonomy, not the fallback bucket.
++     bond.rating === 'SOV' ? 95 :
++     bond.rating === 'AAA' ? 90 :
++     bond.rating === 'AA+' ? 80 :
++     bond.rating === 'AA' ? 70 : 50;
++
++   const spreadScore =
++     bond.spread === null ? 0 :
++     bond.spread < 25 ? 90 :
++     bond.spread < 75 ? 70 :
++     bond.spread < 150 ? 55 : 40;
++
++   // AUDIT P0: convexity/DV01/real-yield/term-premium/duration-bucket and
++   // curve-position were arithmetic on the static registry's inconsistent
++   // coupon/ytm/duration — removed; those panels render unavailable.
++
++   const termPremium =
++     (bond.ytm === null || bond.couponRate === null) ? null
++     : Number(Math.max(0, bond.ytm - bond.couponRate).toFixed(2));
++
++   const curveRegime =
++     bond.maturityYears === null || bond.ytm === null ? "UNAVAILABLE"
++     : bond.maturityYears >= 10 && bond.ytm > 7
++       ? "STEEPENING"
++       : bond.maturityYears >= 10
++       ? "NEUTRAL"
++       : "FRONT-END DOMINATED";
++
++   const overall = Math.round(
++     (durationScore + creditScore + spreadScore) / 3
++   );
++
++   // P0-5 (round 47, founder order: every surface calls the ONE verdict
++   // gate): the bond-rishi heuristic scores read duration, credit and
++   // spread from the STATIC bond registry (data/bonds.ts); a live price
++   // observation cannot make the verdict inputs live. Mixed provenance
++   // rolls up to "seed" — no verdict until live-sourced inputs land.
++   const bondQuality = dataQualityFromAssetInputs({
++     price: { source: priceSt === 'live' ? 'live' : 'reference', value: displayPrice },
++     duration: { source: 'reference', value: bond.duration },
++     ytm: { source: 'reference', value: bond.ytm },
++     spread: { source: 'reference', value: bond.spread ?? null },
++   });
++   const verdictsAllowedHere = verdictsAllowed(bondQuality);
++
++   const bondRishis = [
++     {
++       name: 'Bill Gross',
++       tag: 'Bond King',
++       score: Math.round((durationScore * 0.40) + (spreadScore * 0.35) + (creditScore * 0.25)),
++       signal: bond.duration !== null && bond.duration <= 5 ? 'DURATION CONTROLLED' : 'WATCH RATE RISK',
++       thesis: bond.duration !== null && bond.duration <= 5 ? 'Shorter duration keeps rate shocks contained.' : 'Extended duration needs tighter rate-risk discipline.' ,
++     },
++     {
++       name: 'Jeffrey Gundlach',
++       tag: 'DoubleLine',
++       // S0G audit: a null term premium (unobserved ytm/coupon) is
++       // insufficient data for the score — null, never a 0-premium
++       // fabrication absorbed into the weighted sum (T11).
++       score: termPremium === null ? null : Math.round((spreadScore * 0.40) + (Math.max(0, 100 - Math.abs(termPremium) * 10) * 0.30) + (durationScore * 0.30)),
++       signal: termPremium === null ? 'INSUFFICIENT DATA' : curveRegime === 'STEEPENING' ? 'CURVE COMPENSATION' : 'CURVE IS FLAT',
++       thesis: termPremium === null ? 'No observed term premium — no verdict, never an estimate.' : termPremium > 0 ? 'Positive term premium supports selective carry.' : 'Curve compensation is thin; prefer quality and carry.',
++     },
++     {
++       name: 'Mohamed El-Erian',
++       tag: 'Macro Strategist',
++       score: Math.round((creditScore * 0.45) + (durationScore * 0.25) + (spreadScore * 0.30)),
++       signal: creditScore >= 80 ? 'QUALITY DEFENSIVE' : 'RISK SELECTIVE',
++       thesis: creditScore >= 80 ? 'High-grade balance sheets fit defensive macro portfolios.' : 'Watch liquidity and spread volatility.',
++     },
++   ];
++
++
++   // Commit 4 (audit 2026-12): the UniversalAsset is built by the ONE
++   // bondAdapter (lib/adapters) — the live price observation and the
++   // honest null change (rule 16) override the adapter's seed YTM, and
++   // the display country/type travel as optional header fields instead
++   // of the hand-rolled inline shape.
++   const chartAsset = {
++     ...adaptBond(bond),
++     price: displayPrice,
++     // Commit L3 (§9): null is a real state — an unobserved change stays
++     // null (rendered as an em dash below), never a 0.00% filler. The unused
++     // marketCap/volume24h shape-fillers are OMITTED (absence ≠ 0).
++     change24h: displayChange,
++     country: bond.country,
++     sector: bond.type,
++   } as unknown as UniversalAsset;
++
++   return (
++     <main style={{ maxWidth: 1400, margin: '0 auto', padding: 24 }}>
++       <div style={{ marginBottom: 24 }}>
++         <div style={{ marginBottom: 24 }}>
++           {/* Universal asset header (Commit 4: adapters wired; the
++               AI-context disclosure shows the exact prompt block the
++               evidence pipeline assembles for this asset). */}
++           {hasObservedPrice ? (
++             <>
++               <div style={{ marginBottom: 12 }}>
++                 <AssetTerminal asset={chartAsset} />
++               </div>
++               <AssetPriceChart asset={chartAsset} />
++             </>
++           ) : (
++             <div style={{ border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, padding: 20, color: '#888', fontSize: 13 }}>
++               Price chart unavailable — no observed bond price (live or cached); static registry prices are withheld (AUDIT P0).
++             </div>
++           )}
++         </div>
++         <div style={{ fontSize: 12, color: '#888', marginBottom: 8 }}>
++           BONDS
++         </div>
++
++         <h1 style={{ fontSize: 32, marginBottom: 8 }}>
++           {bond.name}
++         </h1>
++
++         <div style={{ color: '#999' }}>
++           {bond.issuer} • {bond.type} • {bond.country}
++         </div>
++       </div>
++
++
++       <div style={{
++         display: 'flex',
++         justifyContent: 'space-between',
++         alignItems: 'flex-end',
++         marginBottom: 24,
++         padding: '16px 20px',
++         border: '1px solid rgba(255,255,255,0.1)',
++         borderRadius: 12
++       }}>
++         <div>
++           <div style={{ fontSize: 12, color: '#888', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
++             <span>{quote.headline}</span>
++             <ProvenanceChip state={chipStateForPresentation(priceSt)} title={quote.chipTitle} />
++           </div>
++           <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace' }}>
++             {quote.yieldText}
++           </div>
++           <div style={{ fontSize: 13, fontFamily: 'monospace', marginTop: 4,
++             color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
++             {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)} ${quote.changeUnit}`}
++           </div>
++         </div>
++         <div style={{ textAlign: 'right' }}>
++           <div style={{ fontSize: 12, color: '#888' }}>
++             YTM · {quote.ytmState}
++           </div>
++           <div style={{ fontSize: 22, fontWeight: 700 }}>{quote.yieldText}</div>
++           <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>Duration: —</div>
++         </div>
++       </div>
++
++       <div style={{
++         display: 'grid',
++         gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))',
++         gap: 16,
++         marginBottom: 24
++       }}>
++         {[
++           ['YTM', quote.yieldText],
++           ['Duration', `—`],
++           ['Spread', `—`],
++           ['Coupon', `—`],
++           ['Rating', bond.rating],
++           ['Maturity', bond.maturityDate]
++         ].map(([label,value]) => (
++           <div key={label} style={{
++             border:'1px solid rgba(255,255,255,0.1)',
++             borderRadius:12,
++             padding:16
++           }}>
++             <div style={{ fontSize:12,color:'#888' }}>{label}</div>
++             <div style={{ fontSize:22,fontWeight:700 }}>{value}</div>
++           </div>
++         ))}
++       </div>
++
++       <div style={{
++         display:'grid',
++         gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',
++         gap:16
++       }}>
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Duration Risk</h3>
++           <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
++             —
++           </div>
++           <div>Unavailable — static reference duration withheld</div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Credit Quality</h3>
++           <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
++             —
++           </div>
++           <div>{bond.rating}</div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Spread Analysis</h3>
++           <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
++             —
++           </div>
++           {/* PR-W2 (2026-12-26): a missing observation carries no unit —
++               the old copy dressed a null value as a bps figure. */}
++           <div>No spread observation disclosed</div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Convexity</h3>
++           <div style={{ fontSize:28, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>DV01</h3>
++           <div style={{ fontSize:28, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Overall Bond Score <span style={{ fontSize: 10, fontWeight: 400, color: '#94A3B8' }}>(heuristic reference — not the canonical Rishi consensus)</span></h3>
++           <div style={{
++             fontSize:32,
++             fontWeight:700,
++             color: verdictsAllowedHere ? scoreColor(overall) : '#94A3B8'
++           }}>
++             {verdictsAllowedHere ? overall : '—'}
++           </div>
++           {!verdictsAllowedHere && (
++             <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 6 }}>
++               No Verdict — the duration, credit and spread inputs are static reference data.
++             </div>
++           )}
++         </div>
++       </div>
++     
++       <div style={{
++         display:'grid',
++         gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',
++         gap:16,
++         marginTop:16
++       }}>
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Yield Curve Position</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Duration Bucket</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Real Yield</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Term Premium</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Rate Sensitivity</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Curve Regime</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++       </div>
++
++       <div style={{ marginTop: 24, border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, padding: 20 }}>
++         <div style={{ fontSize: 12, color: '#888', marginBottom: 12, letterSpacing: 1 }}>BOND RISHIS · HEURISTIC REFERENCE</div>
++         <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring)</div>
++         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 16 }}>
++           {bondRishis.map(r => (
++             <div key={r.name} style={{ border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: 16, background: 'rgba(255,255,255,0.02)' }}>
++               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
++                 <div>
++                   <div style={{ fontSize: 16, fontWeight: 700 }}>{r.name}</div>
++                   <div style={{ fontSize: 11, color: '#888', marginTop: 2 }}>{r.tag}</div>
++                 </div>
++                 {/* S0G audit: a null score (insufficient data, T11) renders
++                     the em dash — never a color lookup on null. */}
++                 <div style={{ fontSize: 26, fontWeight: 700, color: verdictsAllowedHere && r.score !== null ? scoreColor(r.score) : '#94A3B8' }}>{verdictsAllowedHere && r.score !== null ? r.score : '—'}</div>
++               </div>
++               <div style={{ marginTop: 10, fontSize: 11, color: verdictsAllowedHere && r.score !== null ? scoreColor(r.score) : '#94A3B8', fontWeight: 700, letterSpacing: 0.6 }}>{verdictsAllowedHere && r.score !== null ? r.signal : 'NO VERDICT — SEED DATA'}</div>
++               <div style={{ marginTop: 8, fontSize: 12, color: '#cbd5e1', lineHeight: 1.5 }}>
++                 {verdictsAllowedHere
++                   ? r.thesis
++                   : 'No verdict — this framework reads duration, credit and spread from the static reference registry. Verdicts return when live-sourced bond inputs land.'}
++               </div>
++             </div>
++           ))}
++         </div>
++       </div>
++     </main>
++   );
++ }
++
+
+ ❯ test/bondIn10ysStaleFields.test.ts:180:18
+    178|
+    179|   it('every unobserved metric states why — never an invented number', …
+    180|     expect(PAGE).toContain("['Clean Price', `—`]");
+       |                  ^
+    181|     expect(PAGE).toContain("['Modified Duration', `—`]");
+    182|     expect(PAGE).toContain("['Coupon', `—`]");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  test/bondIn10ysStaleFields.test.ts > BondDetailClient — risk notice, staleness inputs and per-field Unavailable whys > the ±100 bps rate-shock table is unavailable with its reason
+AssertionError: expected '\'use client\';\n\nimport type { Bond…' to contain '±100 bps Rate Shock'
+
+- Expected
++ Received
+
+- ±100 bps Rate Shock
++ 'use client';
++
++ import type { Bond } from '../../data/bonds';
++ import { usePrice } from '../../hooks/useLivePrices';
++ import { AssetPriceChart } from '../terminal/AssetPriceChart';
++ import { AssetTerminal } from '../terminal/AssetTerminal';
++ import { adaptBond } from '../../lib/adapters/bondAdapter';
++ import type { UniversalAsset } from '../../lib/types/asset';
++ import { dataQualityFromAssetInputs, verdictsAllowed } from '../../lib/dataQuality';
++ import { ProvenanceChip, chipStateForPresentation } from '../shared/ProvenanceChip';
++ import { presentationState } from '../../lib/pricePresentation';
++ import { bondQuotePresentation } from '../../lib/bonds/quotePresentation';
++
++ function scoreColor(v: number) {
++   return v >= 75 ? '#22C55E' : v >= 55 ? '#D4AF37' : '#EF4444';
++ }
++
++ export function BondDetailClient({ bond }: { bond: Bond }) {
++   const { price: livePriceData } = usePrice(bond.symbol);
++   // G7 (audit 2026-10-02, Coder Directions): value + source state + observation
++   // time travel TOGETHER. A live observation renders as LIVE; the static
++   // registry price renders as REFERENCE — never "LIVE PRICE" over a fallback
++   // value. An unobserved change renders as an em dash, never a fabricated
++   // 0.00% (a zero change is a real market observation, not unavailability).
++   // Full-tab audit 2026-12-27: liveness keyed on price-presence, so a
++   // CACHED stored yield wore the "LIVE PRICE" hero label. The state now
++   // derives from the entry status via the ONE presentation owner; the
++   // static registry price never feeds the hero or the chart asset.
++   const priceSt = presentationState(livePriceData);
++   const hasObservedPrice = priceSt === 'live' || priceSt === 'cached';
++   const displayPrice = hasObservedPrice ? (livePriceData!.price as number) : null;
++   // Bond feeds carry the day's YIELD move in `change` (percentage points;
++   // lib/livePrice's FRED and proxy paths both leave changePercent24h null),
++   // so the day's move reads `change` — never the percent field.
++   const displayChange: number | null = livePriceData?.change ?? null;
++   // Task bond-yield-label (2026-12-31): for every bond this page serves the
++   // observed number is a YIELD in percent (lib/livePrice stores the provider
++   // yield in the quote's price field), so the page says YIELD, never PRICE,
++   // and the YTM block shows that same observation instead of a placeholder.
++   const quote = bondQuotePresentation(priceSt, displayPrice);
++
++   // S0G-2: seed rows carry null numerics. Derived scores below use 0
++   // placeholders only when unobserved — all verdict renders are gated
++   // by verdictsAllowedHere, so placeholders never surface as verdicts.
++   const hasObs = bond.duration !== null && bond.spread !== null && bond.ytm !== null
++     && bond.couponRate !== null && bond.maturityYears !== null && bond.price !== null;
++   const durationScore =
++     bond.duration === null ? 0 :
++     bond.duration < 3 ? 85 :
++     bond.duration < 7 ? 70 :
++     bond.duration < 12 ? 55 : 40;
++
++   const creditScore =
++     // Round-5 audit (finding 5): 'SOV' = sovereign obligation — the highest
++     // credit quality in this taxonomy, not the fallback bucket.
++     bond.rating === 'SOV' ? 95 :
++     bond.rating === 'AAA' ? 90 :
++     bond.rating === 'AA+' ? 80 :
++     bond.rating === 'AA' ? 70 : 50;
++
++   const spreadScore =
++     bond.spread === null ? 0 :
++     bond.spread < 25 ? 90 :
++     bond.spread < 75 ? 70 :
++     bond.spread < 150 ? 55 : 40;
++
++   // AUDIT P0: convexity/DV01/real-yield/term-premium/duration-bucket and
++   // curve-position were arithmetic on the static registry's inconsistent
++   // coupon/ytm/duration — removed; those panels render unavailable.
++
++   const termPremium =
++     (bond.ytm === null || bond.couponRate === null) ? null
++     : Number(Math.max(0, bond.ytm - bond.couponRate).toFixed(2));
++
++   const curveRegime =
++     bond.maturityYears === null || bond.ytm === null ? "UNAVAILABLE"
++     : bond.maturityYears >= 10 && bond.ytm > 7
++       ? "STEEPENING"
++       : bond.maturityYears >= 10
++       ? "NEUTRAL"
++       : "FRONT-END DOMINATED";
++
++   const overall = Math.round(
++     (durationScore + creditScore + spreadScore) / 3
++   );
++
++   // P0-5 (round 47, founder order: every surface calls the ONE verdict
++   // gate): the bond-rishi heuristic scores read duration, credit and
++   // spread from the STATIC bond registry (data/bonds.ts); a live price
++   // observation cannot make the verdict inputs live. Mixed provenance
++   // rolls up to "seed" — no verdict until live-sourced inputs land.
++   const bondQuality = dataQualityFromAssetInputs({
++     price: { source: priceSt === 'live' ? 'live' : 'reference', value: displayPrice },
++     duration: { source: 'reference', value: bond.duration },
++     ytm: { source: 'reference', value: bond.ytm },
++     spread: { source: 'reference', value: bond.spread ?? null },
++   });
++   const verdictsAllowedHere = verdictsAllowed(bondQuality);
++
++   const bondRishis = [
++     {
++       name: 'Bill Gross',
++       tag: 'Bond King',
++       score: Math.round((durationScore * 0.40) + (spreadScore * 0.35) + (creditScore * 0.25)),
++       signal: bond.duration !== null && bond.duration <= 5 ? 'DURATION CONTROLLED' : 'WATCH RATE RISK',
++       thesis: bond.duration !== null && bond.duration <= 5 ? 'Shorter duration keeps rate shocks contained.' : 'Extended duration needs tighter rate-risk discipline.' ,
++     },
++     {
++       name: 'Jeffrey Gundlach',
++       tag: 'DoubleLine',
++       // S0G audit: a null term premium (unobserved ytm/coupon) is
++       // insufficient data for the score — null, never a 0-premium
++       // fabrication absorbed into the weighted sum (T11).
++       score: termPremium === null ? null : Math.round((spreadScore * 0.40) + (Math.max(0, 100 - Math.abs(termPremium) * 10) * 0.30) + (durationScore * 0.30)),
++       signal: termPremium === null ? 'INSUFFICIENT DATA' : curveRegime === 'STEEPENING' ? 'CURVE COMPENSATION' : 'CURVE IS FLAT',
++       thesis: termPremium === null ? 'No observed term premium — no verdict, never an estimate.' : termPremium > 0 ? 'Positive term premium supports selective carry.' : 'Curve compensation is thin; prefer quality and carry.',
++     },
++     {
++       name: 'Mohamed El-Erian',
++       tag: 'Macro Strategist',
++       score: Math.round((creditScore * 0.45) + (durationScore * 0.25) + (spreadScore * 0.30)),
++       signal: creditScore >= 80 ? 'QUALITY DEFENSIVE' : 'RISK SELECTIVE',
++       thesis: creditScore >= 80 ? 'High-grade balance sheets fit defensive macro portfolios.' : 'Watch liquidity and spread volatility.',
++     },
++   ];
++
++
++   // Commit 4 (audit 2026-12): the UniversalAsset is built by the ONE
++   // bondAdapter (lib/adapters) — the live price observation and the
++   // honest null change (rule 16) override the adapter's seed YTM, and
++   // the display country/type travel as optional header fields instead
++   // of the hand-rolled inline shape.
++   const chartAsset = {
++     ...adaptBond(bond),
++     price: displayPrice,
++     // Commit L3 (§9): null is a real state — an unobserved change stays
++     // null (rendered as an em dash below), never a 0.00% filler. The unused
++     // marketCap/volume24h shape-fillers are OMITTED (absence ≠ 0).
++     change24h: displayChange,
++     country: bond.country,
++     sector: bond.type,
++   } as unknown as UniversalAsset;
++
++   return (
++     <main style={{ maxWidth: 1400, margin: '0 auto', padding: 24 }}>
++       <div style={{ marginBottom: 24 }}>
++         <div style={{ marginBottom: 24 }}>
++           {/* Universal asset header (Commit 4: adapters wired; the
++               AI-context disclosure shows the exact prompt block the
++               evidence pipeline assembles for this asset). */}
++           {hasObservedPrice ? (
++             <>
++               <div style={{ marginBottom: 12 }}>
++                 <AssetTerminal asset={chartAsset} />
++               </div>
++               <AssetPriceChart asset={chartAsset} />
++             </>
++           ) : (
++             <div style={{ border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, padding: 20, color: '#888', fontSize: 13 }}>
++               Price chart unavailable — no observed bond price (live or cached); static registry prices are withheld (AUDIT P0).
++             </div>
++           )}
++         </div>
++         <div style={{ fontSize: 12, color: '#888', marginBottom: 8 }}>
++           BONDS
++         </div>
++
++         <h1 style={{ fontSize: 32, marginBottom: 8 }}>
++           {bond.name}
++         </h1>
++
++         <div style={{ color: '#999' }}>
++           {bond.issuer} • {bond.type} • {bond.country}
++         </div>
++       </div>
++
++
++       <div style={{
++         display: 'flex',
++         justifyContent: 'space-between',
++         alignItems: 'flex-end',
++         marginBottom: 24,
++         padding: '16px 20px',
++         border: '1px solid rgba(255,255,255,0.1)',
++         borderRadius: 12
++       }}>
++         <div>
++           <div style={{ fontSize: 12, color: '#888', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
++             <span>{quote.headline}</span>
++             <ProvenanceChip state={chipStateForPresentation(priceSt)} title={quote.chipTitle} />
++           </div>
++           <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace' }}>
++             {quote.yieldText}
++           </div>
++           <div style={{ fontSize: 13, fontFamily: 'monospace', marginTop: 4,
++             color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
++             {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)} ${quote.changeUnit}`}
++           </div>
++         </div>
++         <div style={{ textAlign: 'right' }}>
++           <div style={{ fontSize: 12, color: '#888' }}>
++             YTM · {quote.ytmState}
++           </div>
++           <div style={{ fontSize: 22, fontWeight: 700 }}>{quote.yieldText}</div>
++           <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>Duration: —</div>
++         </div>
++       </div>
++
++       <div style={{
++         display: 'grid',
++         gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))',
++         gap: 16,
++         marginBottom: 24
++       }}>
++         {[
++           ['YTM', quote.yieldText],
++           ['Duration', `—`],
++           ['Spread', `—`],
++           ['Coupon', `—`],
++           ['Rating', bond.rating],
++           ['Maturity', bond.maturityDate]
++         ].map(([label,value]) => (
++           <div key={label} style={{
++             border:'1px solid rgba(255,255,255,0.1)',
++             borderRadius:12,
++             padding:16
++           }}>
++             <div style={{ fontSize:12,color:'#888' }}>{label}</div>
++             <div style={{ fontSize:22,fontWeight:700 }}>{value}</div>
++           </div>
++         ))}
++       </div>
++
++       <div style={{
++         display:'grid',
++         gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',
++         gap:16
++       }}>
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Duration Risk</h3>
++           <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
++             —
++           </div>
++           <div>Unavailable — static reference duration withheld</div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Credit Quality</h3>
++           <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
++             —
++           </div>
++           <div>{bond.rating}</div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Spread Analysis</h3>
++           <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
++             —
++           </div>
++           {/* PR-W2 (2026-12-26): a missing observation carries no unit —
++               the old copy dressed a null value as a bps figure. */}
++           <div>No spread observation disclosed</div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Convexity</h3>
++           <div style={{ fontSize:28, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>DV01</h3>
++           <div style={{ fontSize:28, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Overall Bond Score <span style={{ fontSize: 10, fontWeight: 400, color: '#94A3B8' }}>(heuristic reference — not the canonical Rishi consensus)</span></h3>
++           <div style={{
++             fontSize:32,
++             fontWeight:700,
++             color: verdictsAllowedHere ? scoreColor(overall) : '#94A3B8'
++           }}>
++             {verdictsAllowedHere ? overall : '—'}
++           </div>
++           {!verdictsAllowedHere && (
++             <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 6 }}>
++               No Verdict — the duration, credit and spread inputs are static reference data.
++             </div>
++           )}
++         </div>
++       </div>
++     
++       <div style={{
++         display:'grid',
++         gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',
++         gap:16,
++         marginTop:16
++       }}>
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Yield Curve Position</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Duration Bucket</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Real Yield</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Term Premium</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Rate Sensitivity</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Curve Regime</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++       </div>
++
++       <div style={{ marginTop: 24, border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, padding: 20 }}>
++         <div style={{ fontSize: 12, color: '#888', marginBottom: 12, letterSpacing: 1 }}>BOND RISHIS · HEURISTIC REFERENCE</div>
++         <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring)</div>
++         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 16 }}>
++           {bondRishis.map(r => (
++             <div key={r.name} style={{ border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: 16, background: 'rgba(255,255,255,0.02)' }}>
++               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
++                 <div>
++                   <div style={{ fontSize: 16, fontWeight: 700 }}>{r.name}</div>
++                   <div style={{ fontSize: 11, color: '#888', marginTop: 2 }}>{r.tag}</div>
++                 </div>
++                 {/* S0G audit: a null score (insufficient data, T11) renders
++                     the em dash — never a color lookup on null. */}
++                 <div style={{ fontSize: 26, fontWeight: 700, color: verdictsAllowedHere && r.score !== null ? scoreColor(r.score) : '#94A3B8' }}>{verdictsAllowedHere && r.score !== null ? r.score : '—'}</div>
++               </div>
++               <div style={{ marginTop: 10, fontSize: 11, color: verdictsAllowedHere && r.score !== null ? scoreColor(r.score) : '#94A3B8', fontWeight: 700, letterSpacing: 0.6 }}>{verdictsAllowedHere && r.score !== null ? r.signal : 'NO VERDICT — SEED DATA'}</div>
++               <div style={{ marginTop: 8, fontSize: 12, color: '#cbd5e1', lineHeight: 1.5 }}>
++                 {verdictsAllowedHere
++                   ? r.thesis
++                   : 'No verdict — this framework reads duration, credit and spread from the static reference registry. Verdicts return when live-sourced bond inputs land.'}
++               </div>
++             </div>
++           ))}
++         </div>
++       </div>
++     </main>
++   );
++ }
++
+
+ ❯ test/bondIn10ysStaleFields.test.ts:191:18
+    189|
+    190|   it('the ±100 bps rate-shock table is unavailable with its reason', (…
+    191|     expect(PAGE).toContain('±100 bps Rate Shock');
+       |                  ^
+    192|     expect(PAGE).toContain('needs an observed modified duration and co…
+    193|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  test/bondIn10ysStaleFields.test.ts > BondDetailClient — risk notice, staleness inputs and per-field Unavailable whys > credit quality is the registry identity, not a CRA rating
+AssertionError: expected '\'use client\';\n\nimport type { Bond…' to contain 'No observed credit quality'
+
+- Expected
++ Received
+
+- No observed credit quality
++ 'use client';
++
++ import type { Bond } from '../../data/bonds';
++ import { usePrice } from '../../hooks/useLivePrices';
++ import { AssetPriceChart } from '../terminal/AssetPriceChart';
++ import { AssetTerminal } from '../terminal/AssetTerminal';
++ import { adaptBond } from '../../lib/adapters/bondAdapter';
++ import type { UniversalAsset } from '../../lib/types/asset';
++ import { dataQualityFromAssetInputs, verdictsAllowed } from '../../lib/dataQuality';
++ import { ProvenanceChip, chipStateForPresentation } from '../shared/ProvenanceChip';
++ import { presentationState } from '../../lib/pricePresentation';
++ import { bondQuotePresentation } from '../../lib/bonds/quotePresentation';
++
++ function scoreColor(v: number) {
++   return v >= 75 ? '#22C55E' : v >= 55 ? '#D4AF37' : '#EF4444';
++ }
++
++ export function BondDetailClient({ bond }: { bond: Bond }) {
++   const { price: livePriceData } = usePrice(bond.symbol);
++   // G7 (audit 2026-10-02, Coder Directions): value + source state + observation
++   // time travel TOGETHER. A live observation renders as LIVE; the static
++   // registry price renders as REFERENCE — never "LIVE PRICE" over a fallback
++   // value. An unobserved change renders as an em dash, never a fabricated
++   // 0.00% (a zero change is a real market observation, not unavailability).
++   // Full-tab audit 2026-12-27: liveness keyed on price-presence, so a
++   // CACHED stored yield wore the "LIVE PRICE" hero label. The state now
++   // derives from the entry status via the ONE presentation owner; the
++   // static registry price never feeds the hero or the chart asset.
++   const priceSt = presentationState(livePriceData);
++   const hasObservedPrice = priceSt === 'live' || priceSt === 'cached';
++   const displayPrice = hasObservedPrice ? (livePriceData!.price as number) : null;
++   // Bond feeds carry the day's YIELD move in `change` (percentage points;
++   // lib/livePrice's FRED and proxy paths both leave changePercent24h null),
++   // so the day's move reads `change` — never the percent field.
++   const displayChange: number | null = livePriceData?.change ?? null;
++   // Task bond-yield-label (2026-12-31): for every bond this page serves the
++   // observed number is a YIELD in percent (lib/livePrice stores the provider
++   // yield in the quote's price field), so the page says YIELD, never PRICE,
++   // and the YTM block shows that same observation instead of a placeholder.
++   const quote = bondQuotePresentation(priceSt, displayPrice);
++
++   // S0G-2: seed rows carry null numerics. Derived scores below use 0
++   // placeholders only when unobserved — all verdict renders are gated
++   // by verdictsAllowedHere, so placeholders never surface as verdicts.
++   const hasObs = bond.duration !== null && bond.spread !== null && bond.ytm !== null
++     && bond.couponRate !== null && bond.maturityYears !== null && bond.price !== null;
++   const durationScore =
++     bond.duration === null ? 0 :
++     bond.duration < 3 ? 85 :
++     bond.duration < 7 ? 70 :
++     bond.duration < 12 ? 55 : 40;
++
++   const creditScore =
++     // Round-5 audit (finding 5): 'SOV' = sovereign obligation — the highest
++     // credit quality in this taxonomy, not the fallback bucket.
++     bond.rating === 'SOV' ? 95 :
++     bond.rating === 'AAA' ? 90 :
++     bond.rating === 'AA+' ? 80 :
++     bond.rating === 'AA' ? 70 : 50;
++
++   const spreadScore =
++     bond.spread === null ? 0 :
++     bond.spread < 25 ? 90 :
++     bond.spread < 75 ? 70 :
++     bond.spread < 150 ? 55 : 40;
++
++   // AUDIT P0: convexity/DV01/real-yield/term-premium/duration-bucket and
++   // curve-position were arithmetic on the static registry's inconsistent
++   // coupon/ytm/duration — removed; those panels render unavailable.
++
++   const termPremium =
++     (bond.ytm === null || bond.couponRate === null) ? null
++     : Number(Math.max(0, bond.ytm - bond.couponRate).toFixed(2));
++
++   const curveRegime =
++     bond.maturityYears === null || bond.ytm === null ? "UNAVAILABLE"
++     : bond.maturityYears >= 10 && bond.ytm > 7
++       ? "STEEPENING"
++       : bond.maturityYears >= 10
++       ? "NEUTRAL"
++       : "FRONT-END DOMINATED";
++
++   const overall = Math.round(
++     (durationScore + creditScore + spreadScore) / 3
++   );
++
++   // P0-5 (round 47, founder order: every surface calls the ONE verdict
++   // gate): the bond-rishi heuristic scores read duration, credit and
++   // spread from the STATIC bond registry (data/bonds.ts); a live price
++   // observation cannot make the verdict inputs live. Mixed provenance
++   // rolls up to "seed" — no verdict until live-sourced inputs land.
++   const bondQuality = dataQualityFromAssetInputs({
++     price: { source: priceSt === 'live' ? 'live' : 'reference', value: displayPrice },
++     duration: { source: 'reference', value: bond.duration },
++     ytm: { source: 'reference', value: bond.ytm },
++     spread: { source: 'reference', value: bond.spread ?? null },
++   });
++   const verdictsAllowedHere = verdictsAllowed(bondQuality);
++
++   const bondRishis = [
++     {
++       name: 'Bill Gross',
++       tag: 'Bond King',
++       score: Math.round((durationScore * 0.40) + (spreadScore * 0.35) + (creditScore * 0.25)),
++       signal: bond.duration !== null && bond.duration <= 5 ? 'DURATION CONTROLLED' : 'WATCH RATE RISK',
++       thesis: bond.duration !== null && bond.duration <= 5 ? 'Shorter duration keeps rate shocks contained.' : 'Extended duration needs tighter rate-risk discipline.' ,
++     },
++     {
++       name: 'Jeffrey Gundlach',
++       tag: 'DoubleLine',
++       // S0G audit: a null term premium (unobserved ytm/coupon) is
++       // insufficient data for the score — null, never a 0-premium
++       // fabrication absorbed into the weighted sum (T11).
++       score: termPremium === null ? null : Math.round((spreadScore * 0.40) + (Math.max(0, 100 - Math.abs(termPremium) * 10) * 0.30) + (durationScore * 0.30)),
++       signal: termPremium === null ? 'INSUFFICIENT DATA' : curveRegime === 'STEEPENING' ? 'CURVE COMPENSATION' : 'CURVE IS FLAT',
++       thesis: termPremium === null ? 'No observed term premium — no verdict, never an estimate.' : termPremium > 0 ? 'Positive term premium supports selective carry.' : 'Curve compensation is thin; prefer quality and carry.',
++     },
++     {
++       name: 'Mohamed El-Erian',
++       tag: 'Macro Strategist',
++       score: Math.round((creditScore * 0.45) + (durationScore * 0.25) + (spreadScore * 0.30)),
++       signal: creditScore >= 80 ? 'QUALITY DEFENSIVE' : 'RISK SELECTIVE',
++       thesis: creditScore >= 80 ? 'High-grade balance sheets fit defensive macro portfolios.' : 'Watch liquidity and spread volatility.',
++     },
++   ];
++
++
++   // Commit 4 (audit 2026-12): the UniversalAsset is built by the ONE
++   // bondAdapter (lib/adapters) — the live price observation and the
++   // honest null change (rule 16) override the adapter's seed YTM, and
++   // the display country/type travel as optional header fields instead
++   // of the hand-rolled inline shape.
++   const chartAsset = {
++     ...adaptBond(bond),
++     price: displayPrice,
++     // Commit L3 (§9): null is a real state — an unobserved change stays
++     // null (rendered as an em dash below), never a 0.00% filler. The unused
++     // marketCap/volume24h shape-fillers are OMITTED (absence ≠ 0).
++     change24h: displayChange,
++     country: bond.country,
++     sector: bond.type,
++   } as unknown as UniversalAsset;
++
++   return (
++     <main style={{ maxWidth: 1400, margin: '0 auto', padding: 24 }}>
++       <div style={{ marginBottom: 24 }}>
++         <div style={{ marginBottom: 24 }}>
++           {/* Universal asset header (Commit 4: adapters wired; the
++               AI-context disclosure shows the exact prompt block the
++               evidence pipeline assembles for this asset). */}
++           {hasObservedPrice ? (
++             <>
++               <div style={{ marginBottom: 12 }}>
++                 <AssetTerminal asset={chartAsset} />
++               </div>
++               <AssetPriceChart asset={chartAsset} />
++             </>
++           ) : (
++             <div style={{ border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, padding: 20, color: '#888', fontSize: 13 }}>
++               Price chart unavailable — no observed bond price (live or cached); static registry prices are withheld (AUDIT P0).
++             </div>
++           )}
++         </div>
++         <div style={{ fontSize: 12, color: '#888', marginBottom: 8 }}>
++           BONDS
++         </div>
++
++         <h1 style={{ fontSize: 32, marginBottom: 8 }}>
++           {bond.name}
++         </h1>
++
++         <div style={{ color: '#999' }}>
++           {bond.issuer} • {bond.type} • {bond.country}
++         </div>
++       </div>
++
++
++       <div style={{
++         display: 'flex',
++         justifyContent: 'space-between',
++         alignItems: 'flex-end',
++         marginBottom: 24,
++         padding: '16px 20px',
++         border: '1px solid rgba(255,255,255,0.1)',
++         borderRadius: 12
++       }}>
++         <div>
++           <div style={{ fontSize: 12, color: '#888', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
++             <span>{quote.headline}</span>
++             <ProvenanceChip state={chipStateForPresentation(priceSt)} title={quote.chipTitle} />
++           </div>
++           <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace' }}>
++             {quote.yieldText}
++           </div>
++           <div style={{ fontSize: 13, fontFamily: 'monospace', marginTop: 4,
++             color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
++             {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)} ${quote.changeUnit}`}
++           </div>
++         </div>
++         <div style={{ textAlign: 'right' }}>
++           <div style={{ fontSize: 12, color: '#888' }}>
++             YTM · {quote.ytmState}
++           </div>
++           <div style={{ fontSize: 22, fontWeight: 700 }}>{quote.yieldText}</div>
++           <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>Duration: —</div>
++         </div>
++       </div>
++
++       <div style={{
++         display: 'grid',
++         gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))',
++         gap: 16,
++         marginBottom: 24
++       }}>
++         {[
++           ['YTM', quote.yieldText],
++           ['Duration', `—`],
++           ['Spread', `—`],
++           ['Coupon', `—`],
++           ['Rating', bond.rating],
++           ['Maturity', bond.maturityDate]
++         ].map(([label,value]) => (
++           <div key={label} style={{
++             border:'1px solid rgba(255,255,255,0.1)',
++             borderRadius:12,
++             padding:16
++           }}>
++             <div style={{ fontSize:12,color:'#888' }}>{label}</div>
++             <div style={{ fontSize:22,fontWeight:700 }}>{value}</div>
++           </div>
++         ))}
++       </div>
++
++       <div style={{
++         display:'grid',
++         gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',
++         gap:16
++       }}>
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Duration Risk</h3>
++           <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
++             —
++           </div>
++           <div>Unavailable — static reference duration withheld</div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Credit Quality</h3>
++           <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
++             —
++           </div>
++           <div>{bond.rating}</div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Spread Analysis</h3>
++           <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
++             —
++           </div>
++           {/* PR-W2 (2026-12-26): a missing observation carries no unit —
++               the old copy dressed a null value as a bps figure. */}
++           <div>No spread observation disclosed</div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Convexity</h3>
++           <div style={{ fontSize:28, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>DV01</h3>
++           <div style={{ fontSize:28, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Overall Bond Score <span style={{ fontSize: 10, fontWeight: 400, color: '#94A3B8' }}>(heuristic reference — not the canonical Rishi consensus)</span></h3>
++           <div style={{
++             fontSize:32,
++             fontWeight:700,
++             color: verdictsAllowedHere ? scoreColor(overall) : '#94A3B8'
++           }}>
++             {verdictsAllowedHere ? overall : '—'}
++           </div>
++           {!verdictsAllowedHere && (
++             <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 6 }}>
++               No Verdict — the duration, credit and spread inputs are static reference data.
++             </div>
++           )}
++         </div>
++       </div>
++     
++       <div style={{
++         display:'grid',
++         gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',
++         gap:16,
++         marginTop:16
++       }}>
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Yield Curve Position</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Duration Bucket</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Real Yield</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Term Premium</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Rate Sensitivity</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++
++         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
++           <h3>Curve Regime</h3>
++           <div style={{ fontSize:24, fontWeight:700 }}>
++             —
++           </div>
++         </div>
++       </div>
++
++       <div style={{ marginTop: 24, border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, padding: 20 }}>
++         <div style={{ fontSize: 12, color: '#888', marginBottom: 12, letterSpacing: 1 }}>BOND RISHIS · HEURISTIC REFERENCE</div>
++         <div style={{ fontSize: 8, color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 12, opacity: 0.8 }}>Deterministic heuristic reference scores — not the canonical Rishi consensus engine (lib/scoring)</div>
++         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 16 }}>
++           {bondRishis.map(r => (
++             <div key={r.name} style={{ border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: 16, background: 'rgba(255,255,255,0.02)' }}>
++               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
++                 <div>
++                   <div style={{ fontSize: 16, fontWeight: 700 }}>{r.name}</div>
++                   <div style={{ fontSize: 11, color: '#888', marginTop: 2 }}>{r.tag}</div>
++                 </div>
++                 {/* S0G audit: a null score (insufficient data, T11) renders
++                     the em dash — never a color lookup on null. */}
++                 <div style={{ fontSize: 26, fontWeight: 700, color: verdictsAllowedHere && r.score !== null ? scoreColor(r.score) : '#94A3B8' }}>{verdictsAllowedHere && r.score !== null ? r.score : '—'}</div>
++               </div>
++               <div style={{ marginTop: 10, fontSize: 11, color: verdictsAllowedHere && r.score !== null ? scoreColor(r.score) : '#94A3B8', fontWeight: 700, letterSpacing: 0.6 }}>{verdictsAllowedHere && r.score !== null ? r.signal : 'NO VERDICT — SEED DATA'}</div>
++               <div style={{ marginTop: 8, fontSize: 12, color: '#cbd5e1', lineHeight: 1.5 }}>
++                 {verdictsAllowedHere
++                   ? r.thesis
++                   : 'No verdict — this framework reads duration, credit and spread from the static reference registry. Verdicts return when live-sourced bond inputs land.'}
++               </div>
++             </div>
++           ))}
++         </div>
++       </div>
++     </main>
++   );
++ }
++
+
+ ❯ test/bondIn10ysStaleFields.test.ts:196:18
+    194|
+    195|   it('credit quality is the registry identity, not a CRA rating', () =…
+    196|     expect(PAGE).toContain('No observed credit quality');
+       |                  ^
+    197|   });
+    198| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  test/bondIn10ysStaleFields.test.ts > Story/Pro coherence (C36) — one observation for the IN 10Y field > the shell binds the IN 10Y value and its as-of to the same entry
+AssertionError: expected '\'use client\';\n// P2-STORYBOOK-DOCK…' to contain 'in10yAsOf'
+
+- Expected
++ Received
+
+- in10yAsOf
++ 'use client';
++ // P2-STORYBOOK-DOCK: ONE shared Storybook v4 shell, parameterised by asset
++ // class and mounted by the five detail pages. Story Mode (default) layers the
++ // hero / verdict / chart+Story Strip / beats / poll ABOVE the page's existing
++ // modules; Pro Mode adds the KPI strip, comparative chart, feed and the
++ // asset modules. Everything numeric comes from existing feeds/hooks: the live
++ // prices batch (useLivePrices), the existing history path (usePriceHistory →
++ // /api/history), the fundamentals hook, /api/crypto/analytics, /api/macro/live,
++ // /api/gurus and /api/news. Missing inputs render honest states (— / not
++ // observed); no clock, no randomness, no fabricated number.
++ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
++ import { useLanguage } from '@/lib/language';
++ import { useLivePrices, type PriceData } from '@/hooks/useLivePrices';
++ import { usePriceHistory } from '@/hooks/usePriceHistory';
++ import { useBulkFundamentals, useFundamentals } from '@/hooks/useFundamentals';
++ import { fundamentalsLiveness } from '@/lib/liveFundamentals';
++ import { observedPrice, presentationState } from '@/lib/pricePresentation';
++ import { formatUsdCompact } from '@/lib/format';
++ import { CRYPTO_ONCHAIN } from '@/data/crypto';
++ import {
++   ASSET_ACCENTS, COMPARATIVE, DEFAULT_TIMEFRAME, DOCK_PERSONAS, LIVE_SYMBOLS,
++   defaultPersonaId, isStorybookTimeframe,
++   type StorybookAsset, type StorybookTimeframe,
++ } from '@/lib/storybook/assetConfig';
++ import { MAX_MESSAGE_CHARS } from '@/lib/storybook/askRishi';
++ import { buildBriefCards, type BriefFacts } from '@/lib/storybook/brief';
++ import { eventDate, gapPts, istStamp, pctOrDash, quoteText, windowFacts } from '@/lib/storybook/facts';
++ import { buildChapterBeats, buildHero, buildVerdictBadge, type AthFacts, type ChapterFacts, type HeroInput, type QuoteFacts, type Tr } from '@/lib/storybook/hero';
++ import { filterNewsForAsset, storyEventContext, type NewsItemLike } from '@/lib/storybook/storyEvents';
++ import type { Curve } from '@/lib/storybook/yieldShock';
++ import { AdvisorDock, type DockTab } from './AdvisorDock';
++ import { RISHI_ASK_EVENT } from '@/components/replay/BarReplayPanel';
++ import { StoryMode } from './StoryMode';
++ import { ProMode, type FeedItem, type Kpi } from './ProMode';
++ import {
++   DominanceDonut, FearGreedTrend, FyDigest, GlobalYields, InrCrosses, MetalsMove, PeerRoeBar,
++   QualityRadar, SpreadBars, SupplyDigest, UtcProvenance, YieldGapBars, YieldShockPanel, type RadarAxis,
++ } from './AssetModules';
++
++ export interface StockVerdictProp { score: number | null; allowed: boolean; scoresCount: number; hasLedgerVerdict: boolean }
++ export interface StorybookShellProps {
++   asset: StorybookAsset;
++   /** Canonical registry symbol (RELIANCE, BTC, EUR/USD, GOLD, US10Y). */
++   symbol: string;
++   name: string;
++   sector?: string | null;
++   /** Names that count as a mention of this asset in the news feed. */
++   aliases?: readonly string[];
++   /** Commodities: the instrument's quote unit (e.g. "USD/oz"). */
++   unit?: string | null;
++   /** Stocks only — the page's own server-computed verdict state. */
++   verdict?: StockVerdictProp | null;
++   /** Stocks only — the peer table's set (Peer ROE bar). */
++   peerSymbols?: readonly string[];
++   /** Stocks only — the five QVPS pillar scores (existing computed scores). */
++   radarAxes?: readonly RadarAxis[];
++   /** Stocks only — the page's SSR price peek, keyed by symbol. */
++   initialPrices?: Record<string, PriceData> | null;
++ }
++
++ /** The ONE handoff every `Ask Rishi →` on the page routes through: switches
++  *  the dock to the Ask Rishi tab, PRESERVES the selected persona, and
++  *  prefills the query box with the EXACT verbatim context (never auto-sends —
++  *  the Send button stays the user's spend decision). */
++ export const StorybookAskContext = createContext<{ askRishiWithContext: (message: string) => void } | null>(null);
++ const noop = () => {};
++ export function useAskRishi(): (message: string) => void {
++   return useContext(StorybookAskContext)?.askRishiWithContext ?? noop;
++ }
++
++ function fmt(template: string, params?: Record<string, string>): string {
++   return params ? template.replace(/\{(\w+)\}/g, (_m, k: string) => params[k] ?? '') : template;
++ }
++ const rec = (v: unknown): Record<string, unknown> | null => (v && typeof v === 'object' ? (v as Record<string, unknown>) : null);
++ const n = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
++ const s = (v: unknown): string | null => (typeof v === 'string' && v ? v : null);
++ function readPoll(key: string): number | null {
++   if (typeof window === 'undefined') return null;
++   try {
++     const v = Number(window.localStorage.getItem(key));
++     return Number.isFinite(v) && v >= 0 ? v : null;
++   } catch { return null; }
++ }
++ interface GuruWire { score: number | null; outputType: string }
++
++ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [], unit = null, verdict = null, peerSymbols = [], radarAxes = [], initialPrices = null }: StorybookShellProps) {
++   const { t } = useLanguage();
++   const tr = useCallback<Tr>((key, params) => fmt(t(`storybook.${key}`), params), [t]);
++   const accent = ASSET_ACCENTS[asset].accent;
++
++   const [mode, setMode] = useState<'story' | 'pro'>('story');
++   const [tf, setTf] = useState<StorybookTimeframe>(DEFAULT_TIMEFRAME);
++   const [dockTab, setDockTab] = useState<DockTab>('ask');
++   const personas = DOCK_PERSONAS[asset];
++   const [personaId, setPersonaId] = useState(() => defaultPersonaId(personas));
++   const [question, setQuestion] = useState('');
++   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
++   const pollKey = `storybook:poll:${asset}:${symbol}`;
++   const [vote, setVote] = useState<number | null>(() => readPoll(pollKey));
++   const [feedFilter, setFeedFilter] = useState('All');
++
++   // ── existing feeds ─────────────────────────────────────────────────
++   const liveSymbols = useMemo(() => [symbol, ...LIVE_SYMBOLS[asset]], [asset, symbol]);
++   const live = useLivePrices(liveSymbols, 60_000, initialPrices ?? undefined);
++   const chart = usePriceHistory(symbol, tf);
++   const facts1y = usePriceHistory(symbol, '1Y');
++   const compare = usePriceHistory(COMPARATIVE[asset].symbol, tf);
++   const peerList = useMemo(() => (asset === 'stocks' ? [...peerSymbols] : []), [asset, peerSymbols]);
++   const fund = useFundamentals(asset === 'stocks' ? symbol : '');
++   const bulk = useBulkFundamentals(peerList);
++
++   const [analytics, setAnalytics] = useState<{ coin: Record<string, unknown> | null; global: Record<string, unknown> | null; fearGreed: Record<string, unknown> | null } | null>(null);
++   const [macro, setMacro] = useState<Record<string, unknown> | null>(null);
++   const [gurus, setGurus] = useState<GuruWire[] | null>(null);
++   const [news, setNews] = useState<NewsItemLike[] | null>(null);
++
++   useEffect(() => {
++     if (asset !== 'crypto') return;
++     let cancelled = false;
++     fetch('/api/crypto/analytics', { cache: 'no-store' })
++       .then((r) => (r.ok ? r.json() : null))
++       .then((d: unknown) => { if (cancelled) return; const o = rec(d); setAnalytics(o ? { coin: rec(rec(o.coins)?.[symbol]), global: rec(o.global), fearGreed: rec(o.fearGreed) } : null); })
++       .catch(() => {});
++     return () => { cancelled = true; };
++   }, [asset, symbol]);
++   useEffect(() => {
++     if (asset !== 'forex' && asset !== 'bonds') return;
++     let cancelled = false;
++     fetch('/api/macro/live')
++       .then((r) => (r.ok ? r.json() : null))
++       .then((d: unknown) => { if (!cancelled) setMacro(rec(d)); })
++       .catch(() => {});
++     return () => { cancelled = true; };
++   }, [asset]);
++   useEffect(() => {
++     if (asset !== 'crypto' && asset !== 'commodities') return;
++     let cancelled = false;
++     fetch(`/api/gurus?kind=${asset === 'crypto' ? 'crypto' : 'commodity'}&symbol=${encodeURIComponent(symbol)}`, { cache: 'no-store' })
++       .then((r) => (r.ok ? r.json() : null))
++       .then((d: unknown) => {
++         if (cancelled) return;
++         const list = rec(d)?.gurus;
++         setGurus(Array.isArray(list) ? (list as unknown[]).map((g) => { const o = rec(g); return { score: n(o?.score), outputType: s(o?.outputType) ?? '' }; }).filter((g) => g !== null) as GuruWire[] : null);
++       })
++       .catch(() => {});
++     return () => { cancelled = true; };
++   }, [asset, symbol]);
++   useEffect(() => {
++     let cancelled = false;
++     // The SAME /api/news aggregation the news page uses (filtering is client-side).
++     fetch('/api/news')
++       .then((r) => (r.ok ? r.json() : null))
++       .then((d: unknown) => { if (cancelled) return; const list = rec(d)?.news; setNews(Array.isArray(list) ? list as NewsItemLike[] : null); })
++       .catch(() => {});
++     return () => { cancelled = true; };
++   }, []);
++
++   // ── live facts (null-safe end to end) ─────────────────────────────
++   const entry: PriceData | null = live.prices[symbol] ?? null;
++   const state = presentationState(entry);
++   const quote: QuoteFacts = {
++     price: observedPrice(entry), changePct: entry?.changePercent24h ?? null, changeAbs: entry?.changeAbs ?? null,
++     observedAt: entry?.lastUpdated ?? null, source: entry?.source ?? null, state,
++   };
++   const range = useMemo(() => windowFacts(facts1y.points), [facts1y.points]);
++   const px = (key: string): PriceData | null => live.prices[key] ?? null;
++   const chg = (key: string): number | null => px(key)?.changePercent24h ?? null;
++   const obs = (key: string): number | null => observedPrice(px(key));
++
++   // crypto
++   const coinPrice = n(analytics?.coin?.price), fromAth = n(analytics?.coin?.fromAthPct), ath = n(analytics?.coin?.ath), sma200 = n(analytics?.coin?.sma200);
++   const domLive = symbol === 'BTC' ? n(analytics?.global?.btcDominancePct) : symbol === 'ETH' ? n(analytics?.global?.ethDominancePct) : null;
++   const domRef = CRYPTO_ONCHAIN[symbol]?.dominance ?? null;
++   const dominance = asset === 'crypto' && domLive !== null
++     ? { value: domLive, live: true, source: s(analytics?.global?.source) ?? s(analytics?.global?.asOf), asOf: s(analytics?.global?.asOf) }
++     : asset === 'crypto' && domRef !== null ? { value: domRef, live: false, source: null, asOf: null } : null;
++   const athFacts: AthFacts | null = asset === 'crypto' && fromAth !== null ? { fromAthPct: fromAth, ath } : null;
++   const ma200 = asset === 'crypto' && (coinPrice ?? quote.price) !== null && sma200 !== null ? { price: coinPrice ?? quote.price, ma: sma200 } : null;
++   // bonds
++   const macroYield = (key: string): { value: number; asOf: string | null } | null => { const m = rec(rec(macro?.usYields)?.[key]); const v = n(m?.value); return v === null ? null : { value: v, asOf: s(m?.asOf) }; };
++   const tenorYears: Record<string, number | null> = { '2Y': 2, '5Y': 5, '10Y': 10, '30Y': 30 };
++   const curve: Curve = asset === 'bonds'
++     ? ['US2Y', 'US5Y', 'US10Y', 'US30Y'].map((key) => { const live = obs(key); const m = live === null ? macroYield(key) : null; return { tenor: key.slice(2), years: tenorYears[key.slice(2)] ?? null, yieldPct: live ?? m?.value ?? null }; })
++     : [];
++   const in10y = asset === 'bonds' ? (obs('IN10YS') ?? n(rec(macro?.india10yPct)?.value)) : null;
++   const y10 = curve.find((p) => p.tenor === '10Y')?.yieldPct ?? null;
++   const y2 = curve.find((p) => p.tenor === '2Y')?.yieldPct ?? null;
++   const slope = asset === 'bonds' ? gapPts(y10, y2) : null;
++   // forex
++   const crosses = { usd: obs('USD/INR'), eur: obs('EUR/INR'), gbp: obs('GBP/INR') };
++   const policy = asset === 'forex' && macro
++     ? { usd: n(rec(macro.fedFundsPct)?.value), usdDate: s(rec(macro.fedFundsPct)?.asOf), inr: n(rec(macro.india10yPct)?.value), inrDate: s(rec(macro.india10yPct)?.asOf) }
++     : null;
++   // commodities
++   const metals = { gold: chg('GOLD'), silver: chg('SILVER') };
++   const spread = asset === 'commodities' ? gapPts(obs('BRENT'), obs('WTI')) : null;
++   // stocks
++   // The fundamentals endpoint serves a LABELLED STATIC fallback when upstreams
++   // fail — those numbers are not observations, so every builder sees null until
++   // the liveness gate says live (the KPI/beat then says "not observed").
++   const ff = fund.fundamentals;
++   const fundLive = ff !== null && fundamentalsLiveness(ff) === 'live';
++   const de = fundLive && ff ? ff.debtToEquity : null;
++   const roce = fundLive && ff ? ff.roce : null;
++   const rev = fundLive && ff ? ff.revCagr3y : null;
++   const fundamentalsStamp = fundLive && ff && (ff.lastUpdated || ff.source)
++     ? { date: istStamp(ff.lastUpdated), source: ff.source ?? null } : null;
++
++   // ── pure builders ──────────────────────────────────────────────────
++   const heroInput: HeroInput = { name, symbol, quote, window: range, dominance, ath: athFacts, ma200, curve: asset === 'bonds' ? curve : null, crosses, spread, metals };
++   const hero = buildHero(asset, heroInput, tr);
++   const chapterFacts: ChapterFacts = { name, quote, window: range, dominance, ma200, debtToEquity: de, roce, revenueCagrPct: rev, ath: athFacts, changePct: quote.changePct, slope, spread, metals };
++   const beats = buildChapterBeats(asset, chapterFacts, tr);
++   const briefFacts: BriefFacts = {
++     debtToEquity: de, roce, revenueCagrPct: rev, fundamentalsStamp, window: range, dominance, ath: athFacts, changePct: quote.changePct, policy,
++     provenance: entry ? { state: state.toUpperCase(), source: entry.source, time: entry.lastUpdated } : null, crosses, spread, metals,
++     curve: asset === 'bonds' ? curve : null, in10y,
++   };
++   const cards = buildBriefCards(asset, briefFacts, tr);
++
++   const gurusValid = (gurus ?? []).filter((g) => g.score !== null);
++   const guruAvg = gurusValid.length ? Math.round(gurusValid.reduce((a, g) => a + (g.score as number), 0) / gurusValid.length) : null;
++   const verdictBadge = asset === 'stocks' && verdict
++     ? buildVerdictBadge({ allowed: verdict.allowed && verdict.score !== null, score: verdict.score, scoresCount: verdict.scoresCount }, tr)
++     : asset === 'crypto' || asset === 'commodities'
++       ? buildVerdictBadge({ allowed: guruAvg !== null, score: guruAvg, scoresCount: gurusValid.length }, tr)
++       : buildVerdictBadge({ allowed: false, score: null, scoresCount: 0 }, tr);
++   const verdictNote = asset === 'stocks' && verdict && !verdict.allowed && verdict.hasLedgerVerdict
++     ? tr('v.ledgerNote')
++     : asset === 'forex' ? tr('v.forexReason')
++       : asset === 'bonds' ? tr('v.bondsReason')
++         : gurusValid.some((g) => g.outputType === 'heuristic-reference') ? tr('v.heuristicNote') : null;
++
++   const events = useMemo(() => filterNewsForAsset(asset, news, symbol, aliases), [asset, news, symbol, aliases]);
++
++   // ── Pro Mode inputs ────────────────────────────────────────────────
++   const obsMs = quote.observedAt ? Date.parse(quote.observedAt) : null;
++   const kpi = (label: string, value: string, unit: string | null, dateMs: number | null, observed: boolean): Kpi => ({ label, value, unit, dateMs, observed });
++   const pos = range && range.positionPct !== null ? String(range.positionPct) : '—';
++   const kpis: Kpi[] = (() => {
++     switch (asset) {
++       case 'stocks': return [
++         kpi('Price', quoteText('stocks', quote.price), null, obsMs, quote.price !== null),
++         kpi('Change', pctOrDash(quote.changePct), null, obsMs, quote.changePct !== null),
++         kpi('52W position', pos, '%', range?.lastT ?? null, range !== null && range.positionPct !== null),
++         kpi('D/E', de === null ? '—' : de.toFixed(2), null, fund.fundamentals?.lastUpdated ? Date.parse(fund.fundamentals.lastUpdated) : null, de !== null),
++         kpi('ROCE', roce === null ? '—' : roce.toFixed(1), '%', fund.fundamentals?.lastUpdated ? Date.parse(fund.fundamentals.lastUpdated) : null, roce !== null),
++         kpi('Rev CAGR 3Y', pctOrDash(rev), null, fund.fundamentals?.lastUpdated ? Date.parse(fund.fundamentals.lastUpdated) : null, rev !== null),
++       ];
++       case 'crypto': {
++         const cap = n(analytics?.coin?.marketCap);
++         return [
++           kpi('Price', quoteText('crypto', coinPrice ?? quote.price), null, obsMs, (coinPrice ?? quote.price) !== null),
++           kpi('24h', pctOrDash(n(analytics?.coin?.change24h) ?? quote.changePct), null, obsMs, (n(analytics?.coin?.change24h) ?? quote.changePct) !== null),
++           kpi('Dominance', dominance ? String(dominance.value) : '—', '%', null, dominance !== null),
++           kpi('From ATH', pctOrDash(fromAth), null, null, fromAth !== null),
++           kpi('200-D MA', quoteText('crypto', sma200), null, null, sma200 !== null),
++           kpi('Market cap', cap === null ? '—' : formatUsdCompact(cap), null, null, cap !== null),
++         ];
++       }
++       case 'forex': return [
++         kpi('Rate', quoteText('forex', quote.price), null, obsMs, quote.price !== null),
++         kpi('24h', pctOrDash(quote.changePct), null, obsMs, quote.changePct !== null),
++         kpi('52W position', pos, '%', range?.lastT ?? null, range !== null && range.positionPct !== null),
++         kpi('USD/INR', quoteText('forex', crosses.usd), null, px('USD/INR')?.lastUpdated ? Date.parse(px('USD/INR')!.lastUpdated as string) : null, crosses.usd !== null),
++         kpi('EUR/INR', quoteText('forex', crosses.eur), null, px('EUR/INR')?.lastUpdated ? Date.parse(px('EUR/INR')!.lastUpdated as string) : null, crosses.eur !== null),
++         kpi('GBP/INR', quoteText('forex', crosses.gbp), null, px('GBP/INR')?.lastUpdated ? Date.parse(px('GBP/INR')!.lastUpdated as string) : null, crosses.gbp !== null),
++       ];
++       case 'commodities': {
++         const unitText = typeof unit === 'string' ? unit : null;
++         const face = (key: string) => (obs(key) === null ? '—' : quoteText('commodities', obs(key)));
++         return [
++           kpi('Price', face(symbol), unitText, obsMs, quote.price !== null),
++           kpi('1D', pctOrDash(quote.changePct), null, obsMs, quote.changePct !== null),
++           kpi('52W position', pos, '%', range?.lastT ?? null, range !== null && range.positionPct !== null),
++           kpi('GOLD 1D', pctOrDash(metals.gold), null, px('GOLD')?.lastUpdated ? Date.parse(px('GOLD')!.lastUpdated as string) : null, metals.gold !== null),
++           kpi('SILVER 1D', pctOrDash(metals.silver), null, px('SILVER')?.lastUpdated ? Date.parse(px('SILVER')!.lastUpdated as string) : null, metals.silver !== null),
++           kpi('Brent−WTI', spread === null ? '—' : spread.toFixed(2), 'USD/bbl', null, spread !== null),
++         ];
++       }
++       default: return [
++         kpi(symbol, quoteText('bonds', quote.price), null, obsMs, quote.price !== null),
++         kpi('US 2Y', y2 === null ? '—' : y2.toFixed(2), '%', null, y2 !== null),
++         kpi('US 5Y', curve[1]?.yieldPct === null || curve[1] === undefined ? '—' : String(curve[1].yieldPct), '%', null, curve[1]?.yieldPct != null),
++         kpi('US 10Y', y10 === null ? '—' : y10.toFixed(2), '%', null, y10 !== null),
++         kpi('US 30Y', curve[3]?.yieldPct == null ? '—' : curve[3].yieldPct?.toFixed(2) ?? '—', '%', null, curve[3]?.yieldPct != null),
++         kpi('IN 10Y', in10y === null ? '—' : in10y.toFixed(2), '%', null, in10y !== null),
++       ];
++     }
++   })();
++   const feedItems: FeedItem[] = events.map((e) => ({ id: e.id, title: e.headline, source: e.source, date: eventDate(e.pubDate), category: e.category, url: e.url, handoff: storyEventContext(e, tr('story.feedItem')) }));
++   const shownFeed = feedItems.filter((f) => feedFilter === 'All' || f.category === feedFilter);
++
++   let extras: ReactNode = null;
++   let evidenceNote: ReactNode = null;
++   if (asset === 'stocks') {
++     const rows = peerList.map((sym) => { const f = bulk.fundamentals[sym]; return { symbol: sym, name: sym, roe: f?.roe ?? null, observed: f ? fundamentalsLiveness(f) === 'live' : false }; });
++     const fy = fund.fundamentals;
++     extras = (
++       <div className="sb-pro-modules">
++         <PeerRoeBar rows={rows} self={symbol} tr={tr} />
++         <QualityRadar axes={radarAxes} tr={tr} />
++         <FyDigest kpis={[
++           { label: 'ROCE', value: fy?.roce == null ? '' : fy.roce.toFixed(1), unit: '%', observed: fundLive && fy?.roe != null },
++           { label: 'OPM', value: fy?.opm == null ? '' : fy.opm.toFixed(1), unit: '%', observed: fundLive && fy?.opm != null },
++           { label: 'FCF', value: fy?.fcf == null ? '' : String(fy.fcf), unit: '₹ Cr', observed: fundLive && fy?.fcf != null },
++           { label: 'D/E', value: fy?.debtToEquity == null ? '' : fy.debtToEquity.toFixed(2), unit: null, observed: fundLive && fy?.debtToEquity != null },
++         ]} tr={tr} />
++       </div>
++     );
++     evidenceNote = <p className="sb-muted">{tr('pro.evidence')}</p>;
++   } else if (asset === 'crypto') {
++     const fng = analytics?.fearGreed;
++     extras = (
++       <div className="sb-pro-modules">
++         <DominanceDonut value={dominance?.value ?? null} live={dominance?.live ?? false} source={dominance?.source ?? null} asOf={dominance?.asOf ?? null} tr={tr} />
++         <FearGreedTrend points={[
++           { label: tr('fng.lastMonth'), value: n(fng?.lastMonth) }, { label: tr('fng.lastWeek'), value: n(fng?.lastWeek) },
++           { label: tr('fng.yesterday'), value: n(fng?.yesterday) }, { label: tr('fng.today'), value: n(fng?.value) },
++         ]} classification={s(fng?.classification)} tr={tr} />
++         <SupplyDigest rows={[
++           { label: tr('supply.sector'), value: sector, reference: true },
++           { label: tr('supply.moving200d'), value: null, reference: true },
++           { label: tr('supply.fromAth'), value: null, reference: true },
++         ]} tr={tr} />
++       </div>
++     );
++   } else if (asset === 'forex') {
++     const macro10 = macroYield('US10Y');
++     const inr = n(rec(macro?.india10yPct)?.value);
++     extras = (
++       <div className="sb-pro-modules">
++         <InrCrosses tr={tr} rows={[{ pair: 'USD/INR', rate: crosses.usd }, { pair: 'EUR/INR', rate: crosses.eur }, { pair: 'GBP/INR', rate: crosses.gbp }]} />
++         <YieldGapBars tr={tr} rows={[
++           { label: 'US 10Y', value: macro10?.value ?? null, source: 'FRED', asOf: macro10?.asOf ?? null },
++           { label: 'IN 10Y', value: inr, source: 'FRED', asOf: s(rec(macro?.india10yPct)?.asOf) },
++           { label: 'UK 10Y', value: null, source: null, asOf: null }, { label: 'DE 10Y', value: null, source: null, asOf: null },
++           { label: 'JP 10Y', value: null, source: null, asOf: null }, { label: 'CN 10Y', value: null, source: null, asOf: null },
++         ]} />
++         <UtcProvenance rows={[symbol, 'USD/INR', 'EUR/INR', 'GBP/INR'].map((key) => ({ symbol: key, observedAt: px(key)?.lastUpdated ?? null, source: px(key)?.source ?? null }))} />
++       </div>
++     );
++   } else if (asset === 'commodities') {
++     const face = (key: string, label: string) => ({ name: label, price: obs(key) === null ? '—' : quoteText('commodities', obs(key)), change: pctOrDash(chg(key)), unit: typeof unit === 'string' ? unit : '' });
++     extras = (
++       <div className="sb-pro-modules">
++         <MetalsMove tr={tr} metals={[face('GOLD', 'GOLD'), face('SILVER', 'SILVER')]} />
++         <SpreadBars tr={tr} brent={obs('BRENT')} wti={obs('WTI')} spread={spread} />
++       </div>
++     );
++   } else {
++     const macroRow = (label: string, key: string) => ({ label, value: macroYield(key)?.value ?? null, asOf: macroYield(key)?.asOf ?? null });
++     extras = (
++       <div className="sb-pro-modules">
++         <GlobalYields tr={tr} rows={[
++           { label: 'IN 10Y', value: in10y, asOf: s(rec(macro?.india10yPct)?.asOf) },
++           macroRow('US 10Y', 'US10Y'), { label: 'UK 10Y', value: null, asOf: null }, { label: 'DE 10Y', value: null, asOf: null },
++           { label: 'JP 10Y', value: null, asOf: null }, { label: 'CN 10Y', value: null, asOf: null },
++         ]} />
++         <YieldShockPanel curve={curve} tr={tr} />
++       </div>
++     );
++   }
++
++   const askRishiWithContext = useCallback((message: string) => {
++     setDockTab('ask');
++     setQuestion(message.slice(0, MAX_MESSAGE_CHARS));
++     requestAnimationFrame(() => {
++       textareaRef.current?.focus();
++       textareaRef.current?.scrollIntoView({ block: 'nearest' });
++     });
++   }, []);
++   const ctx = useMemo(() => ({ askRishiWithContext }), [askRishiWithContext]);
++   // P3-BARS-REPLAY: the Bar Replay panel's "Ask what changed →" broadcasts its
++   // VERBATIM context on window ("rishi:ask"); the dock receives it on the Ask
++   // tab with the selected persona preserved — the same one handoff every other
++   // `Ask Rishi →` uses.
++   useEffect(() => {
++     const onAsk = (e: Event) => {
++       const context = (e as CustomEvent<{ context?: unknown }>).detail?.context;
++       if (typeof context === 'string' && context) askRishiWithContext(context);
++     };
++     window.addEventListener(RISHI_ASK_EVENT, onAsk);
++     return () => window.removeEventListener(RISHI_ASK_EVENT, onAsk);
++   }, [askRishiWithContext]);
++   const onVote = (i: number) => { setVote(i); try { window.localStorage.setItem(pollKey, String(i)); } catch { /* storage unavailable — UI state only */ } };
++   const chips = [0, 1, 2].map((i) => tr(`chips.${asset}.${i}`));
++
++   return (
++     <section
++       className="sb-shell"
++       data-storybook-root
++       data-asset={asset}
++       data-symbol={symbol}
++       data-mode={mode}
++       data-verdict={verdictBadge.tone}
++       style={{ '--sb-accent': accent, '--sb-accent-ink-light': ASSET_ACCENTS[asset].inkLight } as CSSProperties}
++       role="region"
++       aria-label={`${tr('shell.label')} — ${ASSET_ACCENTS[asset].badge}`}
++     >
++       <header className="sb-top">
++         <span className="sb-badge">{ASSET_ACCENTS[asset].badge}</span>
++         <span className="sb-title">{name} · {symbol}{sector ? ` · ${sector}` : ''}</span>
++         <div className="sb-mode" role="group" aria-label={tr('mode.label')}>
++           <button type="button" aria-pressed={mode === 'story'} data-mode-toggle="story" onClick={() => setMode('story')}>{tr('mode.story')}</button>
++           <button type="button" aria-pressed={mode === 'pro'} data-mode-toggle="pro" onClick={() => setMode('pro')}>{tr('mode.pro')}</button>
++         </div>
++       </header>
++       <StorybookAskContext.Provider value={ctx}>
++         <div className="sb-grid">
++           <div className="sb-main">
++             {mode === 'story' ? (
++               <StoryMode
++                 asset={asset} symbol={symbol} name={name} tr={tr} accent={accent} tf={tf}
++                 onTf={(next) => { if (isStorybookTimeframe(next)) setTf(next); }}
++                 chart={{ points: chart.points, loading: chart.loading, error: chart.error, source: chart.source }}
++                 hero={hero} verdict={verdictBadge} verdictNote={verdictNote} events={events} beats={beats}
++                 poll={{ question: tr('poll.q'), options: [0, 1, 2].map((i) => tr(`poll.${asset}.${i}`)), vote, onVote }}
++                 onHandoff={askRishiWithContext}
++               />
++             ) : (
++               <ProMode
++                 asset={asset} symbol={symbol} name={name} tr={tr} accent={accent} kpis={kpis}
++                 compare={{ label: COMPARATIVE[asset].label, note: COMPARATIVE[asset].note, points: compare.points, loading: compare.loading, error: compare.error !== null }}
++                 selfPoints={chart.points} feed={{ items: shownFeed, filter: feedFilter, onFilter: setFeedFilter }}
++                 extras={extras} evidenceNote={evidenceNote} onHandoff={askRishiWithContext}
++               />
++             )}
++           </div>
++           <aside className="sb-dock-col" aria-label={tr('dock.label')}>
++             <div className="sb-dock-sticky">
++               <AdvisorDock
++                 asset={asset} symbol={symbol} tab={dockTab} onTab={setDockTab}
++                 personas={personas} personaId={personaId} onPersona={setPersonaId}
++                 chips={chips} question={question} onQuestion={setQuestion}
++                 textareaRef={textareaRef} cards={cards} tr={tr}
++               />
++             </div>
++           </aside>
++         </div>
++       </StorybookAskContext.Provider>
++       <a className="sb-pro-link" href="#storybook-pro-details">{tr('pro.jump')}</a>
++     </section>
++   );
++ }
++
+
+ ❯ test/bondIn10ysStaleFields.test.ts:203:19
+    201|   it('the shell binds the IN 10Y value and its as-of to the same entry…
+    202|     const SHELL = read('components/storybook/StorybookShell.tsx');
+    203|     expect(SHELL).toContain('in10yAsOf');
+       |                   ^
+    204|     expect(SHELL).toContain('comparativeFor(asset, symbol)');
+    205|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  test/bondIn10ysStaleFields.test.ts > Story/Pro coherence (C36) — one observation for the IN 10Y field > the bond page hands the client the regeneration clock
+AssertionError: expected 'import { Metadata } from "next";\nimp…' to contain 'renderedAtMs={Date.now()}'
+
+- Expected
++ Received
+
+- renderedAtMs={Date.now()}
++ import { Metadata } from "next";
++ import { notFound } from "next/navigation";
++
++ import { BONDS } from "@/data/bonds";
++ import { SITE_URL } from "@/lib/seo/site";
++ import { BondDetailClient } from "@/components/bonds/BondDetailClient";
++ import { NamespaceProvider } from "@/components/shared/NamespaceProvider";
++ import { chart, storybook, replay } from "@/messages/en.json";
++ import { StorybookIsland } from '@/components/storybook/StorybookIsland';
++ import { ProDetails } from '@/components/storybook/ProDetails';
++
++ // X4 (Round 11): the bond detail tree's dictionary namespace (the chart
++ // labels under AssetPriceChart) arrives as an RSC prop — see the homepage's
++ // note in app/page.tsx.
++
++ interface PageProps {
++   params: Promise<{ symbol: string }>;
++ }
++
++ export async function generateStaticParams() {
++   return BONDS.map((bond) => ({
++     symbol: bond.symbol,
++   }));
++ }
++
++ export async function generateMetadata({
++   params,
++ }: PageProps): Promise<Metadata> {
++   const { symbol } = await params;
++
++   const bond = BONDS.find(
++     (b) => b.symbol.toUpperCase() === symbol.toUpperCase()
++   );
++
++   if (!bond) {
++     return { title: "Bond Not Found" };
++   }
++
++   // WP1 (founder round 2026-10-10): the detail URL names itself — the
++   // canonical was the parent /bonds section and og inherited the site-root
++   // defaults. Absolute form matches the U5 pinned detail-page convention.
++   const canonicalUrl = `${SITE_URL}/bonds/${encodeURIComponent(bond.symbol)}`;
++   return {
++     title: `${bond.name} - Bond Analysis | Rishi Terminal`,
++     description: `${bond.name} bond analysis`,
++     alternates: { canonical: canonicalUrl },
++     openGraph: {
++       title: `${bond.name} - Bond Analysis | Rishi Terminal`,
++       description: `${bond.name} bond analysis`,
++       url: canonicalUrl,
++       type: "article",
++     },
++   };
++ }
++
++ export default async function BondPage({
++   params,
++ }: PageProps) {
++   const { symbol } = await params;
++
++   const bond = BONDS.find(
++     (b) => b.symbol.toUpperCase() === symbol.toUpperCase()
++   );
++
++   if (!bond) {
++     notFound();
++   }
++
++   return (
++     <NamespaceProvider ns={{ chart, storybook, replay }}>
++       {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
++           modules, which stay mounted below inside the OPEN "Pro details"
++           disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}
++       <StorybookIsland asset="bonds" symbol={bond.symbol} name={bond.name} aliases={[bond.name]} />
++       <ProDetails>
++       <BondDetailClient bond={bond} />
++       </ProDetails>
++     </NamespaceProvider>
++   );
++ }
+
+ ❯ test/bondIn10ysStaleFields.test.ts:208:49
+    206|
+    207|   it('the bond page hands the client the regeneration clock', () => {
+    208|     expect(read('app/bonds/[symbol]/page.tsx')).toContain('renderedAtM…
+       |                                                 ^
+    209|   });
+    210| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  14 failed | 2 passed (16)
+   Start at  06:10:31
+   Duration  398ms (transform 46%, import 31%, tests 19%, setup 2%, worker 2%)
+
+exit=1

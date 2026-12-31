@@ -62,8 +62,24 @@ export const COMPARATIVE: Record<StorybookAsset, { label: string; symbol: string
   crypto: { label: 'ETH', symbol: 'ETH', note: 'BTC vs ETH (the asset vs ETH)' },
   forex: { label: 'GBP/USD', symbol: 'GBP/USD', note: 'pair vs GBP/USD' },
   commodities: { label: 'SILVER', symbol: 'SILVER', note: 'Gold vs Silver (the asset vs Silver)' },
-  bonds: { label: 'IN 10Y', symbol: 'IN10YS', note: 'US vs IN 10Y — bonds carry no instrument history on /api/history, so this series renders the honest empty state' },
+  bonds: { label: 'US 10Y', symbol: 'US10Y', note: 'India 10Y G-Sec yield vs US 10Y Treasury yield — bonds carry no instrument history on /api/history, so this series renders the honest empty state' },
 };
+
+/** C34 (task bond-in10ys-stale-and-fields): the bonds comparative is the
+ *  OTHER 10Y sovereign — the India 10Y G-Sec yield compares against the US
+ *  10Y Treasury yield and vice versa, so no bond page compares an
+ *  instrument with itself. The note names both instruments: the old
+ *  "US vs IN 10Y" copy sat on an IN10YS-vs-IN10YS self-comparison on
+ *  /bonds/IN10YS. Every other class keeps the static table entry. */
+export function comparativeFor(
+  asset: StorybookAsset,
+  symbol: string,
+): { label: string; symbol: string; note: string } {
+  if (asset !== 'bonds') return COMPARATIVE[asset];
+  return symbol.toUpperCase() === 'US10Y'
+    ? { label: 'IN 10Y', symbol: 'IN10YS', note: 'US 10Y Treasury yield vs India 10Y G-Sec yield — bonds carry no instrument history on /api/history, so this series renders the honest empty state' }
+    : { label: 'US 10Y', symbol: 'US10Y', note: 'India 10Y G-Sec yield vs US 10Y Treasury yield — bonds carry no instrument history on /api/history, so this series renders the honest empty state' };
+}
 
 /** Extra live symbols each class reads from the SAME /api/prices/batch hook. */
 export const LIVE_SYMBOLS: Record<StorybookAsset, readonly string[]> = {

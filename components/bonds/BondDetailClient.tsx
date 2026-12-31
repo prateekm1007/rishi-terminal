@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+
 import type { Bond } from '../../data/bonds';
 import { usePrice } from '../../hooks/useLivePrices';
 import { AssetPriceChart } from '../terminal/AssetPriceChart';
@@ -15,7 +17,19 @@ function scoreColor(v: number) {
   return v >= 75 ? '#22C55E' : v >= 55 ? '#D4AF37' : '#EF4444';
 }
 
-export function BondDetailClient({ bond }: { bond: Bond }) {
+// C36 (task bond-in10ys-stale-and-fields): NO ingest observes these fields —
+// the static registry rows are null (S0G-2) and the yield feed carries no
+// bond analytics — so each renders its explicit Unavailable state with the
+// why; the em dash IS the value. Never an invented number, never a static
+// registry value dressed as an observation.
+const BOND_METRIC_WHY: Record<string, string> = {
+  'Clean Price': 'Unavailable — no observed clean price',
+  'Modified Duration': 'Unavailable — no observed modified duration',
+  'Coupon': 'Unavailable — no observed coupon',
+  'Spread': 'Unavailable — no observed spread',
+};
+
+export function BondDetailClient({ bond, renderedAtMs }: { bond: Bond; renderedAtMs: number }) {
   const { price: livePriceData } = usePrice(bond.symbol);
   // G7 (audit 2026-10-02, Coder Directions): value + source state + observation
   // time travel TOGETHER. A live observation renders as LIVE; the static
@@ -33,11 +47,27 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
   // lib/livePrice's FRED and proxy paths both leave changePercent24h null),
   // so the day's move reads `change` — never the percent field.
   const displayChange: number | null = livePriceData?.change ?? null;
+  // Task bond-in10ys-stale-and-fields (2027-01-01): the observation's OWN
+  // disclosed time (the wire's `lastUpdated` carries the FRED series period
+  // for cached replays — corrective gate 3) plus the display clock decide
+  // freshness: a replay older than the monthly release cycle renders
+  // STALE, never CACHED (C35 — the 2026-08-01 observation wore CACHED for
+  // five months on the live page). The clock is the page's regeneration
+  // clock on first paint (Rule 18 — SSR and hydration agree byte-for-byte)
+  // and flips to the viewer's clock on the first post-hydration tick (the
+  // Round-53 LivePriceWidget pattern); staleness is monotonic, so the flip
+  // can only ever be CACHED → STALE, never the reverse.
+  const [displayNow, setDisplayNow] = useState<number>(renderedAtMs);
+  useEffect(() => {
+    const first = setTimeout(() => setDisplayNow(Date.now()), 0);
+    return () => clearTimeout(first);
+  }, []);
+  const observedIso = livePriceData?.lastUpdated ?? null;
   // Task bond-yield-label (2026-12-31): for every bond this page serves the
   // observed number is a YIELD in percent (lib/livePrice stores the provider
   // yield in the quote's price field), so the page says YIELD, never PRICE,
   // and the YTM block shows that same observation instead of a placeholder.
-  const quote = bondQuotePresentation(priceSt, displayPrice);
+  const quote = bondQuotePresentation(priceSt, displayPrice, observedIso, displayNow);
 
   // S0G-2: seed rows carry null numerics. Derived scores below use 0
   // placeholders only when unobserved — all verdict renders are gated
@@ -187,7 +217,7 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
         <div>
           <div style={{ fontSize: 12, color: '#888', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
             <span>{quote.headline}</span>
-            <ProvenanceChip state={chipStateForPresentation(priceSt)} title={quote.chipTitle} />
+            <ProvenanceChip state={chipStateForPresentation(priceSt)} label={quote.chipLabel} title={quote.chipTitle} />
           </div>
           <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'monospace' }}>
             {quote.yieldText}
@@ -195,6 +225,13 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
           <div style={{ fontSize: 13, fontFamily: 'monospace', marginTop: 4,
             color: displayChange === null ? 'var(--text-muted)' : displayChange >= 0 ? '#22C55E' : '#EF4444' }}>
             {displayChange === null ? '— 24h change not observed' : `${displayChange >= 0 ? '+' : ''}${displayChange.toFixed(2)} ${quote.changeUnit}`}
+          </div>
+          {/* Task bond-in10ys-stale-and-fields (defect 5): the yield
+              presentation carries the risk notice — a yield is a return,
+              not a risk-free number for an investor; it carries duration
+              risk (price falls when rates rise). */}
+          <div style={{ fontSize: 12, color: '#D4AF37', marginTop: 8, letterSpacing: 0.3 }}>
+            Never risk-free — carries duration risk
           </div>
         </div>
         <div style={{ textAlign: 'right' }}>
@@ -214,9 +251,10 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
       }}>
         {[
           ['YTM', quote.yieldText],
-          ['Duration', `—`],
-          ['Spread', `—`],
+          ['Clean Price', `—`],
+          ['Modified Duration', `—`],
           ['Coupon', `—`],
+          ['Spread', `—`],
           ['Rating', bond.rating],
           ['Maturity', bond.maturityDate]
         ].map(([label,value]) => (
@@ -227,6 +265,9 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
           }}>
             <div style={{ fontSize:12,color:'#888' }}>{label}</div>
             <div style={{ fontSize:22,fontWeight:700 }}>{value}</div>
+            {BOND_METRIC_WHY[label] && (
+              <div style={{ fontSize:11, color:'#94A3B8', marginTop:4 }}>{BOND_METRIC_WHY[label]}</div>
+            )}
           </div>
         ))}
       </div>
@@ -249,7 +290,10 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
           <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
             —
           </div>
-          <div>{bond.rating}</div>
+          {/* bond-in10ys-stale-and-fields (defect 6): no credit observation
+              exists — SOV is the registry's sovereign-identity marker, and
+              sovereigns carry no CRA rating. */}
+          <div>No observed credit quality — {bond.rating} is the registry&apos;s sovereign-identity marker, not a CRA rating</div>
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
@@ -264,16 +308,18 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
           <h3>Convexity</h3>
-          <div style={{ fontSize:28, fontWeight:700 }}>
+          <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
             —
           </div>
+          <div>Unavailable — no observed convexity</div>
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
           <h3>DV01</h3>
-          <div style={{ fontSize:28, fontWeight:700 }}>
+          <div style={{ fontSize:28, fontWeight:700, color:'#94A3B8' }}>
             —
           </div>
+          <div>Unavailable — no observed DV01</div>
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
@@ -328,9 +374,16 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
         </div>
 
         <div style={{ border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:20 }}>
-          <h3>Rate Sensitivity</h3>
-          <div style={{ fontSize:24, fontWeight:700 }}>
+          <h3>±100 bps Rate Shock</h3>
+          {/* C36 (bond-in10ys-stale-and-fields, defect 6): the shock table is
+              DERIVED from modified duration and convexity — neither is
+              observed, so every cell stays the em dash and the reason is
+              printed beside it. Never an invented shocked price. */}
+          <div style={{ fontSize:24, fontWeight:700, color:'#94A3B8' }}>
             —
+          </div>
+          <div style={{ fontSize:11, color:'#94A3B8', marginTop:6 }}>
+            Unavailable — the ±100 bps shock needs an observed modified duration and convexity; neither is observed
           </div>
         </div>
 

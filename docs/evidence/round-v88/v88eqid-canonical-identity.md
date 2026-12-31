@@ -317,5 +317,42 @@ boundary clean, 19/19 identity tests and 119/119 v88 tests reproduced in the
 audit clone. The one residual LOW (GSPL acronym containment) was fixed in the
 third commit on this PR with the ≥2-token guard above; the remaining nits are
 non-blocking hardening (consume `name_overrides.json` in the generator; a
-synthetic collision-pass test). The final head SHA and its green CI run are
-recorded on PR #684 and in the merge report.
+synthetic collision-pass test).
+
+## F. Mid-flight collision with #685/#690 — merge integration (C11/C13/C27)
+
+While PR #684 was in CI, a parallel Builder lane's **PR #685**
+(`feat/v88-stock-detail`, "single-scroll research sections", token
+`v88-stock-detail`) was merged to `main` at `7e516752` (2026-12-31 00:04 UTC),
+followed by evidence PR **#690** at `31bd69ba` (00:24 UTC). `main` moved
+`3782f744 → 31bd69ba`. PR #684 became `dirty` with conflicts in exactly three
+files: `app/stock/[symbol]/page.tsx`,
+`components/stockDetail/StockDetailWorkspaceView.tsx`, `app/globals.css`.
+
+Collision analysis (re-checked against the new `origin/main`, C24/C27):
+
+- The merged lane did **not** implement canonical identity: `git grep` for
+  `instrument_id` / `equityIdentity` / `identity_status` / the TCS ISIN across
+  the new `main` returned **zero** matches, and it did **not** touch
+  `lib/stockDetail/bundle.ts`, the `/api/stock-detail` route, or the new
+  identity modules — the data/contract core of this PR is fully disjoint.
+- It independently implemented the same always-mounted observation slot
+  (its View conflict side carries the identical "no layout shift when the
+  bundle lands" reservation), validating the CLS root-cause direction.
+- Its research-section work lives in new `components/stock/detail/*`
+  (`AnchorNav`, `ChatSection`, `EvidenceSection`, `ResearchEvidence`, …) and
+  `StockPageClient.tsx`; this PR does not modify those files.
+
+Resolution (no overwrite of the merged lane): merged `origin/main` into the PR
+branch; for the two content-conflicted files the merge took **their**
+`origin/main` version as the base and re-applied only the additive identity
+surface — the two identity imports + server `workspaceIdentity` const + prop
+on their `StockDetailWorkspaceLazy`, and the `WorkspaceIdentity` prop/header
+line/Evidence-drawer panel in their View. The duplicate `.sdw-observed-slot`
+CSS hook was dropped (their slot uses the existing `sdw-sub`). `globals.css`
+auto-merged. Verification on the merged tree: `tsc --noEmit` exit 0; the
+identity + v88 + the lane's new `v88.stockWorkspace` suites **126/126**; the
+full unit suite **4270 passed / 35 failed (11 files)** — the exact same
+pre-existing Windows path/`ss`/`lsof`/bash failure set as the pre-merge
+baseline (no new failure file); full Playwright result recorded in the merge
+report. The merge commit and its CI run are the final PR head.

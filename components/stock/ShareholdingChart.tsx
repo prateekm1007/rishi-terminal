@@ -81,7 +81,8 @@ export function ShareholdingChart({ symbol, refreshMs = 3_600_000 }: Props) {
     status === "loading" ? { text: "LOADING…", bg: "rgba(245,158,11,0.15)", fg: "var(--warn-fg)", border: "rgba(245,158,11,0.3)" } :
     status === "unavailable" ? { text: "UNAVAILABLE", bg: "rgba(148,163,184,0.12)", fg: "var(--text-secondary)", border: "rgba(148,163,184,0.3)" } :
     error ? { text: "OFFLINE", bg: "rgba(239,68,68,0.15)", fg: "var(--neg-fg)", border: "rgba(239,68,68,0.3)" } :
-    { text: "LIVE", bg: "rgba(34,197,94,0.12)", fg: "var(--accent)", border: "rgba(34,197,94,0.25)" };
+    // WCAG AA: the theme's positive pair (the raw accent on a 12% green tint measured 4.44:1).
+    { text: "LIVE", bg: "var(--pos-bg)", fg: "var(--pos-fg)", border: "var(--pos-border, rgba(34,197,94,0.35))" };
 
   return (
     <div className="card-sacred p-6" style={{ borderRadius: 16, background: COLORS.cardBg, border: `1px solid ${COLORS.border}`, position: "relative", overflow: "hidden" }}>
@@ -122,17 +123,15 @@ export function ShareholdingChart({ symbol, refreshMs = 3_600_000 }: Props) {
               <div
                 key={seg.label}
                 title={`${seg.label}: ${seg.value.toFixed(1)}%`}
+                role="img"
+                aria-label={`${seg.label} ${seg.value.toFixed(1)} percent`}
                 style={{
                   width: `${Math.max(1, seg.value)}%`,
                   background: seg.color,
                   transition: "width 0.6s cubic-bezier(0.4,0,0.2,1)",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: 9, fontWeight: 700, color: "#fff", letterSpacing: 0.5,
                   minWidth: seg.value > 3 ? undefined : 0,
                 }}
-              >
-                {seg.value > 12 ? `${seg.value.toFixed(0)}%` : ""}
-              </div>
+              />
             ))}
           </div>
 

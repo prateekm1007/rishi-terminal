@@ -356,3 +356,31 @@
   .v3-shell.v81 .ctrl-btn[data-shell-ask]::after { content: "Ask"; font-size: 11px; }
   .v3-shell.v81 .shell-brand span:last-child { font-size: 13px; }
 }
+
+/* ── v8.8 §05 D / §09 · Stock detail: single-scroll research sections ──────
+   The chart workspace itself (components/stockDetail, v88) carries its own
+   styles; these rules shape what follows it — scroll-aware anchor navigation
+   and the distinct research sections that replaced the look-alike tabs. */
+.sd-sections { --sd-gap: 14px; }
+.sd-chart-host { scroll-margin-top: 56px; }
+.sd-anchor-wrap { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px; background: var(--bg); -webkit-overflow-scrolling: touch; }
+.sd-anchor { flex: 0 0 auto; white-space: nowrap; display: inline-flex; align-items: center; min-height: 30px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border-subtle); color: var(--text-secondary); font-size: 12px; font-weight: 600; text-decoration: none; }
+.sd-anchor.active { background: var(--accent); color: var(--btn-fg); border-color: var(--accent); }
+.sd-anchor:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sd-sections { display: flex; flex-direction: column; gap: var(--sd-gap); }
+.sd-section { scroll-margin-top: 56px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px 16px; }
+.sd-sec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.sd-sec-head h2 { margin: 2px 0 0; font-size: 16px; color: var(--text-primary); }
+.sd-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sd-gap); }
+.sd-two-col .sd-section { min-width: 0; }
+/* Evidence tables size to their content — one line per cell — and scroll inside their wrapper (never squeezed or overlapping columns). */
+.v81 table.sd-evidence-table { width: max-content; min-width: 100%; table-layout: auto; }
+.v81 table.sd-evidence-table th, .v81 table.sd-evidence-table td { white-space: nowrap; }
+@media (max-width: 1023px) {
+  .sd-two-col { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  /* v8.8 §09: 44×44 px touch targets on every control in the sections and the anchor strip */
+  .v3-shell.v81 .sd-anchor, .v3-shell.v81 .sd-sections .ctrl-btn, .v3-shell.v81 .sd-sections .btn-primary, .v3-shell.v81 .sd-sections .btn-ghost { min-height: 44px; min-width: 44px; }
+  .v3-shell.v81 .sd-anchor:focus-visible, .v3-shell.v81 .sd-sections .ctrl-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+}

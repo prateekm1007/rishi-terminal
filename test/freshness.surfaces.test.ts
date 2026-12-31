@@ -61,6 +61,8 @@ const EXEMPTED_SURFACES: Record<string, string> = {
     "R4-04: rendered on /stock/[symbol] directly beneath the StockPageClient page-level banner — the council restates the SAME seed-derived verdicts the banner already labels, plus computed dissent paths",
   "components/stock/MetricsPanel.tsx":
     "rendered on /stock/[symbol] under the StockPageClient page-level banner; every value additionally renders through <DataValue> with per-field provenance",
+  "components/stock/detail/ResearchEvidence.tsx":
+    "v8.8 evidence drawer: its rows restate the resolved metrics and verdicts that the Fundamentals and Rishi Wisdom sections already show on /stock/[symbol] under the StockPageClient page-level banner",
   "components/score/RishiScoreDual.tsx":
     "renders the QVPS panel on /stock/[symbol] under the StockPageClient page-level banner",
   "components/stock/KnowledgeGraphView.tsx":

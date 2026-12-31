@@ -60,22 +60,22 @@ describe("PR-W2b: signed-percent precision (JPY/INR +0.070%, never -0.00%)", () 
 
 describe("PR-W2b: Block Deals tab honesty", () => {
   it("the value cell renders ₹ with en-IN thousands grouping", () => {
-    const page = text("app/pulse/page.tsx");
-    expect(page).toContain("en-IN");
-    expect(page).toContain("₹");
+    // pulse-macro-deals-evidence: the deals pane moved into
+    // components/pulse/DealsTab.tsx — the honesty pins follow the content.
+    const deals = text("components/pulse/DealsTab.tsx");
+    expect(deals).toContain("en-IN");
+    expect(deals).toContain("₹");
   });
 
   it("the banner shows the provider timestamp, not a live-feed claim", () => {
-    const page = text("app/pulse/page.tsx");
-    expect(page).toContain("no fresh provider observation");
-    const blocksSection = page.slice(page.indexOf("tab === 'deals'"));
-    expect(blocksSection).toContain("blocks?.timestamp");
+    const deals = text("components/pulse/DealsTab.tsx");
+    expect(deals).toContain("no fresh provider observation");
+    expect(deals).toContain("blocks?.timestamp");
   });
 
   it("an empty payload renders an honest empty state", () => {
-    const page = text("app/pulse/page.tsx");
-    const blocksSection = page.slice(page.indexOf("tab === 'deals'"));
-    expect(blocksSection).toContain("No block-deal observation in the provider payload");
+    const deals = text("components/pulse/DealsTab.tsx");
+    expect(deals).toContain("No block deals in the latest provider observation");
   });
 
   it("messages no longer advertise a live feed (en)", () => {

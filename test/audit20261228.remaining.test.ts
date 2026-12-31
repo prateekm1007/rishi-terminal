@@ -147,8 +147,11 @@ describe("P1-7 — Pulse withheld-regime surfaces stay withheld", () => {
   });
 
   it("macro card footer has no trailing middot on an empty trend", () => {
-    const src = read("app/pulse/page.tsx");
-    expect(src).toContain("ind.trendValue ? ` \\u00B7 ${ind.trendValue}` : ''");
+    // pulse-macro-deals-evidence: the indicator cards moved into the macro
+    // tab's high-frequency table — the guard follows the new surface (an
+    // empty as-of leaves no trailing separator).
+    const src = read("lib/pulse/macroBrief.ts");
+    expect(src).toContain("observed.asOf ? `${valueWithUnit} · ${observed.asOf}` : valueWithUnit");
   });
 });
 

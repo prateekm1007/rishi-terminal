@@ -16,8 +16,12 @@ import { ScrollRegion } from '../components/pulse/ScrollRegion';
 
 const PULSE_FILES = [
   'app/pulse/page.tsx',
-  'components/pulse/FxShockSlider.tsx',
-  'components/pulse/YieldCurveChart.tsx',
+  // pulse-macro-deals-evidence (PR 3 of 3): FxShockSlider and YieldCurveChart
+  // were replaced by the rebuilt Macro & Brief / Block Deals / Evidence tabs —
+  // their scroll containers moved into the new tab components.
+  'components/pulse/MacroBriefTab.tsx',
+  'components/pulse/DealsTab.tsx',
+  'components/pulse/EvidenceTab.tsx',
   'components/pulse/SectorBars.tsx',
   'components/pulse/RRGChart.tsx',
   'components/pulse/BreadthDonut.tsx',
@@ -39,7 +43,7 @@ describe('Pulse scroll containers are keyboard-reachable (scrollable-region-focu
       regions += (src.match(/<ScrollRegion\b/g) ?? []).length;
       expect(src, `${f} uses tbl-wrap outside ScrollRegion`).not.toMatch(/className=\{?[^\n]*tbl-wrap/);
     }
-    expect(regions).toBe(6); // rotation, currency matrix, sector moves, block deals, FX impacts, yield curve
+    expect(regions).toBe(7); // rotation, sector moves (page) · annual baseline, high-frequency, FX impacts (macro) · block deals (deals) · freshness states (evidence)
   });
 
   it('ScrollRegion renders role=region, an aria-label and tabIndex=0, keeping the tbl-wrap class and style', () => {

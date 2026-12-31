@@ -1,0 +1,16 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+Command: npx vitest run test/pulseMacroDealsEvidence.test.ts
+
+
+ RUN  v5.0.2 /home/z/work/pulse-macro
+
+
+ Test Files  1 passed (1)
+      Tests  28 passed (28)
+   Start at  07:50:32
+   Duration  504ms (tests 58%, transform 34%, setup 4%, import 3%, worker 1%)
+
+exit=0

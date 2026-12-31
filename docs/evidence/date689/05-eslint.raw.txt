@@ -1,0 +1,39 @@
+================================================================================
+ISSUE #689 — ESLINT EVIDENCE (required files)
+================================================================================
+EXACT COMMAND (PowerShell, no output redirection):
+  npx eslint lib/movers/sessionGate.ts test/movers.sessionLabelCalendar.test.ts
+
+EXIT CODE: 0 (ESLINT_EXIT=0)
+
+RESULT: 0 errors AND 0 warnings — eslint printed no diagnostics.
+--------------------------------------------------------------------------------
+VERBATIM COMMAND OUTPUT:
+--------------------------------------------------------------------------------
+
+ESLINT_EXIT=0
+
+================================================================================
+ADDITIONAL — the third modified file (existing test) was also linted:
+  npx eslint test/p0.moversSessionGate.test.ts
+  -> ESLINT_P0_EXIT=0, 0 errors, 1 warning.
+
+The single warning is PRE-EXISTING on base 5a47f445 and unrelated to #689:
+  test/p0.moversSessionGate.test.ts
+    2:38  warning  'GatedMovers' is defined but never used
+    @typescript-eslint/no-unused-vars
+The import line was not touched by this change (the type was already unused
+beforehand); it is left as-is to keep the diff limited to the #689 fix.
+--------------------------------------------------------------------------------
+VERBATIM OUTPUT OF THE ADDITIONAL RUN:
+--------------------------------------------------------------------------------
+
+> npx eslint test/p0.moversSessionGate.test.ts
+
+
+C:\Users\Administrator\AppData\Local\Temp\opencode\wt-689\test\p0.moversSessionGate.test.ts
+  2:38  warning  'GatedMovers' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (0 errors, 1 warning)
+
+ESLINT_P0_EXIT=0

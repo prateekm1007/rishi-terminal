@@ -1,0 +1,14 @@
+================================================================================
+ISSUE #689 — TYPECHECK EVIDENCE
+================================================================================
+EXACT COMMAND (PowerShell, no output redirection):
+  node node_modules/typescript/bin/tsc --noEmit
+
+EXIT CODE: 0 (TSC_EXIT=0)
+
+RESULT: 0 errors. tsc printed no diagnostics (empty stdout/stderr).
+--------------------------------------------------------------------------------
+VERBATIM COMMAND OUTPUT:
+--------------------------------------------------------------------------------
+
+TSC_EXIT=0

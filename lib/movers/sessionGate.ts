@@ -24,7 +24,12 @@
 //     observed in this session.
 //   - A row/pick with a MISSING observedAt is stale (fail-closed, Rule
 //     16): no upstream timestamp can never permit a "Today" claim.
-//   - All rows + pick current → currentSession: "Today" wording is true.
+//   - All rows + pick current → currentSession is true. The "Today" WORD is
+//     a separate, calendar-relative claim (issue #689): it additionally
+//     requires the snapshot session date to equal the current IST calendar
+//     date, because after IST midnight the latest completed session is the
+//     prior calendar day while marketState still reports it as the expected
+//     session. See sessionLabelText.
 //   - Otherwise → STALE: rows may still render (they are real history),
 //     but every "Today" claim is replaced by "Last session: <date>".
 //
@@ -44,8 +49,10 @@ export interface GatedMovers {
   currentSession: boolean;
   /** Convenience: the input was null OR out-of-session. */
   stale: boolean;
-  /** "Today" when currentSession; "Last session: <d MMM yyyy>" when not;
-   *  null when there is no snapshot to label. */
+  /** "Today" only when currentSession AND the snapshot's session date equals
+   *  the CURRENT IST calendar date (issue #689 — the latest completed session
+   *  can be yesterday's date after IST midnight); otherwise
+   *  "Last session: <d MMM yyyy>"; null when there is no snapshot to label. */
   labelText: string | null;
   /** Whether the Stock of the Day may carry "today / this session"
    *  wording. False for stale snapshots (the pick row may still render
@@ -109,6 +116,39 @@ function snapshotSessionIsoDate(snap: MoversSnapshot): string | null {
   return Number.isFinite(writtenMs) ? istParts(writtenMs).isoDate : null;
 }
 
+/** Issue #689 — the human session label (the ONLY place the relative word
+ *  "Today" is decided).
+ *
+ * `currentSession` means the observations match `marketState(now).sessionDate`
+ * — the latest completed NSE session — and that boolean's semantics are
+ * unchanged. The relative word "Today" is stricter: it is true only when the
+ * snapshot's session date equals the user's CURRENT IST CALENDAR DATE. After
+ * IST midnight (and on pre-open mornings) the latest completed session is the
+ * prior calendar day even though the gate still considers it current; calling
+ * that "Today" is the #689 defect, so it gets the explicit
+ * "Last session: <d MMM yyyy>" form.
+ *
+ * A null `snapshotSessionIso` preserves the pre-#689 fallback exactly:
+ * "Today" when the gate is current, otherwise the expected session's date.
+ */
+export function sessionLabelText({
+  currentSession,
+  snapshotSessionIso,
+  nowMs = Date.now(),
+}: {
+  currentSession: boolean;
+  snapshotSessionIso: string | null;
+  nowMs?: number;
+}): string {
+  if (!snapshotSessionIso) {
+    if (currentSession) return "Today";
+    return `Last session: ${istLabel(marketState(nowMs).sessionDate)}`;
+  }
+  const todayIso = istParts(nowMs).isoDate;
+  if (currentSession && snapshotSessionIso === todayIso) return "Today";
+  return `Last session: ${istLabel(snapshotSessionIso)}`;
+}
+
 /** Pure read-time gate. See the module comment for semantics. */
 export function gateSnapshotToSession(
   snap: MoversSnapshot | null,
@@ -140,9 +180,7 @@ export function gateSnapshotToSession(
     snapshot: snap,
     currentSession,
     stale: !currentSession,
-    labelText: currentSession
-      ? "Today"
-      : `Last session: ${istLabel(snapSession ?? expected)}`,
+    labelText: sessionLabelText({ currentSession, snapshotSessionIso: snapSession, nowMs }),
     pickIsToday: pickCurrent && rowsCurrent,
   };
 }

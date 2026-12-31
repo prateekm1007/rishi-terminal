@@ -24,6 +24,9 @@ import { resolveSymbolQuote, sessionCandidateFor } from '@/lib/quoteResolution';
 // longer freezes a regen-time market state into the HTML.
 import { isBuildPhase, toPriceData, type InitialPriceEntry } from '@/lib/dashboardSnapshot'; // Y1: builds fetch nothing, hermetically; Y2: peer entries
 import { StockPageClient } from '../../../components/stock/StockPageClient';
+import { EvidenceSection } from '@/components/stock/detail/EvidenceSection'; // v8.8 §08: the server-rendered evidence index (section 6)
+import { stockQuoteFace } from '@/components/stock/detail/quoteFace';
+import { ChatSection } from '@/components/stock/detail/ChatSection'; // v8.8 §05 D: the server-rendered Research Chat section (section 7)
 import { InsufficientDataRecord } from '../../../components/stock/InsufficientDataRecord';
 import { LedgerVerdictCard } from '../../../components/stock/LedgerVerdictCard'; // AUDIT 2026-12-27: the page shows the verdict the ledger counted
 import { verdictsAllowed } from '@/lib/dataQuality';
@@ -37,6 +40,7 @@ import { stock as stockNs, chart, kg, rishiGrid, storybook, replay } from '../..
 import { StorybookIsland } from '@/components/storybook/StorybookIsland';
 import { ProDetails } from '@/components/storybook/ProDetails';
 import { StockDetailWorkspaceLazy } from '@/components/stockDetail/StockDetailWorkspaceLazy'; // v88 chart-first workspace (be61079d); lazy for the bundle ratchet
+import { AnchorNav } from '@/components/stock/detail/AnchorNav'; // v8.8 §05 D: scroll-aware navigation across the page's sections
 
 /** P0 (Round 52): the ISR generation clock. Reads the time once per
  *  regeneration — the same server-render pattern marketState() served
@@ -321,6 +325,7 @@ export default async function StockPage({ params }: StockPageProps) {
   // metrics on this page). Build phase reads nothing, as everywhere else.
   const ledgerVerdict = isBuildPhase() ? null : await readVerdictForSymbol(key);
   const showLedgerVerdict = ledgerVerdict !== null && !verdictsAllowed(consensus.dataQuality);
+  const quoteFace = stockQuoteFace(stock.symbol, initialPeerPrices, initialQuote); // v8.8 §07: the same quote face the client component derives
 
   // P2-STORYBOOK-DOCK: the Quality Radar's five axes are the page's own
   // computed QVPS pillar scores (empty — "not observed" — when the licence
@@ -329,21 +334,17 @@ export default async function StockPage({ params }: StockPageProps) {
 
   return (
     <NamespaceProvider ns={{ stock: stockNs, chart, kg, rishiGrid, storybook, replay }}>
-      {/* v88 (be61079d): the chart-first Stock Detail workspace leads the page —
-          identity, nine-timeframe bundle chart and intelligence rail for THIS
-          symbol, fetched from /api/stock-detail/<SYMBOL>; every other module
-          below keeps its own data path, unchanged. */}
-      <StockDetailWorkspaceLazy key={key} symbol={key} companyName={stock.name} sector={stock.sector} />
-      {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
-          modules, which stay mounted below inside the OPEN "Pro details"
-          disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}
-      <StorybookIsland asset="stocks" symbol={key} name={stock.name} sector={stock.sector} aliases={[stock.name]}
-        verdict={{ score: sanitized.consensus, allowed: verdictsAllowed(consensus.dataQuality), scoresCount: sanitized.scoresCount, hasLedgerVerdict: showLedgerVerdict }}
-        peerSymbols={peerSymbols}
-        radarAxes={radarAxes}
-        initialPrices={initialPeerPrices[key] ? { [key]: { price: initialPeerPrices[key].price, change: initialPeerPrices[key].change ?? null, changePercent24h: initialPeerPrices[key].changePercent24h ?? null, changeAbs: initialPeerPrices[key].changeAbs ?? null, volume24h: initialPeerPrices[key].volume24h ?? null, lastUpdated: initialPeerPrices[key].lastUpdated ?? null, status: initialPeerPrices[key].status ?? null, source: initialPeerPrices[key].source ?? null } } : null}
-      />
-      <ProDetails>
+      {/* v8.8 §05: ONE chart-first workspace leads the page — the v88
+          StockDetailWorkspace fed by the symbol bundle (/api/stock-detail), as
+          section "Chart". The single-scroll research sections follow
+          (StockPageClient — no tab workflow), then the Storybook v4 shell as the
+          last section ("Story"); the legacy pro modules stay mounted below
+          inside the OPEN "Pro details" disclosure (data-storybook-pro-details)
+          — nothing is deleted or hidden. */}
+      <AnchorNav />
+      <section id="sd-sec-chart" className="sd-chart-host" aria-label="Chart">
+        <StockDetailWorkspaceLazy key={key} symbol={key} companyName={stock.name} sector={stock.sector} />
+      </section>
       <StockPageClient
         stock={stock}
         consensus={sanitized}
@@ -356,7 +357,18 @@ export default async function StockPage({ params }: StockPageProps) {
         renderedAtMs={renderedAtMs}
         parallel={parallel}
         hasLedgerVerdict={showLedgerVerdict}
+        evidenceSection={<EvidenceSection dataQuality={consensus.dataQuality} allowed={verdictsAllowed(consensus.dataQuality)} quoteSource={quoteFace.source} quoteStatus={quoteFace.status} />}
+        chatSection={<ChatSection symbol={stock.symbol} name={stock.name} />}
       />
+      <section id="sd-sec-story" className="sd-section" aria-label="Story">
+      <StorybookIsland asset="stocks" symbol={key} name={stock.name} sector={stock.sector} aliases={[stock.name]}
+        verdict={{ score: sanitized.consensus, allowed: verdictsAllowed(consensus.dataQuality), scoresCount: sanitized.scoresCount, hasLedgerVerdict: showLedgerVerdict }}
+        peerSymbols={peerSymbols}
+        radarAxes={radarAxes}
+        initialPrices={initialPeerPrices[key] ? { [key]: { price: initialPeerPrices[key].price, change: initialPeerPrices[key].change ?? null, changePercent24h: initialPeerPrices[key].changePercent24h ?? null, changeAbs: initialPeerPrices[key].changeAbs ?? null, volume24h: initialPeerPrices[key].volume24h ?? null, lastUpdated: initialPeerPrices[key].lastUpdated ?? null, status: initialPeerPrices[key].status ?? null, source: initialPeerPrices[key].source ?? null } } : null}
+      />
+      </section>
+      <ProDetails>
       {/* AUDIT 2026-12-27: the ledger's own record for this symbol, shown
           only when this page cannot produce one itself. */}
       {showLedgerVerdict && ledgerVerdict !== null && <LedgerVerdictCard verdict={ledgerVerdict} />}

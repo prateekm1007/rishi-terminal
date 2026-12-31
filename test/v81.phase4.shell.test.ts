@@ -67,7 +67,8 @@ describe('v8.7 §01 — nine first-class destinations', () => {
     expect(hrefs(subTabsForPath('/crypto'))).toEqual(pulse);
     expect(hrefs(subTabsForPath('/forex'))).toEqual([...pulse, '/forex/rishis']);
     // CONTROL: other sections' strips are untouched
-    expect(subTabsForPath('/stock/RELIANCE').length).toBe(8);
+    // v8.8 §05: the stock detail has no section tab strip — it is a chart-first workspace with anchor navigation.
+    expect(subTabsForPath('/stock/RELIANCE')).toEqual([]);
     expect(subTabsForPath('/lab').length).toBe(5);
     expect(subTabsForPath('/forex/USDINR').length).toBe(8);
   });

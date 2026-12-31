@@ -23,19 +23,10 @@ export function subTabsForPath(pathname: string): ShellSubTab[] {
   if (pathname === "/pulse" || pathname.startsWith("/pulse")) {
     return MARKETS_TABS;
   }
-  if (pathname.startsWith("/stock/")) {
-    const base = pathname.split("?")[0];
-    return [
-      { href: `${base}?tab=overview`, label: "Overview" },
-      { href: `${base}?tab=fundamentals`, label: "Fundamentals & Consensus" },
-      { href: `${base}?tab=technicals`, label: "Technicals" },
-      { href: `${base}?tab=price-action`, label: "Price Action & Indicators" },
-      { href: `${base}?tab=wisdom`, label: "Rishi Wisdom" },
-      { href: `${base}?tab=chat`, label: "Chat" },
-      { href: `${base}?tab=evidence`, label: "Evidence" },
-      { href: `${base}?tab=peers`, label: "Peers" },
-    ];
-  }
+  // v8.8 §05: the stock detail is a chart-first workspace with its own
+  // anchor navigation — no section tab strip (the former eight look-alike
+  // tabs). Legacy ?tab= links still work (StockPageClient scrolls to the
+  // matching section).
   if (pathname === "/lab" || pathname.startsWith("/lab")) {
     return [
       { href: "/lab?tab=overview", label: "Overview" },

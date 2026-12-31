@@ -25,8 +25,7 @@ import { test, expect } from "@playwright/test";
 // controls.) "HISTORICAL WISDOM" is deliberately NOT used as the
 // WisdomSidebar marker: that heading is date-seeded content (a parallel
 // exists only on some days, per rule 18's IST-day seeding — rendering it
-// unconditionally would fabricate history). The sidebar's stable marker
-// is its wisdom/chat mode button.
+// unconditionally would fabricate history).
 const OVERVIEW_SECTIONS = [
   // P0-1 (round-46 founder audit: "Seed rows show no verdict"): the QVPS
   // tile markers ("Pillar Breakdown", "RISHI COMMENTARY") are verdict
@@ -37,9 +36,12 @@ const OVERVIEW_SECTIONS = [
   "P/B Ratio", // MetricsPanel StatGroup (renders on every stock page)
   "Peer Comparison", // PeerComparison heading
   "Key Metrics", // MetricsPanel heading
-  "Chat</button>", // WisdomSidebar mode button (stable rail marker; React renders
-  // the emoji and label as separate text nodes, so the closing-tag form
-  // is the only stable substring)
+  // v8.8 §05: the page has no tab strip any more — its stable first-byte
+  // markers are the server-rendered research sections and the anchor
+  // navigation that replaced the former "Chat" tab button.
+  'id="sd-sec-chat"', // Research Chat section (server-rendered slot)
+  'data-sd-evidence-index', // Evidence & Filings index (server-rendered slot)
+  'data-sd-anchor="sd-sec-chart"', // scroll-aware anchor navigation
 ];
 
 const VERDICT_SECTIONS = [

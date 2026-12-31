@@ -62,11 +62,12 @@ test.describe("demo path — the honest walk (DEMO-6)", () => {
     await expect(main.getByText(/Peer Comparison/i).first()).toBeVisible();
   });
 
-  test("dissent expand: the wisdom tab opens to the honest no-verdict record", async ({ page }) => {
+  test("dissent expand: the Rishi Wisdom section opens to the honest no-verdict record", async ({ page }) => {
     await page.goto("/stock/RELIANCE");
     const main = page.locator("main");
-    await page.getByRole("navigation", { name: "Section tabs" }).getByRole("link", { name: "Rishi Wisdom" }).click({ timeout: 20_000 });
-    // HONEST CONTRACT (P0-1): on seed data the wisdom tab body IS the
+    // v8.8 §05: the section tabs are gone — the page's anchor navigation scrolls to the Rishi Wisdom section.
+    await page.getByRole("navigation", { name: "Stock detail sections" }).getByRole("link", { name: /Rishi Wisdom/ }).click({ timeout: 20_000 });
+    // HONEST CONTRACT (P0-1): on seed data the Rishi Wisdom section body IS the
     // NoVerdictRecord — StockPageClient renders the grid (and its
     // expandable cards) only when verdictsAllowed(dataQuality). There is
     // no council output to expand into, so the honest walk asserts the
@@ -86,7 +87,8 @@ test.describe("demo path — the honest walk (DEMO-6)", () => {
   test("flip expand: the honest state on seed data is the no-verdict record", async ({ page }) => {
     await page.goto("/stock/RELIANCE");
     const main = page.locator("main");
-    await page.getByRole("navigation", { name: "Section tabs" }).getByRole("link", { name: "Rishi Wisdom" }).click({ timeout: 20_000 });
+    // v8.8 §05: the section tabs are gone — the page's anchor navigation scrolls to the Rishi Wisdom section.
+    await page.getByRole("navigation", { name: "Stock detail sections" }).getByRole("link", { name: /Rishi Wisdom/ }).click({ timeout: 20_000 });
     // KNOWN SHAPE (DEMO-5 finding): the flip-conditions VIEW is the dead
     // RishiCouncil component (zero importers) — and on seed data there is
     // no verdict AT ALL, so there is NOTHING to flip: the honest state is

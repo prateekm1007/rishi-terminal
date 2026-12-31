@@ -28,6 +28,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
+  storyBundleFromQuoteFace,
+  storyBundleSource,
   storyQuoteFromBundle,
   storyRangeFromBundle,
   storySnapshot,
@@ -46,6 +48,8 @@ const T = (key: string, params: Record<string, string> = {}): string => {
   return String(o ?? key).replace(/\{(\w+)\}/g, (_m, k: string) => params[k] ?? '');
 };
 const honest = (strings: string[]) => strings.forEach((s) => expect(s).not.toMatch(/NaN|undefined|\bnull\b|Infinity/));
+/** What the Story shows for an instrument with no observed quote. */
+const notObserved = { price: null, changePct: null, changeAbs: null, observedAt: null, source: null, state: 'unavailable' };
 
 // ── fixtures: the audit's two instruments ─────────────────────────────────────
 const TCS_OBSERVED_MS = Date.parse('2026-12-30T10:12:33Z');
@@ -190,7 +194,6 @@ describe('story-snapshot — commodities read GET /api/commodity-detail/<SYMBOL>
 });
 
 describe('story-snapshot — honest states (C4/C18/C35: null is a real value)', () => {
-  const notObserved = { price: null, changePct: null, changeAbs: null, observedAt: null, source: null, state: 'unavailable' };
 
   it('no bundle (not landed, network failure, 503) → not observed; the batch entry and the 1Y series are NOT consulted', () => {
     for (const asset of ['stocks', 'commodities'] as const) {
@@ -284,6 +287,52 @@ describe('story-snapshot — honest states (C4/C18/C35: null is a real value)', 
   });
 });
 
+describe('story-snapshot — the bundle comes from the page; the shell never fetches twice', () => {
+  it('fail-first: a page that hands down the prop (null included) means NO request of the shell\'s own; an absent prop is the fallback', () => {
+    // Present — an object, or null when the page HAS no bundle at SSR: both mean "do not fetch".
+    expect(storyBundleSource('commodities', null)).toBe('prop');
+    expect(storyBundleSource('commodities', GOLD_BUNDLE)).toBe('prop');
+    expect(storyBundleSource('stocks', { symbol: 'TCS', quote: null, range: null })).toBe('prop');
+    // Absent — a mount or a test without the prop keeps the shell's own fetch.
+    expect(storyBundleSource('stocks', undefined)).toBe('fetch');
+    expect(storyBundleSource('commodities', undefined)).toBe('fetch');
+    for (const asset of ['crypto', 'forex', 'bonds'] as const) {
+      expect(storyBundleSource(asset, undefined), asset).toBe('none');
+      expect(storyBundleSource(asset, null), asset).toBe('none');
+    }
+  });
+
+  it('the commodity page holds no observation at SSR (its registry rows carry none) and passes null → honestly not observed, no batch fallback', () => {
+    const s = storySnapshot('commodities', { symbol: 'GOLD', bundle: null, entry: GOLD_BATCH, points: GOLD_1Y_CLOSES });
+    expect(s.quote).toEqual(notObserved);
+    expect(s.range).toBeNull();
+  });
+
+  it('the stock page hands down its SSR quote face as the quote block and NO range (it has no 52-week observation at SSR)', () => {
+    const face = { price: 2498.55, changePct: -2.86, changeAbs: -73.4, source: 'yahoo', status: 'DELAYED', observedAt: '2026-12-30T10:12:33Z' };
+    const bundle = storyBundleFromQuoteFace('TCS', face);
+    expect(bundle).toEqual({
+      symbol: 'TCS',
+      quote: { status: 'DELAYED', source: 'yahoo', ltp: 2498.55, absolute_change: -73.4, percentage_change: -2.86, observed_at: TCS_OBSERVED_MS },
+      range: null,
+    });
+    const s = storySnapshot('stocks', { symbol: 'TCS', bundle, entry: null, points: TCS_1Y_CLOSES });
+    expect(s.quote).toMatchObject({ price: 2498.55, changePct: -2.86, changeAbs: -73.4, source: 'yahoo', observedAt: '2026-12-30T10:12:33.000Z', state: 'delayed' });
+    expect(s.range).toBeNull(); // the 1Y closes are not consulted in its place
+    const h = buildHero('stocks', { name: 'Tata Consultancy Services', symbol: 'TCS', quote: s.quote, window: s.range }, T);
+    expect(h.headline).toContain('₹2,498.55');
+    expect(h.clauses).toHaveLength(0); // no 52-week clause is invented
+    honest([h.headline]);
+  });
+
+  it('the face goes through the same rules as a fetched quote: STATIC is a reference (no price), a missing time stays null, percent never lands in the absolute field', () => {
+    const reference = { price: 2500, changePct: 1, changeAbs: 25, source: 'static', status: 'STATIC', observedAt: null };
+    expect(storyQuoteFromBundle(storyBundleFromQuoteFace('TCS', reference))).toBeNull();
+    expect(storyBundleFromQuoteFace('TCS', { price: 1, changePct: 2, changeAbs: 3, source: null, status: 'LIVE', observedAt: 'not a date' }).quote?.observed_at).toBeNull();
+    expect(storyBundleFromQuoteFace('TCS', { price: 1, changePct: 2, changeAbs: null, source: null, status: 'LIVE', observedAt: null }).quote).toMatchObject({ absolute_change: null, percentage_change: 2 });
+  });
+});
+
 describe('story-snapshot — the three classes without a bundle keep their source', () => {
   it('crypto / forex / bonds: the batch quote and the 1Y window are unchanged', () => {
     for (const asset of ['crypto', 'forex', 'bonds'] as const) {
@@ -302,5 +351,21 @@ describe('story-snapshot — source pin', () => {
     // The two derivations that produced the second price path at 5794bfb2.
     expect(shell).not.toContain('windowFacts(facts1y.points)');
     expect(shell).not.toContain('price: observedPrice(entry), changePct: entry?.changePercent24h');
+  });
+
+  it('both mount sites hand the prop down, and the shell fetches only when the decision is "fetch"', () => {
+    // The commodity page: no observation at SSR → null, and therefore no second
+    // /api/commodity-detail request (the workspace owns exactly one per interval).
+    const commodity = read('app', 'commodities', '[symbol]', 'page.tsx');
+    expect(commodity).toContain('<StorybookIsland asset="commodities"'); // positive control: the file was read
+    expect(commodity).toMatch(/<StorybookIsland asset="commodities"[^>]*\binitialDetailBundle=\{null\}/);
+    // The stock page: its SSR quote face, and no range.
+    const stock = read('app', 'stock', '[symbol]', 'page.tsx');
+    expect(stock).toContain('<StorybookIsland asset="stocks"');
+    expect(stock).toContain('initialDetailBundle={storyBundleFromQuoteFace(key, quoteFace)}');
+    // The shell: the decision gates its own fetch.
+    const shell = read('components', 'storybook', 'StorybookShell.tsx');
+    expect(shell).toContain('storyBundleSource(asset, initialDetailBundle)');
+    expect(shell).toContain("if (plan !== 'fetch') return;");
   });
 });

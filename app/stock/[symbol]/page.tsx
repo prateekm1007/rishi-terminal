@@ -38,6 +38,7 @@ import { NamespaceProvider } from '../../../components/shared/NamespaceProvider'
 // the alias keeps the two apart.
 import { stock as stockNs, chart, kg, rishiGrid, storybook, replay } from '../../../messages/en.json';
 import { StorybookIsland } from '@/components/storybook/StorybookIsland';
+import { storyBundleFromQuoteFace } from '@/lib/storybook/facts'; // story-snapshot: the page's SSR quote face as the Story's bundle
 import { ProDetails } from '@/components/storybook/ProDetails';
 import { StockDetailWorkspaceLazy } from '@/components/stockDetail/StockDetailWorkspaceLazy'; // v88 chart-first workspace (be61079d); lazy for the bundle ratchet
 import { identityFieldsFor } from '@/lib/registry/equityIdentityTable'; // v88eqid2: canonical identity through the ONE owner
@@ -380,7 +381,14 @@ export default async function StockPage({ params }: StockPageProps) {
         chatSection={<ChatSection symbol={stock.symbol} name={stock.name} />}
       />
       <section id="sd-sec-story" className="sd-section" aria-label="Story">
+      {/* story-snapshot (v8.8.4): the stock-detail bundle exists only CLIENT-side
+          (StockDetailWorkspace fetches GET /api/stock-detail/<SYMBOL>), so this
+          page hands the Story what it holds at SSR — its ONE quote face
+          (`quoteFace`: the same observation the header paints first), and no
+          52-week range, because the page holds none at SSR and invents nothing.
+          With the prop present the shell issues no bundle request of its own. */}
       <StorybookIsland asset="stocks" symbol={key} name={stock.name} sector={stock.sector} aliases={[stock.name]}
+        initialDetailBundle={storyBundleFromQuoteFace(key, quoteFace)}
         verdict={{ score: sanitized.consensus, allowed: verdictsAllowed(consensus.dataQuality), scoresCount: sanitized.scoresCount, hasLedgerVerdict: showLedgerVerdict }}
         peerSymbols={peerSymbols}
         radarAxes={radarAxes}

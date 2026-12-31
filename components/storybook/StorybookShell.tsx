@@ -11,10 +11,11 @@
 //
 // story-snapshot (v8.8.4): ONE canonical instrument snapshot per page. For the
 // two classes that own a detail bundle — stocks (/api/stock-detail) and
-// commodities (/api/commodity-detail) — the Story's quote and 52-week range are
-// THAT bundle's (the same GET the page's workspace makes), so the Story agrees
-// with the header, the chart panel, the metrics and the Evidence table. The
-// routing is the pure storySnapshot (lib/storybook/facts).
+// commodities (/api/commodity-detail) — the Story's quote and 52-week range come
+// from the bundle the PAGE hands down (initialDetailBundle), never a second
+// request and never the batch or the 1Y series; a mount without the prop falls
+// back to the page's own bundle GET. The routing is the pure storySnapshot
+// (lib/storybook/facts).
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useLanguage } from '@/lib/language';
 import { useLivePrices, type PriceData } from '@/hooks/useLivePrices';
@@ -33,7 +34,7 @@ import {
 } from '@/lib/storybook/assetConfig';
 import { MAX_MESSAGE_CHARS } from '@/lib/storybook/askRishi';
 import { buildBriefCards, type BriefFacts } from '@/lib/storybook/brief';
-import { eventDate, gapPts, istStamp, pctOrDash, quoteText, storySnapshot, type StoryBundle } from '@/lib/storybook/facts';
+import { eventDate, gapPts, istStamp, pctOrDash, quoteText, storyBundleSource, storySnapshot, type StoryBundle } from '@/lib/storybook/facts';
 import { buildChapterBeats, buildHero, buildVerdictBadge, type AthFacts, type ChapterFacts, type HeroInput, type Tr } from '@/lib/storybook/hero';
 import { filterNewsForAsset, storyEventContext, type NewsItemLike } from '@/lib/storybook/storyEvents';
 import type { Curve } from '@/lib/storybook/yieldShock';
@@ -68,6 +69,12 @@ export interface StorybookShellProps {
    *  it only seeds the batch hook, which a bundle class reads for other
    *  symbols. */
   initialPrices?: Record<string, PriceData> | null;
+  /** story-snapshot (v8.8.4): the page's detail bundle, for a class in
+   *  DETAIL_BUNDLE_ASSETS. PRESENT — an object, or null when the page holds no
+   *  bundle at SSR — means the Story reads it and the shell issues NO request
+   *  of its own (the page's workspace owns the bundle GET). ABSENT means the
+   *  shell falls back to fetching the page's bundle GET itself. */
+  initialDetailBundle?: StoryBundle | null;
 }
 
 /** The ONE handoff every `Ask Rishi →` on the page routes through: switches
@@ -95,32 +102,37 @@ function readPoll(key: string): number | null {
 }
 interface GuruWire { score: number | null; outputType: string }
 
-/** story-snapshot (v8.8.4): the page's OWN detail bundle — the same GET the
- *  page's workspace makes, through the same client boundary, so the C34
- *  symbol-isolation guard that protects the chart panel protects the Story.
- *  Null until it lands and when it is unavailable; the Story then shows its
- *  honest not-observed state and never a batch quote (storySnapshot). State is
- *  set only from the async callbacks; a bundle left over from a previous
- *  symbol is rejected by the router's own symbol check. */
-function useStoryBundle(asset: StorybookAsset, symbol: string): StoryBundle | null {
-  const source = DETAIL_BUNDLE_ASSETS[asset];
-  const [bundle, setBundle] = useState<StoryBundle | null>(null);
+/** story-snapshot (v8.8.4): the page's OWN detail bundle. A page that passes
+ *  `initialDetailBundle` (null included) is the source and the shell issues no
+ *  request — the page's workspace owns the bundle GET, and a second one broke
+ *  the commodity workspace's one-request-per-interval contract. Only a mount
+ *  WITHOUT the prop falls back to fetching the page's bundle GET here, through
+ *  the same client boundary (so the C34 symbol-isolation guard applies). Null
+ *  when nothing is held or landed: the Story then shows its honest
+ *  not-observed state and never a batch quote (storySnapshot). State is set
+ *  only from the async callbacks; a bundle left over from a previous symbol is
+ *  rejected by the router's own symbol check. */
+function useStoryBundle(asset: StorybookAsset, symbol: string, initialDetailBundle: StoryBundle | null | undefined): StoryBundle | null {
+  const plan = storyBundleSource(asset, initialDetailBundle);
+  const endpoint = DETAIL_BUNDLE_ASSETS[asset];
+  const [fetched, setFetched] = useState<StoryBundle | null>(null);
   useEffect(() => {
-    if (!source) return;
+    if (plan !== 'fetch') return;
+    if (!endpoint) return;
     const controller = new AbortController();
     let cancelled = false;
-    const request = source.kind === 'stock'
-      ? fetchStockDetailBundle(symbol, source.timeframe, { signal: controller.signal })
-      : fetchCommodityDetailBundle(symbol, source.timeframe, { signal: controller.signal });
+    const request = endpoint.kind === 'stock'
+      ? fetchStockDetailBundle(symbol, endpoint.timeframe, { signal: controller.signal })
+      : fetchCommodityDetailBundle(symbol, endpoint.timeframe, { signal: controller.signal });
     request
-      .then((res) => { if (!cancelled && !controller.signal.aborted) setBundle(res.ok ? res.bundle : null); })
-      .catch(() => { if (!cancelled) setBundle(null); });
+      .then((res) => { if (!cancelled && !controller.signal.aborted) setFetched(res.ok ? res.bundle : null); })
+      .catch(() => { if (!cancelled) setFetched(null); });
     return () => { cancelled = true; controller.abort(); };
-  }, [source, symbol]);
-  return bundle;
+  }, [plan, endpoint, symbol]);
+  return plan === 'prop' ? initialDetailBundle ?? null : fetched;
 }
 
-export function StorybookShell({ asset, symbol, name, sector = null, aliases = [], unit = null, verdict = null, peerSymbols = [], radarAxes = [], initialPrices = null }: StorybookShellProps) {
+export function StorybookShell({ asset, symbol, name, sector = null, aliases = [], unit = null, verdict = null, peerSymbols = [], radarAxes = [], initialPrices = null, initialDetailBundle = undefined }: StorybookShellProps) {
   const { t } = useLanguage();
   const tr = useCallback<Tr>((key, params) => fmt(t(`storybook.${key}`), params), [t]);
   const accent = ASSET_ACCENTS[asset].accent;
@@ -145,7 +157,7 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
     [asset, symbol],
   );
   const live = useLivePrices(liveSymbols, 60_000, initialPrices ?? undefined);
-  const bundle = useStoryBundle(asset, symbol);
+  const bundle = useStoryBundle(asset, symbol, initialDetailBundle);
   const chart = usePriceHistory(symbol, tf);
   const facts1y = usePriceHistory(symbol, '1Y');
   const compare = usePriceHistory(COMPARATIVE[asset].symbol, tf);

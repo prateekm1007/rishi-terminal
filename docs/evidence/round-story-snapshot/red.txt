@@ -34,3 +34,18 @@ AssertionError: expected '\'use client\'; … to contain 'storySnapshot(asset,'
    Duration  351ms (transform 58%, import 23%, tests 13%, setup 4%, worker 2%)
 exit=1
 $ git stash pop -q
+
+$ # RED (follow-up: the bundle comes from the page, no second request) - the updated test file against the first commit's sources (cf805a08)
+$ npx vitest run test/storySnapshotUnify.test.ts
+     × fail-first: a page that hands down the prop (null included) means NO request of the shell's own; an absent prop is the fallback 5ms
+     × the stock page hands down its SSR quote face as the quote block and NO range (it has no 52-week observation at SSR) 0ms
+     × the face goes through the same rules as a fetched quote: STATIC is a reference (no price), a missing time stays null, percent never lands in the absolute field 0ms
+     × both mount sites hand the prop down, and the shell fetches only when the decision is "fetch" 2ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯
+2 TypeError: storyBundleFromQuoteFace is not a function
+1 TypeError: storyBundleSource is not a function
+ FAIL  test/storySnapshotUnify.test.ts > story-snapshot — source pin > both mount sites hand the prop down, and the shell fetches only when the decision is "fetch"
+AssertionError: expected '<app/commodities/[symbol]/page.tsx>' to match /<StorybookIsland asset="commodities"[^>]*\binitialDetailBundle=\{null\}/
+ Test Files  1 failed (1)
+      Tests  4 failed | 21 passed (25)
+exit=1

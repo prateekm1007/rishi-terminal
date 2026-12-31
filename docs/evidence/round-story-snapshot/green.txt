@@ -34,3 +34,37 @@ exit=0
 $ npm run validate:encoding
 ✅ Encoding validation passed — no mojibake detected
 exit=0
+
+$ # GREEN (follow-up: the bundle comes from the page, no second request)
+$ npx vitest run test/storySnapshotUnify.test.ts
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+exit=0
+
+$ npx vitest run test/storySnapshotUnify.test.ts test/p3BarsReplay*.test.ts test/p2StoryboardDock*.test.ts test/replayStoryFormatting.test.ts
+ Test Files  6 passed (6)
+      Tests  140 passed (140)
+exit=0
+
+$ # FULL suite
+$ npx vitest run
+ Test Files  408 passed (408)
+      Tests  4442 passed (4442)
+   Duration  140.99s (tests 61%, import 30%, transform 6%, setup 2%, worker 2%)
+exit=0
+
+$ npx tsc --noEmit
+exit=0
+
+$ npx eslint components/storybook/StorybookShell.tsx lib/storybook/facts.ts lib/storybook/assetConfig.tsx test/storySnapshotUnify.test.ts "app/stock/[symbol]/page.tsx" "app/commodities/[symbol]/page.tsx"
+exit=0 (1 warning, pre-existing: app/stock/[symbol]/page.tsx:295 Date.now() in isQuoteFresh — present at cf805a08 line 294; not a line this change touches)
+
+$ npm run lint:ratchet
+ESLint ratchet: 0 errors, 217 warnings (total 217)
+Baseline: 217
+Ratchet holds. Reduce the count to lower the bar.
+exit=0
+
+$ npm run validate:encoding
+Encoding validation passed — no mojibake detected
+exit=0

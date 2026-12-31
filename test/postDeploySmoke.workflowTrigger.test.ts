@@ -55,8 +55,14 @@ describe("post-deploy-smoke trigger contract", () => {
     // reports the served SHA.
     expect(text).toMatch(/Wait for the live origin to serve the deployed SHA/);
     expect(text).toMatch(/curl[^\n]*\/api\/version/);
-    expect(text).toMatch(/deadline=\$\(\(SECONDS \+ \d+\)\)/);
-    expect(text).toContain("rollout wait timed out");
+    expect(text).toMatch(/deadline=\$\(\(SECONDS \+ \$\{ROLLOUT_WAIT_SECONDS:-900\}\)\)/);
+    expect(text).toContain('ROLLOUT_WAIT_SECONDS: "900"');
+    expect(text).toContain('ROLLOUT_POLL_SECONDS: "20"');
+    expect(text).toMatch(/sleep "\$\{ROLLOUT_POLL_SECONDS:-20\}"/);
+    // the step runs for the automatic trigger ONLY (whole condition, not a substring)
+    expect(text).toMatch(/\n        if: github\.event_name == 'workflow_run'\n/);
+    expect(text).not.toMatch(/if: [^\n]*\|\|[^\n]*workflow_dispatch/);
+    expect(text).toContain("rollout wait timed out after ${ROLLOUT_WAIT_SECONDS:-900}s");
     expect(text).toContain('--expect-sha "$EXPECT"');
     // the wait step is for the automatic trigger only; manual dispatch keeps its own contract
     expect(text).toMatch(/if: github\.event_name == 'workflow_run'/);

@@ -62,6 +62,8 @@ jobs:
         env:
           RISHI_BASE_URL: ${{ vars.RISHI_BASE_URL || 'https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws' }}
           EXPECT: ${{ github.event.workflow_run.head_sha }}
+          ROLLOUT_WAIT_SECONDS: "900"
+          ROLLOUT_POLL_SECONDS: "20"
         run: |
           set -euo pipefail
           # deploy-aws-ecs completes when the ECS service update is accepted; the
@@ -70,14 +72,14 @@ jobs:
           # Poll /api/version until it reports the deployed SHA, then let the smoke
           # assert it. Bounded: on timeout the smoke still runs and fails on its own
           # version check — nothing is skipped and nothing is reported green here.
-          deadline=$((SECONDS + 900))
+          deadline=$((SECONDS + ${ROLLOUT_WAIT_SECONDS:-900}))
           while [ "$SECONDS" -lt "$deadline" ]; do
             served="$(curl -fsS --max-time 20 "$RISHI_BASE_URL/api/version" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(JSON.parse(s).sha||"")}catch{process.stdout.write("")}})' || true)"
             echo "$(date -u +%H:%M:%SZ) served=${served:-<none>} expected=$EXPECT"
             if [ -n "$served" ] && [ "$served" = "$EXPECT" ]; then exit 0; fi
-            sleep 20
+            sleep "${ROLLOUT_POLL_SECONDS:-20}"
           done
-          echo "rollout wait timed out after 900s; the smoke's version check will report the served SHA"
+          echo "rollout wait timed out after ${ROLLOUT_WAIT_SECONDS:-900}s; the smoke's version check will report the served SHA"
 
       - name: "Live probes: A1 first-byte sections, version SHA, Y4 null-zero (B1; C6/C10; C2)"
         env:

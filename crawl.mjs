@@ -1,9 +1,9 @@
 import { chromium } from 'playwright';
+const SHARD=process.env.SHARD; const T0=Date.now(); const late=()=>Date.now()-T0>17*60e3;
+const OUT='out2/'+SHARD;
 import fs from 'fs'; import crypto from 'crypto';
 const B='https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws';
 fs.mkdirSync(OUT+'/shots',{recursive:true}); fs.mkdirSync(OUT+'/text',{recursive:true});
-const SHARD=process.env.SHARD; const T0=Date.now(); const late=()=>Date.now()-T0>17*60e3;
-const OUT='out2/'+SHARD;
 const R={start:new Date().toISOString(),pages:{},flows:{},perf:{}};
 const save=()=>fs.writeFileSync(OUT+'/report.json',JSON.stringify(R,null,1));
 const slug=p=>(p.replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'')||'home');

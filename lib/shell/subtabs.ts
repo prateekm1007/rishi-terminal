@@ -5,7 +5,7 @@ export interface ShellSubTab {
 
 /** The Markets section strip (v8.7 §01: Crypto and Forex are Markets
  *  sub-destinations — their routes and APIs are unchanged). */
-const MARKETS_TABS: ShellSubTab[] = [
+export const MARKETS_TABS: ShellSubTab[] = [
   { href: "/pulse?tab=overview", label: "Overview" },
   { href: "/pulse?tab=macro", label: "Macro Regime" },
   { href: "/pulse?tab=rotation", label: "Sector Rotation" },

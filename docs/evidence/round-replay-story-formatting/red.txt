@@ -1,0 +1,18 @@
+$ # RED — final test file against main's components/libs (tracked edits stashed)
+$ git stash -q && npx vitest run test/replayStoryFormatting.test.ts
+     × bites: hero.ts never passes a %-suffixed string into the ATH templates 10ms
+     × bites: the panel formats the signed value 7ms
+     × the value carries the ×, so no locale label may carry it too 5ms
+     × bites: raw floats are never interpolated into the chart labels 2ms
+     × fail-first: slice(0, 10) truncates an RFC-822 date; eventDate formats it 1ms
+     × bites: no pubDate.slice remains in the storybook components 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/replayStoryFormatting.test.ts > ATH distance — one percent sign > bites: hero.ts never passes a %-suffixed string into the ATH templates
+ FAIL  test/replayStoryFormatting.test.ts > VWAP distance — sign and word agree > bites: the panel formats the signed value
++   const vrText = delta?.volumeRatio != null && Number.isFinite(delta.volumeRatio) ? `×${delta.volumeRatio.toFixed(2)}` : '—';
++             <button key={s} type="button" className="p3-replay__pill" aria-pressed={replay.playSpeed === s} disabled={controlsDisabled} onClick={() => dispatch({ type: 'SET_SPEED', speed: s })}>{s}×</button>
+ FAIL  test/replayStoryFormatting.test.ts > Volume ratio — one multiplication sign > the value carries the ×, so no locale label may carry it too
+AssertionError: en: expected 'Volume ratio ×' not to contain '×'
+Expected: "×"
+exit=1
+$ git stash pop -q

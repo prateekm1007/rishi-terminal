@@ -158,7 +158,7 @@ export function BarReplayPanel({
   const dPctText = formatSignedPercent(delta?.dPct ?? null) ?? '—';
   const vrText = delta?.volumeRatio != null && Number.isFinite(delta.volumeRatio) ? `×${delta.volumeRatio.toFixed(2)}` : '—';
   const vwapPct = delta?.vwapPct ?? null;
-  const vwapPctText = vwapPct === null || !Number.isFinite(vwapPct) ? '—' : `${vwapPct >= 0 ? t('replay.above') : t('replay.below')} ${formatSignedPercent(Math.abs(vwapPct)) ?? ''}`;
+  const vwapPctText = vwapPct === null || !Number.isFinite(vwapPct) ? '—' : `${vwapPct >= 0 ? t('replay.above') : t('replay.below')} ${formatSignedPercent(vwapPct) ?? ''}`;
 
   const sourceLabel = current ? current.sourceLabel : '';
   const askContext = delta
@@ -307,6 +307,7 @@ export function BarReplayPanel({
             resistanceText={t('replay.resistance')}
             vwapText={t('replay.vwapLabel')}
             ariaLabel={chartAria}
+            formatLevel={(v) => priceText(v) ?? '—'}
           />
           <div className="p3-replay__delta" data-p3-delta-card="true">
             <div className="p3-replay__delta-title">{tf} {t('replay.deltaTitle')}</div>

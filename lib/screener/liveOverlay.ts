@@ -60,6 +60,10 @@ interface OverlayState {
   refreshInFlight: Promise<number> | null;
   lastRefreshAt: number;
   cursor: number;
+  /** The refresh clock is running in this process. Held HERE, with the rest
+   *  of the state, for the same reason: a module-level flag is one per
+   *  bundle, so every bundle's first page render started its own timer. */
+  timerStarted: boolean;
 }
 
 const g = globalThis as unknown as { __rishiFundamentalsOverlay?: OverlayState };
@@ -71,6 +75,7 @@ function state(): OverlayState {
       refreshInFlight: null,
       lastRefreshAt: 0,
       cursor: 0,
+      timerStarted: false,
     };
   }
   return g.__rishiFundamentalsOverlay;
@@ -182,28 +187,28 @@ export function overlaySnapshot(): Map<string, FullFundamentals> {
 }
 
 /**
- * Page-path getter: returns the current snapshot, kicking a background
- * refresh when it is stale (never blocking the render on it — the seed
- * path renders meanwhile and the next generation picks the data up).
+ * Start the overlay's clock-driven refresh: ONE timer per process, started
+ * at server boot by `instrumentation.ts`.
+ *
+ * WHERE this is called matters (2026-12-31, token `overlaytimer`). The timer
+ * used to be started from `getFundamentalsOverlay()` — from inside a page
+ * render. On `/stock/[symbol]` (ISR) that render is a static-generation work
+ * unit, and a timer created inside it inherits that context: every tick then
+ * ran with Next.js's render-time `fetch`, which refuses `no-store` fetches
+ * ("Dynamic server usage: Route … couldn't be rendered statically"), the
+ * scrapers swallowed the error and returned null, and the overlay never
+ * filled by itself. A timer must therefore be created in no request or
+ * render context — the boot hook is the only caller that qualifies — and
+ * the started flag lives on the shared state, because Next.js instantiates
+ * this module once per bundle: a module-level flag let every bundle's first
+ * page render start a second, render-bound timer (reproduced on a local
+ * production build: a whole batch of 12 symbols failed per such tick, and
+ * the cursor moved past them).
  */
-let timerStarted = false;
-
-/**
- * Time-driven refresh (issue #619 — the "/stocks screenable count mutating
- * on filter" defect): the overlay used to advance as a side effect of PAGE
- * RENDERS — every /stocks navigation kicked a bounded batch, so the
- * screenable count changed under the user's clicks (0 → 12 → 24 ...) and a
- * filter looked like it edited the dataset. The trigger is now a clock,
- * not a read: one bounded batch per politeness gap, started once per
- * process. The EventBridge warm tick's fundamentals leg (the
- * warm-aws-probe warmloop payload) calls the same guarded refresh, so the
- * two drivers coalesce and screener.in sees one batch per gap, never a
- * burst. Reads stay pure: `getFundamentalsOverlay` returns the snapshot
- * and starts the timer at most once — it never fetches inline.
- */
-function ensureRefreshTimer(): void {
-  if (timerStarted) return;
-  timerStarted = true;
+export function startFundamentalsOverlayTimer(): void {
+  const s = state();
+  if (s.timerStarted) return;
+  s.timerStarted = true;
   const t = setInterval(() => {
     void refreshFundamentalsOverlay().catch(() => {});
   }, REFRESH_MIN_GAP_MS);
@@ -211,7 +216,13 @@ function ensureRefreshTimer(): void {
   if (typeof t.unref === "function") t.unref();
 }
 
+/**
+ * Page-path getter: returns the current snapshot and starts NOTHING. It
+ * never blocks a render on a refresh — an uncovered symbol renders its seed
+ * record meanwhile and the next generation picks the data up — and it must
+ * never create a timer, because a render-created timer is the defect above.
+ * Explicit refreshes stay with the cron-authed ingest route.
+ */
 export async function getFundamentalsOverlay(): Promise<Map<string, FullFundamentals>> {
-  ensureRefreshTimer();
   return overlaySnapshot();
 }

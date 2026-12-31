@@ -1,0 +1,15 @@
+[before-main] 08:18:29 phase 1 start — no requests for 130 s (log: /tmp/overlay-before.log)
+[before-main] 08:20:39 phase 1 end: dynamic-usage errors=0 scraper lines=0
+[before-main] 08:20:39 phase 2 — page renders
+  /stock/HDFCBANK -> 200 0.107487s
+  /stock/RELIANCE -> 200 0.187057s
+  /stocks -> 200 0.092272s
+[before-main] 08:20:39 phase 3 start — 130 s after the renders
+[before-main] 08:22:49 phase 3 end: dynamic-usage errors=72 scraper lines=72
+[before-main] 08:22:49 status read: {"ok":true,"mode":"cursor-batch","batchSize":12,"refreshed":0,"stats":{"size":0,"lastRefreshAt":1798705359242,"refreshing":false},"universeHead":["HDFCBANK","ICICIBANK","SBIN","KOTAKBANK","AXISBANK","INDUSINDBK","BANDHANBNK","BANKBARODA","PNB","CANBK","BAJFINANCE","BAJAJFINSV"]}
+  File "<string>", line 1
+    import sys,json; d=json.load(sys.stdin); s=d["stats"]; print(f"  size={s[\"size\"]} refreshed_by_this_read={d[\"refreshed\"]} filled_before_the_read={s[\"size\"]-d[\"refreshed\"]}")
+                                                                              ^
+SyntaxError: unexpected character after line continuation character
+[before-main] symbols whose scrape failed with Dynamic server usage: AXISBANK BAJAJFINSV BAJFINANCE BANDHANBNK BANKBARODA CANBK CHOLAFIN COFORGE HCLTECH HDFCBANK HDFCLIFE ICICIBANK INDUSINDBK INFY KOTAKBANK LTIM M PERSISTENT PNB SBILIFE SBIN TCS TECHM WIPRO 
+[before-main] 08:22:49 done

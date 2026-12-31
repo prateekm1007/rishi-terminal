@@ -1,0 +1,5 @@
+# Page check on the fix build (2026-12-31T14:25:16Z), fresh process, RELIANCE+TCS refreshed through the cron-authed ingest route
+RELIANCE cache=HIT | Source ID:  delayed | api: delayed 59
+TCS cache=HIT | Source ID:  delayed | api: delayed 70
+HDFCBANK api: seed None
+dynamic-usage errors in this server's log: 0

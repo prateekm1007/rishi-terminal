@@ -1,0 +1,40 @@
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/overlayTimerBoot.test.ts > overlaytimer — the overlay clock starts at server boot, once per process > the page-path getter starts no clock — a render-created timer is the defect
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ test/overlayTimerBoot.test.ts:89:32
+     87|     await mod.getFundamentalsOverlay();
+     88|     await mod.getFundamentalsOverlay(); // /stock/[symbol] asks twice …
+     89|     expect(vi.getTimerCount()).toBe(0);
+       |                                ^
+     90|     await vi.advanceTimersByTimeAsync(180_000);
+     91|     expect(fetchFullFundamentals).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/overlayTimerBoot.test.ts > overlaytimer — the overlay clock starts at server boot, once per process > the clock is ONE per process across server bundles — a second module instance adds none
+TypeError: first.startFundamentalsOverlayTimer is not a function
+ ❯ test/overlayTimerBoot.test.ts:97:11
+     95|     forgetOverlayStore();
+     96|     const first = await import("@/lib/screener/liveOverlay");
+     97|     first.startFundamentalsOverlayTimer(); // instrumentation.ts, at b…
+       |           ^
+     98|     expect(vi.getTimerCount()).toBe(1);
+     99|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  16:17:34
+   Duration  414ms (tests 80%, transform 14%, import 4%, setup 2%, worker 1%)
+

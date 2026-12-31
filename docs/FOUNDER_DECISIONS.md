@@ -7,6 +7,7 @@ This is the single live decisions file required by C26. Licensing confirmations 
 | NSE/BSE filings and shareholding | `founder-confirmed; letter pending archive` | Founder confirmation, 2026-12-23: NSE and BSE filings and shareholding permission granted. Runtime mirror: `FILINGS_DATA_PERMISSION`. | `null` |
 | NSE Indices | `founder-confirmed; letter pending archive` | Founder confirmation, 2026-12-23: Nifty 50 constituents and Nifty 500 TRI. Runtime mirror: `NSE_INDICES_PERMISSION`. | `null` |
 | NSE quote API / derived figures | Existing recorded reference | `PRICE_DATA_LICENSE` records `NSE/MD/DATA/PERM/2026/0847`, dated 2026-10-13; the archive artifact is not verified in this checkout. | `NSE/MD/DATA/PERM/2026/0847` |
+| Screener.in (quarterly results, shareholding, fundamentals) | `founder-confirmed; letter pending archive` | Founder statement to the Auditor, 2026-12-31, when asked about Screener.in: "yes I have licenses for all". No instrument inspected. Scope, attribution, storage, term and redistribution conditions are not recorded. | `null` |
 | SEBI / securities law review | Owner-handled | The owner is a securities lawyer (NLSIU Bangalore) handling SEBI review directly. | Not applicable |
 
 The confirmations above do not invent storage, quotation, attribution, term, or redistribution conditions. Archive the letters and record their actual scope before asserting those conditions.

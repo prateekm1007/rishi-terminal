@@ -60,13 +60,16 @@ const NEWS_ITEM_SCHEMA = z.object({
 /** W4.1.4: sports/cricket/IPL items are excluded from Market
  *  Intelligence evidence — a match report mentioning a sponsor is not
  *  evidence about the listed company (the server also emits NEUTRAL
- *  impact for these; exclusion here keeps them out of the match set). */
-export function isSportsNewsItem(item: {
-  region?: string | null;
-  category?: string | null;
-}): boolean {
-  return item.region === "SPORTS" || item.category === "Cricket" || item.category === "IPL";
-}
+ *  impact for these; exclusion here keeps them out of the match set).
+ *
+ *  2027-01-01: the predicate MOVED to lib/news/sportsScope.ts (pure,
+ *  dependency-free) — /news is client-reachable and importing this
+ *  module from the page chained server-only + data/stocks into the
+ *  client tree (the N1 + provenance gates caught it). Re-exported here
+ *  so existing importers are unchanged; the W4.1.4 match-set exclusion
+ *  below is the same ONE definition (rule 14). */
+export { isSportsNewsItem } from "../news/sportsScope";
+import { isSportsNewsItem } from "../news/sportsScope";
 
 const NEWS_PAYLOAD_SCHEMA = z.object({ news: z.array(z.unknown()) });
 

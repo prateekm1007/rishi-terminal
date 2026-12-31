@@ -10,7 +10,7 @@ import { useRouter } from 'next/navigation';
 // stories are NOT a fallback for this surface.
 import { NewsItem } from '../../data/news';
 import { fetchAllNews, formatAbsoluteNewsTime, isPublicNewsItem, sanitizeNewsText, LiveNewsItem } from '../../lib/newsApi';
-import { isSportsNewsItem } from '../../lib/intelligence/newsEvidence';
+import { isSportsNewsItem } from '../../lib/news/sportsScope';
 import { minutesAgoFromPubDate } from '../../lib/news/classify';
 import { useLanguage } from '../../lib/language';
 // P4-SECONDARY-ROUTES: per-card "Reveal the twist" (reveals ONLY the

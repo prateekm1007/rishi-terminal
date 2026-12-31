@@ -87,9 +87,14 @@ describe("P1 — each new section carries a stable data-* hook", () => {
 
   it("the news loader stays the ONE aggregation — no second fetcher", () => {
     const bento = source("lib/news/homeBento.ts");
-    expect(bento.match(/aggregateLiveNews\(/g)?.length).toBe(4);
+    // 2027-01-01 (founder order, sports removal): the SPORTS aggregation
+    // retired from the public loader — 4 → 3 calls (INDIA/GLOBAL/CRYPTO),
+    // one fewer RSS fetch per revalidate. The pin moves WITH the contract:
+    // still the ONE aggregation, still no second fetcher.
+    expect(bento.match(/aggregateLiveNews\(/g)?.length).toBe(3);
     expect(bento).toContain("selectFiveThings(");
     expect(bento).not.toContain("fetch(");
+    expect(bento).not.toContain('aggregateLiveNews("SPORTS")');
   });
 });
 

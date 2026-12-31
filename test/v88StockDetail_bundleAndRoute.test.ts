@@ -157,7 +157,16 @@ const expectUnavailableBundle = (body: Record<string, unknown>, reason: string) 
     expect(e.status).toBe("UNAVAILABLE");
     expect(e.valueType).toBe("unavailable");
   }
-  expect(body.instrument).toMatchObject({ symbol: "TCS", currency: null, instrument_type: null });
+  expect(body.instrument).toMatchObject({
+    symbol: "TCS",
+    currency: null,
+    instrument_type: null,
+    instrument_id: "NSE:TCS:INE467B01029",
+    isin: "INE467B01029",
+    identity_status: "OFFICIAL",
+    identity_source: "nse:equity_l:2026-10-01",
+    listed_on: "2004-08-25",
+  });
   // NO numbers anywhere except the declared metadata counters
   const leaves = numericLeafPaths(body);
   expect(leaves.filter((p) => !UNAVAILABLE_ALLOWED.has(p))).toEqual([]);
@@ -231,7 +240,7 @@ describe("V88 bundle — positive snapshot (one symbol, one series)", () => {
     for (const e of b.evidence as Array<Record<string, unknown>>) expect(e.symbol).toBe("TCS");
   });
 
-  it("instrument: registry identity + Yahoo's own meta, nothing invented", async () => {
+  it("instrument: registry identity + canonical instrument_id/ISIN + Yahoo's own meta, nothing invented", async () => {
     const b = (await call("TCS", "tf=1Y")).body;
     expect(b.instrument).toEqual({
       symbol: "TCS",
@@ -239,8 +248,45 @@ describe("V88 bundle — positive snapshot (one symbol, one series)", () => {
       exchange: "NSE",
       currency: "INR",
       instrument_type: "EQUITY",
-      identifiers: { symbol: "TCS", yahoo_symbol: "TCS.NS", yahoo_meta_symbol: "TCS.NS" },
+      instrument_id: "NSE:TCS:INE467B01029",
+      isin: "INE467B01029",
+      identity_status: "OFFICIAL",
+      identity_source: "nse:equity_l:2026-10-01",
+      listed_on: "2004-08-25",
+      exchange_symbol: "TCS",
+      identifiers: { symbol: "TCS", yahoo_symbol: "TCS.NS", yahoo_meta_symbol: "TCS.NS" }
     });
+  });
+
+  it("a NAME-resolved identity asks the provider for the OFFICIAL symbol and keys the id by it (TATAMOTORS → TMPV.NS)", async () => {
+    const requested: string[] = [];
+    fetchMock.mockImplementation(async (input: unknown) => {
+      const u = new URL(String(input));
+      requested.push(decodeURIComponent(u.pathname));
+      const body = u.searchParams.get("range") === "1y" && u.searchParams.get("interval") === "1d" ? chart(DAILY, { symbol: "TMPV.NS", previousClose: null }) : chart(WEEKLY, { symbol: "TMPV.NS" });
+      return json(body);
+    });
+    const b = (await call("TATAMOTORS")).body as Record<string, any>;
+    expect(requested.length).toBeGreaterThan(0);
+    for (const r of requested) expect(r).toContain("TMPV.NS");
+    expect(b.instrument.instrument_id).toBe("NSE:TMPV:INE155A01022");
+    expect(b.instrument.identity_status).toBe("NAME_RESOLVED");
+    expect(b.instrument.exchange_symbol).toBe("TMPV");
+    expect(b.instrument.identifiers).toEqual({ symbol: "TATAMOTORS", yahoo_symbol: "TMPV.NS", yahoo_meta_symbol: "TMPV.NS", provider_symbol: "TMPV" });
+    expect(b.symbol).toBe("TATAMOTORS");
+  });
+
+  it("the Yahoo meta-symbol equality check is preserved on the official symbol: a provider answering for another instrument fails closed", async () => {
+    fetchMock.mockImplementation(async (input: unknown) => {
+      const u = new URL(String(input));
+      // the provider answers with the OLD ticker although asked for TMPV.NS
+      const body = u.searchParams.get("range") === "1y" && u.searchParams.get("interval") === "1d" ? chart(DAILY, { symbol: "TATAMOTORS.NS", previousClose: null }) : chart(WEEKLY, { symbol: "TATAMOTORS.NS" });
+      return json(body);
+    });
+    const r = await call("TATAMOTORS");
+    expect(r.status).toBe(503);
+    expect((r.body as Record<string, any>).instrument.identity_status).toBe("NAME_RESOLVED");
+    expect((r.body as Record<string, any>).instrument.instrument_id).toBe("NSE:TMPV:INE155A01022");
   });
 
   it("quote: ltp from Yahoo's regularMarketPrice, previous close from the prior daily bar (abs ≠ pct)", async () => {

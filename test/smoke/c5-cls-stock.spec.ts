@@ -19,10 +19,27 @@ import { test, expect } from "@playwright/test";
 
 test("stock page: late price attribution does not shift layout (CLS < 0.01)", async ({ page }) => {
   await page.addInitScript(() => {
-    (window as unknown as { __cls: number[] }).__cls = [];
+    const w = window as unknown as { __cls: number[]; __clsSrc: unknown[] };
+    w.__cls = [];
+    w.__clsSrc = [];
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
-        (window as unknown as { __cls: number[] }).__cls.push((entry as PerformanceEntry & { value: number }).value);
+        const ls = entry as PerformanceEntry & {
+          value: number;
+          sources?: Array<{ node?: Node }>;
+          startTime: number;
+        };
+        w.__cls.push(ls.value);
+        w.__clsSrc.push({
+          value: ls.value,
+          at: Math.round(ls.startTime),
+          nodes: (ls.sources ?? []).map((s) => {
+            const n = s.node as (Node & { className?: string; id?: string; textContent?: string }) | undefined;
+            if (!n) return "?";
+            const cls = typeof n.className === "string" ? n.className.split(" ").slice(0, 3).join(".") : "";
+            return `${n.nodeName.toLowerCase()}${n.id ? `#${n.id}` : ""}.${cls} "${(n.textContent ?? "").trim().slice(0, 40)}"`;
+          }),
+        });
       }
     }).observe({ type: "layout-shift", buffered: true });
   });
@@ -54,6 +71,13 @@ test("stock page: late price attribution does not shift layout (CLS < 0.01)", as
   const cls = (await page.evaluate(() =>
     (window as unknown as { __cls: number[] }).__cls.reduce((a, b) => a + b, 0),
   )) as number;
+
+  // Diagnostics for the strict CLS gate: when it trips, name the moving
+  // nodes so the cause is fixed at the source rather than the threshold.
+  if (cls >= 0.01) {
+    const sources = await page.evaluate(() => (window as unknown as { __clsSrc: unknown[] }).__clsSrc);
+    console.log("CLS_FAILURE_SOURCES", JSON.stringify(sources));
+  }
 
   // Positive control (C10): the page really is the stock page and the
   // price tile really did receive the late observation.

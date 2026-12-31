@@ -37,10 +37,24 @@ export type DetailChartMode = "candles" | "area";
 export type OverlayKey = "volume" | "sma20" | "bollinger" | "vwap";
 export type WorkspacePhase = "loading" | "ready" | "unavailable";
 
+/** Canonical identity passed from the SERVER page (generated NSE table) so it
+ *  paints with the workspace shell rather than arriving with the async bundle. */
+export interface WorkspaceIdentity {
+  instrumentId: string;
+  isin: string | null;
+  status: string;
+  source: string;
+  listedOn: string | null;
+  exchange: string | null;
+  /** The official/exchange symbol the identity bound; null when unresolved. */
+  exchangeSymbol: string | null;
+}
+
 export interface StockDetailWorkspaceViewProps {
   symbol: string;
   companyName: string;
   sector: string | null;
+  identity: WorkspaceIdentity | null;
   timeframe: Timeframe;
   onTimeframeChange: (tf: Timeframe) => void;
   mode: DetailChartMode;
@@ -96,15 +110,30 @@ interface DrawerState {
   title: string;
   records: StockEvidenceRecord[];
   note: string | null;
+  identity?: WorkspaceIdentity | null;
 }
 
 export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
   const {
-    symbol, companyName, sector, timeframe, onTimeframeChange, mode, onModeChange,
+    symbol, companyName, sector, identity, timeframe, onTimeframeChange, mode, onModeChange,
     overlays, onOverlayToggle, phase, bundle, unavailableReason,
     selectedIndex, onSelectBar, onRetry, chart,
   } = props;
   const [drawer, setDrawer] = useState<DrawerState | null>(null);
+
+  // Server identity is authoritative for the header; the bundle copy is the
+  // fallback for callers that mount the view without the server prop.
+  const identityView: WorkspaceIdentity | null = identity ?? (bundle?.instrument.instrument_id
+    ? {
+        instrumentId: bundle.instrument.instrument_id,
+        isin: bundle.instrument.isin,
+        status: bundle.instrument.identity_status,
+        source: bundle.instrument.identity_source,
+        exchangeSymbol: bundle.instrument.exchange_symbol ?? null,
+        listedOn: bundle.instrument.listed_on,
+        exchange: bundle.instrument.exchange,
+      }
+    : null);
 
   const visible = useMemo(
     () => (bundle ? visibleBars(bundle.price_series) : []),
@@ -182,6 +211,9 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
       note: "Unavailable for this bundle: no reproducible support/resistance method (provider or algorithm, source window and timestamp) is configured in the v8.8 stock-detail contract (spec §06). No level is estimated or plotted.",
     });
 
+  const openIdentity = () =>
+    setDrawer({ title: "Identity & registry", records: [], note: null, identity: identityView });
+
   const overlayButton = (key: OverlayKey, label: string) => (
     <button
       key={key}
@@ -217,6 +249,17 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
               </>
             )}
           </p>
+          {identityView?.instrumentId && (
+            <p className="sdw-sub" data-testid="sdw-identity-line">
+              <code>{identityView.instrumentId}</code>
+              {identityView.isin ? <> · ISIN {identityView.isin}</> : null}
+              {identityView.exchangeSymbol && identityView.exchangeSymbol !== symbol ? (
+                <> · official symbol <span data-testid="sdw-exchange-symbol">{identityView.exchangeSymbol}</span></>
+              ) : null}
+              {" · "}
+              <span data-testid="sdw-identity-status">{identityView.status}</span>
+            </p>
+          )}
           {/* Present in every phase (v8.8 §09 — no layout shift when the bundle lands). */}
           {quote ? (
             <p className="sdw-sub">
@@ -246,12 +289,12 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
         {quote && (
           <div className="sdw-quotebox">
             <div className="sdw-price">{fmt2(quote.ltp)}</div>
-            <div className={quote.absolute_change !== null && quote.absolute_change < 0 ? "sdw-change sdw-down" : "sdw-change sdw-up"}>
+            <div data-testid="sdw-change" className={quote.absolute_change === null ? "sdw-change sdw-flat" : quote.absolute_change < 0 ? "sdw-change sdw-down" : "sdw-change sdw-up"}>
               {fmtSigned2(quote.absolute_change)} ({fmtSignedPct(quote.percentage_change)})
             </div>
             <div className="sdw-basis">
-              <span className="sdw-chip">{quote.status}</span> Last daily close · delayed snapshot (Yahoo
-              Finance chart API)
+              <span className="sdw-chip">{quote.status}</span> Last daily close · delayed snapshot
+              {quote.source ? <> · <span data-testid="sdw-quote-source">{quote.source}</span></> : null}
             </div>
           </div>
         )}
@@ -475,6 +518,9 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
 
               <div className="sdw-card">
                 <h3>Evidence</h3>
+                <button type="button" className="sdw-btn" onClick={openIdentity}>
+                  Identity &amp; registry
+                </button>
                 <button type="button" className="sdw-btn" onClick={() => openEvidence("Quote & 52-week range evidence", ["quote.", "range."])}>
                   Quote evidence
                 </button>
@@ -497,6 +543,31 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
         onClose={() => setDrawer(null)}
       >
         {drawer?.note && <p className="sdw-note">{drawer.note}</p>}
+        {drawer?.identity && (
+          <div className="sdw-evrow" data-testid="sdw-identity-drawer">
+            <h4>Canonical instrument identity</h4>
+            <dl>
+              <div><dt>Instrument ID</dt><dd><code>{drawer.identity.instrumentId}</code></dd></div>
+              <div><dt>ISIN</dt><dd>{drawer.identity.isin ?? "Unavailable — identity unconfirmed"}</dd></div>
+              <div><dt>Exchange</dt><dd>{drawer.identity.exchange ?? "—"}</dd></div>
+              <div><dt>Exchange symbol</dt><dd>{drawer.identity.exchangeSymbol ?? "—"}</dd></div>
+              <div><dt>Identity status</dt><dd>{drawer.identity.status}</dd></div>
+              <div><dt>Listed</dt><dd>{drawer.identity.listedOn ?? "—"}</dd></div>
+              <div><dt>Source</dt><dd><code>{drawer.identity.source}</code></dd></div>
+            </dl>
+            {drawer.identity.status === "UNRESOLVED" && (
+              <p className="sdw-note">
+                No authoritative exchange listing is bound to this symbol yet, so no ISIN is inferred.
+                Quotes and charts stay provider-labelled and never borrow another instrument&apos;s identity.
+              </p>
+            )}
+            <p className="sdw-note">
+              NSE and BSE listings of one company are distinct instruments. The BSE equity registry is not
+              connected in this build — BSE resolution is an explicit unavailable state, never guessed from a
+              shared ticker.
+            </p>
+          </div>
+        )}
         {drawer?.records.map((r) => (
           <div key={r.metric_id} className="sdw-evrow">
             <h4>

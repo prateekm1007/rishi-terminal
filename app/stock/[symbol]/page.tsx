@@ -40,6 +40,7 @@ import { stock as stockNs, chart, kg, rishiGrid, storybook, replay } from '../..
 import { StorybookIsland } from '@/components/storybook/StorybookIsland';
 import { ProDetails } from '@/components/storybook/ProDetails';
 import { StockDetailWorkspaceLazy } from '@/components/stockDetail/StockDetailWorkspaceLazy'; // v88 chart-first workspace (be61079d); lazy for the bundle ratchet
+import { identityFieldsFor } from '@/lib/registry/equityIdentityTable'; // v88eqid2: canonical identity through the ONE owner
 import { AnchorNav } from '@/components/stock/detail/AnchorNav'; // v8.8 §05 D: scroll-aware navigation across the page's sections
 
 /** P0 (Round 52): the ISR generation clock. Reads the time once per
@@ -332,6 +333,24 @@ export default async function StockPage({ params }: StockPageProps) {
   // gate withholds the dual result).
   const radarAxes = (qvpsDual?.long.pillars ?? []).slice(0, 5).map((p) => ({ label: p.name, score: p.score }));
 
+  // v88eqid: canonical identity is static reference data resolved on the
+  // server and passed to the workspace so the stable instrument id paints
+  // with its shell (no async-bundle dependency, no late layout insertion).
+  // v88eqid2: ONE owner of the identity fields (identityFieldsFor) — the same
+  // mapping the stock-detail bundle uses, so page and bundle can never disagree.
+  const identity = identityFieldsFor(key);
+  const workspaceIdentity = identity
+    ? {
+        instrumentId: identity.instrumentId,
+        isin: identity.isin,
+        status: identity.status,
+        source: identity.source,
+        listedOn: identity.listedOn,
+        exchange: identity.exchange,
+        exchangeSymbol: identity.exchangeSymbol,
+      }
+    : null;
+
   return (
     <NamespaceProvider ns={{ stock: stockNs, chart, kg, rishiGrid, storybook, replay }}>
       {/* v8.8 §05: ONE chart-first workspace leads the page — the v88
@@ -343,7 +362,7 @@ export default async function StockPage({ params }: StockPageProps) {
           — nothing is deleted or hidden. */}
       <AnchorNav />
       <section id="sd-sec-chart" className="sd-chart-host" aria-label="Chart">
-        <StockDetailWorkspaceLazy key={key} symbol={key} companyName={stock.name} sector={stock.sector} />
+        <StockDetailWorkspaceLazy key={key} symbol={key} companyName={stock.name} sector={stock.sector} identity={workspaceIdentity} />
       </section>
       <StockPageClient
         stock={stock}

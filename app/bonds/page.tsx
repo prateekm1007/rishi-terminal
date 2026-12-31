@@ -10,6 +10,7 @@ import { bondMaturityState } from '../../lib/bonds/maturity';
 import { ProvenanceChip, chipStateForPresentation } from '../../components/shared/ProvenanceChip';
 import { observedPrice, presentationState } from '../../lib/pricePresentation';
 import type { LiveMacro } from '../../lib/macro/liveMacro';
+import { averageObservedYieldsByCurrency, describeYieldAverage } from '../../lib/bonds/yieldAggregate';
 
 type BondType = 'All' | 'G-Sec' | 'SDL' | 'Corporate' | 'T-Bill' | 'US-Treasury';
 
@@ -143,18 +144,17 @@ export default function BondsPage() {
   // yields -> em dash. Full-tab audit 2026-12-27: the pool is live +
   // cached stored yields, and the chip names the weakest state in the
   // pool (any cached replay downgrades the aggregate label to CACHED).
-  const liveYtms = enrichedBonds
-    .filter(b => b.ytmIsLive)
-    .map(b => b.ytm)
-    .filter((y): y is number => y !== null); // G6: skip unobserved yields in the aggregate
-  const cachedYtms = enrichedBonds
-    .filter(b => b.ytmIsCached)
-    .map(b => b.ytm)
-    .filter((y): y is number => y !== null);
-  const observedYtms = [...liveYtms, ...cachedYtms];
-  const avgYTM = observedYtms.length > 0
-    ? (observedYtms.reduce((s, y) => s + y, 0) / observedYtms.length).toFixed(2)
-    : null;
+  // Task bond-avg-ytm-currency (2026-12-31): the average is taken WITHIN
+  // one currency. The live page averaged the India 10Y G-Sec yield with
+  // four US Treasury yields into one "AVG YTM 5.42%" — a number with no
+  // measurement definition (C34/C36). One tile per currency, each naming
+  // its numerator and denominator; bonds of an unknown country are left
+  // out of every average (fail closed).
+  const yieldAverages = averageObservedYieldsByCurrency(enrichedBonds);
+  const anyObservedYield = yieldAverages.groups.some((g) => g.observed > 0);
+  const anyCachedYield = yieldAverages.groups.some((g) => g.cached > 0);
+  // The LIVE stamp needs an observed pool with NO cached yield in any currency.
+  const allObservedYieldsLive = anyObservedYield && !anyCachedYield;
 
   const types: BondType[] = ['All', 'G-Sec', 'SDL', 'Corporate', 'T-Bill', 'US-Treasury'];
 
@@ -167,14 +167,17 @@ export default function BondsPage() {
     { label: t('bonds.corporate'),     count: corporate.length,         color: 'var(--accent-gold)',  bg: 'rgba(255,215,0,0.08)',  border: 'rgba(255,215,0,0.2)' },
     { label: t('bonds.tBills'),       count: tbills.length,            color: '#c084fc',             bg: 'rgba(192,132,252,0.08)', border: 'rgba(192,132,252,0.2)' },
     { label: t('bonds.usTreasuries'), count: ustreas.length,            color: '#34d399',             bg: 'rgba(52,211,153,0.08)',  border: 'rgba(52,211,153,0.2)' },
-    {
-      label: t('bonds.avgYtm'),
-      count: avgYTM === null ? '—' : avgYTM + '%',
-      color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.2)',
-      chip: observedYtms.length > 0 ? `${cachedYtms.length === 0 ? 'LIVE' : 'CACHED'} ${observedYtms.length}/${enrichedBonds.length}` : 'UNAVAILABLE',
-      chipState: observedYtms.length > 0 ? (cachedYtms.length === 0 ? 'live' : 'cached') : 'reference',
-      title: observedYtms.length > 0 ? `Average over observed yields only (${liveYtms.length} live, ${cachedYtms.length} cached stored)` : 'No observed yields — static reference yields withheld (AUDIT P0)',
-    },
+    ...yieldAverages.groups.map((group) => {
+      const described = describeYieldAverage(group);
+      return {
+        label: `${t('bonds.avgYtm')} · ${group.currency}`,
+        count: group.average === null ? '—' : group.average.toFixed(2) + '%',
+        color: 'var(--accent-green)', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.2)',
+        chip: described.chip,
+        chipState: (group.weakest === null ? 'reference' : group.weakest) as 'live' | 'cached' | 'reference',
+        title: described.tooltip,
+      };
+    }),
     {
       label: t('bonds.avgDuration'), count: '—',
       color: '#f472b6', bg: 'rgba(244,114,182,0.08)', border: 'rgba(244,114,182,0.2)',
@@ -203,9 +206,9 @@ export default function BondsPage() {
               <p style={{ fontSize: 13, color: 'var(--text-secondary)', maxWidth: 480, lineHeight: 1.6 }}>
                 {t('bonds.subtitle')}
               </p>
-              {observedYtms.length > 0 ? (
+              {anyObservedYield ? (
                 <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
-                  {cachedYtms.length === 0
+                  {allObservedYieldsLive
                     ? `Live yields — updated ${lastUpdated?.toLocaleTimeString('en-IN') ?? ''}`
                     : observedAt
                       ? `Stored yields as of ${new Date(observedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`

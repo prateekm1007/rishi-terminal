@@ -53,7 +53,10 @@ describe("Bonds header — LIVE only over genuine LIVE yields", () => {
     // (no LIVE claim over non-LIVE data) is preserved and tightened.
     expect(src).toContain("No live observations");
     const stampIdx = src.indexOf("Live yields — updated");
-    const gateIdx = src.indexOf("cachedYtms.length === 0");
+    // Task bond-avg-ytm-currency (2026-12-31): the pool is per currency now;
+    // the gate is `allObservedYieldsLive` (observed, and no cached yield in any
+    // currency). Same contract, same ordering.
+    const gateIdx = src.indexOf("allObservedYieldsLive");
     expect(stampIdx).toBeGreaterThan(-1);
     expect(gateIdx).toBeGreaterThan(-1);
     expect(gateIdx).toBeLessThan(stampIdx);

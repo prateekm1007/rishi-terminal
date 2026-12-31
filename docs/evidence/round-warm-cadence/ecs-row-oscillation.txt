@@ -1,0 +1,67 @@
+# ecs-row-oscillation.txt — read-only probes against the ECS host (the smoke's target, RISHI_BASE_URL), recorded verbatim
+# generated 2026-12-31T05:38:59Z · host https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws
+# Each probe = POST /api/prices/batch (one request; a row within its 60 s in-session TTL is served CACHED without an upstream call; a claimed refresh lands as LIVE).
+# Probe cadence ~60 s. Read the RELIANCE row top to bottom: fresh (ECS re-fetch) -> fresh (point path) -> back to the frozen 04:26:11Z stamp.
+
+$ python3 obs_age.py RELIANCE,SBIN,INFY   # probe 1
+probe_now 2026-12-31T05:38:59Z http 200 market: None
+  RELIANCE     status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T04:26:11+00:00 age_min=72.8 price=1222.4
+  SBIN         status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T05:38:30+00:00 age_min=0.5 price=1073
+  INFY         status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T05:10:00+00:00 age_min=29.0 price=1091.4
+
+$ python3 obs_age.py RELIANCE,SBIN,INFY   # probe 2
+probe_now 2026-12-31T05:40:01Z http 200 market: None
+  RELIANCE     status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T04:26:11+00:00 age_min=73.8 price=1222.4
+  SBIN         status=LIVE           source=yahoo-bulk             observedAt=2026-12-31T05:39:59.000Z age_min=0.0 price=1073
+  INFY         status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T05:10:00+00:00 age_min=30.0 price=1091.4
+
+$ python3 obs_age.py RELIANCE,SBIN,INFY   # probe 3
+probe_now 2026-12-31T05:41:04Z http 200 market: None
+  RELIANCE     status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T04:26:11+00:00 age_min=74.9 price=1222.4
+  SBIN         status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T04:51:57+00:00 age_min=49.1 price=1075.2
+  INFY         status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T05:10:00+00:00 age_min=31.1 price=1091.4
+
+$ curl -s $ECS/api/version
+{"sha":"3b8de957f59308dea4716a16c640f80f4bf94c34","shaSource":"VERCEL_GIT_COMMIT_SHA","host":"aws-ecs","now":"2026-12-31T05:41:06.996Z","node":"v22.24.0"}
+
+#------------------------------------------------------------------------------------------------
+# Appended: probes taken earlier in the same session (05:34:56-05:38:31Z), copied verbatim from the
+# session's tool output (the artifact above was started at 05:38:59Z). Same script, same host, same columns.
+# Series A - five symbols, two probes ~53 s apart
+$ python3 obs_age.py SBIN,BANKBARODA,RELIANCE,TCS,INFY   # ECS host
+probe_now 2026-12-31T05:34:56Z http 200 market: None
+  SBIN         status=LIVE           source=yahoo-bulk             observedAt=2026-12-31T05:34:51.000Z age_min=0.1 price=1073.6
+  BANKBARODA   status=LIVE           source=yahoo-bulk             observedAt=2026-12-31T05:34:55.000Z age_min=0.0 price=286.7
+  RELIANCE     status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T04:26:11+00:00 age_min=68.8 price=1222.4
+  TCS          status=LIVE           source=nse-movers             observedAt=2026-12-31T05:32:40+00:00 age_min=2.3 price=2506.7
+  INFY         status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T05:10:00+00:00 age_min=24.9 price=1091.4
+
+$ python3 obs_age.py SBIN,BANKBARODA,RELIANCE,TCS,INFY   # ECS host, +53 s
+probe_now 2026-12-31T05:35:49Z http 200 market: None
+  SBIN         status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T05:34:51+00:00 age_min=1.0 price=1073.6
+  BANKBARODA   status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T05:34:55+00:00 age_min=0.9 price=286.7
+  RELIANCE     status=LIVE           source=yahoo-bulk             observedAt=2026-12-31T05:35:44.000Z age_min=0.1 price=1222.2
+  TCS          status=LIVE           source=yahoo-bulk             observedAt=2026-12-31T05:35:45.000Z age_min=0.1 price=2507.2
+  INFY         status=LIVE           source=yahoo-bulk             observedAt=2026-12-31T05:35:47.000Z age_min=0.0 price=1090.3
+
+$ curl -s $ECS/api/health   # coverage reading on the ECS host at 05:34:55Z
+asOf 2026-12-31T05:34:55.412Z status ok lastPriceIngestAt 2026-12-31 05:34:20.942+00 equities {'fresh': 617, 'total': 898, 'coverage': 0.6870824053452116} tiles {'fresh': 9, 'total': 19, 'coverage': 0.47368421052631576} windowSeconds 1800
+
+# Series B - three symbols, three probes ~60 s apart
+$ python3 obs_age.py RELIANCE,SBIN,INFY   # ECS host
+probe_now 2026-12-31T05:36:26Z http 200 market: None
+  RELIANCE     status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T05:35:44+00:00 age_min=0.7 price=1222.2
+  SBIN         status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T04:51:57+00:00 age_min=44.5 price=1075.2
+  INFY         status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T05:35:47+00:00 age_min=0.7 price=1090.3
+
+$ python3 obs_age.py RELIANCE,SBIN,INFY   # ECS host, +62 s
+probe_now 2026-12-31T05:37:28Z http 200 market: None
+  RELIANCE     status=CACHED         source=yahoo                   observedAt=2026-12-31T05:37:01+00:00 age_min=0.5 price=1222.4
+  SBIN         status=LIVE           source=yahoo-bulk             observedAt=2026-12-31T05:37:28.000Z age_min=0.0 price=1073.4
+  INFY         status=CACHED         source=yahoo                   observedAt=2026-12-31T05:37:04+00:00 age_min=0.4 price=1090.8
+
+$ python3 obs_age.py RELIANCE,SBIN,INFY   # ECS host, +63 s
+probe_now 2026-12-31T05:38:31Z http 200 market: None
+  RELIANCE     status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T04:26:11+00:00 age_min=72.3 price=1222.4
+  SBIN         status=LIVE           source=yahoo-bulk             observedAt=2026-12-31T05:38:30.000Z age_min=0.0 price=1073
+  INFY         status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T05:10:00+00:00 age_min=28.5 price=1091.4

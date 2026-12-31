@@ -1,0 +1,130 @@
+# quotes-warm-runs.txt — raw GitHub API output pulled 2026-12-31T05:22:33Z
+# GET /repos/prateekm1007/rishi-terminal/actions/workflows/quotes-warm.yml/runs?per_page=15 (brief) and ?per_page=100&branch=main (history)
+# duration = updated_at - created_at (whole seconds)
+
+## A. The last 15 runs regardless of branch (the brief's request)
+workflow=quotes-warm.yml total_count=339 returned=15
+run_id | event | status | conclusion | created_at | updated_at | duration | branch | head_sha[:8] | display_title[:60]
+52330153581 | workflow_dispatch | completed   | success    | 2026-12-28T15:50:46Z | 2026-12-28T15:58:57Z | 8:11 (491s) | main | dd18031a | quotes-warm
+52313940127 | workflow_dispatch | completed   | success    | 2026-12-28T14:20:31Z | 2026-12-28T14:28:44Z | 8:13 (493s) | main | 161b7d23 | quotes-warm
+52313265920 | workflow_dispatch | completed   | failure    | 2026-12-28T14:16:47Z | 2026-12-28T14:17:09Z | 0:22 (22s) | main | 161b7d23 | quotes-warm
+52296479156 | workflow_dispatch | completed   | failure    | 2026-12-28T12:37:22Z | 2026-12-28T12:37:34Z | 0:12 (12s) | main | ab8cf0be | quotes-warm
+52282906148 | schedule         | completed   | failure    | 2026-12-28T11:12:31Z | 2026-12-28T11:12:58Z | 0:27 (27s) | main | a9127f31 | quotes-warm
+52083847194 | push             | completed   | failure    | 2026-12-27T08:50:07Z | 2026-12-27T08:50:07Z | 0:00 (0s) | arena/562aad56-rishi-t | de45e22e | ci(562aad56): re-run the merge gate now the C8 window has op
+52080293368 | push             | completed   | failure    | 2026-12-27T08:17:32Z | 2026-12-27T08:17:32Z | 0:00 (0s) | arena/562aad56-rishi-t | 9bc3ce20 | docs(562aad56): the handoff points at the provider lane and 
+52079974017 | push             | completed   | failure    | 2026-12-27T08:14:42Z | 2026-12-27T08:14:42Z | 0:00 (0s) | arena/562aad56-rishi-t | 8b656ca4 | feat(562aad56): a keyed provider fills a missing price and c
+52079421371 | push             | completed   | failure    | 2026-12-27T08:09:33Z | 2026-12-27T08:09:33Z | 0:00 (0s) | arena/562aad56-rishi-t | ccfec0c5 | docs(562aad56): say where the workflow gate runs (the unit s
+52079171673 | push             | completed   | failure    | 2026-12-27T08:07:11Z | 2026-12-27T08:07:11Z | 0:00 (0s) | arena/562aad56-rishi-t | 4b91be50 | feat(562aad56): the founder's six provider keys become real,
+52078532903 | push             | completed   | failure    | 2026-12-27T08:01:14Z | 2026-12-27T08:01:14Z | 0:00 (0s) | arena/562aad56-rishi-t | c68881fb | docs(562aad56): regenerate PROVENANCE.md (snapshot date move
+52077239019 | push             | completed   | failure    | 2026-12-27T07:48:39Z | 2026-12-27T07:48:39Z | 0:00 (0s) | arena/4c337681-rishi-t | de25852e | chore(4c337681): document observed-only portfolio spread rul
+52076423479 | push             | completed   | failure    | 2026-12-27T07:40:44Z | 2026-12-27T07:40:44Z | 0:00 (0s) | arena/4c337681-rishi-t | bb42af23 | chore(4c337681): re-run CI after the C8 merge window
+52076418317 | push             | completed   | failure    | 2026-12-27T07:40:41Z | 2026-12-27T07:40:41Z | 0:00 (0s) | arena/562aad56-rishi-t | 3f7865d8 | docs(562aad56): the round's acceptance table, the queue disp
+52075115790 | push             | completed   | failure    | 2026-12-27T07:28:02Z | 2026-12-27T07:28:02Z | 0:00 (0s) | arena/562aad56-rishi-t | 51f68739 | fix(562aad56): the quote warmer is broken on main and an age
+
+## B. Completed runs on branch main, newest first (100 of 141), successful runs grouped at the end
+# quotes-warm.yml runs on branch main (first 100 of total_count=141); showing only completed runs on main
+run_id | event | conclusion | created_at | duration_s | head_sha[:8]
+52330153581 | workflow_dispatch | success    | 2026-12-28T15:50:46Z | 491 | dd18031a
+52313940127 | workflow_dispatch | success    | 2026-12-28T14:20:31Z | 493 | 161b7d23
+52313265920 | workflow_dispatch | failure    | 2026-12-28T14:16:47Z | 22 | 161b7d23
+52296479156 | workflow_dispatch | failure    | 2026-12-28T12:37:22Z | 12 | ab8cf0be
+52282906148 | schedule         | failure    | 2026-12-28T11:12:31Z | 27 | a9127f31
+52070134762 | push             | failure    | 2026-12-27T06:39:53Z | 0 | a77ea55e
+52066944361 | push             | failure    | 2026-12-27T06:09:08Z | 0 | 3b6a0318
+51943574086 | push             | failure    | 2026-12-26T11:50:34Z | 0 | 3b6a0318
+51936788009 | push             | failure    | 2026-12-26T10:47:36Z | 0 | 95bf5674
+51931274285 | push             | failure    | 2026-12-26T09:56:47Z | 0 | f99af860
+51930028190 | push             | failure    | 2026-12-26T09:44:58Z | 0 | f99af860
+51929109644 | push             | failure    | 2026-12-26T09:36:13Z | 0 | d3fa2cba
+51928700031 | push             | failure    | 2026-12-26T09:32:25Z | 0 | 28399e23
+51921443350 | push             | failure    | 2026-12-26T08:24:36Z | 0 | cc629145
+51914035737 | push             | failure    | 2026-12-26T07:14:01Z | 0 | 24ae250b
+51914019182 | push             | failure    | 2026-12-26T07:13:51Z | 0 | bb904811
+51913735940 | push             | failure    | 2026-12-26T07:11:11Z | 0 | e4fe9b62
+51910209006 | push             | failure    | 2026-12-26T06:37:13Z | 0 | 2f76cb1a
+51906752666 | push             | failure    | 2026-12-26T06:04:32Z | 0 | 05eebe9d
+51906742223 | push             | failure    | 2026-12-26T06:04:26Z | 0 | e34259b0
+51906455443 | push             | failure    | 2026-12-26T06:01:43Z | 0 | 48c2d72c
+51902524703 | push             | failure    | 2026-12-26T05:23:31Z | 0 | 1128bee1
+51902456815 | push             | failure    | 2026-12-26T05:22:53Z | 0 | 48c2d72c
+51902110229 | push             | failure    | 2026-12-26T05:19:41Z | 0 | 48c2d72c
+51900272229 | push             | failure    | 2026-12-26T05:02:15Z | 0 | 1128bee1
+51893254913 | push             | failure    | 2026-12-26T03:55:02Z | 0 | 6ba47215
+51886043908 | push             | failure    | 2026-12-26T02:47:08Z | 0 | 09cb09a7
+51884811817 | push             | failure    | 2026-12-26T02:35:28Z | 0 | 97e43d03
+51883144775 | push             | failure    | 2026-12-26T02:20:13Z | 0 | 7b5c701f
+51840054959 | push             | failure    | 2026-12-25T19:58:47Z | 0 | 6621d867
+51832041790 | push             | failure    | 2026-12-25T18:51:16Z | 0 | 434969b2
+51823929124 | push             | failure    | 2026-12-25T17:44:39Z | 0 | 3f7923a6
+51815871596 | push             | failure    | 2026-12-25T16:38:42Z | 0 | c517bb30
+51810109780 | push             | failure    | 2026-12-25T15:52:15Z | 0 | ea534470
+51807692593 | push             | failure    | 2026-12-25T15:32:39Z | 0 | ea534470
+51806671020 | push             | failure    | 2026-12-25T15:24:20Z | 0 | 9bca9cc5
+51800290758 | push             | failure    | 2026-12-25T14:32:53Z | 0 | ab96ee23
+51798887946 | push             | failure    | 2026-12-25T14:21:27Z | 0 | a3589913
+51794127908 | push             | failure    | 2026-12-25T13:42:33Z | 0 | 76e2b55a
+51790800362 | push             | failure    | 2026-12-25T13:15:13Z | 0 | 17f89f5f
+51785770080 | push             | failure    | 2026-12-25T12:33:51Z | 0 | 8aa2c7ae
+51782554917 | push             | failure    | 2026-12-25T12:07:35Z | 0 | 65a7f080
+51768956267 | schedule         | success    | 2026-12-25T10:15:34Z | 385 | c4305c05
+51720460797 | workflow_dispatch | success    | 2026-12-25T03:55:15Z | 388 | cb393e10
+51712929460 | workflow_dispatch | failure    | 2026-12-25T02:55:18Z | 10 | 781c70b6
+51632029474 | schedule         | failure    | 2026-12-24T17:12:40Z | 21 | 43053ff3
+51561963828 | schedule         | failure    | 2026-12-24T10:05:56Z | 15 | 5d2741dc
+51387344857 | schedule         | failure    | 2026-12-23T16:53:59Z | 14 | 3e07c2a1
+51301815389 | schedule         | failure    | 2026-12-23T09:48:16Z | 10 | 8f4c670e
+51123443473 | schedule         | failure    | 2026-12-22T17:29:32Z | 13 | 96cc774b
+51028525431 | schedule         | failure    | 2026-12-22T10:00:04Z | 12 | 665fb6c6
+50885681460 | schedule         | failure    | 2026-12-21T19:55:12Z | 13 | 665fb6c6
+50779564596 | schedule         | failure    | 2026-12-21T10:22:56Z | 10 | 665fb6c6
+50331957000 | schedule         | failure    | 2026-12-18T15:55:16Z | 11 | 665fb6c6
+50265812023 | schedule         | failure    | 2026-12-18T09:24:09Z | 28 | 665fb6c6
+50096313696 | schedule         | failure    | 2026-12-17T16:06:40Z | 9 | 665fb6c6
+50022351171 | schedule         | failure    | 2026-12-17T09:37:02Z | 9 | 665fb6c6
+49816265187 | schedule         | failure    | 2026-12-16T14:10:56Z | 8 | 665fb6c6
+49668142641 | schedule         | failure    | 2026-12-15T22:54:20Z | 8 | 665fb6c6
+49366558053 | schedule         | failure    | 2026-12-14T18:57:40Z | 7 | 665fb6c6
+48856956115 | schedule         | failure    | 2026-12-11T19:19:32Z | 8 | 665fb6c6
+48610363627 | schedule         | failure    | 2026-12-10T17:57:16Z | 7 | 665fb6c6
+48348606114 | schedule         | failure    | 2026-12-09T16:24:23Z | 9 | 665fb6c6
+48078584552 | schedule         | failure    | 2026-12-08T14:11:58Z | 6 | 665fb6c6
+47826671443 | schedule         | failure    | 2026-12-07T13:05:00Z | 10 | 665fb6c6
+47348054093 | schedule         | failure    | 2026-12-04T13:52:25Z | 7 | 665fb6c6
+47264071583 | schedule         | failure    | 2026-12-04T04:06:27Z | 7 | 665fb6c6
+47016066261 | schedule         | failure    | 2026-12-03T01:59:31Z | 7 | 665fb6c6
+46742406007 | schedule         | failure    | 2026-12-01T20:51:33Z | 7 | 665fb6c6
+46427620475 | schedule         | failure    | 2026-11-30T13:21:45Z | 7 | 665fb6c6
+45994967106 | schedule         | failure    | 2026-11-27T11:59:56Z | 7 | 665fb6c6
+45817770198 | schedule         | failure    | 2026-11-26T12:14:16Z | 6 | 665fb6c6
+45615509459 | schedule         | failure    | 2026-11-25T12:37:17Z | 6 | 665fb6c6
+45404282759 | schedule         | success    | 2026-11-24T13:31:19Z | 384 | 665fb6c6
+45172431477 | schedule         | success    | 2026-11-23T12:14:35Z | 383 | 23679085
+44727039787 | schedule         | success    | 2026-11-20T11:22:13Z | 384 | 23679085
+44515056946 | schedule         | success    | 2026-11-19T11:27:56Z | 385 | 23679085
+44295054994 | schedule         | success    | 2026-11-18T11:28:46Z | 383 | 23679085
+44076267577 | schedule         | success    | 2026-11-17T11:41:25Z | 384 | 23679085
+43853562003 | schedule         | success    | 2026-11-16T10:58:24Z | 384 | 23679085
+43479857944 | schedule         | success    | 2026-11-13T18:09:31Z | 385 | 23679085
+43412188251 | schedule         | success    | 2026-11-13T10:50:17Z | 382 | 23679085
+43204466129 | schedule         | success    | 2026-11-12T10:54:26Z | 384 | 23679085
+43074846757 | schedule         | success    | 2026-11-11T18:08:11Z | 382 | 23679085
+43006006183 | schedule         | success    | 2026-11-11T10:43:32Z | 383 | 23679085
+42803763246 | schedule         | success    | 2026-11-10T10:59:45Z | 385 | 23679085
+42608059280 | schedule         | success    | 2026-11-09T11:19:03Z | 384 | 23679085
+42264042402 | schedule         | success    | 2026-11-06T17:42:11Z | 386 | 23679085
+42204748411 | schedule         | success    | 2026-11-06T10:42:46Z | 383 | 23679085
+42083303723 | schedule         | success    | 2026-11-05T18:20:38Z | 384 | 23679085
+42013031632 | schedule         | success    | 2026-11-05T10:43:10Z | 382 | 23679085
+41885299131 | schedule         | success    | 2026-11-04T18:15:17Z | 390 | 23679085
+41816334439 | schedule         | success    | 2026-11-04T10:45:55Z | 383 | 23679085
+41690395538 | schedule         | success    | 2026-11-03T18:05:10Z | 386 | 23679085
+41621639125 | schedule         | success    | 2026-11-03T10:43:33Z | 385 | 23679085
+41432440516 | schedule         | success    | 2026-11-02T10:53:54Z | 383 | 23679085
+41091924442 | schedule         | success    | 2026-10-30T16:39:49Z | 384 | 23679085
+41036710583 | schedule         | success    | 2026-10-30T09:53:30Z | 439 | 23679085
+40911557684 | schedule         | success    | 2026-10-29T16:26:15Z | 385 | 23679085
+40852422700 | schedule         | success    | 2026-10-29T09:47:43Z | 454 | 23679085
+
+# successful runs on main, grouped by event
+workflow_dispatch: n=3 min=388s max=493s median=491s list(sorted)=[388, 491, 493]
+schedule: n=28 min=382s max=454s median=384s list(sorted)=[382, 382, 382, 383, 383, 383, 383, 383, 383, 384, 384, 384, 384, 384, 384, 384, 384, 385, 385, 385, 385, 385, 385, 386, 386, 390, 439, 454]

@@ -1,0 +1,66 @@
+# observed-age-probes.txt — read-only probes recorded verbatim on 2026-12-31T05:33:16Z
+# (1) POST /api/prices/batch (public) for the smoke's symbols, against the VERCEL host https://rishi-terminal.vercel.app (sha 3739548a at the time) - NOT the ECS host the smoke targets. Re-fetches here landed FROZEN stamps (LIVE status with 04:26/04:51 stamps); the ECS-host rows are in ecs-row-oscillation.txt.
+# (2) one GET of Yahoo's v7/finance/spark in the production fetcher's exact URL form (lib/nse/bulkFetch.ts:111-116, User-Agent :119)
+
+$ python3 obs_age.py SBIN,BANKBARODA,RELIANCE,TCS,INFY
+probe_now 2026-12-31T05:33:16Z http 200 market: None
+  SBIN         status=LIVE           source=yahoo-bulk             observedAt=2026-12-31T04:51:57.000Z age_min=41.3 price=1075.2
+  BANKBARODA   status=LIVE           source=yahoo-bulk             observedAt=2026-12-31T04:26:16.000Z age_min=67.0 price=287.1
+  RELIANCE     status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T04:26:11+00:00 age_min=67.1 price=1222.4
+  TCS          status=LIVE           source=nse-movers             observedAt=2026-12-31T05:31:40+00:00 age_min=1.6 price=2508
+  INFY         status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T05:10:00+00:00 age_min=23.3 price=1091.4
+
+$ python3 obs_age.py SBIN,BANKBARODA,RELIANCE,TCS,INFY
+probe_now 2026-12-31T05:34:07Z http 200 market: None
+  SBIN         status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T04:51:57+00:00 age_min=42.2 price=1075.2
+  BANKBARODA   status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T04:26:16+00:00 age_min=67.9 price=287.1
+  RELIANCE     status=LIVE           source=yahoo-bulk             observedAt=2026-12-31T04:26:11.000Z age_min=67.9 price=1222.4
+  TCS          status=LIVE           source=nse-movers             observedAt=2026-12-31T05:31:40+00:00 age_min=2.5 price=2508
+  INFY         status=LIVE           source=yahoo-bulk             observedAt=2026-12-31T05:10:00.000Z age_min=24.1 price=1091.4
+
+$ curl -s 'https://query1.finance.yahoo.com/v7/finance/spark?symbols=RELIANCE.NS,SBIN.NS,BANKBARODA.NS,TCS.NS,INFY.NS&range=1d&interval=1d'  (User-Agent: Mozilla/5.0 (compatible; RishiTerminal/1.0))
+http=200 t=0.071508s
+spark sample time (UTC): 2026-12-31T05:34:09Z
+  TCS.NS         regularMarketPrice=2508.1 regularMarketTime=05:34:07Z
+  BANKBARODA.NS  regularMarketPrice=286.85 regularMarketTime=05:34:06Z
+  SBIN.NS        regularMarketPrice=1074.2 regularMarketTime=05:34:07Z
+  RELIANCE.NS    regularMarketPrice=1222.8 regularMarketTime=05:34:02Z
+  INFY.NS        regularMarketPrice=1090.5 regularMarketTime=05:34:06Z
+
+#------------------------------------------------------------------------------------------------
+# Appended: three earlier probes against the same Vercel host, copied verbatim from the session's tool output (05:26-05:28Z).
+$ python3 obs_age.py SBIN,BANKBARODA,RELIANCE,TCS,INFY   # Vercel host
+probe_now 2026-12-31T05:26:21Z http 200 market: None
+  SBIN         status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T04:51:57+00:00 age_min=34.4 price=1075.2
+  BANKBARODA   status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T04:26:16+00:00 age_min=60.1 price=287.1
+  RELIANCE     status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T04:26:11+00:00 age_min=60.2 price=1222.4
+  TCS          status=LIVE           source=nse-movers             observedAt=2026-12-31T05:24:58+00:00 age_min=1.4 price=2508.4
+  INFY         status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T05:10:00+00:00 age_min=16.4 price=1091.4
+
+$ python3 obs_age.py SBIN,BANKBARODA,RELIANCE,TCS,INFY   # Vercel host, +51 s - every row LIVE (a refetch landed in this request) yet the stamps are the frozen ones
+probe_now 2026-12-31T05:27:12Z http 200 market: None
+  SBIN         status=LIVE           source=yahoo-bulk             observedAt=2026-12-31T04:51:57.000Z age_min=35.3 price=1075.2
+  BANKBARODA   status=LIVE           source=yahoo-bulk             observedAt=2026-12-31T04:26:16.000Z age_min=60.9 price=287.1
+  RELIANCE     status=LIVE           source=yahoo-bulk             observedAt=2026-12-31T04:26:11.000Z age_min=61.0 price=1222.4
+  TCS          status=LIVE           source=nse-movers             observedAt=2026-12-31T05:24:58+00:00 age_min=2.2 price=2508.4
+  INFY         status=LIVE           source=yahoo-bulk             observedAt=2026-12-31T05:10:00.000Z age_min=17.2 price=1091.4
+
+$ python3 obs_age.py SBIN,BANKBARODA,RELIANCE,TCS,INFY   # Vercel host, +52 s
+probe_now 2026-12-31T05:28:04Z http 200 market: None
+  SBIN         status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T04:51:57+00:00 age_min=36.1 price=1075.2
+  BANKBARODA   status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T04:26:16+00:00 age_min=61.8 price=287.1
+  RELIANCE     status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T04:26:11+00:00 age_min=61.9 price=1222.4
+  TCS          status=CACHED         source=yahoo                   observedAt=2026-12-31T05:27:34+00:00 age_min=0.5 price=2505.4
+  INFY         status=CACHED         source=yahoo-bulk             observedAt=2026-12-31T05:10:00+00:00 age_min=18.1 price=1091.4
+
+# Yahoo samples from this sandbox, same session, recorded verbatim from the tool output:
+$ curl -s 'https://query1.finance.yahoo.com/v7/finance/spark?symbols=RELIANCE.NS,SBIN.NS,BANKBARODA.NS,TCS.NS,INFY.NS&range=1d&interval=5m'   # 2026-12-31T05:28:34Z, http 200
+  TCS.NS         regularMarketPrice=2506.5 regularMarketTime=05:28:32Z
+  BANKBARODA.NS  regularMarketPrice=286.85 regularMarketTime=05:28:30Z
+  SBIN.NS        regularMarketPrice=1074.3 regularMarketTime=05:28:32Z
+  INFY.NS        regularMarketPrice=1090.5 regularMarketTime=05:28:30Z
+  RELIANCE.NS    regularMarketPrice=1223.7 regularMarketTime=05:28:32Z
+$ curl -s 'https://query1.finance.yahoo.com/v7/finance/spark?symbols=RELIANCE.NS,SBIN.NS,BANKBARODA.NS&range=1d&interval=1d'   # 2026-12-31T05:29:44Z, http 200, production URL form
+  SBIN.NS        regularMarketPrice=1074.2 regularMarketTime=05:29:37Z
+  BANKBARODA.NS  regularMarketPrice=286.95 regularMarketTime=05:29:41Z
+  RELIANCE.NS    regularMarketPrice=1223.1 regularMarketTime=05:29:37Z

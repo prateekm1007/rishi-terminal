@@ -1,0 +1,56 @@
+{
+  "captured_at_utc": "2026-12-31T18:37:44.441Z",
+  "note": "raw `gh api` output, verbatim. The legacy /actions/variables GET is the endpoint that returns this repo's live inventory (total_count 4). The direct GET of FILINGS_INGEST_ENABLED is 404: the variable does not exist.",
+  "actions_variables_list": {
+    "endpoint": "GET /repos/prateekm1007/rishi-terminal/actions/variables",
+    "http_ok": true,
+    "body": {
+      "variables": [
+        {
+          "name": "LICENCE_SAFE_INGEST_ENABLED",
+          "value": "true",
+          "created_at": "2026-12-26T02:19:12Z",
+          "updated_at": "2026-12-26T02:19:12Z"
+        },
+        {
+          "name": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+          "value": "sb_publishable__PwOTbnzmbFJBwaqf73QUg_3qYTdUx9",
+          "created_at": "2026-12-27T06:21:43Z",
+          "updated_at": "2026-12-27T06:21:43Z"
+        },
+        {
+          "name": "NEXT_PUBLIC_SUPABASE_URL",
+          "value": "https://mwkreqcbgpjqcpctwllf.supabase.co",
+          "created_at": "2026-12-27T06:21:38Z",
+          "updated_at": "2026-12-27T06:21:38Z"
+        },
+        {
+          "name": "RISHI_BASE_URL",
+          "value": "https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws",
+          "created_at": "2026-12-28T10:13:01Z",
+          "updated_at": "2026-12-28T20:19:26Z"
+        }
+      ],
+      "total_count": 4
+    }
+  },
+  "rishi_base_url_get": {
+    "endpoint": "GET /repos/prateekm1007/rishi-terminal/actions/variables/RISHI_BASE_URL",
+    "http_ok": true,
+    "body": {
+      "name": "RISHI_BASE_URL",
+      "value": "https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws",
+      "created_at": "2026-12-28T10:13:01Z",
+      "updated_at": "2026-12-28T20:19:26Z"
+    }
+  },
+  "filings_ingest_enabled_get": {
+    "endpoint": "GET /repos/prateekm1007/rishi-terminal/actions/variables/FILINGS_INGEST_ENABLED",
+    "http_ok": false,
+    "body": {
+      "message": "Not Found",
+      "documentation_url": "https://docs.github.com/rest/actions/variables#get-a-repository-variable",
+      "status": "404"
+    }
+  }
+}

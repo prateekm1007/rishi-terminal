@@ -1,0 +1,30 @@
+row_type	slot	symbol	observed_at	refreshed_at	meta
+meta	-	-	-	-	OWNER_ACTION sampling sheet — query 2 of 2 (#707 section 5). NOT EXECUTABLE from the builder sandbox: no service-role key / management PAT on this machine (exact credentials in sampling-notes.md, this folder). Owner runs IN-SESSION (NSE open, Mon-Fri 03:45-10:00 UTC), one SELECT per slot T0..T5, ~30 s apart, in one session (psql service-role or Supabase SQL editor, same run-paths as cron-job-row.txt).
+query	-	-	-	-	select symbol, observed_at, refreshed_at from quote_cache where symbol in ('RELIANCE','SBIN','INFY','BANKBARODA') order by symbol;
+meta	-	-	-	-	DECISION RULE: if refreshed_at advances across T0..T5 while observed_at stays on a repeated older stamp (or steps forward in big irregular jumps), the P0 shape "fresh refreshed_at + frozen observed_at" is confirmed live; combine with cron-job-row.txt's command URL to attribute the writer (H1 per-minute lane vs H2 Vercel residual traffic).
+meta	-	-	-	-	EXPECTED (measured, #707 round 2026-12-31 05:26-05:41Z): RELIANCE observed_at frozen at 2026-12-31T04:26:11Z; SBIN at 04:51:57Z; INFY at 05:10:00Z — while lastPriceIngestAt advanced every 47-71 s (docs/evidence/round-warm-cadence/ecs-row-oscillation.txt, observed-age-probes.txt, health-samples.txt).
+meta	-	-	-	-	THIS ROUND (measured, builder sandbox, no DB): series A 08:50:12-08:52:09Z in-session, lastPriceIngestAt gaps 70 s / 47 s; BANKBARODA regressed 08:50:49 -> 08:25:58 observedAt within one lane cadence. series B 15:57-15:58Z post-close: ingestion frozen at 11:39:23Z; last session observations RELIANCE 09:00:33Z / SBIN 08:36:58Z / INFY 09:08:53Z / BANKBARODA 08:55:54Z (docs/evidence/round-stale-obs/live-probes.txt).
+sample	T0 (fill UTC time)	RELIANCE			quick set — frozen-stamp candidate; run the query at this instant
+sample	T0 (fill UTC time)	SBIN			quick set — frozen-stamp candidate
+sample	T0 (fill UTC time)	INFY			quick set — frozen-stamp candidate
+sample	T0 (fill UTC time)	BANKBARODA			quick set — frozen-stamp candidate
+sample	T1 (~T0 + 30 s)	RELIANCE			second pass
+sample	T1 (~T0 + 30 s)	SBIN			second pass
+sample	T1 (~T0 + 30 s)	INFY			second pass
+sample	T1 (~T0 + 30 s)	BANKBARODA			second pass
+sample	T2 (~T0 + 60 s)	RELIANCE			third pass
+sample	T2 (~T0 + 60 s)	SBIN			third pass
+sample	T2 (~T0 + 60 s)	INFY			third pass
+sample	T2 (~T0 + 60 s)	BANKBARODA			third pass
+sample	T3 (~T0 + 90 s)	RELIANCE			fourth pass
+sample	T3 (~T0 + 90 s)	SBIN			fourth pass
+sample	T3 (~T0 + 90 s)	INFY			fourth pass
+sample	T3 (~T0 + 90 s)	BANKBARODA			fourth pass
+sample	T4 (~T0 + 120 s)	RELIANCE			fifth pass
+sample	T4 (~T0 + 120 s)	SBIN			fifth pass
+sample	T4 (~T0 + 120 s)	INFY			fifth pass
+sample	T4 (~T0 + 120 s)	BANKBARODA			fifth pass
+sample	T5 (~T0 + 150 s)	RELIANCE			sixth pass (end of the 3-minute window)
+sample	T5 (~T0 + 150 s)	SBIN			sixth pass (end of the 3-minute window)
+sample	T5 (~T0 + 150 s)	INFY			sixth pass (end of the 3-minute window)
+sample	T5 (~T0 + 150 s)	BANKBARODA			sixth pass (end of the 3-minute window)

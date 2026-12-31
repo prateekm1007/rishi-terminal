@@ -17,7 +17,7 @@ import { CRYPTO_GURUS } from '@/lib/gurus/crypto';
 import { COMMODITY_GURUS } from '@/lib/gurus/commodity';
 import { FOREX_MACRO_RISHIS } from '@/lib/forex/roster';
 import type { Timeframe } from '@/lib/stockDetail/indicatorSeries';
-import type { CommodityTimeframe } from '@/lib/commodityDetail/constants';
+import { DEFAULT_COMMODITY_TIMEFRAME, isCommodityTimeframe, type CommodityTimeframe } from '@/lib/commodityDetail/constants';
 
 export type StorybookAsset = 'stocks' | 'crypto' | 'forex' | 'commodities' | 'bonds';
 export const STORYBOOK_ASSETS: readonly StorybookAsset[] = ['stocks', 'crypto', 'forex', 'commodities', 'bonds'];
@@ -91,9 +91,23 @@ export type DetailBundleSource =
   | { kind: 'stock'; timeframe: Timeframe }
   | { kind: 'commodity'; timeframe: CommodityTimeframe };
 export const DETAIL_BUNDLE_ASSETS: Partial<Record<StorybookAsset, DetailBundleSource>> = {
+  // StockDetailWorkspace reads no `?tf=`: it always starts at this default.
   stocks: { kind: 'stock', timeframe: '1Y' },
-  commodities: { kind: 'commodity', timeframe: '1M' },
+  commodities: { kind: 'commodity', timeframe: DEFAULT_COMMODITY_TIMEFRAME },
 };
+
+/** The interval the Story's ONE bundle request targets — exactly the interval the
+ *  page's workspace requests first, so the two consumers ask for the SAME URL and
+ *  share ONE request (lib/stockDetail/clientBundle, BundleRequestShare). The
+ *  commodity workspace reads `?tf=` (validated; its default otherwise); the stock
+ *  workspace reads no `?tf=`. The quote and the range do not depend on the
+ *  interval. Null for a class without a bundle. */
+export function detailBundleTimeframe(asset: StorybookAsset, tfParam: string | null): Timeframe | CommodityTimeframe | null {
+  const source = DETAIL_BUNDLE_ASSETS[asset];
+  if (!source) return null;
+  // isCommodityTimeframe matches case-insensitively, so the upper-cased value is a valid interval.
+  return source.kind === 'commodity' && isCommodityTimeframe(tfParam) ? (tfParam.toUpperCase() as CommodityTimeframe) : source.timeframe;
+}
 
 export interface DockPersona {
   id: string;

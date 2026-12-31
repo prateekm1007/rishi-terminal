@@ -35,6 +35,7 @@ import {
   type StoryBundle,
 } from '../lib/storybook/facts';
 import { buildHero } from '../lib/storybook/hero';
+import { detailBundleTimeframe } from '../lib/storybook/assetConfig';
 import { statusLabel } from '../lib/pricePresentation';
 
 const read = (...p: string[]) => readFileSync(join(process.cwd(), ...p), 'utf8');
@@ -291,6 +292,26 @@ describe('story-snapshot — the three classes without a bundle keep their sourc
       expect(s.quote, asset).toMatchObject({ price: 2502.3, changePct: 2.87, changeAbs: 69.85, source: 'yahoo-bulk', observedAt: '2026-12-31T10:01:02Z', state: 'delayed' });
       expect(s.range, asset).toMatchObject({ low: 2069, high: 3250.7, last: 2502.3 });
     }
+  });
+});
+
+describe('story-snapshot — the Story requests the SAME bundle URL as the page\'s workspace', () => {
+  it('fail-first: the interval is the workspace\'s own initial one, so the two consumers share one request', () => {
+    // The commodity workspace reads `?tf=` (validated, upper-cased); its default otherwise.
+    expect(detailBundleTimeframe('commodities', '1y')).toBe('1Y');
+    expect(detailBundleTimeframe('commodities', '2Y')).toBe('2Y');
+    expect(detailBundleTimeframe('commodities', null)).toBe('1M');
+    expect(detailBundleTimeframe('commodities', '10m')).toBe('1M'); // not a commodity interval
+    // The stock workspace reads no `?tf=`: it always starts at its default.
+    expect(detailBundleTimeframe('stocks', null)).toBe('1Y');
+    expect(detailBundleTimeframe('stocks', '1D')).toBe('1Y');
+    for (const asset of ['crypto', 'forex', 'bonds'] as const) expect(detailBundleTimeframe(asset, '1Y'), asset).toBeNull();
+  });
+
+  it('the shell resolves that interval from the page\'s query string', () => {
+    const shell = read('components', 'storybook', 'StorybookShell.tsx');
+    expect(shell).toContain("useSearchParams().get('tf')"); // positive control: the file was read
+    expect(shell).toContain('detailBundleTimeframe(asset, tfParam)');
   });
 });
 

@@ -16,6 +16,7 @@
 // with the header, the chart panel, the metrics and the Evidence table. The
 // routing is the pure storySnapshot (lib/storybook/facts).
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useLanguage } from '@/lib/language';
 import { useLivePrices, type PriceData } from '@/hooks/useLivePrices';
 import { usePriceHistory } from '@/hooks/usePriceHistory';
@@ -26,9 +27,11 @@ import { formatUsdCompact } from '@/lib/format';
 import { CRYPTO_ONCHAIN } from '@/data/crypto';
 import { fetchStockDetailBundle } from '@/lib/stockDetail/clientBundle';
 import { fetchCommodityDetailBundle } from '@/lib/commodityDetail/clientBundle';
+import type { CommodityTimeframe } from '@/lib/commodityDetail/constants';
+import type { Timeframe } from '@/lib/stockDetail/indicatorSeries';
 import {
   ASSET_ACCENTS, COMPARATIVE, DEFAULT_TIMEFRAME, DETAIL_BUNDLE_ASSETS, DOCK_PERSONAS, LIVE_SYMBOLS,
-  defaultPersonaId, isStorybookTimeframe,
+  defaultPersonaId, detailBundleTimeframe, isStorybookTimeframe,
   type StorybookAsset, type StorybookTimeframe,
 } from '@/lib/storybook/assetConfig';
 import { MAX_MESSAGE_CHARS } from '@/lib/storybook/askRishi';
@@ -96,27 +99,32 @@ function readPoll(key: string): number | null {
 interface GuruWire { score: number | null; outputType: string }
 
 /** story-snapshot (v8.8.4): the page's OWN detail bundle — the same GET the
- *  page's workspace makes, through the same client boundary, so the C34
- *  symbol-isolation guard that protects the chart panel protects the Story.
- *  Null until it lands and when it is unavailable; the Story then shows its
- *  honest not-observed state and never a batch quote (storySnapshot). State is
- *  set only from the async callbacks; a bundle left over from a previous
- *  symbol is rejected by the router's own symbol check. */
-function useStoryBundle(asset: StorybookAsset, symbol: string): StoryBundle | null {
+ *  page's workspace makes, for the same interval (detailBundleTimeframe), so the
+ *  two consumers request the SAME URL and share ONE request through the same
+ *  client boundary (the C34 symbol-isolation guard that protects the chart
+ *  panel protects the Story). Null until it lands and when it is unavailable;
+ *  the Story then shows its honest not-observed state and never a batch quote
+ *  (storySnapshot). State is set only from the async callbacks; a bundle left
+ *  over from a previous symbol is rejected by the router's own symbol check. */
+function useStoryBundle(
+  asset: StorybookAsset,
+  symbol: string,
+  timeframe: Timeframe | CommodityTimeframe | null,
+): StoryBundle | null {
   const source = DETAIL_BUNDLE_ASSETS[asset];
   const [bundle, setBundle] = useState<StoryBundle | null>(null);
   useEffect(() => {
-    if (!source) return;
+    if (!source || !timeframe) return;
     const controller = new AbortController();
     let cancelled = false;
     const request = source.kind === 'stock'
-      ? fetchStockDetailBundle(symbol, source.timeframe, { signal: controller.signal })
-      : fetchCommodityDetailBundle(symbol, source.timeframe, { signal: controller.signal });
+      ? fetchStockDetailBundle(symbol, timeframe as Timeframe, { signal: controller.signal })
+      : fetchCommodityDetailBundle(symbol, timeframe as CommodityTimeframe, { signal: controller.signal });
     request
       .then((res) => { if (!cancelled && !controller.signal.aborted) setBundle(res.ok ? res.bundle : null); })
       .catch(() => { if (!cancelled) setBundle(null); });
     return () => { cancelled = true; controller.abort(); };
-  }, [source, symbol]);
+  }, [source, symbol, timeframe]);
   return bundle;
 }
 
@@ -145,7 +153,13 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
     [asset, symbol],
   );
   const live = useLivePrices(liveSymbols, 60_000, initialPrices ?? undefined);
-  const bundle = useStoryBundle(asset, symbol);
+  // The shell mounts through next/dynamic ssr:false (the CommodityWorkspace
+  // pattern), so this read never runs during the page's prerender. The Story's
+  // one bundle request targets the SAME interval the page's workspace requests
+  // first — one URL, shared.
+  const tfParam = useSearchParams().get('tf');
+  const bundleTimeframe = useMemo(() => detailBundleTimeframe(asset, tfParam), [asset, tfParam]);
+  const bundle = useStoryBundle(asset, symbol, bundleTimeframe);
   const chart = usePriceHistory(symbol, tf);
   const facts1y = usePriceHistory(symbol, '1Y');
   const compare = usePriceHistory(COMPARATIVE[asset].symbol, tf);

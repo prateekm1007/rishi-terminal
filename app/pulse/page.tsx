@@ -667,9 +667,14 @@ export default function MarketPulsePage() {
                 <Kpi label="USD/INR" value={priceStr('USD/INR', 4)} hint={<span style={{ color: toneFor('USD/INR', true) }}>{pctStr('USD/INR') || '—'}</span>} />
                 <Kpi label="GOLD" value={priceStr('GOLD', 2)} hint={<span style={{ color: toneFor('GOLD') }}>{pctStr('GOLD') || '—'}</span>} />
                 <Kpi label="BTC" value={priceStr('BTC', 0)} hint={<span style={{ color: toneFor('BTC') }}>{pctStr('BTC') || '—'}</span>} />
+                {/* P0-1 (live audit 2027-01-01): the Overview tile rides the
+                    ONE face (breadthCountsFace) — the old raw truthy-checked
+                    String( ) print showed "10" where the Breadth tab showed
+                    "10.00", and a real observed 0.00 (all indices declining)
+                    was truthy-filtered to "—". Same face, both tabs (rule 14). */}
                 <Kpi
                   label={t('pulse.overview.breadthLabel')}
-                  value={breadth?.breadth?.advanceDeclineRatio ? String(breadth.breadth.advanceDeclineRatio) : null}
+                  value={breadthCountsFace(breadth?.breadth).adRatio}
                   badge={<Badge tone="am">A/D</Badge>}
                   hint={<button type="button" className="btn-ghost" style={{ minHeight: 28, padding: '2px 8px', fontSize: 11 }} onClick={() => setTab('breadth')}>{t('pulse.tabs.breadth')} →</button>}
                 />
@@ -998,7 +1003,7 @@ export default function MarketPulsePage() {
                       {f.unknown > 0 && (
                         <Kpi label={t('pulse.breadth.unknown')} value={String(f.unknown)} valueClass="muted" />
                       )}
-                      <Kpi label={t('pulse.breadth.adRatio')} value={f.adRatio} valueClass="warn" hint="one source of truth — same badge as the ticker" />
+                      <Kpi label={t('pulse.breadth.adRatio')} value={f.adRatio} valueClass="warn" hint="sector indices · advances ÷ declines — the same face as the Overview tile" />
                     </>
                   );
                 })()}

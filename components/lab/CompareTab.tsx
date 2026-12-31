@@ -15,7 +15,7 @@ import { useLivePrices } from '@/hooks/useLivePrices';
 import { formatChangePct } from '@/lib/portfolio/valuation';
 import { useLanguage } from '../../lib/language';
 import { fetchHistoryPoints } from '@/components/lab/helpers';
-import { tensionWord, rishiShortName, spreadLabel, compareMarketCapCr, compareFcfYieldPct, selectSectorPeers, positiveOrNull, explicitOrNull } from '@/components/lab/compareMatrixFormat';
+import { tensionWord, rishiShortName, spreadLabel, compareMarketCapCr, compareFcfYieldPct, selectSectorPeers, positiveOrNull, explicitOrNull, rowWinner } from '@/components/lab/compareMatrixFormat';
 import type { HistoryPoint } from '@/components/lab/helpers';
 import { disagreementIndex as maxMinSpread } from '@/lib/lab/frameworkRows';
 import {
@@ -902,9 +902,11 @@ export default function CompareTab({ rows }: Props) {
                       sym: e.symbol,
                       score: e.scores.find((r: any) => r.full === rishi)?.score ?? null,
                     }));
-                    const observedScores = row.map(r => r.score).filter((sc: number | null): sc is number => typeof sc === 'number');
-                    const maxScore = observedScores.length ? Math.max(...observedScores) : null;
-                    const winner = row.find(r => r.score === maxScore);
+                    // Task lab-compare-winner: an all-null row crowns nobody (the old
+                    // find matched null === null and defaulted every empty row to the
+                    // first symbol). rowWinner also refuses an all-zero row, matching
+                    // the score chips' crown rule.
+                    const winner = rowWinner(row);
                     return (
                       <tr
                         key={rishi}
@@ -924,15 +926,15 @@ export default function CompareTab({ rows }: Props) {
                                 display: 'inline-block',
                                 padding: '2px 6px',
                                 borderRadius: 4,
-                                background: r.score !== null && maxScore !== null && r.score === maxScore && maxScore > 0 ? 'rgba(212,175,55,0.15)' : 'transparent',
-                                border: r.score !== null && maxScore !== null && r.score === maxScore && maxScore > 0 ? '1px solid rgba(212,175,55,0.3)' : '1px solid transparent',
-                                fontWeight: r.score !== null && maxScore !== null && r.score === maxScore ? 800 : 400,
+                                background: winner !== null && r.score === winner.score ? 'rgba(212,175,55,0.15)' : 'transparent',
+                                border: winner !== null && r.score === winner.score ? '1px solid rgba(212,175,55,0.3)' : '1px solid transparent',
+                                fontWeight: winner !== null && r.score === winner.score ? 800 : 400,
                                 color: scoreColor(r.score),
                                 fontFamily: 'monospace',
                                 fontSize: 11,
                               }}
                             >
-                              {r.score !== null && maxScore !== null && r.score === maxScore && maxScore > 0 ? '👑 ' : ''}
+                              {winner !== null && r.score === winner.score ? '👑 ' : ''}
                               {displayScore(r.score)}
                             </span>
                           </td>
@@ -1027,7 +1029,7 @@ export default function CompareTab({ rows }: Props) {
               </thead>
               <tbody>
                 {enriched.map((e: any, i: number) => {
-                  const cells: Array<{ val: number; lo: number; hi: number; inv?: boolean }> = [
+                  const cells: Array<{ val: number | null; lo: number; hi: number; inv?: boolean }> = [
                     { val: e.consensus, lo: 50, hi: 80 },
                     { val: e.pe, lo: 15, hi: 30, inv: true },
                     { val: e.pb, lo: 1.5, hi: 4, inv: true },
@@ -1052,19 +1054,23 @@ export default function CompareTab({ rows }: Props) {
                         {e.symbol}
                       </td>
                       {cells.map((c, j) => {
-                        const observed = typeof c.val === 'number' && Number.isFinite(c.val) && c.val > 0;
+                        // Task lab-compare-winner: observed means a finite number. The
+                        // null hygiene already happened upstream (positiveOrNull for
+                        // pe/pb/roe/roce, explicitOrNull for de), so a D/E of 0 — zero
+                        // debt, a real measurement — must render as 0, not as '—'.
+                        const observed = typeof c.val === 'number' && Number.isFinite(c.val);
                         return (
                           <td
                             key={j}
                             style={{
                               ...tdStyle,
-                              background: observed ? heatBg(c.inv ? Math.max(0, c.hi - c.val + c.lo) : c.val, c.lo, c.hi) : 'transparent',
+                              background: observed ? heatBg(c.inv ? Math.max(0, c.hi - (c.val as number) + c.lo) : (c.val as number), c.lo, c.hi) : 'transparent',
                               fontFamily: 'monospace',
                               fontWeight: 600,
                               color: 'var(--text-primary)',
                             }}
                           >
-                            {observed ? c.val.toFixed(c.val > 10 ? 0 : 1) : '—'}
+                            {observed ? (c.val as number).toFixed((c.val as number) > 10 ? 0 : 1) : '—'}
                           </td>
                         );
                       })}

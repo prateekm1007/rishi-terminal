@@ -80,6 +80,23 @@ export function explicitOrNull(v: number | null | undefined): number | null {
   return typeof v === 'number' && Number.isFinite(v) ? v : null;
 }
 
+/**
+ * The WINNER of one Compare philosophy row (task lab-compare-winner,
+ * 2026-12-31). A winner exists only when a POSITIVE score was observed:
+ * with every score null, the old `row.find(r => r.score === maxScore)`
+ * matched `null === null` and crowned the first symbol (TCS) on every
+ * empty row — the live defect. All-zero scores crown nobody either (a 0
+ * is "no verdict", the same rule the score chips use).
+ */
+export function rowWinner(
+  row: ReadonlyArray<{ sym: string; score: number | null }>,
+): { sym: string; score: number } | null {
+  const observed = row.filter((r): r is { sym: string; score: number } => typeof r.score === 'number' && Number.isFinite(r.score));
+  if (observed.length === 0) return null;
+  const best = observed.reduce((a, b) => (b.score > a.score ? b : a));
+  return best.score > 0 ? best : null;
+}
+
 export interface PeerCandidateRow {
   symbol: string;
   sector?: string | null;

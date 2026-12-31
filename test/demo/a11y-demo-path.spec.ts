@@ -31,6 +31,19 @@ const WCAG_AA_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function scan(page: import("@playwright/test").Page) {
   await page.waitForTimeout(1_200); // the hydration settle beat (E6-08 pattern)
+  // Task a11y-scan-static (2026-12-31): freeze animations and transitions
+  // before the contrast measurement. The axe flake (three CI runs today:
+  // #713's first run, #720 twice — always `#5a7065`/`#334a3f` on
+  // `#a5a9b1`, a dark-navy-at-~35%-alpha-over-white frame that belongs to
+  // no stylesheet rule) measured a KEYFRAME frame mid-flight: the peer
+  // symbol div's steady state is 5.33:1 on white and 4.75:1 on
+  // --bg-elevated (measured on production, both passing). With
+  // `animation: none` the cascade falls back to each rule's static
+  // background — the designed colors this gate exists to check — so the
+  // scan is deterministic instead of racing the skeleton/flash keyframes.
+  await page.addStyleTag({
+    content: "*, *::before, *::after { animation: none !important; transition: none !important; }",
+  });
   return new AxeBuilder({ page }).withTags(WCAG_AA_TAGS).analyze();
 }
 

@@ -1,0 +1,17 @@
+$ # GREEN — the fixed build, three consecutive runs (the spec is unchanged from main)
+$ npx playwright test test/demo/a11y-demo-path.spec.ts   # run 1
+
+  4 passed (16.5s)
+$ npx playwright test test/demo/a11y-demo-path.spec.ts   # run 2
+
+  4 passed (16.5s)
+$ npx playwright test test/demo/a11y-demo-path.spec.ts   # run 3
+
+  4 passed (16.5s)
+exit=0
+
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+
+$ npm run lint:ratchet
+Ratchet holds. Reduce the count to lower the bar.

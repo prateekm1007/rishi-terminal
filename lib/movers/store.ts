@@ -18,9 +18,32 @@ import 'server-only';
 import { z } from "zod";
 
 import { getAdminSupabase } from "@/lib/services/supabaseAdmin";
+import { filterQuarantinedRows, isQuarantinedMover } from "./quarantine";
 import type { LivePick, MoversDerivation, MoversSnapshot, MoverRow } from "./types";
 
 const META_ID = 1;
+
+/**
+ * Issue #687 (auditor P1): the ONE movers snapshot finalization filter at the
+ * persistence boundary. The quarantine is applied to all three ranked lists
+ * and to the Stock-of-the-Day pick. List order and each surviving row's
+ * producer-assigned `rank` are preserved — a removed row leaves its rank slot
+ * absent rather than silently re-ranking the producer's ordering (the
+ * quarantine is an exclusion, not a new computation). Universe/coverage
+ * counts are deliberately NOT decremented: the symbols were genuinely
+ * observed this session; one is merely held back from serving.
+ *
+ * Pure and total so the write path (before persist) and the read path (on
+ * every served snapshot, cleaning rows written by older ticks) share the
+ * exact same rule.
+ */
+export function sanitizeMoversSnapshot(snap: MoversSnapshot): MoversSnapshot {
+  const gainers = filterQuarantinedRows(snap.gainers).kept;
+  const losers = filterQuarantinedRows(snap.losers).kept;
+  const movers = filterQuarantinedRows(snap.movers).kept;
+  const pick = snap.pick && isQuarantinedMover(snap.pick.symbol) ? null : snap.pick;
+  return { ...snap, gainers, losers, movers, pick };
+}
 
 interface MetaRow {
   derivation: MoversDerivation;
@@ -115,13 +138,16 @@ async function marketMoversHasChangeAbs(): Promise<boolean> {
  * snapshot whole. */
 export async function writeMoversSnapshot(snap: MoversSnapshot): Promise<void> {
   const db = getAdminSupabase();
+  // #687: never persist a quarantined mover row or pick. The read path also
+  // filters, so a snapshot written by an older tick is cleaned on serve.
+  const safe = sanitizeMoversSnapshot(snap);
   // P0 (2026-12-28): include change_abs only when the column exists —
   // a pre-migration deploy writes the legacy shape instead of failing.
   const withChangeAbs = await marketMoversHasChangeAbs();
-  const rows = [...snap.gainers, ...snap.losers, ...snap.movers].map((r) => {
+  const rows = [...safe.gainers, ...safe.losers, ...safe.movers].map((r) => {
     const row = toDbRow(r);
     if (!withChangeAbs) delete row.change_abs;
-    return { ...row, written_at: snap.writtenAt };
+    return { ...row, written_at: safe.writtenAt };
   });
   // Full replace, rows first then meta: a reader that sees new meta
   // always finds the matching rows already in place.
@@ -135,13 +161,13 @@ export async function writeMoversSnapshot(snap: MoversSnapshot): Promise<void> {
     .from("market_movers_meta")
     .upsert({
       id: META_ID,
-      derivation: snap.derivation,
-      universe_observed: snap.universeObserved,
-      movers_derivation: snap.moversDerivation,
-      movers_universe_observed: snap.moversUniverseObserved,
-      nse_universe: snap.nseUniverse,
-      pick: snap.pick,
-      written_at: snap.writtenAt,
+      derivation: safe.derivation,
+      universe_observed: safe.universeObserved,
+      movers_derivation: safe.moversDerivation,
+      movers_universe_observed: safe.moversUniverseObserved,
+      nse_universe: safe.nseUniverse,
+      pick: safe.pick,
+      written_at: safe.writtenAt,
     });
   if (metaUpsert.error) throw new Error(metaUpsert.error.message);
 }
@@ -200,7 +226,9 @@ export async function readMoversSnapshot(): Promise<MoversSnapshot | null> {
     });
 
     const all = (rowsResult.data ?? []).map(toRow);
-    return {
+    // #687: filter on READ too — this cleans quarantined rows/picks that an
+    // older warmer tick already persisted before the write-side guard shipped.
+    const snapshot: MoversSnapshot = {
       gainers: all.filter((r) => r.kind === "gainer"),
       losers: all.filter((r) => r.kind === "loser"),
       movers: all.filter((r) => r.kind === "mover"),
@@ -212,6 +240,7 @@ export async function readMoversSnapshot(): Promise<MoversSnapshot | null> {
       universeObserved: meta.universe_observed,
       writtenAt: String(meta.written_at),
     };
+    return sanitizeMoversSnapshot(snapshot);
   } catch (e) {
     console.error("[movers/store] read failed:", e instanceof Error ? e.message : e);
     return null;

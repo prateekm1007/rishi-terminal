@@ -23,6 +23,7 @@ import 'server-only';
 import { z } from "zod";
 
 import { getAdminSupabase } from "@/lib/services/supabaseAdmin";
+import { isQuarantinedMover } from "@/lib/movers/quarantine";
 import { istParts } from "@/lib/marketHours";
 import type {
   ProducedVerdict,
@@ -310,7 +311,13 @@ export async function readVerdictsToday(nowMs: number): Promise<VerdictsTodayFac
         baseline: r.baseline_price == null
           ? null
           : { price: r.baseline_price, source: r.baseline_source, observedAt: r.baseline_observed_at },
-      }));
+      }))
+      // #687 (auditor P1): a quarantined symbol is removed from the served
+      // verdict face at the ledger read boundary — this covers the Today
+      // panel sentence, the count and every ranking that reads this face,
+      // even if a verdict row was produced before the candidate gate shipped.
+      // The ledger rows themselves are retained (append-only audit record).
+      .filter((v) => !isQuarantinedMover(v.symbol));
 
     const metaRes = await db
       .from("verdicts_meta")

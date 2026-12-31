@@ -382,11 +382,11 @@ const [beta, setBeta] = useState<number | null>(null);
 
   // One purchase date across the book: the period return IS the TWRR (and
   // the B.1 HPR card states that equivalence instead of a blanket denial).
-  const flowDateCount = useMemo(
-    () => new Set(holdings.map((h) => toISODateOnly(parseDateSafe(h.addedDate)))).size,
+  const flowDates = useMemo(
+    () => new Set(holdings.map((h) => toISODateOnly(parseDateSafe(h.addedDate)))),
     [holdings],
   );
-  const singlePurchaseDate = flowDateCount <= 1;
+  const singlePurchaseDate = flowDates.size <= 1;
 
   const twrrTotalPct = useMemo(() => {
     if (holdings.length === 0 || totals.totalCurrent === null || totals.totalCurrent <= 0) return null;

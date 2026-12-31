@@ -1,5 +1,5 @@
 /**
- * Homepage 3-category news bento — split live RSS rows, never invent
+ * Homepage 2-category news bento (Market/Finance; Sports removed by founder order 2027-01-01) — split live RSS rows, never invent
  * headlines, and keep the Today panel free of empty dashed SOD/verdicts boxes.
  */
 import { describe, expect, it } from "vitest";

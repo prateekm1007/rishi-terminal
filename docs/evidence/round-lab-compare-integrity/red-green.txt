@@ -1,0 +1,40 @@
+# lab-compare-integrity — fail-first evidence (C5), session [steward-31f9]
+# Founder fix queue 2026-12-31 (/lab audit P0 winner-default + heatmap
+# falsy-zero, P2 chip glyph). Tree at RED: main beb60e93.
+
+## RED — the helpers do not exist on main; the defect is named by the missing export
+
+$ npx vitest run test/compareWinnerIntegrity.test.ts
+ ❯ test/compareWinnerIntegrity.test.ts (11 tests | 11 failed)
+ Test Files  1 failed (1)
+
+## GREEN — after the extraction + rewiring
+
+$ npx vitest run test/compareWinnerIntegrity.test.ts test/compareMatrixFormat.test.ts \
+    test/compareMatrix.nullTension.test.ts test/pr-s.compareNullRender.test.ts \
+    test/pr-s.compareCrash.test.ts test/compare.marketCapUnits.test.ts
+ Test Files  6 passed (6)
+      Tests  35 passed (35)
+
+One intermediate RED, recorded: the first wiring pass left the philosophy
+row's render on the old object shape ({winner?.sym}) — npx tsc --noEmit
+caught it (TS2339) before any push; the render now consumes the string.
+
+## Gates — all exit 0 / at-or-below baseline
+
+$ npx tsc --noEmit            -> exit 0
+$ npx eslint <3 changed files>-> 0 errors
+$ npm run lint:ratchet        -> 216 warnings (Baseline: 217 — the extraction
+                                moved one inline arrow's warning into already-
+                                counted territory; no warning was added)
+$ npm run validate:encoding   -> passed
+
+## The two P0 defects, for the record
+
+- winner default: `row.find(r => r.score === maxScore)` with maxScore=null
+  finds the FIRST row — every all-suppressed row declared the first arena
+  symbol (TCS) WINNER, including RISHI CONSENSUS. winnerSymbol() returns
+  null when no seat is observed; the cell renders "—".
+- heatmap falsy-zero: `c.val > 0` rendered a REAL 0.00 D/E as "—" while the
+  matrix beside it showed 0.00. heatmapCellObserved(val, {explicit}) —
+  D/E is the explicit-zero cell per this module's own doc rule.

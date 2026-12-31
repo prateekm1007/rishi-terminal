@@ -15,7 +15,7 @@ import { useLivePrices } from '@/hooks/useLivePrices';
 import { formatChangePct } from '@/lib/portfolio/valuation';
 import { useLanguage } from '../../lib/language';
 import { fetchHistoryPoints } from '@/components/lab/helpers';
-import { tensionWord, rishiShortName, spreadLabel, compareMarketCapCr, compareFcfYieldPct, selectSectorPeers, positiveOrNull, explicitOrNull } from '@/components/lab/compareMatrixFormat';
+import { tensionWord, rishiShortName, spreadLabel, compareMarketCapCr, compareFcfYieldPct, selectSectorPeers, positiveOrNull, explicitOrNull, winnerSymbol, heatmapCellObserved } from '@/components/lab/compareMatrixFormat';
 import type { HistoryPoint } from '@/components/lab/helpers';
 import { disagreementIndex as maxMinSpread } from '@/lib/lab/frameworkRows';
 import {
@@ -699,7 +699,7 @@ export default function CompareTab({ rows }: Props) {
                   {r.name}
                 </button>
                 <button onClick={() => deleteRivalry(r.id)} style={{ background: 'none', border: 'none', color: 'var(--text-ghost)', cursor: 'pointer', fontSize: 11, padding: 0 }}>
-                  ✕
+                  ×
                 </button>
               </div>
             ))}
@@ -733,7 +733,7 @@ export default function CompareTab({ rows }: Props) {
                 {formatChangePct(e.changePct, 1)}
               </span>
               <button onClick={() => removeStock(e.symbol)} style={{ background: 'none', border: 'none', color: 'var(--text-ghost)', cursor: 'pointer', fontSize: 13, padding: 0, lineHeight: 1 }}>
-                ✕
+                ×
               </button>
             </div>
           ))}
@@ -797,7 +797,7 @@ export default function CompareTab({ rows }: Props) {
                   <th style={{ ...thStyle, textAlign: 'center' }}>{t("compare.tension")}</th>
                   <th style={{ ...thStyle, textAlign: 'center' }}>BULL</th>
                   <th style={{ ...thStyle, textAlign: 'center' }}>BEAR</th>
-                  <th style={{ ...thStyle, textAlign: 'center' }}>✕</th>
+                  <th style={{ ...thStyle, textAlign: 'center' }}>×</th>
                 </tr>
               </thead>
               <tbody>
@@ -844,7 +844,7 @@ export default function CompareTab({ rows }: Props) {
                     <td style={{ ...tdStyle, textAlign: 'center', fontSize: 9, color: 'var(--neg-fg)' }}>{rishiShortName(e.topBear)}</td>
                     <td style={{ ...tdStyle, textAlign: 'center' }}>
                       <button onClick={() => removeStock(e.symbol)} style={{ background: 'none', border: 'none', color: 'var(--text-ghost)', cursor: 'pointer', fontSize: 14 }}>
-                        ✕
+                        ×
                       </button>
                     </td>
                   </tr>
@@ -904,7 +904,10 @@ export default function CompareTab({ rows }: Props) {
                     }));
                     const observedScores = row.map(r => r.score).filter((sc: number | null): sc is number => typeof sc === 'number');
                     const maxScore = observedScores.length ? Math.max(...observedScores) : null;
-                    const winner = row.find(r => r.score === maxScore);
+                    // P0 (founder fix queue 2026-12-31): the winner comes from
+                    // observed scores only — an all-suppressed row has NO
+                    // winner, never the first symbol by accident.
+                    const winner = winnerSymbol(row);
                     return (
                       <tr
                         key={rishi}
@@ -937,7 +940,7 @@ export default function CompareTab({ rows }: Props) {
                             </span>
                           </td>
                         ))}
-                        <td style={{ ...tdStyle, textAlign: 'center', color: 'var(--accent)', fontWeight: 700, fontFamily: 'monospace', fontSize: 11 }}>{winner?.sym ?? '—'}</td>
+                        <td style={{ ...tdStyle, textAlign: 'center', color: 'var(--accent)', fontWeight: 700, fontFamily: 'monospace', fontSize: 11 }}>{winner ?? '—'}</td>
                       </tr>
                     );
                   })}
@@ -958,7 +961,7 @@ export default function CompareTab({ rows }: Props) {
                       );
                     })}
                     <td style={{ ...tdStyle, textAlign: 'center', color: 'var(--accent)', fontWeight: 800, fontSize: 11 }}>
-                      {[...enriched].sort((a: any, b: any) => (typeof b.consensus === 'number' ? b.consensus : -1) - (typeof a.consensus === 'number' ? a.consensus : -1))[0]?.symbol ?? '—'}
+                      {winnerSymbol(enriched.map((e: any) => ({ sym: e.symbol as string, score: typeof e.consensus === 'number' ? (e.consensus as number) : null }))) ?? '—'}
                     </td>
                   </tr>
                 </tbody>
@@ -1027,13 +1030,13 @@ export default function CompareTab({ rows }: Props) {
               </thead>
               <tbody>
                 {enriched.map((e: any, i: number) => {
-                  const cells: Array<{ val: number; lo: number; hi: number; inv?: boolean }> = [
+                  const cells: Array<{ val: number; lo: number; hi: number; inv?: boolean; explicit?: boolean }> = [
                     { val: e.consensus, lo: 50, hi: 80 },
                     { val: e.pe, lo: 15, hi: 30, inv: true },
                     { val: e.pb, lo: 1.5, hi: 4, inv: true },
                     { val: e.roe, lo: 12, hi: 25 },
                     { val: e.roce, lo: 15, hi: 28 },
-                    { val: e.de, lo: 0, hi: 1, inv: true },
+                    { val: e.de, lo: 0, hi: 1, inv: true, explicit: true },
                     { val: e.fcfYield, lo: 2, hi: 6 },
                   ];
                   return (
@@ -1052,7 +1055,7 @@ export default function CompareTab({ rows }: Props) {
                         {e.symbol}
                       </td>
                       {cells.map((c, j) => {
-                        const observed = typeof c.val === 'number' && Number.isFinite(c.val) && c.val > 0;
+                        const observed = heatmapCellObserved(c.val, { explicit: c.explicit });
                         return (
                           <td
                             key={j}

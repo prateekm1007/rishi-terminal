@@ -1,0 +1,18 @@
+
+$ # GREEN — one YTM display with state
+$ npx vitest run test/bondQuotePresentation.test.ts test/bondStaleLabel.test.ts
+ Test Files  2 passed (2)
+      Tests  9 passed (9)
+exit=0
+$ npx eslint components/bonds/BondDetailClient.tsx test/bondQuotePresentation.test.ts
+✖ 1 problem (0 errors, 1 warning)
+
+exit=0
+$ npx tsc --noEmit
+exit=0
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+exit=0
+$ npm run lint:ratchet
+Ratchet holds. Reduce the count to lower the bar.
+exit=0

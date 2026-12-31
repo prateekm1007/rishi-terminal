@@ -51,6 +51,7 @@ export const ECS_DEPLOY_PATHS = Object.freeze([
   "!scripts/ci/**",
   "!artifacts/**",
   "!.github/**",
+  "!test/**", // … and except tests — #708/#710 each rolled production ECS (founder order 2026-12-31 item 3)
 ]);
 
 /** Translate one GitHub Actions path glob into an anchored RegExp. */
@@ -146,7 +147,7 @@ export function checkDeployEcsWorkflow(text, label = ECS_WORKFLOW_FILE) {
   }
   // Behavioural pins, independent of the literal list: the gate must still say
   // what it was written to say if someone edits both lists "consistently".
-  const MUST_SKIP = ["README.md", "docs/evidence/round1/x.md", "scripts/ci/deployCadence.mjs", "artifacts/phase6/x.json", ".github/workflows/ci.yml"];
+  const MUST_SKIP = ["README.md", "docs/evidence/round1/x.md", "scripts/ci/deployCadence.mjs", "artifacts/phase6/x.json", ".github/workflows/ci.yml", "test/deployEcsPaths.test.ts"];
   const MUST_DEPLOY = ["app/page.tsx", "lib/lab/resilience.ts", "docs/methodology/charlie-munger.md", "Dockerfile"];
   for (const f of MUST_SKIP) if (pushTriggersDeploy([f], paths)) fail(`would deploy for a docs/CI-only change to ${f}`);
   for (const f of MUST_DEPLOY) if (!pushTriggersDeploy([f], paths)) fail(`would NOT deploy a production change to ${f}`);

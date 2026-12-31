@@ -28,7 +28,10 @@ const asRecord = (v: unknown): Record<string, unknown> =>
 describe("deploy-aws-ecs workflow stability", () => {
   it("serializes deploys with a single non-cancelling concurrency group (P0)", () => {
     const concurrency = asRecord(doc.concurrency);
-    expect(concurrency.group, "concurrency.group must be deploy-aws-ecs").toBe("deploy-aws-ecs");
+    // `ecs-service-update` is SHARED with sync-ecs-runtime-env.yml (#709):
+    // a deploy and an env sync serialize with each other, not just
+    // deploy-with-deploy (founder order 2026-12-31 item 3, hygiene follow-up).
+    expect(concurrency.group, "concurrency.group must be ecs-service-update (shared with #709)").toBe("ecs-service-update");
     // Overlapping production rollouts must QUEUE, not cancel a live rollout.
     expect(concurrency["cancel-in-progress"]).toBe(false);
   });

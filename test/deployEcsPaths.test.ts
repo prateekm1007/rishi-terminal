@@ -68,7 +68,7 @@ const POLICY: Array<[path: string, expected: Call, why: string]> = [
   ["app/page.tsx", DEPLOY, "app code"],
   ["lib/lab/resilience.ts", DEPLOY, "library code"],
   ["components/v81/Bento.tsx", DEPLOY, "component"],
-  ["test/deployEcsPaths.test.ts", DEPLOY, "test/ is NOT in the C8 skip scope — unchanged here"],
+  ["test/deployEcsPaths.test.ts", SKIP, "test/ is in the skip scope since 2026-12-31 (founder order item 3): a test-only PR deploys nothing — #708/#710 each rolled ECS before this"],
   ["scripts/probe.mjs", DEPLOY, "scripts/ but outside scripts/ci — NOT in the C8 skip scope"],
   ["Dockerfile", DEPLOY, "image definition"],
   ["package.json", DEPLOY, "manifest"],

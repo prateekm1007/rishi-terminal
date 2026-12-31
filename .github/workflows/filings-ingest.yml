@@ -38,6 +38,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # C39 (founder order 2026-12-31 item 3): a scheduled no-op must be
+  # EXPLICITLY distinguishable from a failed execution. Before this job, the
+  # Dec 30/31 scheduled runs (52650254429, 52872236989) completed as a bare
+  # silent "skipped" because `vars.FILINGS_INGEST_ENABLED` is unset (owner
+  # step 4 of the header). This job turns that state into a visible notice.
+  disabled-notice:
+    if: github.event_name == 'schedule' && vars.FILINGS_INGEST_ENABLED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "::notice::filings-ingest scheduled run is a NO-OP by design: repository variable FILINGS_INGEST_ENABLED is not 'true'. To enable, complete the header's steps 1-4 (probe by hand, migration 040, environment secrets, set the variable) — note the current probe evidence: NSE does not answer GitHub-hosted runners (run 52933639799: timeouts from www.nseindia.com)."
+
   probe:
     if: github.event_name == 'workflow_dispatch' && inputs.mode == 'probe'
     runs-on: ubuntu-latest

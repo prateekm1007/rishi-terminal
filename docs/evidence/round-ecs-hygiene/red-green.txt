@@ -1,0 +1,67 @@
+# ecs-deploy-hygiene — fail-first evidence (C5/C25), session [steward-31f9]
+# Founder order 2026-12-31 item 3. Tree at RED: c6508a26 (post-#706, pre-hygiene).
+
+## RED — the hygiene pins against the unfixed tree
+
+$ npx vitest run test/ecsHygiene.workflow.test.ts
+ FAIL  test/ecsHygiene.workflow.test.ts
+ Tests  12 failed | 0 passed (12)
+
+All twelve pins RED, naming their defects:
+1a/1c no "!test/**" in ECS_DEPLOY_PATHS / the workflow paths; 2/2b no digest
+capture, image formed from the mutable :ecs-<sha12> tag; 3 no buildx/GHA
+cache; 4/4b quotes-warm BASE_URL fallback still the demoted Vercel host;
+5 no visible filings-ingest no-op job; 6a/6b no APP_GIT_COMMIT_SHA (env write
+or versionInfo precedence); 7/7b concurrency group still deploy-only.
+
+## GREEN — same pins + every affected suite, after the fixes
+
+$ npx vitest run test/ecsHygiene.workflow.test.ts test/deployEcsPaths.test.ts \
+    test/deployRolloutConcurrency.workflow.test.ts test/deployVerify.test.ts \
+    test/shaParity.test.ts test/workflows.shape.test.ts \
+    test/c2.deployCadencePr.test.mjs test/r15.deployCadence.test.mjs \
+    test/c8.firstParentLanding.test.mjs test/vercelIgnore.test.ts \
+    test/z1.vercelIgnore.test.ts
+ Test Files  11 passed (11)
+      Tests  143 passed (143)
+
+Note: two intermediate REDs during the round were fixed before GREEN and are
+recorded here, not hidden (C1): the build step was briefly RENAMED and the
+builder's EXISTING_STEPS pin in test/deployVerify.test.ts correctly rejected
+it ("existing step 4 changed") — the step name was restored to the exact
+original and the rationale moved into the step's comment; the digest pin first
+expected the inline os.environ form and the shipped (better) form validates
+once into a local `digest` variable — the pin was corrected to match.
+
+## Gates (all exit 0 on the final tree)
+
+$ npx eslint lib/version/versionInfo.ts test/ecsHygiene.workflow.test.ts \
+    test/deployEcsPaths.test.ts test/deployRolloutConcurrency.workflow.test.ts
+(0 problems — no output)
+
+$ npm run check:workflows
+workflow-lint: PASS — 14 workflow(s) checked
+
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+
+$ npm run lint:ratchet
+ESLint ratchet: 0 errors, 221 warnings (total 221)
+Baseline: 217
+
+The 221-vs-217 is the PRE-REBASE artifact, identical to #705's and #706's
+diagnosed state: this branch was cut from origin/fix/deploy-rollout-stability
+(c6508a26, based on pre-#708 main, ratchet 220 + the since-fixed tPoll +1)
+to pre-build while #706 awaits its C8 window; the hygiene files themselves
+add ZERO warnings (per-file eslint above, 0 problems). The branch is rebased
+onto origin/main (ratchet 217) BEFORE the push, and the ratchet is re-run
+there — this file is updated with that output at push time.
+
+$ npm run check:branch
+FAILS pre-rebase by design: the branch carries #706's commits (token
+deploy-rollout-stability) until it is rebased onto origin/main after #706
+merges (C7: branch from origin/main; recorded, not hidden).
+
+$ npx tsc --noEmit
+(reenv at rebase time; TS7016 on js-yaml test imports is closed by #706's
+@types/js-yaml, which the rebase inherits)

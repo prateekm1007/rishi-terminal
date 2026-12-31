@@ -24,9 +24,14 @@ Underlying contract: `verdictsAllowed("delayed") === true`
 (`lib/dataQuality.ts:76`); the live fundamentals overlay gives RELIANCE
 `dataQuality:"delayed"` and the page renders the full consensus + council.
 The legitimate class is therefore **verdict (delayed-overlay, current
-markers)** — NOT ledger. The ledger card remains a separate legitimate
-class in the classifier because `LedgerVerdictCard` (C22 append-only
-ledger) renders for other symbol states. The old detector failed because
+markers)** — NOT ledger. The ledger card is counted in the report line
+but is not a class of its own (auditor finding on `2476056a`, fixed in the
+follow-up commit): `LedgerVerdictCard` renders only when
+`verdictsAllowed(dataQuality)` is false and the `missing` record returns
+before that line, so a correct page with the card is a seed page and is
+classed `seed` by precedence. A ledger card without the seed marker is a
+drifted marker and stays `none` (red), as before this module existed.
+The old detector failed because
 its two literal section labels are stale copy, not because a record was
 missing. The same 2 failures reproduced against the demoted Vercel host
 serving pre-#681 SHA `787bd6c0`, proving the drift predates #681.
@@ -49,7 +54,8 @@ serving pre-#681 SHA `787bd6c0`, proving the drift predates #681.
 
 - `scripts/ci/recordClass.mjs` (new, pure): marker constants +
   `classifyRecordClass(html)` with classes
-  `missing > seed > ledger > verdict(≥2 distinct surfaces) > none`.
+  `missing > seed > verdict(≥2 distinct surfaces) > none`; the ledger card
+  is counted and reported, never a pass class on its own.
   Verdict surface groups: `consensus-hero` (`RISHI CONSENSUS`),
   `rishi-council` (`Rishi Council`), legacy `commentary`
   (`RISHI COMMENTARY`), legacy `pillar-breakdown` (`Pillar Breakdown`).

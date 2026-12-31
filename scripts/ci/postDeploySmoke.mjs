@@ -658,15 +658,17 @@ function checkSeedleak(prefix, rawText) {
   const html = stripSsrComments(rawText);
 
   // Record-state control: at least one honest record class must render
-  // (seed marker | whole-page missing marker | ledger verdict | full
-  // verdict record), so the zero counts below cannot come from a missing
-  // page (B-18) and the QVPS-label detector can be scoped to the record
-  // class honestly. Classification lives in ./recordClass.mjs (pinned by
+  // (seed marker | whole-page missing marker | full verdict record), so
+  // the zero counts below cannot come from a missing page (B-18) and the
+  // QVPS-label detector can be scoped to the record class honestly.
+  // Classification lives in ./recordClass.mjs (pinned by
   // test/postDeploySmoke.recordClass.test.ts): the verdict class accepts
   // BOTH the legacy RishiScoreDual markers and the current
   // ConsensusHero + RishiCouncil surfaces (post-#681 RELIANCE renders the
-  // delayed-overlay verdict path), and a ledger-only record is its own
-  // class. `none` still fails — this is not weakened.
+  // delayed-overlay verdict path). The ledger card is counted for this
+  // report line only; it renders solely on a seed page, so a ledger card
+  // without the seed marker is a drifted marker and stays `none`. `none`
+  // still fails — this is not weakened.
   const record = classifyRecordClass(html);
   report(
     record.cls !== "none",

@@ -9,7 +9,11 @@
  * "Pillar Breakdown" (RishiScoreDual, no longer rendered on that path)
  * were absent, so a legitimate delayed-overlay verdict record was
  * classified `none` and the smoke went RED. The ledger card
- * (data-ledger-verdict) is a separate legitimate class when present.
+ * (data-ledger-verdict) is counted and reported but is NOT a pass class on
+ * its own: it renders only on a page whose data quality is not live/delayed
+ * (`app/stock/[symbol]/page.tsx`), i.e. a seed page that carries the seed
+ * marker anyway. A ledger card without the seed marker means the seed marker
+ * drifted — the failure this control exists to catch — so that page is `none`.
  *
  * The gate itself is unchanged: `none` still fails. These tests pin the
  * classifier as a pure module so its markers and precedence are auditable.
@@ -59,10 +63,12 @@ describe("classifyRecordClass — honest record classes", () => {
     expect(r.presentGroups).toContain("rishi-council");
   });
 
-  it("classifies a ledger-only verdict record", () => {
+  it("a ledger card WITHOUT the seed marker is `none` — it cannot stand in for the seed record (auditor finding on 2476056a)", () => {
     const r = classifyRecordClass(ledgerPage);
-    expect(r.cls).toBe("ledger");
-    expect(r.ledger).toBeGreaterThanOrEqual(1);
+    expect(r.cls).toBe("none");
+    expect(r.ledger).toBeGreaterThanOrEqual(1); // counted and reported, never a pass class on its own
+    // The smoke's record-control predicate is cls !== "none"; pin that it fails.
+    expect(r.cls !== "none").toBe(false);
   });
 
   it("keeps seed precedence when a seed page also carries its ledger card", () => {

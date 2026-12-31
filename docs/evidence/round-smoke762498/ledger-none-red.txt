@@ -1,0 +1,23 @@
+# Fail-first capture, 2026-12-31T00:50Z — test changed to expect none BEFORE the classifier changed (head 2476056a classifier)
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+ RUN  v5.0.2 /home/z/projects/draft-269abc1c-e67f-445a-8adb-8293a545badd/work/wt-683
+ ❯ test/postDeploySmoke.recordClass.test.ts (10 tests | 1 failed) 14ms
+   ❯ classifyRecordClass — honest record classes (10)
+     × a ledger card WITHOUT the seed marker is `none` — it cannot stand in for the seed record (auditor finding on 2476056a) 8ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/postDeploySmoke.recordClass.test.ts > classifyRecordClass — honest record classes > a ledger card WITHOUT the seed marker is `none` — it cannot stand in for the seed record (auditor finding on 2476056a)
+AssertionError: expected 'ledger' to be 'none' // Object.is equality
+Expected: "none"
+Received: "ledger"
+ ❯ test/postDeploySmoke.recordClass.test.ts:68:19
+     66|   it("a ledger card WITHOUT the seed marker is `none` — it cannot stan…
+     67|     const r = classifyRecordClass(ledgerPage);
+     68|     expect(r.cls).toBe("none");
+       |                   ^
+     69|     expect(r.ledger).toBeGreaterThanOrEqual(1); // counted and reporte…
+     70|     // The smoke's record-control predicate is cls !== "none"; pin tha…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  08:50:37
+   Duration  169ms (transform 54%, tests 21%, import 10%, setup 8%, worker 5%)

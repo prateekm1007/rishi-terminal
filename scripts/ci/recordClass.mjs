@@ -8,9 +8,18 @@
 // ("Rishi Council — Consensus & Dissent") when verdictsAllowed(dataQuality)
 // is true (live|delayed — lib/dataQuality.ts). A separate, append-only
 // LedgerVerdictCard (data-ledger-verdict, C22) can accompany a seed page.
-// The classifier therefore accepts BOTH verdict generations, treats the
-// ledger card as its own honest class, and keeps `none` as a hard failure:
-// a page with no recognised record class must never pass.
+// The classifier therefore accepts BOTH verdict generations, counts the
+// ledger card for the report line but never as a pass class on its own,
+// and keeps `none` as a hard failure: a page with no recognised record
+// class must never pass.
+//
+// Why the ledger card is not a class of its own (auditor finding on
+// 2476056a): the card renders only when verdictsAllowed(dataQuality) is
+// false, and the `missing` record returns before that line, so a correct
+// page with the card is always a seed page and is classed `seed` by
+// precedence. A ledger card without the seed marker is therefore a drifted
+// seed marker — the stale-label failure this control exists to catch — and
+// must stay `none` (red), exactly as it was before this module existed.
 //
 // This module is plain ESM (.mjs), imported by postDeploySmoke.mjs and by
 // the Vitest regression test. It performs no network or git I/O.
@@ -57,7 +66,7 @@ export function countOccurrences(haystack, needle) {
  *   already runs stripSsrComments; passing raw HTML is also safe for these
  *   markers because none of them live inside an HTML comment).
  * @returns {{
- *   cls: "missing"|"seed"|"ledger"|"verdict"|"none",
+ *   cls: "missing"|"seed"|"verdict"|"none",
  *   seed: number, missing: number, ledger: number,
  *   verdictSurfaces: number, presentGroups: string[],
  * }}
@@ -78,11 +87,11 @@ export function classifyRecordClass(strippedHtml) {
 
   // Precedence matches the smoke's historical order: a whole-page missing
   // record wins, then the seed record (which may additionally carry a
-  // ledger card), then a ledger-only record, then a full verdict record.
+  // ledger card), then a full verdict record. The ledger count is reported
+  // but is not a class: see the header.
   let cls = "none";
   if (missing > 0) cls = "missing";
   else if (seed > 0) cls = "seed";
-  else if (ledger > 0) cls = "ledger";
   else if (verdictSurfaces >= 2) cls = "verdict";
 
   return { cls, seed, missing, ledger, verdictSurfaces, presentGroups };

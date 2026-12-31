@@ -1,0 +1,23 @@
+
+$ # GREEN — page averages per currency
+$ npx vitest run test/bondYieldAggregate.test.ts test/bondStaleLabel.test.ts test/v3CommoditiesBonds.e328.test.ts
+ Test Files  3 passed (3)
+      Tests  15 passed (15)
+exit=0
+
+$ npx eslint app/bonds/page.tsx lib/bonds/yieldAggregate.ts test/bondYieldAggregate.test.ts
+
+✖ 3 problems (0 errors, 3 warnings)
+
+exit=0
+
+$ npm run lint:ratchet
+Ratchet holds. Reduce the count to lower the bar.
+exit=0
+
+$ npx tsc --noEmit
+exit=0
+
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+exit=0

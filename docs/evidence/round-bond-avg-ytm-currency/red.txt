@@ -1,0 +1,10 @@
+$ # RED — final test file against the page as it stands on main (page.tsx change stashed)
+$ git stash push -q app/bonds/page.tsx && npx vitest run test/bondYieldAggregate.test.ts
+     × bites: the single cross-currency pool is gone 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/bondYieldAggregate.test.ts > the bonds page uses the helper > bites: the single cross-currency pool is gone
+AssertionError: expected '\'use client\';\n\nimport { useState,…' not to contain '[...liveYtms, ...cachedYtms]'
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+exit=1
+$ git stash pop -q

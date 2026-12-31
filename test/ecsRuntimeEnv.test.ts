@@ -24,6 +24,7 @@ import {
   RUNTIME_ENV_ALLOW_LIST,
   RuntimeEnvNameError,
   runSync,
+  secretManagedNames,
   summarize,
   upsertRuntimeEnv,
   verifyRuntimeEnv,
@@ -119,6 +120,22 @@ describe("upsertRuntimeEnv — pure merge", () => {
     expect(result.changed).toBe(false);
   });
 
+  it("bites: a name the service manages as a Secrets Manager reference is never written as env (run 52954014089)", () => {
+    const input = container();
+    input.secrets = [
+      ...input.secrets,
+      { name: "CHAT_API_KEY", valueFrom: "arn:aws:secretsmanager:ap-southeast-2:182056672179:secret:rishi-terminal/runtime-xyz:CHAT_API_KEY::" },
+    ];
+    const result = upsertRuntimeEnv(input, [
+      { name: "CHAT_API_KEY", value: SECRET_VALUE },
+      { name: "CMC_API_KEY", value: "cmc-key" },
+    ]);
+    expect(result.container.environment?.find((e: EnvEntry) => e.name === "CHAT_API_KEY")?.value).toBe("sk-OLD-KEY"); // untouched
+    expect(result.container.environment?.find((e: EnvEntry) => e.name === "CMC_API_KEY")?.value).toBe("cmc-key");
+    expect(result.skipped).toEqual([{ name: "CHAT_API_KEY", reason: expect.stringContaining("Secrets Manager reference") }]);
+    expect(secretManagedNames(input)).toEqual(new Set(["SUPABASE_SERVICE_ROLE_KEY", "CHAT_API_KEY"]));
+  });
+
   it("the allow-list is exactly the chat and market-data runtime names — no platform or auth names", () => {
     expect([...RUNTIME_ENV_ALLOW_LIST]).toEqual([...RUNTIME_ENV_ALLOW_LIST].sort());
     expect(RUNTIME_ENV_ALLOW_LIST).toContain("CHAT_API_KEY");
@@ -174,6 +191,20 @@ describe("runSync — every exit path, with I/O injected", () => {
     expect(io.calls.update[0].secrets).toHaveLength(1);
     expect(lines.join("\n")).toContain("VERIFY PASS");
     expect(lines.join("\n")).not.toContain(SECRET_VALUE);
+  });
+
+  it("reports secret-managed allow-listed names by NAME only, and never sends them in the update", async () => {
+    const before = container();
+    before.secrets = [...before.secrets, { name: "CHAT_API_KEY", valueFrom: "arn:aws:secretsmanager:ap-southeast-2:182056672179:secret:rishi-terminal/runtime-xyz:CHAT_API_KEY::" }];
+    const io = fakeIo(before, container({ CHAT_API_BASE_URL: env.CHAT_API_BASE_URL }));
+    const { lines, log } = captureLog();
+    const code = await runSync({ io, env, names, confirm: CONFIRM_TOKEN, log });
+    expect(code).toBe(EXIT.OK);
+    const text = lines.join("\n");
+    expect(text).toContain("managed as Secrets Manager references (not writable here): [CHAT_API_KEY]");
+    expect(text).not.toContain(SECRET_VALUE);
+    expect(io.calls.update).toHaveLength(1);
+    expect(io.calls.update[0].environment?.find((e: EnvEntry) => e.name === "CHAT_API_KEY")?.value).toBe("sk-OLD-KEY");
   });
 
   it("bites: a wrong confirmation refuses before any describe, update or env read", async () => {

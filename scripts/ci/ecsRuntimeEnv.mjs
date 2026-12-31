@@ -80,13 +80,37 @@ export function assertAllowedName(name) {
  * @param {{ name: string, value: string }[]} entries
  * @returns {{ container: PrimaryContainer, applied: { name: string, length: number, changed: boolean }[], skipped: { name: string, reason: string }[], changed: boolean }}
  */
+/**
+ * The environment names the service manages as Secrets Manager references.
+ *
+ * @param {PrimaryContainer} primaryContainer
+ * @returns {Set<string>}
+ */
+export function secretManagedNames(primaryContainer) {
+  return new Set(
+    (Array.isArray(primaryContainer?.secrets) ? primaryContainer.secrets : [])
+      .map((s) => (typeof s?.name === "string" ? s.name : ""))
+      .filter(Boolean),
+  );
+}
+
 export function upsertRuntimeEnv(primaryContainer, entries) {
   for (const e of entries) assertAllowedName(e.name);
   const existing = Array.isArray(primaryContainer?.environment) ? primaryContainer.environment : [];
+  // ECS Express Mode refuses an update whose environment carries a name that
+  // the service also manages as a Secrets Manager reference ("The secret name
+  // must be unique and not shared with any new or existing environment
+  // variables" — run 52954014089). Such a name is never written here; its
+  // value is rotated in Secrets Manager, not in the container env.
+  const secretManaged = secretManagedNames(primaryContainer);
   const next = existing.map((e) => ({ ...e }));
   const applied = [];
   const skipped = [];
   for (const { name, value } of entries) {
+    if (secretManaged.has(name)) {
+      skipped.push({ name, reason: "managed as a Secrets Manager reference on the service — rotate the secret, not the env" });
+      continue;
+    }
     if (typeof value !== "string" || value.trim() === "") {
       skipped.push({ name, reason: "empty value — existing value left untouched" });
       continue;
@@ -171,7 +195,8 @@ export function awsIo({ serviceArn, region, execFile = execFileAsync }) {
 }
 
 function brief(error) {
-  return String(error?.message ?? error).replace(/\s+/g, " ").slice(0, 400);
+  // Long enough for an AWS CLI error (command echo + the service's message).
+  return String(error?.message ?? error).replace(/\s+/g, " ").slice(0, 1600);
 }
 
 /**
@@ -203,6 +228,9 @@ export async function runSync({ io, env = process.env, names, confirm, log = con
     log(`runtime env — describe failed: ${brief(error)}`);
     return EXIT.AWS_ERROR;
   }
+  // Names only: which allow-listed names the service manages as Secrets Manager refs.
+  const managed = [...secretManagedNames(before)].filter((n) => names.includes(n)).sort();
+  if (managed.length > 0) log(`runtime env — managed as Secrets Manager references (not writable here): [${managed.join(", ")}]`);
   const result = upsertRuntimeEnv(before, entries);
   log(summarize(result.applied, result.skipped));
   // The values on the service after this run (changed OR already equal), for the exact re-read check.

@@ -73,16 +73,22 @@ describe("parseScreenerBack — a corrupt entry restores nothing (fail closed)",
 });
 
 describe("island mounts are keyed per instrument (v8.8.4 §3 isolation)", () => {
-  const mounts: Array<[string, string]> = [
-    ["app/stock/[symbol]/page.tsx", '<StorybookIsland key={key} asset="stocks"'],
-    ["app/commodities/[symbol]/page.tsx", '<StorybookIsland key={commodity.symbol} asset="commodities"'],
-    ["app/bonds/[symbol]/page.tsx", '<StorybookIsland key={bond.symbol} asset="bonds"'],
-    ["app/forex/[pair]/page.tsx", '<StorybookIsland key={forexPair.pair} asset="forex"'],
-    ["app/crypto/[symbol]/page.tsx", '<StorybookIsland key={asset.symbol} asset="crypto"'],
+  // asset= leads each mount (the p2 dock pin's literal contract) and key=
+  // follows — the pins are per-prop so prop order can never break either
+  // gate again (the 2027-01-01 reorder broke the first, order-specific
+  // version of this table).
+  const mounts: Array<[string, string, string]> = [
+    ["app/stock/[symbol]/page.tsx", 'asset="stocks"', "key={key}"],
+    ["app/commodities/[symbol]/page.tsx", 'asset="commodities"', "key={commodity.symbol}"],
+    ["app/bonds/[symbol]/page.tsx", 'asset="bonds"', "key={bond.symbol}"],
+    ["app/forex/[pair]/page.tsx", 'asset="forex"', "key={forexPair.pair}"],
+    ["app/crypto/[symbol]/page.tsx", 'asset="crypto"', "key={asset.symbol}"],
   ];
 
-  it.each(mounts)("%s keys the island by its instrument", (file, pin) => {
-    expect(read(file), `${file} must contain ${pin}`).toContain(pin);
+  it.each(mounts)("%s keys the island by its instrument", (file, assetPin, keyPin) => {
+    const src = read(file);
+    expect(src, `${file} must contain ${assetPin}`).toContain(`<StorybookIsland ${assetPin}`);
+    expect(src, `${file} must contain ${keyPin}`).toContain(keyPin);
   });
 });
 

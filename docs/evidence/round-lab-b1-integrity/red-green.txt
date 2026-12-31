@@ -1,0 +1,50 @@
+# lab-b1-integrity — fail-first evidence (C5), session [steward-31f9]
+# Founder fix queue 2026-12-31 (/lab audit P0 wording + P1 controls).
+# Tree at RED: main beb60e93.
+
+## RED — final test file against main
+
+$ npx vitest run test/labB1Integrity.test.ts
+ Tests  7 failed | 1 passed (8)
+
+(One intermediate RED run during the round: after the B.1 fixes the pin
+"no What-If Simulator" failed because the REMOVAL COMMENT contained the
+pinned string, and the HPR pin matched the docblock's quoted denial —
+both reworded; recorded, not hidden.)
+
+## GREEN — same file after the fixes
+
+$ npx vitest run test/labB1Integrity.test.ts
+ Tests  8 passed (8)
+
+## Neighbouring suites (regression + one documented gate update)
+
+$ npx vitest run test/w3.labHonesty.test.ts test/v81.resilience.test.ts \
+    test/v81.whatif.test.ts test/portfolioNoCostBasisFallback.test.ts \
+    test/overviewCouncil.nullSpread.test.ts test/p4SecondaryRoutes.sourcePins.test.ts \
+    test/audit20261228.remaining.test.ts
+ Tests  119 passed (120)  ->  after the w3 pin re-point:
+$ npx vitest run test/w3.labHonesty.test.ts test/labB1Integrity.test.ts
+ Tests  20 passed (20)
+
+Gate maintenance (documented): w3.labHonesty's "What-If amount carries its
+currency" pinned the legacy simulator's literal "Amount (₹)" label. The legacy
+simulator IS this PR's removal; the pin's intent (the amount always carries
+its currency) now targets the one remaining simulator — the B.1 What-If
+Shield's formatINR(toPaise(wfAmount)).
+
+## AUDIT-ERROR DOCUMENTED (rule 28) — Sleep-Well "re-weighting bug"
+
+The audit claimed the live 42 should be 49.4 ("re-weight 5/6 · 85% wt").
+The locked PDF's own reproducible TCS example IS 42/100 (pinned by
+test/v81.resilience.test.ts: "scores exactly 42.0 / 100 (30.0 + 12.0 + 0 + 0 + 0)").
+The contributions 30 + 12 are ALREADY computed with the re-normalised weights
+(25.5/85 = 30%, 21.25/85 = 25% — the renormalisation the audit asked for).
+49.4 = 42 / 0.85 divides by the coverage a SECOND time. No math was changed.
+
+## Gates — all exit 0
+
+$ npx tsc --noEmit                 -> exit 0
+$ npx eslint <4 changed files>     -> 0 errors (10 pre-existing warnings, none added)
+$ npm run lint:ratchet             -> 217 warnings, Baseline: 217
+$ npm run validate:encoding        -> passed

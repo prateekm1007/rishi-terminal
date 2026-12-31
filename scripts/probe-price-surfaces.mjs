@@ -12,7 +12,11 @@
 //
 // Usage: node scripts/probe-price-surfaces.mjs <baseUrl> <symbol> [--assert]
 //   --assert  exit 1 when the batch price and the stock-detail bundle's LTP
-//             differ by more than 0.5 % (a tripwire, not a fix).
+//             differ by more than 0.5 % (a tripwire, not a fix). The verdict
+//             says whether the two surfaces were observed at the same market
+//             moment: two valid observations from different moments differ by
+//             ordinary market movement, and that is a different finding from
+//             two surfaces disagreeing about one moment.
 // Read-only against the app: GET/POST read endpoints plus one headless page load.
 import { chromium } from "playwright";
 
@@ -88,16 +92,39 @@ out.surfaces.stockHydrated = {
 await browser.close();
 out.finishedAt = stamp();
 
-// 5. Agreement summary: the batch price against the bundle's LTP
-const batchPrice = out.surfaces.apiBatch.entry?.price ?? null;
-const bundleLtp = out.surfaces.apiStockDetail.quote?.ltp ?? null;
+// 5. Agreement summary: the batch price against the bundle's LTP, WITH the
+//    observation times. The batch entry carries `observedAt` (ISO, the quote
+//    cache's observation) and the bundle quote `observed_at` (epoch ms); a
+//    verdict that ignores them reads a fresher batch quote against a delayed
+//    close as a broken surface (review finding on #699).
+const batchEntry = out.surfaces.apiBatch.entry;
+const batchPrice = batchEntry?.price ?? null;
+const bundleQuote = out.surfaces.apiStockDetail.quote;
+const bundleLtp = bundleQuote?.ltp ?? null;
 const pct = batchPrice !== null && bundleLtp !== null ? Math.abs((bundleLtp - batchPrice) / batchPrice) * 100 : null;
+const toMs = (v) => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && Number.isFinite(Date.parse(v)) ? Date.parse(v) : null);
+const batchAt = toMs(batchEntry?.observedAt ?? batchEntry?.lastUpdated);
+const bundleAt = toMs(bundleQuote?.observed_at);
+const observationGapMin = batchAt !== null && bundleAt !== null ? Math.round(Math.abs(batchAt - bundleAt) / 60_000) : null;
+/** Two observations further apart than this are not one market moment (the quote cache lags by minutes, not hours). */
+const SAME_MOMENT_WINDOW_MIN = 15;
+const verdictOf = (diffPct, gapMin) => {
+  if (diffPct === null) return "UNKNOWN (a surface did not answer)";
+  if (diffPct <= 0.5) return "AGREE";
+  if (gapMin === null) return "DISAGREE (a surface discloses no observation time)";
+  return gapMin <= SAME_MOMENT_WINDOW_MIN
+    ? `DISAGREE (same market moment: observed ${gapMin} min apart)`
+    : `DISAGREE (different observation times: ${gapMin} min apart — the surfaces show two moments, not one)`;
+};
 out.agreement = {
   batchPrice, bundleLtp, differencePct: pct === null ? null : Number(pct.toFixed(3)),
-  verdict: pct === null ? "UNKNOWN (a surface did not answer)" : pct <= 0.5 ? "AGREE" : "DISAGREE",
+  batchObservedAt: batchEntry?.observedAt ?? null,
+  bundleObservedAt: bundleQuote?.observed_at ?? null,
+  observationGapMin,
+  verdict: verdictOf(pct, observationGapMin),
 };
 console.log(JSON.stringify(out, null, 1));
 if (assert && out.agreement.verdict !== "AGREE") {
-  console.error(`price surfaces ${out.agreement.verdict}: batch ${batchPrice} vs stock-detail LTP ${bundleLtp} (${out.agreement.differencePct} %)`);
+  console.error(`price surfaces ${out.agreement.verdict}: batch ${batchPrice} (${out.agreement.batchObservedAt ?? "no observation time"}) vs stock-detail LTP ${bundleLtp} (${out.agreement.bundleObservedAt ?? "no observation time"}), ${out.agreement.differencePct} %`);
   process.exit(1);
 }

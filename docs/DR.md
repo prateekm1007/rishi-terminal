@@ -119,7 +119,15 @@ drilled and timed (`scripts/drill/rollbackDrill.mjs`, evidence in
    served — this closes the "green run is not proof of live" gap in step 1 for
    deploys made after this change. The 900 s window is an assumption until the
    Express Mode alarm evaluation window is confirmed from AWS evidence; tune
-   the variable rather than editing the workflow.
+   the variable rather than editing the workflow. **Caveat for step 2a:**
+   `gh workflow run --ref rollback/<sha12>` runs the workflow file as it is at
+   that tag, so a tag on a commit that predates this change dispatches the
+   workflow WITHOUT the verification step and can report success as soon as
+   the update is accepted; after such a dispatch, verify the rollback by hand
+   from a checkout at or after this change —
+   `node scripts/ci/deployVerify.mjs --sha <GOOD> --base "$NEXT_PUBLIC_BASE_URL"`
+   (served within 600 s, then held 900 s by default) — and read the exit code
+   the same way (0 held; 1 the service moved away from `GOOD`).
 3. **Restore the data tier — only what exists today.** With
    `pitr_enabled: false` on the free plan there is **no point-in-time
    target**, and per the Supabase documentation quoted above **no

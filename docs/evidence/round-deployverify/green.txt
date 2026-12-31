@@ -1,7 +1,7 @@
-# GREEN — fail-first (C5), task deploy-rollout-stability. The SAME command as red.txt, on the FINAL tree (HEAD + the Codex-P2 deadline fix, committed with these bytes).
+# GREEN — fail-first (C5), task deploy-rollout-stability. The SAME command as red.txt, on the FINAL tree (HEAD + the two Codex-P2 fixes, committed with these bytes).
 #   scripts/ci/deployVerify.mjs, .github/workflows/deploy-aws-ecs.yml (+1 step), test/deployVerify.test.ts, docs/DR.md (+1 paragraph)
 # The five tests of block (iii) run the REAL CLI against a local server with the CLI's own 10 s confirmation gap — hence the ~38 s duration.
-# HEAD at capture: e8bc3e1a89a1b09042c0e8573f074460b5d5427e (base 3b8de957f59308dea4716a16c640f80f4bf94c34)
+# HEAD at capture: 6ace08b71c6a211ca90185fa82f26174a00f521f (base 3b8de957f59308dea4716a16c640f80f4bf94c34)
 
 $ npx vitest run test/deployVerify.test.ts test/workflows.shape.test.ts --reporter=verbose
 (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
@@ -10,24 +10,24 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  RUN  v5.0.2 /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-deploy-verify
 
- ✓ test/deployVerify.test.ts > (i) deploy-aws-ecs workflow shape — the verify step > positive control: the real workflow lints clean 6ms
+ ✓ test/deployVerify.test.ts > (i) deploy-aws-ecs workflow shape — the verify step > positive control: the real workflow lints clean 5ms
  ✓ test/deployVerify.test.ts > (i) deploy-aws-ecs workflow shape — the verify step > runs scripts/ci/deployVerify.mjs with --sha bound to the pushed SHA, directly after the update-service step, as the last step 1ms
  ✓ test/deployVerify.test.ts > (i) deploy-aws-ecs workflow shape — the verify step > bites: the base workflow (no verify step) is rejected and names the defect 0ms
  ✓ test/deployVerify.test.ts > (i) deploy-aws-ecs workflow shape — the verify step > bites: a verify step placed BEFORE the update-service step is rejected 0ms
  ✓ test/deployVerify.test.ts > (i) deploy-aws-ecs workflow shape — the verify step > bites: --sha bound to anything but the pushed SHA is rejected 0ms
  ✓ test/deployVerify.test.ts > (i) deploy-aws-ecs workflow shape — the verify step > bites: a hard-coded stable window (hold not tunable / disabled) is rejected 0ms
  ✓ test/deployVerify.test.ts > (i) deploy-aws-ecs workflow shape — the verify step > bites: a second deployVerify step in the job is rejected 0ms
- ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > exit codes are the public contract: 0 stable / 1 rollback / 2 not served / 3 unreachable / 4 internal / 64 usage 1ms
- ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > stable: served then held for the whole stable window → exit 0, no transient note 3ms
+ ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > exit codes are the public contract: 0 stable / 1 rollback / 2 not served / 3 unreachable / 4 internal / 64 usage 0ms
+ ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > stable: served then held for the whole stable window → exit 0, no transient note 2ms
  ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > flip after settle → exit 1 ROLLBACK DETECTED with both shas and timestamps 1ms
- ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > never served within settle → exit 2 ROLLOUT NOT SERVED + last served sha 1ms
- ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > mixed during settle (split old/new answers) then served → exit 0, tolerated lines logged 1ms
+ ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > never served within settle → exit 2 ROLLOUT NOT SERVED + last served sha 0ms
+ ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > mixed during settle (split old/new answers) then served → exit 0, tolerated lines logged 0ms
  ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > one transient mismatch then stable → exit 0 with a 'transient mismatch' note 1ms
  ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > three unverified in a row → exit 3 ORIGIN UNREACHABLE (during stable) 0ms
- ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > three unverified in a row during settle → exit 3 (not 2): an unreachable origin is never 'not served' 0ms
- ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > two unverified then a verified answer resets the streak (no exit 3) 0ms
- ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > an unverified poll is NEVER a mismatch: no confirmation, no rollback 3ms
- ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > an unverified poll breaks the consecutive-match streak during settle 1ms
+ ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > three unverified in a row during settle → exit 3 (not 2): an unreachable origin is never 'not served' 2ms
+ ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > two unverified then a verified answer resets the streak (no exit 3) 1ms
+ ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > an unverified poll is NEVER a mismatch: no confirmation, no rollback 0ms
+ ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > an unverified poll breaks the consecutive-match streak during settle 0ms
  ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > fail closed at the settle deadline: a rollout establishing ON the deadline is NOT SERVED 0ms
  ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > the stable window runs from the served moment and ends on its deadline 0ms
  ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > confirmation attacks: first confirmation differs → rollback even if it is the only one 0ms
@@ -35,37 +35,42 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
  ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > confirmation attacks: a differing FIRST confirmation ends the run before the second (it would add nothing) 0ms
  ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > confirmation attacks: both unverified → inconclusive (not transient, not rollback); streak carries into the next poll → exit 3 0ms
  ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > confirmation attacks: unverified then matching → inconclusive, the hold continues to its deadline 0ms
- ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > a mismatch on the LAST poll before the stable deadline is still investigated before any verdict 0ms
- ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > runtime bound: every verdict lands within settle + stable + 2 min, even with slow polls 1ms
+ ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > a mismatch on the LAST regular poll before the stable deadline is still investigated, and the hold still ends on a final sample 0ms
+ ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > runtime bound: every verdict lands within settle + stable + 2 min, even with slow polls 0ms
  ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > runtime bound bites: a hung origin cannot run forever — the hard budget ends the run (exit 4) 0ms
  ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > the settle deadline is re-checked when a poll RETURNS: a completing match that lands after the window is NOT SERVED 0ms
  ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > a late answer never advances ANY state: a third unverified landing after the window is NOT SERVED, not exit 3 0ms
  ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > the hard budget is re-checked when a poll returns: exit 4 the moment the budget is gone, not one interval later 0ms
+ ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > a FINAL sample at the deadline is taken before success: a rollback landing in the last unobserved interval is ROLLED BACK 0ms
+ ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > a final sample that mismatches but is confirmed transient ends in success, with the note 0ms
+ ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > a final sample that is unverified is reported (finalSample) and does not undo a verified hold 0ms
+ ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > every ordinary success ends with a matched final sample AT the deadline — no unobserved interval 0ms
+ ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > the final sample obeys the unverified streak: two unverified regular polls then an unverified final sample → exit 3 0ms
  ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > refuses invalid options (fail closed): sha must be 40-hex, base http(s), positive integers 2ms
  ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > classifier (C32): what counts as match / mismatch / unverified 1ms
  ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > confirmation evaluator (C32) 0ms
  ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > CLI argument parsing (C2 fail closed): usage errors carry exit 64, never a verdict code 1ms
- ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > importing the module has no side effects (main() is guarded) 35ms
- ✓ test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > flip: expected sha for a few polls, then the old sha → exit 1 ROLLBACK DETECTED 14105ms
- ✓ test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > stable: exit 0 ROLLOUT STABLE 11124ms
- ✓ test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > never: exit 2 ROLLOUT NOT SERVED with the sha that was served 10120ms
- ✓ test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > unreachable: exit 3 ORIGIN UNREACHABLE after three unverified polls 2149ms
- ✓ test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > usage: a bad --sha fails with exit 64 before any request 74ms
- ✓ test/workflows.shape.test.ts > workflow shape gate > passes on the real .github/workflows directory 43ms
+ ✓ test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock > importing the module has no side effects (main() is guarded) 32ms
+ ✓ test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > flip: expected sha for a few polls, then the old sha → exit 1 ROLLBACK DETECTED 14097ms
+ ✓ test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > stable: exit 0 ROLLOUT STABLE 11102ms
+ ✓ test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > never: exit 2 ROLLOUT NOT SERVED with the sha that was served 10094ms
+ ✓ test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > unreachable: exit 3 ORIGIN UNREACHABLE after three unverified polls 2083ms
+ ✓ test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > usage: a bad --sha fails with exit 64 before any request 38ms
+ ✓ test/workflows.shape.test.ts > workflow shape gate > passes on the real .github/workflows directory 18ms
  ✓ test/workflows.shape.test.ts > workflow shape gate > fails on a NEW broken workflow written into a directory 2ms
  ✓ test/workflows.shape.test.ts > workflow shape gate > the repair published in docs/OPS_QUOTES_WARM_REPAIR.md actually passes 1ms
  ✓ test/workflows.shape.test.ts > workflow shape gate > passes on a well-formed workflow 0ms
  ✓ test/workflows.shape.test.ts > workflow shape gate > fails on the exact quotes-warm defect: a step fragment outside jobs 0ms
  ✓ test/workflows.shape.test.ts > workflow shape gate > fails when a job has no steps 0ms
  ✓ test/workflows.shape.test.ts > workflow shape gate > fails on a step with neither run nor uses, and on one with both 0ms
- ✓ test/workflows.shape.test.ts > workflow shape gate > fails on a repeated step name in one job 1ms
- ✓ test/workflows.shape.test.ts > workflow shape gate > fails on a file that is not YAML at all 1ms
+ ✓ test/workflows.shape.test.ts > workflow shape gate > fails on a repeated step name in one job 0ms
+ ✓ test/workflows.shape.test.ts > workflow shape gate > fails on a file that is not YAML at all 0ms
  ✓ test/workflows.shape.test.ts > workflow shape gate > every checked-in workflow is a real file with a name and a trigger 2ms
 
  Test Files  2 passed (2)
-      Tests  51 passed (51)
-   Start at  13:54:25
-   Duration  38.18s (tests 99%)
+      Tests  56 passed (56)
+   Start at  14:10:09
+   Duration  37.91s (tests 100%)
 
 
 exit code: 0

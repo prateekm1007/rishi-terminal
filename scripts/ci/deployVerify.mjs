@@ -25,11 +25,15 @@
 //     the tasks swap. If the window elapses first → exit 2 ROLLOUT NOT
 //     SERVED, with the last sha that was served.
 //   STABLE (--stable-seconds, default 900 s, counted from the SERVED moment):
-//     keeps polling. A poll whose sha differs from the expected one triggers
-//     two confirmation re-polls ~10 s apart; the first DIFFERING confirmation
-//     ends the run with exit 1 ROLLBACK DETECTED (the second would add
-//     nothing). If both confirmations serve the expected sha → "transient
-//     mismatch" is logged and the hold continues; the window is NOT reset.
+//     keeps polling. When the window has elapsed a FINAL sample is taken at
+//     the deadline first — the last regular poll is up to one interval old,
+//     and the hold is never declared over an unobserved interval. A poll
+//     whose sha differs from the expected one — the final sample included —
+//     triggers two confirmation re-polls ~10 s apart; the first DIFFERING
+//     confirmation ends the run with exit 1 ROLLBACK DETECTED (the second
+//     would add nothing). If both confirmations serve the expected sha →
+//     "transient mismatch" is logged and the hold continues; the window is
+//     NOT reset.
 //   A non-200 / timeout / unparseable body is an UNVERIFIED poll and is never
 //     counted as a mismatch: it only breaks the consecutive-match streak and
 //     feeds a streak of its own — 3 consecutive unverified polls → exit 3
@@ -315,6 +319,7 @@ function createVerifier(cfg, startedAt) {
     lastSha: null,
     lastDetail: null,
     rollback: null,
+    finalSample: null, // kind of the sample taken at the stable deadline (null until then)
   };
 }
 
@@ -427,6 +432,7 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
       inconclusive: state.inconclusive,
       lastServedSha: state.lastSha,
       rollback: state.rollback,
+      finalSample: state.finalSample,
     };
     log(JSON.stringify(summary));
     return { exitCode: code, verdict: MESSAGE_BY_CODE[code], summary, state };
@@ -455,23 +461,98 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
       `TIME BUDGET EXHAUSTED — settle + stable + ${cfg.slackMs / 1000} s exceeded at ${iso(t)} (budget ${iso(state.hardDeadline)}); failing closed rather than guessing`,
     );
 
+  /** One classified poll with its completion time. */
+  const pollOnce = async () => {
+    const raw = await poll();
+    state.polls += 1;
+    const obs = classify(raw);
+    return { obs, tPoll: now() };
+  };
+
+  const rollbackFinish = (obs, tPoll, confirmations) => {
+    state.rollback = { expectedSha: cfg.expectedSha, servedSha: obs.sha, mismatchAt: iso(tPoll), confirmations };
+    return finish(
+      EXIT.ROLLBACK,
+      `expected ${cfg.expectedSha} but served ${obs.sha} at ${iso(tPoll)}, confirmed at ` +
+        confirmations.map((c) => `${c.at} (${c.side}${c.sha ? ` ${c.sha}` : ""})`).join(", ") +
+        " — the service is no longer on this release (automatic canary rollback or a competing deploy); apply the rollback procedure in docs/DR.md",
+    );
+  };
+
+  /**
+   * Re-poll a stable-phase mismatch ~10 s apart, at most twice; the first
+   * DIFFERING confirmation ends the sequence (the second would add nothing).
+   * Unverified confirmations join the unverified streak.
+   */
+  const confirmMismatch = async (obs, tPoll) => {
+    say(`poll #${state.polls} MISMATCH sha ${obs.sha} != expected ${cfg.expectedSha} — re-polling to confirm`);
+    const confirmations = [];
+    let rollback = false;
+    for (let k = 1; k <= 2; k += 1) {
+      await sleep(cfg.confirmGapMs);
+      const c = classify(await poll());
+      state.polls += 1;
+      const side = confirmationSide(c, cfg.expectedSha);
+      confirmations.push({ at: iso(now()), sha: c.sha, side });
+      say(`confirmation ${k} ${c.detail}${c.sha ? ` sha ${c.sha}` : ""} — ${side}`);
+      if (side === "unverified") {
+        state.unverified += 1;
+        state.unverifiedStreak += 1;
+      } else {
+        state.unverifiedStreak = 0;
+        state.lastSha = c.sha;
+        state.lastDetail = c.detail;
+      }
+      if (side === "differs") {
+        rollback = true;
+        break;
+      }
+    }
+    return { rollback, confirmations };
+  };
+
+  /** Count and log a stable-phase mismatch that was NOT a rollback. */
+  const noteConfirmations = (confirmations, whatNext) => {
+    if (confirmations.every((c) => c.side === "match")) {
+      state.transients += 1;
+      say(`transient mismatch — both confirmations served ${cfg.expectedSha}; ${whatNext}`);
+    } else {
+      state.inconclusive += 1;
+      say(`confirmation inconclusive (${confirmations.map((c) => c.side).join(", ")}) — an unverified poll is never a mismatch; ${whatNext}`);
+    }
+  };
+
   for (;;) {
     const tTop = now();
     if (tTop >= state.hardDeadline) return budgetGone(tTop);
     if (state.phase === "settle" && tTop >= state.settleDeadline) return notServed(false, tTop);
     if (state.phase === "stable" && tTop >= state.stableDeadline) {
+      // Final sample at or after the deadline (Codex P2, PR #706 thread
+      // 5106562207): the last regular poll is up to one interval old, and the
+      // hold must not be declared over an unobserved interval. The sample goes
+      // through the same rules as any stable-phase poll — a confirmed rollback
+      // ends the run here too.
+      const { obs, tPoll } = await pollOnce();
+      state.finalSample = obs.kind;
+      if (tPoll >= state.hardDeadline) return budgetGone(tPoll);
+      say(`final sample at +${Math.round((tPoll - state.startedAt) / 1000)} s — ${obs.kind === "unverified" ? `UNVERIFIED ${obs.detail}` : `${obs.detail} sha ${obs.sha}`}`);
+      const d = advance(state, obs, tPoll);
+      if (d.type === "unreachable") return unreachable();
+      if (d.type === "needs-confirmation") {
+        const c = await confirmMismatch(obs, tPoll);
+        if (state.unverifiedStreak >= cfg.unverifiedLimit) return unreachable();
+        if (c.rollback) return rollbackFinish(obs, tPoll, c.confirmations);
+        noteConfirmations(c.confirmations, "the stable window has elapsed");
+      }
       return finish(
         EXIT.OK,
         `${cfg.expectedSha} served at ${iso(state.servedAt)} and held for ${options.stableSeconds} s — ` +
           `${state.stableMatch} stable-phase poll(s) matched, ${state.unverified} unverified, ${state.transients} transient mismatch(es), ` +
-          `${state.inconclusive} inconclusive confirmation(s); ${state.polls} poll(s) in total`,
+          `${state.inconclusive} inconclusive confirmation(s); ${state.polls} poll(s) in total; final sample ${state.finalSample}`,
       );
     }
 
-    const raw = await poll();
-    state.polls += 1;
-    const obs = classify(raw);
-    const tPoll = now();
+    const { obs, tPoll } = await pollOnce();
 
     // Deadlines are re-checked the moment the answer returns — a real request
     // takes up to 15 s, so an answer that started inside the window can land
@@ -509,49 +590,11 @@ export async function runVerify({ options, poll, sleep, now, log, tuning = {} })
       continue;
     }
 
-    // needs-confirmation: a stable-phase mismatch. Re-poll ~10 s apart, at most twice.
-    say(`poll #${state.polls} MISMATCH sha ${obs.sha} != expected ${cfg.expectedSha} — re-polling to confirm`);
-    const confirmations = [];
-    let rollback = false;
-    for (let k = 1; k <= 2; k += 1) {
-      await sleep(cfg.confirmGapMs);
-      const c = classify(await poll());
-      state.polls += 1;
-      const side = confirmationSide(c, cfg.expectedSha);
-      confirmations.push({ at: iso(now()), sha: c.sha, side });
-      say(`confirmation ${k} ${c.detail}${c.sha ? ` sha ${c.sha}` : ""} — ${side}`);
-      if (side === "unverified") {
-        state.unverified += 1;
-        state.unverifiedStreak += 1;
-      } else {
-        state.unverifiedStreak = 0;
-        state.lastSha = c.sha;
-        state.lastDetail = c.detail;
-      }
-      if (side === "differs") {
-        rollback = true;
-        break;
-      }
-    }
+    // needs-confirmation: a stable-phase mismatch.
+    const c = await confirmMismatch(obs, tPoll);
     if (state.unverifiedStreak >= cfg.unverifiedLimit) return unreachable();
-    if (rollback) {
-      state.rollback = { expectedSha: cfg.expectedSha, servedSha: obs.sha, mismatchAt: iso(tPoll), confirmations };
-      return finish(
-        EXIT.ROLLBACK,
-        `expected ${cfg.expectedSha} but served ${obs.sha} at ${iso(tPoll)}, confirmed at ` +
-          confirmations.map((c) => `${c.at} (${c.side}${c.sha ? ` ${c.sha}` : ""})`).join(", ") +
-          " — the service is no longer on this release (automatic canary rollback or a competing deploy); apply the rollback procedure in docs/DR.md",
-      );
-    }
-    if (confirmations.every((c) => c.side === "match")) {
-      state.transients += 1;
-      say(`transient mismatch — both confirmations served ${cfg.expectedSha}; continuing (the stable window is not reset)`);
-    } else {
-      state.inconclusive += 1;
-      say(
-        `confirmation inconclusive (${confirmations.map((c) => c.side).join(", ")}) — an unverified poll is never a mismatch; continuing`,
-      );
-    }
+    if (c.rollback) return rollbackFinish(obs, tPoll, c.confirmations);
+    noteConfirmations(c.confirmations, "continuing (the stable window is not reset)");
     await sleep(cfg.intervalMs);
   }
 }

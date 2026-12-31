@@ -279,7 +279,8 @@ describe("(ii) decision logic — injected polls, fake clock", () => {
     // served after the 3rd consecutive match (t=40 s); held 900 s from THERE
     expect(r.summary.servedAt).toBe(iso(START_MS + 40_000));
     expect(r.summary.elapsedSeconds).toBe(940);
-    expect(r.summary.polls).toBe(47); // 0,20,40 then every 20 s up to 920; the top-of-loop check at 940 ends the run
+    // 0,20,40 then every 20 s up to 920 (47 regular polls) + the final sample at 940
+    expect(r.summary.polls).toBe(48);
     expect(r.summary.transients).toBe(0);
     expect(r.summary.unverified).toBe(0);
   });
@@ -384,10 +385,11 @@ describe("(ii) decision logic — injected polls, fake clock", () => {
 
   it("the stable window runs from the served moment and ends on its deadline", async () => {
     const r = await runScript([ok(NEW_SHA)], { stableSeconds: 40 });
-    // served t=40, deadline 80: one more poll at 60, success at 80
+    // served t=40, deadline 80: one regular poll at 60, the final sample at 80
     expect(r.result.exitCode).toBe(dv.EXIT.OK);
     expect(r.summary.elapsedSeconds).toBe(80);
-    expect(r.seen.length).toBe(4);
+    expect(r.seen.length).toBe(5);
+    expect(r.seen.map((t) => (t - START_MS) / 1000)).toEqual([0, 20, 40, 60, 80]);
   });
 
   it("confirmation attacks: first confirmation differs → rollback even if it is the only one", async () => {
@@ -433,19 +435,20 @@ describe("(ii) decision logic — injected polls, fake clock", () => {
     expect(r.all).not.toContain("transient mismatch —");
   });
 
-  it("a mismatch on the LAST poll before the stable deadline is still investigated before any verdict", async () => {
-    // served t=40, stable 60 → deadline 100. Polls at 60 (new) and 80 (old):
-    // the mismatch gets its confirmations at 90 and 100 (both new → transient),
-    // and only then does the elapsed window decide. The STABLE deadline is
-    // checked at the top of the loop; a stable-phase answer still advances
-    // when it returns late (a late mismatch is investigated — the hold never
-    // ends on an unanswered mismatch). The SETTLE deadline is different: see
-    // the "re-checked when a poll RETURNS" tests below.
+  it("a mismatch on the LAST regular poll before the stable deadline is still investigated, and the hold still ends on a final sample", async () => {
+    // served t=40, stable 60 → deadline 100. Regular polls at 60 (new) and 80
+    // (old): the mismatch gets its confirmations at 90 and 100 (both new →
+    // transient). The STABLE deadline is checked at the top of the loop; a
+    // stable-phase answer still advances when it returns late (a late mismatch
+    // is investigated — the hold never ends on an unanswered mismatch). The
+    // window has elapsed at 120, so the final sample is taken there (new) →
+    // success. The SETTLE deadline is different: see the "re-checked when a
+    // poll RETURNS" tests below.
     const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(OLD_SHA), ok(NEW_SHA)], { stableSeconds: 60 });
     expect(r.result.exitCode).toBe(dv.EXIT.OK);
     expect(r.summary.transients).toBe(1);
     expect(r.summary.elapsedSeconds).toBe(120);
-    expect(r.seen.map((t) => (t - START_MS) / 1000)).toEqual([0, 20, 40, 60, 80, 90, 100]);
+    expect(r.seen.map((t) => (t - START_MS) / 1000)).toEqual([0, 20, 40, 60, 80, 90, 100, 120]);
   });
 
   it("runtime bound: every verdict lands within settle + stable + 2 min, even with slow polls", async () => {
@@ -506,6 +509,52 @@ describe("(ii) decision logic — injected polls, fake clock", () => {
     expect(r.result.exitCode).toBe(dv.EXIT.INTERNAL);
     expect(r.all).toContain("TIME BUDGET EXHAUSTED");
     expect(r.clock.at()).toBe(START_MS + 2_000_000);
+  });
+
+  it("a FINAL sample at the deadline is taken before success: a rollback landing in the last unobserved interval is ROLLED BACK", async () => {
+    // served t=40, stable 60 → deadline 100. Regular polls at 60 and 80 match;
+    // the old release appears only at 100 — a top-of-loop deadline check would
+    // never see it (Codex P2, PR #706 thread 5106562207).
+    const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(OLD_SHA), ok(OLD_SHA)], { stableSeconds: 60 });
+    expect(r.result.exitCode).toBe(dv.EXIT.ROLLBACK);
+    expect(r.all).toContain("ROLLBACK DETECTED");
+    expect(r.summary.finalSample).toBe("mismatch");
+    expect(r.seen.map((t) => (t - START_MS) / 1000)).toEqual([0, 20, 40, 60, 80, 100, 110]);
+    expect(r.clock.at()).toBe(START_MS + 110_000);
+  });
+
+  it("a final sample that mismatches but is confirmed transient ends in success, with the note", async () => {
+    const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(OLD_SHA), ok(NEW_SHA)], { stableSeconds: 60 });
+    expect(r.result.exitCode).toBe(dv.EXIT.OK);
+    expect(r.all).toContain("transient mismatch —");
+    expect(r.summary.transients).toBe(1);
+    expect(r.seen.map((t) => (t - START_MS) / 1000)).toEqual([0, 20, 40, 60, 80, 100, 110, 120]);
+    expect(r.clock.at()).toBe(START_MS + 120_000);
+  });
+
+  it("a final sample that is unverified is reported (finalSample) and does not undo a verified hold", async () => {
+    const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), timeout(), ok(NEW_SHA)], { stableSeconds: 60 });
+    expect(r.result.exitCode).toBe(dv.EXIT.OK);
+    expect(r.all).toMatch(/final sample .*UNVERIFIED/);
+    expect(r.summary.finalSample).toBe("unverified");
+    expect(r.summary.unverified).toBe(1);
+  });
+
+  it("every ordinary success ends with a matched final sample AT the deadline — no unobserved interval", async () => {
+    const r = await runScript([ok(NEW_SHA)]); // served t=40, deadline 940
+    expect(r.result.exitCode).toBe(dv.EXIT.OK);
+    expect(r.summary.finalSample).toBe("match");
+    expect(r.summary.polls).toBe(48); // 47 regular polls + the final sample at 940
+    expect(r.summary.elapsedSeconds).toBe(940);
+    expect(r.seen.at(-1)).toBe(START_MS + 940_000);
+  });
+
+  it("the final sample obeys the unverified streak: two unverified regular polls then an unverified final sample → exit 3", async () => {
+    // served t=40; unverified at 60 and 80; the final sample at 100 is the third in a row
+    const r = await runScript([ok(NEW_SHA), ok(NEW_SHA), ok(NEW_SHA), timeout(), http(503), garbage()], { stableSeconds: 60 });
+    expect(r.result.exitCode).toBe(dv.EXIT.UNREACHABLE);
+    expect(r.all).toContain("ORIGIN UNREACHABLE");
+    expect(r.summary.unverified).toBe(3);
   });
 
   it("refuses invalid options (fail closed): sha must be 40-hex, base http(s), positive integers", async () => {

@@ -1,0 +1,16 @@
+# Green capture, 2026-12-31T00:51Z — after the standalone ledger pass class was removed
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+ RUN  v5.0.2 /home/z/projects/draft-269abc1c-e67f-445a-8adb-8293a545badd/work/wt-683
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  08:51:05
+   Duration  275ms (transform 55%, import 18%, tests 12%, setup 9%, worker 7%)
+vitest exit 0
+tsc exit 0
+  20:10  warning  'holidaysForYear' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (0 errors, 1 warning)
+
+eslint exit 0
+self-test ledger-only none seed+ledger seed verdict verdict ledger+verdict verdict empty none seed seed

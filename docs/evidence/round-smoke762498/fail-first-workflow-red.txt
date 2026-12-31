@@ -1,0 +1,346 @@
+node : (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become 
+the default in a future major version of Vite:
+At line:1 char:1
++ node node_modules/vitest/vitest.mjs run test/postDeploySmoke.workflow ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((!) Your Vite c...ersion of Vite::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` 
+in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 C:/Users/Administrator/AppData/Local/Temp/opencode/wt-smoke
+
+ Γ¥» test/postDeploySmoke.workflowTrigger.test.ts (5 tests | 3 failed) 37ms
+   Γ¥» post-deploy-smoke trigger contract (5)
+     ├ù triggers on workflow_run of the deploy-aws-ecs workflow 15ms
+     ├ù checks out and expects workflow_run.head_sha 8ms
+     ├ù removed the deployment_status trigger entirely 3ms
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 3 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+
+ FAIL  test/postDeploySmoke.workflowTrigger.test.ts > post-deploy-smoke trigger contract > triggers on workflow_run of 
+the deploy-aws-ecs workflow
+AssertionError: expected '# B1 (founder Round-15): post-deploy ΓÇª' to contain 'workflow_run:'
+
+- Expected
++ Received
+
+- workflow_run:
++ # B1 (founder Round-15): post-deploy production smoke.
++ #
++ # Why a deployment_status workflow: the Playwright smoke job gates a LOCAL
++ # build in CI ΓÇö it cannot catch the B-20/B-21 class ("merged" reported done
++ # while production still served the pre-fix build). This workflow runs the
++ # live probes against production exactly when a production deployment
++ # finishes, and goes RED if the deployed HTML lacks the first-byte content
++ # sections (Constitution v2 C6: done = merged + deployed + live).
++ #
++ #   deployment_status ΓÇö Vercel's GitHub integration fires this for every
++ #     deployment; the job filters to environment "Production" and runs for
++ #     ANY completed state. C2 (founder Round 16, defect 2): the smoke must
++ #     run REGARDLESS of the cadence result and regardless of deployment
++ #     hiccups ΓÇö a canceled/failed deployment leaves the PREVIOUS build
++ #     serving, and the probes then honestly report what production is
++ #     actually serving (version check without --expect-sha, content
++ #     anchors still asserted). Silent skips are how B-20/B-21 class
++ #     defects hide; the founder observed exactly such a skip on 9f8f729.
++ #   workflow_dispatch ΓÇö manual/fail-first runs (rule 24: prove the gate
++ #     bites by running it with a deliberately missing section or against a
++ #     pre-fix local build).
++ #
++ # The expected SHA comes from the deployment itself (github.event.deployment.sha)
++ # when present, so the version check proves the deployment that JUST finished
++ # is the one serving traffic.
++ 
++ name: post-deploy-smoke
++ 
++ on:
++   deployment_status: {}
++   workflow_dispatch:
++     inputs:
++       expect_sha:
++         description: "Require /api/version to serve exactly this sha (optional)"
++         required: false
++         default: ""
++ 
++ concurrency:
++   group: post-deploy-smoke
++   cancel-in-progress: false
++ 
++ jobs:
++   smoke:
++     name: Live content smoke (production)
++     runs-on: ubuntu-latest
++     if: >-
++       github.event_name == 'workflow_dispatch' ||
++       (startsWith(github.event.deployment.environment, 'Production'))
++     steps:
++       - uses: actions/checkout@v4
++         with:
++           # The deployment's commit when triggered by deployment_status
++           # (the smoke script ships with the code it verifies); main for
++           # manual runs.
++           ref: ${{ github.event_name == 'deployment_status' && github.event.deployment.sha || github.ref }}
++ 
++       - uses: actions/setup-node@v4
++         with:
++           node-version: 22
++ 
++       - name: "Live probes: A1 first-byte sections, version SHA, Y4 null-zero (B1; C6/C10; C2: runs for any 
+production deployment state)"
++         env:
++           # FD-34: the ECS origin is canonical production. The repo variable
++           # RISHI_BASE_URL already holds it (set 2026-12-28); the literal is
++           # the fallback so a missing variable never silently re-targets the
++           # demoted Vercel host.
++           RISHI_BASE_URL: ${{ vars.RISHI_BASE_URL || 
+'https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws' }}
++         run: |
++           echo "deployment state: ${{ github.event.deployment_status.state }} (smoke runs regardless ΓÇö C2)"
++           echo "target base: $RISHI_BASE_URL"
++           EVENT_STATE="${{ github.event.deployment_status.state }}"
++           EVENT_NAME="${{ github.event_name }}"
++           EXPECT="${{ github.event.inputs.expect_sha || github.event.deployment.sha || '' }}"
++           # Assert the expected SHA when (a) a manual dispatch supplies one,
++           # or (b) the deployment_status event reports success. A failed
++           # deployment leaves the previous build serving, so that leg runs
++           # WITHOUT --expect-sha and honestly reports the SHA actually served
++           # (C2). Manual dispatch previously fell into the no-expect branch
++           # because deployment_status.state is empty for that event.
++           if [ -n "$EXPECT" ] && { [ "$EVENT_NAME" = "workflow_dispatch" ] || [ "$EVENT_STATE" = "success" ]; }; then
++             node scripts/ci/postDeploySmoke.mjs --base "$RISHI_BASE_URL" --expect-sha "$EXPECT"
++           else
++             node scripts/ci/postDeploySmoke.mjs --base "$RISHI_BASE_URL"
++           fi
++
+
+ Γ¥» test/postDeploySmoke.workflowTrigger.test.ts:29:18
+     27|   it("triggers on workflow_run of the deploy-aws-ecs workflow", () => {
+     28|     expect(text).toMatch(/^on:/m);
+     29|     expect(text).toContain("workflow_run:");
+       |                  ^
+     30|     expect(text).toContain("deploy-aws-ecs");
+     31|     // completed event + success gate live in the job condition.
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/3]ΓÄ»
+
+ FAIL  test/postDeploySmoke.workflowTrigger.test.ts > post-deploy-smoke trigger contract > checks out and expects 
+workflow_run.head_sha
+AssertionError: expected '# B1 (founder Round-15): post-deploy ΓÇª' to contain 'github.event.workflow_run.head_sha'
+
+- Expected
++ Received
+
+- github.event.workflow_run.head_sha
++ # B1 (founder Round-15): post-deploy production smoke.
++ #
++ # Why a deployment_status workflow: the Playwright smoke job gates a LOCAL
++ # build in CI ΓÇö it cannot catch the B-20/B-21 class ("merged" reported done
++ # while production still served the pre-fix build). This workflow runs the
++ # live probes against production exactly when a production deployment
++ # finishes, and goes RED if the deployed HTML lacks the first-byte content
++ # sections (Constitution v2 C6: done = merged + deployed + live).
++ #
++ #   deployment_status ΓÇö Vercel's GitHub integration fires this for every
++ #     deployment; the job filters to environment "Production" and runs for
++ #     ANY completed state. C2 (founder Round 16, defect 2): the smoke must
++ #     run REGARDLESS of the cadence result and regardless of deployment
++ #     hiccups ΓÇö a canceled/failed deployment leaves the PREVIOUS build
++ #     serving, and the probes then honestly report what production is
++ #     actually serving (version check without --expect-sha, content
++ #     anchors still asserted). Silent skips are how B-20/B-21 class
++ #     defects hide; the founder observed exactly such a skip on 9f8f729.
++ #   workflow_dispatch ΓÇö manual/fail-first runs (rule 24: prove the gate
++ #     bites by running it with a deliberately missing section or against a
++ #     pre-fix local build).
++ #
++ # The expected SHA comes from the deployment itself (github.event.deployment.sha)
++ # when present, so the version check proves the deployment that JUST finished
++ # is the one serving traffic.
++ 
++ name: post-deploy-smoke
++ 
++ on:
++   deployment_status: {}
++   workflow_dispatch:
++     inputs:
++       expect_sha:
++         description: "Require /api/version to serve exactly this sha (optional)"
++         required: false
++         default: ""
++ 
++ concurrency:
++   group: post-deploy-smoke
++   cancel-in-progress: false
++ 
++ jobs:
++   smoke:
++     name: Live content smoke (production)
++     runs-on: ubuntu-latest
++     if: >-
++       github.event_name == 'workflow_dispatch' ||
++       (startsWith(github.event.deployment.environment, 'Production'))
++     steps:
++       - uses: actions/checkout@v4
++         with:
++           # The deployment's commit when triggered by deployment_status
++           # (the smoke script ships with the code it verifies); main for
++           # manual runs.
++           ref: ${{ github.event_name == 'deployment_status' && github.event.deployment.sha || github.ref }}
++ 
++       - uses: actions/setup-node@v4
++         with:
++           node-version: 22
++ 
++       - name: "Live probes: A1 first-byte sections, version SHA, Y4 null-zero (B1; C6/C10; C2: runs for any 
+production deployment state)"
++         env:
++           # FD-34: the ECS origin is canonical production. The repo variable
++           # RISHI_BASE_URL already holds it (set 2026-12-28); the literal is
++           # the fallback so a missing variable never silently re-targets the
++           # demoted Vercel host.
++           RISHI_BASE_URL: ${{ vars.RISHI_BASE_URL || 
+'https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws' }}
++         run: |
++           echo "deployment state: ${{ github.event.deployment_status.state }} (smoke runs regardless ΓÇö C2)"
++           echo "target base: $RISHI_BASE_URL"
++           EVENT_STATE="${{ github.event.deployment_status.state }}"
++           EVENT_NAME="${{ github.event_name }}"
++           EXPECT="${{ github.event.inputs.expect_sha || github.event.deployment.sha || '' }}"
++           # Assert the expected SHA when (a) a manual dispatch supplies one,
++           # or (b) the deployment_status event reports success. A failed
++           # deployment leaves the previous build serving, so that leg runs
++           # WITHOUT --expect-sha and honestly reports the SHA actually served
++           # (C2). Manual dispatch previously fell into the no-expect branch
++           # because deployment_status.state is empty for that event.
++           if [ -n "$EXPECT" ] && { [ "$EVENT_NAME" = "workflow_dispatch" ] || [ "$EVENT_STATE" = "success" ]; }; then
++             node scripts/ci/postDeploySmoke.mjs --base "$RISHI_BASE_URL" --expect-sha "$EXPECT"
++           else
++             node scripts/ci/postDeploySmoke.mjs --base "$RISHI_BASE_URL"
++           fi
++
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 2 passed (5)
+   Start at  04:56:08
+   Duration  1.38s (import 36%, transform 34%, worker 14%, tests 9%, setup 7%)
+
+
+ Γ¥» test/postDeploySmoke.workflowTrigger.test.ts:38:18
+     36|
+     37|   it("checks out and expects workflow_run.head_sha", () => {
+     38|     expect(text).toContain("github.event.workflow_run.head_sha");
+       |                  ^
+     39|     // The checkout ref must be the run's head SHA for workflow_run evΓÇª
+     40|     expect(text).toMatch(/ref:\s*\$\{\{[^}]*workflow_run\.head_sha/);
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[2/3]ΓÄ»
+
+ FAIL  test/postDeploySmoke.workflowTrigger.test.ts > post-deploy-smoke trigger contract > removed the 
+deployment_status trigger entirely
+AssertionError: expected '# B1 (founder Round-15): post-deploy ΓÇª' not to contain 'deployment_status'
+
+- Expected
++ Received
+
+- deployment_status
++ # B1 (founder Round-15): post-deploy production smoke.
++ #
++ # Why a deployment_status workflow: the Playwright smoke job gates a LOCAL
++ # build in CI ΓÇö it cannot catch the B-20/B-21 class ("merged" reported done
++ # while production still served the pre-fix build). This workflow runs the
++ # live probes against production exactly when a production deployment
++ # finishes, and goes RED if the deployed HTML lacks the first-byte content
++ # sections (Constitution v2 C6: done = merged + deployed + live).
++ #
++ #   deployment_status ΓÇö Vercel's GitHub integration fires this for every
++ #     deployment; the job filters to environment "Production" and runs for
++ #     ANY completed state. C2 (founder Round 16, defect 2): the smoke must
++ #     run REGARDLESS of the cadence result and regardless of deployment
++ #     hiccups ΓÇö a canceled/failed deployment leaves the PREVIOUS build
++ #     serving, and the probes then honestly report what production is
++ #     actually serving (version check without --expect-sha, content
++ #     anchors still asserted). Silent skips are how B-20/B-21 class
++ #     defects hide; the founder observed exactly such a skip on 9f8f729.
++ #   workflow_dispatch ΓÇö manual/fail-first runs (rule 24: prove the gate
++ #     bites by running it with a deliberately missing section or against a
++ #     pre-fix local build).
++ #
++ # The expected SHA comes from the deployment itself (github.event.deployment.sha)
++ # when present, so the version check proves the deployment that JUST finished
++ # is the one serving traffic.
++ 
++ name: post-deploy-smoke
++ 
++ on:
++   deployment_status: {}
++   workflow_dispatch:
++     inputs:
++       expect_sha:
++         description: "Require /api/version to serve exactly this sha (optional)"
++         required: false
++         default: ""
++ 
++ concurrency:
++   group: post-deploy-smoke
++   cancel-in-progress: false
++ 
++ jobs:
++   smoke:
++     name: Live content smoke (production)
++     runs-on: ubuntu-latest
++     if: >-
++       github.event_name == 'workflow_dispatch' ||
++       (startsWith(github.event.deployment.environment, 'Production'))
++     steps:
++       - uses: actions/checkout@v4
++         with:
++           # The deployment's commit when triggered by deployment_status
++           # (the smoke script ships with the code it verifies); main for
++           # manual runs.
++           ref: ${{ github.event_name == 'deployment_status' && github.event.deployment.sha || github.ref }}
++ 
++       - uses: actions/setup-node@v4
++         with:
++           node-version: 22
++ 
++       - name: "Live probes: A1 first-byte sections, version SHA, Y4 null-zero (B1; C6/C10; C2: runs for any 
+production deployment state)"
++         env:
++           # FD-34: the ECS origin is canonical production. The repo variable
++           # RISHI_BASE_URL already holds it (set 2026-12-28); the literal is
++           # the fallback so a missing variable never silently re-targets the
++           # demoted Vercel host.
++           RISHI_BASE_URL: ${{ vars.RISHI_BASE_URL || 
+'https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws' }}
++         run: |
++           echo "deployment state: ${{ github.event.deployment_status.state }} (smoke runs regardless ΓÇö C2)"
++           echo "target base: $RISHI_BASE_URL"
++           EVENT_STATE="${{ github.event.deployment_status.state }}"
++           EVENT_NAME="${{ github.event_name }}"
++           EXPECT="${{ github.event.inputs.expect_sha || github.event.deployment.sha || '' }}"
++           # Assert the expected SHA when (a) a manual dispatch supplies one,
++           # or (b) the deployment_status event reports success. A failed
++           # deployment leaves the previous build serving, so that leg runs
++           # WITHOUT --expect-sha and honestly reports the SHA actually served
++           # (C2). Manual dispatch previously fell into the no-expect branch
++           # because deployment_status.state is empty for that event.
++           if [ -n "$EXPECT" ] && { [ "$EVENT_NAME" = "workflow_dispatch" ] || [ "$EVENT_STATE" = "success" ]; }; then
++             node scripts/ci/postDeploySmoke.mjs --base "$RISHI_BASE_URL" --expect-sha "$EXPECT"
++           else
++             node scripts/ci/postDeploySmoke.mjs --base "$RISHI_BASE_URL"
++           fi
++
+
+ Γ¥» test/postDeploySmoke.workflowTrigger.test.ts:51:22
+     49|
+     50|   it("removed the deployment_status trigger entirely", () => {
+     51|     expect(text).not.toContain("deployment_status");
+       |                      ^
+     52|   });
+     53| });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[3/3]ΓÄ»
+

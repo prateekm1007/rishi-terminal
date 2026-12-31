@@ -135,6 +135,10 @@ export function CommodityWorkspaceView(props: CommodityWorkspaceViewProps) {
   const selected = selectedIndex ?? (visible.length > 0 ? visible.length - 1 : null);
   const bar = selected !== null ? visible[selected] : undefined;
   const lastClose = ready && visible.length > 0 ? visible[visible.length - 1]!.close : null;
+  // A DECLARED limitation (FD-37 rule 4) names itself: when the bundle states why the
+  // chart window cannot exist (e.g. no 1-day history for a continuous futures contract),
+  // that reason is shown — never the generic empty-window line in its place.
+  const declaredReason = series?.status === "UNAVAILABLE" && series.unavailable_reason ? series.unavailable_reason : null;
   const unit = instrument.unit;
   const unitLabel = `${instrument.currency ?? "—"} · ${instrument.unit}`;
   const conversion = ready ? series?.unit_conversion ?? null : null;
@@ -226,6 +230,10 @@ export function CommodityWorkspaceView(props: CommodityWorkspaceViewProps) {
             <div className="sdw-basis">
               <ProvenanceBadge state={stateOf(quote.status)} derivation={quote.value_type === "derived" ? "DERIVED" : undefined} />
               {" · "}{unitLabel} · {t("commodityWorkspace.dailyCloseBasis")}
+              {/* Two labelled observations share the page: the headline is the latest delayed
+                  tick (stamped in the hero); this readout is a DATED daily close, so it carries
+                  its own instant — never a competing "live" price. */}
+              {quote.observed_at != null ? ` · ${formatIstDateTime(quote.observed_at)}` : ""}
             </div>
           </div>
         )}
@@ -308,7 +316,9 @@ export function CommodityWorkspaceView(props: CommodityWorkspaceViewProps) {
                 <p>
                   {mode === "spot" && !bundle.unavailable.spot
                     ? `${t("commodityWorkspace.spotDerived")} ${fmt2(bundle.quote.ltp)} ${bundle.quote.unit} · ${bundle.quote.derivation ?? ""}`
-                    : modeNote(mode) ?? (mode === "front_month" && visible.length === 0 ? t("commodityWorkspace.noVisibleBars") : null) ?? bundle.price_series.limitations.join(" ")}
+                    : modeNote(mode)
+                      ?? (mode === "front_month" ? declaredReason ?? (visible.length === 0 ? t("commodityWorkspace.noVisibleBars") : null) : null)
+                      ?? bundle.price_series.limitations.join(" ")}
                 </p>
                 {mode === "front_month" && <p>{t("commodityWorkspace.modeFrontMonthNote")}</p>}
               </div>

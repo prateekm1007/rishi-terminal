@@ -1,0 +1,15 @@
+$ # RED — final test file, OverviewTab not yet changed
+$ npx vitest run test/labPreviousClose.test.ts
+     × fail-first: the percent field is not the rupee change — the old arithmetic gives the wrong close 5ms
+     × bites: the percent-as-rupees arithmetic is gone 6ms
+     × imports and uses previousCloseFromQuote 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/labPreviousClose.test.ts > previousCloseFromQuote > fail-first: the percent field is not the rupee change — the old arithmetic gives the wrong close
+AssertionError: expected { paise: 70100, …(2) } to be close to 701, received difference is NaN, but expected 0.005
+     24|     // the Today card's figure: 10 × (2503.5 − 2433.4) = 701.0
+     26|     // the Lab's wrong figure before the fix: 10 × (2503.5 − 2500.62) …
+ FAIL  test/labPreviousClose.test.ts > OverviewTab uses the helper > bites: the percent-as-rupees arithmetic is gone
+AssertionError: expected '\'use client\';\n\nimport { useEffect…' not to contain 'prices[sym]?.change;'
+ FAIL  test/labPreviousClose.test.ts > OverviewTab uses the helper > imports and uses previousCloseFromQuote
+AssertionError: expected '\'use client\';\n\nimport { useEffect…' to contain 'from \'@/lib/lab/previousClose\''
+exit=1

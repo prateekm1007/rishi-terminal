@@ -21,3 +21,9 @@ exit=0
 $ npm run validate:encoding
 ✅ Encoding validation passed — no mojibake detected
 exit=0
+
+$ # Follow-up (CI caught an inverted header gate at 5cfe5a78 — fixed in the next commit)
+$ npx vitest run   # full unit battery
+ Test Files  407 passed (407)
+      Tests  4418 passed (4418)
+exit=0

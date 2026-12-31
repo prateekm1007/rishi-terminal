@@ -153,6 +153,8 @@ export default function BondsPage() {
   const yieldAverages = averageObservedYieldsByCurrency(enrichedBonds);
   const anyObservedYield = yieldAverages.groups.some((g) => g.observed > 0);
   const anyCachedYield = yieldAverages.groups.some((g) => g.cached > 0);
+  // The LIVE stamp needs an observed pool with NO cached yield in any currency.
+  const allObservedYieldsLive = anyObservedYield && !anyCachedYield;
 
   const types: BondType[] = ['All', 'G-Sec', 'SDL', 'Corporate', 'T-Bill', 'US-Treasury'];
 
@@ -206,7 +208,7 @@ export default function BondsPage() {
               </p>
               {anyObservedYield ? (
                 <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
-                  {anyCachedYield
+                  {allObservedYieldsLive
                     ? `Live yields — updated ${lastUpdated?.toLocaleTimeString('en-IN') ?? ''}`
                     : observedAt
                       ? `Stored yields as of ${new Date(observedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`

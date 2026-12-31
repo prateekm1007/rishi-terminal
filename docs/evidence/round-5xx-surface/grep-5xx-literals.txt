@@ -1,0 +1,103 @@
+# grep-5xx-literals.txt — every 5xx token in app/api route files and the four shared libs at 3739548ace2893eaa3772b046ef3988830eea0e5
+# generated 2026-12-31T05:20:12Z. Patterns: (A) 'status: 5xx'; (B) a bare 5xx number (helper-call arguments such as send(..., 503, ...), textResponse(..., 503)); (C) 5xx literals in lib/. Comments are kept because they document the contract.
+
+$ grep -rnE "status:\s*5[0-9]{2}\b" app/api --include=route.ts
+app/api/account/delete/route.ts:58:    return NextResponse.json({ ok: false, error: 'Account deletion is not configured.' }, { status: 503 });
+app/api/account/delete/route.ts:65:    return NextResponse.json({ ok: false, error: 'Could not delete the account.' }, { status: 500 });
+app/api/screens/route.ts:38:    return NextResponse.json({ ok: false, error: 'Could not load saved screens.' }, { status: 500 });
+app/api/screens/route.ts:102:    return NextResponse.json({ ok: false, error: 'Could not save the screen.' }, { status: 500 });
+app/api/screens/[id]/route.ts:75:    return NextResponse.json({ ok: false, error: 'Could not update the screen.' }, { status: 500 });
+app/api/screens/[id]/route.ts:103:    return NextResponse.json({ ok: false, error: 'Could not delete the screen.' }, { status: 500 });
+app/api/alerts/route.ts:51:    return NextResponse.json({ ok: false, error: 'Could not load alerts.' }, { status: 500 });
+app/api/alerts/route.ts:130:    return NextResponse.json({ ok: false, error: 'Could not update the alert.' }, { status: 500 });
+app/api/alerts/route.ts:152:    return NextResponse.json({ ok: false, error: 'Could not delete the alert.' }, { status: 500 });
+app/api/alerts/evaluate/route.ts:78:    return NextResponse.json({ ok: false, error: 'Evaluation failed.' }, { status: 500 });
+app/api/history/route.ts:194:    return NextResponse.json({ error: "History fetch failed" }, { status: 500 });
+app/api/history/breadth/route.ts:117:        { status: 503 }
+app/api/history/breadth/route.ts:148:      { status: 503 }
+app/api/fx/reference/route.ts:22:      status: 503,
+app/api/prices/batch/route.ts:229:      { status: 500 }
+app/api/prices/route.ts:177:    return NextResponse.json({ error: "Failed to fetch prices" }, { status: 500 });
+app/api/news/route.ts:98:      { status: 500 }
+app/api/pulse/blocks/route.ts:90:      { status: 500 }
+app/api/pulse/breadth/route.ts:157:      { status: 500 }
+app/api/pulse/currency/route.ts:114:      { status: 503 },
+app/api/crypto/analytics/route.ts:54:      { status: 503 },
+app/api/chat/route.ts:316:      { status: 503 },
+app/api/chat/route.ts:335:    return NextResponse.json({ error: 'Chat unavailable' }, { status: 503 });
+app/api/chat/route.ts:570:      { status: 503 },
+app/api/chat/route.ts:576:      { status: 503 },
+app/api/chat/route.ts:626:    return NextResponse.json({ error: 'Chat service error' }, { status: 502 });
+app/api/chat/route.ts:650:    return NextResponse.json({ error: 'Chat service error' }, { status: 502 });
+app/api/chat/route.ts:659:    return NextResponse.json({ error: 'Chat unavailable' }, { status: 503 });
+app/api/intelligence/route.ts:215:      { status: 503 },
+app/api/intelligence/route.ts:247:      { status: 503 },
+app/api/intelligence/route.ts:253:      { status: 503 },
+app/api/intelligence/route.ts:265:      { status: 503 },
+app/api/intelligence/route.ts:271:      { status: 503 },
+app/api/portfolio/import/route.ts:127:    return NextResponse.json({ ok: false, error: 'Could not record the import.' }, { status: 500 });
+app/api/portfolio/import/route.ts:160:      return NextResponse.json({ ok: false, error: 'Could not store the positions — please retry.' }, { status: 500 });
+app/api/portfolio/import/[id]/route.ts:45:    return NextResponse.json({ ok: false, error: 'Could not delete the import.' }, { status: 500 });
+app/api/ingest/licence-safe/status/route.ts:115:      { status: 503, headers: { "Cache-Control": "no-store, max-age=0" } },
+app/api/technical/route.ts:69:      return NextResponse.json({ error: `Yahoo HTTP ${res.status}` }, { status: 502 });
+app/api/technical/route.ts:82:      return NextResponse.json({ error: "Insufficient OHLCV data" }, { status: 502 });
+app/api/technical/route.ts:106:    return NextResponse.json({ error: "Technical data unavailable" }, { status: 502 });
+app/api/macro/worldbank/route.ts:41:    return NextResponse.json({ error: "Macro reference unavailable" }, { status: 503 });
+app/api/macro/worldbank/route.ts:70:    return NextResponse.json({ error: "Macro reference unavailable" }, { status: 503 });
+app/api/fundamentals/route.ts:103:      { status: 503, headers: { "Cache-Control": "no-store" } }
+app/api/fundamentals/route.ts:119:      { status: 503, headers: { "Cache-Control": "no-store" } }
+app/api/probe/ai-loop/route.ts:89:    return NextResponse.json({ error: 'Probe unavailable' }, { status: 503 });
+app/api/probe/ai-loop/route.ts:96:    return NextResponse.json({ error: 'Probe temporarily unavailable', fallback: true }, { status: 503 });
+app/api/probe/ai-loop/route.ts:99:    return NextResponse.json({ error: 'Probe temporarily unavailable', fallback: true }, { status: 503 });
+app/api/probe/ai-loop/route.ts:117:      return NextResponse.json({ error: 'Probe unavailable' }, { status: 503 });
+app/api/probe/ai-loop/route.ts:134:    return NextResponse.json({ error: 'Probe failed' }, { status: 502 });
+app/api/search/route.ts:134:    return NextResponse.json({ results: [] }, { status: 500 });
+
+$ grep -rnE "\b5(00|01|02|03|04|05|06|07|08|09|10|11)\b" app/api --include=route.ts | grep -vE "status:\s*5[0-9]{2}"
+app/api/alerts/unsubscribe/route.ts:26: * deployment cannot verify tokens (503, fail closed).
+app/api/alerts/unsubscribe/route.ts:56: *  honest: 503 = this deployment cannot verify links (missing secret);
+app/api/alerts/unsubscribe/route.ts:67:        refusal: textResponse('Unsubscribe is not configured.', 503),
+app/api/alerts/unsubscribe/route.ts:147:      500,
+app/api/stock-detail/[symbol]/route.ts:12://     instrument) → 503, `Cache-Control: no-store`, every dependent section an
+app/api/stock-detail/[symbol]/route.ts:15://     record bound to another symbol throws and answers 503, no numbers
+app/api/stock-detail/[symbol]/route.ts:76:    return send({ error: "Stock detail unavailable" }, 503, CACHE_NO_STORE);
+app/api/pulse/breadth/route.ts:23:    // reading a single field; a schema mismatch fails closed (500) instead
+app/api/commodity-detail/[symbol]/route.ts:15://     instrument) → 503, `Cache-Control: no-store`, every dependent section an
+app/api/commodity-detail/[symbol]/route.ts:18://     record bound to another symbol throws and answers 503, no numbers
+app/api/commodity-detail/[symbol]/route.ts:88:    return send({ error: "Commodity detail unavailable" }, 503, CACHE_NO_STORE);
+app/api/chat/route.ts:77:// table (the old seeker/student/disciple split of 15/150/500 is gone).
+app/api/chat/route.ts:642:    // Upstream broke (timeout/5xx/empty) — 502 with generic body, quota
+app/api/chat/route.ts:653:    // Unconfigured (no approved provider) — 503, quota refunded.
+app/api/health/route.ts:8: * (recoverable without waiting out the window) and reports 503.
+app/api/health/route.ts:20:    status: body.status === "down" ? 503 : 200,
+app/api/intelligence/route.ts:21://   503 { error: "Intelligence unavailable" } — chain/infrastructure errors
+app/api/intelligence/route.ts:197:  //    map to the honest 503 (the pre-registration's fail-closed table).
+app/api/portfolio/import/route.ts:30:const MAX_POSITIONS = 500;
+app/api/portfolio/import/route.ts:145:      // B3: the 500-positions-per-import database cap (migration 026).
+app/api/screens/route.ts:93:    // 409 instead of a generic 500 (the user can fix this themselves).
+app/api/fx/reference/route.ts:16:      status: result.status === "LIVE" ? 200 : 503,
+app/api/v1/bars/route.ts:128:    return send({ error: "Bars request failed" }, 500, NO_STORE);
+app/api/ingest/licence-safe/status/route.ts:5:// their gate state with no values. DB failure → 503 UNAVAILABLE with the
+app/api/macro/worldbank/route.ts:19: * Fail-closed: a non-LIVE fetcher result answers a generic 503
+app/api/fundamentals/route.ts:5:// they return 503 with empty arrays and Cache-Control: no-store, and
+app/api/fundamentals/route.ts:21://     dedup, batch cap 50 — {"symbols":[1]} is a 400, not a 500),
+app/api/fundamentals/route.ts:95:    // 503 + empty arrays + no-store, and is not cached.
+
+$ grep -rnE "status:\s*5[0-9]{2}\b" lib --include="*.ts" | grep -v "\.test\."   # (C) shared libs — the only inherited 5xx producers
+lib/intelligence/chatContext.ts:120:      return { status: 503, error: "Insight context unavailable" };
+lib/auth/cron.ts:37:      { status: 500 },
+
+$ grep -nE "httpStatus: 50[0-9]" lib/stockDetail/bundle.ts lib/commodityDetail/bundle.ts   # the detail routes delegate their status to the bundle builder
+lib/stockDetail/bundle.ts:235:  | { httpStatus: 503; cacheControl: typeof CACHE_NO_STORE; bundle: StockDetailBundle };
+lib/stockDetail/bundle.ts:291:    httpStatus: 503,
+lib/commodityDetail/bundle.ts:137:  | { httpStatus: 503; cacheControl: typeof CACHE_NO_STORE; bundle: CommodityDetailBundle };
+lib/commodityDetail/bundle.ts:276:    httpStatus: 503,
+
+$ grep -rnoE "\b5(01|04|05|06|07|08|09|10|11)\b" app/api lib/auth/cron.ts lib/stockDetail/bundle.ts lib/commodityDetail/bundle.ts lib/intelligence/chatContext.ts   # positive control for "no 50x beyond 500/502/503": empty output below
+exit=1 (1 = no match)
+
+$ grep -n "insightRefusalResponse\|case \"unavailable\"" app/api/chat/route.ts lib/intelligence/chatContext.ts   # the one 5xx hidden behind a status variable
+app/api/chat/route.ts:246:  insightRefusalResponse,
+app/api/chat/route.ts:422:      const { status, error } = insightRefusalResponse(refusal);
+lib/intelligence/chatContext.ts:102:export function insightRefusalResponse(refusal: InsightRefusal): {
+lib/intelligence/chatContext.ts:119:    case "unavailable":

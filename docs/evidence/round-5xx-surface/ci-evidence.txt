@@ -1,0 +1,61 @@
+# ci-evidence.txt — verbatim excerpts (ANSI escapes stripped) from GitHub Actions logs pulled via the API on 2026-12-31T05:15:02Z
+# CI evidence only — not production evidence. Production evidence is in live-probes.txt.
+# Repository: prateekm1007/rishi-terminal. Each excerpt names its run id, event, job, and the log timestamp prefix.
+
+=================== [1] post-deploy-smoke run 52898445918 · event workflow_run · main · created 2026-12-31T04:04:17Z updated 04:04:39Z · conclusion failure
+# job: Live content smoke (production) · grep: 'IST|minute-old|FAIL|version'
+2026-12-31T04:04:33.8381656Z FAIL  version — live sha e6e8aff66e1a != expected 41b83eec748b
+2026-12-31T04:04:34.3130947Z FAIL  bare-cache render-freshness /stock/SBIN — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:19 IST</span></span><span class="shell-ticker-item" data-"
+2026-12-31T04:04:34.4777049Z FAIL  render-freshness /stock/SBIN — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:19 IST</span></span><span class="shell-ticker-item" data-"
+2026-12-31T04:04:34.6389494Z FAIL  bare-cache render-freshness /stock/BANKBARODA — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:19 IST</span></span><span class="shell-ticker-item" data-"
+2026-12-31T04:04:34.7973889Z FAIL  render-freshness /stock/BANKBARODA — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:19 IST</span></span><span class="shell-ticker-item" data-"
+2026-12-31T04:04:34.9578268Z FAIL  bare-cache render-freshness RELIANCE — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:19 IST</span></span><span class="shell-ticker-item" data-"
+2026-12-31T04:04:35.1173830Z FAIL  render-freshness RELIANCE — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:19 IST</span></span><span class="shell-ticker-item" data-"
+2026-12-31T04:04:36.0533152Z post-deploy-smoke: FAIL — 7 failed check(s)
+
+=================== [2] post-deploy-smoke run 52903428499 · event workflow_dispatch · main · created 2026-12-31T04:44:19Z updated 04:44:38Z · conclusion failure
+# job: Live content smoke (production) · same grep
+2026-12-31T04:44:34.0961855Z FAIL  bare-cache render-freshness /stock/SBIN — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:59 IST</span></span><span class="shell-ticker-item" data-"
+2026-12-31T04:44:34.3069408Z FAIL  render-freshness /stock/SBIN — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:59 IST</span></span><span class="shell-ticker-item" data-"
+2026-12-31T04:44:34.5115990Z FAIL  bare-cache render-freshness /stock/BANKBARODA — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:59 IST</span></span><span class="shell-ticker-item" data-"
+2026-12-31T04:44:34.7165344Z FAIL  render-freshness /stock/BANKBARODA — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:59 IST</span></span><span class="shell-ticker-item" data-"
+2026-12-31T04:44:34.9234012Z FAIL  bare-cache render-freshness RELIANCE — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:59 IST</span></span><span class="shell-ticker-item" data-"
+2026-12-31T04:44:35.1269719Z FAIL  render-freshness RELIANCE — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:59 IST</span></span><span class="shell-ticker-item" data-"
+2026-12-31T04:44:36.1526246Z post-deploy-smoke: FAIL — 6 failed check(s)
+
+=================== [3] CI run 52898139179 · event push · main · created 2026-12-31T04:01:49Z updated 04:09:10Z · conclusion success
+# job: Playwright smoke (blocking since round 2 — green on 4+ consecutive runs) · [WebServer] lines around 04:09:04Z
+# --- first occurrence with 6 lines of context ---
+2026-12-31T04:09:04.0630319Z [WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+2026-12-31T04:09:04.0791715Z [WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+2026-12-31T04:09:04.2364039Z [WebServer] [NSE] BANDHANBNK: HTTP 403
+2026-12-31T04:09:04.4012006Z [WebServer] [breadth] history fetch failed for SENSEX 429
+2026-12-31T04:09:04.4055312Z [WebServer] [Yahoo] BANDHANBNK: HTTP 401
+2026-12-31T04:09:04.4100996Z [WebServer] [breadth] history fetch failed for BANK_NIFTY 429
+2026-12-31T04:09:04.4105239Z [WebServer] [/api/history/breadth] fetch failed: Error: All three history fetches returned 0 points. Check /api/history endpoint.
+2026-12-31T04:09:04.4106081Z [WebServer]     at /home/runner/work/rishi-terminal/rishi-terminal/.next/server/chunks/_0ljk6bu7w8--n._.js:1:904
+# --- count of [WebServer] '[breadth] history fetch failed for <symbol> <code>' lines in this job, grouped by symbol+code ---
+      8 [breadth] history fetch failed for BANK_NIFTY 429
+      8 [breadth] history fetch failed for NIFTY50 429
+      8 [breadth] history fetch failed for SENSEX 429
+# --- count of [WebServer] '[/api/history/breadth] fetch failed: Error: All three history fetches returned 0 points' lines in this job ---
+8
+
+=================== [4] same CI run 52898139179 · job: Docker Space image (E1 — build, run, probe acceptance routes)
+# the seed-only container (no DB env) — the health route's fail-closed 503 is a CI assertion (ci.yml:338-340)
+2026-12-31T04:04:50.0145841Z GET /api/health -> 503
+2026-12-31T04:04:50.0697191Z {"status":"down","db":false,"lastPriceIngestAt":null,"lastFundamentalsIngestAt":null,"engineVersion":"rishi-merit-v1","asOf":"2026-12-31T04:04:50.028Z","quoteCache":null,"reasons":["db round-trip failed"]}
+2026-12-31T04:04:50.0757610Z   echo "::error::/api/health returned $code, expected the honest degraded 503 (seed-only staging)"
+
+=================== [5] same CI run 52898139179 · live upstream refusals seen in [WebServer] output of the Playwright smoke job (not fixtures)
+     15 [NSE] : HTTP 403
+     15 [Yahoo] : HTTP 401
+# note: the strings 'Yahoo HTTP 500', 'HTTP 429', 'HTTP 503' elsewhere in the vitest job are test-case names/fixtures (mocked fetches), not live provider answers — not listed here.
+
+=================== [6] the same breadth line in other CI runs created today (WebServer tag only, first timestamp each)
+run 52895033878: lines=8 first=2026-12-31T04:01:14.5613139Z
+run 52891734676: lines=7 first=2026-12-31T04:01:41.1608910Z
+run 52890423058: lines=8 first=2026-12-31T04:01:14.1857148Z
+run 52889731050: lines=9 first=2026-12-31T03:01:49.8894334Z
+run 52887438764: lines=7 first=2026-12-31T02:42:52.8372756Z
+run 52879755799: lines=9 first=2026-12-31T01:42:26.6614695Z

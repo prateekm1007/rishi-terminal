@@ -1,0 +1,532 @@
+# Raw caller grep (C21) — origin/main 3739548ace2893eaa3772b046ef3988830eea0e5
+# Generated 2026-12-31T05:11:14Z · command per route: grep -rn --include=*.{ts,tsx,mjs,js,yml,yaml,sql,json,sh} '<path key>' app components hooks lib scripts .github supabase config vercel.json next.config.ts proxy.ts | grep -v 'app/api/<route>/route.ts'
+# Scope: the code base at the audit commit. Tests (test/) and docs (docs/) are excluded from the caller census; test-only callers are reported as NOT WIRED-relevant in the table note when seen.
+
+=================== /api/account/delete   (grep key: /api/account/delete)
+lib/account/coverage.ts:7:// /api/account/export and /api/account/delete, so coverage is mechanical,
+lib/db/migrations/028_chat_usage_erase.sql:7:-- /api/account/delete responds `cascaded: [... chat_usage ...]` and lib/account/coverage.ts claims
+lib/db/migrations/028_chat_usage_erase.sql:20:-- /api/account/delete performs through auth.admin.deleteUser).
+scripts/ci/account_deletion_invariants.sql:11:-- Deletion mechanism: /api/account/delete calls
+
+=================== /api/account/export   (grep key: /api/account/export)
+lib/account/coverage.ts:7:// /api/account/export and /api/account/delete, so coverage is mechanical,
+
+=================== /api/admin/providers   (grep key: /api/admin/providers)
+lib/registry/providerHealth.ts:17: *   any replacement decision; exposed via /api/admin/providers).
+lib/health/measurement.ts:27:// CRON_SECRET-protected /api/admin/providers response (existing admin
+scripts/priceLatencyAttribution.mjs:11: *     measurement ledger via CRON_SECRET-protected /api/admin/providers —
+scripts/priceLatencyAttribution.mjs:48:  const r = await fetch(BASE + "/api/admin/providers", {
+scripts/phase6Battery.ts:182:  const res = await timedFetch<AdminSnapshot>(`${BASE_URL}/api/admin/providers`, {
+
+=================== /api/alerts/evaluate   (grep key: /api/alerts/evaluate)
+vercel.json:21:      "path": "/api/alerts/evaluate",
+lib/auth/cron.ts:20: *                          and the alert evaluator (/api/alerts/evaluate).
+
+=================== /api/alerts   (grep key: /api/alerts)
+app/alerts/AlertsClient.tsx:63:    const res = await fetch(`/api/alerts${query}`, {
+app/alerts/AlertsClient.tsx:108:      const res = await fetch('/api/alerts', { cache: 'no-store' });
+lib/alerts/delivery.ts:50:  return `${origin.replace(/\/$/, '')}/api/alerts/unsubscribe?token=${encodeURIComponent(token)}`;
+lib/alerts/unsubToken.ts:29:// app/api/alerts/unsubscribe/route.ts).
+app/alerts/page.tsx:11:// server-side alerts UI unchanged. The API is NOT weakened: /api/alerts*
+app/api/alerts/unsubscribe/route.ts:17: *   GET  /api/alerts/unsubscribe?token=…  → 200 HTML confirmation form
+app/api/alerts/unsubscribe/route.ts:18: *   POST /api/alerts/unsubscribe  (form: token=…)
+app/api/alerts/unsubscribe/route.ts:89:<form method="post" action="/api/alerts/unsubscribe">
+vercel.json:21:      "path": "/api/alerts/evaluate",
+proxy.ts:80:  // /api/alerts* was never in this list — each handler refuses an anonymous
+lib/db/migrations/038_alert_runs.sql:11:-- /api/alerts returns the last run's time and state.
+lib/auth/cron.ts:20: *                          and the alert evaluator (/api/alerts/evaluate).
+
+=================== /api/alerts/unsubscribe   (grep key: /api/alerts/unsubscribe)
+lib/alerts/delivery.ts:50:  return `${origin.replace(/\/$/, '')}/api/alerts/unsubscribe?token=${encodeURIComponent(token)}`;
+lib/alerts/unsubToken.ts:29:// app/api/alerts/unsubscribe/route.ts).
+
+=================== /api/auth/me   (grep key: /api/auth/me)
+scripts/prodFreeAccessMatrix.mjs:167:// /api/auth/me: single free access state, no legacy tier on the wire
+scripts/prodFreeAccessMatrix.mjs:169:  const r = await api("GET", "/api/auth/me", { cookie: sessions[tier].cookie });
+scripts/prodFreeAccessMatrix.mjs:170:  row(`access ${tier}: /api/auth/me publishes access=free, no tier`,
+scripts/freeAccessInventory.mjs:87:  'app/api/auth/me/route.ts': { cat: 'runtime-entitlement', note: 'returns tier + tierExpiresAt to clients (feeds client gates)' },
+scripts/prodReceipt.mjs:75:      scope: "/api/auth/me, /api/chat/personas, /api/chat, /api/rishis/:sym, /api/payment, /api/prices/batch, /api/gurus?kind=crypto|commodity",
+scripts/prodReceipt.mjs:85:      scope: "Commit M §17 + Commit N1: legacy seeker/student/disciple DB rows × ANONYMOUS rows (chat 200, personas roster, /api/rishis full set, /lab page) × /api/auth/me × payment 410s × /pricing honesty × chat with previously-gated personas × forged client tier × tool-loop execution × deployment identity",
+
+=================== /api/chat/personas   (grep key: /api/chat/personas)
+components/chat/RishiChat.tsx:72:  // /api/chat/personas serves every canonical persona to ANY caller;
+components/chat/RishiChat.tsx:87:        const res = await fetch('/api/chat/personas', { cache: 'no-store' });
+lib/chat/personaAccess.ts:12: * receives the resolved list from GET /api/chat/personas; /api/chat
+lib/chat/registry.ts:10://   - app/api/chat + app/api/chat/personas + the UI selectors
+scripts/prodAnonymousChatProbe.mjs:13: *  4. /api/chat/personas anonymous → 200 full roster, no server prompt
+scripts/prodAnonymousChatProbe.mjs:78:  const resp = await fetch(BASE + "/api/chat/personas", { signal: AbortSignal.timeout(30_000) });
+scripts/prodAnonymousChatProbe.mjs:82:    name: "GET /api/chat/personas anonymous",
+scripts/prodFreeAccessMatrix.mjs:152:  const r = await api("GET", "/api/chat/personas", { cookie: sessions[tier].cookie });
+scripts/prodFreeAccessMatrix.mjs:160:  const r = await api("GET", "/api/chat/personas", { cookie: sessions[tier].cookie });
+scripts/prodFreeAccessMatrix.mjs:221:  const r = await api("GET", "/api/chat/personas");
+scripts/prodFreeAccessMatrix.mjs:223:  row("ai anonymous: /api/chat/personas full roster (no sign-in)",
+scripts/prodUglyPathMatrix.mjs:5: * disciple) this script exercises /api/chat and /api/chat/personas along
+scripts/prodUglyPathMatrix.mjs:165:await row("anonymous", "personas", "GET", "/api/chat/personas", {}, "200 roster (free access; M5)");
+scripts/prodUglyPathMatrix.mjs:180:  await row(tier, "personas (roster)", "GET", "/api/chat/personas", { cookie }, `roster per tier (1/17/21)`);
+scripts/prodUglyPathAnonymous.mjs:50:// 6. person as evidence probe: /api/chat/personas must NOT leak prompts
+scripts/prodUglyPathAnonymous.mjs:56:  const resp = await fetch(BASE + "/api/chat/personas", { signal: AbortSignal.timeout(30_000) });
+scripts/prodUglyPathAnonymous.mjs:59:  rows.push({ name: "personas projection leak scan", path: "/api/chat/personas", status: resp.status, ms: Date.now() - started, body: text.slice(0, 160), expectHint: "200, full public roster, no server prompt fields in client projection", leakFound: leak });
+scripts/freeAccessInventory.mjs:71:  'app/api/chat/personas/route.ts': { cat: 'runtime-entitlement', note: 'serves the caller tier roster' },
+scripts/prodReceipt.mjs:75:      scope: "/api/auth/me, /api/chat/personas, /api/chat, /api/rishis/:sym, /api/payment, /api/prices/batch, /api/gurus?kind=crypto|commodity",
+
+=================== /api/chat   (grep key: /api/chat)
+app/api/chat/personas/route.ts:10: * /rishis). POST /api/chat re-validates each persona id against the same
+app/api/fundamentals/route.ts:33:// the same semantics app/api/chat documents and pins.
+components/commodityWorkspace/CommodityChatSection.tsx:2:// Chat (section 5). The shell's Ask Rishi sheet through the existing /api/chat
+components/dashboard/p1/TodayAskBar.tsx:12: * Rishi sheet (the existing /api/chat route with all of its quota,
+components/v81/askStore.ts:16:export const MAX_QUESTION_CHARS = 2000; // the /api/chat route's own limit
+components/v81/AskRishiSheet.tsx:8: * composer over the EXISTING /api/chat (the one conversation endpoint —
+components/v81/AskRishiSheet.tsx:57:      const res = await fetch("/api/chat", {
+components/stock/AskRishi.tsx:5: * one-shot composer over the EXISTING /api/chat (the A9 reference
+components/stock/AskRishi.tsx:11: *   - it fetches ONLY /api/chat (the ONE conversation endpoint — rule
+components/stock/AskRishi.tsx:63:      const res = await fetch("/api/chat", {
+components/stock/WisdomSidebar.tsx:21:// page's first-load JS free of the chat client (message state, /api/chat
+components/stock/detail/ChatSection.tsx:15:      <p style={{ fontSize: 13 }}>Chat uses the existing /api/chat path through the shell&apos;s Ask Rishi sheet, prefilled with this symbol.</p>
+components/storybook/AdvisorDock.tsx:7:// Submit goes through the EXISTING Ask-Rishi path — POST /api/chat with the
+components/storybook/AdvisorDock.tsx:54:      const res = await fetch('/api/chat', {
+lib/http/clientIp.ts:25: * Callers: app/api/chat (the pinned reference semantics, see
+lib/chat/personaAccess.ts:12: * receives the resolved list from GET /api/chat/personas; /api/chat
+lib/chat/personaAccess.ts:24: * quota and the per-IP burst limiter on POST /api/chat, not by hiding the
+lib/chat/personaAccess.ts:36: * Per-request validation for POST /api/chat: is THIS persona id a canonical
+lib/intelligence/evidenceMerge.ts:15://   - app/api/chat/route.ts        (INT-A9 contextual continuation)
+lib/intelligence/chatContext.ts:2:// the server-resolved insight context for the EXISTING /api/chat loop.
+lib/intelligence/chatContext.ts:4:// Roadmap execution rule 4: "A9 means the existing /api/chat — never a
+lib/intelligence/chatContext.ts:32://     app/api/chat/route.ts → lib/ai/router.ts alone;
+lib/auth/anonIdentity.ts:29: * note in app/api/chat/route.ts). The docs say "pseudonymous" — a
+lib/filings/claimGate.ts:3: * gate for the chat path (app/api/chat/route.ts).
+lib/filings/bseFetcher.ts:14: * precedent in app/api/chat/route.ts) — never a silent fetch, never a
+
+=================== /api/commodity-detail/[symbol]   (grep key: /api/commodity-detail)
+components/commodities/CommodityDetailClient.tsx:10:// the symbol bundle (/api/commodity-detail — the only surface that shows bundle
+app/api/commodity-detail/[symbol]/route.ts:1:// app/api/commodity-detail/[symbol]/route.ts — v8.8.4 Commodity instrument
+app/api/commodity-detail/[symbol]/route.ts:4://   GET /api/commodity-detail/<SYMBOL>?tf=<TIMEFRAMES>
+app/api/commodity-detail/[symbol]/route.ts:61:      console.warn(`[/api/commodity-detail] rejected request: ${parsed.error} (len ${raw.length})`);
+app/api/commodity-detail/[symbol]/route.ts:87:    console.error("[/api/commodity-detail] failed:", error);
+lib/commodityDetail/clientBundle.ts:88:    response = await fetcher(`/api/commodity-detail/${encodeURIComponent(symbol)}?tf=${timeframe}`, { signal: opts.signal });
+lib/commodityDetail/bundle.ts:2:// workspace. ONE symbol-scoped bundle for GET /api/commodity-detail/<SYMBOL>.
+
+=================== /api/crypto/analytics   (grep key: /api/crypto/analytics)
+lib/health/measurement.ts:80:  endpoint: "/api/prices" | "/api/prices/batch" | "/api/crypto/analytics";
+lib/health/measurement.ts:89:  endpoint: "/api/prices" | "/api/prices/batch" | "/api/crypto/analytics";
+lib/health/measurement.ts:191:  endpoint: "/api/prices" | "/api/prices/batch" | "/api/crypto/analytics",
+lib/health/measurement.ts:270:  endpoint: "/api/prices" | "/api/prices/batch" | "/api/crypto/analytics",
+app/crypto/page.tsx:17:// AUDIT 2026-12-27 (H4): the /api/crypto/analytics wire shape. Kept as a
+app/crypto/page.tsx:97:    fetch('/api/crypto/analytics', { cache: 'no-store' })
+components/crypto/CryptoDetailClient.tsx:109:    fetch('/api/crypto/analytics', { cache: 'no-store' })
+components/storybook/AssetModules.tsx:103:/** Only real Fear & Greed observations (alternative.me via /api/crypto/analytics) — never a drawn fake trend. */
+components/storybook/StorybookShell.tsx:8:// /api/history), the fundamentals hook, /api/crypto/analytics, /api/macro/live,
+components/storybook/StorybookShell.tsx:120:    fetch('/api/crypto/analytics', { cache: 'no-store' })
+
+=================== /api/csp-report   (grep key: /api/csp-report)
+lib/http/clientIp.ts:27: * app/api/csp-report (SEC-IP: both took the spoofable FIRST entry until
+next.config.ts:36:// resource) instead of silent, and /api/csp-report still collects the
+next.config.ts:64:  // R8: violations land on /api/csp-report (logged server-side, rate-limited).
+next.config.ts:67:  "report-uri /api/csp-report",
+next.config.ts:73:  { key: 'Reporting-Endpoints', value: 'csp-endpoint="/api/csp-report"' },
+
+=================== /api/fundamentals   (grep key: /api/fundamentals)
+components/stock/PeerComparison.tsx:99:      // Cr"); /api/fundamentals' static fallback now nulls seed market
+components/stock/ShareholdingChart.tsx:47:          `/api/fundamentals?symbol=${encodeURIComponent(symbol)}&type=shareholding`,
+components/stock/WisdomSidebar.tsx:32:  // /api/fundamentals per stock page for values nothing read (a live
+hooks/useFundamentals.ts:6:// server-only. /api/fundamentals serves the labelled static fallback
+hooks/useFundamentals.ts:160:    fetch(`/api/fundamentals?symbol=${encodeURIComponent(symbol)}`)
+hooks/useFundamentals.ts:204:    fetch(`/api/fundamentals?symbol=${encodeURIComponent(symbol)}&type=quarterly`)
+hooks/useFundamentals.ts:237:    fetch(`/api/fundamentals?symbol=${encodeURIComponent(symbol)}&type=shareholding`)
+hooks/useFundamentals.ts:277:    fetch('/api/fundamentals', {
+lib/liveFundamentals.ts:18:  /** Market capitalisation in ₹ crore — the /api/fundamentals contract
+lib/http/clientIp.ts:26: * test/chat.quota.order.test.ts), app/api/fundamentals and
+lib/scoring/index.ts:181:  // H3: live marketCap arrives in ₹ Cr (the /api/fundamentals contract
+components/stock/MetricsPanel.tsx:51:    // live `/api/fundamentals` body for 360ONE is
+components/stock/MetricsPanel.tsx:93:    // H3: live.marketCap is already ₹ Cr (the /api/fundamentals contract
+components/stock/QuarterlyChart.tsx:70:        `/api/fundamentals?symbol=${encodeURIComponent(symbol)}&type=quarterly`,
+components/stock/detail/feedStatus.ts:40:    const res = await fetch(`/api/fundamentals?type=${type}&symbol=${encodeURIComponent(symbol)}`, { signal });
+lib/registry/validateInput.ts:4:// Before this, only /api/fundamentals and /api/ingest/financials validated
+lib/types/sourced.ts:96: * fetched from /api/fundamentals.
+scripts/prodHealthEnvSweep.mjs:12: *   - /api/fundamentals?symbol=RELIANCE (DB/seed fundamentals path)
+scripts/prodHealthEnvSweep.mjs:74:const fund = await getJson("/api/fundamentals?symbol=RELIANCE");
+
+=================== /api/fx/reference   (grep key: /api/fx/reference)
+
+=================== /api/gurus   (grep key: /api/gurus)
+app/crypto/page.tsx:8:import { CRYPTO_GURUS } from '../../lib/gurus/crypto'; // R3: metadata only — verdicts come from /api/gurus
+app/crypto/page.tsx:61:  // SERVER-SIDE (/api/gurus) and served in full to every caller. This page
+app/crypto/page.tsx:72:    fetch('/api/gurus?kind=crypto', { cache: 'no-store' })
+app/commodities/page.tsx:61:  // computed SERVER-SIDE (/api/gurus?kind=commodity); every detail page
+app/commodities/page.tsx:66:    fetch('/api/gurus?kind=commodity', { cache: 'no-store' })
+lib/gurus/crypto.ts:5:// imported exclusively by app/api/gurus/route.ts, which computes the
+components/crypto/CryptoDetailClient.tsx:125:  // /api/gurus (server-computed, the full verdict set for every caller).
+components/crypto/CryptoDetailClient.tsx:140:    fetch(`/api/gurus?kind=crypto&symbol=${encodeURIComponent(asset.symbol)}`, { cache: 'no-store' })
+components/commodities/CommodityDetailClient.tsx:39:import { guruCategory } from '../../lib/gurus/gate'; // R3: verdicts served by /api/gurus
+components/commodities/CommodityDetailClient.tsx:132:  }; // R3 (round 2): guru verdicts come from /api/gurus (server-computed).
+components/commodities/CommodityDetailClient.tsx:146:    fetch(`/api/gurus?kind=commodity&symbol=${encodeURIComponent(commodity.symbol)}`, { cache: 'no-store' })
+components/storybook/StorybookShell.tsx:9:// /api/gurus and /api/news. Missing inputs render honest states (— / not
+components/storybook/StorybookShell.tsx:138:    fetch(`/api/gurus?kind=${asset === 'crypto' ? 'crypto' : 'commodity'}&symbol=${encodeURIComponent(symbol)}`, { cache: 'no-store' })
+lib/gurus/gate.ts:42:/** The gated guru-card shape /api/gurus serves. */
+lib/gurus/commodity.ts:4:// (app/api/gurus/route.ts); this module carries UI chrome.
+scripts/freeAccessInventory.mjs:73:  'app/api/gurus/route.ts': { cat: 'runtime-entitlement', note: 'isPremium() locks crypto/commodity guru verdicts into teasers' },
+scripts/prodReceipt.mjs:75:      scope: "/api/auth/me, /api/chat/personas, /api/chat, /api/rishis/:sym, /api/payment, /api/prices/batch, /api/gurus?kind=crypto|commodity",
+scripts/prodFreeAccessMatrix.mjs:183:// /api/gurus: anonymous full content, no locked
+scripts/prodFreeAccessMatrix.mjs:185:  const r = await api("GET", "/api/gurus?kind=crypto");
+scripts/prodFreeAccessMatrix.mjs:187:  row("access anonymous: /api/gurus every verdict in full (no locked)",
+
+=================== /api/health   (grep key: /api/health)
+app/api/ingest/quotes-warm/route.ts:177:  // quotePath.nonEquityTileSymbols — the SAME derivation /api/health
+app/api/ingest/quotes-warm/route.ts:303:  // /api/health's price signal tracks the REAL freshness mechanism (the
+lib/livePrice.ts:1151:// registry symbol so the /api/health coverage RPC (p_universe = STOCKS
+lib/health/probe.ts:3: * /api/health (N8, round 3).
+lib/db/migrations/011_health_probe.sql:4:-- /api/health previously made TWO service-role queries per request
+lib/db/migrations/011_health_probe.sql:14:-- Callers: /api/health via the service key only (EXECUTE revoked from
+lib/db/migrations/010_rls_hardening.sql:16:-- forged ingestion_log rows keep /api/health "ok" while the real
+lib/quotePath.ts:102: *  warmer sweeps exactly this set, and /api/health's coverage denominator
+lib/quotePath.ts:151: * /api/health's coverage probe counts quotes as fresh by
+lib/quotePath.ts:236:  // one key shape across the single and batch paths, and the /api/health
+lib/health/compute.ts:2: * Pure health computation for /api/health (P0-04).
+lib/health/slo.ts:2: * Freshness SLO constants for /api/health (P0-04).
+lib/health/slo.ts:13: * lastFundamentalsIngestAt were structurally null and /api/health reported
+lib/db/migrations/029_quotes_warm_schedule_pin.sql:23:-- scheduled in-session warming runs, >=90% freshness, /api/health
+lib/db/migrations/022_quote_cache_coverage.sql:4:-- /api/health reports how much of the warmer's sweep the shared quote
+lib/db/migrations/022_quote_cache_coverage.sql:26:-- Callers: /api/health via the service key only (EXECUTE revoked from
+scripts/e4SessionObserver.mjs:9://   - /api/health agreement with the SQL count,
+scripts/e4SessionObserver.mjs:16://   - READ-ONLY: reads /api/version, /api/health, POSTs /api/prices/batch
+scripts/e4SessionObserver.mjs:159:  // 2) /api/health — the agreement surface.
+scripts/e4SessionObserver.mjs:160:  const health = await getJson(`${BASE}/api/health`);
+scripts/e4SessionObserver.mjs:284:      getJson(`${BASE}/api/health`),
+scripts/prodHealthEnvSweep.mjs:6: * Coverage (directive 7): /api/health (status, db, ingest stamps, degraded
+scripts/prodHealthEnvSweep.mjs:36:// 1. /api/health — full record (status, db, ingest stamps, reasons)
+scripts/prodHealthEnvSweep.mjs:37:const health = await getJson("/api/health");
+.github/workflows/ci.yml:318:          for route in / /stocks /screener /stock/BANKBARODA /api/health; do
+
+=================== /api/history/breadth   (grep key: /api/history/breadth)
+app/pulse/page.tsx:382:        const res = await fetch('/api/history/breadth', { cache: 'no-store' });
+
+=================== /api/history   (grep key: /api/history)
+app/api/v1/bars/route.ts:53:    // R6 persistent per-IP rate limit (fails open), like /api/history.
+components/lab/helpers.ts:178:    const u = '/api/history?symbol=' + encodeURIComponent(symbol) + '&tf=' + encodeURIComponent(tf);
+lib/livePrice.ts:350:// R5: moved from app/api/history/route.ts so the input gate
+lib/registry/yahooTicker.ts:4:// app/api/history/route.ts (which now imports it) so /api/v1/bars reuses the
+lib/stockDetail/ohlcv.ts:93:  /** The Yahoo range of the VISIBLE window (mirrors app/api/history/route.ts). */
+app/api/history/breadth/route.ts:5: * Phase 4B: /api/history/breadth
+app/api/history/breadth/route.ts:7: * Calls /api/history which returns { symbol, tf, source, points: [{t,v},...] }
+app/api/history/breadth/route.ts:17:    const url = base + '/api/history?symbol=' + encodeURIComponent(symbol) + '&timeframe=1M';
+app/api/history/breadth/route.ts:62:      throw new Error('All three history fetches returned 0 points. Check /api/history endpoint.');
+app/api/history/breadth/route.ts:140:    console.error('[/api/history/breadth] fetch failed:', err);
+app/pulse/page.tsx:382:        const res = await fetch('/api/history/breadth', { cache: 'no-store' });
+components/commodities/CommodityDetailClient.tsx:778:                    /* C34: /api/history serves this contract in US cents while this
+components/storybook/StorybookShell.tsx:8:// /api/history), the fundamentals hook, /api/crypto/analytics, /api/macro/live,
+hooks/usePriceHistory.ts:35:    fetch(`/api/history?symbol=${encodeURIComponent(symbol)}&tf=${tf}`, {
+lib/bars/yahooBars.ts:11:// (lib/rateLimit, like /api/history).
+lib/storybook/assetConfig.tsx:35: *  EXISTING /api/history path through hooks/usePriceHistory (same ids). */
+lib/storybook/assetConfig.tsx:59:/** The Pro comparative series — ONLY from the existing /api/history data. */
+lib/storybook/assetConfig.tsx:65:  bonds: { label: 'IN 10Y', symbol: 'IN10YS', note: 'US vs IN 10Y — bonds carry no instrument history on /api/history, so this series renders the honest empty state' },
+
+=================== /api/ingest/financials   (grep key: /api/ingest/financials)
+lib/registry/validateInput.ts:4:// Before this, only /api/fundamentals and /api/ingest/financials validated
+
+=================== /api/ingest/fundamentals   (grep key: /api/ingest/fundamentals)
+app/api/ingest/quotes-warm/route.ts:133:  // /api/ingest/fundamentals); the EventBridge warm loop only pings the
+.github/workflows/warm-force.yml:157:            "$BASE/api/ingest/fundamentals") || CODE=000
+lib/screener/liveOverlay.ts:25: * cache: POST /api/ingest/fundamentals advances it by one bounded batch
+.github/workflows/quotes-warm.yml:113:            "$BASE/api/ingest/fundamentals") || CODE=000
+
+=================== /api/ingest/index-strip   (grep key: /api/ingest/index-strip)
+.github/workflows/warm-force.yml:120:            "$BASE/api/ingest/index-strip") || CODE=000
+.github/workflows/quotes-warm.yml:57:            "$BASE/api/ingest/index-strip") || CODE=000
+
+=================== /api/ingest/licence-safe/status   (grep key: /api/ingest/licence-safe/status)
+lib/ingest/researchStatusProbe.ts:5: * observation per feed so /api/ingest/licence-safe/status can report
+scripts/ci/checkFeedFreshness.mjs:4:// Evidence (audit 2026-12-27): `/api/ingest/licence-safe/status` reported
+scripts/ci/checkFeedFreshness.mjs:75:  const url = `${opts.baseUrl.replace(/\/+$/, "")}/api/ingest/licence-safe/status`;
+
+=================== /api/ingest/observations   (grep key: /api/ingest/observations)
+app/api/ingest/snapshot/route.ts:20:  // route (/api/ingest/observations, 13:45 UTC) — combining both jobs blew
+vercel.json:17:      "path": "/api/ingest/observations",
+lib/auth/cron.ts:19: *                          (/api/ingest/snapshot, /api/ingest/observations)
+scripts/phase6Battery.ts:474:  const cronUnauth = await timedFetch(`${BASE_URL}/api/ingest/observations`, { method: "POST" });
+scripts/phase6Battery.ts:476:    routeExists: "verified in repo: app/api/ingest/observations/route.ts (code evidence)",
+scripts/phase6Battery.ts:477:    schedule: "vercel.json crons: /api/ingest/observations @ 45 13 * * 1-5 (code evidence)",
+scripts/phase6Battery.ts:482:    const cronAuth = await timedFetch(`${BASE_URL}/api/ingest/observations`, {
+
+=================== /api/ingest/quotes-warm   (grep key: /api/ingest/quotes-warm)
+lib/db/migrations/030_quotes_warm_minute_pin.sql:42:--   net.http_post('.../api/ingest/quotes-warm?rotate=1&of=15', ...)
+.github/workflows/warm-force.yml:130:          BASE="${BASE_URL%/}/api/ingest/quotes-warm"
+.github/workflows/quotes-warm.yml:69:          BASE="${BASE_URL%/}/api/ingest/quotes-warm"
+.github/workflows/warm-aws-probe.yml:174:              const r = await fetch(BASE + "/api/ingest/quotes-warm?slice=" + SLICE + "&of=6&force=1", {
+.github/workflows/warm-aws-probe.yml:238:                const r = await fetch(BASE + "/api/ingest/quotes-warm?slice=" + k + "&of=6" + FORCE, {
+
+=================== /api/ingest/snapshot   (grep key: /api/ingest/snapshot)
+lib/auth/cron.ts:19: *                          (/api/ingest/snapshot, /api/ingest/observations)
+vercel.json:13:      "path": "/api/ingest/snapshot",
+
+=================== /api/intelligence   (grep key: /api/intelligence)
+lib/intelligence/evidenceMerge.ts:16://   - app/api/intelligence/route.ts (INT-A10 generation evidence)
+lib/intelligence/capabilities.ts:2:// CAPABILITY REGISTRY for /api/intelligence (the ONE intelligence API
+components/screener/IntelligenceDrawer.tsx:90:          `/api/intelligence?capability=thesis&subject=${encodeURIComponent(subject)}`,
+
+=================== /api/macro/live   (grep key: /api/macro/live)
+components/dashboard/HomeMarketCards.tsx:86:          fetch("/api/macro/live", { cache: "no-store" }),
+components/forex/ForexDetailClient.tsx:85:  // pair's currencies, from the licence-safe macro surface (/api/macro/live
+components/forex/ForexDetailClient.tsx:92:    fetch('/api/macro/live')
+lib/ingest/licenceSafeSources.ts:252:  // null on /api/macro/live). Monthly series now carry a 95-day window
+app/pulse/page.tsx:187:  // PR-2: stored licence-safe macro observations (/api/macro/live).
+app/pulse/page.tsx:326:  // licence_safe_observations via /api/macro/live; fail-closed EMPTY).
+app/pulse/page.tsx:331:        const res = await fetch('/api/macro/live', { cache: 'no-store' });
+app/bonds/page.tsx:44:    fetch('/api/macro/live', { cache: 'no-store' })
+components/storybook/StorybookShell.tsx:8:// /api/history), the fundamentals hook, /api/crypto/analytics, /api/macro/live,
+components/storybook/StorybookShell.tsx:129:    fetch('/api/macro/live')
+lib/macro/fredPolicy.ts:5: * P1-9 (live audit 2026-12-28): /api/macro/live served fedFundsPct and
+lib/forex/cip.ts:7: * FRED policy fallback feeding /api/macro/live (FEDFUNDS for USD,
+
+=================== /api/macro/worldbank   (grep key: /api/macro/worldbank)
+app/pulse/page.tsx:181:  // World Bank annual macro reference via /api/macro/worldbank (#527
+app/pulse/page.tsx:313:        const res = await fetch('/api/macro/worldbank', { cache: 'no-store' });
+app/pulse/page.tsx:726:                  fetcher via /api/macro/worldbank; every value carries its
+lib/macro/liveMacro.ts:100: * while `/api/macro/worldbank` answered 700.07 / −0.52 from the same licensed
+
+=================== /api/news   (grep key: /api/news)
+app/page.tsx:170:  // /api/news route serves). Build stays hermetic: no RSS fetch during
+app/news/page.tsx:178:            DEAD CODE — the /api/news item shape carries no `tickers` field
+components/dashboard/p1/TodayCommand.tsx:117: *  aggregation /api/news serves; v88: the page's "News drivers" section (the
+lib/newsApi.ts:2:// Thin client wrapper around /api/news (server-side RSS aggregator).
+lib/newsApi.ts:3:// Do NOT do RSS parsing here — the server handles it via app/api/news/route.ts
+lib/newsApi.ts:63:    const res = await fetch('/api/news?region=ALL', {
+lib/newsApi.ts:84:    const res = await fetch('/api/news?region=' + encodeURIComponent(region), {
+lib/intelligence/newsMatch.ts:5:// any evaluation). A market-level /api/news item is evidence for a
+lib/intelligence/newsMatch.ts:25:/** The minimal structural shape the match consumes (the /api/news item
+lib/intelligence/newsMatch.ts:104:  // (the /api/news dedupe is headline-prefix based; two feeds can still
+lib/intelligence/newsEvidence.ts:9://   2. the items come from /api/news — the ONE fetcher, consumed over
+lib/intelligence/newsEvidence.ts:41:/** The /api/news item shape the match layer consumes — validated at the
+lib/intelligence/newsEvidence.ts:106:    const res = await fetch(`${origin}/api/news`, {
+app/api/chat/route.ts:234:// feed (the ONE /api/news fetcher). Fail-closed: a failed feed arrives
+app/api/intelligence/route.ts:289:    // INT-B1: the ONE news deps pass (matched /api/news items) joins the
+app/pulse/page.tsx:415:          const newsRes = await fetch('/api/news', { signal: AbortSignal.timeout(5000) });
+lib/storybook/storyEvents.ts:3:// (2) dated news records the SAME /api/news aggregation already carries,
+components/storybook/StorybookShell.tsx:9:// /api/gurus and /api/news. Missing inputs render honest states (— / not
+components/storybook/StorybookShell.tsx:150:    // The SAME /api/news aggregation the news page uses (filtering is client-side).
+components/storybook/StorybookShell.tsx:151:    fetch('/api/news')
+scripts/phase-minus-one/news-probe.mjs:1:// Probe: why only 12 .card-sacred in the DOM when /api/news?region=ALL returns 332?
+scripts/phase-minus-one/news-probe.mjs:11:  page.on('response', (r) => { if (r.url().includes('/api/news')) logs.push('RESP ' + r.url() + ' -> ' + r.status()); });
+lib/news/server.ts:6:// app/api/news/route.ts (TODAY-MOVERS, 2026-10-13).
+lib/news/server.ts:9:// feed state the /api/news route serves — a second hand-rolled aggregation
+scripts/phase-minus-one/news-count.mjs:11:    const r = await fetch(BASE + '/api/news');
+
+=================== /api/payment   (grep key: /api/payment)
+app/api/payment/webhook/route.ts:4: * POST /api/payment/webhook — RETIRED (Commit M4, founder decision
+app/api/payment/webhook/route.ts:10: * exists: no orders can be created (POST /api/payment is 410), and there
+scripts/prodFreeAccessMatrix.mjs:194:  const post = await api("POST", "/api/payment", { cookie: sessions.seeker.cookie, body: { tier: "student" } });
+scripts/prodFreeAccessMatrix.mjs:195:  const put = await api("PUT", "/api/payment", { cookie: sessions.seeker.cookie, body: { orderId: "order_x", paymentId: "pay_x", signature: "forged" } });
+scripts/prodFreeAccessMatrix.mjs:196:  const hook = await api("POST", "/api/payment/webhook", { body: { event: "payment.captured", payload: { payment: { entity: { id: "pay_x", order_id: "order_x" } } } } });
+scripts/prodFreeAccessMatrix.mjs:197:  row("payment POST /api/payment -> 410", post.status === 410, { status: post.status, body: post.body });
+scripts/prodFreeAccessMatrix.mjs:198:  row("payment PUT /api/payment (forged verify) -> 410", put.status === 410, { status: put.status });
+scripts/freeAccessInventory.mjs:98:  'app/api/payment/route.ts': { cat: 'payment-surface', note: 'Razorpay order create (POST) + client verify (PUT)' },
+scripts/freeAccessInventory.mjs:99:  'app/api/payment/webhook/route.ts': { cat: 'payment-surface', note: 'Razorpay webhook -> grant_tier_for_payment' },
+scripts/freeAccessInventory.mjs:310:  'payment-surface': 'RETIRE (M4) — /api/payment 410, dead payment UI/code deleted, records/migrations preserved',
+scripts/prodReceipt.mjs:75:      scope: "/api/auth/me, /api/chat/personas, /api/chat, /api/rishis/:sym, /api/payment, /api/prices/batch, /api/gurus?kind=crypto|commodity",
+
+=================== /api/payment/webhook   (grep key: /api/payment/webhook)
+scripts/prodFreeAccessMatrix.mjs:196:  const hook = await api("POST", "/api/payment/webhook", { body: { event: "payment.captured", payload: { payment: { entity: { id: "pay_x", order_id: "order_x" } } } } });
+scripts/freeAccessInventory.mjs:99:  'app/api/payment/webhook/route.ts': { cat: 'payment-surface', note: 'Razorpay webhook -> grant_tier_for_payment' },
+
+=================== /api/portfolio/import/[id]   (grep key: /api/portfolio/import)
+app/api/portfolio/import/[id]/route.ts:8: *   DELETE /api/portfolio/import/[id] -> 200 { ok, deleted } | 401 | 400 | 404
+app/api/portfolio/import/route.ts:11: *   POST /api/portfolio/import { csv, filename? }
+scripts/ci/rls_invariants.sql:454:-- The DELETE /api/portfolio/import/[id] route (B3 follow-up) rides the
+
+=================== /api/portfolio/import   (grep key: /api/portfolio/import)
+app/api/portfolio/import/[id]/route.ts:8: *   DELETE /api/portfolio/import/[id] -> 200 { ok, deleted } | 401 | 400 | 404
+scripts/ci/rls_invariants.sql:454:-- The DELETE /api/portfolio/import/[id] route (B3 follow-up) rides the
+
+=================== /api/portfolio/summary   (grep key: /api/portfolio/summary)
+
+=================== /api/prices/batch   (grep key: /api/prices/batch)
+app/layout.tsx:44:  // ticker used to render zero rows until its client POST /api/prices/batch
+app/api/pulse/currency/route.ts:20: * /api/prices/batch → lib/livePrice.fetchLivePrice. Two previous-close
+app/api/pulse/currency/route.ts:95:        // /api/prices/batch serves /forex with.
+app/api/fundamentals/route.ts:18:// /api/prices/batch (R5/R6) which this route was missing:
+app/api/fundamentals/route.ts:26:const RATE_LIMIT_WINDOW = 60;       // …seconds (matches /api/prices/batch)
+app/api/fundamentals/route.ts:79:  // hard bound — same semantics as /api/prices/batch).
+lib/licensing.ts:367:    note: "FMP free tier is research-only under its terms. Reach (audit 2026-12-27; founder override wired 2026-12-28): served only as a display-only gap-fill — second leg after Twelve Data inside fillMissingQuotes (lib/ingest/liveQuoteFill.ts), behind researchFeedGateEnabled (research-tier serving by default since the 2026-12-28 founder gate lift; ALLOW_RESEARCH_ONLY_FEEDS=false disables), called from /api/prices and /api/prices/batch. applyKeyedGapFills refuses to touch a symbol that already has a finite positive price; filled rows keep FMP attribution and observation instant and are tagged RESEARCH; `derived` stays unlicensed so no score, verdict, ranking or filter may be computed from it; nothing is stored; publicSurface false excludes it from licensed-only surfaces. Letter-grade terms are still unarchived (C34) — the founder's declaration that the product may use this key is recorded in docs/PROVIDERS-LIVE-WIRING-2026-12-27.md, not in this row.",
+lib/health/measurement.ts:9://   Path 2 (batch):   /api/prices/batch -> fetchBulkPricesForSymbols ->
+lib/health/measurement.ts:80:  endpoint: "/api/prices" | "/api/prices/batch" | "/api/crypto/analytics";
+lib/health/measurement.ts:89:  endpoint: "/api/prices" | "/api/prices/batch" | "/api/crypto/analytics";
+lib/health/measurement.ts:191:  endpoint: "/api/prices" | "/api/prices/batch" | "/api/crypto/analytics",
+lib/health/measurement.ts:270:  endpoint: "/api/prices" | "/api/prices/batch" | "/api/crypto/analytics",
+lib/db/migrations/017_quote_cache_claim_and_volume.sql:5:-- surface for /api/prices and /api/prices/batch:
+components/secondary/DiversificationShield.tsx:7:// the page's existing quote hook (useLivePrices → /api/prices/batch) actually
+components/stock/LivePriceWidget.tsx:124:      const res = await fetch('/api/prices/batch', {
+scripts/priceLatencyAttribution.mjs:113:const b = await timedFetch(`${BASE}/api/prices/batch`, {
+scripts/priceLatencyProbe.mjs:9: *   - the /api/prices/batch wire as it happens: per response, the symbol
+scripts/priceLatencyProbe.mjs:36:  if (!res.url().includes("/api/prices/batch")) return;
+hooks/useLivePrices.ts:84:/** The /api/prices/batch response entry: either an observation or an
+hooks/useLivePrices.ts:196:  const response = await fetch('/api/prices/batch', {
+scripts/prodPriceProvenanceSweep.mjs:79:const batchRes = await fetch(BASE + "/api/prices/batch", {
+scripts/load/api.js:5: * (PROPOSED: < 800 ms for /api/prices/batch at 50 rps); rate limiter
+scripts/load/api.js:14: *    (its documented failure direction) and /api/prices/batch exercises the
+scripts/load/api.js:53:    // 2) the roadmap's named probe: /api/prices/batch at 50 rps.
+scripts/load/api.js:80:  const res = http.post(`${TARGET}/api/prices/batch`, BATCH_SYMBOLS, {
+
+=================== /api/prices   (grep key: /api/prices)
+app/layout.tsx:44:  // ticker used to render zero rows until its client POST /api/prices/batch
+app/api/prices/batch/route.ts:53:    const appReqId = recordAppRequest('/api/prices/batch', { symbols: symbols.length });
+app/api/prices/batch/route.ts:87:        recordServe('/api/prices/batch', serveKind(prices[sym].status), 1);
+app/api/prices/batch/route.ts:92:        recordServe('/api/prices/batch', 'unavailable', 1);
+app/api/prices/batch/route.ts:106:          recordServe('/api/prices/batch', serveKind(r.value.status), 1);
+app/api/prices/batch/route.ts:112:          recordServe('/api/prices/batch', 'unavailable', 1);
+app/api/prices/batch/route.ts:124:        recordServe('/api/prices/batch', 'unavailable', 1);
+app/api/prices/batch/route.ts:128:    // Same NSE-session overlay as /api/prices so /stock/[symbol] and /
+app/api/prices/batch/route.ts:172:    // fills remaining holes from the same keyed chain as /api/prices.
+app/api/prices/batch/route.ts:187:      `[/api/prices/batch] ${Object.keys(prices).length}/${symbols.length} in ${ms}ms ` +
+app/api/prices/batch/route.ts:226:    console.error('[/api/prices/batch] error:', error);
+app/api/pulse/currency/route.ts:20: * /api/prices/batch → lib/livePrice.fetchLivePrice. Two previous-close
+app/api/pulse/currency/route.ts:95:        // /api/prices/batch serves /forex with.
+app/api/fundamentals/route.ts:18:// /api/prices/batch (R5/R6) which this route was missing:
+app/api/fundamentals/route.ts:26:const RATE_LIMIT_WINDOW = 60;       // …seconds (matches /api/prices/batch)
+app/api/fundamentals/route.ts:79:  // hard bound — same semantics as /api/prices/batch).
+lib/licensing.ts:364:    cadence: "per-request gap-fill in /api/prices (after Twelve Data) — only for a symbol with no price at all",
+lib/licensing.ts:367:    note: "FMP free tier is research-only under its terms. Reach (audit 2026-12-27; founder override wired 2026-12-28): served only as a display-only gap-fill — second leg after Twelve Data inside fillMissingQuotes (lib/ingest/liveQuoteFill.ts), behind researchFeedGateEnabled (research-tier serving by default since the 2026-12-28 founder gate lift; ALLOW_RESEARCH_ONLY_FEEDS=false disables), called from /api/prices and /api/prices/batch. applyKeyedGapFills refuses to touch a symbol that already has a finite positive price; filled rows keep FMP attribution and observation instant and are tagged RESEARCH; `derived` stays unlicensed so no score, verdict, ranking or filter may be computed from it; nothing is stored; publicSurface false excludes it from licensed-only surfaces. Letter-grade terms are still unarchived (C34) — the founder's declaration that the product may use this key is recorded in docs/PROVIDERS-LIVE-WIRING-2026-12-27.md, not in this row.",
+lib/registry/cryptoSymbols.ts:4: * These are the symbols /api/prices has always served for crypto
+lib/registry/cryptoSymbols.ts:9: * is these 15 — ingesting the full served set keeps /api/prices
+app/api/stock/[symbol]/route.ts:56:  // /api/prices and the stock page's quote path. seedStatus declares
+app/pulse/page.tsx:256:        const res = await fetch('/api/prices', { cache: 'no-store' });
+app/pulse/page.tsx:364:        const res = await fetch('/api/prices?symbols=US3MTB,US2Y,US5Y,US10Y,US30Y,IN10YS', { cache: 'no-store' });
+lib/pulse/yieldCurve.ts:3: * quote surface (/api/prices → quote_cache / FRED), v8.1 §4.C "Yield curve"
+app/stock/[symbol]/page.tsx:72://   - the client hook still refreshes on mount (its /api/prices call is
+
+=================== /api/probe/ai-loop   (grep key: /api/probe/ai-loop)
+lib/ai/router.ts:98:   *  /api/probe/ai-loop route; the chat route never sets it. */
+scripts/prodGroundedCanary.mjs:28: * secret-gated /api/probe/ai-loop) is the permanent regression surface;
+scripts/prodDeterministicAiGate.mjs:5: * Hits the secret-gated production route /api/probe/ai-loop, which drives
+scripts/prodDeterministicAiGate.mjs:65:    deterministicBy: "seeded first tool call via secret-gated /api/probe/ai-loop — every downstream stage is the real production path",
+scripts/prodDeterministicAiGate.mjs:79:  const resp = await fetch(`${BASE}/api/probe/ai-loop?mode=${mode}`, {
+
+=================== /api/pulse/blocks   (grep key: /api/pulse/blocks)
+app/pulse/page.tsx:348:        const res = await fetch('/api/pulse/blocks', { cache: 'no-store' });
+
+=================== /api/pulse/breadth   (grep key: /api/pulse/breadth)
+components/pulse/SectorBars.tsx:5: * observations from /api/pulse/breadth). A missing change renders "—"
+components/dashboard/HomeMarketCards.tsx:87:          fetch("/api/pulse/breadth", { cache: "no-store" }),
+lib/pulse/marketMood.ts:50: * The shared selector: the Market Mood of a `/api/pulse/breadth` payload.
+lib/pulse/rrg.ts:10: * (/api/pulse/breadth — real observations) is a one-session proxy:
+lib/movers/nse.ts:33:// deployed /api/pulse/breadth already reaches from Vercel's egress
+app/pulse/page.tsx:272:        const res = await fetch('/api/pulse/breadth', { cache: 'no-store' });
+lib/pulse/registry.ts:87:    inputs: ["NSE sector indices (/api/pulse/breadth)", "NIFTY 50"],
+lib/pulse/registry.ts:88:    source: "NSE allIndices via /api/pulse/breadth",
+
+=================== /api/pulse/currency   (grep key: /api/pulse/currency)
+app/pulse/page.tsx:288:        const res = await fetch('/api/pulse/currency', { cache: 'no-store' });
+
+=================== /api/rishis/[symbol]   (grep key: /api/rishis)
+app/api/stock/[symbol]/route.ts:14: * GET /api/rishis/[symbol]).
+app/api/screener/query/route.ts:30: * /api/rishis/[symbol] route.
+components/lab/CompareTab.tsx:9:// GET /api/rishis/[symbol] — the engine never ships in the bundle.
+components/lab/CompareTab.tsx:260:          const res = await fetch(`/api/rishis/${encodeURIComponent(sym)}`, { cache: 'no-store' });
+components/screener/ScreenerClient.tsx:7:// tier-gated /api/rishis/[symbol] route.
+lib/scoring/slimIndex.ts:28://     GET /api/rishis/[symbol] (authenticated client upgrades).
+lib/scoring/slimIndex.ts:153:// module AND by /stock/[symbol] and /api/rishis/[symbol], so the table
+lib/screener/overlayVerdict.ts:9: * /stock/[symbol] and /api/rishis/[symbol] scored the raw SEED record — the
+components/lab/IntelligenceTab.tsx:9:// holding's verdicts to the FULL set through GET /api/rishis/[symbol] —
+components/lab/IntelligenceTab.tsx:59:          const res = await fetch(`/api/rishis/${encodeURIComponent(h.symbol)}`, { cache: 'no-store' });
+components/secondary/ConvictionDuel.tsx:6:// route GET /api/rishis/[symbol] (the same upgrade the Intelligence tab
+components/secondary/ConvictionDuel.tsx:32:          const res = await fetch(`/api/rishis/${encodeURIComponent(sym)}`, { cache: 'no-store' });
+scripts/prodFreeAccessMatrix.mjs:175:// /api/rishis/[symbol]: FULL verdict set for every session
+scripts/prodFreeAccessMatrix.mjs:177:  const r = await api("GET", "/api/rishis/RELIANCE", { cookie: sessions[tier].cookie });
+scripts/prodFreeAccessMatrix.mjs:178:  row(`access ${tier}: /api/rishis/RELIANCE full verdict set`,
+scripts/prodFreeAccessMatrix.mjs:232:  const r = await api("GET", "/api/rishis/RELIANCE");
+scripts/prodFreeAccessMatrix.mjs:233:  row("access anonymous: /api/rishis/RELIANCE full verdict set (Portfolio Lab without sign-in)",
+scripts/prodReceipt.mjs:75:      scope: "/api/auth/me, /api/chat/personas, /api/chat, /api/rishis/:sym, /api/payment, /api/prices/batch, /api/gurus?kind=crypto|commodity",
+scripts/prodReceipt.mjs:85:      scope: "Commit M §17 + Commit N1: legacy seeker/student/disciple DB rows × ANONYMOUS rows (chat 200, personas roster, /api/rishis full set, /lab page) × /api/auth/me × payment 410s × /pricing honesty × chat with previously-gated personas × forged client tier × tool-loop execution × deployment identity",
+components/stock/KnowledgeGraphView.tsx:10:// graph via RSC props; tier-aware graph via /api/rishis/[symbol] for paid
+components/stock/KnowledgeGraphView.tsx:334:  // through /api/rishis/[symbol]).
+lib/scoring/index.ts:344: * consultant's finding on /api/rishis/TCS: no consensus, yet
+scripts/freeAccessInventory.mjs:74:  'app/api/rishis/[symbol]/route.ts': { cat: 'runtime-entitlement', note: 'verdict slice by TIER_CONFIG[user.tier].rishisVisible' },
+scripts/freeAccessInventory.mjs:148:  'test/rishis.route.test.ts': { cat: 'test', note: 'tier-slice expectations for /api/rishis/[symbol] — updated' },
+
+=================== /api/runtime/status   (grep key: /api/runtime/status)
+app/rishis/RishisClient.tsx:57:    fetch("/api/runtime/status", { cache: "no-store" })
+
+=================== /api/screener/export   (grep key: /api/screener/export)
+components/screener/ScreenerQueryBar.tsx:247:              href={`/api/screener/export?q=${encodeURIComponent(active)}`}
+
+=================== /api/screener/query   (grep key: /api/screener/query)
+app/stocks/page.tsx:130:  // from /api/screener/query arrive as on-demand JSON (a superset of this
+components/screener/ScreenerQueryBar.tsx:108:      const res = await fetch('/api/screener/query', {
+
+=================== /api/screens/[id]   (grep key: /api/screens)
+app/api/screens/[id]/route.ts:9: *   PUT    /api/screens/[id] {name?, q?} -> 200 { ok, screen } | 400 | 401 | 404
+app/api/screens/[id]/route.ts:10: *   DELETE /api/screens/[id]             -> 200 { ok } | 401 | 404
+app/api/screens/route.ts:14: *   GET  /api/screens            -> { ok, screens: [...] }
+app/api/screens/route.ts:15: *   POST /api/screens {name, q}  -> 201 { ok, screen } | 400 | 401
+app/api/portfolio/import/[id]/route.ts:16: * information boundary as /api/screens/[id]). Deleting the import row
+components/screener/ScreenerQueryBar.tsx:67:  // used to GET /api/screens on every mount and read its 401 as "signed
+components/screener/ScreenerQueryBar.tsx:79:      const res = await fetch('/api/screens');
+components/screener/ScreenerQueryBar.tsx:156:      const res = await fetch('/api/screens', {
+components/screener/ScreenerQueryBar.tsx:176:      await fetch(`/api/screens/${id}`, { method: 'DELETE' });
+
+=================== /api/screens   (grep key: /api/screens)
+app/api/portfolio/import/[id]/route.ts:16: * information boundary as /api/screens/[id]). Deleting the import row
+components/screener/ScreenerQueryBar.tsx:67:  // used to GET /api/screens on every mount and read its 401 as "signed
+components/screener/ScreenerQueryBar.tsx:79:      const res = await fetch('/api/screens');
+components/screener/ScreenerQueryBar.tsx:156:      const res = await fetch('/api/screens', {
+components/screener/ScreenerQueryBar.tsx:176:      await fetch(`/api/screens/${id}`, { method: 'DELETE' });
+app/api/screens/[id]/route.ts:9: *   PUT    /api/screens/[id] {name?, q?} -> 200 { ok, screen } | 400 | 401 | 404
+app/api/screens/[id]/route.ts:10: *   DELETE /api/screens/[id]             -> 200 { ok } | 401 | 404
+
+=================== /api/search   (grep key: /api/search)
+components/ui/GlobalSearchBar.tsx:86:        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&limit=8`, {
+scripts/prodSearchProbe.mjs:37:    const res = await fetch(`${BASE}/api/search?q=${encodeURIComponent(c.q)}`, { signal: AbortSignal.timeout(20000) });
+scripts/prodHealthEnvSweep.mjs:13: *   - /api/search?q=RELIA          (canonical registry search)
+scripts/prodHealthEnvSweep.mjs:83:const search = await getJson("/api/search?q=RELIA");
+
+=================== /api/stock-detail/[symbol]   (grep key: /api/stock-detail)
+app/api/stock-detail/[symbol]/route.ts:1:// app/api/stock-detail/[symbol]/route.ts — v88 stock-detail contract.
+app/api/stock-detail/[symbol]/route.ts:3://   GET /api/stock-detail/<SYMBOL>?tf=<TIMEFRAMES>
+app/api/stock-detail/[symbol]/route.ts:55:      console.warn(`[/api/stock-detail] rejected request: ${parsed.error} (len ${raw.length})`);
+app/api/stock-detail/[symbol]/route.ts:75:    console.error("[/api/stock-detail] failed:", error);
+app/api/commodity-detail/[symbol]/route.ts:23:// shape as the sibling /api/stock-detail route.
+app/stock/[symbol]/page.tsx:357:          StockDetailWorkspace fed by the symbol bundle (/api/stock-detail), as
+lib/stockDetail/bundle.ts:3:// ONE symbol-scoped bundle for GET /api/stock-detail/<SYMBOL>?tf=<TIMEFRAMES>:
+lib/stockDetail/clientBundle.ts:69:    response = await fetcher(`/api/stock-detail/${encodeURIComponent(symbol)}?tf=${timeframe}`, {
+
+=================== /api/stock/[symbol]   (grep key: /api/stock)
+app/chat/page.tsx:4:// GET /api/stock/[symbol]. No dataset, no engine in the bundle.
+components/chat/ChatClient.tsx:5:// GET /api/stock/[symbol] (the seed dataset is server-only now).
+components/chat/ChatClient.tsx:49:    fetch(`/api/stock/${encodeURIComponent(selectedSymbol)}`)
+lib/scoring/slimIndex.ts:30://     /stock/[symbol] or GET /api/stock/[symbol].
+
+=================== /api/technical   (grep key: /api/technical)
+hooks/useTechnicalData.ts:35:      const res = await fetch(`/api/technical?symbol=${encodeURIComponent(sym)}`, { cache: "no-store" });
+lib/stockDetail/ohlcv.ts:6:// (lib/bars/yahooBars.ts, app/api/technical/route.ts): query1 chart
+
+=================== /api/v1/bars   (grep key: /api/v1/bars)
+app/api/history/route.ts:69:// mapping, shared with /api/v1/bars) — this route imports it.
+lib/registry/yahooTicker.ts:4:// app/api/history/route.ts (which now imports it) so /api/v1/bars reuses the
+lib/bars/types.ts:1:// lib/bars/types.ts — P3-BARS-REPLAY: the /api/v1/bars wire contract.
+components/replay/BarReplayPanel.tsx:80:  const res = await fetch(`/api/v1/bars?${params.toString()}`, { signal });
+lib/bars/params.ts:1:// lib/bars/params.ts — P3-BARS-REPLAY: the /api/v1/bars query trust boundary (zod).
+
+=================== /api/version   (grep key: /api/version)
+scripts/prodAnonymousChatProbe.mjs:15: *  5. /api/version binding → the exact deployed SHA.
+scripts/prodAnonymousChatProbe.mjs:93:  const resp = await fetch(BASE + "/api/version", { signal: AbortSignal.timeout(30_000) });
+scripts/prodGreenblattProbe.mjs:26:const v = await fetch(`${BASE}/api/version`, { signal: AbortSignal.timeout(20000) }).then(r => r.json()).catch(() => ({}));
+scripts/prodR912RegistryProof.mjs:34: * The artifact is bound to /api/version.
+scripts/prodR912RegistryProof.mjs:144:const version = await getJson("/api/version");
+scripts/prodR912RegistryProof.mjs:145:console.log(`bound to /api/version: ${JSON.stringify(version.body)} (HTTP ${version.status})`);
+scripts/prodR912RegistryProof.mjs:147:  console.error("unreachable: /api/version did not return 200");
+scripts/prodFreeAccessMatrix.mjs:21: *   Identity:  git SHA = Vercel deployment = /api/version = probe SHA
+scripts/prodFreeAccessMatrix.mjs:127:const version = await api("GET", "/api/version");
+scripts/prodFreeAccessMatrix.mjs:135:row("identity /api/version", version.status === 200 && (!EXPECTED_SHA || version.body?.sha === EXPECTED_SHA),
+scripts/prodGroundedCanary.mjs:113:const vResp = await fetch(BASE + "/api/version", { signal: AbortSignal.timeout(30_000) });
+scripts/prodGroundedCanary.mjs:118:  `GET /api/version -> ${vResp.status} sha=${version.sha}${EXPECTED_SHA ? ` (expected ${EXPECTED_SHA})` : ""}`);
+scripts/prodDeterministicAiGate.mjs:91:const vResp = await fetch(BASE + "/api/version", { signal: AbortSignal.timeout(30_000) });
+scripts/prodDeterministicAiGate.mjs:96:  `GET /api/version -> ${vResp.status} sha=${version.sha}${EXPECTED_SHA ? ` (expected ${EXPECTED_SHA})` : ""}`);
+scripts/prodPriceProvenanceSweep.mjs:72:const version = await getJson("/api/version");
+scripts/prodPriceProvenanceSweep.mjs:73:console.log(`bound to /api/version: ${JSON.stringify(version.body)} (HTTP ${version.status})`);
+scripts/aiMultiToolProbe.mjs:46:  const r = await fetch(`${BASE}/api/version`);
+scripts/aiMultiToolProbe.mjs:68:console.log(`bound to /api/version: ${sha}`);
+scripts/aiLatencyBattery.mjs:16: * Every result is bound to /api/version and records the exact
+scripts/aiLatencyBattery.mjs:478:const version = await getJson("/api/version");
+scripts/aiLatencyBattery.mjs:479:console.log(`bound to /api/version: ${JSON.stringify(version.body)} (HTTP ${version.status})`);
+scripts/ci/withCleanServer.mjs:25://   [clean-server] 5. health-check the --health path (default /api/version)
+scripts/ci/withCleanServer.mjs:31://   node scripts/ci/withCleanServer.mjs [--port 3000] [--health /api/version]
+scripts/ci/withCleanServer.mjs:327:  let healthPath = "/api/version";
+scripts/ci/postDeploySmoke.mjs:36://   version   — /api/version serves JSON carrying a 40-hex sha; with
+

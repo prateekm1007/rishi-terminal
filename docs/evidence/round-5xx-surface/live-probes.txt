@@ -1,0 +1,46 @@
+# live-probes.txt — read-only GETs against production, recorded verbatim
+# generated 2026-12-31T05:14:41Z · base https://rishi-terminal.vercel.app · no auth, no secrets
+
+$ curl -s $BASE/api/version
+{"sha":"3739548ace2893eaa3772b046ef3988830eea0e5","shaSource":"VERCEL_GIT_COMMIT_SHA","host":"vercel","now":"2026-12-31T05:14:42.109Z","node":"v24.24.0"}
+
+$ curl -s -o /dev/null -D - -w 'status=%{http_code} t=%{time_total}s\n' $BASE/api/screens   # headers filtered to status + cache-control
+HTTP/2 401 
+cache-control: public, max-age=0, must-revalidate
+status=401 t=0.399352s
+probe_time_utc=2026-12-31T05:14:42Z
+
+$ curl -s -o /dev/null -D - -w 'status=%{http_code} t=%{time_total}s\n' $BASE/api/commodity-detail/ZINC   # headers filtered to status + cache-control
+HTTP/2 503 
+cache-control: no-store
+status=503 t=0.534994s
+probe_time_utc=2026-12-31T05:14:43Z
+
+$ curl -s -o /dev/null -D - -w 'status=%{http_code} t=%{time_total}s\n' $BASE/api/commodity-detail/COTTON   # headers filtered to status + cache-control
+HTTP/2 503 
+cache-control: no-store
+status=503 t=0.607089s
+probe_time_utc=2026-12-31T05:14:43Z
+
+$ curl -s -o /dev/null -D - -w 'status=%{http_code} t=%{time_total}s\n' $BASE/api/health   # headers filtered to status + cache-control
+HTTP/2 200 
+cache-control: no-store, max-age=0
+status=200 t=0.315427s
+probe_time_utc=2026-12-31T05:14:44Z
+
+$ curl -s -o /dev/null -D - -w 'status=%{http_code} t=%{time_total}s\n' $BASE/api/history/breadth   # headers filtered to status + cache-control
+HTTP/2 200 
+cache-control: public
+status=200 t=0.087019s
+probe_time_utc=2026-12-31T05:14:44Z
+
+$ curl -s -o /dev/null -D - -w 'status=%{http_code} t=%{time_total}s\n' $BASE/api/pulse/breadth   # headers filtered to status + cache-control
+HTTP/2 200 
+cache-control: public
+status=200 t=0.432014s
+probe_time_utc=2026-12-31T05:14:44Z
+
+$ for s in ZINC COTTON: curl -s $BASE/api/commodity-detail/$s | python3 -c "print(quote.status, quote.unavailable_reason, price_series.unavailable_reason)"
+ZINC quote.status= UNAVAILABLE | quote.unavailable_reason= 'yahoo chart payload malformed' | price_series.unavailable_reason= 'yahoo chart payload malformed' | generated_at= 2026-12-31T05:14:45.072Z
+COTTON quote.status= UNAVAILABLE | quote.unavailable_reason= 'yahoo chart payload malformed' | price_series.unavailable_reason= 'yahoo chart payload malformed' | generated_at= 2026-12-31T05:14:45.767Z
+probe_time_utc=2026-12-31T05:14:45Z

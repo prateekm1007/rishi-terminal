@@ -63,6 +63,8 @@ const EXEMPTED_SURFACES: Record<string, string> = {
     "rendered on /stock/[symbol] under the StockPageClient page-level banner; every value additionally renders through <DataValue> with per-field provenance",
   "components/stock/detail/ResearchEvidence.tsx":
     "v8.8 evidence drawer: its rows restate the resolved metrics and verdicts that the Fundamentals and Rishi Wisdom sections already show on /stock/[symbol] under the StockPageClient page-level banner",
+  "components/stock/detail/evidenceState.ts":
+    "evidence honesty (2026-12-31): a pure classifier with no JSX — it maps resolved field provenance, data quality and feed status to the registry states; its faces are rendered only by ResearchEvidence and the Evidence & Filings index on /stock/[symbol], under the StockPageClient page-level banner",
   "components/score/RishiScoreDual.tsx":
     "renders the QVPS panel on /stock/[symbol] under the StockPageClient page-level banner",
   "components/stock/KnowledgeGraphView.tsx":

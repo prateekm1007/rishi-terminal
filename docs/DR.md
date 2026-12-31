@@ -99,6 +99,27 @@ drilled and timed (`scripts/drill/rollbackDrill.mjs`, evidence in
    *Drill status: NOT DRILLED as a rollback on production (C40 drill
    pending — the procedure is derived from the deploy workflow's own
    trigger, tag and update logic, not from an executed rollback).*
+
+   **The deploy job now verifies the rollout and fails on rollback** (task
+   deploy-rollout-stability, 2026-12-31 — the lift condition of the auditor's
+   HOLD on #695). `deploy-aws-ecs` no longer reports success when the service
+   update is merely accepted: its last step runs `scripts/ci/deployVerify.mjs`,
+   which polls `/api/version` until the pushed SHA is served (3 consecutive
+   polls within 600 s), holds it for 900 s (the `ECS_ROLLOUT_STABLE_SECONDS`
+   repository variable; unset → 900), and then decides. Exit 1 `ROLLBACK
+   DETECTED`: the service reverted from the pushed release — start this
+   procedure; the log carries both SHAs and the timestamps. Exit 2 `ROLLOUT
+   NOT SERVED`: the release never came up within 600 s (the logged last served
+   SHA says what did). Exit 3 `ORIGIN UNREACHABLE`: three consecutive polls were
+   unverified (non-200, timeout, unparseable body) — an unverified poll is never
+   counted as a rollback. Exit 0 `ROLLOUT STABLE`: served and held for the
+   whole window; any other non-zero code (4 internal, 64 usage) also fails the
+   job. The job reports success only once the stable window has elapsed, so a
+   green `deploy-aws-ecs` run now means the release was served and stayed
+   served — this closes the "green run is not proof of live" gap in step 1 for
+   deploys made after this change. The 900 s window is an assumption until the
+   Express Mode alarm evaluation window is confirmed from AWS evidence; tune
+   the variable rather than editing the workflow.
 3. **Restore the data tier — only what exists today.** With
    `pitr_enabled: false` on the free plan there is **no point-in-time
    target**, and per the Supabase documentation quoted above **no

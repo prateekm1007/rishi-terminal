@@ -1,0 +1,285 @@
+# RED — fail-first (C5), task deploy-rollout-stability.
+# Captured with the FINAL test/deployVerify.test.ts against the BASE of this branch (origin/main at capture time):
+#   HEAD                      3b8de957f59308dea4716a16c640f80f4bf94c34 (= origin/main 3b8de957f59308dea4716a16c640f80f4bf94c34, the merge of #695)
+#   scripts/ci/deployVerify.mjs  absent (`ls` -> "No such file or directory")
+#   .github/workflows/deploy-aws-ecs.yml  base blob (`grep -c "Verify rollout"` -> 0)
+#   docs/DR.md               base blob (`grep -c deploy-rollout-stability` -> 0)
+# Syntax precheck (so the RED is assertions, not a parse error): TypeScript parse diagnostics on the test file -> clean, exit 0
+# The implementation and the two tracked files were set aside for this capture and restored afterwards (green.txt is the same command on the final tree).
+
+$ npx vitest run test/deployVerify.test.ts test/workflows.shape.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-deploy-verify
+
+ ❯ test/deployVerify.test.ts (38 tests | 10 failed | 26 skipped) 172ms
+   ❯ (i) deploy-aws-ecs workflow shape — the verify step (7)
+     × runs scripts/ci/deployVerify.mjs with --sha bound to the pushed SHA, directly after the update-service step, as the last step 8ms
+     × bites: a verify step placed BEFORE the update-service step is rejected 1ms
+     × bites: --sha bound to anything but the pushed SHA is rejected 1ms
+     × bites: a hard-coded stable window (hold not tunable / disabled) is rejected 1ms
+     × bites: a second deployVerify step in the job is rejected 3ms
+   ❯ (iii) the gate bites end to end — real CLI, local /api/version server (5)
+     × flip: expected sha for a few polls, then the old sha → exit 1 ROLLBACK DETECTED 33ms
+     × stable: exit 0 ROLLOUT STABLE 28ms
+     × never: exit 2 ROLLOUT NOT SERVED with the sha that was served 27ms
+     × unreachable: exit 3 ORIGIN UNREACHABLE after three unverified polls 30ms
+     × usage: a bad --sha fails with exit 64 before any request 27ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/deployVerify.test.ts > (ii) decision logic — injected polls, fake clock
+Error: Cannot find module '/scripts/ci/deployVerify.mjs' imported from /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-deploy-verify/test/deployVerify.test.ts
+ ❯ test/deployVerify.test.ts:257:10
+    255| describe("(ii) decision logic — injected polls, fake clock", () => {
+    256|   beforeAll(async () => {
+    257|     dv = await import("../scripts/ci/deployVerify.mjs");
+       |          ^
+    258|   });
+    259|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/deployVerify.test.ts > (i) deploy-aws-ecs workflow shape — the verify step > runs scripts/ci/deployVerify.mjs with --sha bound to the pushed SHA, directly after the update-service step, as the last step
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "no step named \"Verify rollout (wait for the rollout; hold the canary and alarm window; fail on rollback)\" — the deploy job reports success without waiting for the rollout",
++ ]
+
+ ❯ test/deployVerify.test.ts:143:40
+    141|
+    142|   it("runs scripts/ci/deployVerify.mjs with --sha bound to the pushed …
+    143|     expect(rolloutVerifyPins(REAL_WF)).toEqual([]);
+       |                                        ^
+    144|   });
+    145|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  test/deployVerify.test.ts > (i) deploy-aws-ecs workflow shape — the verify step > bites: a verify step placed BEFORE the update-service step is rejected
+AssertionError: expected -1 to be greater than -1
+ ❯ test/deployVerify.test.ts:156:17
+    154|     const names = headers.map((h) => h.name);
+    155|     const idx = names.indexOf(VERIFY_STEP);
+    156|     expect(idx).toBeGreaterThan(-1); // precondition: the step exists
+       |                 ^
+    157|     const updateAt = headers[idx - 1].at;
+    158|     const verifyBlock = REAL_WF.slice(headers[idx].at);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  test/deployVerify.test.ts > (i) deploy-aws-ecs workflow shape — the verify step > bites: --sha bound to anything but the pushed SHA is rejected
+AssertionError: expected '# Auto-deploy rishi-terminal to Amazo…' not to be '# Auto-deploy rishi-terminal to Amazo…' // Object.is equality
+ ❯ test/deployVerify.test.ts:167:25
+    165|   it("bites: --sha bound to anything but the pushed SHA is rejected", …
+    166|     const unbound = REAL_WF.replace('--sha "$GITHUB_SHA"', '--sha "mai…
+    167|     expect(unbound).not.toBe(REAL_WF);
+       |                         ^
+    168|     expect(rolloutVerifyPins(unbound).some((e) => e.includes("run must…
+    169|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  test/deployVerify.test.ts > (i) deploy-aws-ecs workflow shape — the verify step > bites: a hard-coded stable window (hold not tunable / disabled) is rejected
+AssertionError: expected '# Auto-deploy rishi-terminal to Amazo…' not to be '# Auto-deploy rishi-terminal to Amazo…' // Object.is equality
+ ❯ test/deployVerify.test.ts:173:24
+    171|   it("bites: a hard-coded stable window (hold not tunable / disabled) …
+    172|     const pinned = REAL_WF.replace(ENV_PIN, "STABLE_SECONDS: '0'");
+    173|     expect(pinned).not.toBe(REAL_WF);
+       |                        ^
+    174|     expect(rolloutVerifyPins(pinned).some((e) => e.includes("env must …
+    175|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  test/deployVerify.test.ts > (i) deploy-aws-ecs workflow shape — the verify step > bites: a second deployVerify step in the job is rejected
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/deployVerify.test.ts:179:84
+    177|   it("bites: a second deployVerify step in the job is rejected", () =>…
+    178|     const doubled = REAL_WF + REAL_WF.slice(REAL_WF.indexOf("      - n…
+    179|     expect(rolloutVerifyPins(doubled).some((e) => e.includes("exactly …
+       |                                                                                    ^
+    180|   });
+    181| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > flip: expected sha for a few polls, then the old sha → exit 1 ROLLBACK DETECTED
+AssertionError: expected '' to contain 'ROLLBACK DETECTED'
+
+- Expected
++ Received
+
+- ROLLBACK DETECTED
+
+ ❯ test/deployVerify.test.ts:659:22
+    657|     // its contract (0/1/2/3/64) must not be read back from the module.
+    658|     expect(r.status, out).toBe(1);
+    659|     expect(r.stdout).toContain("ROLLBACK DETECTED");
+       |                      ^
+    660|     expect(r.stdout).toContain(NEW_SHA);
+    661|     expect(r.stdout).toContain(OLD_SHA);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > stable: exit 0 ROLLOUT STABLE
+AssertionError: 
+-- stderr --
+node:internal/modules/cjs/loader:1580
+  throw err;
+  ^
+
+Error: Cannot find module '/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-deploy-verify/scripts/ci/deployVerify.mjs'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    at Module._load (node:internal/modules/cjs/loader:1343:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v24.24.0
+: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ test/deployVerify.test.ts:681:27
+    679|     const r = await runCli(s.port);
+    680|     const out = `${r.stdout}\n-- stderr --\n${r.stderr}`;
+    681|     expect(r.status, out).toBe(0);
+       |                           ^
+    682|     expect(r.stdout).toContain("ROLLOUT STABLE");
+    683|     expect(r.stdout).not.toContain("ROLLBACK");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > never: exit 2 ROLLOUT NOT SERVED with the sha that was served
+AssertionError: 
+-- stderr --
+node:internal/modules/cjs/loader:1580
+  throw err;
+  ^
+
+Error: Cannot find module '/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-deploy-verify/scripts/ci/deployVerify.mjs'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    at Module._load (node:internal/modules/cjs/loader:1343:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v24.24.0
+: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ test/deployVerify.test.ts:695:27
+    693|     const r = await runCli(s.port);
+    694|     const out = `${r.stdout}\n-- stderr --\n${r.stderr}`;
+    695|     expect(r.status, out).toBe(2);
+       |                           ^
+    696|     expect(r.stdout).toContain("ROLLOUT NOT SERVED");
+    697|     expect(r.stdout).toContain(OLD_SHA);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > unreachable: exit 3 ORIGIN UNREACHABLE after three unverified polls
+AssertionError: 
+-- stderr --
+node:internal/modules/cjs/loader:1580
+  throw err;
+  ^
+
+Error: Cannot find module '/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-deploy-verify/scripts/ci/deployVerify.mjs'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    at Module._load (node:internal/modules/cjs/loader:1343:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v24.24.0
+: expected 1 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 1
+
+ ❯ test/deployVerify.test.ts:709:27
+    707|     const r = await runCli(s.port);
+    708|     const out = `${r.stdout}\n-- stderr --\n${r.stderr}`;
+    709|     expect(r.status, out).toBe(3);
+       |                           ^
+    710|     expect(r.stdout).toContain("ORIGIN UNREACHABLE");
+    711|     const j = lastJson(r.stdout);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  test/deployVerify.test.ts > (iii) the gate bites end to end — real CLI, local /api/version server > usage: a bad --sha fails with exit 64 before any request
+AssertionError: expected 1 to be 64 // Object.is equality
+
+- Expected
++ Received
+
+- 64
++ 1
+
+ ❯ test/deployVerify.test.ts:722:22
+    720|     // answer and the hits assertion below would fail on a real request
+    721|     const r = await runCliAsync([CLI, "--sha", "nope", "--base", `http…
+    722|     expect(r.status).toBe(64);
+       |                      ^
+    723|     expect(r.stderr).toMatch(/--sha/);
+    724|     expect(r.stdout).not.toMatch(/ROLLOUT|ROLLBACK|ORIGIN/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  10 failed | 12 passed | 26 skipped (48)
+   Start at  13:31:30
+   Duration  566ms (tests 55%, transform 28%, import 13%, setup 3%, worker 2%)
+
+
+exit code: 1

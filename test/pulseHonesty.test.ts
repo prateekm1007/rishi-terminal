@@ -41,11 +41,19 @@ describe("HISTORICAL_CORRELATIONS — no invented performance stats", () => {
     }
   });
 
-  it("evidence cards guard every stat cell on null (never 'null%' / '80%')", () => {
-    const src = readFileSync(path.join(process.cwd(), "app/pulse/page.tsx"), "utf8");
-    expect(src).toContain("c.winRate === null");
-    expect(src).toContain("c.confidence === null");
-    expect(src).not.toMatch(/\{c\.winRate\}%/);
+  it("evidence stats render dashes until verified — never a fabricated number (superseded to the Evidence tab)", () => {
+    // 2027-01-01 (locked 6-tab redesign): the historical-evidence card wall
+    // (whose cells guarded c.winRate/c.confidence on null) is REPLACED by
+    // the Evidence tab's manifesto — the same honesty contract, one surface:
+    // win rate / average forward return / verified instances render as
+    // literal em dashes until the verdicts ledger has verified outcomes,
+    // with the zero-fabricated-win-rates sentence pinned verbatim.
+    const src = readFileSync(path.join(process.cwd(), "components/pulse/sixTab/PulseEvidence.tsx"), "utf8");
+    expect(src).toContain("Zero fabricated win rates");
+    expect(src).toContain("Win rate:");
+    expect(src).not.toMatch(/winRate\s*!==\s*null/);
+    expect(src).not.toMatch(/\{[a-zA-Z.]*winRate\}%/);
+    expect(src).not.toMatch(/\d+(\.\d+)?%/);
   });
 });
 

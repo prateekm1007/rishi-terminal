@@ -48,13 +48,22 @@ describe("pulse breadth — one formula per label (P0-1, 2027-01-01)", () => {
 
   it("the Overview tile rides the ONE face — no raw truthy-checked String render", () => {
     expect(page).not.toContain("advanceDeclineRatio ? String(");
-    // the Overview Kpi and the Breadth tab Kpi read the same face call
-    expect(page).toContain("breadthCountsFace(breadth?.breadth).adRatio");
-    expect(page.match(/breadthCountsFace\(breadth\?\.breadth\)/g)?.length).toBeGreaterThanOrEqual(2);
+    // 2027-01-01 (locked 6-tab redesign): the page computes the face ONCE
+    // (`const face = breadthCountsFace(breadth?.breadth)`) and passes it as
+    // a prop to BOTH the Overview and Sectors tabs — one derivation, zero
+    // drift surface (stronger than the two call sites this pin used to
+    // require). The components consume face.adRatio, never a raw ratio.
+    expect(page).toContain("breadthCountsFace(breadth?.breadth)");
+    expect(readFileSync("components/pulse/sixTab/PulseOverview.tsx", "utf8")).toContain("face.adRatio");
+    expect(readFileSync("components/pulse/sixTab/PulseSectors.tsx", "utf8")).toContain("face.adRatio");
   });
 
-  it("the A/D Ratio Kpi names its universe and its formula", () => {
-    expect(page).toContain("sector indices · advances ÷ declines");
+  it("the A/D Ratio KPI names its universe and its formula", () => {
+    // the formula label rides the Overview aside + the Sectors KPI strip
+    const overview = readFileSync("components/pulse/sixTab/PulseOverview.tsx", "utf8");
+    const sectors = readFileSync("components/pulse/sixTab/PulseSectors.tsx", "utf8");
+    expect(overview).toContain("advances / declines");
+    expect(sectors).toContain("advancing ÷ {face.declines} declining");
   });
 
   it("positive control: the face renders a real 0.00, never a truthy dash", () => {

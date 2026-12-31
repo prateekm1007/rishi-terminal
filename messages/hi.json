@@ -425,7 +425,10 @@
     "lensKeynes": "केन्स",
     "tabs": {
       "overview": "सारांश",
-      "macro": "मैक्रो व्यवस्था",
+      "global": "वैश्विक",
+      "sectors": "सेक्टर",
+      "macro": "मैक्रो और ब्रीफ",
+      "deals": "ब्लॉक सौदे",
       "rotation": "सेक्टर रोटेशन",
       "evidence": "साक्ष्य",
       "currency": "मुद्रा",

@@ -1,50 +1,14 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import Link from 'next/link';
-import { WorldMarketsGrid } from '../../../components/markets/WorldMarketsGrid';
-
-export default function WorldMarketsPage() {
-  return (
-    <div style={{
-      minHeight: '100vh',
-      background: 'var(--bg-primary)',
-      color: 'var(--text-primary)',
-      padding: '40px 20px'
-    }}>
-      <div style={{ maxWidth: 1400, margin: '0 auto' }}>
-        
-        {/* Header */}
-        <div style={{ marginBottom: 40 }}>
-          <Link href="/pulse" style={{
-            fontSize: 11,
-            color: 'var(--gold)',
-            textDecoration: 'none',
-            letterSpacing: 1
-          }}>
-            ← ECONOMY PLUS
-          </Link>
-
-          <h1 style={{
-            fontSize: 32,
-            fontWeight: 700,
-            marginTop: 16,
-            marginBottom: 8
-          }}>
-            World Markets Command Center
-          </h1>
-
-          <p style={{
-            fontSize: 14,
-            color: 'var(--text-muted)',
-            maxWidth: 600
-          }}>
-            World Markets Command Center — capital flows, regime detection, and cross-market signals. Missing observations stay unavailable.
-          </p>
-        </div>
-
-        <WorldMarketsGrid />
-
-      </div>
-    </div>
-  );
+/**
+ * /pulse/markets — REDIRECT (founder TRACK A, locked 6-tab design,
+ * 2027-01-01): World Markets folded into the Global tab. The standalone
+ * "World Markets Command Center" page — with its legacy shell back-link
+ * (the last old-branding string on the pulse surfaces) — is superseded;
+ * the SAME WorldMarketsGrid component renders inside PulseGlobal, so no
+ * data surface is lost. Deep links land on the Global tab with the
+ * world sub-view active.
+ */
+export default function MarketsRedirect() {
+  redirect('/pulse?tab=global');
 }

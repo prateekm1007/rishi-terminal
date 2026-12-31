@@ -26,9 +26,11 @@ export function SubTabStrip() {
 
   const current = `${pathname}${search ? `?${search}` : ""}`;
   const tabParam = new URLSearchParams(search).get("tab");
-  // The tab a section shows when its URL carries no ?tab= (/pulse opens on
-  // Macro Regime; every other section on Overview) — unchanged behaviour.
-  const defaultTab = pathname === "/pulse" ? "macro" : "overview";
+  // The tab a section shows when its URL carries no ?tab= — /pulse ALWAYS
+  // opens on Overview (founder TRACK A, locked 6-tab design, 2027-01-01:
+  // "Clicking top-nav Markets or visiting /pulse with no query param MUST
+  // default to tab=overview (never Macro Regime)").
+  const defaultTab = pathname === "/pulse" ? "overview" : "overview";
 
   return (
     <div className="shell-row2">

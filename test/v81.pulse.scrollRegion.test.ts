@@ -22,6 +22,14 @@ const PULSE_FILES = [
   'components/pulse/RRGChart.tsx',
   'components/pulse/BreadthDonut.tsx',
   'components/pulse/LensReads.tsx',
+  // 2027-01-01 (locked 6-tab redesign): the tab surfaces moved into
+  // components — their wide tables ride the SAME focusable ScrollRegion.
+  'components/pulse/sixTab/PulseOverview.tsx',
+  'components/pulse/sixTab/PulseGlobal.tsx',
+  'components/pulse/sixTab/PulseSectors.tsx',
+  'components/pulse/sixTab/PulseMacro.tsx',
+  'components/pulse/sixTab/PulseDeals.tsx',
+  'components/pulse/sixTab/PulseEvidence.tsx',
 ];
 
 describe('Pulse scroll containers are keyboard-reachable (scrollable-region-focusable)', () => {
@@ -39,7 +47,7 @@ describe('Pulse scroll containers are keyboard-reachable (scrollable-region-focu
       regions += (src.match(/<ScrollRegion\b/g) ?? []).length;
       expect(src, `${f} uses tbl-wrap outside ScrollRegion`).not.toMatch(/className=\{?[^\n]*tbl-wrap/);
     }
-    expect(regions).toBe(6); // rotation, currency matrix, sector moves, block deals, FX impacts, yield curve
+    expect(regions).toBe(9); // FX impacts, yield curve + the six-tab surfaces: sector moves, block deals, freshness states, World Bank annuals, withdrawn indicators, crypto desk, forex desk
   });
 
   it('ScrollRegion renders role=region, an aria-label and tabIndex=0, keeping the tbl-wrap class and style', () => {

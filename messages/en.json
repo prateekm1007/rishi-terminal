@@ -425,7 +425,10 @@
     "lensKeynes": "Keynes",
     "tabs": {
       "overview": "Overview",
-      "macro": "Macro Regime",
+      "global": "Global",
+      "sectors": "Sectors",
+      "macro": "Macro & Brief",
+      "deals": "Block Deals",
       "rotation": "Sector Rotation",
       "evidence": "Evidence",
       "currency": "Currency",

@@ -3,20 +3,21 @@ export interface ShellSubTab {
   label: string;
 }
 
-/** The Markets section strip (v8.7 §01: Crypto and Forex are Markets
- *  sub-destinations — their routes and APIs are unchanged). */
+/** The Markets section strip — the LOCKED six-tab Market Pulse navigation
+ *  (founder TRACK A, 2027-01-01, "WSJ meets Storybook" mockup): Overview,
+ *  Global, Sectors, Macro & Brief, Block Deals, Evidence. The former
+ *  11/12-entry fragmented strip (rotation/currency/brief/breadth as
+ *  separate tabs, World Markets/Crypto/Forex as strip links) is superseded:
+ *  rotation+breadth fold into Sectors, currency+brief into Macro & Brief,
+ *  World Markets+Crypto+Forex into Global (/pulse/markets redirects there;
+ *  the /crypto and /forex routes stay — FD-3 scope, top-nav destinations). */
 export const MARKETS_TABS: ShellSubTab[] = [
   { href: "/pulse?tab=overview", label: "Overview" },
-  { href: "/pulse?tab=macro", label: "Macro Regime" },
-  { href: "/pulse?tab=rotation", label: "Sector Rotation" },
+  { href: "/pulse?tab=global", label: "Global" },
+  { href: "/pulse?tab=sectors", label: "Sectors" },
+  { href: "/pulse?tab=macro", label: "Macro & Brief" },
+  { href: "/pulse?tab=deals", label: "Block Deals" },
   { href: "/pulse?tab=evidence", label: "Evidence" },
-  { href: "/pulse?tab=currency", label: "Currency" },
-  { href: "/pulse?tab=brief", label: "Daily Brief" },
-  { href: "/pulse?tab=breadth", label: "Breadth" },
-  { href: "/pulse?tab=blocks", label: "Block Deals" },
-  { href: "/pulse/markets", label: "World Markets" },
-  { href: "/crypto", label: "Crypto" },
-  { href: "/forex", label: "Forex" },
 ];
 
 export function subTabsForPath(pathname: string): ShellSubTab[] {

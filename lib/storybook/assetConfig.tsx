@@ -16,6 +16,7 @@ import { PERSONA_DISPLAY } from '@/lib/chat/registryDisplay';
 import { CRYPTO_GURUS } from '@/lib/gurus/crypto';
 import { COMMODITY_GURUS } from '@/lib/gurus/commodity';
 import { FOREX_MACRO_RISHIS } from '@/lib/forex/roster';
+import { COMMODITIES } from '@/data/markets';
 
 export type StorybookAsset = 'stocks' | 'crypto' | 'forex' | 'commodities' | 'bonds';
 export const STORYBOOK_ASSETS: readonly StorybookAsset[] = ['stocks', 'crypto', 'forex', 'commodities', 'bonds'];
@@ -61,9 +62,29 @@ export const COMPARATIVE: Record<StorybookAsset, { label: string; symbol: string
   stocks: { label: 'NIFTY 50', symbol: 'NIFTY50', note: 'stock vs NIFTY' },
   crypto: { label: 'ETH', symbol: 'ETH', note: 'BTC vs ETH (the asset vs ETH)' },
   forex: { label: 'GBP/USD', symbol: 'GBP/USD', note: 'pair vs GBP/USD' },
-  commodities: { label: 'SILVER', symbol: 'SILVER', note: 'Gold vs Silver (the asset vs Silver)' },
+  // C34: the note names the ACTIVE commodity — the pre-fix fixed literal read
+  // "Gold vs Silver" on every non-gold page (/commodities/WTI included).
+  // `{name}` is expanded by comparativeNote to the page's instrument name, so
+  // the gold page reads exactly as before and no other page borrows Gold's.
+  commodities: { label: 'SILVER', symbol: 'SILVER', note: '{name} vs Silver (the asset vs Silver)' },
   bonds: { label: 'IN 10Y', symbol: 'IN10YS', note: 'US vs IN 10Y — bonds carry no instrument history on /api/history, so this series renders the honest empty state' },
 };
+
+/** The Pro comparative note with the ACTIVE instrument's name expanded — a
+ *  `{name}` template never leaves a fixed asset's name in another page's copy
+ *  (C34). Class-generic notes carry no template and pass through unchanged. */
+export function comparativeNote(asset: StorybookAsset, name: string): string {
+  return COMPARATIVE[asset].note.replace('{name}', () => name);
+}
+
+/** The registry unit a commodity face carries — the row's OWN unit (GOLD and
+ *  SILVER are $/oz), never the page instrument's ($/bbl on the crudes): C34, a
+ *  value is never displayed with another instrument's unit. A symbol outside
+ *  the registry carries no unit at all — never a borrowed one. */
+export function commodityUnitFor(symbol: string): string {
+  const row = COMMODITIES.find((c) => c.symbol === symbol.toUpperCase());
+  return row ? row.unit : '';
+}
 
 /** Extra live symbols each class reads from the SAME /api/prices/batch hook. */
 export const LIVE_SYMBOLS: Record<StorybookAsset, readonly string[]> = {

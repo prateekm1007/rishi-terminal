@@ -13,7 +13,9 @@
 // "FUTURE HIDDEN" watermark shows and future candles are not drawn.
 //
 // Honest states (no bar is ever fabricated):
-//   loading           → "LOADING BARS…", controls disabled
+//   loading           → "LOADING BARS…", controls disabled — BOUNDED by
+//                       LOAD_DEADLINE_MS: a request that never settles aborts
+//                       into the unavailable state, never an eternal spinner
 //   unavailable       → "— UNAVAILABLE" + the server's sourceLabel, controls disabled
 //   delayed, 0 bars   → "no closed bar in this timeframe yet", controls disabled
 // Unit/currency: PRICE_CONTRACT per class + the registry unit prop (never a
@@ -74,12 +76,41 @@ function readBars(key: string, body: Partial<BarsResponse>): FetchState {
   };
 }
 
-async function loadBars(asset: BarsAsset, symbol: string, tf: BarsTimeframe, signal: AbortSignal): Promise<FetchState> {
+/** A stalled bars request is never an eternal "LOADING BARS…" (C1/C36: missing
+ *  data is an explicit unavailable state, never a spinner): past this deadline
+ *  the request aborts and the panel's state is the same UNAVAILABLE a settled
+ *  "unavailable" answer renders. 12 s covers the route's own worst legitimate
+ *  path (a 9 s Yahoo transport timeout plus overhead), so a merely slow answer
+ *  still lands. */
+export const LOAD_DEADLINE_MS = 12_000;
+/** The honest label when no answer arrived before the deadline. */
+export const REQUEST_TIMED_OUT_LABEL = 'the bars request timed out';
+
+export async function loadBars(asset: BarsAsset, symbol: string, tf: BarsTimeframe, signal: AbortSignal): Promise<FetchState> {
   const params = new URLSearchParams({ asset, symbol, tf });
   const key = `${asset}:${symbol}:${tf}`;
-  const res = await fetch(`/api/v1/bars?${params.toString()}`, { signal });
-  if (!res.ok) return { key, symbol, bars: [], source: 'unavailable', sourceLabel: '' };
-  return readBars(key, (await res.json()) as Partial<BarsResponse>);
+  // The fetch is BOUNDED: a request that never settles (stalled connection,
+  // held proxy) would otherwise leave "LOADING BARS…" as the permanent state.
+  // The deadline aborts it into the explicit unavailable state below; an outer
+  // abort (the caller's cleanup) propagates through the same controller and
+  // the caller's `stopped` guard discards the result.
+  const bounded = new AbortController();
+  const onAbort = () => bounded.abort();
+  signal.addEventListener('abort', onAbort, { once: true });
+  let timedOut = false;
+  const deadline = setTimeout(() => { timedOut = true; bounded.abort(); }, LOAD_DEADLINE_MS);
+  try {
+    const res = await fetch(`/api/v1/bars?${params.toString()}`, { signal: bounded.signal });
+    if (!res.ok) return { key, symbol, bars: [], source: 'unavailable', sourceLabel: '' };
+    return readBars(key, (await res.json()) as Partial<BarsResponse>);
+  } catch {
+    // Deadline or transport failure: no numbers, no partial data — the
+    // explicit unavailable state.
+    return { key, symbol, bars: [], source: 'unavailable', sourceLabel: timedOut ? REQUEST_TIMED_OUT_LABEL : '' };
+  } finally {
+    clearTimeout(deadline);
+    signal.removeEventListener('abort', onAbort);
+  }
 }
 
 export function BarReplayPanel({

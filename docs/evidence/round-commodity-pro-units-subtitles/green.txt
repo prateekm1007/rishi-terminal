@@ -1,0 +1,8 @@
+$ # GREEN — the three fixes applied
+$ npx vitest run test/commodityProUnitsSubtitles.test.ts
+ RUN  v5.0.2 /home/z/work/wt-commodity
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  06:01:39
+   Duration  343ms (tests 58%, transform 32%, import 6%, setup 2%, worker 1%)
+exit=0

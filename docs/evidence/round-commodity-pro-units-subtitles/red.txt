@@ -1,0 +1,377 @@
+$ # RED — final test file against the un-fixed branch state (no source edits yet)
+$ npx vitest run test/commodityProUnitsSubtitles.test.ts
+ ❯ test/commodityProUnitsSubtitles.test.ts (14 tests | 12 failed) 190ms
+   ❯ defect 1 — the Pro comparative note names the ACTIVE instrument (C34) (5)
+     × fail-first: the commodities note is no fixed asset literal (it read "Gold vs Silver" on the WTI page) 5ms
+     × the commodities note is a template on the ACTIVE instrument 3ms
+     × comparativeNote expands the active instrument — WTI names no metal it is not 1ms
+     × bites: the shell renders the derived note, never the raw table literal 4ms
+     × class-generic notes carry no template and pass through unchanged (no drive-by copy change) 1ms
+   ❯ defect 2 — each METALS row carries its OWN unit (C34) (4)
+     × fail-first: the face builder no longer stamps the PAGE instrument unit on the metals rows 1ms
+     × commodityUnitFor answers the row's OWN registry unit 0ms
+     × bites: the metals face reads the registry unit for its own symbol 1ms
+   ❯ defect 3 — a stalled bars request is never an eternal LOADING (C1/C36) (5)
+     × fail-first: the bars fetch is bounded by a deadline 10ms
+     × a request that never settles resolves to the explicit UNAVAILABLE state within the deadline 162ms
+     × a settled unavailable answer stays the same explicit state (positive control — the live behavior today) 0ms
+     × a settled bars answer still parses (the deadline never eats real data) 0ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/commodityProUnitsSubtitles.test.ts > defect 1 — the Pro comparative note names the ACTIVE instrument (C34) > fail-first: the commodities note is no fixed asset literal (it read "Gold vs Silver" on the WTI pag
+AssertionError: expected 'Gold vs Silver (the asset vs Silver)' not to match /Gold/
+"Gold vs Silver (the asset vs Silver)"
+ ❯ test/commodityProUnitsSubtitles.test.ts:33:46
+     31| describe('defect 1 — the Pro comparative note names the ACTIVE instrum…
+     32|   it('fail-first: the commodities note is no fixed asset literal (it r…
+     33|     expect(COMPARATIVE.commodities.note).not.toMatch(/Gold/);
+       |                                              ^
+     34|   });
+     35|
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+ FAIL  test/commodityProUnitsSubtitles.test.ts > defect 1 — the Pro comparative note names the ACTIVE instrument (C34) > the commodities note is a template on the ACTIVE instrument
+AssertionError: expected 'Gold vs Silver (the asset vs Silver)' to be '{name} vs Silver (the asset vs Silver)' // Object.is equality
+Expected: "{name} vs Silver (the asset vs Silver)"
+Received: "Gold vs Silver (the asset vs Silver)"
+ ❯ test/commodityProUnitsSubtitles.test.ts:37:42
+     35|
+     36|   it('the commodities note is a template on the ACTIVE instrument', ()…
+     37|     expect(COMPARATIVE.commodities.note).toBe('{name} vs Silver (the a…
+       |                                          ^
+     38|   });
+     39|
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+ FAIL  test/commodityProUnitsSubtitles.test.ts > defect 1 — the Pro comparative note names the ACTIVE instrument (C34) > comparativeNote expands the active instrument — WTI names no metal it is not
+TypeError: comparativeNote is not a function
+ ❯ test/commodityProUnitsSubtitles.test.ts:42:12
+     40|   it('comparativeNote expands the active instrument — WTI names no met…
+     41|     const { comparativeNote } = await import('@/lib/storybook/assetCon…
+     42|     expect(comparativeNote('commodities', 'Crude Oil WTI')).toBe('Crud…
+       |            ^
+     43|     expect(comparativeNote('commodities', 'Crude Oil WTI')).not.toCont…
+     44|     // the gold page reads byte-identical to the pre-fix literal
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+ FAIL  test/commodityProUnitsSubtitles.test.ts > defect 1 — the Pro comparative note names the ACTIVE instrument (C34) > bites: the shell renders the derived note, never the raw table literal
+AssertionError: expected '\'use client\';\n// P2-STORYBOOK-DOCK…' to contain 'note: comparativeNote(asset, name)'
+ ❯ test/commodityProUnitsSubtitles.test.ts:49:19
+     47|
+     48|   it('bites: the shell renders the derived note, never the raw table l…
+     49|     expect(SHELL).toContain('note: comparativeNote(asset, name)');
+       |                   ^
+     50|     expect(SHELL).not.toContain('note: COMPARATIVE[asset].note');
+     51|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+ FAIL  test/commodityProUnitsSubtitles.test.ts > defect 1 — the Pro comparative note names the ACTIVE instrument (C34) > class-generic notes carry no template and pass through unchanged (no drive-by copy change)
+TypeError: comparativeNote is not a function
+ ❯ test/commodityProUnitsSubtitles.test.ts:57:14
+     55|     for (const a of ['stocks', 'crypto', 'forex', 'bonds'] as const) {
+     56|       expect(COMPARATIVE[a].note).not.toContain('{name}');
+     57|       expect(comparativeNote(a, 'Any Name')).toBe(COMPARATIVE[a].note);
+       |              ^
+     58|     }
+     59|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+ FAIL  test/commodityProUnitsSubtitles.test.ts > defect 2 — each METALS row carries its OWN unit (C34) > fail-first: the face builder no longer stamps the PAGE instrument unit on the metals rows
+AssertionError: expected '\'use client\';\n// P2-STORYBOOK-DOCK…' not to match /unit:\s*typeof unit === 'string' \? u…/
+    const v = Number(window.localStorage.getItem(key));
+    return Number.isFinite(v) && v >= 0 ? v : null;
+    if (asset !== 'crypto') return;
+    let cancelled = false;
+    fetch('/api/crypto/analytics', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: unknown) => { if (cancelled) return; const o = rec(d); setAnalytics(o ? { coin: rec(rec(o.coins)?.[symbol]), global: rec(o.global), fearGreed: rec(o.fearGreed) } : null); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+    if (asset !== 'forex' && asset !== 'bonds') return;
+    let cancelled = false;
+    fetch('/api/macro/live')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: unknown) => { if (!cancelled) setMacro(rec(d)); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+    if (asset !== 'crypto' && asset !== 'commodities') return;
+    let cancelled = false;
+    fetch(`/api/gurus?kind=${asset === 'crypto' ? 'crypto' : 'commodity'}&symbol=${encodeURIComponent(symbol)}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: unknown) => {
+        if (cancelled) return;
+        const list = rec(d)?.gurus;
+        setGurus(Array.isArray(list) ? (list as unknown[]).map((g) => { const o = rec(g); return { score: n(o?.score), outputType: s(o?.outputType) ?? '' }; }).filter((g) => g !== null) as GuruWire[] : null);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+    let cancelled = false;
+    // The SAME /api/news aggregation the news page uses (filtering is client-side).
+    fetch('/api/news')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: unknown) => { if (cancelled) return; const list = rec(d)?.news; setNews(Array.isArray(list) ? list as NewsItemLike[] : null); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+    price: observedPrice(entry), changePct: entry?.changePercent24h ?? null, changeAbs: entry?.changeAbs ?? null,
+    observedAt: entry?.lastUpdated ?? null, source: entry?.source ?? null, state,
+    ? { value: domLive, live: true, source: s(analytics?.global?.source) ?? s(analytics?.global?.asOf), asOf: s(analytics?.global?.asOf) }
+    : asset === 'crypto' && domRef !== null ? { value: domRef, live: false, source: null, asOf: null } : null;
+    ? ['US2Y', 'US5Y', 'US10Y', 'US30Y'].map((key) => { const live = obs(key); const m = live === null ? macroYield(key) : null; return { tenor: key.slice(2), years: tenorYears[key.slice(2)] ?? null, yieldPct: live ?? m?
+    : [];
+    ? { usd: n(rec(macro.fedFundsPct)?.value), usdDate: s(rec(macro.fedFundsPct)?.asOf), inr: n(rec(macro.india10yPct)?.value), inrDate: s(rec(macro.india10yPct)?.asOf) }
+    : null;
+    ? { date: istStamp(ff.lastUpdated), source: ff.source ?? null } : null;
+    debtToEquity: de, roce, revenueCagrPct: rev, fundamentalsStamp, window: range, dominance, ath: athFacts, changePct: quote.changePct, policy,
+    provenance: entry ? { state: state.toUpperCase(), source: entry.source, time: entry.lastUpdated } : null, crosses, spread, metals,
+    curve: asset === 'bonds' ? curve : null, in10y,
+    ? buildVerdictBadge({ allowed: verdict.allowed && verdict.score !== null, score: verdict.score, scoresCount: verdict.scoresCount }, tr)
+    : asset === 'crypto' || asset === 'commodities'
+      ? buildVerdictBadge({ allowed: guruAvg !== null, score: guruAvg, scoresCount: gurusValid.length }, tr)
+      : buildVerdictBadge({ allowed: false, score: null, scoresCount: 0 }, tr);
+    ? tr('v.ledgerNote')
+    : asset === 'forex' ? tr('v.forexReason')
+      : asset === 'bonds' ? tr('v.bondsReason')
+        : gurusValid.some((g) => g.outputType === 'heuristic-reference') ? tr('v.heuristicNote') : null;
+    switch (asset) {
+      case 'stocks': return [
+        kpi('Price', quoteText('stocks', quote.price), null, obsMs, quote.price !== null),
+        kpi('Change', pctOrDash(quote.changePct), null, obsMs, quote.changePct !== null),
+        kpi('52W position', pos, '%', range?.lastT ?? null, range !== null && range.positionPct !== null),
+        kpi('D/E', de === null ? '—' : de.toFixed(2), null, fund.fundamentals?.lastUpdated ? Date.parse(fund.fundamentals.lastUpdated) : null, de !== null),
+        kpi('ROCE', roce === null ? '—' : roce.toFixed(1), '%', fund.fundamentals?.lastUpdated ? Date.parse(fund.fundamentals.lastUpdated) : null, roce !== null),
+        kpi('Rev CAGR 3Y', pctOrDash(rev), null, fund.fundamentals?.lastUpdated ? Date.parse(fund.fundamentals.lastUpdated) : null, rev !== null),
+      ];
+      case 'crypto': {
+        const cap = n(analytics?.coin?.marketCap);
+        return [
+          kpi('Price', quoteText('crypto', coinPrice ?? quote.price), null, obsMs, (coinPrice ?? quote.price) !== null),
+          kpi('24h', pctOrDash(n(analytics?.coin?.change24h) ?? quote.changePct), null, obsMs, (n(analytics?.coin?.change24h) ?? quote.changePct) !== null),
+          kpi('Dominance', dominance ? String(dominance.value) : '—', '%', null, dominance !== null),
+          kpi('From ATH', pctOrDash(fromAth), null, null, fromAth !== null),
+          kpi('200-D MA', quoteText('crypto', sma200), null, null, sma200 !== null),
+          kpi('Market cap', cap === null ? '—' : formatUsdCompact(cap), null, null, cap !== null),
+        ];
+      }
+      case 'forex': return [
+        kpi('Rate', quoteText('forex', quote.price), null, obsMs, quote.price !== null),
+        kpi('24h', pctOrDash(quote.changePct), null, obsMs, quote.changePct !== null),
+        kpi('52W position', pos, '%', range?.lastT ?? null, range !== null && range.positionPct !== null),
+        kpi('USD/INR', quoteText('forex', crosses.usd), null, px('USD/INR')?.lastUpdated ? Date.parse(px('USD/INR')!.lastUpdated as string) : null, crosses.usd !== null),
+        kpi('EUR/INR', quoteText('forex', crosses.eur), null, px('EUR/INR')?.lastUpdated ? Date.parse(px('EUR/INR')!.lastUpdated as string) : null, crosses.eur !== null),
+        kpi('GBP/INR', quoteText('forex', crosses.gbp), null, px('GBP/INR')?.lastUpdated ? Date.parse(px('GBP/INR')!.lastUpdated as string) : null, crosses.gbp !== null),
+      ];
+      case 'commodities': {
+        const unitText = typeof unit === 'string' ? unit : null;
+        const face = (key: string) => (obs(key) === null ? '—' : quoteText('commodities', obs(key)));
+        return [
+          kpi('Price', face(symbol), unitText, obsMs, quote.price !== null),
+          kpi('1D', pctOrDash(quote.changePct), null, obsMs, quote.changePct !== null),
+          kpi('52W position', pos, '%', range?.lastT ?? null, range !== null && range.positionPct !== null),
+          kpi('GOLD 1D', pctOrDash(metals.gold), null, px('GOLD')?.lastUpdated ? Date.parse(px('GOLD')!.lastUpdated as string) : null, metals.gold !== null),
+          kpi('SILVER 1D', pctOrDash(metals.silver), null, px('SILVER')?.lastUpdated ? Date.parse(px('SILVER')!.lastUpdated as string) : null, metals.silver !== null),
+          kpi('Brent−WTI', spread === null ? '—' : spread.toFixed(2), 'USD/bbl', null, spread !== null),
+        ];
+      }
+      default: return [
+        kpi(symbol, quoteText('bonds', quote.price), null, obsMs, quote.price !== null),
+        kpi('US 2Y', y2 === null ? '—' : y2.toFixed(2), '%', null, y2 !== null),
+        kpi('US 5Y', curve[1]?.yieldPct === null || curve[1] === undefined ? '—' : String(curve[1].yieldPct), '%', null, curve[1]?.yieldPct != null),
+        kpi('US 10Y', y10 === null ? '—' : y10.toFixed(2), '%', null, y10 !== null),
+        kpi('US 30Y', curve[3]?.yieldPct == null ? '—' : curve[3].yieldPct?.toFixed(2) ?? '—', '%', null, curve[3]?.yieldPct != null),
+        kpi('IN 10Y', in10y === null ? '—' : in10y.toFixed(2), '%', null, in10y !== null),
+      ];
+    }
+    const rows = peerList.map((sym) => { const f = bulk.fundamentals[sym]; return { symbol: sym, name: sym, roe: f?.roe ?? null, observed: f ? fundamentalsLiveness(f) === 'live' : false }; });
+    const fy = fund.fundamentals;
+    extras = (
+      <div className=\"sb-pro-modules\">
+        <PeerRoeBar rows={rows} self={symbol} tr={tr} />
+        <QualityRadar axes={radarAxes} tr={tr} />
+        <FyDigest kpis={[
+          { label: 'ROCE', value: fy?.roce == null ? '' : fy.roce.toFixed(1), unit: '%', observed: fundLive && fy?.roe != null },
+          { label: 'OPM', value: fy?.opm == null ? '' : fy.opm.toFixed(1), unit: '%', observed: fundLive && fy?.opm != null },
+          { label: 'FCF', value: fy?.fcf == null ? '' : String(fy.fcf), unit: '₹ Cr', observed: fundLive && fy?.fcf != null },
+          { label: 'D/E', value: fy?.debtToEquity == null ? '' : fy.debtToEquity.toFixed(2), unit: null, observed: fundLive && fy?.debtToEquity != null },
+        ]} tr={tr} />
+      </div>
+    );
+    evidenceNote = <p className=\"sb-muted\">{tr('pro.evidence')}</p>;
+    const fng = analytics?.fearGreed;
+    extras = (
+      <div className=\"sb-pro-modules\">
+        <DominanceDonut value={dominance?.value ?? null} live={dominance?.live ?? false} source={dominance?.source ?? null} asOf={dominance?.asOf ?? null} tr={tr} />
+        <FearGreedTrend points={[
+          { label: tr('fng.lastMonth'), value: n(fng?.lastMonth) }, { label: tr('fng.lastWeek'), value: n(fng?.lastWeek) },
+          { label: tr('fng.yesterday'), value: n(fng?.yesterday) }, { label: tr('fng.today'), value: n(fng?.value) },
+        ]} classification={s(fng?.classification)} tr={tr} />
+        <SupplyDigest rows={[
+          { label: tr('supply.sector'), value: sector, reference: true },
+          { label: tr('supply.moving200d'), value: null, reference: true },
+          { label: tr('supply.fromAth'), value: null, reference: true },
+        ]} tr={tr} />
+      </div>
+    );
+    const macro10 = macroYield('US10Y');
+    const inr = n(rec(macro?.india10yPct)?.value);
+    extras = (
+      <div className=\"sb-pro-modules\">
+        <InrCrosses tr={tr} rows={[{ pair: 'USD/INR', rate: crosses.usd }, { pair: 'EUR/INR', rate: crosses.eur }, { pair: 'GBP/INR', rate: crosses.gbp }]} />
+        <YieldGapBars tr={tr} rows={[
+          { label: 'US 10Y', value: macro10?.value ?? null, source: 'FRED', asOf: macro10?.asOf ?? null },
+          { label: 'IN 10Y', value: inr, source: 'FRED', asOf: s(rec(macro?.india10yPct)?.asOf) },
+          { label: 'UK 10Y', value: null, source: null, asOf: null }, { label: 'DE 10Y', value: null, source: null, asOf: null },
+          { label: 'JP 10Y', value: null, source: null, asOf: null }, { label: 'CN 10Y', value: null, source: null, asOf: null },
+        ]} />
+        <UtcProvenance rows={[symbol, 'USD/INR', 'EUR/INR', 'GBP/INR'].map((key) => ({ symbol: key, observedAt: px(key)?.lastUpdated ?? null, source: px(key)?.source ?? null }))} />
+      </div>
+    );
+    const face = (key: string, label: string) => ({ name: label, price: obs(key) === null ? '—' : quoteText('commodities', obs(key)), change: pctOrDash(chg(key)), unit: typeof unit === 'string' ? unit : '' });
+    extras = (
+      <div className=\"sb-pro-modules\">
+        <MetalsMove tr={tr} metals={[face('GOLD', 'GOLD'), face('SILVER', 'SILVER')]} />
+        <SpreadBars tr={tr} brent={obs('BRENT')} wti={obs('WTI')} spread={spread} />
+      </div>
+    );
+    const macroRow = (label: string, key: string) => ({ label, value: macroYield(key)?.value ?? null, asOf: macroYield(key)?.asOf ?? null });
+    extras = (
+      <div className=\"sb-pro-modules\">
+        <GlobalYields tr={tr} rows={[
+          { label: 'IN 10Y', value: in10y, asOf: s(rec(macro?.india10yPct)?.asOf) },
+          macroRow('US 10Y', 'US10Y'), { label: 'UK 10Y', value: null, asOf: null }, { label: 'DE 10Y', value: null, asOf: null },
+          { label: 'JP 10Y', value: null, asOf: null }, { label: 'CN 10Y', value: null, asOf: null },
+        ]} />
+        <YieldShockPanel curve={curve} tr={tr} />
+      </div>
+    );
+    setDockTab('ask');
+    setQuestion(message.slice(0, MAX_MESSAGE_CHARS));
+    requestAnimationFrame(() => {
+      textareaRef.current?.focus();
+      textareaRef.current?.scrollIntoView({ block: 'nearest' });
+    });
+    const onAsk = (e: Event) => {
+      const context = (e as CustomEvent<{ context?: unknown }>).detail?.context;
+      if (typeof context === 'string' && context) askRishiWithContext(context);
+    };
+    window.addEventListener(RISHI_ASK_EVENT, onAsk);
+    return () => window.removeEventListener(RISHI_ASK_EVENT, onAsk);
+    <section
+      className=\"sb-shell\"
+      data-storybook-root
+      data-asset={asset}
+      data-symbol={symbol}
+      data-mode={mode}
+      data-verdict={verdictBadge.tone}
+      style={{ '--sb-accent': accent, '--sb-accent-ink-light': ASSET_ACCENTS[asset].inkLight } as CSSProperties}
+      role=\"region\"
+      aria-label={`${tr('shell.label')} — ${ASSET_ACCENTS[asset].badge}`}
+    >
+      <header className=\"sb-top\">
+        <span className=\"sb-badge\">{ASSET_ACCENTS[asset].badge}</span>
+        <span className=\"sb-title\">{name} · {symbol}{sector ? ` · ${sector}` : ''}</span>
+        <div className=\"sb-mode\" role=\"group\" aria-label={tr('mode.label')}>
+          <button type=\"button\" aria-pressed={mode === 'story'} data-mode-toggle=\"story\" onClick={() => setMode('story')}>{tr('mode.story')}</button>
+          <button type=\"button\" aria-pressed={mode === 'pro'} data-mode-toggle=\"pro\" onClick={() => setMode('pro')}>{tr('mode.pro')}</button>
+        </div>
+      </header>
+      <StorybookAskContext.Provider value={ctx}>
+        <div className=\"sb-grid\">
+          <div className=\"sb-main\">
+            {mode === 'story' ? (
+              <StoryMode
+                asset={asset} symbol={symbol} name={name} tr={tr} accent={accent} tf={tf}
+                onTf={(next) => { if (isStorybookTimeframe(next)) setTf(next); }}
+                chart={{ points: chart.points, loading: chart.loading, error: chart.error, source: chart.source }}
+                hero={hero} verdict={verdictBadge} verdictNote={verdictNote} events={events} beats={beats}
+                poll={{ question: tr('poll.q'), options: [0, 1, 2].map((i) => tr(`poll.${asset}.${i}`)), vote, onVote }}
+                onHandoff={askRishiWithContext}
+              />
+            ) : (
+              <ProMode
+                asset={asset} symbol={symbol} name={name} tr={tr} accent={accent} kpis={kpis}
+                compare={{ label: COMPARATIVE[asset].label, note: COMPARATIVE[asset].note, points: compare.points, loading: compare.loading, error: compare.error !== null }}
+                selfPoints={chart.points} feed={{ items: shownFeed, filter: feedFilter, onFilter: setFeedFilter }}
+                extras={extras} evidenceNote={evidenceNote} onHandoff={askRishiWithContext}
+              />
+            )}
+          </div>
+          <aside className=\"sb-dock-col\" aria-label={tr('dock.label')}>
+            <div className=\"sb-dock-sticky\">
+              <AdvisorDock
+                asset={asset} symbol={symbol} tab={dockTab} onTab={setDockTab}
+                personas={personas} personaId={personaId} onPersona={setPersonaId}
+                chips={chips} question={question} onQuestion={setQuestion}
+                textareaRef={textareaRef} cards={cards} tr={tr}
+              />
+            </div>
+          </aside>
+        </div>
+      </StorybookAskContext.Provider>
+      <a className=\"sb-pro-link\" href=\"#storybook-pro-details\">{tr('pro.jump')}</a>
+    </section>
+ ❯ test/commodityProUnitsSubtitles.test.ts:64:23
+     62| describe('defect 2 — each METALS row carries its OWN unit (C34)', () =…
+     63|   it('fail-first: the face builder no longer stamps the PAGE instrumen…
+     64|     expect(SHELL).not.toMatch(/unit:\s*typeof unit === 'string' \? uni…
+       |                       ^
+     65|   });
+     66|
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+ FAIL  test/commodityProUnitsSubtitles.test.ts > defect 2 — each METALS row carries its OWN unit (C34) > commodityUnitFor answers the row's OWN registry unit
+TypeError: commodityUnitFor is not a function
+ ❯ test/commodityProUnitsSubtitles.test.ts:69:12
+     67|   it("commodityUnitFor answers the row's OWN registry unit", async () …
+     68|     const { commodityUnitFor } = await import('@/lib/storybook/assetCo…
+     69|     expect(commodityUnitFor('GOLD')).toBe('$/oz');
+       |            ^
+     70|     expect(commodityUnitFor('SILVER')).toBe('$/oz');
+     71|     expect(commodityUnitFor('WTI')).toBe('$/bbl');
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+ FAIL  test/commodityProUnitsSubtitles.test.ts > defect 2 — each METALS row carries its OWN unit (C34) > bites: the metals face reads the registry unit for its own symbol
+AssertionError: expected '\'use client\';\n// P2-STORYBOOK-DOCK…' to contain 'unit: commodityUnitFor(key)'
+ ❯ test/commodityProUnitsSubtitles.test.ts:79:19
+     77|
+     78|   it('bites: the metals face reads the registry unit for its own symbo…
+     79|     expect(SHELL).toContain('unit: commodityUnitFor(key)');
+       |                   ^
+     80|   });
+     81|
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+ FAIL  test/commodityProUnitsSubtitles.test.ts > defect 3 — a stalled bars request is never an eternal LOADING (C1/C36) > fail-first: the bars fetch is bounded by a deadline
+AssertionError: expected '\'use client\';\n\n// components/repl…' to contain 'LOAD_DEADLINE_MS'
+ ❯ test/commodityProUnitsSubtitles.test.ts:89:19
+     87| describe('defect 3 — a stalled bars request is never an eternal LOADIN…
+     88|   it('fail-first: the bars fetch is bounded by a deadline', () => {
+     89|     expect(PANEL).toContain('LOAD_DEADLINE_MS');
+       |                   ^
+     90|   });
+     91|
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+ FAIL  test/commodityProUnitsSubtitles.test.ts > defect 3 — a stalled bars request is never an eternal LOADING (C1/C36) > a request that never settles resolves to the explicit UNAVAILABLE state within the deadline
+TypeError: loadBars is not a function
+ ❯ test/commodityProUnitsSubtitles.test.ts:104:23
+    102|     try {
+    103|       vi.useFakeTimers();
+    104|       const pending = loadBars('commodities', 'WTI', '10m', new AbortC…
+       |                       ^
+    105|       await vi.advanceTimersByTimeAsync(LOAD_DEADLINE_MS);
+    106|       const state = await pending;
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+ FAIL  test/commodityProUnitsSubtitles.test.ts > defect 3 — a stalled bars request is never an eternal LOADING (C1/C36) > a settled unavailable answer stays the same explicit state (positive control — the live behavior t
+TypeError: loadBars is not a function
+ ❯ test/commodityProUnitsSubtitles.test.ts:130:27
+    128|     ));
+    129|     try {
+    130|       const state = await loadBars('commodities', 'WTI', '10m', new Ab…
+       |                           ^
+    131|       expect(state).toMatchObject({
+    132|         source: 'unavailable', bars: [],
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+ FAIL  test/commodityProUnitsSubtitles.test.ts > defect 3 — a stalled bars request is never an eternal LOADING (C1/C36) > a settled bars answer still parses (the deadline never eats real data)
+TypeError: loadBars is not a function
+ ❯ test/commodityProUnitsSubtitles.test.ts:152:27
+    150|     ));
+    151|     try {
+    152|       const state = await loadBars('commodities', 'WTI', '10m', new Ab…
+       |                           ^
+    153|       expect(state.source).toBe('delayed');
+    154|       expect(state.bars).toHaveLength(2);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+      Tests  12 failed | 2 passed (14)
+   Start at  06:00:26
+   Duration  398ms (tests 65%, transform 27%, import 5%, setup 2%, worker 1%)
+exit=1

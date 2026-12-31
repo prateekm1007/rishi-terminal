@@ -19,7 +19,7 @@ import { formatUsdCompact } from '@/lib/format';
 import { CRYPTO_ONCHAIN } from '@/data/crypto';
 import {
   ASSET_ACCENTS, COMPARATIVE, DEFAULT_TIMEFRAME, DOCK_PERSONAS, LIVE_SYMBOLS,
-  defaultPersonaId, isStorybookTimeframe,
+  comparativeNote, commodityUnitFor, defaultPersonaId, isStorybookTimeframe,
   type StorybookAsset, type StorybookTimeframe,
 } from '@/lib/storybook/assetConfig';
 import { MAX_MESSAGE_CHARS } from '@/lib/storybook/askRishi';
@@ -341,7 +341,10 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
       </div>
     );
   } else if (asset === 'commodities') {
-    const face = (key: string, label: string) => ({ name: label, price: obs(key) === null ? '—' : quoteText('commodities', obs(key)), change: pctOrDash(chg(key)), unit: typeof unit === 'string' ? unit : '' });
+    // C34: each metals face carries the ROW's OWN registry unit (GOLD/SILVER
+    // are $/oz) — never the page instrument's, which stamped "$/bbl" on the
+    // metals rows on /commodities/WTI before this.
+    const face = (key: string, label: string) => ({ name: label, price: obs(key) === null ? '—' : quoteText('commodities', obs(key)), change: pctOrDash(chg(key)), unit: commodityUnitFor(key) });
     extras = (
       <div className="sb-pro-modules">
         <MetalsMove tr={tr} metals={[face('GOLD', 'GOLD'), face('SILVER', 'SILVER')]} />
@@ -421,7 +424,7 @@ export function StorybookShell({ asset, symbol, name, sector = null, aliases = [
             ) : (
               <ProMode
                 asset={asset} symbol={symbol} name={name} tr={tr} accent={accent} kpis={kpis}
-                compare={{ label: COMPARATIVE[asset].label, note: COMPARATIVE[asset].note, points: compare.points, loading: compare.loading, error: compare.error !== null }}
+                compare={{ label: COMPARATIVE[asset].label, note: comparativeNote(asset, name), points: compare.points, loading: compare.loading, error: compare.error !== null }}
                 selfPoints={chart.points} feed={{ items: shownFeed, filter: feedFilter, onFilter: setFeedFilter }}
                 extras={extras} evidenceNote={evidenceNote} onHandoff={askRishiWithContext}
               />

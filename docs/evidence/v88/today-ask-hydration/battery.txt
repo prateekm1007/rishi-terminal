@@ -1,0 +1,244 @@
+[clean-server 2026-12-31T03:06:07.857Z] 1. port 3225: free
+[clean-server 2026-12-31T03:06:07.858Z] 2. removing stale build artifacts (.next, cache included)
+[clean-server 2026-12-31T03:06:08.025Z] 3. building fresh (npm run build)
+
+> rishi-terminal@0.1.0 build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 38ms
+Attention: Next.js now collects completely anonymous telemetry regarding usage.
+This information is used to shape Next.js' roadmap and prioritize features.
+You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+https://nextjs.org/telemetry
+
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 10.6s
+  Running TypeScript ...
+  Finished TypeScript in 18.9s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/1024) ...
+[/api/news] fetch failed: Error: Dynamic server usage: Route /api/news couldn't be rendered statically because it used `request.url`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error
+    at <unknown> (app/api/news/route.ts:66:42)
+  64 | export async function GET(req: Request) {
+  65 |   try {
+> 66 |     const { searchParams } = new URL(req.url);
+     |                                          ^
+  67 |     const region = searchParams.get('region');
+  68 |
+  69 |     const rss = await aggregateLiveNews(region); {
+  description: "Route /api/news couldn't be rendered statically because it used `request.url`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error",
+  digest: 'DYNAMIC_SERVER_USAGE'
+}
+  Generating static pages using 1 worker (256/1024) 
+  Generating static pages using 1 worker (512/1024) 
+  Generating static pages using 1 worker (768/1024) 
+✓ Generating static pages using 1 worker (1024/1024) in 19.0s
+  Finalizing page optimization ...
+
+Route (app)                          Revalidate  Expire
+┌ ○ /                                        1m      1y
+├ ○ /_not-found
+├ ƒ /alerts
+├ ƒ /api/account/delete
+├ ƒ /api/account/export
+├ ƒ /api/admin/providers
+├ ƒ /api/alerts
+├ ƒ /api/alerts/evaluate
+├ ƒ /api/alerts/unsubscribe
+├ ƒ /api/auth/me
+├ ƒ /api/chat
+├ ƒ /api/chat/personas
+├ ƒ /api/commodity-detail/[symbol]
+├ ƒ /api/crypto/analytics
+├ ƒ /api/csp-report
+├ ƒ /api/fundamentals
+├ ƒ /api/fx/reference
+├ ƒ /api/gurus
+├ ƒ /api/health
+├ ƒ /api/history
+├ ƒ /api/history/breadth
+├ ƒ /api/ingest/financials
+├ ƒ /api/ingest/fundamentals
+├ ƒ /api/ingest/index-strip
+├ ƒ /api/ingest/licence-safe/status
+├ ƒ /api/ingest/observations
+├ ƒ /api/ingest/quotes-warm
+├ ƒ /api/ingest/snapshot
+├ ƒ /api/intelligence
+├ ƒ /api/macro/live
+├ ƒ /api/macro/worldbank
+├ ƒ /api/news
+├ ƒ /api/payment
+├ ƒ /api/payment/webhook
+├ ƒ /api/portfolio/import
+├ ƒ /api/portfolio/import/[id]
+├ ƒ /api/portfolio/summary
+├ ƒ /api/prices
+├ ƒ /api/prices/batch
+├ ƒ /api/probe/ai-loop
+├ ƒ /api/pulse/blocks
+├ ƒ /api/pulse/breadth
+├ ƒ /api/pulse/currency
+├ ƒ /api/rishis/[symbol]
+├ ƒ /api/runtime/status
+├ ƒ /api/screener/export
+├ ƒ /api/screener/query
+├ ƒ /api/screens
+├ ƒ /api/screens/[id]
+├ ƒ /api/search
+├ ƒ /api/stock-detail/[symbol]
+├ ƒ /api/stock/[symbol]
+├ ƒ /api/technical
+├ ƒ /api/v1/bars
+├ ƒ /api/version
+├ ○ /auth/callback
+├ ○ /auth/signin
+├ ○ /bonds
+├   /bonds/[symbol]
+│ ├ ● /bonds/IN6YS
+│ ├ ● /bonds/IN10YS
+│ ├ ● /bonds/IN15YS
+│ └ ● [+12 more paths]
+├ ○ /bonds/rishis
+├ ○ /bonds/screener
+├ ○ /chat
+├ ○ /commodities                             1m      1y
+├   /commodities/[symbol]
+│ ├ ● /commodities/GOLD                      1m      1y
+│ ├ ● /commodities/SILVER                    1m      1y
+│ ├ ● /commodities/PLATINUM                  1m      1y
+│ └ ● [+14 more paths]
+├ ○ /crypto
+├   /crypto/[symbol]
+│ ├ ● /crypto/BTC
+│ ├ ● /crypto/ETH
+│ ├ ● /crypto/BNB
+│ └ ● [+9 more paths]
+├ ○ /evidence-fixtures
+├ ○ /fno
+├ ○ /fno/backtester
+├ ○ /fno/options
+├ ○ /forex
+├   /forex/[pair]
+│ ├ ● /forex/EURUSD
+│ ├ ● /forex/GBPUSD
+│ ├ ● /forex/USDJPY
+│ └ ● [+7 more paths]
+├ ○ /forex/pairs
+├ ○ /forex/rishis
+├ ƒ /index/[symbol]
+├ ○ /investors
+├ ○ /lab
+├ ○ /manifest.webmanifest
+├ ○ /methodology                             1m      1y
+├   /methodology/[scorer]
+│ ├ ● /methodology/basant                    1h      1y
+│ ├ ● /methodology/buffett                   1h      1y
+│ ├ ● /methodology/damani                    1h      1y
+│ └ ● [+18 more paths]
+├ ○ /methodology/audit
+├ ○ /news
+├ ƒ /news/[id]
+├ ○ /offline
+├ ○ /pricing
+├ ○ /privacy
+├ ○ /pulse
+├ ○ /pulse/markets
+├ ƒ /rishis
+├ ○ /robots.txt
+├ ○ /sitemap.xml
+├   /stock/[symbol]
+│ ├ ● /stock/360ONE                          1m      1y
+│ ├ ● /stock/3MINDIA                         1m      1y
+│ ├ ● /stock/5PAISA                          1m      1y
+│ └ ● [+895 more paths]
+├ ƒ /stocks
+└ ○ /terms
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+
+[clean-server 2026-12-31T03:06:58.179Z] 4. starting exactly one server (npm run start, own process group)
+[clean-server 2026-12-31T03:06:58.183Z]    server pid=9826 (process group -9826)
+[clean-server 2026-12-31T03:06:58.183Z] 5. health-check http://127.0.0.1:3225/api/version
+[server] 
+> rishi-terminal@0.1.0 start
+> next start
+
+[server] ▲ Next.js 16.5.3
+[server] - Local:         http://localhost:3225
+[server] - Network:       http://21.0.3.85:3225
+[server] ✓ Ready in 122ms
+[server] ✓ Running next.config.ts took 28ms
+[clean-server 2026-12-31T03:06:58.953Z]    healthy: {"sha":"unknown","shaSource":"unknown","host":"unknown","now":"2026-12-31T03:06:58.933Z","node":"v24.24.0"}
+[clean-server 2026-12-31T03:06:58.953Z] 6. running: bash /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/scripts/hydration_battery.sh
+
+=== RED — the spec on origin/main, the Ask bar's client chunk held 8 s (expected: exit 1)
+$ npx playwright test test/smoke/_hydration_probe_red.spec.ts -g 'Ask bar hands' --reporter=list
+  ✘  1 test/smoke/_hydration_probe_red.spec.ts:140:7 › v88 Today hierarchy — one identity, titled sections, the Lens last › the Ask bar hands its question to the shell's ONE Ask sheet, prefilled (PR #676 behaviour intact) (5.3s)
+    Error: expect(locator).toBeEnabled() failed
+    Locator:  locator('[data-today-ask-submit]')
+    Expected: enabled
+    Received: disabled
+    Timeout:  5000ms
+    > 161 |     await expect(page.locator("[data-today-ask-submit]")).toBeEnabled();
+        at /home/z/my-project/work/wt-v88-commodity/test/smoke/_hydration_probe_red.spec.ts:161:59
+  1 failed
+exit=1
+
+=== GREEN — the fixed spec, the same chunk held 8 s (expected: exit 0)
+$ npx playwright test test/smoke/_hydration_probe_green.spec.ts -g 'Ask bar hands' --reporter=list
+[server:err] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[server:err] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[server:err] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[server] [/api/prices/batch] 3/3 in 130ms (shared-cache equities: 0, direct: 3)
+[server] [/api/prices/batch] 15/15 in 185ms (shared-cache equities: 0, direct: 15)
+[server] [/api/prices/batch] 16/16 in 66ms (shared-cache equities: 0, direct: 16)
+[server:err] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+    at /home/z/my-project/work/wt-v88-commodity/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async r5.renderToResponse (/home/z/my-project/work/wt-v88-commodity/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+    at async r5.executeRequest (/home/z/my-project/work/wt-v88-commodity/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+    at async _ (/home/z/my-project/work/wt-v88-commodity/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+    at async r5.handleResponse (/home/z/my-project/work/wt-v88-commodity/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+    at async /home/z/my-project/work/wt-v88-commodity/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+    at async /home/z/my-project/work/wt-v88-commodity/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+    at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/my-project/work/wt-v88-commodity/node_modules/next/dist/server/base-server.js:1778:9)
+    at async NextNodeServer.renderPageComponent (/home/z/my-project/work/wt-v88-commodity/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  1 test/smoke/_hydration_probe_green.spec.ts:140:7 › v88 Today hierarchy — one identity, titled sections, the Lens last › the Ask bar hands its question to the shell's ONE Ask sheet, prefilled (PR #676 behaviour intact) (9.3s)
+  1 passed (10.0s)
+exit=0
+
+=== PLAIN — the fixed spec, no hold (expected: exit 0)
+$ npx playwright test test/smoke/v88-today-hierarchy.spec.ts -g 'Ask bar hands' --reporter=list
+[server:err] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[server] [/api/prices/batch] 15/15 in 3ms (shared-cache equities: 0, direct: 15)
+[server:err] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[server] [/api/prices/batch] 3/3 in 1ms (shared-cache equities: 0, direct: 3)
+[server:err] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[server] [/api/prices/batch] 16/16 in 0ms (shared-cache equities: 0, direct: 16)
+[server:err] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+    at /home/z/my-project/work/wt-v88-commodity/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async r5.renderToResponse (/home/z/my-project/work/wt-v88-commodity/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+    at async r5.executeRequest (/home/z/my-project/work/wt-v88-commodity/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+    at async _ (/home/z/my-project/work/wt-v88-commodity/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+    at async r5.handleResponse (/home/z/my-project/work/wt-v88-commodity/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+    at async /home/z/my-project/work/wt-v88-commodity/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+    at async /home/z/my-project/work/wt-v88-commodity/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+    at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/my-project/work/wt-v88-commodity/node_modules/next/dist/server/base-server.js:1778:9)
+    at async NextNodeServer.renderPageComponent (/home/z/my-project/work/wt-v88-commodity/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  1 test/smoke/v88-today-hierarchy.spec.ts:139:7 › v88 Today hierarchy — one identity, titled sections, the Lens last › the Ask bar hands its question to the shell's ONE Ask sheet, prefilled (PR #676 behaviour intact) (859ms)
+  1 passed (1.5s)
+exit=0
+
+temp specs left: 0
+[clean-server 2026-12-31T03:07:18.704Z] 6. wrapped command exited 0
+[clean-server 2026-12-31T03:07:18.710Z] 7. teardown: server stopped cleanly
+withCleanServer exit=0

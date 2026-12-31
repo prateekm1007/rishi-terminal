@@ -106,16 +106,42 @@ function resolveSpec(fromAbs: string, spec: string): string | null {
   return null;
 }
 
-function importsOf(abs: string): string[] {
-  const src = readFileSync(abs, "utf8");
+/** A named-only clause whose every specifier is inline `type` (`import { type A }`)
+ *  is erased like `import type`. */
+const ALL_TYPE_NAMED = /^\{\s*(?:type\s+[^,}]+\s*,?\s*)*\}$/;
+
+/** Comments removed before scanning — a comment may quote an import statement
+ *  (`import type` from x) and would otherwise be walked as an edge. A `//`
+ *  only counts at a line start or after whitespace, so a URL string survives. */
+const stripCommentsForImports = (src: string): string =>
+  src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/[^\n]*/g, "$1");
+
+export function importsOf(abs: string): string[] {
+  const src = stripCommentsForImports(readFileSync(abs, "utf8"));
   const specs: string[] = [];
   // Static imports AND dynamic import() edges — a next/dynamic component is
   // part of the render tree (Z5: the dashboard tail and the stock page's
   // deferred panels load this way), so the closure follows both or the
   // banner audit false-negatives on real surfaces.
-  const re = /(?:from\s+|import\(\s*)['"]([^'"]+)['"]/g;
+  //
+  // Type-only imports are NOT followed: `import type { … } from` (and a
+  // re-export `export type … from`) is erased at compile time and pulls
+  // nothing into the render tree. A client module may describe a server-only
+  // bundle's SHAPE this way (lib/stockDetail/clientBundle.ts → ./bundle); the
+  // page that renders it must then not be classified by that bundle's data
+  // sources. The clause cannot cross a statement (no quotes/semicolons), so a
+  // side-effect `import "x"` never swallows the next statement, and comments
+  // are stripped first.
+  const re = /\b(?:import|export)\s+(type\s+)?([^'";]*?)\s+from\s+['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]/g;
   let m: RegExpExecArray | null;
-  while ((m = re.exec(src)) !== null) specs.push(m[1]);
+  while ((m = re.exec(src)) !== null) {
+    if (m[4] !== undefined) {
+      specs.push(m[4]); // dynamic import() edge
+      continue;
+    }
+    const typeOnly = m[1] !== undefined || ALL_TYPE_NAMED.test(m[2] ?? "");
+    if (!typeOnly) specs.push(m[3]!);
+  }
   return specs;
 }
 

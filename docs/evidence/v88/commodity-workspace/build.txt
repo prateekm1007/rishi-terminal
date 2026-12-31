@@ -1,0 +1,18 @@
+✓ Compiled successfully in 1989ms
+├ ƒ /api/commodity-detail/[symbol]
+├   /commodities/[symbol]
+EXIT=0
+│ └ ● [+7 more paths]
+├ ○ /forex/pairs
+├ ○ /forex/rishis
+├ ƒ /index/[symbol]
+├ ○ /investors
+├ ○ /lab
+├ ○ /manifest.webmanifest
+├ ○ /methodology                             1m      1y
+├   /methodology/[scorer]
+│ ├ ● /methodology/basant                    1h      1y
+│ ├ ● /methodology/buffett                   1h      1y
+│ ├ ● /methodology/damani                    1h      1y
+│ └ ● [+18 more paths]
+├ ○ /methodology/audit

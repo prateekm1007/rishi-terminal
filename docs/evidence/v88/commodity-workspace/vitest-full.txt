@@ -1,0 +1,21 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-v88-commodity
+
+error: pathspec 'feature' did not match any file(s) known to git
+Switched to a new branch 'feature'
+Switched to branch 'main'
+post-deploy-smoke: unknown argument '--definitely-not-a-flag'
+
+ Test Files  400 passed (400)
+      Tests  4334 passed (4334)
+   Start at  10:39:13
+   Duration  135.56s (tests 60%, import 31%, transform 6%, setup 2%, worker 1%)
+
+     Import  945 modules were evaluated 2257 times · 30.03s total, 31% of tracked time
+             ~17.45s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+EXIT=0

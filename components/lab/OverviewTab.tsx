@@ -8,6 +8,7 @@ import Link from 'next/link';
 // dataset, no engine in the bundle.
 import type { SlimStockRow } from '@/lib/scoring/slimIndex';
 import { loadPortfolio, type PortfolioHolding } from '@/lib/portfolio/index';
+import { previousCloseFromQuote } from '@/lib/lab/previousClose';
 import { useLivePrices } from '@/hooks/useLivePrices';
 import { valuePosition } from '@/lib/portfolio/valuation';
 import { useLanguage } from '../../lib/language';
@@ -133,13 +134,16 @@ export default function OverviewTab({ rows }: Props) {
       const score = row?.consensus ?? null;
       const sector = row?.sector ?? 'Unknown';
 
-      const change = prices[sym]?.change;
-      const changePct = prices[sym]?.changePercent24h;
-      // PR-O: with no quote there is no previous price either — null, not the
-      // cost basis (which made "today's P&L" identically zero).
-      let prevPrice: number | null = livePrice;
-      if (livePrice !== null && typeof change === 'number' && Number.isFinite(change) && change !== 0) prevPrice = livePrice - change;
-      else if (livePrice !== null && typeof changePct === 'number' && Number.isFinite(changePct) && changePct !== 0) prevPrice = livePrice / (1 + changePct / 100);
+      // Task lab-daily-pnl (2026-12-31): the previous close comes from the
+      // ABSOLUTE change (changeAbs) or the implied close from the percent —
+      // never from `change`, which the batch price route fills with the
+      // PERCENT (C36). With no usable change the close is unknown: null, so
+      // the day's P&L reads Unavailable instead of a measured zero.
+      const prevPrice: number | null = previousCloseFromQuote({
+        price: livePrice,
+        changeAbs: prices[sym]?.changeAbs ?? null,
+        changePercent24h: prices[sym]?.changePercent24h ?? null,
+      });
 
       const prevValue = prevPrice === null ? null : h.shares * prevPrice;
 

@@ -1,0 +1,12 @@
+$ # RED — final test file against main (page + subtabs edits stashed)
+$ git stash -q && npx vitest run test/pulseTabCount.test.ts
+     × the strip the shell renders for /pulse is the exported list 3ms
+     × fail-first: the hard-coded "9" disagrees with the list; the badge is derived now 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/pulseTabCount.test.ts > Markets tab strip count > the strip the shell renders for /pulse is the exported list
+TypeError: Cannot read properties of undefined (reading 'length')
+ FAIL  test/pulseTabCount.test.ts > Markets tab strip count > fail-first: the hard-coded "9" disagrees with the list; the badge is derived now
+TypeError: Cannot read properties of undefined (reading 'length')
+ Test Files  1 failed (1)
+exit=1
+$ git stash pop -q

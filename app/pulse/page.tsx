@@ -63,6 +63,7 @@ import {
   CURRENCY_SENSITIVITY as CURRENCY_SENSITIVITY_TA,
   getDailyBrief as getDailyBrief_TA,
 } from '../../data/economyPlus/macroData.ta';
+import { MARKETS_TABS } from '../../lib/shell/subtabs';
 
 type PulseTab =
   | 'overview'
@@ -572,7 +573,7 @@ export default function MarketPulsePage() {
               <div className="row" style={{ gap: 7, justifyContent: 'flex-start' }}>
                 <h1 className="serif" style={{ fontSize: 22, margin: 0, lineHeight: 1.2 }}>🌐 {t('pulse.title')}</h1>
                 <Badge tone={mood.score === null ? 'nt' : 'sky'}>{mood.score === null ? 'MOOD UNAVAILABLE' : `CACHED · Mood ${mood.score}/100 ${mood.mood}`}</Badge>
-                <Badge tone="em">All 9 tabs</Badge>
+                <Badge tone="em">All {MARKETS_TABS.length} tabs</Badge>
               </div>
               <span className="page-title-note">· Macro indicators: editorial reference; reserves / current account / 10Y G-Sec overlay live World Bank + FRED stored observations (— until stored) — as-of shown per row</span>
               <p className="ks" style={{ margin: '4px 0 0' }}>{t('pulse.subtitle')}</p>

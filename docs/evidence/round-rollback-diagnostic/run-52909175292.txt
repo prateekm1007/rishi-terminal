@@ -1,34 +1,85 @@
-[builder-b2d7e4f1] ECS rollback diagnostic - evidence attempt from this PR's own run. **Result: no AWS evidence collected. The OIDC role refused the credential step.**
+ecs-rollback-diagnostic - evidence attempt from the PR's own run (PR #705, head 37538d319d88c24f3428d90deb0d51a492f5b280)
+====================================================================================================================
+RESULT: NO AWS EVIDENCE COLLECTED. The OIDC role refused the credential step; the read step never ran.
 
-**Run** `ecs-rollback-diagnostic` 52909175292 (event `pull_request`, head `37538d319d88c24f3428d90deb0d51a492f5b280`, created 2026-12-31T05:31:59Z, completed 05:34:50Z, conclusion **failure**), job 163802206525 `Read-only AWS evidence (describe/list/get/search only)`.
+workflow:            ecs-rollback-diagnostic (.github/workflows/ecs-rollback-diagnostic.yml)
+run id:              52909175292
+event:               pull_request
+branch:              fix/ecs-rollback-diagnostic
+created / completed: 2026-12-31T05:31:59Z / 2026-12-31T05:34:50Z   run conclusion: failure   run attempt: 1
+job id:              163802206525  "Read-only AWS evidence (describe/list/get/search only)"  conclusion: failure
+per step (API):      Set up job=success | Report event and tool versions (no credentials in this step)=success
+                     | Configure AWS credentials (OIDC)=FAILURE | Read AWS evidence (read-only; refusals are collected, not fatal)=SKIPPED
+                     | REFUSALS=success | Post Configure AWS credentials (OIDC)=success | Complete job=success
+AWS reads attempted: 0 of 0. Nothing about the 2026-12-31 04:01-04:14Z rollback was read.
 
-**Per step** (jobs API, verbatim): Set up job=success | Report event and tool versions (no credentials in this step)=success | Configure AWS credentials (OIDC)=**failure** | Read AWS evidence (read-only; refusals are collected, not fatal)=**skipped** | REFUSALS=success | Post Configure AWS credentials (OIDC)=success | Complete job=success.
+REFUSAL - VERBATIM (job log, step "Configure AWS credentials (OIDC)")
+---------------------------------------------------------------------
+  2026-12-31T05:32:11.7940645Z Assuming role with OIDC
+  2026-12-31T05:32:12.4444453Z Assuming role with OIDC
+  (10 further "Assuming role with OIDC" attempts, 2026-12-31T05:32:13Z .. 2026-12-31T05:33:07Z; 12 attempts in all)
+  2026-12-31T05:34:48.0816519Z ##[error]Could not assume role with OIDC: Not authorized to perform sts:AssumeRoleWithWebIdentity
+Check-run annotation (API, verbatim): level=failure  msg=Could not assume role with OIDC: Not authorized to perform sts:AssumeRoleWithWebIdentity
+The log line "role-to-assume: ***" shows GitHub masked the secret; its value was never printed.
 
-**Exact AWS error text - job log, step "Configure AWS credentials (OIDC)" (raw lines: the first three retries and the last line; 12 "Assuming role with OIDC" attempts between 2026-12-31T05:32:11.7940645Z and 2026-12-31T05:34:48.0816519Z):**
-```
-2026-12-31T05:32:11.7940645Z Assuming role with OIDC
-2026-12-31T05:32:12.4444453Z Assuming role with OIDC
-2026-12-31T05:32:13.0027083Z Assuming role with OIDC
-...
-2026-12-31T05:34:48.0816519Z ##[error]Could not assume role with OIDC: Not authorized to perform sts:AssumeRoleWithWebIdentity
-```
-Check-run annotation (API, verbatim): `level=failure msg=Could not assume role with OIDC: Not authorized to perform sts:AssumeRoleWithWebIdentity`. The log line `role-to-assume: ***` shows GitHub masked the secret; its value was never printed.
-
-**Step summary, REFUSALS section - VERBATIM** (125 bytes as extracted, plus one trailing newline before the closing fence; taken between the step's `REFUSALS_SUMMARY` log markers; GitHub exposes no API for step summaries). The read step was skipped, so this is the job's only summary:
-```
+STEP SUMMARY, REFUSALS SECTION - VERBATIM (125 bytes as extracted, plus one trailing newline; taken between the step's
+REFUSALS_SUMMARY log markers; GitHub exposes no REST API for step summaries). The read step was skipped, so this is the
+job's only summary:
+---------------------------------------------------------------------
 
 ## REFUSALS
 
 - no AWS read was attempted (the credential step or the window validation did not pass). Nothing was collected.
-```
-Reads attempted: 0 of 0. The conclusion rule did not fire (it fails only when every attempted read is refused); the job failed on the credential step.
+---------------------------------------------------------------------
+The conclusion rule did not fire (it fails only when every attempted read is refused); the job failed on the credential step.
 
-**Interpretation (what is and is not established):** established - the role did not accept this run's OIDC token, so nothing about the 04:01-04:14Z rollback was read. NOT established - why. Hypothesis, LOCAL_UNVERIFIED from outside AWS: the role's trust policy admits the `sub` claim of pushes to `main` but not of `pull_request` runs; a `workflow_dispatch` from `main` after merge presents the same `ref:refs/heads/main` claim as the deploy. Reading the role's trust policy (`iam get-role`) is needed to confirm; that is an owner action.
+BRANCH DISPATCH
+---------------------------------------------------------------------
+POST /repos/prateekm1007/rishi-terminal/actions/workflows/ecs-rollback-diagnostic.yml/dispatches {"ref":"fix/ecs-rollback-diagnostic"}
+  -> HTTP 404 {"message":"Not Found","documentation_url":"https://docs.github.com/rest/actions/workflows#create-a-workflow-dispatch-event","status":"404"}
+(the workflow is not on the default branch)
 
-**Branch dispatch** `POST .../actions/workflows/ecs-rollback-diagnostic.yml/dispatches` {"ref":"fix/ecs-rollback-diagnostic"} -> HTTP 404 `{"message":"Not Found","documentation_url":"https://docs.github.com/rest/actions/workflows#create-a-workflow-dispatch-event","status":"404"}` (the workflow is not on the default branch).
+CONSEQUENCE (stated plainly)
+---------------------------------------------------------------------
+The pull_request trigger has been removed; the workflow is workflow_dispatch only. The evidence can only be produced by
+dispatching the workflow on main after merge (the same role the deploy workflow uses on main refs), or by an owner
+widening the IAM trust policy - which is recommended AGAINST for pull_request subjects (it would grant every same-repo
+PR run the deploy role's permissions). Whether the trust policy admits a main dispatch is verified only by the first
+dispatch; that point is LOCAL_UNVERIFIED until then.
 
-**CI run 52909175213 (same head), per job:** Migrations & RLS invariants (Postgres 16)=PASS | Docker Space image=PASS | Lint, typecheck, test, validate=**FAIL** at step 7 `Deploy cadence gate (C8 ...)` with `deploy-cadence: FAIL - last production-relevant merge landed 12.9 min ago - merging this PR now would violate C8 (at most one production-relevant merge per 60 min); earliest safe merge 2026-12-31T06:19:22.000Z`; Repository hygiene, Install, Typecheck, ESLint, ESLint ratchet, audits, Vitest, Encoding, Registry, Score parity, i18n, Production build, ISR gate, Bundle budget, Gitleaks = **SKIPPED** (not a pass, C42) | Lighthouse gate=SKIPPED | Playwright smoke=SKIPPED. A cadence failure is not a code-test failure, but it blocks the required evidence until the remaining checks execute.
+CI RUN 52909175213 (same head 37538d31), per job
+---------------------------------------------------------------------
+Migrations & RLS invariants (Postgres 16) = PASS
+Docker Space image (E1) = PASS
+Lint, typecheck, test, validate = FAIL at step 7 "Deploy cadence gate (C8 ...)":
+  deploy-cadence: FAIL - last production-relevant merge landed 12.9 min ago - merging this PR now would violate C8
+  (at most one production-relevant merge per 60 min); earliest safe merge 2026-12-31T06:19:22.000Z
+  Repository hygiene, Install dependencies, Typecheck, ESLint, ESLint ratchet, audits, Vitest, Encoding, Registry,
+  Score parity, i18n, Production build, ISR gate, Bundle budget, Gitleaks = SKIPPED (not a pass, C42)
+Lighthouse gate = SKIPPED; Playwright smoke = SKIPPED
+A cadence failure is not a code-test failure, but it blocks the required evidence until the remaining checks execute.
 
-**Premise correction (C1):** `.github/**` is in the ECS deploy skip scope and the C8 exempt scope - verified with the repo's own helper: `pushTriggersDeploy(['.github/workflows/ecs-rollback-diagnostic.yml'])` -> `false`. But the brief-mandated spec `test/ecsRollbackDiagnostic.workflow.test.ts` is not: `pushTriggersDeploy([spec])` -> `true`, and `pushTriggersDeploy([workflow, spec])` -> `true`. So this PR as a whole **triggers deploy-aws-ecs on merge and owes C8 cadence** (the cadence gate classified it production-relevant for exactly this reason). PR body corrected.
+PREMISE CORRECTION (C1)
+---------------------------------------------------------------------
+.github/** is in the ECS deploy skip scope (deploy-aws-ecs.yml "!.github/**") and the C8 exempt scope (deployCadence.mjs
+SKIP_PATHS): pushTriggersDeploy(['.github/workflows/ecs-rollback-diagnostic.yml']) -> false.
+The spec test/ecsRollbackDiagnostic.workflow.test.ts is not: pushTriggersDeploy([spec]) -> true, and
+pushTriggersDeploy([workflow, spec]) -> true. The PR as a whole triggers deploy-aws-ecs on merge and owes C8 cadence
+(the cadence gate classified it production-relevant for exactly this reason).
 
-**Deviations from the brief, with reasons:** (1) `--state-value ANY` is not passed - the botocore `DescribeAlarms` `StateValue` enum is `OK | ALARM | INSUFFICIENT_DATA`, so the flag is omitted and all states are returned. (2) No express-specific `list-*` command exists (botocore ECS operations containing "express": Create/Describe/Update/DeleteExpressGatewayService); the workflow still verifies at runtime via the runner's help text and invokes a `list-*` name only if the runner lists it. (3) The OIDC step mirrors `deploy-aws-ecs.yml` exactly; that step sets no `role-session-name`, so neither does this one. (4) `scripts/ci/workflowSecretAudit.mjs` does not exist; CI's secret scan is Gitleaks (`ci.yml:140`); the backup-scoped `scripts/ci/backup/workflowSecretAudit.mjs` reports the identical two findings on `deploy-aws-ecs.yml` and on this file. (5) `describe-express-gateway-service` returns plaintext environment VALUES; they are masked before caching, logging or summary (a deliberate departure from "verbatim" for that one field).
+DEVIATIONS FROM THE BRIEF, WITH REASONS
+---------------------------------------------------------------------
+1. --state-value ANY is not passed: the botocore DescribeAlarms StateValue enum is OK | ALARM | INSUFFICIENT_DATA, so
+   the flag is omitted and all states are returned.
+2. No express-specific list-* command exists (botocore ECS operations containing "express": Create/Describe/Update/
+   DeleteExpressGatewayService). The workflow still checks the runner's help text at run time and invokes a list-* name
+   only if the runner lists it.
+3. The OIDC step mirrors deploy-aws-ecs.yml exactly; that step sets no role-session-name, so neither does this one.
+4. scripts/ci/workflowSecretAudit.mjs does not exist; CI's secret scan is Gitleaks (ci.yml:140). The backup-scoped
+   scripts/ci/backup/workflowSecretAudit.mjs reports the identical two findings on deploy-aws-ecs.yml and on this file.
+5. describe-express-gateway-service returns plaintext environment VALUES; they are masked before caching, logging or
+   summary (a deliberate departure from "verbatim" for that one field).
+6. The pull_request trigger was removed after this run (coordinator instruction); the brief's "runs once on this PR"
+   premise is not achievable under the current role trust.
+
+The same facts were posted as PR #705 issuecomment 8245497937 ([builder-b2d7e4f1]).

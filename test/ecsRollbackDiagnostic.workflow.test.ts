@@ -6,13 +6,23 @@
  * in this repo. The cause is not visible from outside AWS. The workflow this
  * spec pins is a READ-ONLY, dispatchable diagnostic that collects the AWS
  * evidence (service status/deployments/events, 5XX alarm history, ALB 5XX).
- * It holds an OIDC role reference and runs on pull_request, so it is
- * production code that holds secrets (C23) and gets a mechanical contract.
+ * It holds an OIDC role reference, so it is production code that holds
+ * secrets (C23) and gets a mechanical contract.
+ *
+ * Dispatch only (no pull_request trigger): a pull_request trigger was tried
+ * and removed after run 52909175292 (2026-12-31T05:32Z, branch
+ * fix/ecs-rollback-diagnostic) failed at the OIDC step with "Could not assume
+ * role with OIDC: Not authorized to perform sts:AssumeRoleWithWebIdentity": the
+ * role does not admit the pull_request subject, so a PR run is a permanently
+ * red check that can never collect evidence. The evidence is produced by a
+ * dispatch on main after merge.
  *
  * Fail-first (C5): this spec was written before the workflow existed and
  * failed with "workflow file does not exist" on every case; the workflow was
- * then written to make it pass. It reads the real checked-in YAML (no
- * network) and runs it through the shared workflow linter.
+ * then written to make it pass. The dispatch-only change was made the same
+ * way: the spec demanded workflow_dispatch alone while the file still carried
+ * pull_request, and failed, before the trigger was removed. It reads the real
+ * checked-in YAML (no network) and runs it through the shared workflow linter.
  *
  * C32: collectProblems is the gate. The "mutants" block feeds it deliberately
  * broken copies of the REAL workflow and asserts each one is refused - a gate
@@ -135,18 +145,17 @@ function collectProblems(text: string, deployText: string): string[] {
   // - identity ---------------------------------------------------------------
   if (doc.name !== "ecs-rollback-diagnostic") fail(`name is ${JSON.stringify(doc.name)}`);
 
-  // - trigger set: exactly workflow_dispatch + pull_request on this file only --
+  // - trigger set: workflow_dispatch ONLY. A pull_request run was refused by the
+  //   role (run 52909175292) and would be a permanently red check that can
+  //   never collect evidence.
   const triggers = triggersOf(doc);
   const keys = Object.keys(triggers).sort();
-  if (JSON.stringify(keys) !== JSON.stringify(["pull_request", "workflow_dispatch"]))
-    fail(`trigger set is [${keys}], expected exactly [pull_request, workflow_dispatch]`);
-  const pr = asRec(triggers.pull_request);
-  if (JSON.stringify(Object.keys(pr).sort()) !== JSON.stringify(["paths"]))
-    fail(`pull_request carries keys [${Object.keys(pr)}], expected only paths`);
-  if (JSON.stringify(pr.paths) !== JSON.stringify([WF_REL]))
-    fail(`pull_request.paths is ${JSON.stringify(pr.paths)}, expected exactly [${WF_REL}]`);
+  if (JSON.stringify(keys) !== JSON.stringify(["workflow_dispatch"]))
+    fail(
+      `trigger set is [${keys}], expected exactly [workflow_dispatch]: no pull_request trigger (the role refused the pull_request subject in run 52909175292)`,
+    );
 
-  // - dispatch inputs = the brief's window, and the same values on pull_request
+  // - dispatch inputs = the brief's window, and the same values when an input is cleared
   const inputs = asRec(asRec(triggers.workflow_dispatch).inputs);
   if (JSON.stringify(Object.keys(inputs).sort()) !== JSON.stringify(["since", "until"]))
     fail(`workflow_dispatch inputs are [${Object.keys(inputs)}], expected exactly [since, until]`);
@@ -154,9 +163,10 @@ function collectProblems(text: string, deployText: string): string[] {
     const input = asRec(inputs[k]);
     if (input.type !== "string") fail(`inputs.${k}.type is ${JSON.stringify(input.type)}, expected string`);
     if (input.default !== WINDOW[k]) fail(`inputs.${k} default is ${JSON.stringify(input.default)}, expected ${WINDOW[k]}`);
-    // `inputs` is empty on pull_request, so the read step must fall back to the same constant.
+    // A dispatch that clears an input must not produce an empty window: the read
+    // step falls back to the same constant.
     const m = new RegExp(`\\$\\{\\{ inputs\\.${k} \\|\\| '([^']+)' \\}\\}`).exec(text);
-    if (!m) fail(`no shell fallback for inputs.${k}: the pull_request run must use the default window`);
+    if (!m) fail(`no shell fallback for inputs.${k}: a cleared input must fall back to the default window`);
     else if (m[1] !== WINDOW[k]) fail(`inputs.${k} fallback ${m[1]} differs from its default ${WINDOW[k]}`);
   }
 
@@ -290,7 +300,7 @@ const MUTANTS: [string, (t: string) => string, RegExp][] = [
   ["a second secret", (t) => mutate(t, "aws-region: ${{ env.AWS_REGION }}", "aws-region: ${{ secrets.AWS_REGION_SECRET }}"), /names secret/],
   ["the whole secrets context serialized", (t) => mutate(t, "role-to-assume: ${{ secrets.AWS_ECS_DEPLOY_ROLE_ARN }}", "role-to-assume: ${{ toJSON(secrets) }}"), /whole secrets context/],
   ["contents widened to write", (t) => mutate(t, "  contents: read", "  contents: write"), /permissions are .*contents.*write|expected exactly/],
-  ["a broader pull_request path filter", (t) => mutate(t, "      - \".github/workflows/ecs-rollback-diagnostic.yml\"", "      - \"**\""), /pull_request\.paths is/],
+  ["a pull_request trigger re-added", (t) => mutate(t, '        default: "2026-12-31T04:14:00Z"\n', '        default: "2026-12-31T04:14:00Z"\n  pull_request:\n    paths:\n      - ".github/workflows/ecs-rollback-diagnostic.yml"\n'), /trigger set is/],
   ["the runtime allow-list removed", (t) => mutate(t, "help|describe-*|list-*|get-*|search-*) ;;", "*) ;;"), /runtime allow-list/],
   ["the harvested loop without its list guard", (t) => mutate(t, 'list-*) aws_api "4a.', '*) aws_api "4a.'), /literal 'case "\$c" in list-\*\)' guard/],
   ["an invalid alarm state filter", (t) => mutate(t, "describe-alarms --max-records 100 --region", "describe-alarms --max-records 100 --state-value ANY --region"), /--state-value/],

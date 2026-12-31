@@ -16,9 +16,18 @@
 #   - plaintext environment VALUES returned by the Express service description are
 #     masked before anything reaches the step summary or the job log.
 #
-# Triggers: workflow_dispatch (window inputs) and pull_request touching this file,
-# so this PR's own run produces the evidence before merge. GitHub only allows
-# dispatching a workflow that already exists on the default branch.
+# Triggers: workflow_dispatch only. A pull_request trigger (paths: this file)
+# was tried and removed: run 52909175292 (2026-12-31T05:32Z, pull_request,
+# branch fix/ecs-rollback-diagnostic) failed at the OIDC step with
+# "Could not assume role with OIDC: Not authorized to perform
+# sts:AssumeRoleWithWebIdentity" - the role does not admit the pull_request
+# subject, so a PR run is a permanently red check that never reads anything.
+# Consequence: the evidence is produced by dispatching this workflow on main
+# after merge (the same role the deploy workflow uses on main refs), or by an
+# owner widening the IAM trust policy - not recommended for pull_request
+# subjects, which would hand every same-repo PR run the deploy role's rights.
+# GitHub only allows dispatching a workflow that already exists on the default
+# branch.
 name: ecs-rollback-diagnostic
 
 on:
@@ -34,9 +43,6 @@ on:
         required: false
         type: string
         default: "2026-12-31T04:14:00Z"
-  pull_request:
-    paths:
-      - ".github/workflows/ecs-rollback-diagnostic.yml"
 
 permissions:
   id-token: write
@@ -70,8 +76,8 @@ jobs:
           role-to-assume: ${{ secrets.AWS_ECS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
-      # `inputs` is empty on pull_request, so each window input falls back to
-      # the same constant that workflow_dispatch shows as its default.
+      # A dispatch that clears a window input falls back to the same constant
+      # that workflow_dispatch shows as its default, so the window is never empty.
       - name: Read AWS evidence (read-only; refusals are collected, not fatal)
         env:
           SINCE: ${{ inputs.since || '2026-12-31T04:01:00Z' }}

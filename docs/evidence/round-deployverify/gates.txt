@@ -1,5 +1,5 @@
 # GATES — task deploy-rollout-stability, raw per-gate output (C42: each gate is PASS, FAIL or SKIPPED; none skipped here).
-# Tree: HEAD e3d67843c415fc51fa64e5fadf44b2604b284b4b + this evidence file (uncommitted at capture, committed right after — a file cannot contain the hash of the commit that holds it).
+# Tree: HEAD 5696a3705694d6d1098860d9b3ab3c7feeea6587 + this evidence file (uncommitted at capture, committed right after — a file cannot contain the hash of the commit that holds it).
 # Base: origin/main = 3b8de957f59308dea4716a16c640f80f4bf94c34
 
 ## 1. workflow lint + the deploy-aws-ecs paths policy (checkDeployEcsWorkflow)
@@ -17,6 +17,12 @@ exit code: 0
 
 ## 3. eslint on the changed script and test
 $ npx eslint scripts/ci/deployVerify.mjs test/deployVerify.test.ts
+
+/home/z/projects/draft-f40568bf-f374-4de8-88ca-469932bdba1b/work/wt-deploy-verify/scripts/ci/deployVerify.mjs
+  487:39  warning  'tPoll' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (0 errors, 1 warning)
+
 exit code: 0
 
 ## 4. encoding (UTF-8, no BOM)
@@ -30,7 +36,7 @@ exit code: 0
 
 ## 5. branch hygiene — the form CI runs for a PR: ci.yml passes --base "origin/${{ github.base_ref }}"; this PR has base main (see test/c7b.stackedBranchCheck.test.ts)
 $ node scripts/ci/branchCheck.mjs --base origin/main
-branch-check: PASS (fix/deploy-rollout-stability) — 1 token(s) [deploy-rollout-stability], 3 commit(s) audited against 3b8de957f593
+branch-check: PASS (fix/deploy-rollout-stability) — 1 token(s) [deploy-rollout-stability], 5 commit(s) audited against 3b8de957f593
 exit code: 0
 
 ## 5b. the bare npm script: it audits merge-base(HEAD, origin/main)..HEAD, which for this branch is the same range
@@ -39,20 +45,21 @@ $ npm run check:branch
 > rishi-terminal@0.1.0 check:branch
 > node scripts/ci/branchCheck.mjs
 
-branch-check: PASS (fix/deploy-rollout-stability) — 1 token(s) [deploy-rollout-stability], 3 commit(s) audited against 3b8de957f593
+branch-check: PASS (fix/deploy-rollout-stability) — 1 token(s) [deploy-rollout-stability], 5 commit(s) audited against 3b8de957f593
 exit code: 0
 
 ## 6. diff against the base (task commit 1; this evidence file is added by commit 2)
 $ git diff --stat origin/main...HEAD
  .github/workflows/deploy-aws-ecs.yml               |  24 +
- docs/DR.md                                         |  21 +
- docs/evidence/round-deployverify/bites.txt         | 156 +++++
+ docs/DR.md                                         |  29 +
+ docs/evidence/round-deployverify/bites.txt         | 162 +++++
+ .../round-deployverify/codex-p2-final-sample.txt   | 179 +++++
  .../round-deployverify/codex-p2-late-poll.txt      | 101 +++
- docs/evidence/round-deployverify/gates.txt         |  56 ++
- docs/evidence/round-deployverify/green.txt         |  71 ++
+ docs/evidence/round-deployverify/gates.txt         |  58 ++
+ docs/evidence/round-deployverify/green.txt         |  76 ++
  docs/evidence/round-deployverify/red.txt           | 285 ++++++++
- scripts/ci/deployVerify.mjs                        | 645 +++++++++++++++++
- test/deployVerify.test.ts                          | 759 +++++++++++++++++++++
- 9 files changed, 2118 insertions(+)
+ scripts/ci/deployVerify.mjs                        | 688 ++++++++++++++++++
+ test/deployVerify.test.ts                          | 808 +++++++++++++++++++++
+ 10 files changed, 2410 insertions(+)
 
 gates with a non-zero exit: 0

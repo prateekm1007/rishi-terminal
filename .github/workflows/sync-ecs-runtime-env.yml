@@ -21,6 +21,11 @@
 #     deploy and an env sync can never update the service at the same time
 #     (cancel-in-progress: false — an accepted service update is never
 #     cancelled mid-flight).
+#   - main-ref only (review 2026-12-31): a workflow_dispatch can select any
+#     branch, and the run then executes THAT branch's copy of this file and
+#     of the script with the repository secrets in scope. The job refuses to
+#     run unless github.ref is refs/heads/main, so only the reviewed copy
+#     ever touches a secret.
 name: sync-ecs-runtime-env
 
 on:
@@ -45,6 +50,7 @@ env:
 
 jobs:
   sync:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

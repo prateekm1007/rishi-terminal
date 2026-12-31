@@ -23,3 +23,12 @@ exit=0
 
 $ npx tsc --noEmit
 exit=0
+
+$ # Review follow-up: main-ref guard + exact-value verification
+$ npx vitest run test/ecsRuntimeEnv.test.ts
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+exit=0
+$ npm run check:workflows
+workflow-lint: PASS — 15 workflow(s) checked
+exit=0

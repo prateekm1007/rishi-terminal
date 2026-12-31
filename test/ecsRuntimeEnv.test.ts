@@ -142,16 +142,20 @@ describe("summary and verification — no value ever leaves", () => {
     expect(text).not.toContain("sk-OLD-KEY");
   });
 
-  it("verification passes only when every applied name is present with the written length", () => {
+  it("verification passes only when every written name is present with EXACTLY the written value", () => {
     const result = upsertRuntimeEnv(container(), [{ name: "CHAT_API_KEY", value: SECRET_VALUE }]);
-    expect(verifyRuntimeEnv(result.container, result.applied)).toEqual({ ok: true, missing: [] });
+    expect(verifyRuntimeEnv(result.container, [{ name: "CHAT_API_KEY", value: SECRET_VALUE }])).toEqual({ ok: true, missing: [] });
   });
 
-  it("bites: verification fails when a name is missing or came back with a different length", () => {
-    const applied = [{ name: "CHAT_API_KEY", length: SECRET_VALUE.length, changed: true }];
-    expect(verifyRuntimeEnv(container(), applied)).toEqual({ ok: false, missing: ["CHAT_API_KEY"] });
-    expect(verifyRuntimeEnv(container({ CHAT_API_KEY: "short" }), applied)).toEqual({ ok: false, missing: ["CHAT_API_KEY"] });
-    expect(verifyRuntimeEnv({ ...container(), environment: undefined }, applied).ok).toBe(false);
+  it("bites: verification fails when a name is missing, came back with a different length, OR a same-length different value", () => {
+    const written = [{ name: "CHAT_API_KEY", value: SECRET_VALUE }];
+    expect(verifyRuntimeEnv(container(), written)).toEqual({ ok: false, missing: ["CHAT_API_KEY"] }); // old key still there
+    expect(verifyRuntimeEnv(container({ CHAT_API_KEY: "short" }), written)).toEqual({ ok: false, missing: ["CHAT_API_KEY"] });
+    // review 2026-12-31: a rotation racing this run leaves a different value of the SAME length
+    const racing = SECRET_VALUE.slice(0, -1) + (SECRET_VALUE.endsWith("9") ? "8" : "9");
+    expect(racing).toHaveLength(SECRET_VALUE.length);
+    expect(verifyRuntimeEnv(container({ CHAT_API_KEY: racing }), written)).toEqual({ ok: false, missing: ["CHAT_API_KEY"] });
+    expect(verifyRuntimeEnv({ ...container(), environment: undefined }, written).ok).toBe(false);
   });
 });
 
@@ -269,6 +273,13 @@ describe("the workflow file", () => {
     for (const name of RUNTIME_ENV_ALLOW_LIST) {
       expect(WORKFLOW.match(new RegExp(`^\\s*${name}: \\$\\{\\{ secrets\\.[A-Z_]+ \\}\\}$`, "gm"))).toHaveLength(1);
     }
+  });
+
+  it("bites: the job runs ONLY when dispatched on main — never from another branch's copy of this workflow (review 2026-12-31)", () => {
+    expect(WORKFLOW).toContain("if: github.ref == 'refs/heads/main'");
+    const job = WORKFLOW.split("\njobs:\n")[1] ?? "";
+    expect(job.indexOf("if: github.ref == 'refs/heads/main'")).toBeGreaterThan(-1);
+    expect(job.indexOf("if: github.ref == 'refs/heads/main'")).toBeLessThan(job.indexOf("Configure AWS credentials"));
   });
 
   it("never widens permissions or cancels an in-flight service update", () => {

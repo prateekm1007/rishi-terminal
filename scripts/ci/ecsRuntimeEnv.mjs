@@ -109,18 +109,20 @@ export function upsertRuntimeEnv(primaryContainer, entries) {
 }
 
 /**
- * After the update: every applied name must be present with the length we wrote.
+ * After the update: every written name must be present with EXACTLY the value
+ * we wrote (compared in memory; a value is never logged). A same-length
+ * different value — a rotation racing this run — fails the check.
  *
  * @param {PrimaryContainer} primaryContainer
- * @param {{ name: string, length: number }[]} applied
+ * @param {{ name: string, value: string }[]} written
  * @returns {{ ok: boolean, missing: string[] }}
  */
-export function verifyRuntimeEnv(primaryContainer, applied) {
+export function verifyRuntimeEnv(primaryContainer, written) {
   const env = new Map((primaryContainer?.environment ?? []).map((e) => [e.name, e]));
   const missing = [];
-  for (const a of applied) {
-    const e = env.get(a.name);
-    if (!e || typeof e.value !== "string" || e.value.length !== a.length) missing.push(a.name);
+  for (const w of written) {
+    const e = env.get(w.name);
+    if (!e || typeof e.value !== "string" || e.value.length !== w.value.length || e.value !== w.value) missing.push(w.name);
   }
   return { ok: missing.length === 0, missing };
 }
@@ -203,6 +205,8 @@ export async function runSync({ io, env = process.env, names, confirm, log = con
   }
   const result = upsertRuntimeEnv(before, entries);
   log(summarize(result.applied, result.skipped));
+  // The values on the service after this run (changed OR already equal), for the exact re-read check.
+  const written = entries.filter((e) => result.applied.some((a) => a.name === e.name));
   if (!result.changed) {
     log("runtime env — nothing to apply; service not touched");
     return EXIT.OK;
@@ -220,7 +224,7 @@ export async function runSync({ io, env = process.env, names, confirm, log = con
     log(`runtime env — verify read failed: ${brief(error)}`);
     return EXIT.AWS_ERROR;
   }
-  const verification = verifyRuntimeEnv(after, result.applied);
+  const verification = verifyRuntimeEnv(after, written);
   log(
     verification.ok
       ? "runtime env — VERIFY PASS: every applied name is present on the service"

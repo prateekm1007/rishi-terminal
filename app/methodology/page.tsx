@@ -39,17 +39,18 @@ export default async function MethodologyPage() {
         <h1 className="page-title" style={{ color: 'var(--accent-gold)' }}>Methodology</h1>
         <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7, marginTop: 12 }}>
           What each Rishi score actually computes: the inputs, the formula, the thresholds, the rationale,
-          the known failure modes, and the sectors where the framework does not apply. These documents
-          describe what the code does — the panel is an educational simulation inspired by well-known
-          investors, not the real people, and not investment advice.
+          the known failure modes, and the sectors where the framework does not apply. The panel is an
+          educational simulation inspired by well-known investors, not the real people, and
+          not investment advice.
         </p>
 
         <div
           data-methodology-tracking
           style={{ fontSize: 13, color: 'var(--text-secondary)', padding: '10px 14px', marginTop: 16, border: '1px solid rgba(212,175,55,0.2)', borderRadius: 12 }}
         >
-          Forward-return tracking: <strong style={{ color: 'var(--text-primary)' }}>{trackingStatusFor(tracking)}</strong> ({trackingFactsFor(tracking)}) — the
-          S2-03/S2-04 calibration track&apos;s day-0 baselines are recorded alongside each produced verdict on live fundamentals (the verdicts ledger).
+          Forward-return tracking: <strong style={{ color: 'var(--text-primary)' }}>{trackingStatusFor(tracking)}</strong> ({trackingFactsFor(tracking)}) —
+          each produced verdict on live fundamentals is recorded in the verdicts ledger with its day-0
+          price baseline for forward-return calibration.
         </div>
 
         <div className="bento-grid" style={{ marginTop: 24 }}>

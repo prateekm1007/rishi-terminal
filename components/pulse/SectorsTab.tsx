@@ -81,6 +81,8 @@ export function SectorsTab({ breadth, breadthStatus }: SectorsTabProps) {
   const sectorRows = rows.filter((s) => s.sector !== "NIFTY 50");
 
   const sectorCounts = sectorBreadthCounts(rows);
+  // No payload is not an empty session (rule 16): every count is withheld, not 0.
+  const noPayload = breadth === null;
   // The constituent face prefers the NIFTY-50 constituent counts; the
   // sector-index classification is the named fallback basis (the Overview
   // tab reads the same face — one formula per label across the page).
@@ -158,8 +160,10 @@ export function SectorsTab({ breadth, breadthStatus }: SectorsTabProps) {
     <section className="pb-sectors" aria-label="NSE sector breadth and relative positioning">
       <div className="pb-dateline">
         <span className="pb-mono">NSE Sector Breadth &amp; Relative Positioning</span>
-        <span className="pb-tag pb-tag-cached">{sectorCounts.total} Sectors + Benchmark</span>
-        {breadthStatus ? <span className="pb-tag pb-tag-cached">{breadthStatus}</span> : null}
+        <span className={`pb-tag ${noPayload ? "pb-tag-muted" : "pb-tag-cached"}`}>
+          {noPayload ? "UNAVAILABLE" : `${sectorCounts.total} Sectors + Benchmark`}
+        </span>
+        {breadthStatus ? <span className={`pb-tag ${breadthStatus === "LIVE" ? "pb-tag-live" : "pb-tag-cached"}`}>{breadthStatus}</span> : null}
       </div>
 
       {/* The KPI strip — the two breadth truths as separate labeled metrics
@@ -168,20 +172,24 @@ export function SectorsTab({ breadth, breadthStatus }: SectorsTabProps) {
       <div className="pb-kpi-strip">
         <div className="pb-kpi-cell">
           <p className="pb-kpi-label">Sector Advancing</p>
-          <p className="pb-kpi-val pb-up">{sectorCounts.advancing}</p>
+          <p className={`pb-kpi-val${noPayload ? "" : " pb-up"}`}>{noPayload ? "—" : sectorCounts.advancing}</p>
           <p className="pb-kpi-sub">
-            Of {sectorCounts.total} NSE sector indices · NIFTY 50 benchmark excluded
+            {noPayload
+              ? "No sector observation in the current payload — nothing is estimated."
+              : `Of ${sectorCounts.total} NSE sector indices · NIFTY 50 benchmark excluded`}
           </p>
         </div>
         <div className="pb-kpi-cell">
           <p className="pb-kpi-label">Sector Declining</p>
-          <p className="pb-kpi-val pb-down">{sectorCounts.declining}</p>
+          <p className={`pb-kpi-val${noPayload ? "" : " pb-down"}`}>{noPayload ? "—" : sectorCounts.declining}</p>
           <p className="pb-kpi-sub">
-            {laggard && laggard.changePct < 0
-              ? `${laggard.name} (${signedPct(laggard.changePct)})`
-              : sectorCounts.declining === 0
-                ? "No sector declining in the observed set"
-                : "—"}
+            {noPayload
+              ? "No sector observation in the current payload — nothing is estimated."
+              : laggard && laggard.changePct < 0
+                ? `${laggard.name} (${signedPct(laggard.changePct)})`
+                : sectorCounts.declining === 0
+                  ? "No sector declining in the observed set"
+                  : "—"}
           </p>
         </div>
         <div className="pb-kpi-cell">
@@ -197,7 +205,7 @@ export function SectorsTab({ breadth, breadthStatus }: SectorsTabProps) {
             {face === null || face.advanceShare === null ? "—" : `${Math.round(face.advanceShare * 100)}%`}
           </p>
           <p className="pb-kpi-sub">
-            {face === null ? "—" : `${face.advances} ÷ ${face.total} constituents`}
+            {face === null ? "—" : `${face.advances} ÷ ${face.total} ${breadthBasis === "sector indices" ? "sector indices" : "constituents"}`}
           </p>
         </div>
       </div>

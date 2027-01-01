@@ -291,7 +291,9 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
 
           <div className="pb-cols-3 pb-sec-rule-hair">
             <div>
-              <h3 className="pb-h3">Cross-Market Correlation</h3>
+              <h3 className="pb-h3">
+                Cross-Market Correlation <span className="pb-tag pb-tag-sim">HEURISTIC</span>
+              </h3>
               <p className="pb-p">
                 <strong>US ↔ India:</strong> {correlation.correlation}
               </p>
@@ -320,7 +322,9 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
               })}
             </div>
             <div>
-              <h3 className="pb-h3">Capital Flow Analysis</h3>
+              <h3 className="pb-h3">
+                Capital Flow Analysis <span className="pb-tag pb-tag-sim">HEURISTIC</span>
+              </h3>
               <p className="pb-p pb-mono">
                 Inflow markets: <strong>{flows.inflows}</strong> · Outflow: <strong>{flows.outflows}</strong> · Neutral: <strong>{flows.neutral}</strong>
               </p>
@@ -341,6 +345,11 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
               )}
             </div>
           </div>
+          {/* C1: this band is a tally over same-day index moves. The labels above
+              are the design's; the derivation is stated once, under all three. */}
+          <p className="pb-p pb-mute" style={{ fontSize: 12, marginTop: -6 }}>
+            Derived from same-day index moves — no correlation is computed and no capital flow is measured.
+          </p>
         </div>
       )}
 

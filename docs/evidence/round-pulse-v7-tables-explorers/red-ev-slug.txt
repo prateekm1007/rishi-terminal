@@ -1,0 +1,23 @@
+$ npx vitest run test/pulseV7Tables.test.ts -t "slug form"   (pre-fix tree 4e4ad15d + the new test only)
+ RUN  v5.0.2 /home/z/work/pulse-v7-tables
+ ❯ test/pulseV7Tables.test.ts (56 tests | 1 failed | 55 skipped) 52ms
+   ❯ pulse-v7 tables — lib/pulse/evidenceStates.ts freshness explorer roster (7)
+     × the &ev= deep link also accepts the desk palette's slug form (ANNUAL OK -> annual-ok), and still the raw state 50ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/pulseV7Tables.test.ts > pulse-v7 tables — lib/pulse/evidenceStates.ts freshness explorer roster > the &ev= deep link also accepts the desk palette's slug form (ANNUAL OK -> annual-ok), and still the raw state
+AssertionError: expected 'ALL' to be 'ANNUAL OK' // Object.is equality
+Expected: "ANNUAL OK"
+Received: "ALL"
+ ❯ test/pulseV7Tables.test.ts:420:49
+    418|     const mod = await import("@/lib/pulse/evidenceStates");
+    419|     // the palette writes slug = state.trim().toLowerCase().replace(/[…
+    420|     expect(mod.parseEvidenceState("annual-ok")).toBe("ANNUAL OK");
+       |                                                 ^
+    421|     expect(mod.parseEvidenceState("ANNUAL OK")).toBe("ANNUAL OK");
+    422|     expect(mod.parseEvidenceState(" annual ok ")).toBe("ANNUAL OK");
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 55 skipped (56)
+   Start at  22:06:01
+   Duration  298ms (transform 42%, tests 28%, import 24%, setup 3%, worker 3%)
+EXIT CODE: 1

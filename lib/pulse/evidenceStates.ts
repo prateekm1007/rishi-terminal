@@ -215,9 +215,23 @@ export function evidenceRoster(input: EvidenceExamplesInput): EvidenceRow[] {
   return rows;
 }
 
-/** `&ev=` → a known state pill; anything else (or absent) is ALL. */
+/**
+ * The slug form of a state ("ANNUAL OK" → "annual-ok") — the form the desk
+ * palette writes into `&ev=`. Inlined (not imported from the palette's own
+ * module) so the two PRs stay independently mergeable.
+ */
+function stateSlug(s: string): string {
+  return s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-");
+}
+
+/**
+ * `&ev=` → a known state pill, in either its raw form ("ANNUAL OK") or the
+ * palette's slug form ("annual-ok"); anything else (or absent) is ALL.
+ */
 export function parseEvidenceState(raw: string | null | undefined): EvidenceStateFilter {
-  return EVIDENCE_STATE_FILTERS.find((s) => s === raw) ?? "ALL";
+  if (typeof raw !== "string") return "ALL";
+  const slug = stateSlug(raw);
+  return EVIDENCE_STATE_FILTERS.find((s) => stateSlug(s) === slug) ?? "ALL";
 }
 
 /** The rows a pill shows under a search: the state filter, then a case-insensitive substring over every column. */

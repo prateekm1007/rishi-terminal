@@ -413,6 +413,24 @@ describe("pulse-v7 tables — lib/pulse/evidenceStates.ts freshness explorer ros
     expect(mod.parseEvidenceState("nonsense")).toBe("ALL");
     expect(mod.parseEvidenceState(null)).toBe("ALL");
   });
+
+  it("the &ev= deep link also accepts the desk palette's slug form (ANNUAL OK -> annual-ok), and still the raw state", async () => {
+    const mod = await import("@/lib/pulse/evidenceStates");
+    // the palette writes slug = state.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-")
+    expect(mod.parseEvidenceState("annual-ok")).toBe("ANNUAL OK");
+    expect(mod.parseEvidenceState("ANNUAL OK")).toBe("ANNUAL OK");
+    expect(mod.parseEvidenceState(" annual ok ")).toBe("ANNUAL OK");
+    // the single-word states resolve the same way in either form
+    expect(mod.parseEvidenceState("stale")).toBe("STALE");
+    expect(mod.parseEvidenceState("unavailable")).toBe("UNAVAILABLE");
+    expect(mod.parseEvidenceState("all")).toBe("ALL");
+    // unknown slugs still fail closed to ALL
+    expect(mod.parseEvidenceState("annual")).toBe("ALL");
+    expect(mod.parseEvidenceState("annual-ok-2")).toBe("ALL");
+    expect(mod.parseEvidenceState("---")).toBe("ALL");
+    expect(mod.parseEvidenceState("")).toBe("ALL");
+    expect(mod.parseEvidenceState(undefined)).toBe("ALL");
+  });
 });
 
 // ── 5. Sectors tab — render-level (no router: defaults) ────────────────────

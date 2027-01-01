@@ -65,3 +65,35 @@ $ npm run check:branch
 
 branch-check: PASS (fix/pulse-v7-tables-explorers) — 1 token(s) [pulse-v7-tables-explorers], 5 commit(s) audited against 2705eb9e6545
 EXIT CODE: 0
+
+==================================================================
+# Battery for the &ev= slug fix — working tree on 4e4ad15d (source identical to the pushed fix head) — 2027-01-01T14:06:31Z
+
+$ npx vitest run   (full suite; raw tail)
+Test Files  442 passed (442)
+Tests  4871 passed (4871)
+EXIT CODE: 0
+
+$ npx tsc --noEmit
+EXIT CODE: 0
+
+$ npm run lint:ratchet
+ESLint ratchet: 0 errors, 198 warnings (total 198)
+Baseline: 217
+Count (198) is below the baseline (217).
+Lock it in explicitly with: npm run lint:ratchet -- --update-baseline
+EXIT CODE: 0
+
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+EXIT CODE: 0
+
+$ npx tsx scripts/provenanceAudit.ts
+  docs/PROVENANCE.md written
+EXIT CODE: 0
+git diff --stat docs/PROVENANCE.md: (empty = no drift)
+
+$ npm run check:branch   (after the fix commit; 7 commits audited)
+branch-check: WARNING: branch base is 4 commit(s) behind origin/main — rebase before reporting (Tier-1 checklist, v2)
+branch-check: PASS (fix/pulse-v7-tables-explorers) — 1 token(s) [pulse-v7-tables-explorers], 7 commit(s) audited against 2705eb9e6545
+EXIT CODE: 0

@@ -640,6 +640,15 @@ html[data-theme="saffron-dark"] .rt-root {
   .rt-root .mover-row { grid-template-columns: 68px minmax(0, 1fr) 55px; }
   .rt-root .rt-masthead-tools .util-btn { flex: 1 1 auto; justify-content: center; }
 }
+/* v88 §09 touch contract (CI defect: the Ask submit measured 36px at 390px;
+   .v81 .btn-primary carries min-height:36px and its 44px rule covers only
+   the stock-detail sections). Scoped to the page root — the global classes
+   on other surfaces are untouched (C13). 640px mirrors the smoke gate's own
+   touch-target breakpoint, not the 600px detail-page one. */
+@media (max-width: 640px) {
+  .rt-root [data-today-ask-bar] .ask-bar .btn-primary { min-height: 44px; min-width: 44px; }
+  .rt-root .home-hero-actions .home-btn-primary, .rt-root .home-hero-actions .home-btn-secondary { min-height: 44px; }
+}
 @media (max-width: 520px) {
   .rt-root .transmission-story-row { grid-template-columns: 1fr; }
   .rt-root .transmission-step, .rt-root .transmission-step + .transmission-step, .rt-root .transmission-step:nth-child(3) { border-left: 0; border-top: 1px solid var(--hair); padding: 10px 0; }

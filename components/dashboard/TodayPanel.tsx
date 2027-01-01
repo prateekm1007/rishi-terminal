@@ -352,7 +352,11 @@ export function TodayPanel({
 
       {/* 6 · the front grid: the news stream + the numbers rail */}
       <div className="front-grid">
-        <main aria-label="Market news and stories" className="news-column" id="news-stream">
+        {/* A section, not a second main: the shell already owns the page's ONE
+            main landmark (a11y — HTML allows one visible main; the CI smoke's
+            locator("main") hit a strict-mode violation on two). The anchor
+            route (#news-stream) and the news-column styling are unchanged. */}
+        <section aria-label="Market news and stories" className="news-column" id="news-stream">
           <h2 className="h" id="news-heading">What&rsquo;s news</h2>
           <DeskNewsFilter news={newsBento} />
           <p className="brief-mode-note">Skim view is on. Open a story or switch to Deep for its countercase, evidence and next checkpoint.</p>
@@ -380,7 +384,7 @@ export function TodayPanel({
           <HeadlinesChecked rows={checked} />
 
           <FiveThings items={fiveThings} />
-        </main>
+        </section>
 
         <aside aria-label="Live market numbers" className="market-column" id="market-rail">
           <RailHead stale={movers.stale} />

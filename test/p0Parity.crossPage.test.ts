@@ -126,12 +126,18 @@ describe("P0-PARITY — /commodities reads the shared quote cache at regeneratio
 });
 
 describe("P0-PARITY — layout", () => {
-  it("/pulse renders CURRENT MACRO REGIME once; the banner keeps the description + historical analog", () => {
-    // Live defect: the card rendered twice (banner, then again under the lens bar).
+  it("/pulse renders NO macro-regime banner above the tabs (pulse-remove-legacy-board)", () => {
+    // History: the card once rendered twice (banner, then again under the
+    // lens bar) and the pin below required exactly one. The locked broadsheet
+    // design has no boxed header board at all: the macro regime statement
+    // lives in Macro & Brief, and the page hands that pane only the fact of
+    // whether the regime is established.
     const page = source("app/pulse/page.tsx");
-    expect(page.match(/t\('pulse\.currentMacroRegime'\)/g)?.length).toBe(1);
-    expect(page).toContain("{regime.description}");
-    expect(page).toContain("regime.historicalAnalog");
+    expect(page).not.toContain("pulse.currentMacroRegime");
+    expect(page).not.toContain("{regime.description}");
+    expect(page).not.toContain("regime.historicalAnalog");
+    expect(page).toContain("regimeEstablished={!regimeNotEstablished}");
+    expect(source("components/pulse/MacroBriefTab.tsx")).toContain("Monthly Regime Unsourced");
     // The sub-tabs live in the shell strip (pulse-shell-6tab: the six
     // owner-locked tabs replace the 11-entry strip; World Markets stopped
     // being a strip entry but its route stays reachable from the page's
@@ -140,8 +146,12 @@ describe("P0-PARITY — layout", () => {
     expect(source("app/pulse/page.tsx")).toContain("/pulse/markets");
   });
 
-  it("the Economy Plus disclaimer wraps as its own block under the heading", () => {
-    expect(source("app/pulse/page.tsx")).toMatch(/className="page-title-note"/);
+  it("the Economy Plus disclaimer is the shell's own block — /pulse no longer duplicates it", () => {
+    // pulse-remove-legacy-board: the page-level ".page-title-note" line (a
+    // second copy of the shell's disclaimer) left with the header board; the
+    // shell's LegalDisclaimer is the one block that carries it.
+    expect(source("app/pulse/page.tsx")).not.toMatch(/className="page-title-note"/);
+    expect(source("components/ui/LegalDisclaimer.tsx")).toContain("Macro indicators: reference series");
     expect(source("app/globals.css")).toMatch(/\.page-title-note\s*\{[^}]*display:\s*block/);
   });
 

@@ -29,6 +29,7 @@ import {
   sectorBreadthCounts,
   signedPct,
 } from "@/lib/pulse/overviewStory";
+import { sectorsStory } from "@/lib/pulse/tabStories";
 
 /** A sector-index row as the breadth wire serves it (numeric fields are
  *  number-or-null — the zod-validated NSE payload; a missing observation
@@ -81,6 +82,9 @@ export function SectorsTab({ breadth, breadthStatus }: SectorsTabProps) {
   const sectorRows = rows.filter((s) => s.sector !== "NIFTY 50");
 
   const sectorCounts = sectorBreadthCounts(rows);
+  // The headline and deck (pulse-remove-legacy-board) — from the SECTOR rows
+  // only (the benchmark is already excluded above); nothing observed withholds.
+  const story = sectorsStory(sectorRows.map((s) => ({ name: s.sector, changePct: finite(s.changePct) })));
   // No payload is not an empty session (rule 16): every count is withheld, not 0.
   const noPayload = breadth === null;
   // The constituent face prefers the NIFTY-50 constituent counts; the
@@ -165,6 +169,8 @@ export function SectorsTab({ breadth, breadthStatus }: SectorsTabProps) {
         </span>
         {breadthStatus ? <span className={`pb-tag ${breadthStatus === "LIVE" ? "pb-tag-live" : "pb-tag-cached"}`}>{breadthStatus}</span> : null}
       </div>
+      <h1 className="pb-headline">{story.headline}</h1>
+      <p className="pb-deck">{story.deck}</p>
 
       {/* The KPI strip — the two breadth truths as separate labeled metrics
           (#742: A/D ratio is advances ÷ declines; advance share is advances

@@ -13,7 +13,7 @@
  * cannot be placed legibly keeps its dot and is listed in the legend
  * fallback below the board (its readings stay on the dot's title).
  */
-import { Badge, Hint, Tile } from "@/components/v81/Bento";
+import { shortIstStamp } from "@/lib/pulse/overviewStory";
 import {
   buildRrgBoard,
   RRG_ANNOTATIONS,
@@ -31,22 +31,20 @@ export function RRGChart({ input, generatedAt }: { input: RrgInput; generatedAt?
   const layout = board ? rrgLabelLayout(board) : [];
   const unlabelled = layout.filter((p) => p.label === null);
   return (
-    <Tile>
-      <div className="row" style={{ marginBottom: 8 }}>
-        <div>
-          <h2>Sector Rotation — four-quadrant board vs NIFTY 50</h2>
-          <div className="ks" style={{ textTransform: "uppercase", fontSize: 10.5, letterSpacing: ".04em" }}>
-            x: relative day change · y: intraday relative open→last move{generatedAt ? ` · ${generatedAt.slice(11, 16)} UTC` : ""}
-          </div>
-        </div>
-        <Badge tone="pu" title={RRG_LIMITATION}>
+    <figure className="pb-fig">
+      {/* pulse-remove-legacy-board: the locked design's flat figure — a title
+          with the SIMULATED tag and a figcaption, never a boxed card. */}
+      <p className="pb-fig-title">
+        Sector rotation — four-quadrant board vs NIFTY 50{" "}
+        <span className="pb-tag pb-tag-sim" title={RRG_LIMITATION}>
           SIMULATED
-        </Badge>
-      </div>
+        </span>
+      </p>
       {!board ? (
-        <Hint title="Rotation board unavailable">
-          No benchmark/sector observation in the current payload — no quadrant placement is estimated.
-        </Hint>
+        <p className="pb-p" data-rrg-unavailable>
+          Rotation board unavailable — no benchmark/sector observation in the current payload; no quadrant placement is
+          estimated.
+        </p>
       ) : (
         <>
           <svg viewBox={`0 0 ${RRG_VIEWBOX.w} ${RRG_VIEWBOX.h}`} className="sb-svg" style={{ maxHeight: 260 }} role="img" aria-label={`Simulated four-quadrant sector rotation board with ${board.points.length} sectors`}>
@@ -78,9 +76,12 @@ export function RRGChart({ input, generatedAt }: { input: RrgInput; generatedAt?
               {unlabelled.map((p) => `${p.sector} (${rrgQuadrantLabel(p.quadrant)})`).join(" · ")}.
             </div>
           )}
-          <div className="ks" style={{ marginTop: 8, fontSize: 11 }}>{RRG_LIMITATION}</div>
+          <figcaption className="pb-mute" style={{ fontSize: 12.5, marginTop: 8 }}>
+            x: relative day change · y: intraday relative open→last move
+            {generatedAt ? ` · observed ${shortIstStamp(generatedAt) ?? generatedAt}` : ""} · {RRG_LIMITATION}
+          </figcaption>
         </>
       )}
-    </Tile>
+    </figure>
   );
 }

@@ -1,0 +1,36 @@
+[trimmed: the raw run is kept in shape — every FAIL header and its assertion line; the
+ vitest dumps of whole source files that failed `not.toContain` pins are omitted]
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/pulseBroadsheetMasthead.test.ts > the legacy header board is gone from /pulse (pulse-remove-legacy-board) > no page-level regime / council / mood box and no page-level lens strip
+AssertionError: legacy surface still in app/pulse/page.tsx: pulse.subtitle: expected '\'use client\';\n\n// NOTE (pulse-mac…' not to contain 'pulse.subtitle'
+ FAIL  test/pulseBroadsheetMasthead.test.ts > the legacy header board is gone from /pulse (pulse-remove-legacy-board) > the locale strings the boxes printed are no longer reachable from the page
+AssertionError: expected '\'use client\';\n\n// NOTE (pulse-mac…' not to contain 'pulse.subtitle'
+ FAIL  test/pulseBroadsheetMasthead.test.ts > the legacy header board is gone from /pulse (pulse-remove-legacy-board) > the mood banner's wording never reaches the page (the description is not rendered)
+AssertionError: expected '\'use client\';\n\n// NOTE (pulse-mac…' not to match /mood\.description/
+ FAIL  test/pulseBroadsheetMasthead.test.ts > the legacy header board is gone from /pulse (pulse-remove-legacy-board) > the disclaimer is the shell's own block — /pulse no longer duplicates it
+AssertionError: expected '\'use client\';\n\n// NOTE (pulse-mac…' not to match /className="page-title-note"/
+ FAIL  test/pulseBroadsheetMasthead.test.ts > the legacy header board is gone from /pulse (pulse-remove-legacy-board) > the masthead is a flat hairline: a wordmark that is NOT a heading, and one freshness badge
+AssertionError: expected '\'use client\';\n\n// NOTE (pulse-mac…' to contain 'className="pb-masthead"'
+ FAIL  test/pulseBroadsheetMasthead.test.ts > the duplicate CURRENCY IMPACT tile is gone from ?tab=macro > the macro pane mounts MacroBriefTab and nothing else
+AssertionError: expected 'tab === \'macro\' && (\n            <…' not to contain 'currencyImpact'
+ FAIL  test/pulseBroadsheetMasthead.test.ts > every tab renders exactly one semantic <h1> — its own derived headline > ?tab=overview: one <h1 class="pb-headline">, no demoted <h2 class="pb-headline">, no boxed Tile
+AssertionError: tab overview: <h1> count: expected [] to have a length of 1 but got +0
+ FAIL  test/pulseBroadsheetMasthead.test.ts > every tab renders exactly one semantic <h1> — its own derived headline > ?tab=global: one <h1 class="pb-headline">, no demoted <h2 class="pb-headline">, no boxed Tile
+AssertionError: tab global: <h1> count: expected [] to have a length of 1 but got +0
+ FAIL  test/pulseBroadsheetMasthead.test.ts > every tab renders exactly one semantic <h1> — its own derived headline > ?tab=sectors: one <h1 class="pb-headline">, no demoted <h2 class="pb-headline">, no boxed Tile
+AssertionError: tab sectors: <h1> count: expected [] to have a length of 1 but got +0
+ FAIL  test/pulseBroadsheetMasthead.test.ts > every tab renders exactly one semantic <h1> — its own derived headline > ?tab=macro: one <h1 class="pb-headline">, no demoted <h2 class="pb-headline">, no boxed Tile
+AssertionError: tab macro: <h1> count: expected [] to have a length of 1 but got +0
+ FAIL  test/pulseBroadsheetMasthead.test.ts > every tab renders exactly one semantic <h1> — its own derived headline > ?tab=deals: one <h1 class="pb-headline">, no demoted <h2 class="pb-headline">, no boxed Tile
+AssertionError: tab deals: <h1> count: expected [] to have a length of 1 but got +0
+ FAIL  test/pulseBroadsheetMasthead.test.ts > every tab renders exactly one semantic <h1> — its own derived headline > ?tab=evidence: one <h1 class="pb-headline">, no demoted <h2 class="pb-headline">, no boxed Tile
+AssertionError: tab evidence: <h1> count: expected [] to have a length of 1 but got +0
+ FAIL  test/pulseBroadsheetMasthead.test.ts > every tab renders exactly one semantic <h1> — its own derived headline > the source promotes every tab's headline to <h1 className="pb-headline"> exactly once
+AssertionError: OverviewTab: expected [] to have a length of 1 but got +0
+ FAIL  test/pulseBroadsheetMasthead.test.ts > the three lenses live only inside the Overview's collapsed drawer — with their chooser > the drawer carries the lens chooser beside the reads
+AssertionError: expected '"use client";\n\n/**\n * The Overview…' to contain '<EconomistLens'
+ FAIL  test/pulseBroadsheetMasthead.test.ts > the three lenses live only inside the Overview's collapsed drawer — with their chooser > rendered: the chooser's radiogroup sits inside the closed drawer
+AssertionError: expected '<details class="pb-lenses"><summary><…' to contain 'role="radiogroup"'
+ Test Files  1 failed (1)
+      Tests  15 failed | 8 passed (23)

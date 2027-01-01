@@ -51,7 +51,7 @@ export function DealsTab({ blocks }: { blocks: BlocksPayload | null }) {
         <span className="pb-mono">As of {asOf ?? "—"}</span>
         <span className="pb-tag pb-tag-cached">NSE Block Window</span>
       </div>
-      <h2 className="pb-headline">{story.headline}</h2>
+      <h1 className="pb-headline">{story.headline}</h1>
       <p className="pb-deck">{story.deck}</p>
 
       <div className="pb-kpi-strip">

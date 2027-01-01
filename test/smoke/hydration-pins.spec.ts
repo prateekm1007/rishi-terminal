@@ -81,25 +81,28 @@ test.describe("HYD-PINS — hydrated-or-empty states on the real surfaces", () =
     // The currency section (the default macro tab). Scope by the section
     // heading — the RSC payload carries the same string, but the locator
     // matches the rendered card containing the FX states.
-    const fxCard = page.locator(".card").filter({ hasText: "CURRENCY IMPACT" }).first();
-    await expect(fxCard).toBeVisible({ timeout: 20_000 });
+    // pulse-remove-legacy-board: the contract rides the Macro & Brief FX
+    // shock panel (the legacy CURRENCY IMPACT tile is gone). Scope by the
+    // panel's class — the RSC payload carries the same strings, but the
+    // locator matches the rendered panel containing the FX states.
+    const fxPanel = page.locator(".pb-sim-panel").first();
+    await expect(fxPanel).toBeVisible({ timeout: 20_000 });
 
-    // Settled-state poll: a labelled live pair (an /INR pair card) or the
-    // honest unavailable text. "Fetching live currency rates…" alone never
-    // satisfies the poll — it is a transient, never a terminal state.
-    const unavailable = fxCard.getByText("Live currency rates unavailable right now");
+    // Settled-state poll: the simulator on an observed base spot (its
+    // slider) or the honest withheld text. Nothing transient ever
+    // satisfies the poll — a loading state is never a terminal state.
+    const withheld = fxPanel.getByText("USD/INR spot not observed right now");
+    const slider = fxPanel.locator('input[type="range"]');
     await expect(async () => {
-      const pairs = await fxCard.getByText(/\/INR/).count();
-      const empty = await unavailable.count();
-      expect(pairs >= 1 || empty >= 1, `FX must settle, pairs=${pairs} empty=${empty}`).toBe(true);
+      const live = await slider.count();
+      const empty = await withheld.count();
+      expect(live === 1 || empty === 1, `FX must settle, slider=${live} withheld=${empty}`).toBe(true);
     }).toPass({ timeout: 30_000 });
 
-    // On the hydrated branch, the pair card carries the observation
-    // labels (Trend/Vol rows) — labelled live FX, not bare numbers.
-    const pairs = await fxCard.getByText(/\/INR/).count();
-    if (pairs >= 1) {
-      const firstPair = fxCard.getByText(/\/INR/).first();
-      await expect(firstPair).toBeVisible();
+    // On the observed branch, the panel names the base spot it computes
+    // from — labelled live FX, not bare numbers.
+    if ((await slider.count()) === 1) {
+      await expect(fxPanel.getByText(/base spot \d+\.\d{4}/)).toBeVisible();
     }
   });
 
@@ -108,16 +111,20 @@ test.describe("HYD-PINS — hydrated-or-empty states on the real surfaces", () =
     // non-OK response and stranded at "Fetching live currency rates…"
     // forever. The fix resolves every failure to the honest state.
     await page.addInitScript(() => window.localStorage.setItem("rishi_disclaimer_v2", "accepted"));
-    await page.route(/\/api\/pulse\/currency/, (route) =>
+    // pulse-remove-legacy-board: the FX state is the quote snapshot's
+    // (/api/prices) — the legacy /api/pulse/currency tile is gone.
+    await page.route(/\/api\/prices(\?.*)?$/, (route) =>
       route.fulfill({ status: 503, contentType: "application/json", body: '{"error":"unavailable"}' }),
     );
     await page.goto("/pulse?tab=macro");
 
-    const fxCard = page.locator(".card").filter({ hasText: "CURRENCY IMPACT" }).first();
-    await expect(fxCard).toBeVisible({ timeout: 20_000 });
-    await expect(fxCard.getByText("Live currency rates unavailable right now")).toBeVisible({ timeout: 15_000 });
-    // the stranding text is gone once settled
-    await expect(fxCard.getByText("Fetching live currency rates")).toHaveCount(0);
+    const fxPanel = page.locator(".pb-sim-panel").first();
+    await expect(fxPanel).toBeVisible({ timeout: 20_000 });
+    await expect(fxPanel.getByText("USD/INR spot not observed right now")).toBeVisible({ timeout: 15_000 });
+    // no simulator renders without an observed base spot, and the stranding
+    // text is gone once settled
+    await expect(fxPanel.locator('input[type="range"]')).toHaveCount(0);
+    await expect(fxPanel.getByText("Fetching live currency rates")).toHaveCount(0);
   });
 
   test("/stocks Rishi affordance: accessible name, >= 28px target, designed visible keyboard focus", async ({ page }) => {

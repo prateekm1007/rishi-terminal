@@ -46,6 +46,7 @@ import {
   summarizeFlows,
 } from "@/lib/pulse/marketsRegime";
 import { signedPct, tapeAsOf, tapePct } from "@/lib/pulse/overviewStory";
+import { globalStory } from "@/lib/pulse/tabStories";
 import {
   cryptoCategoryOf,
   feedTag,
@@ -154,6 +155,14 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
     ["NIFTY50", "SENSEX"].map(changeOf),
   );
   const flows = summarizeFlows(WORLD_ROSTER.map((w) => obsChange(quote(w.sym))));
+  // The headline and deck (pulse-remove-legacy-board) — derived from the SAME
+  // observed day changes the sub-views render; an unobserved roster withholds
+  // its clause instead of borrowing a number.
+  const story = globalStory({
+    world: WORLD_ROSTER.map((w) => ({ name: w.label, changePct: obsChange(quote(w.sym)) })),
+    crypto: CRYPTO_ASSETS.map((a) => ({ name: a.name, changePct: obsChange(quote(a.symbol)) })),
+    usdInr: { spot: obsPrice(quote("USD/INR")), changePct: obsChange(quote("USD/INR")) },
+  });
   const netFlow = netFlowLabel(flows);
   const regimeRegions = Array.from(new Set(WORLD_ROSTER.map((w) => w.region)));
 
@@ -223,6 +232,8 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
         <span className="pb-mono">Cross-Asset Global Desk</span>
         <span className="pb-tag pb-tag-cached">Unified Markets · Crypto · Forex</span>
       </div>
+      <h1 className="pb-headline">{story.headline}</h1>
+      <p className="pb-deck">{story.deck}</p>
 
       {/* the sub-nav — the mockup's three sub-views, counts from the rosters */}
       <div className="pb-sub-nav" role="tablist" aria-label="Global sub-views">

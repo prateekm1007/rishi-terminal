@@ -14,8 +14,11 @@
  * labelled SIMULATED PERSONA per the existing conventions — an illustrative
  * read of observed values, not a real person's view and not advice.
  */
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { EconomistLens } from "@/components/v81/EconomistLens";
 import { LensReads } from "@/components/pulse/LensReads";
+import { parseLensKey } from "@/lib/economistLens";
 import { OverviewSectorChart } from "@/components/pulse/OverviewSectorChart";
 import { lensReads, type LensContext, type LensKey } from "@/lib/pulse/lens";
 import {
@@ -66,7 +69,10 @@ export interface OverviewTabProps {
   blocks: BlocksLike | null;
   mood: { label: string; score: number | null };
   breadthStatus?: string | null;
-  activeLens: LensKey;
+  /** Optional controlled lens (the createElement test form). Unset: the tab
+   *  owns the choice and persists it under economyPlus.activeLens — the
+   *  chooser lives inside the lenses drawer (pulse-remove-legacy-board). */
+  activeLens?: LensKey;
   lensContext: LensContext;
 }
 
@@ -76,9 +82,21 @@ export function OverviewTab({
   blocks,
   mood,
   breadthStatus,
-  activeLens,
+  activeLens: activeLensProp,
   lensContext,
 }: OverviewTabProps) {
+  const [lensChoice, setLensChoice] = useState<LensKey>("none");
+  // The saved lens is read once after mount (never during SSR, so the first
+  // byte matches the hydrated tree) and written back on every change.
+  useEffect(() => {
+    try {
+      setLensChoice(parseLensKey(window.localStorage.getItem("economyPlus.activeLens")));
+    } catch {}
+  }, []);
+  useEffect(() => {
+    try { window.localStorage.setItem("economyPlus.activeLens", lensChoice); } catch {}
+  }, [lensChoice]);
+  const activeLens = activeLensProp ?? lensChoice;
   const quote = (sym: string): StoryQuote | null => (prices?.[sym] as StoryQuote | undefined) ?? null;
   const sectors: Array<{ sector: string; changePct?: number | string | null }> = Array.isArray(breadth?.sectors)
     ? breadth.sectors
@@ -122,7 +140,7 @@ export function OverviewTab({
         <span className="pb-tag pb-tag-cached">Single Snapshot</span>
         <span className="pb-mute">{longIstStamp(snapshotStamp) ?? "—"}</span>
       </div>
-      <h2 className="pb-headline">{story.headline}</h2>
+      <h1 className="pb-headline">{story.headline}</h1>
       <p className="pb-deck">{story.deck}</p>
 
       {/* 6-item single-snapshot tape — matches the top ticker's change channel */}
@@ -277,7 +295,11 @@ export function OverviewTab({
         </summary>
         <div className="pb-lenses-grid">
           {/* Simulated personas: an illustrative read of observed values —
-              not a real person's view and not advice. */}
+              not a real person's view and not advice. The chooser lives here,
+              beside the reads it reframes (the page-level strip is gone). */}
+          <div className="pb-lens-picker">
+            <EconomistLens value={activeLens} onChange={setLensChoice} simulated={false} />
+          </div>
           <LensReads reads={reads} lens={activeLens} />
         </div>
       </details>

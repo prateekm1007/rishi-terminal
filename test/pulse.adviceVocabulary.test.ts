@@ -13,9 +13,13 @@
  *      strings AND from every locale's council-line label (the
  *      recommendation word in each locale's script is scanned —
  *      सिफारिश / সুপারিশ / शिफारस / பரிந்துரை / సిఫార్సు).
- *   2. The descriptive replacement is PRESENT: the three regime
- *      readouts in the page source and the descriptive label through
- *      the locale key.
+ *   2. The descriptive replacement: the three regime readouts and the
+ *      descriptive label replaced the pre-fix line (round 43). Since
+ *      pulse-remove-legacy-board (2027-01-01) the council line is RETIRED
+ *      from /pulse with its boxed banner — the page renders neither the old
+ *      nor the new label nor any readout, so nothing on the page can carry
+ *      council wording, prescriptive or not. The locale catalogs keep the
+ *      descriptive key and are still scanned for the advice vocabulary.
  *   3. The scan itself BITES: every vocabulary pattern is proven
  *      against the pre-fix strings embedded below (B-18: a zero-count
  *      without a positive control proves nothing; C5: a gate that
@@ -134,14 +138,17 @@ describe("PULSE-ADVICE — the council line is an investigation readout, not adv
     }
   });
 
-  it("the descriptive regime readouts are present verbatim in the pulse page", () => {
+  it("the council regime read is retired from the pulse page — no readout renders at all", () => {
+    // positive control (B-18): the readouts this scan looks for are real strings
+    expect(DESCRIPTIVE_READOUTS.length).toBe(3);
     for (const readout of DESCRIPTIVE_READOUTS) {
-      expect(PULSE_PAGE.includes(readout), `missing descriptive readout: ${readout}`).toBe(true);
+      expect(PULSE_PAGE.includes(readout), `council readout still rendered on /pulse: ${readout}`).toBe(false);
     }
   });
 
-  it("the label is the descriptive regime read through the new key (old key gone)", () => {
-    expect(PULSE_PAGE.includes(`t('pulse.${NEW_LABEL_KEY}')`)).toBe(true);
+  it("neither council label key reaches the pulse page (old key gone, new key retired with the banner)", () => {
+    expect(PULSE_PAGE.includes(`t('pulse.${NEW_LABEL_KEY}')`)).toBe(false);
+    expect(PULSE_PAGE.includes(`pulse.${NEW_LABEL_KEY}`)).toBe(false);
     expect(PULSE_PAGE.includes(`pulse.${OLD_LABEL_KEY}`)).toBe(false);
     const en = loadLocale("en") as { pulse: Record<string, string> };
     expect(en.pulse[NEW_LABEL_KEY]).toBe("Council regime read:");

@@ -32,9 +32,13 @@ test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
       await page.goto(`/pulse?tab=${tab}`, { waitUntil: "domcontentloaded" });
       await page.waitForTimeout(900);
       expect(errors, `client errors on /pulse?tab=${tab}: ${errors.join("; ")}`).toEqual([]);
-      await expect(page.locator("h1")).toContainText("Market Pulse");
-      // the one regime banner — never a duplicate (P0-PARITY)
-      await expect(page.getByText("CURRENT MACRO REGIME")).toHaveCount(1);
+      // pulse-remove-legacy-board: the page's single <h1> is the tab's own
+      // derived headline; the masthead wordmark is not a heading
+      await expect(page.locator("h1")).toHaveCount(1);
+      await expect(page.locator("h1.pb-headline")).toBeVisible();
+      await expect(page.locator(".pb-wordmark")).toContainText("Market Pulse");
+      // no regime banner above the tabs — the boxed header board is gone
+      await expect(page.getByText("CURRENT MACRO REGIME")).toHaveCount(0);
     });
   }
 
@@ -42,8 +46,6 @@ test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
     await acceptDisclaimer(page);
     await page.goto("/pulse?tab=overview", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(600);
-    const group = page.getByRole("radiogroup", { name: "Economist lens" });
-    await expect(group).toBeVisible();
     // pulse-shell-6tab: on the Overview tab the reads live inside the
     // owner-locked collapsible lenses drawer ("How 3 economic lenses read
     // this tape"), which starts CLOSED — open it before asserting on the
@@ -52,6 +54,11 @@ test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
     await expect(drawer).toBeVisible();
     await drawer.locator("summary").click();
     await expect(drawer).toHaveAttribute("open", "");
+    // pulse-remove-legacy-board: the lens CHOOSER lives inside the drawer
+    // too (the page-level strip is gone), so it is scoped to the drawer.
+    const group = drawer.getByRole("radiogroup", { name: "Economist lens" });
+    await expect(group).toBeVisible();
+    await expect(page.getByRole("radiogroup", { name: "Economist lens" })).toHaveCount(1);
     await expect(page.getByText("Lens off — the figures on this tab are shown as observed, without a framing.")).toBeVisible();
     await group.getByRole("radio", { name: "Hayek" }).click();
     await expect(page.getByText(/Hayek/).first()).toBeVisible();

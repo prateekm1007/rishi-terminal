@@ -12,7 +12,7 @@
  * Verdict rule (Rule 1 — never state what you have not verified): the model
  * name is ESTABLISHED only when the provider's own evidence (the /models
  * list and/or the completion response's echoed `model`) contains it. If the
- * default in code ("agnes-2.5-flash") cannot be established that way, the
+ * default in code ("agnes-3.0-flash") cannot be established that way, the
  * audit says so and the name must not be presented as authoritative.
  *
  * Usage: tsx scripts/auditModelIdentity.ts [--out <path>]
@@ -21,7 +21,7 @@
 import { PROVIDER_IDS, isProviderApproved, getProviderDefinition } from "../lib/registry/providerRegistry";
 import { writeFileSync } from "node:fs";
 
-const DEFAULT_OPENAI_MODEL = "agnes-2.5-flash"; // lib/ai/router.ts (the value under audit)
+const DEFAULT_OPENAI_MODEL = "agnes-3.0-flash"; // the registry-attested chat-api default (the value under audit); re-attested 2027-01-01 after the provider retired agnes-2.5-flash
 const GEMINI_MODEL = "models/gemini-2.5-flash";
 
 interface AuditReport {

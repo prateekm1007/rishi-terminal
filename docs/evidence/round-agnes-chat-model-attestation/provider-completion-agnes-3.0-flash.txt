@@ -1,0 +1,4 @@
+# POST /v1/chat/completions model=agnes-3.0-flash — captured 2027-01-01T10:57:29Z (key not recorded)
+# request: {"model":"agnes-3.0-flash","messages":[{"role":"user","content":"Reply with the single word: ok"}],"max_tokens":8}
+{"id":"1d7f659d87d04a3eab5e039aa98a0355","created":1798801050,"model":"agnes-3.0-flash","object":"chat.completion","choices":[{"finish_reason":"stop","index":0,"message":{"content":"ok","role":"assistant"},"provider_specific_fields":{"matched_stop":248046}}],"usage":{"completion_tokens":2,"prompt_tokens":4178,"total_tokens":4180,"prompt_tokens_details":{"cached_tokens":4096}},"metadata":{"weight_version":"default","weight_versions":[{"version":"default","start":0,"end":2}]}}
+# HTTP 200

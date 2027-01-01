@@ -1,0 +1,4 @@
+# POST /v1/chat/completions model=agnes-2.5-flash — captured 2027-01-01T10:57:29Z (key not recorded)
+# request: {"model":"agnes-2.5-flash","messages":[{"role":"user","content":"Reply with the single word: ok"}],"max_tokens":8}
+{"error":{"code":"get_channel_failed","message":"Model agnes-2.5-flash is temporarily unavailable. Please try again later (request id: 20270101105729659086218Ak44xdli)","type":"AgnesAI_error"}}
+# HTTP 500

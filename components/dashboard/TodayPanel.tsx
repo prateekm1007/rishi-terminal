@@ -48,7 +48,8 @@ import type { FiveThing } from '@/lib/news/homeBento';
 import { HomeNewsBento } from '@/components/dashboard/HomeNewsBento';
 import { ageLabel } from '@/components/dashboard/HomeNewsBento';
 import { EMPTY_HOME_NEWS_BUNDLE, type HomeNewsBentoData } from '@/lib/news/homeBento';
-import { buildEdition, buildOpeningSpread, moveOf, selectedSpread, stampOf } from '@/lib/today/edition';
+import { buildEdition, buildOpeningSpread, moveOf, selectedSpread, signedPct, stampOf } from '@/lib/today/edition';
+import { EDITION_LABEL, buildYouCallItCards, goldSilverRatio, type YciSeed } from '@/lib/today/v9';
 import { crossPrints, largestPrint, selectedStockOf, tapeQuote } from '@/lib/today/faces';
 import { buildLeadStory, buildStories, instrumentVocab, tapeCheckFor, type FeedItem, type TapeCheck } from '@/lib/today/story';
 import { derivedRatios, pageTriggers, unknownRows, type Priced } from '@/lib/today/numbers';
@@ -184,6 +185,83 @@ export function TodayPanel({
     heroClauses: hero.clauses.map((c) => c.text),
     usdInrValue: usdInr.value && usdInr.value !== "—" ? usdInr.value : null,
   });
+
+  /* ── today-v9: You Call It cards — built ONLY from observed prints in
+     this snapshot (lib/today/v9 builders drop any card whose inputs were
+     not observed; an absent card is never padded with a guessed reveal) ── */
+  const yciCards = (() => {
+    const clock = (at: string | null) => (at ? (at.split(", ").pop() ?? at) : "");
+    const seeds: YciSeed[] = [];
+    const band = (pct: number) =>
+      pct > 0.05
+        ? { correct: `Higher (${signedPct(pct)})`, wrongs: ["Down sharply (−3% or worse)", "Nearly flat (±0.2%)"] }
+        : pct < -0.05
+          ? { correct: `Lower (${signedPct(pct)})`, wrongs: ["Higher (+1% or more)", "Nearly flat (±0.2%)"] }
+          : { correct: `Nearly flat (${signedPct(pct)})`, wrongs: ["Higher (+1% or more)", "Down sharply (−3% or worse)"] };
+    const niftyM = moveOf(prices?.NIFTY50 ?? null);
+    const sensexM = moveOf(prices?.SENSEX ?? null);
+    if (niftyM.pct !== null && sensexM.pct !== null) {
+      const b = band(sensexM.pct);
+      seeds.push({
+        id: "benchmarks",
+        eyebrow: "01 · BENCHMARK GAP",
+        question: `Nifty 50 printed ${signedPct(niftyM.pct)}${niftyM.at ? ` at ${clock(niftyM.at)}` : ""}. Where was the Sensex at its own print?`,
+        options: [
+          { id: "wrong1", label: b.wrongs[0] },
+          { id: "correct", label: b.correct },
+          { id: "wrong2", label: b.wrongs[1] },
+        ],
+        prints: [
+          { pct: sensexM.pct, istLabel: clock(sensexM.at) },
+          { pct: niftyM.pct, istLabel: clock(niftyM.at) },
+        ],
+        revealNote: "Two benchmarks, two clocks — each print keeps its own observation time; neither is averaged into the other.",
+      });
+    }
+    const wtiM = moveOf(prices?.WTI ?? null);
+    const fxM = moveOf(prices?.["USD/INR"] ?? null);
+    if (wtiM.pct !== null && fxM.pct !== null) {
+      const weaker = fxM.pct > 0.05;
+      const stronger = fxM.pct < -0.05;
+      seeds.push({
+        id: "oil-fx",
+        eyebrow: "02 · IMPORTER PARADOX",
+        question: `WTI crude printed ${signedPct(wtiM.pct)}${wtiM.at ? ` at ${clock(wtiM.at)}` : ""}. What did USD/INR do at its own print?`,
+        options: [
+          { id: "correct", label: weaker ? `Rupee weaker (USD/INR ${signedPct(fxM.pct)})` : stronger ? `Rupee stronger (USD/INR ${signedPct(fxM.pct)})` : `Nearly flat (USD/INR ${signedPct(fxM.pct)})` },
+          { id: "wrong1", label: weaker ? "Rupee stronger" : "Rupee weaker" },
+          { id: "wrong2", label: "Unchanged to the tick" },
+        ],
+        prints: [{ pct: fxM.pct, istLabel: clock(fxM.at) }],
+        revealNote: "One cross-asset read from two observed prints — crude is one input among many for the rupee, never a causal claim.",
+      });
+    }
+    const goldPx = prices?.GOLD?.price ?? null;
+    const silverPx = prices?.SILVER?.price ?? null;
+    const ratio = goldSilverRatio(goldPx, silverPx);
+    const goldM = moveOf(prices?.GOLD ?? null);
+    const silverM = moveOf(prices?.SILVER ?? null);
+    if (ratio && goldPx !== null && silverPx !== null) {
+      const fmtUsd = (v: number) => `$${v.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+      seeds.push({
+        id: "ratio",
+        eyebrow: "03 · CROSS-ASSET RATIO",
+        question: `Gold is ${fmtUsd(goldPx)} and silver is ${fmtUsd(silverPx)} at their prints. What does the gold-to-silver ratio say?`,
+        options: [
+          { id: "wrong1", label: `Derived: ${(ratio.ratio + 4).toFixed(1)} oz of silver per oz of gold` },
+          { id: "correct", label: `Derived: ${ratio.ratio.toFixed(1)} oz of silver per oz of gold` },
+          { id: "wrong2", label: `Derived: ${Math.max(1, ratio.ratio - 4).toFixed(1)} oz of silver per oz of gold` },
+        ],
+        prints: [
+          { pct: goldM.pct, istLabel: clock(goldM.at) },
+          { pct: silverM.pct, istLabel: clock(silverM.at) },
+        ],
+        revealNote: "Derived arithmetic from the two observed prints above — labelled derived wherever it renders.",
+      });
+    }
+    return buildYouCallItCards(seeds);
+  })();
+  const yciCheckedLabel = `0 / ${yciCards.length} checked`;
 
   /* ── today-v7: the computed edition ─────────────────────────────────── */
   const snap = movers.snapshot;
@@ -365,6 +443,15 @@ export function TodayPanel({
       {/* 2 · My Brief — pins and note shared with Market Pulse */}
       <TodayBriefDrawer />
 
+      {/* today-v9 · Edition Continuity strip — the client island fills the
+          line from the SHARED briefStore keys (pins/note) at runtime. */}
+      <div className="continuity-strip" id="continuityStrip">
+        <span data-continuity-summary>Loading your reading state.</span>
+        <div className="continuity-actions">
+          <button type="button" data-continuity-brief>My Brief</button>
+        </div>
+      </div>
+
       {/* 4 · the reading route + Skim / Deep */}
       <ReadingRoute />
 
@@ -391,6 +478,38 @@ export function TodayPanel({
             In the gutter: a headline reports, a price prints at its own clock. The two together are a question to investigate — not a conclusion.
           </p>
 
+          {/* today-v9 · You Call It — guess before you check; the reveal
+              names each observed print at its own clock (dual-timestamp
+              reconciliation in lib/today/v9). No streaks, no prompts. */}
+          {yciCards.length > 0 && (
+            <section aria-labelledby="yciTitle" className="you-call-it" id="you-call-it">
+              <div className="yci-head">
+                <div>
+                  <span className="eyebrow">YOU CALL IT · GUESS BEFORE YOU CHECK</span>
+                  <h2 id="yciTitle">Where the headline and the tape disagreed.</h2>
+                </div>
+                <span className="yci-score" data-yci-score>{yciCheckedLabel}</span>
+              </div>
+              <div className="yci-grid">
+                {yciCards.map((card) => (
+                  <article className="yci-card" data-yci={card.id} key={card.id}>
+                    <span className="eyebrow">{card.eyebrow}</span>
+                    <p className="yci-q">{card.question}</p>
+                    <div className="yci-opts">
+                      {card.options.map((opt) => (
+                        <button className="yci-opt" data-yci-choice={opt.id} key={opt.id} type="button">{opt.label}</button>
+                      ))}
+                    </div>
+                    <div className="yci-reveal" data-yci-reveal hidden>
+                      <strong>{card.revealHeading}</strong>
+                      {card.revealNote}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
           <aside className="explain-note deep-only">
             <strong>A market price is a verdict on expectations, not just on the headline.</strong>
             <p>Strong news can arrive alongside a flat share price; weak news can coexist with a rising stock. The missing variable is often what investors already expected, plus margins, mix, timing and future cash flows. Without those inputs, the divergence is a question to investigate — not a causal conclusion.</p>
@@ -405,6 +524,12 @@ export function TodayPanel({
           <HeadlinesChecked rows={checked} />
 
           <FiveThings items={fiveThings} />
+
+          {/* today-v9 · Finish Line (anti-infinite-scroll edition closer) */}
+          <footer className="finish-line" data-today-finish>
+            <span className="finish-line-title">End of today&rsquo;s edition</span>
+            <span>{EDITION_LABEL} · One screen, several clocks — every figure above carries its own.</span>
+          </footer>
         </section>
 
         <aside aria-label="Live market numbers" className="market-column" id="market-rail">

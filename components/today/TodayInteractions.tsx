@@ -42,6 +42,7 @@ import {
   type DecisionView,
 } from "@/lib/today/localStore";
 import { scenarioPrice, stakeImpact } from "@/lib/today/numbers";
+import { continuityLine, yciScore } from "@/lib/today/v9";
 
 const all = <T extends Element>(root: ParentNode, sel: string): T[] => Array.from(root.querySelectorAll<T>(sel));
 
@@ -99,6 +100,18 @@ export function TodayInteractions() {
     };
     setDepth(readDepth(get(DEPTH_STORAGE_NAME), "deep"));
 
+    /* ── today-v9: Edition Continuity strip (shared briefStore state) ── */
+    const syncContinuity = (): void => {
+      const el = root.querySelector<HTMLElement>("[data-continuity-summary]");
+      if (!el) return;
+      el.textContent = continuityLine({
+        pins: readPins(get(PINS_KEY)),
+        noteSaved: readNote(get(NOTE_KEY)).length > 0,
+        followed: readFollows(get(FOLLOW_KEY)).length,
+      });
+    };
+    syncContinuity();
+
     /* ── My Brief: pins (shared) + desk note (shared) ────────────────── */
     let pins = readPins(get(PINS_STORAGE_NAME));
     const paintPins = (): void => {
@@ -140,6 +153,7 @@ export function TodayInteractions() {
         btn.setAttribute("aria-label", `${on ? "Unpin" : "Pin"} ${id} ${on ? "from" : "to"} My Brief`);
         btn.setAttribute("aria-pressed", String(on));
       }
+      syncContinuity();
     };
     paintPins();
 
@@ -167,6 +181,7 @@ export function TodayInteractions() {
       note.addEventListener("input", () => {
         const ok = set(NOTE_STORAGE_NAME, writeNote(note.value));
         setStatus("todayNoteStatus", ok ? "Saved locally · shared with Market Pulse." : "This browser did not allow local storage.");
+        syncContinuity();
       });
     }
 
@@ -220,6 +235,7 @@ export function TodayInteractions() {
         follows = toggleFollow(follows, key);
         set(FOLLOW_STORAGE_NAME, writeFollows(follows));
         drawThreads(follows);
+        syncContinuity();
       });
     }
     drawThreads(follows);
@@ -305,6 +321,34 @@ export function TodayInteractions() {
     /* ── one delegated listener for every control ────────────────────── */
     const handlers: ReadonlyArray<readonly [string, (node: HTMLElement) => void]> = [
       ["[data-depth-btn]", (n) => setDepth(n.dataset.depthBtn === "skim" ? "skim" : "deep")],
+      /* today-v9 · You Call It: guess first, then the print reveals at its
+         own clock. Session-only count — no streaks, no persistence. */
+      [
+        "[data-yci-choice]",
+        (n) => {
+          const card = n.closest<HTMLElement>("[data-yci]");
+          if (!card) return;
+          const reveal = card.querySelector<HTMLElement>("[data-yci-reveal]");
+          if (reveal) reveal.hidden = false;
+          for (const b of all<HTMLButtonElement>(card, "[data-yci-choice]")) {
+            b.disabled = true;
+            if (b === n) b.setAttribute("aria-pressed", "true");
+          }
+          const checked = all<HTMLElement>(root, "[data-yci]").map((c) => {
+            const r = c.querySelector<HTMLElement>("[data-yci-reveal]");
+            return Boolean(r && !r.hidden);
+          });
+          const score = root.querySelector<HTMLElement>("[data-yci-score]");
+          if (score) score.textContent = yciScore(checked);
+        },
+      ],
+      /* today-v9 · Continuity strip's My Brief action opens the shared drawer. */
+      [
+        "[data-continuity-brief]",
+        () => {
+          root.querySelector<HTMLElement>("[data-today-brief-toggle]")?.click();
+        },
+      ],
       [
         "[data-pin]",
         (n) => {

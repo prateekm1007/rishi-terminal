@@ -1104,7 +1104,14 @@ td {
   border-bottom: 1px solid var(--border-subtle);
 }
 tr:last-child td { border-bottom: none; }
-tr:hover td { background: rgba(31,41,59,0.4); }
+/* Task table-hover-contrast (2026-12-31): the hover paint is THEME-OWNED.
+   The raw rgba(31,41,59,0.4) navy was a dark-theme value applied to every
+   theme — over a light theme's white card it blends to #a5a9b1, and muted
+   text on it reads 2.26:1 (the axe flake that failed CI on #713/#720; the
+   founder's audit saw the same navy as "clashing dark-blue styling").
+   var(--bg-elevated) is #eef3f0 in emerald-light (4.75:1 for --text-muted)
+   and the dark elevated tone in the dark themes. */
+tr:hover td { background: var(--bg-elevated); }
 
 /* ── rishi-page container ───────────────────────────────────── */
 .rishi-page {

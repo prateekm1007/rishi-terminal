@@ -1,0 +1,25 @@
+$ # RED — the failing state, on the UNFIXED tree (main, before this branch's one-line change)
+$ # 1) CI evidence (the intermittent flake, three runs):
+$ #    - PR #713 run 52933451197 (08:42Z): Playwright smoke FAILED
+$ #      "axe found 1 violation kinds on /stock/RELIANCE ... color-contrast [serious] x4
+$ #       e.g. a[href$="ADANIGREEN"] > div:nth-child(2)
+$ #       Element has insufficient color contrast of 2.26 (foreground color: #5a7065,
+$ #       background color: #a5a9b1, font size: 8.3pt (11px)). Expected contrast ratio of 4.5:1"
+$ #    - PR #720 run 52933451197-era + 52968636088 (13:37Z): same violation, same colors.
+$ # 2) Local reproduction on main's build (deterministic, same pointer rest position):
+$ npx playwright test test/demo/a11y-demo-path.spec.ts
+  1 failed
+    test/demo/a11y-demo-path.spec.ts:86:7 › ENG-4 — ... axe: Rishi Wisdom section ...
+  3 passed (18.7s)
+$ # (repeated: identical failure on the second run)
+$ # 3) Root-cause probe (Playwright, same steps as the spec, then getComputedStyle):
+$ #    the ADANIGREEN peer link's <TD> carries background: rgba(31, 41, 59, 0.4)
+$ #    (globals.css:1107  tr:hover td { background: rgba(31,41,59,0.4); }).
+$ #    Over the emerald-light white card that blends to exactly (165,169,177) = #a5a9b1:
+$ #      0.4*31 + 0.6*255 = 165;  0.4*41 + 0.6*255 = 169;  0.4*59 + 0.6*255 = 177
+$ #    and the contrast math (WCAG relative luminance):
+$ #      #5a7065 on #a5a9b1 = 2.26:1   (the axe message verbatim)
+$ #      #334a3f on #a5a9b1 = 4.06:1   (the axe message verbatim)
+$ #    The violation fires when the pointer rests on a peer row after the spec's
+$ #    section-nav click — which is why CI saw it intermittently.
+$ #    Steady state WITHOUT hover passes: #5a7065 on #ffffff = 5.33:1, on #eef3f0 = 4.75:1.

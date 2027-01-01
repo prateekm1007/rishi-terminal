@@ -88,6 +88,19 @@ export function PulseOverview({
     0.01,
   );
 
+  // The two-tone bar's split is DERIVED from the face (advances over the
+  // constituent total) — never a fixed exemplar paint (rule 3: with no
+  // observed face the bar would render a made-up proportion, so the
+  // unavailable state renders an honest empty track instead).
+  const advPct = (() => {
+    const a = Number(face.advances), d = Number(face.declines), u = Number(face.unchanged);
+    if (!Number.isFinite(a) || !Number.isFinite(d) || !Number.isFinite(u)) return null;
+    const total = a + d + u;
+    if (!(total > 0)) return null;
+    const pct = (a / total) * 100;
+    return Number.isFinite(pct) ? pct : null;
+  })();
+
   return (
     <section className="mp-panel" id="panel-overview" role="tabpanel" data-mp-tab="overview">
       <div className="mp-dateline">
@@ -165,11 +178,17 @@ export function PulseOverview({
               <p className="mp-kpi-sub">advance share — advances / (advances + declines + unchanged)</p>
             </div>
           </div>
-          <div className="mp-breadth-bar" role="img"
-            aria-label={`${face.advances} advancing, ${face.declines} declining, ${face.unchanged} unchanged`}>
-            <div className="mp-seg-adv" />
-            <div className="mp-seg-dec" />
-          </div>
+          {advPct !== null ? (
+            <div className="mp-breadth-bar" role="img"
+              aria-label={`${face.advances} advancing, ${face.declines} declining, ${face.unchanged} unchanged`}>
+              <div className="mp-seg-adv" style={{ width: `${advPct.toFixed(2)}%` }} />
+              <div className="mp-seg-dec" />
+            </div>
+          ) : (
+            <div className="mp-breadth-bar mp-breadth-unavail" role="img" aria-label="Nifty 50 breadth unavailable">
+              <span className="mp-small mp-mute">breadth unavailable</span>
+            </div>
+          )}
           <div className="mp-breadth-legend mp-mono">
             <span className="mp-up">Advancing {face.advances}</span>
             <span className="mp-down">Declining {face.declines}</span>

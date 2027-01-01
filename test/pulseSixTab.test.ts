@@ -200,6 +200,22 @@ describe("pulse six-tab — per-figure provenance (founder spec, 2027-01-01)", (
   });
 });
 
+describe("pulse six-tab — per-figure provenance (founder spec, 2027-01-01)", () => {
+  it("the breadth bar derives its split from the face — never a fixed 72/28 paint when breadth is unavailable", () => {
+    // Rule 3 / C36: the mockup's exemplar CSS painted a fixed 72%/28% two-tone
+    // split; carrying it verbatim renders a made-up proportion when the
+    // breadth face is unavailable (— advancing · — declining). The split must
+    // be computed from the face (advances / total) and render an honest
+    // unavailable track otherwise.
+    const overview = readNew("components/pulse/sixTab/PulseOverview.tsx");
+    expect(overview).toMatch(/advPct/);
+    expect(overview).toMatch(/width: `\$\{advPct\.toFixed\(2\)\}%`/);
+    expect(overview).toContain("breadth unavailable");
+    const css = read("app/globals.css");
+    expect(css).not.toMatch(/\.mp-seg-adv\s*\{[^}]*72%/);
+  });
+});
+
 describe("pulse six-tab — the broadsheet design system (locked visuals)", () => {
   const css = read("app/globals.css");
   const layout = read("app/pulse/layout.tsx");

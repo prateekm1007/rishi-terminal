@@ -2642,8 +2642,10 @@ html[data-theme="emerald-dark"] .home-news-source { border-color: #7C8BA0; }
 .mp-kpi-sub { font-size: 12px; color: var(--mp-mute); margin: 0; }
 .mp-aside-mood { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--mp-hair); }
 .mp-breadth-bar { display: flex; height: 13px; width: 100%; background: var(--mp-hair); margin: 10px 0 8px; }
-.mp-breadth-bar .mp-seg-adv { width: 72%; background: var(--mp-up); }
+.mp-breadth-bar .mp-seg-adv { background: var(--mp-up); }
 .mp-breadth-bar .mp-seg-dec { flex: 1; background: var(--mp-down); }
+.mp-breadth-bar.mp-breadth-unavail { background: var(--mp-hair); display: flex; align-items: center; justify-content: center; }
+.mp-breadth-bar.mp-breadth-unavail .mp-small { margin: 0; }
 .mp-breadth-legend { display: flex; justify-content: space-between; font-size: 12px; }
 .mp-fx-card { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--mp-hair); }
 .mp-fx-list { list-style: none; margin: 8px 0 0; padding: 0; }

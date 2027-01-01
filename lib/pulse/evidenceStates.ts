@@ -15,7 +15,13 @@
  *     pane's internal bookkeeping jargon is not carried forward).
  *
  * Pure: no clock, no randomness, no I/O.
+ *
+ * v7 (token: pulse-v7-tables-explorers): the freshness explorer below
+ * ranks the snapshot into one roster row per observed series so the state
+ * pills can carry live counts.
  */
+
+import { tapeAsOf } from "@/lib/pulse/overviewStory";
 
 export interface FreshnessStateRow {
   state: string;
@@ -45,8 +51,8 @@ export const WITHHELD_STATISTICS = {
 
 /** The structural slices of the snapshot the examples read. */
 export interface EvidenceExamplesInput {
-  /** The page's /api/prices payload (per-symbol status is the wire's own claim). */
-  prices?: Record<string, { status?: string | null }> | null;
+  /** The page's /api/prices payload (per-symbol status is the wire's own claim; the stamps are the entry's own). */
+  prices?: Record<string, { status?: string | null; observedAt?: string | null; lastUpdated?: string | null } | null> | null;
   /** The observed annual baseline (year + row labels) — null when no annual observation landed. */
   annual?: { year: number | null; labels: readonly string[] } | null;
   /** The ONE yield curve (lib/pulse/yieldCurve) the macro tab also plots. */
@@ -64,6 +70,16 @@ export interface EvidenceExamplesInput {
 function joinList(items: readonly string[], cap = 4): string {
   if (items.length <= cap) return items.join(", ");
   return `${items.slice(0, cap).join(", ")} + ${items.length - cap} more`;
+}
+
+/** The observed date of a stamp ("29 Dec 2026"), or null without a parseable one. */
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function obsDate(iso: string | null): string | null {
+  if (typeof iso !== "string" || !iso) return null;
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return null;
+  const d = new Date(ms);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
 /**
@@ -90,14 +106,6 @@ export function evidenceExamples(input: EvidenceExamplesInput): Record<string, s
   // then any stale US tenor — the last-held value and its date, verbatim.
   const in10y = input.yieldCurve?.in10y ?? null;
   const staleUs = (input.yieldCurve?.us ?? []).filter((p) => p.state === "STALE");
-  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const obsDate = (iso: string | null) => {
-    if (typeof iso !== "string" || !iso) return null;
-    const ms = Date.parse(iso);
-    if (!Number.isFinite(ms)) return null;
-    const d = new Date(ms);
-    return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
-  };
 
   let staleExample: string | null = null;
   if (in10y && in10y.state === "STALE") {
@@ -135,4 +143,100 @@ export function evidenceExamples(input: EvidenceExamplesInput): Record<string, s
         ? joinList(withdrawn)
         : "— none in this snapshot (every observed figure carries a source)",
   };
+}
+
+// ── the freshness explorer roster (v7, token: pulse-v7-tables-explorers) ────
+
+/** The explorer's state pills: ALL plus the six modelled states. */
+export type EvidenceStateFilter = "ALL" | FreshnessStateRow["state"];
+
+export const EVIDENCE_STATE_FILTERS: readonly EvidenceStateFilter[] = [
+  "ALL", ...FRESHNESS_STATES.map((s) => s.state),
+];
+
+/** One explorer row: a series the snapshot actually observes, under its own state. */
+export interface EvidenceRow {
+  state: FreshnessStateRow["state"];
+  /** The metric / series the row is about. */
+  item: string;
+  /** What the snapshot observed for it (a stamp, a statistical year, or "—"). */
+  observed: string;
+  /** The freshness policy the state stands for (the state's meaning). */
+  rule: string;
+}
+
+const RULE_BY_STATE: Readonly<Record<string, string>> = Object.fromEntries(
+  FRESHNESS_STATES.map((s) => [s.state, s.meaning]),
+);
+
+function row(state: string, item: string, observed: string): EvidenceRow | null {
+  const rule = RULE_BY_STATE[state];
+  // a state outside the six-state vocabulary is not relabelled — it is not a row
+  return rule === undefined ? null : { state: state as FreshnessStateRow["state"], item, observed, rule };
+}
+
+/**
+ * The freshness explorer's roster: one row per observed series, each under
+ * the state its OWN source carries — quote symbols by their wire status, the
+ * yield-curve points by the bond lane's verdict, the annual series, the
+ * withheld monthly indicators and the heuristic surfaces. A status outside
+ * the six-state vocabulary (DELAYED, REFERENCE, …) is never relabelled into
+ * one; it simply has no row here. An empty snapshot answers an empty roster.
+ */
+export function evidenceRoster(input: EvidenceExamplesInput): EvidenceRow[] {
+  const rows: EvidenceRow[] = [];
+  for (const [sym, entry] of Object.entries(input.prices ?? {})) {
+    if (!entry || typeof entry.status !== "string") continue;
+    const stamp = entry.observedAt ?? entry.lastUpdated ?? null;
+    const r = row(entry.status, sym, tapeAsOf(stamp) ?? "—");
+    if (r) rows.push(r);
+  }
+  for (const p of input.yieldCurve?.us ?? []) {
+    const r = row(p.state, `US ${p.tenor} Treasury`, obsDate(p.observedAt) ?? "—");
+    if (r) rows.push(r);
+  }
+  const in10y = input.yieldCurve?.in10y ?? null;
+  if (in10y) {
+    const r = row(in10y.state, "India 10Y G-Sec", obsDate(in10y.observedAt) ?? "—");
+    if (r) rows.push(r);
+  }
+  for (const label of input.annual?.labels ?? []) {
+    const r = row("ANNUAL OK", label, `Statistical year ${input.annual?.year ?? "—"}`);
+    if (r) rows.push(r);
+  }
+  for (const label of (input.withdrawnIndicatorLabels ?? []).filter((l) => l && l.trim())) {
+    const r = row("UNAVAILABLE", label, "—");
+    if (r) rows.push(r);
+  }
+  if (typeof input.simulatedSectorCount === "number" && input.simulatedSectorCount > 0) {
+    const r = row("SIMULATED", `USD/INR shock slider (${input.simulatedSectorCount} sectors, heuristic)`, "Heuristic model");
+    if (r) rows.push(r);
+  }
+  return rows;
+}
+
+/** `&ev=` → a known state pill; anything else (or absent) is ALL. */
+export function parseEvidenceState(raw: string | null | undefined): EvidenceStateFilter {
+  return EVIDENCE_STATE_FILTERS.find((s) => s === raw) ?? "ALL";
+}
+
+/** The rows a pill shows under a search: the state filter, then a case-insensitive substring over every column. */
+export function filterEvidenceRows(
+  rows: readonly EvidenceRow[],
+  state: EvidenceStateFilter,
+  query: string,
+): EvidenceRow[] {
+  const q = query.trim().toLowerCase();
+  return rows.filter((r) => {
+    if (state !== "ALL" && r.state !== state) return false;
+    return q === "" || `${r.state} ${r.item} ${r.observed} ${r.rule}`.toLowerCase().includes(q);
+  });
+}
+
+/** The live pill counts: ALL is the roster size, each state its own rows. */
+export function evidenceCounts(rows: readonly EvidenceRow[]): Record<EvidenceStateFilter, number> {
+  const counts = Object.fromEntries(EVIDENCE_STATE_FILTERS.map((s) => [s, 0])) as Record<EvidenceStateFilter, number>;
+  for (const r of rows) counts[r.state] += 1;
+  counts.ALL = rows.length;
+  return counts;
 }

@@ -19,13 +19,22 @@
  * morning brief tagged STATIC REFERENCE, the Friedman sentence rendered
  * exactly once.
  *
+ * v7 (token: pulse-v7-tables-explorers): the FX shock slider gains its
+ * scenario preset pills (`#fxScenarioPills` — Base / Stronger INR / Mild
+ * Drift / Stress / Tail Risk) that move the slider, while the active pill
+ * follows the slider's own value; the yield-curve points carry a computed
+ * `data-toast` (tenor, yield, state and observation date from the point
+ * itself) on keyboard-reachable targets; the personal trigger checklist and
+ * the archival brief are the panel's skim-hidden blocks, where the mockup
+ * marks them. The mockup places no marginalia in this panel.
+ *
  * Deterministic: no clock in render (nowMs arrives as a prop), no
  * randomness, pure derivations over the observed payloads.
  */
 import { useEffect, useMemo, useState } from "react";
 import { ScrollRegion } from "./ScrollRegion";
 import { getDailyBrief } from "@/data/economyPlus/macroData";
-import { fxShock, FX_SHOCK_RANGE } from "@/lib/pulse/fxShock";
+import { activeScenario, fxShock, FX_SCENARIO_PRESETS, FX_SHOCK_RANGE } from "@/lib/pulse/fxShock";
 import {
   annualBaselineRows,
   archivalBriefColumns,
@@ -38,6 +47,7 @@ import {
 import { buildYieldCurve, type QuoteLike, US_TENOR_SYMBOLS } from "@/lib/pulse/yieldCurve";
 import { Storyboard3 } from "@/components/pulse/Storyboard3";
 import { macroPanels } from "@/lib/pulse/storyboardPanels";
+import "../../app/pulse/pulse-v7-tables.css";
 
 /** The structural slice of the published sensitivity matrix the panel reads. */
 interface FxMatrixEntry {
@@ -437,8 +447,10 @@ export function MacroBriefTab({
                   {curve.us.map((p, i) => {
                     const cx = TENOR_SLOT[p.tenor];
                     const cy = yFor(p.yieldPct);
+                    // the toast names the point's own print, state and stamp (computed, never typed)
+                    const toast = `US ${p.tenor} Treasury: ${p.yieldPct.toFixed(2)}% (${p.state} · ${formatObsDate(p.observedAt) ?? "no observation stamp"})`;
                     return (
-                      <g key={p.symbol}>
+                      <g key={p.symbol} className="pb-svg-hover" tabIndex={0} role="button" data-toast={toast} aria-label={toast}>
                         <title>{`US ${p.tenor}: ${p.yieldPct.toFixed(2)}% · observed ${formatObsDate(p.observedAt) ?? "—"}`}</title>
                         <circle cx={cx} cy={cy} r={5} fill="var(--pb-accent)" />
                         <text
@@ -460,6 +472,7 @@ export function MacroBriefTab({
                       const cx = TENOR_SLOT["10Y"];
                       const cy = yFor(curve.in10y!.yieldPct);
                       const us10 = curve.us.find((p) => p.tenor === "10Y");
+                      const toast = `India 10Y G-Sec: ${curve.in10y!.yieldPct.toFixed(2)}% (${curve.in10y!.state} · ${formatObsDate(curve.in10y!.observedAt) ?? "no observation stamp"}${curve.in10y!.source ? ` · ${curve.in10y!.source}` : ""})`;
                       return (
                         <>
                           <title>{`India 10Y: ${curve.in10y!.yieldPct.toFixed(2)}% · ${curve.in10y!.state} · observed ${formatObsDate(curve.in10y!.observedAt) ?? "—"}${curve.in10y!.source ? ` · ${curve.in10y!.source}` : ""}`}</title>
@@ -486,10 +499,12 @@ export function MacroBriefTab({
                               </text>
                             </>
                           )}
+                          <g className="pb-svg-hover" tabIndex={0} role="button" data-toast={toast} aria-label={toast}>
                           <polygon
                             points={`${cx},${cy - 8} ${cx + 8},${cy} ${cx},${cy + 8} ${cx - 8},${cy}`}
                             fill="var(--pb-stale)"
                           />
+                          </g>
                           <text
                             x={cx - 16}
                             y={cy + 4}
@@ -544,8 +559,8 @@ export function MacroBriefTab({
           </div>
           {fxBase !== null && (
             <div className="pb-mono" style={{ fontSize: 18, fontWeight: 500 }}>
-              Shock: {shock > 0 ? "+" : ""}
-              {shock.toFixed(1)}% → <strong>{shockedUsdInr !== null ? shockedUsdInr.toFixed(4) : "—"}</strong>
+              Shock: <span id="fxShockPct">{shock > 0 ? "+" : ""}
+              {shock.toFixed(1)}%</span> → <strong id="fxShockSpot">{shockedUsdInr !== null ? shockedUsdInr.toFixed(4) : "—"}</strong>
             </div>
           )}
         </div>
@@ -556,6 +571,21 @@ export function MacroBriefTab({
           </p>
         ) : (
           <>
+            {/* v7: the scenario presets drive the slider; the active pill follows the slider's value */}
+            <div className="pb-pill-row pb-fx-pills" id="fxScenarioPills" role="group" aria-label="FX shock scenarios">
+              {FX_SCENARIO_PRESETS.map((p) => (
+                <button
+                  key={p.shockPct}
+                  type="button"
+                  className={`pb-pill ${activeScenario(shock) === p.shockPct ? "active" : ""}`}
+                  data-shock={p.shockPct}
+                  aria-pressed={activeScenario(shock) === p.shockPct}
+                  onClick={() => setShock(p.shockPct)}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
             <input
               type="range"
               className="pb-shock-slider"
@@ -657,7 +687,7 @@ export function MacroBriefTab({
         {/* the personal trigger checklist — the CHECK state is local to this
             browser (a personal read, never a sourced fact); the trigger
             LEVELS are the observed values stated beside them. */}
-        <div className="pb-falsify-box">
+        <div className="pb-falsify-box deep-only">
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
             <span className="pb-mono" style={{ fontSize: 11, fontWeight: 500, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--pb-stale)" }}>
               What Would Change This Read? · Personal Trigger Checklist
@@ -683,8 +713,8 @@ export function MacroBriefTab({
         </div>
       </div>
 
-      {/* ── (e) the archival morning brief — STATIC REFERENCE ── */}
-      <div className="pb-sec-rule-hair">
+      {/* ── (e) the archival morning brief — STATIC REFERENCE (skim-hidden) ── */}
+      <div className="pb-sec-rule-hair deep-only">
         <h3 className="pb-h3">
           Archival morning brief{" "}
           <span className="pb-tag pb-tag-muted">STATIC REFERENCE</span>

@@ -1,10 +1,11 @@
 "use client";
 
 /**
- * The Global tab (token: pulse-global-sectors, PR 2 of 3) — the
- * Cross-Asset Global Desk. The locked mockup merges the former standalone
- * World Markets, Crypto and Forex views into one workspace with three
- * sub-views behind a sub-nav: World Markets / Crypto / Forex.
+ * The Global tab (token: pulse-global-sectors, PR 2 of 3; v7 upgrade token:
+ * pulse-v7-tables-explorers) — the Cross-Asset Global Desk. The locked
+ * mockup merges the former standalone World Markets, Crypto and Forex views
+ * into one workspace with three sub-views behind a sub-nav: World Markets /
+ * Crypto / Forex.
  *
  * Ticker parity (owner directive, 2027-01-01): every quote this tab
  * renders comes from the PULSE's ONE snapshot — the page's single
@@ -23,6 +24,24 @@
  * values are never hardcoded and a missing observation renders "—"
  * (C36: null is a real value, never zero).
  *
+ * v7 (pulse-v7-tables-explorers):
+ *   - the cross-asset divergence chart (`#crossAssetSvg`): one row per
+ *     observable print on the snapshot, ranked on one shared scale, with the
+ *     0% / vs. Nifty / vs. S&P 500 baseline toggle (a relative mode
+ *     re-centres zero on the benchmark and labels values in pp) and the
+ *     spotlight pills (`#caSpotPills`, fed by `&ca=`) that dim non-matching
+ *     rows to 18%; the figure title and caption are computed from the rows —
+ *     the caption states the non-simultaneous-print caveat from the rows'
+ *     own as-of stamps (lib/pulse/crossAsset.ts);
+ *   - every world card and every crypto / forex row is inspectable
+ *     (`data-inspect`, a keyboard-reachable button target) and carries a
+ *     pin button (`data-pin`, the plain `+` — the desk shell owns the
+ *     pressed face);
+ *   - the sub-nav is a row of tab-strip links carrying `&sub=`, so a
+ *     sub-view is a deep link and the first response already carries it;
+ *   - the marginalia on the Global 24H Vol cell and the skim-hidden
+ *     markers sit exactly where the mockup places them.
+ *
  * Honesty notes carried by design:
  *   - the Global 24H Vol cell prints the #750 tracked-subset disclosure
  *     (a global total beside a 12-asset list is a partial-aggregate trap);
@@ -31,8 +50,14 @@
  *     simultaneous-print disclosure);
  *   - the legacy crypto-commentary dev block is NOT rendered here
  *     (deleted until live commentary is sourced).
+ *
+ * The URL is the one source of truth for the sub-view and the spotlight
+ * (read through next/navigation, null-safe without a router; written only in
+ * event handlers), so SSR output never depends on persisted browser state.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { CRYPTO_ASSETS } from "@/data/crypto";
 import { FOREX_PAIRS } from "@/data/forex";
 import { formatUsdCompact } from "@/lib/format";
@@ -50,16 +75,34 @@ import { Storyboard3 } from "@/components/pulse/Storyboard3";
 import { globalPanels } from "@/lib/pulse/storyboardPanels";
 import { globalStory } from "@/lib/pulse/tabStories";
 import {
+  CA_BASES,
+  CA_SPOTS,
+  benchmarkChange,
+  caMatchesSpot,
+  caValue,
+  crossAssetCaption,
+  crossAssetRows,
+  crossAssetScale,
+  crossAssetTitle,
+  formatCaValue,
+  parseCaSpot,
+  sortCrossAssetRows,
+  type CaBase,
+  type CaSpot,
+} from "@/lib/pulse/crossAsset";
+import {
   cryptoCategoryOf,
   feedTag,
   filterWorldByRegion,
   forexGroupOf,
   fxDecimalPlaces,
+  inspectKeyForSymbol,
   WORLD_ROSTER,
   type GlobalSubView,
   type PulseQuoteEntry,
 } from "@/lib/pulse/globalView";
 import { ScrollRegion } from "@/components/pulse/ScrollRegion";
+import "../../app/pulse/pulse-v7-tables.css";
 
 /** The /api/crypto/analytics wire shape (structural local type — the
  * server route is the single owner; this only types the consumption,
@@ -128,12 +171,43 @@ const SUB_NAV: ReadonlyArray<{ key: GlobalSubView; label: string; count: number 
   { key: "forex", label: "Forex", count: FOREX_PAIRS.length },
 ];
 
+/** The pin button every card and row carries — the plain `+`; the desk shell owns the pressed face. */
+function PinButton({ pinKey }: { pinKey: string }) {
+  return (
+    <button type="button" className="pin-btn" data-pin={pinKey} aria-label={`Pin ${pinKey} to My Brief`}>
+      +
+    </button>
+  );
+}
+
+/** The storyboard panels' spotlight picks, in panel order (the mockup's `data-ca-pick`). */
+const STORYBOARD_CA_PICKS: readonly CaSpot[] = ["india_us", "eu_asia", "Commodity"];
+
 export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuoteEntry>> | null }) {
-  const [sub, setSub] = useState<GlobalSubView>("world");
+  // The URL is the one source of truth for the sub-view and the spotlight
+  // (the desk chrome and the Overview's curiosity rail jump with them).
+  const params = useSearchParams();
+  const subParam = params?.get("sub");
+  const sub: GlobalSubView = subParam === "crypto" || subParam === "forex" ? subParam : "world";
+  const caSpot = parseCaSpot(params?.get("ca"));
+  const [caBase, setCaBase] = useState<CaBase>("abs");
   const [region, setRegion] = useState<string>("All");
   const [cryptoCat, setCryptoCat] = useState<string>("All");
   const [fxGroup, setFxGroup] = useState<"All" | "INR" | "G10">("All");
   const [analytics, setAnalytics] = useState<CryptoAnalyticsPayload | null>(null);
+  const [margOpen, setMargOpen] = useState(false);
+  const storyboardRef = useRef<HTMLDivElement>(null);
+
+  // The URL is written only from event handlers (hydration-safe).
+  function setUrlParam(key: string, value: string | null) {
+    try {
+      const next = new URLSearchParams(window.location.search);
+      if (value === null) next.delete(key);
+      else next.set(key, value);
+      const qs = next.toString();
+      window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+    } catch {}
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -146,6 +220,17 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  // The storyboard's panels double as spotlight picks for the cross-asset
+  // chart (the mockup's data-ca-pick, in panel order). The storyboard
+  // builder is not this token's file, so the attribute is set on the
+  // rendered panels here, after mount — never during render.
+  useEffect(() => {
+    storyboardRef.current?.querySelectorAll<HTMLElement>(".sb-panel").forEach((el, i) => {
+      const pick = STORYBOARD_CA_PICKS[i];
+      if (pick) el.setAttribute("data-ca-pick", pick);
+    });
   }, []);
 
   // ── world sub-view derivations (all from the observed payload) ─────────
@@ -187,6 +272,31 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
   });
   const netFlow = netFlowLabel(flows);
   const regimeRegions = Array.from(new Set(WORLD_ROSTER.map((w) => w.region)));
+
+  // ── the cross-asset divergence chart (v7) — every input from the snapshot ──
+  const caRows = crossAssetRows(prices);
+  const caBench = benchmarkChange(caRows, caBase);
+  const caSorted = sortCrossAssetRows(caRows, caBase, caBench);
+  const caScale = crossAssetScale(caSorted.map((r) => caValue(r, caBase, caBench)));
+  const caTitle = crossAssetTitle(caRows, caBase);
+  const caCaption = crossAssetCaption(caRows, caSpot);
+  const CA_LABEL_X = 118;
+  const CA_ROW_H = 20.5;
+  const caHeight = Math.ceil(14 + caSorted.length * CA_ROW_H + 28);
+  const caAxisLabel = (t: number) =>
+    t === 0
+      ? caBase === "abs"
+        ? "0%"
+        : caBase === "nifty"
+          ? "vs. Nifty"
+          : "vs. S&P 500"
+      : `${t > 0 ? "+" : t < 0 ? "−" : ""}${Math.abs(t) % 1 === 0 ? Math.abs(t).toFixed(0) : Math.abs(t).toFixed(1)}${caBase === "abs" ? "%" : " pp"}`;
+  const caBaseTitle = (b: CaBase) =>
+    b === "abs"
+      ? "Show each print's own percentage change against 0%"
+      : `Re-center every bar relative to ${b === "nifty" ? "Nifty 50" : "S&P 500"} (${
+          benchmarkChange(caRows, b) === null ? "benchmark change not observed" : signedPct(benchmarkChange(caRows, b))
+        })`;
 
   // ── crypto sub-view derivations ───────────────────────────────────────
   const globalMetrics = analytics?.global ?? null;
@@ -258,22 +368,169 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
       <p className="pb-deck">{story.deck}</p>
 
       {/* v7 McCloud pass: the 3-panel opening rhythm — every statistic and
-          sentence computed from the same snapshot the tape renders. */}
-      <Storyboard3 label="Global session in three visual panels" panels={storyboardPanels} />
+          sentence computed from the same snapshot the tape renders. Each
+          panel also spotlights its rows on the cross-asset chart below. */}
+      <div
+        ref={storyboardRef}
+        data-ca-storyboard=""
+        onClick={(e) => {
+          const pick = (e.target as HTMLElement).closest("[data-ca-pick]")?.getAttribute("data-ca-pick") ?? null;
+          if (pick === null) return;
+          setUrlParam("ca", pick === "all" ? null : pick);
+          document.getElementById("crossAssetSvg")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }}
+      >
+        <Storyboard3 label="Global session in three visual panels" panels={storyboardPanels} />
+      </div>
 
-      {/* the sub-nav — the mockup's three sub-views, counts from the rosters */}
+      {/* ── the cross-asset divergence chart (v7): one shared scale, the
+          baseline toggle and the spotlight pills; the title and caption are
+          computed from the rows. ── */}
+      <div className="pb-sec-rule-hair" style={{ marginTop: 18, marginBottom: 22 }}>
+        <figure className="pb-fig" style={{ margin: 0 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: "8px 16px", marginBottom: 6 }}>
+            <p className="pb-fig-title" id="caFigTitle">
+              {caTitle}
+            </p>
+          </div>
+          <div className="pb-ca-controls">
+            <div className="pb-pill-row" id="caSpotPills">
+              {CA_SPOTS.map((s) => (
+                <button
+                  key={s.value}
+                  type="button"
+                  className={`pb-pill ${caSpot === s.value ? "active" : ""}`}
+                  data-ca={s.value}
+                  aria-pressed={caSpot === s.value}
+                  onClick={() => setUrlParam("ca", s.value === "all" ? null : s.value)}
+                >
+                  {s.value === "all" ? `All (${caRows.length})` : s.label}
+                </button>
+              ))}
+            </div>
+            <div className="pb-seg-toggle" role="group" aria-label="Cross-asset baseline reference">
+              {CA_BASES.map((b) => (
+                <button
+                  key={b.value}
+                  type="button"
+                  className={caBase === b.value ? "active" : ""}
+                  data-ca-base={b.value}
+                  aria-pressed={caBase === b.value}
+                  title={caBaseTitle(b.value)}
+                  onClick={() => setCaBase(b.value)}
+                >
+                  {b.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <svg
+            id="crossAssetSvg"
+            viewBox={`0 0 760 ${caHeight}`}
+            width="100%"
+            role="img"
+            aria-label={`Cross-asset ${caBase === "abs" ? "percentage change" : "change relative to the benchmark, in percentage points"} comparison`}
+            style={{ display: "block" }}
+          >
+            {caScale.ticks.map((t) => {
+              const tx = caScale.zeroX + t * caScale.pxPerPct;
+              const isZero = t === 0;
+              return (
+                <g key={`tick${t}`}>
+                  <line
+                    x1={tx}
+                    y1={isZero ? 8 : 10}
+                    x2={tx}
+                    y2={isZero ? caHeight - 24 : caHeight - 28}
+                    stroke={isZero ? "var(--pb-hair-strong)" : "var(--pb-hair)"}
+                    strokeWidth={isZero ? 1.5 : 1}
+                    strokeDasharray={isZero ? undefined : "3 3"}
+                  />
+                  <text
+                    x={tx}
+                    y={caHeight - 8}
+                    textAnchor="middle"
+                    fontSize="11.5"
+                    fill={isZero ? "var(--pb-ink)" : "var(--pb-mute)"}
+                    fontWeight={isZero ? 500 : 400}
+                    fontFamily="var(--pb-mono)"
+                  >
+                    {caAxisLabel(t)}
+                  </text>
+                </g>
+              );
+            })}
+            {caSorted.map((r, i) => {
+              const v = caValue(r, caBase, caBench);
+              const y = 14 + i * CA_ROW_H;
+              const lit = caMatchesSpot(r, caSpot);
+              const valTxt = formatCaValue(v, caBase);
+              if (v === null) {
+                return (
+                  <g
+                    key={r.key}
+                    className={`pb-svg-hover${lit ? "" : " pb-svg-dim"}`}
+                    data-inspect={r.key}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`Inspect ${r.label}`}
+                  >
+                    <title>{`${r.label} (${r.group}): — not observed on this snapshot`}</title>
+                    <text x={CA_LABEL_X} y={y + 11.5} textAnchor="end" fontSize="12" fontWeight="500" fill="var(--pb-ink)" fontFamily="var(--pb-sans)">
+                      {r.label}
+                    </text>
+                    <text x={caScale.zeroX + 8} y={y + 11.5} fontSize="11" fontWeight="500" fill="var(--pb-mute)" fontFamily="var(--pb-mono)">
+                      —
+                    </text>
+                  </g>
+                );
+              }
+              const w = Math.max(Math.abs(v) * caScale.pxPerPct, 1);
+              const x = v >= 0 ? caScale.zeroX : caScale.zeroX - w;
+              const fill = v > 0.001 ? "var(--pb-up)" : v < -0.001 ? "var(--pb-down)" : "var(--pb-mute)";
+              const lx = v >= 0 ? caScale.zeroX + w + 8 : caScale.zeroX + 8;
+              return (
+                <g
+                  key={r.key}
+                  className={`pb-svg-hover${lit ? "" : " pb-svg-dim"}`}
+                  data-inspect={r.key}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`Inspect ${r.label}`}
+                >
+                  <title>{`${r.label} (${r.group}): ${valTxt} — click to inspect`}</title>
+                  <text x={CA_LABEL_X} y={y + 11.5} textAnchor="end" fontSize="12" fontWeight="500" fill="var(--pb-ink)" fontFamily="var(--pb-sans)">
+                    {r.label}
+                  </text>
+                  <rect x={x} y={y + 1} width={w} height={12} fill={fill} />
+                  <text x={lx} y={y + 11.5} fontSize="11" fontWeight="500" fill={fill} fontFamily="var(--pb-mono)">
+                    {valTxt}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+          <figcaption className="pb-figcaption" id="crossAssetCap">
+            {caCaption}
+          </figcaption>
+        </figure>
+      </div>
+
+      {/* the sub-nav — the mockup's three sub-views, counts from the rosters;
+          each is a tab-strip link carrying &sub= (a deep link) */}
       <div className="pb-sub-nav" role="tablist" aria-label="Global sub-views">
         {SUB_NAV.map((s) => (
-          <button
+          <Link
             key={s.key}
-            type="button"
+            href={s.key === "world" ? "/pulse?tab=global" : `/pulse?tab=global&sub=${s.key}`}
             role="tab"
+            data-sub={s.key}
             aria-selected={sub === s.key}
+            aria-current={sub === s.key ? "page" : undefined}
             className={`pb-sub-btn ${sub === s.key ? "active" : ""}`}
-            onClick={() => setSub(s.key)}
           >
             {s.label} ({s.count})
-          </button>
+          </Link>
         ))}
       </div>
 
@@ -301,21 +558,25 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
               const asOf = formatAsOfIST(obsAt(e));
               const regime = classifyMarketRegime(chg);
               const flow = flowForRegime(regime);
+              const key = inspectKeyForSymbol(m.sym);
               return (
-                <div className="pb-index-card" key={m.sym} data-sym={m.sym} title={m.desc}>
-                  <p className="pb-index-region">{m.region}</p>
-                  <p className="pb-index-name">{m.label}</p>
-                  <p className="pb-index-price pb-mono" data-price>
-                    {price === null
-                      ? "—"
-                      : price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </p>
-                  <p className={`pb-index-chg pb-mono ${pctTone(chg)}`} style={{ fontSize: 13, margin: 0 }}>
-                    {tapePct(chg)}
-                  </p>
-                  <p className="pb-index-meta">
-                    {asOf ?? "—"} · {regime} · {flow}
-                  </p>
+                <div className="pb-index-card" data-inspect={key} data-sym={m.sym} title={m.desc} key={m.sym}>
+                  <div role="button" tabIndex={0} aria-label={`Inspect ${m.label} (${key})`}>
+                    <p className="pb-index-region">{m.region}</p>
+                    <p className="pb-index-name">{m.label}</p>
+                    <p className="pb-index-price pb-mono" data-price>
+                      {price === null
+                        ? "—"
+                        : price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </p>
+                    <p className={`pb-index-chg pb-mono ${pctTone(chg)}`} style={{ fontSize: 13, margin: 0 }}>
+                      {tapePct(chg)}
+                    </p>
+                    <p className="pb-index-meta">
+                      {asOf ?? "—"} · {regime} · {flow}
+                    </p>
+                  </div>
+                  <PinButton pinKey={key} />
                 </div>
               );
             })}
@@ -326,7 +587,7 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
             </p>
           )}
 
-          <div className="pb-cols-3 pb-sec-rule-hair">
+          <div className="pb-cols-3 pb-sec-rule-hair deep-only">
             <div>
               <h3 className="pb-h3">
                 Cross-Market Correlation <span className="pb-tag pb-tag-sim">HEURISTIC</span>
@@ -384,7 +645,7 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
           </div>
           {/* C1: this band is a tally over same-day index moves. The labels above
               are the design's; the derivation is stated once, under all three. */}
-          <p className="pb-p pb-mute" style={{ fontSize: 12, marginTop: -6 }}>
+          <p className="pb-p pb-mute deep-only" style={{ fontSize: 12, marginTop: -6 }}>
             Derived from same-day index moves — no correlation is computed and no capital flow is measured.
           </p>
         </div>
@@ -414,7 +675,24 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
                     ? formatUsdCompact(trackedVolumeTotal)
                     : "—"}
               </p>
-              <p className="pb-kpi-sub">{volumeDisclosure ?? "No live 24h volume disclosed by the upstream"}</p>
+              <p className="pb-kpi-sub">
+                {volumeDisclosure ?? "No live 24h volume disclosed by the upstream"}
+                <button
+                  type="button"
+                  className="pb-marg-toggle"
+                  data-marg="marg-cvol"
+                  aria-expanded={margOpen}
+                  aria-controls="marg-cvol"
+                  onClick={() => setMargOpen((o) => !o)}
+                >
+                  ?
+                </button>
+              </p>
+              <p className={`pb-marg-note${margOpen ? " open" : ""}`} id="marg-cvol" style={{ fontSize: 12 }}>
+                Why it matters: the global 24h volume covers the whole crypto market — stablecoins and thousands of
+                altcoins included. Keep it separate from the tracked-asset figure in this cell so a total is never
+                overstated.
+              </p>
             </div>
             <div className="pb-kpi-cell">
               <p className="pb-kpi-label">BTC Dominance</p>
@@ -471,6 +749,7 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
                   <th className="r">Price (USD)</th>
                   <th className="r">24H %</th>
                   <th>Status</th>
+                  <th className="r">Pin</th>
                 </tr>
               </thead>
               <tbody>
@@ -480,7 +759,14 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
                   const chg = obsChange(e);
                   const tag = feedTag(presentationState(e));
                   return (
-                    <tr key={a.symbol} data-sym={a.symbol}>
+                    <tr
+                      key={a.symbol}
+                      data-sym={a.symbol}
+                      data-inspect={a.symbol}
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`Inspect ${a.symbol}`}
+                    >
                       <td>
                         <strong>{a.symbol}</strong> <span className="pb-mute">· {a.name}</span>
                       </td>
@@ -490,12 +776,19 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
                       </td>
                       <td className={`r pb-mono ${pctTone(chg)}`}>{signedPct(chg)}</td>
                       <td>{tag ? <span className={`pb-tag ${tag.cls}`}>{tag.label}</span> : "—"}</td>
+                      <td className="r pb-pin-cell">
+                        <PinButton pinKey={a.symbol} />
+                      </td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
           </ScrollRegion>
+          <p className="pb-p pb-mute deep-only" style={{ fontSize: 12.5, marginTop: 12 }}>
+            Click any row to inspect its snapshot on this page. Commentary blocks stay withheld until a live
+            commentary source connects.
+          </p>
         </div>
       )}
 
@@ -551,12 +844,13 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
                   <th className="r">Spot</th>
                   <th className="r">Day %</th>
                   <th>Feed State</th>
+                  <th className="r">Pin</th>
                 </tr>
               </thead>
               <tbody>
                 {visiblePairs.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="pb-mute" style={{ padding: 16, textAlign: "center" }}>
+                    <td colSpan={6} className="pb-mute" style={{ padding: 16, textAlign: "center" }}>
                       {fxGroup === "All"
                         ? "No tracked pairs in the roster — nothing is estimated."
                         : FX_EMPTY_NOTE[fxGroup]}
@@ -569,7 +863,13 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
                     const chg = obsChange(e);
                     const tag = feedTag(presentationState(e));
                     return (
-                      <tr key={p.symbol}>
+                      <tr
+                        key={p.symbol}
+                        data-inspect={p.pair}
+                        tabIndex={0}
+                        role="button"
+                        aria-label={`Inspect ${p.pair}`}
+                      >
                         <td>
                           <strong>{p.pair}</strong>
                         </td>
@@ -579,6 +879,9 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
                         </td>
                         <td className={`r pb-mono ${pctTone(chg)}`}>{signedPct(chg)}</td>
                         <td>{tag ? <span className={`pb-tag ${tag.cls}`}>{tag.label}</span> : "—"}</td>
+                        <td className="r pb-pin-cell">
+                          <PinButton pinKey={p.pair} />
+                        </td>
                       </tr>
                     );
                   })
@@ -586,7 +889,7 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
               </tbody>
             </table>
           </ScrollRegion>
-          <p className="pb-p pb-mute" style={{ fontSize: 12.5, marginTop: 12 }}>
+          <p className="pb-p pb-mute deep-only" style={{ fontSize: 12.5, marginTop: 12 }}>
             Non-simultaneous print: each pair&rsquo;s spot, day change and state come from that pair&rsquo;s own
             observation — quotes do not share a print time, and bid/ask spreads stay withheld (—) while the
             underlying feed reports indicative spot only.

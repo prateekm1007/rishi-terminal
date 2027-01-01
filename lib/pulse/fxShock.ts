@@ -40,6 +40,26 @@ export interface FxShockResult {
 
 export const FX_SHOCK_RANGE = { min: -10, max: 15, step: 0.5 } as const;
 
+/**
+ * The v7 scenario presets beside the slider (the mockup's five). Every
+ * value sits on the slider's own half-percent grid inside its range, so a
+ * preset is always a position the slider can hold — the active pill follows
+ * the slider (activeScenario) and a preset click moves the slider.
+ */
+export const FX_SCENARIO_PRESETS: ReadonlyArray<{ shockPct: number; label: string }> = [
+  { shockPct: 0, label: "Base (0%)" },
+  { shockPct: -3, label: "Stronger INR (−3%)" },
+  { shockPct: 3, label: "Mild Drift (+3%)" },
+  { shockPct: 8, label: "Stress (+8%)" },
+  { shockPct: 15, label: "Tail Risk (+15%)" },
+];
+
+/** The preset equal to the (clamped) slider value, or null when the slider sits between presets. */
+export function activeScenario(shockPct: number): number | null {
+  const s = clampShock(shockPct);
+  return FX_SCENARIO_PRESETS.find((p) => p.shockPct === s)?.shockPct ?? null;
+}
+
 export function clampShock(v: number): number {
   if (!Number.isFinite(v)) return 0;
   // Owner directive (2027-01-01, the locked mockup's slider): half-percent

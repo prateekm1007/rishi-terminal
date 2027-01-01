@@ -12,12 +12,19 @@
  * semantics: a missing quantity, price, value, day change or side
  * renders "—", never 0 and never a manufactured flow tag.
  *
+ * v7 (token: pulse-v7-tables-explorers): every deal row is inspectable —
+ * `data-inspect="<symbol>"` on a keyboard-reachable button target — and
+ * carries a Pin column (the plain `+` button of the shared DOM contract;
+ * the desk shell owns the pressed face). The flow tag is unchanged: it is
+ * still the tab's own derivation from the observed change vs the deal price.
+ *
  * Deterministic: no clock in render, no randomness.
  */
 import { ScrollRegion } from "./ScrollRegion";
 import { Storyboard3 } from "@/components/pulse/Storyboard3";
 import { dealsPanels } from "@/lib/pulse/storyboardPanels";
 import { dealsFace, dealsStory, formatCrore, type BlocksPayload, type DealRow } from "@/lib/pulse/dealsFace";
+import "../../app/pulse/pulse-v7-tables.css";
 
 function finite(v: unknown): number | null {
   const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
@@ -28,6 +35,15 @@ function finite(v: unknown): number | null {
 function signedPct(v: number | null): string {
   if (v === null || !Number.isFinite(v)) return "—";
   return `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(2)}%`;
+}
+
+/** The pin button every row carries — the plain `+`; the desk shell owns the pressed face. */
+function PinButton({ pinKey }: { pinKey: string }) {
+  return (
+    <button type="button" className="pin-btn" data-pin={pinKey} aria-label={`Pin ${pinKey} to My Brief`}>
+      +
+    </button>
+  );
 }
 
 export function DealsTab({ blocks }: { blocks: BlocksPayload | null }) {
@@ -110,19 +126,20 @@ export function DealsTab({ blocks }: { blocks: BlocksPayload | null }) {
               <th className="r">Day Chg</th>
               <th>Flow Tag</th>
               <th>Series</th>
+              <th className="r" scope="col">Pin</th>
             </tr>
           </thead>
           <tbody>
             {blocks === null ? (
               <tr>
-                <td colSpan={7} className="pb-mute" style={{ padding: "16px 12px" }}>
+                <td colSpan={8} className="pb-mute" style={{ padding: "16px 12px" }}>
                   Block-deal observation not resolved yet — the table renders when the provider
                   payload lands; nothing is estimated.
                 </td>
               </tr>
             ) : deals.length === 0 ? (
               <tr>
-                <td colSpan={7} className="pb-mute" style={{ padding: "16px 12px" }}>
+                <td colSpan={8} className="pb-mute" style={{ padding: "16px 12px" }}>
                   No block deals in the latest provider observation — the table is empty rather
                   than padded with stale rows.
                 </td>
@@ -132,7 +149,13 @@ export function DealsTab({ blocks }: { blocks: BlocksPayload | null }) {
                 const pct = finite(d.changePct);
                 const col = pct === null ? "pb-mute" : pct >= 0 ? "pb-up" : "pb-down";
                 return (
-                  <tr key={`${d.symbol}-${i}`}>
+                  <tr
+                    key={`${d.symbol}-${i}`}
+                    data-inspect={d.symbol}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`Inspect ${d.symbol} block deal`}
+                  >
                     <td>
                       <strong>{d.symbol}</strong>
                     </td>
@@ -163,6 +186,9 @@ export function DealsTab({ blocks }: { blocks: BlocksPayload | null }) {
                       )}
                     </td>
                     <td className="pb-mono">{typeof d.series === "string" && d.series ? d.series : "—"}</td>
+                    <td className="r pb-pin-cell">
+                      <PinButton pinKey={d.symbol} />
+                    </td>
                   </tr>
                 );
               })

@@ -1,0 +1,135 @@
+/*
+ * app/pulse/pulse-v7-tables.css — the v7 tables & explorers styles for the
+ * Market Pulse Global, Sectors, Macro & Brief, Block Deals and Evidence tabs
+ * (token: pulse-v7-tables-explorers).
+ *
+ * Owner-locked design (upload/db0d3be654e42a61/rishi_market_pulse_v7_wsj_
+ * meets_storybook_editorial_edition.html): the segmented baseline toggle,
+ * the search wrap + Clear button, the Tufte range bullet with its 50% tick,
+ * the quiet ghost pin toggle, the inline marginalia toggle, the dimmed
+ * spotlight rows and the inspectable table rows. Every rule rides the
+ * existing `--pb-*` tokens of pulse-broadsheet.css (paper, ink, hair,
+ * accent, up/down) and is scoped to `.pulse-broadsheet` — the dark palette
+ * follows the same tokens, so nothing here re-declares a colour. Class names
+ * are new (pb-seg-*, pb-search-*, pb-range-*, pb-pin-btn, pb-marg-*, pb-svg-*)
+ * so no rule in pulse-broadsheet.css is fought or overridden; the one shared
+ * name is `.pin-btn`, the v7 DOM contract's own class.
+ *
+ * Loaded by each upgraded tab component (the layout is not this token's file).
+ */
+
+/* ── focus: the mockup's 2px accent ring on every new control ─────────────── */
+.pulse-broadsheet .pb-seg-toggle button:focus-visible,
+.pulse-broadsheet .pb-search-input:focus-visible,
+.pulse-broadsheet .pb-btn-clear:focus-visible,
+.pulse-broadsheet .pin-btn:focus-visible,
+.pulse-broadsheet .pb-marg-toggle:focus-visible,
+.pulse-broadsheet .pb-sort-btn:focus-visible,
+.pulse-broadsheet [data-inspect]:focus-visible {
+  outline: 2px solid var(--pb-accent);
+  outline-offset: 2px;
+}
+
+/* ── segmented toggle (the cross-asset baseline, the sector return view) ──── */
+.pulse-broadsheet .pb-seg-toggle { display: inline-flex; border: 1px solid var(--pb-hair); background: var(--pb-paper-alt); }
+.pulse-broadsheet .pb-seg-toggle button {
+  font-family: var(--pb-mono); font-size: 11px; color: var(--pb-mute);
+  background: transparent; border: none; padding: 4px 9px; cursor: pointer;
+  letter-spacing: 0.02em; min-height: 24px;
+}
+.pulse-broadsheet .pb-seg-toggle button:hover { color: var(--pb-accent-text); }
+.pulse-broadsheet .pb-seg-toggle button.active { background: var(--pb-hair-strong); color: var(--pb-paper); font-weight: 500; }
+
+/* ── toolbar row, search wrap and Clear ───────────────────────────────────── */
+.pulse-broadsheet .pb-toolbar-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px 16px; margin: 10px 0 16px;
+}
+.pulse-broadsheet .pb-toolbar-row h2 { margin: 0; font-family: var(--pb-serif); font-size: clamp(23px, 2.7vw, 31px); font-weight: 500; line-height: 1.18; letter-spacing: -0.015em; color: var(--pb-ink); }
+.pulse-broadsheet .pb-search-wrap { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pulse-broadsheet .pb-search-input {
+  background: var(--pb-paper); color: var(--pb-ink); border: 1px solid var(--pb-hair);
+  padding: 6px 11px; font-family: var(--pb-sans); font-size: 13px; min-width: 210px; min-height: 30px;
+}
+.pulse-broadsheet .pb-search-input::placeholder { color: var(--pb-mute); }
+.pulse-broadsheet .pb-btn-clear {
+  font-family: var(--pb-mono); font-size: 11px; color: var(--pb-mute);
+  background: transparent; border: 1px solid var(--pb-hair); padding: 6px 9px; cursor: pointer; min-height: 30px;
+}
+.pulse-broadsheet .pb-btn-clear:hover { border-color: var(--pb-accent); color: var(--pb-accent-text); }
+
+/* ── the cross-asset figure's controls row ────────────────────────────────── */
+.pulse-broadsheet .pb-ca-controls {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 8px 14px; margin: 6px 0 8px;
+}
+.pulse-broadsheet .pb-ca-controls .pb-pill-row { margin: 0; }
+
+/* ── spotlight: svg rows dim to 18% and answer the pointer ────────────────── */
+.pulse-broadsheet .pb-svg-hover { cursor: pointer; transition: opacity 0.18s ease; }
+.pulse-broadsheet .pb-svg-hover:hover { opacity: 0.85; }
+.pulse-broadsheet .pb-svg-hover.pb-svg-dim { opacity: 0.18; }
+.pulse-broadsheet .pb-svg-hover:focus-visible { opacity: 1; }
+
+/* ── inspectable rows and cards ───────────────────────────────────────────── */
+.pulse-broadsheet .pb-table tbody tr[data-inspect] { cursor: pointer; }
+.pulse-broadsheet .pb-index-card { position: relative; }
+.pulse-broadsheet .pb-index-card [role="button"] { display: block; }
+.pulse-broadsheet .pb-index-card .pb-index-region { padding-right: 28px; }
+.pulse-broadsheet .pb-index-card .pin-btn { position: absolute; top: 8px; right: 0; }
+
+/* ── the quiet ghost pin toggle (the v7 DOM contract's own class) ─────────── */
+.pulse-broadsheet .pin-btn {
+  background: transparent; border: none; color: var(--pb-mute);
+  font-family: var(--pb-mono); font-size: 14px; line-height: 1;
+  padding: 2px 5px; cursor: pointer; opacity: 0.65; min-width: 24px; min-height: 24px;
+  transition: opacity 0.14s ease, color 0.14s ease;
+}
+.pulse-broadsheet .pin-btn:hover { opacity: 1; color: var(--pb-accent-text); }
+/* the pressed face (.pinned, "✓") is the desk shell's to set after a pin change */
+.pulse-broadsheet .pin-btn.pinned { opacity: 1; color: var(--pb-accent-text); font-weight: 600; }
+.pulse-broadsheet .pb-table td.pb-pin-cell { padding-left: 4px; }
+
+/* ── sortable headers: a native button inside the column header ──────────── */
+.pulse-broadsheet .pb-table thead th.pb-sortable { cursor: default; }
+.pulse-broadsheet .pb-sort-btn {
+  font: inherit; color: inherit; background: none; border: none; padding: 0;
+  cursor: pointer; min-height: 24px; text-align: inherit; white-space: nowrap;
+}
+.pulse-broadsheet .pb-table thead th.pb-sortable:hover .pb-sort-btn,
+.pulse-broadsheet .pb-sort-btn:hover { color: var(--pb-accent-text); }
+.pulse-broadsheet .pb-table thead th[aria-sort="ascending"] .pb-sort-btn,
+.pulse-broadsheet .pb-table thead th[aria-sort="descending"] .pb-sort-btn { color: var(--pb-ink); font-weight: 600; }
+
+/* ── Tufte inline range bullet (Close in Range) ───────────────────────────── */
+.pulse-broadsheet .pb-range-cell { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.pulse-broadsheet .pb-range-bar { position: relative; width: 70px; height: 6px; background: var(--pb-hair); display: inline-block; }
+.pulse-broadsheet .pb-range-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--pb-accent); }
+.pulse-broadsheet .pb-range-fill.is-down { background: var(--pb-down); }
+.pulse-broadsheet .pb-range-tick { position: absolute; top: -3px; width: 2px; height: 12px; background: var(--pb-ink); transform: translateX(-50%); }
+
+/* ── inline marginalia ("Why it matters") ─────────────────────────────────── */
+.pulse-broadsheet .pb-marg-toggle {
+  font-family: var(--pb-mono); font-size: 10.5px; color: var(--pb-accent-text);
+  background: transparent; border: 1px solid var(--pb-hair); padding: 0 5px;
+  margin-left: 6px; cursor: pointer; vertical-align: middle; min-width: 24px; min-height: 24px;
+}
+.pulse-broadsheet .pb-marg-toggle:hover,
+.pulse-broadsheet .pb-marg-toggle[aria-expanded="true"] { border-color: var(--pb-accent); background: var(--pb-accent-soft); }
+.pulse-broadsheet .pb-marg-note {
+  display: none; margin: 7px 0 0; padding: 8px 11px;
+  background: var(--pb-paper-alt); border-left: 2px solid var(--pb-accent);
+  font-family: var(--pb-serif); font-style: italic; font-size: 14px; line-height: 1.45; color: var(--pb-ink-2);
+}
+.pulse-broadsheet .pb-marg-note.open { display: block; }
+
+/* ── the FX scenario pills row and the sub-nav links ──────────────────────── */
+.pulse-broadsheet .pb-fx-pills { margin: 4px 0 8px; }
+.pulse-broadsheet .pb-sub-nav a.pb-sub-btn { text-decoration: none; }
+.pulse-broadsheet .pb-empty-row { padding: 16px 12px; text-align: center; }
+
+/* ── narrow screens ───────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .pulse-broadsheet .pb-range-bar { width: 46px; }
+  .pulse-broadsheet .pb-search-input { min-width: 100%; }
+}

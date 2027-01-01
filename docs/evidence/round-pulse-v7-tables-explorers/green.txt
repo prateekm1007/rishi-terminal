@@ -1,0 +1,7 @@
+$ npx vitest run test/pulseV7Tables.test.ts test/pulseV7Tables.url.test.ts  (post-fix working tree on b2546b8d)
+ RUN  v5.0.2 /home/z/work/pulse-v7-tables
+ Test Files  2 passed (2)
+      Tests  63 passed (63)
+   Start at  18:48:35
+   Duration  1.11s (tests 72%, transform 17%, import 8%, setup 2%, worker 1%)
+EXIT CODE: 0

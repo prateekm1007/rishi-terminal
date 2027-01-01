@@ -169,23 +169,6 @@ export function HowToRead() {
   );
 }
 
-/** The bottom workspace's daily note. Browser-local, raw string, labelled. */
-export function DailyNote() {
-  return (
-    <div className="rt-daily-note">
-      <label htmlFor="j">What will you do today, and what would prove you wrong? Doing nothing counts.</label>
-      <textarea className="in wide" data-daily-note="" id="j" rows={4} />
-      <div className="rt-note-row">
-        <button className="util-btn" data-daily-save="" id="save" type="button">
-          Save note
-        </button>
-        <span className="rt-status" id="msg" role="status" />
-      </div>
-      <p className="mute rt-small">Saved in this browser only.</p>
-    </div>
-  );
-}
-
 export function PortfolioLabLink() {
   return (
     <Link className="util-btn" href="/lab">

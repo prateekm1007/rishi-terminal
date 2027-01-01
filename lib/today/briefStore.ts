@@ -102,3 +102,16 @@ export function pinDeskHref(id: string): string {
 export function deskNoteClipboard(pins: readonly string[], note: string): string {
   return ["Rishi Today — Desk Note", "", "Pinned signals:", ...(pins.length ? pins.map((x) => `• ${x}`) : ["• None"]), "", "Desk note:", note || "(none)"].join("\n");
 }
+
+/**
+ * today-v8-integrated-today (directive §5): consolidate the desk note on
+ * rishi_pulse_note_v3. A legacy Today-only note (rishi_today_note, a raw
+ * string) is adopted ONCE, and only when the shared note is empty — a
+ * newer shared note is never overwritten. Returns the raw value to store
+ * under the shared key, or null when nothing should be written.
+ */
+export function mergedNoteRaw(sharedRaw: string | null, legacyRaw: string | null): string | null {
+  if (readNote(sharedRaw).trim() !== "") return null;
+  if (legacyRaw === null || legacyRaw.trim() === "") return null;
+  return writeNote(legacyRaw);
+}

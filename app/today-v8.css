@@ -1,0 +1,187 @@
+/*
+ * app/today-v8.css — today-v8-integrated-today.
+ *
+ * The v8 additions to the Today edition, scoped to the page root (.rt-root)
+ * exactly like app/today-v7.css: the command bar (instrument search +
+ * shortcuts), the session-state line, the standing Ask prompts, and the
+ * v8 rail cards (Your book at the rail's head, the conviction gate, the
+ * wider market, digital assets). Tokens are the shared broadsheet palette
+ * (the Market Pulse v7 contract) already declared on .rt-root; nothing
+ * here redefines them. Every grid child keeps min-width: 0; tables stay
+ * inside their card's own scroller.
+ */
+
+/* ── session state ─────────────────────────────────────────────────────── */
+.rt-root .rt-session-state {
+  margin: 6px 0 10px;
+  font: 500 11px var(--rt-mono);
+  color: var(--mute);
+  letter-spacing: 0.02em;
+}
+.rt-root .rt-session-state[data-movers-stale="true"] { color: var(--stale); }
+
+/* ── the command bar ───────────────────────────────────────────────────── */
+.rt-root .rt-command-bar {
+  display: grid;
+  grid-template-columns: minmax(250px, 1.1fr) minmax(300px, 1fr);
+  gap: 10px 22px;
+  align-items: end;
+  padding: 12px 0 11px;
+  border-bottom: 1px solid var(--hair);
+  margin-bottom: 10px;
+  position: relative;
+  z-index: 8;
+}
+.rt-root .rt-search { position: relative; min-width: 0; }
+.rt-root .rt-search > label { display: block; margin-bottom: 5px; }
+.rt-root .rt-search-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--hair-strong);
+  background: var(--paper-elev);
+  padding: 0 10px;
+  min-height: 39px;
+  color: var(--ink);
+}
+.rt-root .rt-search-field:focus-within { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+.rt-root .rt-search-field input {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  min-width: 0;
+  flex: 1;
+  font: 12px var(--rt-sans);
+  padding: 8px 0;
+}
+.rt-root .rt-search-field kbd {
+  font: 10px var(--rt-mono);
+  color: var(--mute);
+  border: 1px solid var(--hair);
+  padding: 2px 5px;
+  background: var(--paper-alt);
+}
+.rt-root .rt-search-results {
+  position: absolute;
+  z-index: 50;
+  left: 0;
+  right: 0;
+  top: 100%;
+  background: var(--paper-elev);
+  border: 1px solid var(--hair-strong);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12);
+  max-height: 320px;
+  overflow: auto;
+  color: var(--ink);
+}
+.rt-root .rt-search-results[hidden] { display: none; }
+.rt-root .rt-search-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--hair);
+  text-decoration: none;
+  color: var(--ink);
+}
+.rt-root .rt-search-option:last-child { border-bottom: 0; }
+.rt-root .rt-search-option:hover, .rt-root .rt-search-option.active { background: var(--accent-soft); }
+.rt-root .rt-search-option b { font: 600 12px var(--rt-sans); }
+.rt-root .rt-search-option small { display: block; color: var(--mute); font: 10px var(--rt-mono); margin-top: 2px; }
+.rt-root .rt-search-status { color: var(--mute); font: 12px var(--rt-sans); }
+.rt-root .rt-shortcuts { display: flex; justify-content: flex-end; gap: 7px; flex-wrap: wrap; min-width: 0; }
+.rt-root .rt-shortcuts a {
+  display: flex;
+  flex-direction: column;
+  min-width: 68px;
+  min-height: 44px;
+  justify-content: center;
+  padding: 6px 10px;
+  border: 1px solid var(--hair);
+  background: var(--paper-alt);
+  color: var(--ink2);
+  text-decoration: none;
+}
+.rt-root .rt-shortcuts a:hover, .rt-root .rt-shortcuts a:focus-visible { border-color: var(--accent); color: var(--accent-text); }
+.rt-root .rt-shortcuts span { font: 500 9px var(--rt-mono); letter-spacing: 0.08em; color: var(--mute); text-transform: uppercase; }
+.rt-root .rt-shortcuts b { font: 600 11px var(--rt-sans); }
+.rt-root .rt-command-status { grid-column: 1 / -1; margin: 0; font-size: 10px; display: flex; align-items: center; gap: 6px; }
+
+/* ── the standing Ask prompts ──────────────────────────────────────────── */
+.rt-root .rt-prompts { margin-top: 6px; }
+
+/* ── rail: Your book at the head ───────────────────────────────────────── */
+.rt-root .rt-book .rail-card-head h2 { margin: 2px 0 0; }
+
+/* ── rail: the conviction gate ─────────────────────────────────────────── */
+.rt-root .rt-progress { height: 5px; background: var(--paper-alt); margin: 5px 0 9px; }
+.rt-root .rt-progress i { display: block; height: 100%; background: var(--accent); }
+.rt-root .rt-conviction-feature {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  padding: 9px;
+  background: var(--paper-alt);
+  border-left: 2px solid var(--accent);
+}
+.rt-root .rt-conviction-feature b { font: 600 12px var(--rt-sans); display: block; margin-top: 3px; }
+.rt-root .rt-conviction-feature p { font-size: 10px; color: var(--mute); margin: 3px 0 0; }
+
+/* ── rail: wider market ────────────────────────────────────────────────── */
+.rt-root .rt-wider .terminal-table { min-width: 0; }
+.rt-root .rt-band-note {
+  margin: 8px 0 0;
+  padding: 7px 9px;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--stale);
+  background: var(--stale-bg);
+  border-left: 2px solid var(--stale);
+}
+
+/* ── rail: digital assets ──────────────────────────────────────────────── */
+.rt-root .rt-digital-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.rt-root .rt-digital-cell {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  background: var(--paper-alt);
+  text-decoration: none;
+  color: var(--ink);
+  min-width: 0;
+  min-height: 44px;
+}
+.rt-root .rt-digital-cell:hover, .rt-root .rt-digital-cell:focus-visible { outline: 1px solid var(--accent); }
+.rt-root .rt-digital-cell span { font: 9px var(--rt-mono); color: var(--mute); }
+.rt-root .rt-digital-cell b { font: 500 12px var(--rt-mono); margin: 3px 0; }
+.rt-root .rt-digital-cell small { font: 9px var(--rt-sans); color: var(--mute); line-height: 1.35; }
+
+/* ── containment and reach (v8 QA findings) ────────────────────────────── */
+/* the world card's tables scroll inside their own card, never the document */
+.rt-root .world-card { overflow-x: auto; }
+/* WCAG 2.2 AA: the primary CTA keeps its accent-ink text on the accent ground */
+.rt-root .home-btn-primary { color: var(--accent-ink); }
+/* 44px touch targets for the primary controls on small screens */
+@media (max-width: 640px) {
+  .rt-root [data-today-ask-submit], .rt-root .home-btn-primary, .rt-root .home-btn-secondary { min-height: 44px; }
+}
+
+/* ── responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 1060px) {
+  .rt-root .rt-command-bar { grid-template-columns: minmax(0, 1fr); }
+  .rt-root .rt-shortcuts { justify-content: flex-start; }
+  .rt-root .rt-command-status { grid-column: auto; }
+}
+@media (max-width: 900px) {
+  /* the rail stacks after the editorial flow; its cards go full width */
+  .rt-root .rt-digital-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  .rt-root .rt-shortcuts a { flex: 1; min-width: 0; }
+  .rt-root .rt-digital-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rt-root .rt-search-option, .rt-root .rt-shortcuts a, .rt-root .rt-digital-cell { transition: none; }
+}

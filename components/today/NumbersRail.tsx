@@ -12,6 +12,13 @@ import type { MoverRow } from "@/lib/movers/types";
 import { moverRowFace } from "@/lib/movers/presentation";
 import { signedPct, type ObservedMove } from "@/lib/today/edition";
 import { moverMapRows, type DerivedRatio, type UnknownRow } from "@/lib/today/numbers";
+import { coverageLine, convictionReadiness, priceBandNote, priceBandRows } from "@/lib/today/v8";
+import { candidateSetLabel, dataQualityLabel } from "@/lib/verdicts/presentation";
+import type { VerdictsTodayFace } from "@/lib/verdicts/types";
+import { tapeQuote } from "@/lib/today/faces";
+import { TOP_CRYPTO } from "@/lib/dashboardSymbols";
+import { stampOf } from "@/lib/today/edition";
+import type { PriceData } from "@/hooks/useLivePrices";
 
 export function RailHead({ stale }: { stale: boolean }) {
   return (
@@ -125,7 +132,7 @@ function StockTable({ title, rows }: { title: string; rows: MoverRow[] }) {
  *  calculator. The stake is the reader's own; the column is arithmetic. */
 export function LeadersLaggards({ gainers, losers, label }: { gainers: MoverRow[]; losers: MoverRow[]; label: string | null }) {
   return (
-    <section className="rail-card stocks-card" aria-label="Leaders and laggards with stake impact">
+    <section className="rail-card stocks-card" aria-label="Leaders and laggards with stake impact" data-today-leaders>
       <div className="rail-card-head">
         <div>
           <span className="eyebrow">INDIA · STOCK ACTION{label ? ` · ${label.toUpperCase()}` : ""}</span>
@@ -261,6 +268,144 @@ export function WhatRemainsUnknown({ rows, triggers, breadthLoaded }: { rows: Un
         </div>
       </div>
       <p className="rail-source-note">Unavailable is not zero. A missing observation is not neutral, and no value is interpolated from another market or timestamp.</p>
+    </section>
+  );
+}
+
+/* ── today-v8-integrated-today: the v8 rail additions ─────────────────── */
+
+/** The conviction gate, exactly as the Today row already states it: a
+ *  readiness count and the latest eligible verdict — never a ranked list
+ *  before CONVICTION_NEEDED eligible candidates exist. Algorithmic opinion,
+ *  with its data-quality state beside it. */
+export function ConvictionCard({ verdicts }: { verdicts: VerdictsTodayFace | null }) {
+  const readiness = convictionReadiness(verdicts?.count ?? 0);
+  const latest = verdicts && verdicts.today.length > 0 ? verdicts.today[verdicts.today.length - 1] : null;
+  return (
+    <section className="rail-card rt-conviction" aria-label="Top conviction stocks" data-today-conviction data-ready={readiness.shown} data-needed={readiness.needed}>
+      <div className="rail-card-head">
+        <div>
+          <span className="eyebrow">SYSTEMATIC RESEARCH</span>
+          <h3>Top conviction stocks</h3>
+        </div>
+        <span className="tag tag-muted" data-conviction-readiness>{readiness.label}</span>
+      </div>
+      <div className="rt-progress" aria-hidden="true">
+        <i style={{ width: `${readiness.pct}%` }}></i>
+      </div>
+      {latest ? (
+        <div className="rt-conviction-feature">
+          <div>
+            <span className="eyebrow">LATEST ELIGIBLE VERDICT</span>
+            <b>{latest.symbol}</b>
+            <p>{latest.category} · {dataQualityLabel(latest.dataQuality)}</p>
+          </div>
+        </div>
+      ) : (
+        <p className="mute">No eligible verdict has been produced today.</p>
+      )}
+      {!readiness.complete ? (
+        <p className="rt-small mute" data-conviction-gate>
+          No conviction ranking is shown until {readiness.needed} eligible candidates exist ({candidateLabel(verdicts)}).
+        </p>
+      ) : null}
+      <p className="rail-source-note">Verdicts are an algorithmic opinion over disclosed inputs, not a recommendation. Forward-return tracking is reported separately.</p>
+    </section>
+  );
+}
+
+function candidateLabel(verdicts: VerdictsTodayFace | null): string {
+  if (!verdicts) return "candidate set not loaded on this render";
+  try {
+    return candidateSetLabel(verdicts);
+  } catch {
+    return "candidate set not disclosed on this render";
+  }
+}
+
+/** Wider market: the snapshot's broad movers with their own clocks, the
+ *  coverage count, and a price-band caution where a round double-digit move
+ *  may be an exchange limit rather than a traded level. */
+export function WiderMarket({
+  rows,
+  observed,
+  screened,
+  label,
+}: {
+  rows: MoverRow[];
+  observed: number | null;
+  screened: number;
+  label: string | null;
+}) {
+  const band = priceBandNote(priceBandRows(rows));
+  const coverage = coverageLine(observed, screened);
+  return (
+    <section className="rail-card rt-wider" aria-label="Wider market stock activity" data-today-wider-market>
+      <div className="rail-card-head">
+        <div>
+          <span className="eyebrow">BEYOND THE BENCHMARK</span>
+          <h3>Wider market</h3>
+        </div>
+        {label ? <span className="tag tag-muted">{label}</span> : null}
+      </div>
+      {rows.length === 0 ? (
+        <p className="mute">No broad-mover rows are observed in this snapshot.</p>
+      ) : (
+        <div aria-label="Scrollable market data table" className="sc" role="region" tabIndex={0}>
+          <table className="terminal-table">
+            <thead>
+              <tr><th>Stock</th><th>Price ₹</th><th>Move</th><th>Observed IST</th></tr>
+            </thead>
+            <tbody>
+              {rows.slice(0, 5).map((row) => {
+                const face = moverRowFace(row);
+                const clock = stampOf(row.observedAt);
+                return (
+                  <tr key={row.symbol}>
+                    <td>{face.href ? <Link className="jump-link" href={face.href}>{face.symbol}</Link> : face.symbol}</td>
+                    <td className="num">{face.priceText}</td>
+                    <td className="num">{face.changeText}</td>
+                    <td className="num">{clock ?? "—"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {coverage ? <p className="mute rt-small">{coverage}</p> : null}
+      {band ? <p className="rt-band-note">{band}</p> : null}
+    </section>
+  );
+}
+
+/** Digital assets trade round the clock: the level prints with its clock and
+ *  the day change only when the provider supplied one. */
+export function DigitalAssets({ prices }: { prices: Record<string, PriceData> | null | undefined }) {
+  const rows = TOP_CRYPTO.map((c) => {
+    const q = tapeQuote(prices?.[c.symbol] ?? null, true);
+    return { symbol: c.symbol, name: c.name, href: `/crypto/${c.symbol}`, q };
+  });
+  const observed = rows.filter((r) => r.q !== null).length;
+  return (
+    <section className={`rail-card rt-digital${observed > 0 ? " rt-observed" : ""}`} aria-label="Digital assets" data-today-digital-assets>
+      <div className="rail-card-head">
+        <div>
+          <span className="eyebrow">DIGITAL ASSETS · 24/7</span>
+          <h3>Digital assets</h3>
+        </div>
+        <span className={`tag ${observed > 0 ? "tag-muted" : "tag-stale"}`}>{observed > 0 ? `${observed} OBSERVED` : "NOT OBSERVED"}</span>
+      </div>
+      <div className="rt-digital-grid">
+        {rows.map((r) => (
+          <Link key={r.symbol} href={r.href} className="rt-digital-cell" data-digital-asset={r.symbol}>
+            <span>{r.symbol}</span>
+            <b className="num">{r.q ? r.q.value : "—"}</b>
+            <small>{r.q ? `${r.q.changeText ?? "day change unavailable"} · ${r.q.at ?? "time not disclosed"}` : "not observed"}</small>
+          </Link>
+        ))}
+      </div>
+      <p className="rail-source-note">A day change appears only when the provider supplied one; an absent change is never shown as zero.</p>
     </section>
   );
 }

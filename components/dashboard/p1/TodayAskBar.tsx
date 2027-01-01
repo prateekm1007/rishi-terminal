@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { MAX_QUESTION_CHARS, requestAsk } from "@/components/v81/askStore";
 import type { AskChip } from "@/lib/today/askChips";
@@ -12,8 +12,22 @@ import type { AskChip } from "@/lib/today/askChips";
  * Rishi sheet (the existing /api/chat route with all of its quota,
  * verification and refusal gates), which opens prefilled.
  */
-export function TodayAskBar({ chips }: { chips: readonly AskChip[] }) {
+export function TodayAskBar({
+  chips,
+  prompts = [],
+}: {
+  chips: readonly AskChip[];
+  /** today-v8-integrated-today: the edition's standing prompts (explain a
+   *  divergence, stress-test a cross-asset move, check a headline against
+   *  the tape, stress-test the reader's own book). Each replaces the
+   *  composer text exactly like a data chip does. */
+  prompts?: ReadonlyArray<{ label: string; question: string }>;
+}) {
   const [question, setQuestion] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  // a standing prompt that a data chip already offers this render is not
+  // repeated in the prompt row (one chip, one question)
+  const shownPrompts = prompts.filter((p) => !chips.some((c) => c.label === p.label));
   const canAsk = question.trim().length > 0;
   const submit = () => {
     if (canAsk) requestAsk(question);
@@ -22,6 +36,7 @@ export function TodayAskBar({ chips }: { chips: readonly AskChip[] }) {
     <div data-today-ask-bar>
       <div className="ask-bar v81">
         <input
+          ref={inputRef}
           type="text"
           className="ask-input"
           value={question}
@@ -60,6 +75,26 @@ export function TodayAskBar({ chips }: { chips: readonly AskChip[] }) {
               data-today-ask-chip={chip.label}
             >
               {chip.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {shownPrompts.length > 0 ? (
+        <div className="chip-row rt-prompts" role="group" aria-label="Suggested questions for Ask Rishi">
+          <span className="lbl">Try:</span>
+          {shownPrompts.map((prompt) => (
+            <button
+              key={prompt.question}
+              type="button"
+              className="prompt-chip"
+              onClick={() => {
+                setQuestion(prompt.question);
+                inputRef.current?.focus();
+              }}
+              data-today-ask-prompt={prompt.label}
+            >
+              {prompt.label}
             </button>
           ))}
         </div>

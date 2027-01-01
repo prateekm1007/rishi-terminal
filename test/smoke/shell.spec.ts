@@ -125,7 +125,11 @@ test.describe("keyboard + semantics (a11y, audit F)", () => {
   test("global search exposes combobox semantics", async ({ page }) => {
     await acknowledgeDisclaimer(page);
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    const input = page.locator('input[role="combobox"]');
+    // scoped to the shell's own search: the Today page's command bar also
+    // renders an instrument-search combobox inside the page (and it is
+    // server-rendered, so it can win a generic role-only race) — this test
+    // is about the SHELL's global search semantics.
+    const input = page.locator('.shell-search input[role="combobox"]');
     await expect(input).toBeVisible({ timeout: 20_000 });
     await input.click();
     await input.fill("RELIANCE");

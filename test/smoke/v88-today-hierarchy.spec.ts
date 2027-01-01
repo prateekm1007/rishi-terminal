@@ -100,13 +100,10 @@ test.describe("v88 Today hierarchy — one identity, titled sections, the Lens c
     await acknowledgeDisclaimer(page);
     await page.goto(ROOT, { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-today-identity]")).toHaveCount(1, { timeout: 20_000 });
-    // The v7 reading order (owner directive 2027-01-01): the stream leads with
-    // News drivers, the numbers rail follows, the Economist Lens is the
-    // rail's last card, and Your book anchors the bottom workspace. The
-    // v8.1 pin (Your book first, Lens last on the page) no longer describes
-    // this edition — re-pinned here, not weakened: every entry still must
-    // render exactly once, in this order.
-    const ORDER = ["News drivers", "India Benchmarks", "Market Mood", "US Treasury Yield Curve", "Important moves", "Economist Lens", "Your book"];
+    // today-v8-integrated-today (directive §3.F): the news stream opens the
+    // front grid; "Your book" opens the numbers rail ahead of the benchmarks.
+    // Every entry still must render exactly once, in this order.
+    const ORDER = ["News drivers", "Your book", "India Benchmarks", "Market Mood", "US Treasury Yield Curve", "Important moves", "Economist Lens"];
     const titles = await page.evaluate(() =>
       Array.from(document.querySelectorAll("[data-today-panel] h2")).map((h) => (h.textContent ?? "").trim()),
     );
@@ -135,9 +132,11 @@ test.describe("v88 Today hierarchy — one identity, titled sections, the Lens c
         lensAfterMood: after(mood, lens),
         lensAfterMoves: after(moves, lens),
         lensAfterNews: after(news, lens),
+        // today-v8-integrated-today: the Lens closes the numbers rail (the
+        // working studio follows it, as the v7/v8 reading sequence orders it)
+        lensIsLast: (document.querySelector("#market-rail")?.lastElementChild ?? null) === lens,
         lensBeforeScenario: after(lens, scenario),
         lensBeforeJournal: after(lens, journal),
-        lensBeforeBook: after(lens, book),
         everyLabelledRegionResolves: labelled,
       };
     });
@@ -145,9 +144,9 @@ test.describe("v88 Today hierarchy — one identity, titled sections, the Lens c
       lensAfterMood: true,
       lensAfterMoves: true,
       lensAfterNews: true,
+      lensIsLast: true,
       lensBeforeScenario: true,
       lensBeforeJournal: true,
-      lensBeforeBook: true,
       everyLabelledRegionResolves: true,
     });
     // headings descend without a skipped level (h1 -> h2 -> h3), in the
@@ -199,28 +198,27 @@ for (const vp of VIEWPORTS) {
       });
       expect(overflow, `${ROOT} overflows horizontally by ${overflow}px`).toBeLessThanOrEqual(1);
       // contained wrappers: nothing inside the Today panel extends past the
-      // viewport — except descendants an INTENTIONAL horizontal scroller
-      // clips (the desk strip below 760px, the rail's .sc table wrappers;
-      // the directive's mobile contract sanctions in-card scrollers, and
-      // their getBoundingClientRect still runs past the viewport edge by
-      // design). A scroller that itself leaks is still flagged: only its
-      // descendants are excluded, never the scroller.
-      const offenders = await page.evaluate(() => {
-        const inScroller = (el: Element): boolean => {
-          for (let a = el.parentElement; a; a = a.parentElement) {
-            const ox = getComputedStyle(a).overflowX;
-            if (ox === "auto" || ox === "scroll") return true;
-          }
-          return false;
-        };
-        return Array.from(document.querySelectorAll("[data-today-panel] *"))
+      // viewport — except inside an INTENTIONAL horizontal scroller (the desk
+      // strip and the rail's table scrollers contain their own overflow, and
+      // the document itself does not scroll sideways: asserted above). The
+      // exclusion requires a scroller to actually scroll (scrollWidth must
+      // exceed clientWidth) and stops at the panel root, so a scroller that
+      // itself leaks is still flagged.
+      const offenders = await page.evaluate(() =>
+        Array.from(document.querySelectorAll("[data-today-panel] *"))
           .filter((el) => {
             const r = el.getBoundingClientRect();
-            return r.width > 0 && r.right > window.innerWidth + 1;
+            if (!(r.width > 0 && r.right > window.innerWidth + 1)) return false;
+            let node: HTMLElement | null = el.parentElement;
+            while (node && !node.hasAttribute("data-today-panel")) {
+              const cs = getComputedStyle(node);
+              if ((cs.overflowX === "auto" || cs.overflowX === "scroll") && node.scrollWidth > node.clientWidth) return false;
+              node = node.parentElement;
+            }
+            return true;
           })
-          .filter((el) => !inScroller(el))
-          .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)}`);
-      });
+          .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)}`),
+      );
       expect(offenders).toEqual([]);
       // POSITIVE CONTROL (C10/C32 — the exclusion must not blind the gate):
       // a deliberately leaked element outside any scroller is caught by the
@@ -242,23 +240,22 @@ for (const vp of VIEWPORTS) {
         return "injected";
       });
       expect(bitten).toBe("injected");
-      const control = await page.evaluate(() => {
-        const inScroller = (el: Element): boolean => {
-          for (let a = el.parentElement; a; a = a.parentElement) {
-            const ox = getComputedStyle(a).overflowX;
-            if (ox === "auto" || ox === "scroll") return true;
-          }
-          return false;
-        };
-        return Array.from(document.querySelectorAll("[data-today-panel] *"))
+      const control = await page.evaluate(() =>
+        Array.from(document.querySelectorAll("[data-today-panel] *"))
           .filter((el) => {
             const r = el.getBoundingClientRect();
-            return r.width > 0 && r.right > window.innerWidth + 1;
+            if (!(r.width > 0 && r.right > window.innerWidth + 1)) return false;
+            let node: HTMLElement | null = el.parentElement;
+            while (node && !node.hasAttribute("data-today-panel")) {
+              const cs = getComputedStyle(node);
+              if ((cs.overflowX === "auto" || cs.overflowX === "scroll") && node.scrollWidth > node.clientWidth) return false;
+              node = node.parentElement;
+            }
+            return true;
           })
-          .filter((el) => !inScroller(el))
           .filter((el) => el.getAttribute("data-overflow-selftest") === "true")
-          .map(() => "caught");
-      });
+          .map(() => "caught"),
+      );
       expect(control, "the self-test leak outside any scroller must be caught").toEqual(["caught"]);
       await page.evaluate(() => document.querySelector("[data-overflow-selftest]")?.remove());
       expect(errors()).toEqual([]);

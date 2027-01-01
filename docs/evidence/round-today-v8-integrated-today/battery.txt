@@ -1,0 +1,41 @@
+today-v8-integrated-today — local battery (2027-01-01, branch feat/today-v8-integrated-today, one commit stacked on #770 head 9c044005)
+
+Gate 0 — live reproduction on production (https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws), 2027-01-01T11:58:31Z
+  /api/search?q=NIFTY            -> {"results":[]}      (also SENSEX; RELIANCE / BTC / GOLD answered)
+  shell combobox "NIFTY"         -> "No results found for “NIFTY”"
+  Ask chip "PATANJALI +3.38%"    -> composer still "my own typed question" (chipReplacedComposer: false)
+  document overflowX at 390 / 820 -> 0
+
+Audit defects: both were fixed at root and merged by the parallel lane as #773 (a8ff91a5, main 381bbab8);
+the builder's independent fix (#771, 5 failed / 2 passed RED on main, 7 passed GREEN) was closed as a duplicate (C14).
+
+RED — test/todayV8.integrated.test.ts at the v7 tree (lib/today/v8.ts and the v8 rail cards do not exist -> module not found)
+GREEN — on the v8 branch: 13 passed
+
+Full battery on the v8 branch (768fc6a5..d81aa086, stacked on #770 9c044005)
+  npx vitest run                -> Test Files  446 passed (446) / Tests  4891 passed (4891)   exit 0
+  npx tsc --noEmit -p tsconfig.json                                                          exit 0
+  npx eslint <touched files>                                                                 exit 0
+  npm run lint:ratchet         -> Count (198) is below the baseline (217)
+  node scripts/ci/branchCheck.mjs --base origin/pr-770 feat/today-v8-integrated-today -> PASS — 1 token, 1 commit audited
+  SMOKE_BASE_URL=http://localhost:3000 node scripts/ci/withCleanServer.mjs --port 3000 --env RANKINGS_ENABLED=true --env EVIDENCE_FIXTURES_ENABLED=1 -- \
+    npx playwright test test/smoke/todayV8IntegratedToday.spec.ts test/smoke/v88-today-hierarchy.spec.ts test/smoke/todayV7.spec.ts
+    on the branch as stacked (base lacks main 381bbab8): 30 passed, 4 failed — the NIFTY search leg and the
+      v7 spec's retired-key assertions depend on main's #773 and the v8 key contract (fixed in this commit's spec)
+    on the verification merge (this commit + origin/main 381bbab8, local only, not pushed):
+      vitest 448 files / 4903 tests exit 0 · ratchet 198 · tsc 0
+      -> 34 passed (50.6s)   exit 0
+       (todayV8IntegratedToday: 8 viewport overflow checks, side-by-side >= 1024 / stacked <= 900, search + keyboard,
+        empty state, prompt replacement, Skim/Deep persistence both ways, pin toggle, v6 journal key + append-only,
+        scenario arithmetic / withheld, axe WCAG 2.2 AA scan with zero serious or critical violations)
+
+QA findings fixed in this round (found by the new smoke + axe gate)
+  - world-card tables overflowed their card by 7px at 1440/1280  -> the card is its own scroller
+  - .home-btn-primary text contrast (axe color-contrast)         -> accent-ink text on the accent ground
+  - scrollable regions not keyboard-focusable (axe)              -> tabIndex on every .sc region
+  - Ask submit under 44px on mobile                              -> 44px minimum on small screens
+  - the My Brief drawer preceded the h1 (first heading was an h2)-> the identity block now precedes the drawer
+  - a standing prompt duplicated the data chip "Stress-test my book" -> prompts de-duplicated against data chips
+
+Not wired (dependencies recorded in the PR): authenticated persistence for follows / journal (no preferences table),
+structured Ask context payload (chat contract lane #748), updatedAt on news items.

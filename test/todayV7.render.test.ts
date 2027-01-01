@@ -115,7 +115,11 @@ describe("today-v7 — the rendered reading sequence", () => {
   const html = render();
 
   it("1 · the Market Pulse desks strip: six links with descriptors", () => {
-    const strip = html.slice(html.indexOf('id="pulseDesks"'), html.indexOf('id="todayBriefDrawer"'));
+    // today-v8-integrated-today: the identity block (with the command bar's
+    // shortcut links) now sits between the strip and the My Brief drawer, so
+    // the strip is sliced to its own closing tag.
+    const stripStart = html.indexOf('id="pulseDesks"');
+    const strip = html.slice(stripStart, html.indexOf("</nav>", stripStart));
     const tabs = [...strip.matchAll(/href="(\/pulse\?tab=[a-z]+)"/g)].map((m) => m[1]);
     expect(tabs).toEqual(["/pulse?tab=overview", "/pulse?tab=global", "/pulse?tab=sectors", "/pulse?tab=macro", "/pulse?tab=deals", "/pulse?tab=evidence"]);
     expect(count(strip, "<small")).toBe(6);
@@ -263,13 +267,15 @@ describe("today-v7 — the rendered reading sequence", () => {
     for (const hook of ['id="v6Thesis"', 'id="v6Falsifier"', 'id="v6Probability"', 'id="v6Horizon"', 'id="saveView"', 'id="savedViewsList"', 'id="viewStatus"']) expect(dj, hook).toContain(hook);
   });
 
-  it("9 · how to read (three layers) and the bottom workspace (Portfolio Lab link + the daily note)", () => {
+  it("9 · how to read (three layers) and the bottom workspace (Portfolio Lab link; the note is the shared desk note)", () => {
     expect(html).toContain("HOW TO READ RISHI TODAY");
     for (const layer of ["OBSERVATION", "INTERPRETATION", "SCENARIO"]) expect(html).toContain(layer);
     expect(html).toContain('href="/lab"');
     expect(html).toContain("Open Portfolio Lab");
-    for (const hook of ['id="j"', 'id="save"', 'id="msg"']) expect(html, hook).toContain(hook);
-    expect(html).toMatch(/<span[^>]*id="msg"[^>]*role="status"|<span[^>]*role="status"[^>]*id="msg"/);
+    // today-v8-integrated-today (directive §5): the Today-only daily note is
+    // retired — the ONE desk note (shared with Market Pulse) lives in My Brief.
+    expect(html).toContain("data-today-desk-note");
+    for (const hook of ['id="j"', 'id="save"', 'id="msg"', 'data-daily-save']) expect(html, hook).not.toContain(hook);
   });
 
   it("Skim mode: deep-only markers exist exactly where the prototype hides content, and the skim note is marked", () => {

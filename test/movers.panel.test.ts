@@ -318,7 +318,9 @@ describe("LIVE-TODAY — TodayPanel render (the honest literals survive)", () =>
     expect(html).toContain("data-home-news-bento");
     expect(html).toContain("Market News");
     expect(html).toContain("Finance News");
-    expect(html).toContain("Sports News");
+    // Sports News column removed by founder order (v8.8.4 live audit,
+    // 2026-01-01) — superseding the 2026-12-28 ALL-includes-Sports override.
+    expect(html).not.toContain("Sports News");
     expect(html).toContain("View All News");
     expect(html).toContain("not started");
     expect(html).toContain("IST");
@@ -342,7 +344,6 @@ describe("LIVE-TODAY — TodayPanel render (the honest literals survive)", () =>
         newsBento: {
           market: [{ headline: "Markets close higher", source: "Economic Times", minutesAgo: 12, url: "https://example.com/markets" }],
           finance: [],
-          sports: [],
         },
         verdicts: null,
         tracking: null,

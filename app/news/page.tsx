@@ -10,14 +10,15 @@ import { useRouter } from 'next/navigation';
 // stories are NOT a fallback for this surface.
 import { NewsItem } from '../../data/news';
 import { fetchAllNews, formatAbsoluteNewsTime, isPublicNewsItem, sanitizeNewsText, LiveNewsItem } from '../../lib/newsApi';
+import { isSportsNewsItem } from '../../lib/news/sportsScope';
 import { minutesAgoFromPubDate } from '../../lib/news/classify';
 import { useLanguage } from '../../lib/language';
 // P4-SECONDARY-ROUTES: per-card "Reveal the twist" (reveals ONLY the
 // snippet the feed carried) + an Ask-Rishi link on every card.
 import { askRishiHref, twistRevealState } from '../../lib/news/twist';
 import '../../components/secondary/p4.css';
-type Region   = 'ALL' | 'INDIA' | 'GLOBAL' | 'CRYPTO' | 'SPORTS';
-type Category = 'All' | 'Markets' | 'Economy' | 'Earnings' | 'Tech' | 'Regulation' | 'Corporate' | 'Crypto' | 'Sports' | 'Cricket' | 'IPL';
+type Region   = 'ALL' | 'INDIA' | 'GLOBAL' | 'CRYPTO';
+type Category = 'All' | 'Markets' | 'Economy' | 'Earnings' | 'Tech' | 'Regulation' | 'Corporate' | 'Crypto';
 
 function timeAgoLabel(min: number) {
   if (min < 1)    return 'just now';
@@ -41,14 +42,12 @@ function impactBg(impact: string) {
 function regionColor(r: string) {
   if (r === 'INDIA')  return '#F59E0B';
   if (r === 'GLOBAL') return '#818CF8';
-  if (r === 'SPORTS') return '#D97706';
   return '#A78BFA';
 }
 
 function regionFlag(r: string) {
   if (r === 'INDIA')  return 'IN';
   if (r === 'GLOBAL') return 'GL';
-  if (r === 'SPORTS') return 'SP';
   return 'CR';
 }
 
@@ -292,28 +291,34 @@ export default function NewsPage() {
   };
 
   const allNews = liveNews;
-  // Owner override 2026-12-28: ALL includes Markets, Finance, and Sports.
-  // The SPORTS tab isolates cricket/IPL; finance tabs stay region-scoped.
+  // Founder order (v8.8.4 live audit, 2026-01-01): "remove Sports News from
+  // / and /news" — this SUPERSEDES the 2026-12-28 owner override ("ALL
+  // includes Markets, Finance, and Sports. The SPORTS tab isolates
+  // cricket/IPL"). Sports rows no longer render anywhere on this page: no
+  // SPORTS region tab, no Sports/Cricket/IPL pills, and the ALL list and
+  // its counts exclude them (via the shared W4.1.4 predicate — the API
+  // still serves the region as a data endpoint; the ingest pipeline is a
+  // separate lane).
   const inScope = (n: LiveNewsItem) =>
-    isPublicNewsItem(n) && (region === 'ALL' || n.region === region);
+    isPublicNewsItem(n) && !isSportsNewsItem(n) && (region === 'ALL' || n.region === region);
   const filtered = allNews
     .filter(inScope)
     // P1-6: categories PARTITION the list — each pill's filter predicate
     // is exactly its count predicate (category only), so the pills sum
-    // to the All total. The old Sports predicate layered Cricket/IPL
-    // items on top of their own pills (305 counted vs 281 shown).
+    // to the All total.
     .filter(n => category === 'All' || n.category === category);
 
-  const categories: Category[] = ['All', 'Markets', 'Economy', 'Earnings', 'Tech', 'Regulation', 'Corporate', 'Crypto', 'Sports', 'Cricket', 'IPL'];
+  const categories: Category[] = ['All', 'Markets', 'Economy', 'Earnings', 'Tech', 'Regulation', 'Corporate', 'Crypto'];
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     // P1-6: ONE bucket per item — its own category (unknown categories
     // bucket to Markets so the pills always sum to the All total).
-    // Cricket/IPL items are no longer ALSO counted under Sports.
-    const KNOWN_CATS = new Set(['All', 'Markets', 'Economy', 'Earnings', 'Tech', 'Regulation', 'Corporate', 'Crypto', 'Sports', 'Cricket', 'IPL']);
+    // Sports rows are excluded here too: the pills must sum to the
+    // sports-free All total the list shows.
+    const KNOWN_CATS = new Set(['All', 'Markets', 'Economy', 'Earnings', 'Tech', 'Regulation', 'Corporate', 'Crypto']);
     for (const n of allNews) {
-      if (!isPublicNewsItem(n) || (region !== 'ALL' && n.region !== region)) continue;
+      if (!isPublicNewsItem(n) || isSportsNewsItem(n) || (region !== 'ALL' && n.region !== region)) continue;
       const bucket = KNOWN_CATS.has(n.category) ? n.category : 'Markets';
       counts[bucket] = (counts[bucket] || 0) + 1;
     }
@@ -347,9 +352,9 @@ export default function NewsPage() {
             whole-feed per region (the category row below is
             region-aware, matching the list). */}
         <ScrollFadeRow label="news regions" trackStyle={{ gap: 8 }} style={{ marginBottom: 12, paddingBottom: 8 }}>
-          {(['ALL', 'INDIA', 'GLOBAL', 'CRYPTO', 'SPORTS'] as Region[]).map(r => {
-            const count = r === 'ALL' ? allNews.filter(isPublicNewsItem).length : allNews.filter(n => isPublicNewsItem(n) && n.region === r).length;
-            if (r !== 'ALL' && r !== 'SPORTS' && count === 0) return null;
+          {(['ALL', 'INDIA', 'GLOBAL', 'CRYPTO'] as Region[]).map(r => {
+            const count = r === 'ALL' ? allNews.filter(n => isPublicNewsItem(n) && !isSportsNewsItem(n)).length : allNews.filter(n => isPublicNewsItem(n) && n.region === r).length;
+            if (r !== 'ALL' && count === 0) return null;
             // P1 (live audit 2026-12-28): the inactive pill kept a hard-coded
             // dark background in BOTH themes — in emerald-light the muted
             // text (#556478) landed on that dark slate at 2.94:1, below the

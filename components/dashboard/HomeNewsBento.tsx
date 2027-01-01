@@ -18,7 +18,7 @@ function NewsColumn({
   items,
 }: {
   title: string;
-  tone: "market" | "finance" | "sports";
+  tone: "market" | "finance";
   items: HomeNewsHeadline[];
 }) {
   return (
@@ -74,7 +74,6 @@ export function HomeNewsBento({ news }: { news: HomeNewsBentoData }) {
       <div className="home-news-grid">
         <NewsColumn title="Market News" tone="market" items={news.market} />
         <NewsColumn title="Finance News" tone="finance" items={news.finance} />
-        <NewsColumn title="Sports News" tone="sports" items={news.sports} />
       </div>
     </section>
   );

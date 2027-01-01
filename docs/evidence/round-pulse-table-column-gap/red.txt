@@ -1,0 +1,28 @@
+
+Running 1 test using 1 worker
+
+(node:538) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 test/smoke/v81-pulse.spec.ts:82:7 › v8.1 Economy Plus — nine tabs on the bento layer › the FX shock slider calculates from the published matrix (1.0s)
+
+
+  1) test/smoke/v81-pulse.spec.ts:82:7 › v8.1 Economy Plus — nine tabs on the bento layer › the FX shock slider calculates from the published matrix 
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 16
+    Received:    0
+
+      126 |         }).filter((gap): gap is number => gap !== null);
+      127 |       });
+    > 128 |     expect(Math.min(...(await headerGap()))).toBeGreaterThanOrEqual(16);
+          |                                              ^
+      129 |     await slider.fill("5");
+      130 |     // published IT sensitivity: +1.8% per 1% INR depreciation → +9.00% at +5%
+      131 |     await expect(it).toContainText("+9.00%");
+        at /home/z/my-project/work/wt-761/test/smoke/v81-pulse.spec.ts:128:46
+
+    Error Context: test-results/smoke-v81-pulse-v8-1-Econo-c6368-s-from-the-published-matrix/error-context.md
+
+  1 failed
+    test/smoke/v81-pulse.spec.ts:82:7 › v8.1 Economy Plus — nine tabs on the bento layer › the FX shock slider calculates from the published matrix 

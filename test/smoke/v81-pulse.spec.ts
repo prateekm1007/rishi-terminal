@@ -110,6 +110,22 @@ test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
     // "Benefits from …" sensitivity cells (a case-insensitive substring)
     const it = panel.getByRole("row", { name: /^IT / });
     await expect(it).toContainText("0.00%");
+    // pulse-table-column-gap: the right-aligned "Est. EPS Impact" column and the
+    // left-aligned "Sensitivity" column that follows it keep a visible gutter
+    // (measured between the text runs, not the adjacent cell boxes).
+    const headerGap = () =>
+      panel.evaluate((root) => {
+        const box = (el: Element) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return range.getBoundingClientRect();
+        };
+        return Array.from(root.querySelectorAll("table thead th")).map((th, i, all) => {
+          if (i === 0) return null;
+          return Math.round((box(th).left - box(all[i - 1]).right) * 10) / 10;
+        }).filter((gap): gap is number => gap !== null);
+      });
+    expect(Math.min(...(await headerGap()))).toBeGreaterThanOrEqual(16);
     await slider.fill("5");
     // published IT sensitivity: +1.8% per 1% INR depreciation → +9.00% at +5%
     await expect(it).toContainText("+9.00%");
@@ -119,6 +135,17 @@ test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
     await slider.fill("-3");
     await expect(it).toContainText("−5.40%");
     await expect(panel).toContainText("90.6950");
+    // …and at 390 px the table scrolls inside its region instead of letting
+    // its five columns overlap (headers ran 26 px and 67 px into each other).
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(300);
+    expect(Math.min(...(await headerGap()))).toBeGreaterThanOrEqual(16);
+    const scrolls = await panel.evaluate((root) => {
+      const wrap = root.querySelector(".tbl-wrap") as HTMLElement;
+      const table = wrap.querySelector("table") as HTMLElement;
+      return { wrap: wrap.clientWidth, table: table.scrollWidth };
+    });
+    expect(scrolls.table).toBeGreaterThan(scrolls.wrap);
   });
 
   test("the nine-field registry (QA fragment #metric-registry) lists the Pulse derived metrics — never the empty state", async ({ page }) => {

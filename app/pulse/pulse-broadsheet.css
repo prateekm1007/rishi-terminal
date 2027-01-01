@@ -287,6 +287,20 @@ html[data-theme="saffron-dark"] .pulse-broadsheet {
 /* scroll regions on /pulse actually scroll, with a visible focus ring
    (the same contract app/v81.css gives the .v81 surfaces) */
 .pulse-broadsheet .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* pulse-table-column-gap: inside a ScrollRegion a broadsheet table keeps its
+   natural width — at 390 px it scrolls sideways instead of squeezing its
+   columns into each other (the FX shock table's "Est. EPS Impact" header ran
+   67 px into "Sensitivity"). */
+.pulse-broadsheet .tbl-wrap > .pb-table { width: max-content; min-width: 100%; }
+/* …and on a phone, where the table scrolls, every column keeps a readable
+   gutter (the flush-left cells offered the next column only 10 px). */
+@media (max-width: 600px) {
+  .pulse-broadsheet .tbl-wrap > .pb-table :is(thead th, tbody td):not(.r) { padding-right: 18px; }
+}
+/* A left-aligned column that follows a right-aligned one keeps a gutter: the
+   .r cells are flush right and the next column starts at zero left padding,
+   so "Est. EPS Impact" and "Sensitivity" read as one run-on string. */
+.pulse-broadsheet .pb-table :is(thead th, tbody td).r + :is(th, td):not(.r) { padding-left: 18px; }
 .pulse-broadsheet .tbl-wrap:focus-visible { outline: 2px solid var(--pb-accent); outline-offset: 2px; border-radius: 6px; }
 
 /* the FX shock simulator panel (TAB 4) */

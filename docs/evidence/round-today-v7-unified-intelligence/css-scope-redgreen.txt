@@ -1,0 +1,46 @@
+today-v7 stylesheet scope pin — fail-first; 2027-01-01T16:00:14Z
+
+===== RED: against app/today-v7.css as pushed on cd3cdc81 =====
+$ npx vitest run test/todayV7.cssScope.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+ RUN  v5.0.2 /home/z/work/today-v7
+ ❯ test/todayV7.cssScope.test.ts (3 tests | 1 failed) 15ms
+   ❯ today-v7 stylesheet stays scoped to the page root (3)
+     × every selector carries .rt-root on every compound selector (the sheet outlives the route) 11ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/todayV7.cssScope.test.ts > today-v7 stylesheet stays scoped to the page root > every selector carries .rt-root on every compound selector (the sheet outlives the route)
+AssertionError: expected [ '.brief-mode-note' ] to deeply equal []
+- Expected
++ Received
+- []
++ [
++   ".brief-mode-note",
++ ]
+ ❯ test/todayV7.cssScope.test.ts:92:35
+     90|
+     91|   it("every selector carries .rt-root on every compound selector (the …
+     92|     expect(unscopedBlocks(sheet)).toEqual([]);
+       |                                   ^
+     93|   });
+     94|
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  00:00:15
+   Duration  162ms (transform 50%, tests 26%, setup 9%, import 8%, worker 6%)
+RED_EXIT=1
+
+fix: the rule is now `.rt-root .brief-mode-note { … }` — the selector changed, its declarations did not.
+
+===== GREEN: after the fix =====
+$ npx vitest run test/todayV7.cssScope.test.ts
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+GREEN_EXIT=0
+
+$ npx vitest run test/todayV7    (the edition's whole unit suite)
+ Test Files  6 passed (6)
+      Tests  77 passed (77)
+SUITE_EXIT=0

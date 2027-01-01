@@ -1,0 +1,181 @@
+tree: e0b606c4 [= cd3cdc81, byte-identical tree 67eb68cf] = merge of origin/main b2eaad74 into 42585f8a; 2027-01-01T15:30:14Z
+CI quality job steps 4-15 and 21, run locally in CI order on this exact tree (the CI job on 42585f8a stopped at the C8 cadence gate and skipped these).
+
+$ node scripts/ci/branchCheck.mjs --base origin/main "fix/today-v7-unified-intelligence"   (exactly as the CI step invokes it)
+branch-check: PASS (fix/today-v7-unified-intelligence) — 1 token(s) [today-v7-unified-intelligence], 4 commit(s) audited against b2eaad740368
+EXIT=0
+  (operator note, kept for honesty: a first run passed the literal "HEAD" where the
+  script expects a BRANCH NAME and printed "FAIL (HEAD) — branch 'HEAD' does not
+  carry commit token". That was the invocation, not the branch; the run above is
+  the CI-faithful one. The 4th audited commit is the merge of origin/main, which
+  the script exempts from the token rule, as it does every merge commit.)
+
+$ node scripts/ci/deployCadence.mjs --pr --base origin/main
+deploy-cadence: FAIL — last production-relevant merge landed 3 min ago — merging this PR now would violate C8 (at most one production-relevant merge per 60 min); earliest safe merge 2027-01-01T16:27:12.000Z
+EXIT=1
+
+$ npx tsc --noEmit
+
+EXIT=0
+
+$ npm run lint:ratchet
+
+> rishi-terminal@0.1.0 lint:ratchet
+> node scripts/eslintRatchet.mjs
+
+ESLint ratchet: 0 errors, 198 warnings (total 198)
+Baseline: 217
+Count (198) is below the baseline (217).
+Lock it in explicitly with: npm run lint:ratchet -- --update-baseline
+EXIT=0
+
+$ npm run freeAccessAudit
+
+> rishi-terminal@0.1.0 freeAccessAudit
+> node scripts/freeAccessAudit.mjs
+
+freeAccessAudit: scanned 733 product files (app, lib, components, hooks, messages, data, proxy.ts, next.config.ts, next.config.js, package.json)
+
+allowlisted legacy persistence (documented, non-failing): 1
+  [ok-legacy] app/privacy/page.tsx:34 (PAYMENT_PROCESSOR) — LEGAL DISCLOSURE (not product code coupling): the privacy policy names the FORMER payment processor …
+
+freeAccessAudit: PASS — no product-access dependency on tiers or payments.
+EXIT=0
+
+$ npm run aiLoopAudit
+
+> rishi-terminal@0.1.0 aiLoopAudit
+> node scripts/aiLoopAudit.mjs
+
+aiLoopAudit: OK — unified AI-loop architecture invariants hold (8/8 checks).
+EXIT=0
+
+$ npm run routeAudit
+
+> rishi-terminal@0.1.0 routeAudit
+> node scripts/routeIntegrityAudit.mjs
+
+routeIntegrity: 90 filesystem routes · 152 internal hrefs scanned
+routeIntegrity: PASS — every internal link resolves to a real route
+EXIT=0
+
+$ npx tsx scripts/provenanceAudit.ts
+provenanceAudit (P0-05): 38 pages
+  seed: 6 · sourced: 14 · static-editorial: 0 · none: 18
+  docs/PROVENANCE.md written
+EXIT=0
+
+$ npx tsx scripts/i18nCoverage.ts --locale=hi
+── i18n coverage: hi ──
+core-flow ( nav, common, header, language, dashboard, screener, stock, portfolio, rishis, chat, legal, pricing ): 269/269 keys (100.0%)
+all namespaces:                    983/983 keys (100.0%)
+i18n-coverage: hi — 100% of core-flow keys translated, 0 missing
+EXIT=0
+
+$ npm run validate:encoding
+
+> rishi-terminal@0.1.0 validate:encoding
+> npx tsx scripts/validateEncoding.ts
+
+✅ Encoding validation passed — no mojibake detected
+EXIT=0
+
+$ npm run validate:stocks
+  Auto Ancillaries: 44
+  NBFC: 39
+  Consumer: 36
+  Banking: 36
+  Fintech: 33
+  Infra: 31
+  Metals: 31
+  Textiles: 30
+  Energy: 26
+  Realty: 26
+
+Validation complete — all T12 gates passed.
+EXIT=0
+
+$ npm run score:parity
+
+> rishi-terminal@0.1.0 score:parity
+> tsx --conditions react-server scripts/scoreParityImpl.ts
+
+Checked 898 symbols across 4 entry paths.
+0 mismatches / 0 non-finite of 898
+EXIT=0
+
+$ git ls-files | grep -Ei '<hygiene pattern>'  (empty = clean)
+HYGIENE_MATCHES_EXIT=1 (1 = none found = clean)
+
+$ git diff --stat docs/PROVENANCE.md (empty = no drift)
+(end diff)
+
+===== final tree: cd3cdc81 + the briefStore.ts comment update; 2027-01-01T15:45:42Z =====
+
+$ npx tsc --noEmit
+
+EXIT=0
+
+$ npm run lint:ratchet
+> node scripts/eslintRatchet.mjs
+
+ESLint ratchet: 0 errors, 198 warnings (total 198)
+Baseline: 217
+Count (198) is below the baseline (217).
+Lock it in explicitly with: npm run lint:ratchet -- --update-baseline
+EXIT=0
+
+$ npm run validate:encoding
+
+> rishi-terminal@0.1.0 validate:encoding
+> npx tsx scripts/validateEncoding.ts
+
+✅ Encoding validation passed — no mojibake detected
+EXIT=0
+
+$ npx vitest run test/todayV7.stores.test.ts test/todayV7.render.test.ts
+
+
+ Test Files  2 passed (2)
+      Tests  28 passed (28)
+   Start at  23:46:23
+   Duration  1.47s (transform 69%, import 25%, tests 5%, setup 1%, worker 1%)
+EXIT=0
+
+$ npx tsx scripts/provenanceAudit.ts
+provenanceAudit (P0-05): 38 pages
+  seed: 6 · sourced: 14 · static-editorial: 0 · none: 18
+  docs/PROVENANCE.md written
+EXIT=0
+
+$ git diff --stat docs/PROVENANCE.md (empty = no drift)
+(end diff)
+
+===== final tree (the content of the commit that follows): cd3cdc81 + scoped .brief-mode-note selector, saffron scan legs, stylesheet-scope pin, briefStore comment; 2027-01-01T16:09:55Z =====
+
+$ npx tsc --noEmit
+EXIT=0
+
+$ npm run lint:ratchet
+ESLint ratchet: 0 errors, 198 warnings (total 198)
+Baseline: 217
+Count (198) is below the baseline (217).
+EXIT=0
+
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+EXIT=0
+
+$ npx tsx scripts/provenanceAudit.ts
+provenanceAudit (P0-05): 38 pages
+  seed: 6 · sourced: 14 · static-editorial: 0 · none: 18
+EXIT=0
+
+$ npx vitest run
+ Test Files  454 passed (454)
+      Tests  5003 passed (5003)
+   Duration  194.54s (tests 72%, import 21%, transform 5%, setup 1%, worker 1%)
+EXIT=0
+
+$ git diff --stat docs/PROVENANCE.md (empty = no drift)
+(end diff)

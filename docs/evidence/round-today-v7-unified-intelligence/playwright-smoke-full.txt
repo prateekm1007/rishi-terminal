@@ -1,0 +1,64 @@
+tree: e0b606c4 [= cd3cdc81, byte-identical tree 67eb68cf] (merge of origin/main into 42585f8a); 2027-01-01T15:44:25Z
+server: the Playwright webServer (npm run start, RANKINGS_ENABLED=true EVIDENCE_FIXTURES_ENABLED=1) over the smoke-env build (exit 0)
+$ npx playwright test
+    +             },
+    +             "id": "color-contrast",
+    +             "impact": "serious",
+    +             "message": "Element has insufficient color contrast of 4.06 (foreground color: #334a3f, background color: #a5a9b1, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<td style=\"padding:10px 12px;color:var(--text-secondary);font-size:13px\"><span data-provenance=\"live\" title=\"Live fundamentals feed\">11.4<!-- -->%</span></td>",
+    +                 "target": Array [
+    +                   "tr[data-symbol=\"ADANIGREEN\"] > td:nth-child(5)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<div style=\"background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:16px;padding:24px\">",
+    +                 "target": Array [
+    +                   "#sd-sec-peers > div:nth-child(2)",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.06 (foreground color: #334a3f, background color: #a5a9b1, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "html": "<span data-provenance=\"live\" title=\"Live fundamentals feed\">11.4<!-- -->%</span>",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           "tr[data-symbol=\"ADANIGREEN\"] > td:nth-child(5) > span[data-provenance=\"live\"][title=\"Live fundamentals feed\"]",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.color",
+    +       "wcag2aa",
+    +       "wcag143",
+    +       "TTv5",
+    +       "TT13.c",
+    +       "EN-301-549",
+    +       "EN-9.1.4.3",
+    +       "ACT",
+    +       "RGAAv4",
+    +       "RGAA-3.2.1",
+    +     ],
+    +   },
+    + ]
+
+      46 |     violations,
+      47 |     `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`,
+    > 48 |   ).toEqual([]);
+         |     ^
+      49 | }
+      50 |
+      51 | test.describe("ENG-4 — axe on the demo-path states", () => {
+        at assertClean (/home/z/work/today-v7/.build-scratch/test/demo/a11y-demo-path.spec.ts:48:5)
+        at /home/z/work/today-v7/.build-scratch/test/demo/a11y-demo-path.spec.ts:80:5
+
+    Error Context: test-results/demo-a11y-demo-path-ENG-4--934a1-rd-the-demo-s-dissent-stop-/error-context.md
+
+  1 failed
+    test/demo/a11y-demo-path.spec.ts:73:7 › ENG-4 — axe on the demo-path states › axe: Rishi Wisdom section — the honest no-verdict record (the demo's dissent stop) 
+  204 passed (6.3m)
+PLAYWRIGHT_SMOKE_EXIT=1

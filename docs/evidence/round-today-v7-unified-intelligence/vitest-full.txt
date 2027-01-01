@@ -1,0 +1,17 @@
+tree: e0b606c4 [= cd3cdc81, byte-identical tree 67eb68cf] (merge of origin/main b2eaad74 into 42585f8a); 2027-01-01T15:31:30Z
+$ npx vitest run
+
+error: pathspec 'feature' did not match any file(s) known to git
+Switched to a new branch 'feature'
+Switched to branch 'main'
+post-deploy-smoke: unknown argument '--definitely-not-a-flag'
+
+ Test Files  453 passed (453)
+      Tests  5000 passed (5000)
+   Start at  23:31:31
+   Duration  182.94s (tests 71%, import 22%, transform 5%, setup 1%, worker 1%)
+
+    Isolate  453 workers spawned · ~90ms startup each (spawn + environment, per file)
+             at least ~40.83s faster with isolate: false — reuses workers across files instead of one per file
+
+VITEST_EXIT=0

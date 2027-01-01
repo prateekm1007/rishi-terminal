@@ -1,0 +1,20 @@
+tree: e0b606c4 [= cd3cdc81, byte-identical tree 67eb68cf]; 2027-01-01T15:36:45Z
+$ npm run verify:isr
+
+> rishi-terminal@0.1.0 verify:isr
+> tsx scripts/ci/verifyIsrManifest.ts
+
+ISR manifest gate: PASS — / initialRevalidateSeconds=60s, /commodities initialRevalidateSeconds=60s, /stock/[symbol] template present, 898 baked stock routes (cap 60s)
+ISR_EXIT=0
+$ npm run bundle:budget
+
+> rishi-terminal@0.1.0 bundle:budget
+> tsx scripts/bundleBudget.ts
+
+── bundleBudget (200 kB budgets — founder-confirmed in Round-15 B4; first-load = scripts a module-capable browser downloads, nomodule polyfills excluded) ──
+route                first-load   budget   ratchet   verdict
+/                       159.0 kB    200 kB   159.1 kB   OK  (10 scripts)
+/stocks                 160.2 kB    200 kB   162.9 kB   OK  (10 scripts)
+/stock/[symbol]         172.4 kB    200 kB   171.2 kB   OK  (12 scripts)
+Ratchet: fails on increase beyond +2 kB, and the 200 kB hard budget stays fatal alongside it (C3, founder Round 16).
+BUDGET_EXIT=0

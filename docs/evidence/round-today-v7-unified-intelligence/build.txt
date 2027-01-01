@@ -1,0 +1,73 @@
+tree: e0b606c4 [= cd3cdc81, byte-identical tree 67eb68cf] (merge of origin/main into 42585f8a); 2027-01-01T15:35:50Z
+$ env NEXT_PUBLIC_SUPABASE_URL=https://placeholder.supabase.co NEXT_PUBLIC_SUPABASE_ANON_KEY=<ci placeholder> npx next build   (the quality job's build env)
+├ ○ /auth/callback
+├ ○ /auth/signin
+├ ○ /bonds
+├   /bonds/[symbol]
+│ ├ ● /bonds/IN6YS
+│ ├ ● /bonds/IN10YS
+│ ├ ● /bonds/IN15YS
+│ └ ● [+12 more paths]
+├ ○ /bonds/rishis
+├ ○ /bonds/screener
+├ ○ /chat
+├ ○ /commodities                             1m      1y
+├   /commodities/[symbol]
+│ ├ ● /commodities/GOLD                      1m      1y
+│ ├ ● /commodities/SILVER                    1m      1y
+│ ├ ● /commodities/PLATINUM                  1m      1y
+│ └ ● [+14 more paths]
+├ ○ /crypto
+├   /crypto/[symbol]
+│ ├ ● /crypto/BTC
+│ ├ ● /crypto/ETH
+│ ├ ● /crypto/BNB
+│ └ ● [+9 more paths]
+├ ○ /evidence-fixtures
+├ ○ /fno
+├ ○ /fno/backtester
+├ ○ /fno/options
+├ ○ /forex
+├   /forex/[pair]
+│ ├ ● /forex/EURUSD
+│ ├ ● /forex/GBPUSD
+│ ├ ● /forex/USDJPY
+│ └ ● [+7 more paths]
+├ ○ /forex/pairs
+├ ○ /forex/rishis
+├ ƒ /index/[symbol]
+├ ○ /investors
+├ ○ /lab
+├ ○ /manifest.webmanifest
+├ ○ /methodology                             1m      1y
+├   /methodology/[scorer]
+│ ├ ● /methodology/basant                    1h      1y
+│ ├ ● /methodology/buffett                   1h      1y
+│ ├ ● /methodology/damani                    1h      1y
+│ └ ● [+18 more paths]
+├ ○ /methodology/audit
+├ ○ /news
+├ ƒ /news/[id]
+├ ○ /offline
+├ ○ /pricing
+├ ○ /privacy
+├ ƒ /pulse
+├ ƒ /pulse/markets
+├ ƒ /rishis
+├ ○ /robots.txt
+├ ○ /sitemap.xml
+├   /stock/[symbol]
+│ ├ ● /stock/360ONE                          1m      1y
+│ ├ ● /stock/3MINDIA                         1m      1y
+│ ├ ● /stock/5PAISA                          1m      1y
+│ └ ● [+895 more paths]
+├ ƒ /stocks
+└ ○ /terms
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+BUILD_EXIT=0

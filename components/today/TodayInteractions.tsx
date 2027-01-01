@@ -199,11 +199,28 @@ export function TodayInteractions() {
       for (const panel of all<HTMLElement>(root, "[data-path-panel]")) panel.hidden = panel.dataset.pathPanel !== path;
     };
 
-    /* ── the desk news filter ────────────────────────────────────────── */
+    /* ── the desk news filter (+ the v9 empty-desk guard) ────────────── */
     const filterNews = (btn: HTMLElement): void => {
       const f = btn.dataset.newsFilter ?? "all";
       for (const b of all<HTMLElement>(root, "[data-news-filter]")) b.setAttribute("aria-pressed", String(b === btn));
       for (const col of all<HTMLElement>(root, "[data-home-news-col]")) col.hidden = !(f === "all" || col.dataset.homeNewsCol === f);
+      // v9: a filter that matches nothing must never silently blank the
+      // column — the honest empty note replaces the void.
+      const cols = all<HTMLElement>(root, "[data-home-news-col]");
+      const anyVisible = cols.some((c) => !c.hidden);
+      let guard = root.querySelector<HTMLElement>("[data-news-empty-guard]");
+      if (!anyVisible) {
+        if (!guard) {
+          guard = document.createElement("p");
+          guard.className = "news-empty-note mute";
+          guard.setAttribute("data-news-empty-guard", "");
+          guard.textContent = "No items for this desk in the current snapshot.";
+          cols[0]?.parentElement?.appendChild(guard);
+        }
+        guard.hidden = false;
+      } else if (guard) {
+        guard.hidden = true;
+      }
     };
 
     /* ── stories worth your time: follow + "to be continued" ─────────── */
@@ -318,28 +335,96 @@ export function TodayInteractions() {
     if (views.length > 0 && get(VIEWS_STORAGE_NAME) === null) set(VIEWS_STORAGE_NAME, writeViews(views));
     drawViews(views);
 
+    /* ── v9 (follow-up): the copy-brief buttons (computed lines, clipboard + fallback) */
+    const copyBrief = (btn: HTMLElement): void => {
+      const raw = document.getElementById("todayBriefLines")?.textContent ?? "";
+      let lines: string[] = [];
+      try {
+        const parsed: unknown = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.every((x) => typeof x === "string")) lines = parsed as string[];
+      } catch {
+        lines = [];
+      }
+      if (lines.length === 0) {
+        setStatus("todayNoteStatus", "The morning brief is unavailable until the page observes its inputs.");
+        return;
+      }
+      const text = lines.join("\n");
+      const orig = btn.textContent;
+      const finish = (ok: boolean): void => {
+        btn.textContent = ok ? "Copied ✓" : "Copy unavailable";
+        window.setTimeout(() => {
+          btn.textContent = orig;
+        }, 1800);
+      };
+      const clip = navigator.clipboard;
+      if (clip?.writeText) {
+        clip.writeText(text).then(
+          () => finish(true),
+          () => {
+            // the pre-clipboard fallback: a hidden textarea + execCommand
+            try {
+              const ta = document.createElement("textarea");
+              ta.value = text;
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              finish(document.execCommand("copy"));
+              document.body.removeChild(ta);
+            } catch {
+              finish(false);
+            }
+          },
+        );
+      } else {
+        finish(false);
+      }
+    };
+
+    /* ── v9: the hairline reading-progress bar (decorative pacing) ─────── */
+    const progress = document.getElementById("readingProgress");
+    const paintProgress = (): void => {
+      if (!progress) return;
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.width = h > 0 ? `${Math.min(100, Math.max(0, (window.scrollY / h) * 100)).toFixed(1)}%` : "0%";
+    };
+    window.addEventListener("scroll", paintProgress, { passive: true });
+    paintProgress();
+
+    /* v9 (follow-up): the You-Call-It verdict count — which cards the
+       reader called correctly this session (session-only, no streaks). */
+    const yciRightCards = new Set<string>();
+
     /* ── one delegated listener for every control ────────────────────── */
     const handlers: ReadonlyArray<readonly [string, (node: HTMLElement) => void]> = [
       ["[data-depth-btn]", (n) => setDepth(n.dataset.depthBtn === "skim" ? "skim" : "deep")],
       /* today-v9 · You Call It: guess first, then the print reveals at its
-         own clock. Session-only count — no streaks, no persistence. */
+         own clock. Session-only count — no streaks, no persistence. The
+         follow-up lane adds the verdict paint (is-correct/is-wrong) and
+         the "· N right" half of the score. */
       [
         "[data-yci-choice]",
         (n) => {
           const card = n.closest<HTMLElement>("[data-yci]");
           if (!card) return;
+          const id = card.dataset.yci ?? "";
           const reveal = card.querySelector<HTMLElement>("[data-yci-reveal]");
           if (reveal) reveal.hidden = false;
+          const guessCorrect = n.dataset.yciChoice === "correct";
           for (const b of all<HTMLButtonElement>(card, "[data-yci-choice]")) {
             b.disabled = true;
             if (b === n) b.setAttribute("aria-pressed", "true");
+            if (b.dataset.yciChoice === "correct") b.classList.add("is-correct");
           }
+          if (guessCorrect) yciRightCards.add(id);
+          else n.classList.add("is-wrong");
           const checked = all<HTMLElement>(root, "[data-yci]").map((c) => {
             const r = c.querySelector<HTMLElement>("[data-yci-reveal]");
             return Boolean(r && !r.hidden);
           });
           const score = root.querySelector<HTMLElement>("[data-yci-score]");
-          if (score) score.textContent = yciScore(checked);
+          if (score) score.textContent = yciScore(checked, yciRightCards.size);
         },
       ],
       /* today-v9 · Continuity strip's My Brief action opens the shared drawer. */
@@ -397,6 +482,7 @@ export function TodayInteractions() {
       ["[data-seq]", selectFrame],
       ["[data-path]", selectPath],
       ["[data-news-filter]", filterNews],
+      ["[data-copy-brief]", copyBrief],
       [
         "[data-view-save]",
         () => {
@@ -416,6 +502,7 @@ export function TodayInteractions() {
           const ok = set(VIEWS_STORAGE_NAME, writeViews(views));
           setStatus("viewStatus", ok ? "Saved locally. Revisit it when the next evidence arrives." : "This browser did not allow local storage.");
           drawViews(views);
+          syncContinuity();
         },
       ],
       [
@@ -462,6 +549,7 @@ export function TodayInteractions() {
     return () => {
       root.removeEventListener("click", onClick);
       document.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", paintProgress);
     };
   });
 

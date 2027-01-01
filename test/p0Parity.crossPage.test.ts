@@ -126,19 +126,33 @@ describe("P0-PARITY — /commodities reads the shared quote cache at regeneratio
 });
 
 describe("P0-PARITY — layout", () => {
-  it("/pulse renders CURRENT MACRO REGIME once; the banner keeps the description + historical analog", () => {
-    // Live defect: the card rendered twice (banner, then again under the lens bar).
-    const page = source("app/pulse/page.tsx");
-    expect(page.match(/t\('pulse\.currentMacroRegime'\)/g)?.length).toBe(1);
-    expect(page).toContain("{regime.description}");
-    expect(page).toContain("regime.historicalAnalog");
-    // The 9 sub-tabs live in the shell strip and are untouched.
-    expect(source("lib/shell/subtabs.ts")).toContain("World Markets");
+  it("/pulse keeps the macro regime withheld on the locked Macro tab — the regime label renders exactly once", () => {
+    // Founder TRACK A (locked 6-tab design, 2027-01-01): the legacy
+    // CURRENT MACRO REGIME banner (and its historic double-render defect)
+    // is superseded — the monthly regime is honestly unsourced and the
+    // locked Macro & Brief tab renders its label exactly once (the
+    // withdrawn section copy), never as a repeated card.
+    const macroTab = source("components/pulse/sixTab/PulseMacro.tsx");
+    expect(macroTab.match(/\{regimeLabel\}/g)?.length).toBe(1);
+    expect(macroTab).toContain("Monthly Regime Unsourced");
+    // the shell strip carries the locked Global fold (World Markets ·
+    // Crypto · Forex live INSIDE ?tab=global; no strip ENTRY links the
+    // standalone markets page — the "/pulse/markets redirects there"
+    // docstring note is a comment, not an entry)
+    expect(source("lib/shell/subtabs.ts")).toContain("/pulse?tab=global");
+    expect(source("lib/shell/subtabs.ts")).not.toContain('href: "/pulse/markets"');
   });
 
-  it("the Economy Plus disclaimer wraps as its own block under the heading", () => {
-    expect(source("app/pulse/page.tsx")).toMatch(/className="page-title-note"/);
-    expect(source("app/globals.css")).toMatch(/\.page-title-note\s*\{[^}]*display:\s*block/);
+  it("the Economy Plus disclaimer block is superseded on /pulse and the dead .page-title-note CSS is deleted", () => {
+    // Founder TRACK A (2027-01-01): zero Economy Plus branding on the
+    // pulse surfaces — the legacy disclaimer block is gone from the page
+    // and the now-unused .page-title-note rule is deleted (rule 17); the
+    // locked broadsheet carries no page-title-note anywhere.
+    expect(source("app/pulse/page.tsx")).not.toContain("page-title-note");
+    expect(source("app/globals.css")).not.toContain(".page-title-note");
+    for (const f of ["components/pulse/sixTab/PulseOverview.tsx", "components/pulse/sixTab/PulseMacro.tsx"]) {
+      expect(source(f)).not.toContain("page-title-note");
+    }
   });
 
   it("the ticker track and both /news pill rows carry the scroll-fade mask and arrow controls", () => {

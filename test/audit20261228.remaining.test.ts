@@ -139,16 +139,28 @@ describe("P1-4 — home counts name the screened universe", () => {
 });
 
 describe("P1-7 — Pulse withheld-regime surfaces stay withheld", () => {
-  it("consensus bar and prose hide when the regime is not established", () => {
+  // Founder TRACK A (locked 6-tab "WSJ meets Storybook" design,
+  // 2027-01-01) removed the legacy regime-conditioned consensus bar from
+  // /pulse outright: the monthly regime stays withheld on the LOCKED
+  // surface — the Macro & Brief tab carries the "Monthly Regime
+  // Unsourced" stale badge and the withdrawn high-frequency rows, and no
+  // regime-conditioned scoring surface exists anywhere on the pulse.
+  it("the locked Macro tab keeps the monthly regime withheld — no regime-conditioned scoring surface exists on /pulse", () => {
+    const macroTab = read("components/pulse/sixTab/PulseMacro.tsx");
+    expect(macroTab).toContain("Monthly Regime Unsourced");
+    expect(macroTab).toContain("withdrawn");
     const src = read("app/pulse/page.tsx");
-    expect(src).toContain("regimeNotEstablished");
-    expect(src).toContain("{!regimeNotEstablished && (");
-    expect(src).toContain("Sector rotation scores are withheld while the macro regime is not established");
+    expect(src).not.toContain("regimeNotEstablished");
+    expect(src).not.toContain("Sector rotation scores are withheld while the macro regime is not established");
   });
 
-  it("macro card footer has no trailing middot on an empty trend", () => {
-    const src = read("app/pulse/page.tsx");
-    expect(src).toContain("ind.trendValue ? ` \\u00B7 ${ind.trendValue}` : ''");
+  it("no pulse source carries the empty-trend trailing-middot pattern (deleted with the legacy macro card)", () => {
+    // positive control: the locked Macro tab still renders the withdrawn rows
+    const macroTab = read("components/pulse/sixTab/PulseMacro.tsx");
+    expect(macroTab).toContain("High-frequency indicators (withdrawn)");
+    for (const f of ["app/pulse/page.tsx", "components/pulse/sixTab/PulseMacro.tsx"]) {
+      expect(read(f)).not.toContain("trendValue");
+    }
   });
 });
 

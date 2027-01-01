@@ -1388,21 +1388,6 @@ tr:hover td { background: rgba(31,41,59,0.4); }
   margin-bottom: 0;
 }
 
-/* -- Page-title note (P0-PARITY): a provenance line that belongs to a page
-   heading, on its own block under it. It used to sit INSIDE the <h1> as an
-   inline span, inheriting the 36px/900 title metrics, and orphaned its last
-   words ("as-of shown per row") alone at the far left of the heading row. -- */
-.page-title-note {
-  display: block;
-  margin: 6px 0 0;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 400;
-  line-height: 1.5;
-  letter-spacing: normal;
-  color: var(--text-muted);
-}
-
 /* -- Universal breadcrumb -- */
 .page-breadcrumb {
   font-family: var(--font-mono);

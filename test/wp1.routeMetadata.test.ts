@@ -8,8 +8,24 @@
 // tree (no helper existed; section pages exported no metadata at all, so
 // og:title/og:url inherited the root defaults and canonicals pointed at
 // the root or the parent section).
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Metadata } from "next";
+
+// Segment layouts that load typefaces (e.g. app/pulse/layout's locked
+// Newsreader/Inter/IBM Plex Mono, founder TRACK A) execute next/font
+// loaders at MODULE scope. The vitest environment has no font compiler,
+// so the loaders are stubbed here: what this file pins is each route's
+// metadata exports, which are independent of the generated CSS variables.
+vi.mock("next/font/google", () => {
+  const stub = (opts?: { variable?: string }) => ({
+    variable: opts?.variable ?? "mock-font-var",
+    className: "mock-font",
+    style: { fontFamily: "mock" },
+  });
+  // explicit named exports — vitest validates the mock's own keys against
+  // the importer's named imports (a Proxy get-trap is not enough)
+  return { Inter: stub, IBM_Plex_Mono: stub, Newsreader: stub };
+});
 
 import { routeMetadata } from "@/lib/seo/routeMetadata";
 import { SITE_URL } from "@/lib/seo/site";

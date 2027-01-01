@@ -56,13 +56,18 @@ describe('v8.7 §01 — nine first-class destinations', () => {
     for (const p of ['/', '/stocks', '/lab', '/commodities', '/bonds', '/cryptox']) expect(isInMarketsSection(p), p).toBe(false);
   });
 
-  it('the section tab strip carries Crypto and Forex on every Markets page', () => {
+  it('the Markets family carries the locked six-tab pulse strip (founder TRACK A supersedes the 9-entry strip)', () => {
+    // Founder TRACK A (locked 6-tab "WSJ meets Storybook" design,
+    // 2027-01-01): the former 9/12-entry Economy Plus strip is superseded
+    // by the locked six; World Markets, Crypto and Forex fold INTO the
+    // Global tab (WorldMarketsGrid renders there; /pulse/markets
+    // redirects to ?tab=global). The /crypto and /forex routes keep their
+    // top-nav destinations and ride the same locked strip — cross-desk
+    // navigation is one tap away inside Global.
     const pulse = hrefs(subTabsForPath('/pulse'));
-    expect(pulse).toContain('/crypto');
-    expect(pulse).toContain('/forex');
-    expect(pulse.slice(0, 9)).toEqual([
-      '/pulse?tab=overview', '/pulse?tab=macro', '/pulse?tab=rotation', '/pulse?tab=evidence',
-      '/pulse?tab=currency', '/pulse?tab=brief', '/pulse?tab=breadth', '/pulse?tab=blocks', '/pulse/markets',
+    expect(pulse).toEqual([
+      '/pulse?tab=overview', '/pulse?tab=global', '/pulse?tab=sectors',
+      '/pulse?tab=macro', '/pulse?tab=deals', '/pulse?tab=evidence',
     ]);
     expect(hrefs(subTabsForPath('/crypto'))).toEqual(pulse);
     expect(hrefs(subTabsForPath('/forex'))).toEqual([...pulse, '/forex/rishis']);

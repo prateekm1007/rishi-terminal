@@ -59,23 +59,27 @@ describe("PR-W2b: signed-percent precision (JPY/INR +0.070%, never -0.00%)", () 
 });
 
 describe("PR-W2b: Block Deals tab honesty", () => {
+  // Founder TRACK A (locked 6-tab design, 2027-01-01): the deals tab moved
+  // from app/pulse/page.tsx's inline section to components/pulse/sixTab/
+  // PulseDeals.tsx — the W2b honesty contract moves with it, verbatim in
+  // intent (₹ + en-IN grouping; provider timestamp or an honest no-stamp
+  // state; an honest empty payload state; never a live-feed claim).
   it("the value cell renders ₹ with en-IN thousands grouping", () => {
-    const page = text("app/pulse/page.tsx");
-    expect(page).toContain("en-IN");
-    expect(page).toContain("₹");
+    const deals = text("components/pulse/sixTab/PulseDeals.tsx");
+    expect(deals).toContain("en-IN");
+    expect(deals).toContain("₹");
   });
 
   it("the banner shows the provider timestamp, not a live-feed claim", () => {
-    const page = text("app/pulse/page.tsx");
-    expect(page).toContain("no fresh provider observation");
-    const blocksSection = page.slice(page.indexOf("tab === 'blocks'"));
-    expect(blocksSection).toContain("blocks?.timestamp");
+    const deals = text("components/pulse/sixTab/PulseDeals.tsx");
+    expect(deals).toContain("blocks?.timestamp");
+    expect(deals).toContain("no stamp disclosed yet");
+    expect(deals.toLowerCase()).not.toContain("live nse block deal feed");
   });
 
   it("an empty payload renders an honest empty state", () => {
-    const page = text("app/pulse/page.tsx");
-    const blocksSection = page.slice(page.indexOf("tab === 'blocks'"));
-    expect(blocksSection).toContain("No block-deal observation in the provider payload");
+    const deals = text("components/pulse/sixTab/PulseDeals.tsx");
+    expect(deals).toContain("No NSE block deals are on record for this window — none are estimated.");
   });
 
   it("messages no longer advertise a live feed (en)", () => {

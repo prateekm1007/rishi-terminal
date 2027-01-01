@@ -23,9 +23,12 @@ describe('v8.8 §05 — no look-alike tabs on the stock page', () => {
   it('the shell shows no section tab strip on /stock/* (the page has its own anchor navigation)', () => {
     expect(subTabsForPath('/stock/RELIANCE')).toEqual([]);
     expect(subTabsForPath('/stock/TCS?tab=technicals')).toEqual([]);
-    // CONTROL: other sections keep their strips
+    // CONTROL: other sections keep their strips — /lab keeps its five
+    // entries and /pulse carries the locked SIX (founder TRACK A,
+    // 2027-01-01: the 11/12-entry Economy Plus strip is superseded; the
+    // count control still proves non-stock sections render strips)
     expect(subTabsForPath('/lab').length).toBe(5);
-    expect(subTabsForPath('/pulse').length).toBe(11);
+    expect(subTabsForPath('/pulse').length).toBe(6);
   });
 
   it('StockPageClient no longer switches bodies on a tab; the page is anchor nav → one chart workspace → research sections → story', () => {

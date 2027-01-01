@@ -90,11 +90,9 @@ const fmtPct1 = (v: number | null | undefined): string =>
   v === null || v === undefined || !Number.isFinite(v) ? "—" : `${v.toFixed(1)}%`;
 
 /** Elapsed text from two instants (observation -> bundle generation). */
-function fmtAge(observedMs: number | null, generatedIso: string | null): string {
-  if (observedMs === null || !Number.isFinite(observedMs) || !generatedIso) return "—";
-  const generatedMs = Date.parse(generatedIso);
-  if (!Number.isFinite(generatedMs) || generatedMs < observedMs) return "—";
-  const totalMin = Math.floor((generatedMs - observedMs) / 60_000);
+function fmtAgeBetween(observedMs: number | null, nowMs: number | null): string {
+  if (observedMs === null || !Number.isFinite(observedMs) || nowMs === null || !Number.isFinite(nowMs) || observedMs > nowMs) return "—";
+  const totalMin = Math.floor((nowMs - observedMs) / 60_000);
   const d = Math.floor(totalMin / 1440);
   const h = Math.floor((totalMin % 1440) / 60);
   const m = totalMin % 60;
@@ -111,6 +109,10 @@ interface DrawerState {
   records: StockEvidenceRecord[];
   note: string | null;
   identity?: WorkspaceIdentity | null;
+  /** When the drawer was opened — the live reference for the observation
+   *  age (task evidence-drawer-state: an age measured against the bundle's
+   *  fetch time went stale the moment the page had been open a while). */
+  openedAt: number;
 }
 
 export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
@@ -120,6 +122,10 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
     selectedIndex, onSelectBar, onRetry, chart,
   } = props;
   const [drawer, setDrawer] = useState<DrawerState | null>(null);
+  // Task evidence-drawer-state: one opener for every drawer — stamps the
+  // open time (the live reference for the observation age). Date.now() lives
+  // in the event handlers, never in render.
+  const openDrawer = (state: Omit<DrawerState, "openedAt">) => setDrawer({ ...state, openedAt: Date.now() });
 
   // Server identity is authoritative for the header; the bundle copy is the
   // fallback for callers that mount the view without the server prop.
@@ -181,7 +187,7 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
 
   const openEvidence = (title: string, prefixes: string[]) => {
     const records = (bundle?.evidence ?? []).filter((e) => prefixes.some((p) => e.metric_id.startsWith(p)));
-    setDrawer({ title, records, note: records.length === 0 ? "No evidence records were returned for these metrics." : null });
+    openDrawer({ title, records, note: records.length === 0 ? "No evidence records were returned for these metrics." : null, identity: identityView });
   };
   // v8.8 §08 — entry points OUTSIDE this workspace (the page's Evidence & Filings
   // index) open this drawer for the bundle's own groups through the shared
@@ -192,12 +198,12 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
       const records = (prefixes: string[]) => (bundle?.evidence ?? []).filter((x) => prefixes.some((p) => x.metric_id.startsWith(p)));
       if (key === "quote" || key === "range") {
         const found = records(["quote.", "range."]);
-        setDrawer({ title: "Quote & 52-week range evidence", records: found, note: found.length === 0 ? "No evidence records were returned for these metrics." : null });
+        openDrawer({ title: "Quote & 52-week range evidence", records: found, note: found.length === 0 ? "No evidence records were returned for these metrics." : null, identity: identityView });
       } else if (key === "technicals") {
         const found = records(["technicals.", "price_series."]);
-        setDrawer({ title: "Technical evidence", records: found, note: found.length === 0 ? "No evidence records were returned for these metrics." : null });
+        openDrawer({ title: "Technical evidence", records: found, note: found.length === 0 ? "No evidence records were returned for these metrics." : null });
       } else if (key === "levels") {
-        setDrawer({ title: "Support & Resistance", records: [], note: "Unavailable for this bundle: no reproducible support/resistance method (provider or algorithm, source window and timestamp) is configured in the v8.8 stock-detail contract (spec §06). No level is estimated or plotted." });
+        openDrawer({ title: "Support & Resistance", records: [], note: "Unavailable for this bundle: no reproducible support/resistance method (provider or algorithm, source window and timestamp) is configured in the v8.8 stock-detail contract (spec §06). No level is estimated or plotted." });
       }
     };
     document.addEventListener("click", onClick);
@@ -205,14 +211,14 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
   }, [bundle]);
 
   const openSupportResistance = () =>
-    setDrawer({
+    openDrawer({
       title: "Support & Resistance",
       records: [],
       note: "Unavailable for this bundle: no reproducible support/resistance method (provider or algorithm, source window and timestamp) is configured in the v8.8 stock-detail contract (spec §06). No level is estimated or plotted.",
     });
 
   const openIdentity = () =>
-    setDrawer({ title: "Identity & registry", records: [], note: null, identity: identityView });
+    openDrawer({ title: "Identity & registry", records: [], note: null, identity: identityView });
 
   const overlayButton = (key: OverlayKey, label: string) => (
     <button
@@ -266,7 +272,7 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
               {quote.observed_at !== null && Number.isFinite(quote.observed_at) ? (
                 <>
                   Observed {formatIstDateTime(quote.observed_at)} ({utcLabel(quote.observed_at)}) · age at
-                  fetch {fmtAge(quote.observed_at, bundle?.generated_at ?? null)} · expiry{" "}
+                  fetch {fmtAgeBetween(quote.observed_at, bundle?.generated_at ? Date.parse(bundle.generated_at) : null)} · expiry{" "}
                   {bundle?.evidence.find((e) => e.metric_id === "quote.ltp")?.expiry != null
                     ? formatIstDateTime(quote.observed_at + (bundle.evidence.find((e) => e.metric_id === "quote.ltp")?.expiry ?? 0))
                     : "—"}
@@ -580,7 +586,7 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
               <div><dt>Value type</dt><dd>{r.valueType}{r.derivation.kind === "DERIVED" ? " · DERIVED" : ""}</dd></div>
               <div><dt>Cadence</dt><dd>{r.cadence === "ok" ? "not applicable (market observation)" : r.cadence}</dd></div>
               <div><dt>Derivation</dt><dd>{r.derivation.lineage ?? "Direct observation"}</dd></div>
-              <div><dt>Observation age</dt><dd>{r.observationAge ? `${formatIstDateTime(Date.parse(r.observationAge))} · age at fetch ${fmtAge(Date.parse(r.observationAge), bundle?.generated_at ?? null)}` : "— (no upstream observation time)"}</dd></div>
+              <div><dt>Observation age</dt><dd>{r.observationAge ? `${formatIstDateTime(Date.parse(r.observationAge))} · age at open ${fmtAgeBetween(Date.parse(r.observationAge), drawer.openedAt)}` : "— (no upstream observation time)"}</dd></div>
               <div><dt>Expiry</dt><dd>{r.expiry != null && r.observationAge ? formatIstDateTime(Date.parse(r.observationAge) + r.expiry) : "—"}</dd></div>
             </dl>
             {r.limitations.length > 0 && (

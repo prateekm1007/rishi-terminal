@@ -58,20 +58,124 @@ export function bundleMatchesSymbol(bundle: StockDetailBundle, symbol: string): 
   );
 }
 
-export async function fetchStockDetailBundle(
+// ── one URL, one request (task story-snapshot) ──────────────────────────────
+// The page's workspace AND its Storybook both read the same detail bundle. The
+// route answers `Cache-Control: s-maxage=60` — a shared-cache directive with no
+// browser max-age — so each consumer downloaded the ~100 KB body separately (the
+// Lighthouse gate on /stock/RELIANCE fell from 99 to 55). One URL is now ONE
+// transport call: concurrent callers join the in-flight request, and a caller
+// arriving within the TTL reads the settled result.
+
+/** How long a successful bundle GET is shared between consumers — the route's own s-maxage. */
+export const BUNDLE_SHARE_TTL_MS = 60_000;
+
+interface InFlight<T> { transport: unknown; promise: Promise<T> }
+interface Settled<T> { transport: unknown; at: number; result: T }
+
+/**
+ * A per-URL share of ONE bundle GET.
+ *
+ *   - Keyed by URL AND transport identity. Production always uses the module's
+ *     default transport; an injected `fetcher` (tests) is its own transport, so
+ *     one stub never answers another transport's call — such a caller runs its
+ *     own private request.
+ *   - Only `ok: true` results are kept, for the TTL. A failed, aborted or
+ *     rejected request is never cached — the next consumer asks again.
+ *   - The shared transport call carries NO caller's AbortSignal: a caller that
+ *     aborts abandons its own await (it resolves `aborted`) while the shared
+ *     request runs on for the other consumers.
+ */
+export class BundleRequestShare<T extends { ok: boolean }> {
+  private readonly inFlight = new Map<string, InFlight<T>>();
+  private readonly settled = new Map<string, Settled<T>>();
+
+  constructor(
+    private readonly ttlMs: number = BUNDLE_SHARE_TTL_MS,
+    private readonly now: () => number = () => Date.now(),
+  ) {}
+
+  /** `run` performs the transport call for `url`; it receives a signal only on
+   *  the private path. `aborted` is what a caller that gives up its own await
+   *  resolves to. */
+  request(
+    url: string,
+    transport: unknown,
+    signal: AbortSignal | undefined,
+    run: (signal?: AbortSignal) => Promise<T>,
+    aborted: T,
+  ): Promise<T> {
+    if (signal?.aborted) return Promise.resolve(aborted); // an already-aborted caller starts nothing
+    const settled = this.settled.get(url);
+    if (settled && settled.transport === transport && this.now() - settled.at <= this.ttlMs) {
+      return Promise.resolve(settled.result);
+    }
+    let entry = this.inFlight.get(url);
+    if (entry && entry.transport !== transport) {
+      // Another transport's request is in flight for this URL: this caller's is private.
+      return this.awaitOwn(run(signal), signal, aborted);
+    }
+    if (!entry) {
+      const promise = run().then(
+        (result) => {
+          this.release(url, promise);
+          if (result.ok) this.settled.set(url, { transport, at: this.now(), result });
+          return result;
+        },
+        (error: unknown) => {
+          this.release(url, promise);
+          throw error;
+        },
+      );
+      entry = { transport, promise };
+      this.inFlight.set(url, entry);
+    }
+    return this.awaitOwn(entry.promise, signal, aborted);
+  }
+
+  private release(url: string, promise: Promise<T>): void {
+    if (this.inFlight.get(url)?.promise === promise) this.inFlight.delete(url);
+  }
+
+  /** Await the shared promise, but give up the moment THIS caller's signal aborts. */
+  private awaitOwn(promise: Promise<T>, signal: AbortSignal | undefined, aborted: T): Promise<T> {
+    if (!signal) return promise;
+    return new Promise<T>((resolve, reject) => {
+      const onAbort = (): void => resolve(aborted);
+      signal.addEventListener("abort", onAbort, { once: true });
+      promise.then(
+        (result) => {
+          signal.removeEventListener("abort", onAbort);
+          resolve(result);
+        },
+        (error: unknown) => {
+          signal.removeEventListener("abort", onAbort);
+          reject(error);
+        },
+      );
+    });
+  }
+}
+
+/** The module's ONE default transport — a stable identity, so every production caller shares. */
+const defaultTransport: Fetcher = (input, init) => fetch(input, init);
+const share = new BundleRequestShare<FetchStockDetailResult>();
+
+const abortedResult = (): FetchStockDetailResult => ({ ok: false, reason: "aborted", aborted: true });
+
+/** The transport call and its guards for ONE bundle URL. It is the shared
+ *  request, so it never carries a caller's signal (see BundleRequestShare). */
+async function requestStockDetailBundle(
+  url: string,
   symbol: string,
-  timeframe: Timeframe,
-  opts: { signal?: AbortSignal; fetcher?: Fetcher } = {},
+  transport: Fetcher,
+  signal?: AbortSignal,
 ): Promise<FetchStockDetailResult> {
-  const fetcher: Fetcher = opts.fetcher ?? ((input, init) => fetch(input, init));
   let response: Response;
   try {
-    response = await fetcher(`/api/stock-detail/${encodeURIComponent(symbol)}?tf=${timeframe}`, {
-      signal: opts.signal,
-    });
+    response = await transport(url, { signal });
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
-      return { ok: false, reason: "aborted", aborted: true };
+      return abortedResult();
     }
     return { ok: false, reason: "Stock detail bundle unavailable (network)" };
   }
@@ -98,6 +202,22 @@ export async function fetchStockDetailBundle(
     return { ok: false, reason, status: response.status, bundle };
   }
   return { ok: true, bundle };
+}
+
+export async function fetchStockDetailBundle(
+  symbol: string,
+  timeframe: Timeframe,
+  opts: { signal?: AbortSignal; fetcher?: Fetcher } = {},
+): Promise<FetchStockDetailResult> {
+  const url = `/api/stock-detail/${encodeURIComponent(symbol)}?tf=${timeframe}`;
+  const transport: Fetcher = opts.fetcher ?? defaultTransport;
+  return share.request(
+    url,
+    transport,
+    opts.signal,
+    (signal) => requestStockDetailBundle(url, symbol, transport, signal),
+    abortedResult(),
+  );
 }
 
 /** One visible OHLCV bar (warm-up excluded). */

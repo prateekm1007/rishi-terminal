@@ -29,11 +29,24 @@ export type PresentationState =
   | "loading"
   | "live"
   | "cached"
+  | "stale"
   | "delayed"
   | "research"
   | "derived"
   | "static"
   | "unavailable";
+
+/** IN10YS (founder TRACK B, 2027-01-01): a CACHED replay whose ORIGINAL
+ *  observation is older than one trading week is not "cached" in any
+ *  honest sense — it renders STALE, value kept, age disclosed. The
+ *  boundary is a wall-clock week (7 × 24h): it covers a weekend plus a
+ *  holiday, so a Friday close cached over a long weekend stays CACHED
+ *  (the locked 6-tab mockup keeps the 29-Dec US yields CACHED on 1 Jan),
+ *  while the 1-Aug IN10YS observation (153 days) is STALE. Trading
+ *  calendars are not modelled here — the wire's LIVE/DELAYED session
+ *  states already carry intraday freshness; this is the OUTER bound on
+ *  any replay claim. */
+export const CACHED_STALE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
 
 export interface PresentationEntry {
   /** Round 9: nullable-tolerant — the client hook's PriceData carries
@@ -43,6 +56,15 @@ export interface PresentationEntry {
   change?: number | null;
   source?: string | null;
   status?: string | null;
+  /** The entry's ORIGINAL observation time (the wire's `observedAt`):
+   *  the age basis for the STALE downgrade. Absent on entries whose
+   *  transport disclosed none — fail-closed, the status stands. */
+  observedAt?: string | number | Date | null;
+  /** The client hook's name for the SAME concept (PriceData.lastUpdated
+   *  carries the server's original observation time verbatim — see
+   *  hooks/useLivePrices). Read as a fallback to observedAt so client
+   *  entries need no reshaping. */
+  lastUpdated?: string | null;
   /** C35 (2026-12-25): the STATIC reference value, when the transport
    *  separated it from the observation channel (`price`). A STATIC entry with
    *  only a reference value is still STATIC — it must not collapse into
@@ -50,6 +72,31 @@ export interface PresentationEntry {
    *  The reference value never supports a LIVE claim, an observation time, or
    *  a derived market figure. */
   referencePrice?: number | null;
+}
+
+/** The entry's original observation time as epoch ms, or null when the
+ *  transport disclosed none (never the fetch time — a fabricated stamp
+ *  would grant fake freshness). */
+function observationTimeMs(entry: PresentationEntry): number | null {
+  const raw = entry.observedAt ?? entry.lastUpdated ?? null;
+  if (raw === null || raw === undefined || raw === "") return null;
+  const ms =
+    typeof raw === "number" ? raw
+    : raw instanceof Date ? raw.getTime()
+    : Date.parse(raw);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+/** The age-aware downgrade shared by the state map and the aggregate:
+ *  CACHED/DELAYED replays older than CACHED_STALE_AFTER_MS are STALE. */
+function staleIfAged(
+  state: "cached" | "delayed",
+  entry: PresentationEntry,
+  nowMs: number,
+): PresentationState {
+  const observed = observationTimeMs(entry);
+  if (observed === null) return state; // fail-closed: age unproved
+  return nowMs - observed > CACHED_STALE_AFTER_MS ? "stale" : state;
 }
 
 /** Provider transports whose quotes are delayed, not realtime ticks.
@@ -86,6 +133,7 @@ export function isDelayedSource(source: string | null | undefined): boolean {
  */
 export function presentationState(
   entry: PresentationEntry | null | undefined,
+  nowMs: number = Date.now(),
 ): PresentationState {
   if (!entry) return "unavailable";
   const usablePrice = typeof entry.price === "number" && Number.isFinite(entry.price) && entry.price > 0;
@@ -98,9 +146,9 @@ export function presentationState(
     case "LIVE":
       return usablePrice ? "live" : "unavailable";
     case "CACHED":
-      return usablePrice ? "cached" : "unavailable";
+      return usablePrice ? staleIfAged("cached", entry, nowMs) : "unavailable";
     case "DELAYED":
-      return usablePrice ? "delayed" : "unavailable";
+      return usablePrice ? staleIfAged("delayed", entry, nowMs) : "unavailable";
     case "RESEARCH":
       return usablePrice ? "research" : "unavailable";
     case "DERIVED":
@@ -119,7 +167,9 @@ export function presentationState(
  *
  * This is the only sanctioned way for an analytics surface to obtain a price.
  * It returns a number for a genuine observation only — `live`, or `cached` (a
- * valid replay that carries its original observation time). It returns `null`
+ * valid replay that carries its original observation time), or `stale` (the
+ * same replay past the one-week cache window — an observation with its age
+ * disclosed by the label). It returns `null`
  * for `static` (a reference-table value), `derived` (computed from other
  * inputs, not observed for this instrument) and `unavailable`.
  *
@@ -131,9 +181,10 @@ export function presentationState(
  */
 export function observedPrice(
   entry: PresentationEntry | null | undefined,
+  nowMs: number = Date.now(),
 ): number | null {
-  const state = presentationState(entry);
-  if (state !== "live" && state !== "cached" && state !== "delayed" && state !== "research") return null;
+  const state = presentationState(entry, nowMs);
+  if (state !== "live" && state !== "cached" && state !== "stale" && state !== "delayed" && state !== "research") return null;
   const price = entry?.price;
   return typeof price === "number" && Number.isFinite(price) && price > 0 ? price : null;
 }
@@ -152,6 +203,10 @@ export function statusLabel(state: PresentationState, source: string | null | un
       // Y3: "CACHED · YAHOO-BULK" was jargon; a replayed delayed snapshot
       // is still delayed data — the state word discloses it.
       return isDelayedSource(source) ? `Delayed · ${sourceDisplayName(source)}` : `CACHED · ${src}`;
+    case "stale":
+      // IN10YS: the replay is older than the one-week cache window — the
+      // state word says so; the source stays disclosed.
+      return `STALE · ${sourceDisplayName(source)}`;
     case "delayed":
       return `DELAYED · ${sourceDisplayName(source)}`;
     case "research":
@@ -347,14 +402,17 @@ export function observationDateFromEntry(entry: ObservedEntry): Date | null {
 
 /** Conservative aggregation precedence for a page-level badge: the badge
  *  never claims a fresher state than the STALEST usable tile carries.
- *  static < cached < derived < live; no usable entry → unavailable. */
-const AGGREGATE_RANK: Record<"static" | "research" | "delayed" | "cached" | "derived" | "live", number> = {
+ *  static < stale < research/delayed < cached < derived < live; no usable
+ *  entry → unavailable. (IN10YS 2027-01-01: stale ranks below cached so a
+ *  page mixing a 3-day replay with a 5-month one never claims CACHED.) */
+const AGGREGATE_RANK: Record<"static" | "stale" | "research" | "delayed" | "cached" | "derived" | "live", number> = {
   static: 0,
-  research: 1,
-  delayed: 1,
-  cached: 2,
-  derived: 3,
-  live: 4,
+  stale: 1,
+  research: 2,
+  delayed: 2,
+  cached: 3,
+  derived: 4,
+  live: 5,
 };
 
 /**
@@ -375,8 +433,9 @@ const AGGREGATE_RANK: Record<"static" | "research" | "delayed" | "cached" | "der
  */
 export function aggregatePresentationState(
   entries: Array<PresentationEntry | null | undefined>,
+  nowMs: number = Date.now(),
 ): PresentationState {
-  let weakest: "static" | "research" | "delayed" | "cached" | "derived" | "live" | null = null;
+  let weakest: "static" | "stale" | "research" | "delayed" | "cached" | "derived" | "live" | null = null;
   for (const entry of entries) {
     if (!entry) continue;
     const usablePrice =
@@ -395,12 +454,16 @@ export function aggregatePresentationState(
       case "DERIVED":
       case "DELAYED":
       case "RESEARCH": {
-        // Conservative: the aggregate holds the MINIMUM rank seen so far.
-        const st =
-          entry.status === "CACHED" ? "cached"
-          : entry.status === "DERIVED" ? "derived"
-          : entry.status === "DELAYED" ? "delayed"
-          : "research";
+        // Conservative: the aggregate holds the MINIMUM rank seen so far —
+        // through the SAME age-aware downgrade the state map applies, so a
+        // 5-month replay drags the badge to STALE, not CACHED.
+        const st: "stale" | "cached" | "derived" | "delayed" | "research" =
+          entry.status === "CACHED"
+            ? (staleIfAged("cached", entry, nowMs) as "cached" | "stale")
+            : entry.status === "DERIVED" ? "derived"
+            : entry.status === "DELAYED"
+              ? (staleIfAged("delayed", entry, nowMs) as "delayed" | "stale")
+              : "research";
         if (weakest === null || AGGREGATE_RANK[weakest] > AGGREGATE_RANK[st]) weakest = st;
         break;
       }

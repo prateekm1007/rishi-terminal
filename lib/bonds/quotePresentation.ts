@@ -22,7 +22,7 @@ export interface BondQuotePresentation {
   /** The observed yield formatted with its unit, or an em dash. */
   yieldText: string;
   /** The state word printed next to `YTM`. */
-  ytmState: 'LIVE' | 'CACHED' | 'UNAVAILABLE';
+  ytmState: 'LIVE' | 'CACHED' | 'STALE' | 'UNAVAILABLE';
   /** Unit suffix for the day's change: yields move in percentage points. */
   changeUnit: 'pp';
 }
@@ -38,7 +38,7 @@ export function bondQuotePresentation(
   state: PresentationState,
   observedYield: number | null | undefined,
 ): BondQuotePresentation {
-  const hasYield = typeof observedYield === 'number' && Number.isFinite(observedYield) && (state === 'live' || state === 'cached' || state === 'delayed');
+  const hasYield = typeof observedYield === 'number' && Number.isFinite(observedYield) && (state === 'live' || state === 'cached' || state === 'stale' || state === 'delayed');
   switch (state) {
     case 'live':
       return {
@@ -46,6 +46,18 @@ export function bondQuotePresentation(
         chipTitle: 'Live yield observation (percent per annum)',
         yieldText: hasYield ? formatYieldPercent(observedYield) : DASH,
         ytmState: hasYield ? 'LIVE' : 'UNAVAILABLE',
+        changeUnit: 'pp',
+      };
+    case 'stale':
+      // IN10YS (2027-01-01): a real observation past the one-week cache
+      // window — the value renders, every word discloses the age. NEVER the
+      // default branch: "YIELD UNAVAILABLE" over an observed 6.84% was the
+      // other half of the badge lie.
+      return {
+        headline: 'STALE OBSERVED YIELD',
+        chipTitle: 'Observation past the one-week cache window — old data, age disclosed, never badged CACHED',
+        yieldText: hasYield ? formatYieldPercent(observedYield) : DASH,
+        ytmState: hasYield ? 'STALE' : 'UNAVAILABLE',
         changeUnit: 'pp',
       };
     case 'cached':

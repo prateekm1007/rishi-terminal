@@ -120,6 +120,22 @@ describe("pulse-v7 tables — Global: &ca= spotlights rows, &sub= opens a sub-vi
   });
 });
 
+describe("pulse-v7 tables — Global: the crypto and forex rows are inspectable with a name-cell button", () => {
+  it("forex and crypto rows carry data-inspect on the row and a native button in the name cell — never a nested control", async () => {
+    const GlobalTab = (await import("@/components/pulse/GlobalTab")).GlobalTab;
+    mockQuery = "tab=global&sub=forex";
+    const fx = renderToStaticMarkup(createElement(GlobalTab, { prices: QUOTES }));
+    expect(fx).toMatch(/<tr data-inspect="USD\/INR"><td><button type="button" class="pb-row-open" aria-label="Inspect USD\/INR"><strong>USD\/INR<\/strong><\/button>/);
+    expect(fx).toMatch(/<button type="button" class="pin-btn" data-pin="USD\/INR" aria-label="Pin USD\/INR to My Brief">\+<\/button>/);
+    expect(fx).not.toMatch(/<tr[^>]*role="button"/);
+    mockQuery = "tab=global&sub=crypto";
+    const crypto = renderToStaticMarkup(createElement(GlobalTab, { prices: QUOTES }));
+    expect(crypto).toMatch(/<tr data-sym="BTC" data-inspect="BTC"><td><button type="button" class="pb-row-open" aria-label="Inspect BTC"><strong>BTC<\/strong>/);
+    expect(crypto).toMatch(/<button type="button" class="pin-btn" data-pin="BTC" aria-label="Pin BTC to My Brief">\+<\/button>/);
+    expect(crypto).toContain('id="marg-cvol"');
+  });
+});
+
 describe("pulse-v7 tables — Evidence: &ev= filters the explorer on the server render", () => {
   const prices = { "EUR/USD": { status: "LIVE" }, "USD/INR": { status: "CACHED" } };
 

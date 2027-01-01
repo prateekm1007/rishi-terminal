@@ -113,6 +113,18 @@ function PinButton({ pinKey }: { pinKey: string }) {
   );
 }
 
+/** The row's keyboard/pointer target: a native button in the name cell. The
+ *  row itself carries `data-inspect` (the shell's delegated click resolves it
+ *  from any cell); the button keeps the row free of nested interactive
+ *  controls (axe `nested-interactive`) while Enter/Space still open it. */
+function RowOpen({ label, name }: { label: string; name: string }) {
+  return (
+    <button type="button" className="pb-row-open" aria-label={label}>
+      <strong>{name}</strong>
+    </button>
+  );
+}
+
 export function SectorsTab({ breadth, breadthStatus }: SectorsTabProps) {
   // The URL is the one source of truth for the return mode and the sort key
   // (the Overview's hand-off links write them); the direction and the search
@@ -250,15 +262,9 @@ export function SectorsTab({ breadth, breadthStatus }: SectorsTabProps) {
     const intraday = intradayFromOpen(s);
     const intradayTone = intraday === null ? "pb-mute" : intraday > 0 ? "pb-up" : intraday < 0 ? "pb-down" : "pb-mute";
     return (
-      <tr
-        className={isBench ? "pb-bench-row" : undefined}
-        data-inspect={pinKey}
-        tabIndex={0}
-        role="button"
-        aria-label={`Inspect ${displayName ?? s.sector}`}
-      >
+      <tr className={isBench ? "pb-bench-row" : undefined} data-inspect={pinKey}>
         <td>
-          <strong>{displayName ?? s.sector}</strong>
+          <RowOpen label={`Inspect ${displayName ?? s.sector}`} name={displayName ?? s.sector} />
         </td>
         <td className="r pb-mono">{fmtLevel(s.last)}</td>
         <td className={`r pb-mono ${tone}`} style={{ fontWeight: 700 }}>

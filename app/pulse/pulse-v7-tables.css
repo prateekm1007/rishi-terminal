@@ -23,6 +23,7 @@
 .pulse-broadsheet .pb-search-input:focus-visible,
 .pulse-broadsheet .pb-btn-clear:focus-visible,
 .pulse-broadsheet .pin-btn:focus-visible,
+.pulse-broadsheet .pb-row-open:focus-visible,
 .pulse-broadsheet .pb-marg-toggle:focus-visible,
 .pulse-broadsheet .pb-sort-btn:focus-visible,
 .pulse-broadsheet [data-inspect]:focus-visible {
@@ -100,6 +101,14 @@
 .pulse-broadsheet .pb-sort-btn:hover { color: var(--pb-accent-text); }
 .pulse-broadsheet .pb-table thead th[aria-sort="ascending"] .pb-sort-btn,
 .pulse-broadsheet .pb-table thead th[aria-sort="descending"] .pb-sort-btn { color: var(--pb-ink); font-weight: 600; }
+
+/* ── inspectable rows: the name cell is a native button (no nested controls) ─ */
+.pulse-broadsheet .pb-row-open {
+  font: inherit; color: inherit; background: none; border: none; padding: 0;
+  cursor: pointer; min-height: 24px; text-align: left; display: inline-flex; align-items: center; gap: 4px;
+}
+.pulse-broadsheet .pb-row-open:hover,
+.pulse-broadsheet .pb-row-open:hover strong { color: var(--pb-accent-text); }
 
 /* ── Tufte inline range bullet (Close in Range) ───────────────────────────── */
 .pulse-broadsheet .pb-range-cell { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }

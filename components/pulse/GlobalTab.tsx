@@ -55,7 +55,7 @@
  * (read through next/navigation, null-safe without a router; written only in
  * event handlers), so SSR output never depends on persisted browser state.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CRYPTO_ASSETS } from "@/data/crypto";
@@ -176,6 +176,17 @@ function PinButton({ pinKey }: { pinKey: string }) {
   return (
     <button type="button" className="pin-btn" data-pin={pinKey} aria-label={`Pin ${pinKey} to My Brief`}>
       +
+    </button>
+  );
+}
+
+/** A table row's keyboard/pointer target (a native button in the name cell); the
+ *  row carries `data-inspect`, so the shell's delegated click resolves it from
+ *  any cell without nesting one interactive control inside another. */
+function RowOpen({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <button type="button" className="pb-row-open" aria-label={label}>
+      {children}
     </button>
   );
 }
@@ -759,16 +770,11 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
                   const chg = obsChange(e);
                   const tag = feedTag(presentationState(e));
                   return (
-                    <tr
-                      key={a.symbol}
-                      data-sym={a.symbol}
-                      data-inspect={a.symbol}
-                      tabIndex={0}
-                      role="button"
-                      aria-label={`Inspect ${a.symbol}`}
-                    >
+                    <tr key={a.symbol} data-sym={a.symbol} data-inspect={a.symbol}>
                       <td>
-                        <strong>{a.symbol}</strong> <span className="pb-mute">· {a.name}</span>
+                        <RowOpen label={`Inspect ${a.symbol}`}>
+                          <strong>{a.symbol}</strong> <span className="pb-mute">· {a.name}</span>
+                        </RowOpen>
                       </td>
                       <td>{cryptoCategoryOf(a.sector)}</td>
                       <td className="r pb-mono" data-price>
@@ -863,15 +869,11 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
                     const chg = obsChange(e);
                     const tag = feedTag(presentationState(e));
                     return (
-                      <tr
-                        key={p.symbol}
-                        data-inspect={p.pair}
-                        tabIndex={0}
-                        role="button"
-                        aria-label={`Inspect ${p.pair}`}
-                      >
+                      <tr key={p.symbol} data-inspect={p.pair}>
                         <td>
-                          <strong>{p.pair}</strong>
+                          <RowOpen label={`Inspect ${p.pair}`}>
+                            <strong>{p.pair}</strong>
+                          </RowOpen>
                         </td>
                         <td>{forexGroupOf(p) === "INR" ? "INR Cross" : "G10 Major"}</td>
                         <td className="r pb-mono">

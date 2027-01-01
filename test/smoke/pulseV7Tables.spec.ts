@@ -241,8 +241,10 @@ test.describe("[pulse-v7-tables] explorer behaviours (deterministic fixtures)", 
     await settle(page, "/pulse?tab=global");
     await page.locator('.pb-sub-nav a[data-sub="forex"]').click();
     await expect(page).toHaveURL(/tab=global&sub=forex/);
-    await expect(page.locator('table tr[data-inspect="USD/INR"]')).toHaveAttribute("tabindex", "0");
-    await expect(page.locator('table tr[data-inspect="USD/INR"]')).toHaveAttribute("role", "button");
+    const open = page.locator('table tr[data-inspect="USD/INR"] button.pb-row-open');
+    await expect(open).toHaveAttribute("aria-label", "Inspect USD/INR");
+    await open.focus();
+    await expect(open).toBeFocused();
     await expect(page.locator('button.pin-btn[data-pin="USD/INR"]')).toHaveText("+");
     await expect(page.locator('button.pin-btn[data-pin="USD/INR"]')).toHaveAttribute("aria-label", "Pin USD/INR to My Brief");
     // the non-simultaneous-print disclosure stays on the forex sub-view

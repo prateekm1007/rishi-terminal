@@ -485,13 +485,16 @@ describe("pulse-v7 tables — the Sectors tab upgrade (render, URL defaults)", (
   });
 
   it("the benchmark row is pinned, inspectable and reads 0.00 pp base only in relative mode", () => {
-    expect(html).toMatch(/<tr class="pb-bench-row" data-inspect="NIFTY 50" tabindex="0" role="button"/);
+    // the row carries data-inspect; a native button in the name cell is the keyboard target
+    // (no interactive control nested inside another — axe nested-interactive)
+    expect(html).toMatch(/<tr class="pb-bench-row" data-inspect="NIFTY 50"><td><button type="button" class="pb-row-open" aria-label="Inspect NIFTY 50 \(Benchmark\)"><strong>NIFTY 50 \(Benchmark\)<\/strong><\/button>/);
+    expect(html).not.toMatch(/<tr[^>]*role="button"/);
     expect(html).not.toContain("0.00 pp base"); // abs mode without a URL
     expect(html).toContain("+0.40%"); // the benchmark's own change in abs mode
   });
 
   it("every sector row is inspectable and carries a plain + pin button (the shell owns the pressed state)", () => {
-    expect(html).toMatch(/<tr data-inspect="Metal" tabindex="0" role="button"/);
+    expect(html).toMatch(/<tr data-inspect="Metal"><td><button type="button" class="pb-row-open" aria-label="Inspect Metal"><strong>Metal<\/strong><\/button>/);
     const pins = html.match(/<button type="button" class="pin-btn" data-pin="([^"]+)" aria-label="Pin ([^"]+) to My Brief">\+<\/button>/g) ?? [];
     // the benchmark row first, then the body in its default % Chg descending order
     expect(pins.map((p) => p.match(/data-pin="([^"]+)"/)![1])).toEqual(["NIFTY 50", "Metal", "Pharma", "Realty"]);
@@ -565,6 +568,12 @@ describe("pulse-v7 tables — the Global tab upgrade (render, URL defaults)", ()
     expect(empty).toContain("0 of 15");
   });
 
+  it("the world card's keyboard target is the content block — the pin button is its sibling, never nested", () => {
+    expect(priced).toMatch(/<div role="button" tabindex="0" aria-label="Inspect S&amp;P 500 \(S&amp;P 500\)"><p class="pb-index-region">US<\/p>/);
+    // the content block closes BEFORE the pin button appears — a sibling, not a child
+    expect(priced).toMatch(/aria-label="Inspect S&amp;P 500 \(S&amp;P 500\)"><p class="pb-index-region">US<\/p>[\s\S]*?<\/div><button type="button" class="pin-btn" data-pin="S&amp;P 500"/);
+  });
+
   it("the world cards are inspectable and pinnable with the contract keys", () => {
     expect(priced).toMatch(/<div class="pb-index-card" data-inspect="S&amp;P 500"/);
     expect(priced).toMatch(/data-pin="S&amp;P 500" aria-label="Pin S&amp;P 500 to My Brief"/);
@@ -602,7 +611,8 @@ describe("pulse-v7 tables — Block Deals rows are inspectable and pinnable", ()
         },
       }),
     );
-    expect(html).toMatch(/<tr data-inspect="ACME" tabindex="0" role="button" aria-label="Inspect ACME block deal"/);
+    expect(html).toMatch(/<tr data-inspect="ACME"><td><button type="button" class="pb-row-open" aria-label="Inspect ACME block deal"><strong>ACME<\/strong><\/button>/);
+    expect(html).not.toMatch(/<tr[^>]*role="button"/);
     expect(html).toMatch(/<button type="button" class="pin-btn" data-pin="ACME" aria-label="Pin ACME to My Brief">\+<\/button>/);
     expect(html).toMatch(/<th class="r" scope="col">Pin<\/th>/);
     expect(html).toContain("DISTRIBUTION");

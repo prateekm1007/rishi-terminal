@@ -46,6 +46,17 @@ function PinButton({ pinKey }: { pinKey: string }) {
   );
 }
 
+/** The row's keyboard/pointer target (a native button in the symbol cell); the
+ *  row itself carries `data-inspect`, so the shell's delegated click resolves
+ *  it from any cell without nesting one interactive control inside another. */
+function RowOpen({ label, name }: { label: string; name: string }) {
+  return (
+    <button type="button" className="pb-row-open" aria-label={label}>
+      <strong>{name}</strong>
+    </button>
+  );
+}
+
 export function DealsTab({ blocks }: { blocks: BlocksPayload | null }) {
   const face = dealsFace(blocks);
   const story = dealsStory(face);
@@ -149,15 +160,9 @@ export function DealsTab({ blocks }: { blocks: BlocksPayload | null }) {
                 const pct = finite(d.changePct);
                 const col = pct === null ? "pb-mute" : pct >= 0 ? "pb-up" : "pb-down";
                 return (
-                  <tr
-                    key={`${d.symbol}-${i}`}
-                    data-inspect={d.symbol}
-                    tabIndex={0}
-                    role="button"
-                    aria-label={`Inspect ${d.symbol} block deal`}
-                  >
+                  <tr key={`${d.symbol}-${i}`} data-inspect={d.symbol}>
                     <td>
-                      <strong>{d.symbol}</strong>
+                      <RowOpen label={`Inspect ${d.symbol} block deal`} name={d.symbol} />
                     </td>
                     <td className="r pb-mono">
                       {finite(d.quantity) !== null ? (finite(d.quantity) as number).toLocaleString("en-IN") : "—"}

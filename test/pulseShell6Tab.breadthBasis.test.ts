@@ -19,6 +19,10 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { OverviewTab } from "@/components/pulse/OverviewTab";
 import type { LensContext, LensKey } from "@/lib/pulse/lens";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+const PAGE = readFileSync(path.join(process.cwd(), "app/pulse/page.tsx"), "utf8");
 
 const LENS_CONTEXT: LensContext = {
   us10yPct: null,
@@ -30,10 +34,13 @@ const LENS_CONTEXT: LensContext = {
   worstSector: null,
 };
 
-function render(breadth: Parameters<typeof OverviewTab>[0]["breadth"]): string {
+function render(
+  breadth: Parameters<typeof OverviewTab>[0]["breadth"],
+  prices: Parameters<typeof OverviewTab>[0]["prices"] = null,
+): string {
   return renderToStaticMarkup(
     createElement(OverviewTab, {
-      prices: null,
+      prices,
       breadth,
       blocks: null,
       mood: { label: "Neutral", score: null },
@@ -78,5 +85,57 @@ describe("OverviewTab breadth basis disclosure (pulse-shell-6tab)", () => {
   it("claims no basis when there is no breadth payload at all", () => {
     const html = render(null);
     expect(html).not.toContain("Basis:");
+  });
+
+  it("renders no design-brief copy; the dateline carries an IST stamp from the newest tape observation", () => {
+    const html = render(
+      { sectors: [], equityBreadth: { advances: 35, declines: 14, unchanged: 1 } },
+      {
+        NIFTY50: { price: 25309.9, changePercent24h: 0.92, observedAt: "2026-12-31T10:11:41Z" },
+        SPX: { price: 7265.61, changePercent24h: -0.9, observedAt: "2026-12-31T21:45:00Z" },
+      },
+    );
+    // Positive control: the dateline itself rendered.
+    expect(html).toContain("Market Pulse · Overview");
+    expect(html).toContain("Single Snapshot");
+    expect(html).not.toContain("Default landing route");
+    // 2026-12-31T21:45:00Z is 2027-01-01 03:15 IST — the newest observation on the tape.
+    expect(html).toContain("Friday, 1 January 2027 · 03:15 IST");
+  });
+
+  it("renders the dateline stamp as an em dash when no observation carries a timestamp", () => {
+    const html = render({ sectors: [] }, { NIFTY50: { price: 1, changePercent24h: 0 } });
+    expect(html).toContain("Market Pulse · Overview");
+    expect(html).not.toContain(" IST");
+  });
+
+  it("renders no sector count when there is no breadth payload (null is not 0)", () => {
+    const html = render(null);
+    expect(html).toContain("Sectors: —");
+    expect(html).not.toContain("0 up");
+    expect(html).not.toContain("0 down");
+  });
+
+  it("counts sector rows when the payload carries them, naming any unobserved row", () => {
+    const html = render({
+      sectors: [
+        { sector: "NIFTY 50", changePct: 0.9 },
+        { sector: "Metal", changePct: 2.15 },
+        { sector: "Pharma", changePct: -1.05 },
+        { sector: "Energy", changePct: null },
+      ],
+    });
+    expect(html).toContain("1 up");
+    expect(html).toContain("1 down");
+    expect(html).toContain("1 unobserved");
+  });
+
+  it("the page derives the snapshot badge from the payload and never prints a literal cache claim", () => {
+    // Source pins on app/pulse/page.tsx (a client page; the badge logic is inline):
+    // no breadth payload -> no freshness claim at all.
+    expect(PAGE).toContain("if (!breadth) return null;");
+    expect(PAGE).not.toContain("CACHED · Mood");
+    // Positive control: the badge is still rendered from the derived status.
+    expect(PAGE).toContain("${breadthStatus ?? 'UNAVAILABLE'} · Mood");
   });
 });

@@ -503,7 +503,9 @@ function PulsePageBody() {
   useMetricRegistryPublisher(registryEntries);
   const fxBase = safeNum(live('USD/INR')?.price ?? live('USD/INR')?.last);
   const breadthStatus = (() => {
-    if (!breadth) return 'CACHED';
+    // No payload is no freshness claim (C35): the badge withholds rather than
+    // borrowing a cache label it cannot evidence.
+    if (!breadth) return null;
     const generated = typeof breadth.generatedAt === 'string' ? Date.parse(breadth.generatedAt) : NaN;
     const stale = Number.isFinite(generated) && nowMs - generated > 90_000;
     return breadth.status === 'LIVE' && !stale ? 'LIVE' : 'CACHED';
@@ -517,8 +519,8 @@ function PulsePageBody() {
           <div className="row" style={{ alignItems: 'flex-start' }}>
             <div style={{ minWidth: 0, flex: '1 1 360px' }}>
               <div className="row" style={{ gap: 7, justifyContent: 'flex-start' }}>
-                <h1 className="serif" style={{ fontSize: 22, margin: 0, lineHeight: 1.2 }}>🌐 {t('pulse.title')}</h1>
-                <Badge tone={mood.score === null ? 'nt' : 'sky'}>{mood.score === null ? 'MOOD UNAVAILABLE' : `CACHED · Mood ${mood.score}/100 ${mood.mood}`}</Badge>
+                <h1 className="serif" style={{ fontSize: 22, margin: 0, lineHeight: 1.2 }}>🌐 Rishi {t('pulse.title')}</h1>
+                <Badge tone={mood.score === null ? 'nt' : breadthStatus === 'LIVE' ? 'em' : 'sky'}>{mood.score === null ? 'MOOD UNAVAILABLE' : `${breadthStatus ?? 'UNAVAILABLE'} · Mood ${mood.score}/100 ${mood.mood}`}</Badge>
               </div>
               <span className="page-title-note">· Macro indicators: editorial reference; reserves / current account / 10Y G-Sec overlay live World Bank + FRED stored observations (— until stored) — as-of shown per row</span>
               <p className="ks" style={{ margin: '4px 0 0' }}>{t('pulse.subtitle')}</p>
@@ -924,7 +926,7 @@ function PulsePageBody() {
                   const f = breadthCountsFace(breadth?.breadth);
                   return (
                     <>
-                      <Kpi label={t('pulse.breadth.advancing')} value={f.advances} valueClass="pos" badge={<Badge tone="sky">{breadthStatus}</Badge>} />
+                      <Kpi label={t('pulse.breadth.advancing')} value={f.advances} valueClass="pos" badge={<Badge tone="sky">{breadthStatus ?? 'UNAVAILABLE'}</Badge>} />
                       <Kpi label={t('pulse.breadth.declining')} value={f.declines} valueClass="neg" />
                       <Kpi label={t('pulse.breadth.unchanged')} value={f.unchanged} />
                       {f.unknown > 0 && (
@@ -937,7 +939,7 @@ function PulsePageBody() {
               </div>
               <BreadthDonut equity={breadth?.equityBreadth} indexLevel={breadth?.breadth} status={breadthStatus} generatedAt={breadth?.generatedAt} />
               <Tile>
-                <SectionHead title={`📊 ${t('pulse.breadth.sectorMovesTitle')}`} sub={`${breadthStatus}${Array.isArray(breadth?.sectors) ? ` · ${breadth.sectors.length} sector rows` : ''}`} />
+                <SectionHead title={`📊 ${t('pulse.breadth.sectorMovesTitle')}`} sub={`${breadthStatus ?? 'UNAVAILABLE'}${Array.isArray(breadth?.sectors) ? ` · ${breadth.sectors.length} sector rows` : ''}`} />
                 <ScrollRegion label="Sector moves table">
                   <table className="tbl">
                     <thead>

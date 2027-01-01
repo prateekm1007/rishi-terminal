@@ -20,6 +20,7 @@ import { OverviewSectorChart } from "@/components/pulse/OverviewSectorChart";
 import { lensReads, type LensContext, type LensKey } from "@/lib/pulse/lens";
 import {
   constituentBreadthFace,
+  longIstStamp,
   overviewStory,
   quoteChangePct,
   quotePrice,
@@ -102,13 +103,24 @@ export function OverviewTab({
   const spxPct = quoteChangePct(quote("SPX"));
   const dealCount = typeof blocks?.count === "number" ? blocks.count : null;
   const reads = lensReads(lensContext);
+  // The dateline stamp is the NEWEST observation time on the tape — never the
+  // wall clock (rule 18) and never "now" dressed as an observation (C35).
+  // No timestamped observation -> null -> "—".
+  const snapshotStamp: string | null = TAPE.reduce<string | null>((best, t) => {
+    const q = quote(t.sym);
+    const iso: string | null | undefined = q?.observedAt ?? q?.lastUpdated;
+    const ms = typeof iso === "string" ? Date.parse(iso) : NaN;
+    if (typeof iso !== "string" || !Number.isFinite(ms)) return best;
+    const bestMs = best === null ? -Infinity : Date.parse(best);
+    return ms > bestMs ? iso : best;
+  }, null);
 
   return (
     <section className="pb-overview" aria-label="Market Pulse overview">
       <div className="pb-dateline">
         <span className="pb-mono">Market Pulse · Overview</span>
         <span className="pb-tag pb-tag-cached">Single Snapshot</span>
-        <span className="pb-mute">Default landing route: /pulse always opens Overview</span>
+        <span className="pb-mute">{longIstStamp(snapshotStamp) ?? "—"}</span>
       </div>
       <h2 className="pb-headline">{story.headline}</h2>
       <p className="pb-deck">{story.deck}</p>
@@ -226,9 +238,23 @@ export function OverviewTab({
               Market Mood: {mood.score === null ? "—" : `${mood.score} / 100 · ${mood.label}`}
             </strong>
             <br />
-            Sectors: <span className="pb-up pb-mono">{sectorCounts.advancing} up</span> ·{" "}
-            <span className="pb-down pb-mono">{sectorCounts.declining} down</span> (NIFTY 50 excluded as
-            benchmark, never counted as a sector).
+            Sectors:{" "}
+            {breadth === null ? (
+              // No payload is not a zero session (rule 16): the count is withheld, not 0/0.
+              "— (no sector observation in the current payload)"
+            ) : (
+              <>
+                <span className="pb-up pb-mono">{sectorCounts.advancing} up</span> ·{" "}
+                <span className="pb-down pb-mono">{sectorCounts.declining} down</span>
+                {sectorCounts.unobserved > 0 ? (
+                  <>
+                    {" "}
+                    · <span className="pb-mono">{sectorCounts.unobserved} unobserved</span>
+                  </>
+                ) : null}{" "}
+                (NIFTY 50 excluded as benchmark, never counted as a sector).
+              </>
+            )}
             <br />
             <Link className="pb-jump" href="/pulse?tab=sectors" style={{ marginTop: 6 }}>See sector rotation →</Link>
           </p>

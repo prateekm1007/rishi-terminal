@@ -1,0 +1,70 @@
+================================================================================
+ISSUE #689 — RED EVIDENCE (fail-first)
+================================================================================
+Working directory : C:\Users\Administrator\AppData\Local\Temp\opencode\wt-689
+Branch            : fix/date689-movers-calendar-label
+Base SHA          : 5a47f4454656039c91268e5badd53ca134326de2 (origin/main)
+Node              : node node_modules/vitest/vitest.mjs (Vitest v5.0.2)
+
+EXACT COMMAND (PowerShell, no output redirection):
+  node node_modules/vitest/vitest.mjs run test/movers.sessionLabelCalendar.test.ts
+
+EXIT CODE: 1 (appended by the shell as: "EXIT_CODE=$LASTEXITCODE" -> EXIT_CODE=1)
+
+RESULT COUNTS (verbatim from reporter):
+  Test Files  1 failed (1)
+       Tests  2 failed | 4 passed (6)
+
+The two failures are the issue's exact defect: at a read moment whose IST
+calendar date is AFTER the snapshot session date, the gate still emits the
+relative label "Today" even though currentSession=true (latest completed
+session). The same-calendar-day control and the null/fallback pins pass.
+--------------------------------------------------------------------------------
+VERBATIM COMMAND OUTPUT:
+--------------------------------------------------------------------------------
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+
+ RUN  v5.0.2 C:/Users/Administrator/AppData/Local/Temp/opencode/wt-689
+
+ ❯ test/movers.sessionLabelCalendar.test.ts (6 tests | 2 failed) 17ms
+   ❯ issue #689 — the 'Today' label is pinned to the IST calendar date (6)
+     × after IST midnight, the prior calendar day's close keeps currentSession but is NOT labelled Today 12ms
+     × pre-open same calendar day: the latest 29 Dec session is labelled Last session, not Today 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/movers.sessionLabelCalendar.test.ts > issue #689 — the 'Today' label is pinned to the IST calendar date > after IST midnight, the prior calendar day's close keeps currentSession but is NOT labelled Today
+AssertionError: expected 'Today' not to be 'Today' // Object.is equality
+ ❯ test/movers.sessionLabelCalendar.test.ts:109:33
+    107|     expect(gated.stale).toBe(false);
+    108|     // The human label must not claim the 30 Dec close is "Today" on 3…
+    109|     expect(gated.labelText).not.toBe("Today");
+       |                                 ^
+    110|     expect(gated.labelText).toBe("Last session: 30 Dec 2026");
+    111|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/movers.sessionLabelCalendar.test.ts > issue #689 — the 'Today' label is pinned to the IST calendar date > pre-open same calendar day: the latest 29 Dec session is labelled Last session, not Today
+AssertionError: expected 'Today' not to be 'Today' // Object.is equality
+ ❯ test/movers.sessionLabelCalendar.test.ts:143:33
+    141|     expect(gated.currentSession).toBe(true);
+    142|     expect(gated.stale).toBe(false);
+    143|     expect(gated.labelText).not.toBe("Today");
+       |                                 ^
+    144|     expect(gated.labelText).toBe("Last session: 29 Dec 2026");
+    145|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  10:08:21
+   Duration  440ms (transform 39%, import 38%, setup 13%, tests 7%, worker 3%)
+
+EXIT_CODE=1

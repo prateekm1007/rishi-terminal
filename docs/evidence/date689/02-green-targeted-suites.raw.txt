@@ -1,0 +1,42 @@
+================================================================================
+ISSUE #689 — GREEN EVIDENCE (required related suites, final code)
+================================================================================
+Working directory : C:\Users\Administrator\AppData\Local\Temp\opencode\wt-689
+Branch            : fix/date689-movers-calendar-label
+Base SHA          : 5a47f4454656039c91268e5badd53ca134326de2 (origin/main)
+
+EXACT COMMAND (PowerShell, no output redirection):
+  node node_modules/vitest/vitest.mjs run test/movers.sessionLabelCalendar.test.ts test/p0.moversSessionGate.test.ts test/movers.panel.test.ts test/p0.moversStaleRender.test.ts test/v88.todayHierarchy.test.ts
+
+EXIT CODE: 0 (appended by the shell as: "EXIT_CODE=$LASTEXITCODE" -> EXIT_CODE=0)
+
+RESULT COUNTS (verbatim from reporter):
+  Test Files  5 passed (5)
+       Tests  60 passed (60)
+
+This run used the FINAL state: sessionLabelText helper added and wired into
+gateSnapshotToSession; the new 12-test file (6 gate cases + 6 helper cases);
+and the one justified label-only update in p0.moversSessionGate.test.ts
+(Dec 24 session read on Dec 25 IST holiday — see README.md).
+--------------------------------------------------------------------------------
+VERBATIM COMMAND OUTPUT:
+--------------------------------------------------------------------------------
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+
+ RUN  v5.0.2 C:/Users/Administrator/AppData/Local/Temp/opencode/wt-689
+
+
+ Test Files  5 passed (5)
+      Tests  60 passed (60)
+   Start at  10:12:22
+   Duration  12.89s (import 58%, transform 36%, tests 5%)
+
+  Transform  transforming modules took 12.90s · 36% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+EXIT_CODE=0

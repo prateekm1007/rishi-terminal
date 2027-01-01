@@ -1,0 +1,34 @@
+================================================================================
+ISSUE #689 — GREEN EVIDENCE (focused: new file + modified gate file)
+================================================================================
+EXACT COMMAND (PowerShell, no output redirection):
+  node node_modules/vitest/vitest.mjs run test/movers.sessionLabelCalendar.test.ts test/p0.moversSessionGate.test.ts
+
+EXIT CODE: 0 (EXIT_CODE=0)
+
+RESULT COUNTS (verbatim):
+  Test Files  2 passed (2)
+       Tests  24 passed (24)
+
+Breakdown: test/movers.sessionLabelCalendar.test.ts = 12 tests
+(6 gate-level calendar/fallback cases + 6 sessionLabelText helper cases);
+test/p0.moversSessionGate.test.ts = 12 tests (unchanged count; one label
+assertion updated in place — no test added or removed there).
+--------------------------------------------------------------------------------
+VERBATIM COMMAND OUTPUT:
+--------------------------------------------------------------------------------
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+
+ RUN  v5.0.2 C:/Users/Administrator/AppData/Local/Temp/opencode/wt-689
+
+
+ Test Files  2 passed (2)
+      Tests  24 passed (24)
+   Start at  10:12:53
+   Duration  476ms (import 43%, transform 39%, setup 8%, tests 6%, worker 4%)
+
+EXIT_CODE=0

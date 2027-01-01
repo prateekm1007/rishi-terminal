@@ -53,15 +53,19 @@ describe("P0 — movers snapshot session gate (fail-first)", () => {
     expect(gated.snapshot).not.toBeNull();
   });
 
-  it("a snapshot written in the CURRENT expected session is Today's (positive control)", () => {
+  it("a snapshot from the current EXPECTED session keeps currentSession, but a later IST calendar date gets the Last-session label (#689)", () => {
     // 24 Dec 2026 was the prior trading day (25 Dec = Christmas, NSE holiday).
     // A snapshot written during the 24-Dec session, read on 25 Dec, is the
-    // expected "last completed session" — still current for display.
+    // expected "last completed session": the gate's BOOLEAN semantics are
+    // unchanged and it stays currentSession/stale=false. Issue #689 changed
+    // ONLY the human label — "Today" additionally requires the snapshot date
+    // to equal the current IST calendar date, so a 24-Dec session read on
+    // 25 Dec is "Last session: 24 Dec 2026", never "Today".
     const written24 = "2026-12-24T10:00:00.000Z"; // 15:30 IST close-ish
     const gated = gateSnapshotToSession(snap(written24), NOW);
     expect(gated.currentSession).toBe(true);
-    expect(gated.labelText).toBe("Today");
     expect(gated.stale).toBe(false);
+    expect(gated.labelText).toBe("Last session: 24 Dec 2026");
   });
 
   it("null snapshot stays null (no change to the honest empty state)", () => {

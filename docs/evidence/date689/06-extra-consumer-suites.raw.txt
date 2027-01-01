@@ -1,0 +1,36 @@
+================================================================================
+ISSUE #689 — EXTRA REGRESSION SAFETY (other gate consumer + panel mock)
+================================================================================
+These two suites were NOT in the required list but also exercise the gate /
+MoversPanel, so they were run to check blast radius.
+
+EXACT COMMAND (PowerShell, no output redirection):
+  node node_modules/vitest/vitest.mjs run test/verdicts.today.test.ts test/moversProvenance.contradiction.test.ts
+
+EXIT CODE: 0 (EXIT_CODE=0)
+
+RESULT COUNTS (verbatim):
+  Test Files  2 passed (2)
+       Tests  24 passed (24)
+--------------------------------------------------------------------------------
+VERBATIM COMMAND OUTPUT:
+--------------------------------------------------------------------------------
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+
+ RUN  v5.0.2 C:/Users/Administrator/AppData/Local/Temp/opencode/wt-689
+
+
+ Test Files  2 passed (2)
+      Tests  24 passed (24)
+   Start at  10:16:54
+   Duration  6.46s (import 67%, transform 29%, tests 3%)
+
+  Transform  transforming modules took 2.65s · 29% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+EXIT_CODE=0

@@ -128,22 +128,31 @@ describe("[pulse-shell-6tab] routing — one ?tab source of truth, Overview defa
   });
 
   it("the legacy panes still exist behind the new keys — no content lost in the re-route", () => {
-    // the legacy content the six panes inherit (remount, not removal).
-    // pulse-global-sectors (PR 2) REBUILT the Global and Sectors panes per
-    // the locked mockup: world markets lives inside the Global desk (the
-    // same 8 symbols /pulse/markets observed), and breadth + rotation
-    // merged into the Sectors tab (the withdrawn philosopher placeholder
-    // table left the pane by design — its successor pins are below).
-    expect(PAGE).toContain("No block-deal observation in the provider payload");
-    expect(PAGE).toContain("blocks?.timestamp");
+    // PR 3 of 3 (pulse-macro-deals-evidence) rebuilt the Macro & Brief and
+    // Block Deals panes as components: the honest block-deal lines and the
+    // yield-curve computation moved INTO those files (content relocated, not
+    // removed — the checks below follow them).
+    expect(read("components/pulse/DealsTab.tsx")).toContain("No block deals in the latest provider observation");
+    expect(read("components/pulse/DealsTab.tsx")).toContain("blocks?.timestamp");
+    expect(read("components/pulse/MacroBriefTab.tsx")).toContain("buildYieldCurve");
+    expect(read("components/pulse/MacroBriefTab.tsx")).toContain("Annual structural baseline");
+    // PR 2 of 3 (pulse-global-sectors) rebuilt the Sectors pane in the same
+    // stack: the legacy rotation / breadth panes and BreadthDonut left the
+    // page, and the honest breadth-unavailable line rides OverviewTab and
+    // SectorsTab instead.
+    expect(PAGE).not.toContain("SECTOR_ROTATION");
+    expect(PAGE).not.toContain("breadthCountsFace(breadth?.breadth)");
+    expect(read("components/pulse/OverviewTab.tsx")).toContain("No advance/decline observation in the current payload");
+    expect(read("components/pulse/SectorsTab.tsx")).toContain("No advance/decline observation in the current payload");
+    // the macro payloads still flow through the page (the props the rebuilt
+    // tab components read)
     expect(PAGE).toContain("MACRO_INDICATORS_LIVE");
     expect(PAGE).toContain("CURRENCY_SENSITIVITY");
-    expect(PAGE).toContain("YieldCurveChart");
-    // the deals pane's block table is guarded by the deals key (the block
-    // sits at the tail of the tab content, so the slice runs to end-of-file)
+    expect(PAGE).toContain("/pulse/markets");
+    // the deals pane's block table is mounted under the deals key
     const deals = sliceBetween(PAGE, "tab === 'deals'", "\u0000");
-    expect(deals).toContain("No block-deal observation in the provider payload");
-    expect(deals).toContain("blocks?.timestamp");
+    expect(deals).toContain("<DealsTab");
+    expect(deals).toContain("blocks={blocks}");
   });
 
   it("the PR2 successors carry the rebuilt Global/Sectors content", () => {

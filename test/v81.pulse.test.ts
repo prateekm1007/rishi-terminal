@@ -208,7 +208,8 @@ describe("v8.1 USD/INR shock slider (lib/pulse/fxShock.ts)", () => {
   it("clamps the slider to its published range and never fabricates an FX level", () => {
     expect(clampShock(99)).toBe(FX_SHOCK_RANGE.max);
     expect(clampShock(-99)).toBe(FX_SHOCK_RANGE.min);
-    expect(clampShock(2.6)).toBe(3);
+    // owner directive 2027-01-01: half-percent steps — 2.6 snaps to the grid (2.5)
+    expect(clampShock(2.6)).toBe(2.5);
     expect(clampShock(NaN)).toBe(0);
     const r = fxShock(matrix, 5, null);
     expect(r.shockedUsdInr).toBeNull();

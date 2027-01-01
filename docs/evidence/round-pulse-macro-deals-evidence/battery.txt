@@ -1,0 +1,51 @@
+Battery for round pulse-macro-deals-evidence — final tree (the verification-pass commit),
+worktree /home/z/work/pulse-macro. Replaces the earlier battery.txt for the owner-directive
+verification pass; every number is verbatim from the run output cited.
+
+=== 1. npx vitest run (full suite) ===
+ Test Files  425 passed (425)
+      Tests  4637 passed (4637)
+exit=0
+
+=== 2. npx tsc --noEmit ===
+exit=0 (no output — clean)
+
+=== 3. npm run lint:ratchet ===
+ESLint ratchet: 0 errors, 209 warnings (total 209)
+Baseline: 217
+Count (209) is below the baseline (217) — ratchet passed (the baseline is never auto-written; not lowered here).
+exit=0
+
+=== 4. npm run validate:encoding ===
+✅ Encoding validation passed — no mojibake detected
+exit=0
+
+=== 5. npx tsx scripts/provenanceAudit.ts ===
+provenanceAudit (P0-05): 38 pages
+  seed: 6 · sourced: 14 · static-editorial: 0 · none: 18
+  docs/PROVENANCE.md written
+git diff docs/PROVENANCE.md — empty (no drift, nothing to commit)
+exit=0
+
+=== 6. node scripts/ci/branchCheck.mjs --base fbd48c12 ===
+branch-check: WARNING: branch base is 12 commit(s) behind origin/main — rebase before reporting (Tier-1 checklist, v2)
+branch-check: PASS (fix/pulse-macro-deals-evidence) — 1 token(s) [pulse-macro-deals-evidence], 1 commit(s) audited against fbd48c128086
+exit=0 (the stacked-base warning is the documented expected state: this branch sits on unmerged #756)
+
+=== 7. npm run verify:isr (render-mode change: /pulse went prerendered → dynamic) ===
+ISR manifest gate: PASS — / initialRevalidateSeconds=60s, /commodities initialRevalidateSeconds=60s, /stock/[symbol] template present, 898 baked stock routes (cap 60s)
+exit=0
+
+=== 8. npm run bundle:budget ===
+/                       158.9 kB    200 kB   159.1 kB   OK  (10 scripts)
+/stocks                 160.1 kB    200 kB   162.9 kB   OK  (10 scripts)
+/stock/[symbol]         172.3 kB    200 kB   171.2 kB   OK  (12 scripts)
+Ratchet: fails on increase beyond +2 kB, and the 200 kB hard budget stays fatal alongside it (C3, founder Round 16).
+exit=0
+
+=== 9. Playwright (owner-directive verification) ===
+First run:  3 failed / 45 passed — exit 1 (raw: smoke-run1.txt; dispositions in verification.md)
+Final run:  62 passed (1.8m) — exit 0 (raw: smoke-run2.txt)
+  per file: v81-pulse 13 · hydration-pins 4 · ssr-content 4 · pr-u-tab-coverage 20 · a11y-wcag 7 · verification probe 14
+axe WCAG 2.2 AA on Macro & Brief / Block Deals / Evidence × light/dark × 1440/390: 0 violations (12/12 clean)
+FX slider at +3.0% (deterministic base 93.5): spot 96.3050, IT +5.40%, HEURISTIC — screenshots committed.

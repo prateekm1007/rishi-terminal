@@ -16,10 +16,16 @@ import { ScrollRegion } from '../components/pulse/ScrollRegion';
 
 const PULSE_FILES = [
   'app/pulse/page.tsx',
+  // PR 3 (pulse-macro-deals-evidence) replaced FxShockSlider / YieldCurveChart
+  // with the rebuilt Macro & Brief / Block Deals / Evidence tabs; PR 2
+  // (pulse-global-sectors) replaced SectorBars and the legacy breadth panes
+  // with GlobalTab / SectorsTab. Every Pulse file that renders a table today
+  // is listed — the deleted files left the tree, they are not skipped.
+  'components/pulse/MacroBriefTab.tsx',
+  'components/pulse/DealsTab.tsx',
+  'components/pulse/EvidenceTab.tsx',
   'components/pulse/GlobalTab.tsx',
   'components/pulse/SectorsTab.tsx',
-  'components/pulse/FxShockSlider.tsx',
-  'components/pulse/YieldCurveChart.tsx',
   'components/pulse/RRGChart.tsx',
   'components/pulse/LensReads.tsx',
 ];
@@ -39,7 +45,11 @@ describe('Pulse scroll containers are keyboard-reachable (scrollable-region-focu
       regions += (src.match(/<ScrollRegion\b/g) ?? []).length;
       expect(src, `${f} uses tbl-wrap outside ScrollRegion`).not.toMatch(/className=\{?[^\n]*tbl-wrap/);
     }
-    expect(regions).toBe(7); // currency matrix + block deals (page), crypto + forex tables (GlobalTab), sector table (SectorsTab), FX impacts, yield curve — pulse-global-sectors rebuilt the Global/Sectors panes; SectorBars/BreadthDonut left with the merged Sectors tab
+    // Verbatim count on the merged tree (PR 2 + PR 3 of the six-tab stack):
+    // crypto + forex tables (GlobalTab), sector table (SectorsTab), annual
+    // baseline, high-frequency, FX impacts (MacroBriefTab), block deals
+    // (DealsTab), freshness states (EvidenceTab).
+    expect(regions).toBe(8);
   });
 
   it('ScrollRegion renders role=region, an aria-label and tabIndex=0, keeping the tbl-wrap class and style', () => {

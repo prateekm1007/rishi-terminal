@@ -1,9 +1,12 @@
 'use client';
 
-// NOTE: this file's former `export const dynamic = 'force-dynamic'` was
-// dead config — Next reads route segment configs from SERVER files only,
-// so a client page's export is ignored and the route prerendered. The
-// live config now sits in app/pulse/layout.tsx (see its comment).
+// NOTE (pulse-macro-deals-evidence): route segment config is not honored in
+// a Client Component page — this file's former `export const dynamic =
+// 'force-dynamic'` was silently ignored (the build served /pulse as a
+// prerendered Overview shell for every ?tab=). The real export now lives in
+// app/pulse/layout.tsx (the nearest server segment), which makes this route
+// dynamically rendered so the URL-initialized tab above reaches the first
+// byte.
 
 import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -15,7 +18,6 @@ import {
   MACRO_REGIME as MACRO_REGIME_EN,
   MACRO_INDICATORS as MACRO_INDICATORS_EN,
   CURRENCY_SENSITIVITY as CURRENCY_SENSITIVITY_EN,
-  getDailyBrief as getDailyBrief_EN,
   deriveDynamicAgreement,
 } from '../../data/economyPlus/macroData';
 import { applyMacroOverlay, EMPTY_LIVE_MACRO, type LiveMacro } from '../../lib/macro/liveMacro'; // PR-2 live overlay
@@ -27,8 +29,6 @@ import { Badge, Hint, Kpi, SectionHead, Tile } from '../../components/v81/Bento'
 import { EconomistLens } from '../../components/v81/EconomistLens';
 import { LensReads } from '../../components/pulse/LensReads';
 import { ScrollRegion } from '../../components/pulse/ScrollRegion';
-import { YieldCurveChart } from '../../components/pulse/YieldCurveChart';
-import { FxShockSlider } from '../../components/pulse/FxShockSlider';
 import { lensTakeaway, type LensContext } from '../../lib/pulse/lens';
 import { observedChangePct } from '../../lib/pulse/overviewChange';
 import { LENS_LABEL, parseLensKey, type LensKey } from '../../lib/economistLens';
@@ -38,32 +38,14 @@ import { buildRrgBoard, type RrgInput } from '../../lib/pulse/rrg';
 import { pulseRegistryEntries } from '../../lib/pulse/registry';
 import { useMetricRegistryPublisher } from '../../components/v81/registryStore';
 
-import {
-  CURRENCY_SENSITIVITY as CURRENCY_SENSITIVITY_HI,
-  getDailyBrief as getDailyBrief_HI,
-} from '../../data/economyPlus/macroData.hi';
-
-import {
-  CURRENCY_SENSITIVITY as CURRENCY_SENSITIVITY_BN,
-  getDailyBrief as getDailyBrief_BN,
-} from '../../data/economyPlus/macroData.bn';
-
-import {
-  CURRENCY_SENSITIVITY as CURRENCY_SENSITIVITY_MR,
-  getDailyBrief as getDailyBrief_MR,
-} from '../../data/economyPlus/macroData.mr';
-
-import {
-  CURRENCY_SENSITIVITY as CURRENCY_SENSITIVITY_TE,
-  getDailyBrief as getDailyBrief_TE,
-} from '../../data/economyPlus/macroData.te';
-
-import {
-  CURRENCY_SENSITIVITY as CURRENCY_SENSITIVITY_TA,
-  getDailyBrief as getDailyBrief_TA,
-} from '../../data/economyPlus/macroData.ta';
 import { canonicalPulseTab, type PulseTab } from '../../lib/pulse/pulseTabs';
 import { OverviewTab } from '../../components/pulse/OverviewTab';
+// pulse-macro-deals-evidence (PR 3 of 3): the rebuilt Macro & Brief, Block
+// Deals and Evidence panes — the locked mockup's TAB 4/5/6 on the
+// broadsheet theme, riding the same observed payloads the page fetches.
+import { MacroBriefTab } from '../../components/pulse/MacroBriefTab';
+import { DealsTab } from '../../components/pulse/DealsTab';
+import { EvidenceTab } from '../../components/pulse/EvidenceTab';
 import { GlobalTab } from '../../components/pulse/GlobalTab';
 import { SectorsTab } from '../../components/pulse/SectorsTab';
 import { pulseSnapshotSymbols, type PulseQuoteEntry } from '../../lib/pulse/globalView';
@@ -101,20 +83,25 @@ interface WbPanelData { country: string; source: string; feedId: string; attribu
 
 function PulsePageBody() {
   const { t, locale } = useLanguage();
+  // HYD-PINS + the six-tab deep links: the REQUESTED pane rides the first
+  // byte — the tab is derived from the live router search state below.
 
   // Select data based on locale
   // Select data based on locale (all 6 languages)
   // AUDIT 2026-12-27: stance, sector-rotation and correlation commentary was
   // written before the Dec 2026 RBI hike and is withdrawn in every locale until
   // it is rewritten from current sourced data.
+  // pulse-macro-deals-evidence: the rebuilt Macro & Brief / Evidence panes read
+  // the EN reference data directly (the broadsheet tabs are English-first,
+  // the OverviewTab precedent); the locale map keeps the regime banner's inputs.
   const WITHDRAWN_VIEW: any[] = [];
   const localeDataMap: Record<string, any> = {
-    en: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, PHILOSOPHER_STANCES: WITHDRAWN_VIEW, HISTORICAL_CORRELATIONS: WITHDRAWN_VIEW, CURRENCY_SENSITIVITY: CURRENCY_SENSITIVITY_EN, getDailyBrief: getDailyBrief_EN },
-    hi: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, /* AUDIT 2026-12-27: stale macro figures withdrawn in every locale; English sourced values (C10) */ PHILOSOPHER_STANCES: WITHDRAWN_VIEW, HISTORICAL_CORRELATIONS: WITHDRAWN_VIEW, CURRENCY_SENSITIVITY: CURRENCY_SENSITIVITY_HI, getDailyBrief: getDailyBrief_HI },
-    bn: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, /* AUDIT 2026-12-27: stale macro figures withdrawn in every locale; English sourced values (C10) */ PHILOSOPHER_STANCES: WITHDRAWN_VIEW, HISTORICAL_CORRELATIONS: WITHDRAWN_VIEW, CURRENCY_SENSITIVITY: CURRENCY_SENSITIVITY_BN, getDailyBrief: getDailyBrief_BN },
-    mr: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, /* AUDIT 2026-12-27: stale macro figures withdrawn in every locale; English sourced values (C10) */ PHILOSOPHER_STANCES: WITHDRAWN_VIEW, HISTORICAL_CORRELATIONS: WITHDRAWN_VIEW, CURRENCY_SENSITIVITY: CURRENCY_SENSITIVITY_MR, getDailyBrief: getDailyBrief_MR },
-    te: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, /* AUDIT 2026-12-27: stale macro figures withdrawn in every locale; English sourced values (C10) */ PHILOSOPHER_STANCES: WITHDRAWN_VIEW, HISTORICAL_CORRELATIONS: WITHDRAWN_VIEW, CURRENCY_SENSITIVITY: CURRENCY_SENSITIVITY_TE, getDailyBrief: getDailyBrief_TE },
-    ta: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, /* AUDIT 2026-12-27: stale macro figures withdrawn in every locale; English sourced values (C10) */ PHILOSOPHER_STANCES: WITHDRAWN_VIEW, HISTORICAL_CORRELATIONS: WITHDRAWN_VIEW, CURRENCY_SENSITIVITY: CURRENCY_SENSITIVITY_TA, getDailyBrief: getDailyBrief_TA },
+    en: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, PHILOSOPHER_STANCES: WITHDRAWN_VIEW },
+    hi: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, PHILOSOPHER_STANCES: WITHDRAWN_VIEW },
+    bn: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, PHILOSOPHER_STANCES: WITHDRAWN_VIEW },
+    mr: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, PHILOSOPHER_STANCES: WITHDRAWN_VIEW },
+    te: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, PHILOSOPHER_STANCES: WITHDRAWN_VIEW },
+    ta: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, PHILOSOPHER_STANCES: WITHDRAWN_VIEW },
   };
   const localeData = localeDataMap[locale] || localeDataMap.en;
   const MACRO_REGIME = localeData.MACRO_REGIME;
@@ -130,9 +117,9 @@ function PulsePageBody() {
   // formerly-hardcoded cards (reserves/CAD/10Y) overlay live values,
   // "—" while unavailable, never the stale static number.
   const PHILOSOPHER_STANCES = localeData.PHILOSOPHER_STANCES;
-  const HISTORICAL_CORRELATIONS = localeData.HISTORICAL_CORRELATIONS;
-  const CURRENCY_SENSITIVITY = localeData.CURRENCY_SENSITIVITY;
-  const getDailyBrief = localeData.getDailyBrief;
+  // pulse-macro-deals-evidence: the rebuilt panes read the EN reference
+  // matrix directly (the locale map no longer carries per-locale copies).
+  const CURRENCY_SENSITIVITY = CURRENCY_SENSITIVITY_EN;
 
   // pulse-shell-6tab verification fix (follow-up to #756): the tab is
   // DERIVED from the live router search state — the route is
@@ -438,7 +425,6 @@ function PulsePageBody() {
 
   const regime = MACRO_REGIME;
   const regimeNotEstablished = /not established/i.test(regime.label || 'Not established');
-  const brief = getDailyBrief();
 
   // PULSE-ADVICE (founder direction, 2026-10-10): a DESCRIPTIVE regime
   // readout — what the council's readings say, never what the user
@@ -453,7 +439,7 @@ function PulsePageBody() {
       : "A mixed read: the lenses diverge across the current regime's indicators.";
 
   // The tab strip itself is shell-owned (lib/shell/subtabs.ts); ?tab= is the
-  // single source of tab state (PulseTabSync + popstate above).
+  // single source of tab state (derived from useSearchParams above).
 
   const live = (k: string) => prices?.[k];
   const priceStr = (k: string, dp = 2) => {
@@ -622,120 +608,82 @@ function PulsePageBody() {
             />
           )}
 
-          {/* MACRO & BRIEF — the macro indicators; the currency matrix and the
-              archival brief fold in here (their legacy panes are kept mounted
-              under this key below until PR2/PR3 rebuild the tab). */}
+          {/* MACRO & BRIEF — pulse-macro-deals-evidence (PR 3 of 3): the locked
+              mockup's TAB 4 — the annual-structural / high-frequency split,
+              the broadsheet yield curve, the FX shock simulator and the
+              archival brief — riding the payloads the page already observes. */}
           {tab === 'macro' && (
-            <div className="stack">
-              {/* P0-PARITY: the duplicate "CURRENT MACRO REGIME" card that stood
-                  here (below the lens bar) is removed — the regime banner above
-                  the lens bar now carries its label, sublabel, description and
-                  historical analog. The indicator grid below is unchanged. */}
-              {regimeNotEstablished && (
-                <Hint title="Regime Not Established — Withdrawn Out-of-Cycle Indicators">
-                  RBI Repo Rate, CPI, Core CPI, WPI, M3, Govt Debt/GDP &amp; 10Y G-Sec stay honestly blank until newer datable releases arrive — never estimated ({regime.sublabel}).
-                </Hint>
-              )}
-              <div className="g4">
-                {MACRO_INDICATORS_LIVE.map((ind: any) => (
-                  <Kpi
-                    key={ind.label}
-                    label={ind.label}
-                    value={ind.value === '—' ? null : `${ind.value} ${ind.unit}`.trim()}
-                    valueClass={ind.signal === 'bullish' ? 'pos' : ind.signal === 'bearish' ? 'neg' : 'warn'}
-                    hint={
-                      <>
-                        <div style={{ lineHeight: 1.5 }}>{ind.description}</div>
-                        <div className="mono" style={{ marginTop: 6, fontSize: 10.5 }}>
-                          {t('pulse.macro.asOfLabel')} {ind.asOf}{ind.trendValue ? ` \u00B7 ${ind.trendValue}` : ''}
-                        </div>
-                      </>
-                    }
-                  />
-                ))}
-              </div>
+            <MacroBriefTab
+              indicators={MACRO_INDICATORS_LIVE}
+              wbMacro={wbMacro}
+              wbDone={wbDone}
+              yieldQuotes={yieldQuotes}
+              nowMs={nowMs}
+              fxMatrix={CURRENCY_SENSITIVITY}
+              fxBase={fxBase}
+              fxBaseObservedAt={typeof live('USD/INR')?.observedAt === 'string' ? (live('USD/INR')?.observedAt as string) : null}
+              regimeEstablished={!regimeNotEstablished}
+            />
+          )}
 
-              {/* World Bank annual reference indicators (licence register:
-                  world-bank-macro, publicSurface). Fed by #527's canonical
-                  fetcher via /api/macro/worldbank; every value carries its
-                  statistical year — annual observations, never current
-                  prints. Distinct from the static reference grid above. */}
-              <Tile>
-                <SectionHead title="Annual indicators — World Bank" sub="annual observations · latest statistical year shown" />
-                {wbMacro && wbMacro.indicators.length > 0 ? (
-                  <>
-                    <div className="g4">
-                      {wbMacro.indicators.map((ind) => (
-                        <Kpi
-                          key={ind.code}
-                          label={ind.label}
-                          small
-                          value={`${Number(ind.value).toFixed(ind.unit === 'USD Bn' ? 1 : 2)} ${ind.unit}`}
-                          badge={<Badge tone="em">Annual Cycle OK</Badge>}
-                          hint={`Statistical year ${ind.year}`}
-                        />
-                      ))}
-                    </div>
-                    <div className="ks mono" style={{ marginTop: 10, fontSize: 10.5 }}>
-                      Source: {wbMacro.attribution} · annual observations, latest year shown
-                    </div>
-                  </>
-                ) : wbDone ? (
-                  <Hint>Annual World Bank indicators unavailable right now — nothing is shown rather than made-up numbers.</Hint>
-                ) : null}
-              </Tile>
-
-              <Tile>
-                <SectionHead title={t('pulse.macro.currencyImpact')} sub="daily reference rates and observed market quotes carry their own stamps" />
-                {/* Round-5 audit (finding 17): this grid used to render as an
-                    EMPTY section when the live currency fetch failed (state
-                    stayed null and the map produced nothing). An explicit
-                    unavailable state beats a silently blank section. */}
-                {(currencies === null) ? (
-                  fxStarted ? (
-                    <div className="ks mono">Fetching live currency rates…</div>
-                  ) : (
-                    /* HYD-PINS: the pre-hydration (no-JS) first byte — live
-                       FX needs the browser's fetch; the honest state, never
-                       a stranding loading promise. */
-                    <div className="ks mono">Live currency rates unavailable right now — nothing is shown rather than made-up numbers.</div>
-                  )
-                ) : currencies.length === 0 || currencies.every((c: { error?: boolean }) => c.error) ? (
-                  <div className="ks mono">Live currency rates unavailable right now — nothing is shown rather than made-up numbers.</div>
+          {/* CURRENCY (kept under Macro & Brief): the observed FX pair rates.
+              This tile is the HYD-PINS first-byte contract (test/smoke/
+              ssr-content.spec.ts + hydration-pins.spec.ts pin its honest
+              unavailable state on /pulse?tab=macro) and the forex data's home
+              until the sibling Global tab (which the locked design gives the
+              forex sub-view to) lands; it rides the same /api/pulse/currency
+              fetch the page has always made. */}
+          {tab === 'macro' && (
+            <Tile>
+              <SectionHead title={t('pulse.macro.currencyImpact')} sub="daily reference rates and observed market quotes carry their own stamps" />
+              {/* Round-5 audit (finding 17): this grid used to render as an
+                  EMPTY section when the live currency fetch failed (state
+                  stayed null and the map produced nothing). An explicit
+                  unavailable state beats a silently blank section. */}
+              {(currencies === null) ? (
+                fxStarted ? (
+                  <div className="ks mono">Fetching live currency rates…</div>
                 ) : (
-                <div className="g4">
-                  {currencies.filter((c: { error?: boolean }) => !c.error).map((c: any) => {
-                    // R9 §17: color only from a REAL change observation.
-                    const cpct = safeNum(c.changePct);
-                    const pos = cpct !== null ? cpct >= 0 : null;
-                    const col = pos === null ? 'var(--text-muted)' : pos ? 'var(--neg-fg)' : 'var(--accent)';
-                    const rate = safeNum(c.rate);
-                    return (
-                      <Kpi
-                        key={c.pair}
-                        label={c.pair}
-                        value={rate !== null ? rate.toFixed(4) : null}
-                        small
-                        hint={
-                          <>
-                            <span className="mono" style={{ color: col, fontWeight: 700 }}>
-                              {formatSignedPctSmart(cpct)}
-                              {' '}
-                              {(safeNum(c.change) !== null) ? '(' + (pos ? '+' : '') + Number(c.change).toFixed(4) + ')' : ''}
-                            </span>
-                            <div style={{ marginTop: 4 }}>{c.signal || ''}</div>
-                            <div className="mono" style={{ fontSize: 10.5, marginTop: 4 }}>
-                              {t('pulse.macro.trendLabel')}: {c.trend || '—'} · {t('pulse.macro.volLabel')}: {c.volatility || '—'}
-                            </div>
-                          </>
-                        }
-                      />
-                    );
-                  })}
-                </div>
-                )}
-              </Tile>
-            </div>
+                  /* HYD-PINS: the pre-hydration (no-JS) first byte — live
+                     FX needs the browser's fetch; the honest state, never
+                     a stranding loading promise. */
+                  <div className="ks mono">Live currency rates unavailable right now — nothing is shown rather than made-up numbers.</div>
+                )
+              ) : currencies.length === 0 || currencies.every((c: { error?: boolean }) => c.error) ? (
+                <div className="ks mono">Live currency rates unavailable right now — nothing is shown rather than made-up numbers.</div>
+              ) : (
+              <div className="g4">
+                {currencies.filter((c: { error?: boolean }) => !c.error).map((c: any) => {
+                  // R9 §17: color only from a REAL change observation.
+                  const cpct = safeNum(c.changePct);
+                  const pos = cpct !== null ? cpct >= 0 : null;
+                  const col = pos === null ? 'var(--text-muted)' : pos ? 'var(--neg-fg)' : 'var(--accent)';
+                  const rate = safeNum(c.rate);
+                  return (
+                    <Kpi
+                      key={c.pair}
+                      label={c.pair}
+                      value={rate !== null ? rate.toFixed(4) : null}
+                      small
+                      hint={
+                        <>
+                          <span className="mono" style={{ color: col, fontWeight: 700 }}>
+                            {formatSignedPctSmart(cpct)}
+                            {' '}
+                            {(safeNum(c.change) !== null) ? '(' + (pos ? '+' : '') + Number(c.change).toFixed(4) + ')' : ''}
+                          </span>
+                          <div style={{ marginTop: 4 }}>{c.signal || ''}</div>
+                          <div className="mono" style={{ fontSize: 10.5, marginTop: 4 }}>
+                            {t('pulse.macro.trendLabel')}: {c.trend || '—'} · {t('pulse.macro.volLabel')}: {c.volatility || '—'}
+                          </div>
+                        </>
+                      }
+                    />
+                  );
+                })}
+              </div>
+              )}
+            </Tile>
           )}
 
           {/* SECTORS — the merged Breadth + Rotation tab (token:
@@ -748,202 +696,29 @@ function PulsePageBody() {
             <SectorsTab breadth={breadth} breadthStatus={breadthStatus} />
           )}
 
-          {/* EVIDENCE — honest empty state until verified ledger outcomes exist. */}
+          {/* EVIDENCE — pulse-macro-deals-evidence (PR 3 of 3): the locked
+              mockup's TAB 6 — the integrity manifesto (withheld statistics
+              as —, never zero) and the 6-state freshness table with examples
+              computed from this snapshot. Replaces the empty correlation
+              card wall and its internal "ledger outcomes" jargon. */}
           {tab === 'evidence' && (
-            <div className="stack">
-              <Tile variant="alt">
-                <h2 className="serif" style={{ fontSize: 17 }}>📚 {t('pulse.evidence.title')}</h2>
-                <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.6, marginTop: 6 }}>{t('pulse.evidence.description')}</div>
-              </Tile>
-
-              {HISTORICAL_CORRELATIONS.filter((c: any) => activeLens === 'none' ? true : activeLens === 'all' || c.philosopher === LENS_LABEL[activeLens] || c.philosopher === 'All').every((c: any) => c.winRate === null && c.avgReturn === null && c.instances === null) && (
-                <Hint title="Zero Fabricated Win Rates">
-                  Statistics unavailable — no verified ledger outcomes are recorded yet, so win rate / average return / instances render as an em dash (missing data, never zero).
-                </Hint>
-              )}
-              <div className="g2">
-                {HISTORICAL_CORRELATIONS
-                  .filter((c: any) => activeLens === 'none' ? true : activeLens === 'all' || c.philosopher === LENS_LABEL[activeLens] || c.philosopher === 'All')
-                  .map((c: any) => (
-                  <Tile key={c.id} tone="sky">
-                    {c.regimeMatch && !/not established/i.test(regime.label || '') && (
-                      <div className="row" style={{ marginBottom: 6 }}><Badge tone="em">✓ {t('pulse.evidence.regimeMatch')}</Badge></div>
-                    )}
-                    <div style={{ fontSize: 13.5, fontWeight: 700, lineHeight: 1.4, marginBottom: 10 }}>{c.title}</div>
-                    <div className="g3" style={{ marginBottom: 10 }}>
-                      <Kpi small label={t('pulse.evidence.winRate')} value={c.winRate === null ? null : c.winRate + '%'} />
-                      <Kpi small label={t('pulse.evidence.avg')} value={c.avgReturn === null ? null : c.avgReturn} />
-                      <Kpi small label={t('pulse.evidence.instances')} value={c.instances === null ? null : c.instances} />
-                    </div>
-                    <div className="ks" style={{ marginBottom: 6 }}><strong>{t('pulse.evidence.conditionLabel')} </strong>{c.condition}</div>
-                    <div className="ks" style={{ marginBottom: 10 }}><strong>{t('pulse.evidence.outcomeLabel')} </strong>{c.outcome === '' ? 'Unavailable — no verified ledger outcomes yet.' : c.outcome}</div>
-                    <div className="row">
-                      <Badge tone="nt">{c.confidence === null ? 'Unavailable' : c.confidence + ' ' + t('pulse.evidence.confidenceSuffix')}</Badge>
-                      <span className="ks">{c.philosopher}</span>
-                    </div>
-                  </Tile>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* CURRENCY (legacy pane, kept mounted under Macro & Brief) — sensitivity matrix (heuristic) + the shock slider calculated from it. */}
-          {tab === 'macro' && (
-            <div className="stack">
-              <Tile variant="alt">
-                <h2 className="serif" style={{ fontSize: 17 }}>💱 {t('pulse.currency.title')}</h2>
-                <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.6, marginTop: 6 }}>{t('pulse.currency.description')}</div>
-              </Tile>
-
-              <Tile>
-                <div className="row" style={{ marginBottom: 8 }}>
-                  <h2>Currency Sensitivity Matrix</h2>
-                  <Badge tone="nt">Heuristic ±1% INR</Badge>
-                </div>
-                <ScrollRegion label="Currency sensitivity matrix">
-                  <table className="tbl" style={{ minWidth: 560 }}>
-                    <thead>
-                      <tr>
-                        <th>{t('pulse.currency.tableHeaders.sector')}</th>
-                        <th className="r">{t('pulse.currency.tableHeaders.rev')}</th>
-                        <th className="r">{t('pulse.currency.tableHeaders.cost')}</th>
-                        <th className="r pos">{t('pulse.currency.tableHeaders.inrWeak')}</th>
-                        <th className="r neg">{t('pulse.currency.tableHeaders.inrStrong')}</th>
-                        <th>{t('pulse.rotation.tableHeaders.bias')}</th>
-                        <th>{t('pulse.currency.tableHeaders.examples')}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {CURRENCY_SENSITIVITY.map((s: any) => (
-                        <tr key={s.sector}>
-                          <td><strong>{s.icon} {s.sector}</strong></td>
-                          <td className="r ks">{s.revenueExposure}</td>
-                          <td className="r ks">{s.costExposure}</td>
-                          <td className={`r ${s.inrDepreciation1pct >= 0 ? 'pos' : 'neg'}`}>{(s.inrDepreciation1pct >= 0 ? '+' : '') + s.inrDepreciation1pct.toFixed(1) + '%'}</td>
-                          <td className={`r ${s.inrAppreciation1pct >= 0 ? 'pos' : 'neg'}`}>{(s.inrAppreciation1pct >= 0 ? '+' : '') + s.inrAppreciation1pct.toFixed(1) + '%'}</td>
-                          <td><Badge tone={s.netBias === 'Neutral' ? 'nt' : 'sky'}>{s.netBias}</Badge></td>
-                          <td className="ks">{s.examples.join(' · ')}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </ScrollRegion>
-              </Tile>
-
-              <FxShockSlider matrix={CURRENCY_SENSITIVITY} baseUsdInr={fxBase} baseObservedAt={live('USD/INR')?.observedAt} />
-            </div>
-          )}
-
-          {/* DAILY BRIEF (legacy pane, kept mounted under Macro & Brief) — static reference, reframed by the lens. */}
-          {tab === 'macro' && (
-            <div className="stack">
-              <Tile variant="hero">
-                <div className="lbl">{brief.date}</div>
-                <h2 className="serif" style={{ fontSize: 18, margin: '4px 0 8px' }}>📰 {brief.headline}</h2>
-                <div className="ks">{brief.regimeLabel}</div>
-              </Tile>
-              <div className="g2">
-                {brief.sections
-                  .filter((s: any) => activeLens === 'all' || !s.philosopher || s.philosopher === LENS_LABEL[activeLens])
-                  .map((s: any, i: number) => (
-                  <Tile key={i} tone={s.philosopher === 'Hayek' ? 'pu' : s.philosopher === 'Friedman' ? 'em' : s.philosopher === 'Keynes' ? 'am' : 'sky'}>
-                    <div className="row" style={{ marginBottom: 8 }}>
-                      <h3 style={{ fontSize: 13.5 }}>{s.icon} {s.title}</h3>
-                      {s.philosopher && <Badge tone="nt">{s.philosopher}</Badge>}
-                    </div>
-                    <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.7 }}>{s.content}</div>
-                  </Tile>
-                ))}
-              </div>
-              <Tile variant="alt">
-                <div className="lbl sky" style={{ marginBottom: 6 }}>Economist Note (Static Reference)</div>
-                <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-                  Friedman lens: Money supply relative to nominal GDP matters; policy lags are long and variable. A stated principle, not a reading of today&apos;s data.
-                </div>
-              </Tile>
-              <LensReads reads={lensTakeaway(activeLens, lensContext)} lens={activeLens} />
-            </div>
-          )}
-
-          {/* Macro & Brief also carries the sovereign yield curve (the former Overview chart). */}
-          {tab === 'macro' && (
-            <YieldCurveChart quotes={yieldQuotes} nowMs={nowMs} />
+            <EvidenceTab
+              prices={prices}
+              wbMacro={wbMacro}
+              yieldQuotes={yieldQuotes}
+              nowMs={nowMs}
+              indicators={MACRO_INDICATORS_LIVE}
+              fxMatrix={CURRENCY_SENSITIVITY}
+            />
           )}
 
 
-          {/* BLOCK DEALS (the Deals tab; the legacy pane, kept mounted). */}
+          {/* BLOCK DEALS — pulse-macro-deals-evidence (PR 3 of 3): the locked
+              mockup's TAB 5 — one AS-OF stamp, KPIs that match the Overview's
+              block-deals mention exactly (the same single-snapshot payload,
+              never a second fetch), and the 7-column table. */}
           {tab === 'deals' && (
-            <div className="stack">
-              <Tile variant="alt" style={{ borderColor: 'var(--warn-border)' }}>
-                <div className="row">
-                  <h2>💎 NSE Block Deals</h2>
-                  <Badge tone="nt">As of {blocks?.timestamp ? blocks.timestamp : '—'}</Badge>
-                </div>
-                <div className="ks" style={{ marginTop: 4 }}>{t('pulse.blocks.description')}</div>
-                {/* PR-W2 (2026-12-26): the tab carries the provider's own
-                    as-of — never a "live feed" claim without a timestamp
-                    (the audit caught a Saturday rendering the live wording
-                    with no observation date). */}
-                <div className="ks mono" style={{ marginTop: 6, fontSize: 11 }}>
-                  {blocks?.timestamp
-                    ? `As of ${blocks.timestamp}`
-                    : 'As of: unavailable — no fresh provider observation; nothing is estimated.'}
-                </div>
-              </Tile>
-              <Tile>
-                <ScrollRegion label="Block and bulk deals table">
-                  <table className="tbl">
-                    <thead>
-                      <tr>
-                        <th>{t('pulse.blocks.tableHeaders.symbol')}</th>
-                        <th className="r">{t('pulse.blocks.tableHeaders.qty')}</th>
-                        <th className="r">{t('pulse.blocks.tableHeaders.price')}</th>
-                        <th className="r">{t('pulse.blocks.tableHeaders.value')}</th>
-                        <th className="r">{t('pulse.blocks.tableHeaders.change')}</th>
-                        <th>{t('pulse.blocks.tableHeaders.side')}</th>
-                        <th>{t('pulse.blocks.tableHeaders.series')}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(blocks?.deals || []).length === 0 && (
-                        <tr><td colSpan={7} className="ks" style={{ padding: '16px 12px' }}>No block deals in the latest provider observation — the table is empty rather than padded with stale rows.</td></tr>
-                      )}
-                      {(blocks?.deals || []).map((d: any, i: number) => {
-                        // R9 §17: a missing pchange renders '—' with no color
-                        // claim; a missing side renders a neutral chip — never
-                        // a manufactured green BUY.
-                        const pct = safeNum(d.changePct);
-                        const col = pct === null ? 'muted' : pct >= 0 ? 'pos' : 'neg';
-                        return (
-                          <tr key={d.symbol + '-' + i}>
-                            <td><strong>{d.symbol}</strong></td>
-                            <td className="r ks">{safeNum(d.quantity) !== null ? Number(d.quantity).toLocaleString('en-IN') : '—'}</td>
-                            <td className="r ks">{safeNum(d.price) !== null ? '₹' + Number(d.price).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</td>
-                            <td className="r" style={{ fontWeight: 700 }}>{safeNum(d.value) !== null ? '₹' + Number(d.value).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Cr' : '—'}</td>
-                            <td className={`r ${col}`} style={{ fontWeight: 800 }}>{pctOrDash(pct)}</td>
-                            <td>
-                              {d.side ? (
-                                <Badge tone={d.side === 'ACCUMULATION' ? 'em' : 'rd'}>{d.side === 'ACCUMULATION' ? 'ACCUMULATION' : 'DISTRIBUTION'}</Badge>
-                              ) : (
-                                <span className="muted ks">—</span>
-                              )}
-                            </td>
-                            <td className="ks">{d.series || ''}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </ScrollRegion>
-                {/* PR-W2: an empty payload is an honest empty state, never a
-                    silently blank grid pretending to be a live feed. */}
-                {(blocks?.deals || []).length === 0 && (
-                  <div className="hint-box ks" style={{ marginTop: 10 }}>
-                    No block-deal observation in the provider payload — nothing is estimated.
-                  </div>
-                )}
-              </Tile>
-            </div>
+            <DealsTab blocks={blocks} />
           )}
 
           {/* GLOBAL — the Cross-Asset Global Desk (token: pulse-global-sectors,

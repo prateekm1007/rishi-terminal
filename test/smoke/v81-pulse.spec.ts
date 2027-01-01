@@ -81,18 +81,44 @@ test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
 
   test("the FX shock slider calculates from the published matrix", async ({ page }) => {
     await acceptDisclaimer(page);
+    // pulse-macro-deals-evidence: the slider now renders its honest
+    // unavailable state when no USD/INR spot is observed (the locked
+    // design). A local build may have no live FX upstream — serve a
+    // live-shaped observation so the slider's MATH is the thing under
+    // test (the unavailable branch is pinned by the unit suite and the
+    // no-payload leg below). The snapshot fetch only — since PR 2
+    // (pulse-global-sectors) it is /api/prices?symbols=<parity set>, so the
+    // route matches with or without a query and reads the symbols; the tenor
+    // fetch (/api/prices?symbols=US3MTB,…) passes through untouched.
+    await page.route(/\/api\/prices(\?.*)?$/, (route) => {
+      const symbols = new URL(route.request().url()).searchParams.get("symbols") ?? "";
+      if (symbols.includes("US10Y")) return route.continue();
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          "USD/INR": { price: 93.5, changePercent24h: -0.1, status: "CACHED", source: "yahoo", observedAt: "2027-01-01T02:00:00.000Z" },
+        }),
+      });
+    });
     await page.goto("/pulse?tab=macro", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(600);
-    const slider = page.getByLabel(/USD\/INR shock|Base USD\/INR|USD\/INR level not observed/);
+    const slider = page.getByLabel("USD/INR percentage shock");
     await expect(slider).toBeVisible();
-    const it = page.locator(".card", { has: page.locator("#fx-shock") }).locator("tr", { hasText: "IT" });
+    const panel = page.locator(".pb-sim-panel");
+    // row by anchored accessible name — hasText "IT" would also match the
+    // "Benefits from …" sensitivity cells (a case-insensitive substring)
+    const it = panel.getByRole("row", { name: /^IT / });
     await expect(it).toContainText("0.00%");
     await slider.fill("5");
     // published IT sensitivity: +1.8% per 1% INR depreciation → +9.00% at +5%
     await expect(it).toContainText("+9.00%");
-    await expect(page.locator(".hint-box", { hasText: "HEURISTIC" }).first()).toBeVisible();
+    // the shocked spot is computed from the observed base (93.5 × 1.05)
+    await expect(panel).toContainText("98.1750");
+    await expect(panel.getByText("HEURISTIC").first()).toBeVisible();
     await slider.fill("-3");
-    await expect(it).toContainText("-5.40%");
+    await expect(it).toContainText("−5.40%");
+    await expect(panel).toContainText("90.6950");
   });
 
   test("the nine-field registry (QA fragment #metric-registry) lists the Pulse derived metrics — never the empty state", async ({ page }) => {

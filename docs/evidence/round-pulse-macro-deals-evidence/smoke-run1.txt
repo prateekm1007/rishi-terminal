@@ -1,0 +1,1088 @@
+[WebServer] (node:6779) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 48 tests using 1 worker
+
+(node:6793) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [verdicts/store] readVerdictsToday failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [verdicts/store] readTrackingState failed: Missing Supabase URL or service-role key environment variables
+[WebServer] Feed failed (Mint Markets): Error: HTTP 403
+[WebServer] Feed failed (CoinDesk): Error: HTTP 403
+[WebServer] Feed failed (Mint Companies): Error: HTTP 403
+[WebServer] Feed failed (Investing Forex): Error: HTTP 404
+[WebServer] Feed failed (Mint Economy): Error: HTTP 403
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓   1 test/smoke/a11y-wcag.spec.ts:38:7 › axe: / (homepage) is free of WCAG 2.2 AA violations (3.1s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [Yahoo-Bulk] Failed to fetch ADANITRANS after .NS + .BO
+[WebServer] [Yahoo-Bulk] Failed to fetch AKZOINDIA after .NS + .BO
+[WebServer] [Yahoo-Bulk] Failed to fetch ALLSEC after .NS + .BO
+[WebServer] [Yahoo-Bulk] Failed to fetch AROHAN after .NS + .BO
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] Feed failed (Investing Economy): Error: HTTP 404
+[WebServer] Feed failed (Investing Stocks): Error: HTTP 404
+  ✓   2 test/smoke/a11y-wcag.spec.ts:38:7 › axe: /stocks (stocks) is free of WCAG 2.2 AA violations (4.8s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [verdicts/store] readVerdictForSymbol failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [stockDetail/ohlcv] RELIANCE.NS 1d/1y: 1 incomplete bars dropped
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] Feed failed (Mint Markets): Error: HTTP 403
+[WebServer] Feed failed (Mint Companies): Error: HTTP 403
+[WebServer] Feed failed (CoinDesk): Error: HTTP 403
+[WebServer] Feed failed (Mint Economy): Error: HTTP 403
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] Feed failed (Investing Economy): Error: HTTP 404
+  ✓   3 test/smoke/a11y-wcag.spec.ts:38:7 › axe: /stock/RELIANCE (stock page) is free of WCAG 2.2 AA violations (3.5s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [verdicts/store] readTrackingState failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] Feed failed (Investing Stocks): Error: HTTP 404
+[WebServer] Feed failed (Investing Forex): Error: HTTP 404
+  ✓   4 test/smoke/a11y-wcag.spec.ts:38:7 › axe: /methodology (methodology) is free of WCAG 2.2 AA violations (2.1s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+  ✓   5 test/smoke/a11y-wcag.spec.ts:38:7 › axe: /lab (portfolio lab) is free of WCAG 2.2 AA violations (2.2s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+  ✓   6 test/smoke/a11y-wcag.spec.ts:38:7 › axe: /rishis (rishis roster) is free of WCAG 2.2 AA violations (2.3s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓   7 test/smoke/a11y-wcag.spec.ts:38:7 › axe: /pulse (economy plus) is free of WCAG 2.2 AA violations (2.3s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] Feed failed (Mint Companies): Error: HTTP 403
+[WebServer] Feed failed (Mint Economy): Error: HTTP 403
+[WebServer] Feed failed (Mint Markets): Error: HTTP 403
+[WebServer] Feed failed (CoinDesk): Error: HTTP 403
+[WebServer] Feed failed (Investing Forex): Error: HTTP 404
+[WebServer] Feed failed (Investing Economy): Error: HTTP 404
+[WebServer] Feed failed (Investing Stocks): Error: HTTP 404
+  ✓   8 test/smoke/hydration-pins.spec.ts:32:7 › HYD-PINS — hydrated-or-empty states on the real surfaces › /news settles to hydrated headlines or an explicit honest empty state (5.3s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓   9 test/smoke/hydration-pins.spec.ts:77:7 › HYD-PINS — hydrated-or-empty states on the real surfaces › /pulse FX settles to labelled live FX or the honest unavailable state (608ms)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+  ✓  10 test/smoke/hydration-pins.spec.ts:106:7 › HYD-PINS — hydrated-or-empty states on the real surfaces › /pulse FX resolves to the honest unavailable state when the route fails (failure-driven, never stranded) (462ms)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [Yahoo-Bulk] Failed to fetch ADANITRANS after .NS + .BO
+[WebServer] [Yahoo-Bulk] Failed to fetch AKZOINDIA after .NS + .BO
+[WebServer] [Yahoo-Bulk] Failed to fetch ALLSEC after .NS + .BO
+[WebServer] [Yahoo-Bulk] Failed to fetch AROHAN after .NS + .BO
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+  ✓  11 test/smoke/hydration-pins.spec.ts:123:7 › HYD-PINS — hydrated-or-empty states on the real surfaces › /stocks Rishi affordance: accessible name, >= 28px target, designed visible keyboard focus (1.5s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  12 test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › / renders without a client crash (991ms)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [Yahoo-Bulk] Failed to fetch ADANITRANS after .NS + .BO
+[WebServer] [Yahoo-Bulk] Failed to fetch AKZOINDIA after .NS + .BO
+[WebServer] [Yahoo-Bulk] Failed to fetch ALLSEC after .NS + .BO
+[WebServer] [Yahoo-Bulk] Failed to fetch AROHAN after .NS + .BO
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+  ✓  13 test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /stocks renders without a client crash (1.0s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] ⨯ Error: Your project's URL and Key are required to create a Supabase client!
+[WebServer] 
+[WebServer] Check your Supabase project's API settings to find these values
+[WebServer] 
+[WebServer] https://supabase.com/dashboard/project/_/settings/api
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_0a99qyn200tjs._.js:19:25
+[WebServer]     at u (/home/z/work/pulse-macro/.next/server/chunks/_0a99qyn200tjs._.js:23:6033)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_0a99qyn200tjs._.js:23:6297
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_02kgwytjfb7ix._.js:1:10485
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+  ✓  14 test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /crypto renders without a client crash (915ms)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+  ✓  15 test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /forex renders without a client crash (915ms)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+  ✓  16 test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /forex/rishis renders without a client crash (996ms)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] ⨯ Error: Your project's URL and Key are required to create a Supabase client!
+[WebServer] 
+[WebServer] Check your Supabase project's API settings to find these values
+[WebServer] 
+[WebServer] https://supabase.com/dashboard/project/_/settings/api
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_0a99qyn200tjs._.js:19:25
+[WebServer]     at u (/home/z/work/pulse-macro/.next/server/chunks/_0a99qyn200tjs._.js:23:6033)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_0a99qyn200tjs._.js:23:6297
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_02kgwytjfb7ix._.js:1:10485
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+  ✓  17 test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /commodities renders without a client crash (936ms)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [Yahoo-Bulk] Failed to fetch TATACAP_CORP after .NS + .BO
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+  ✓  18 test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /bonds renders without a client crash (1.0s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  19 test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /pulse renders without a client crash (1.1s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+  ✓  20 test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /news renders without a client crash (1.0s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+  ✓  21 test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /rishis renders without a client crash (952ms)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+  ✓  22 test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /alerts renders without a client crash (912ms)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+  ✓  23 test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /methodology renders without a client crash (906ms)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+  ✓  24 test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /pricing renders without a client crash (1.0s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+  ✓  25 test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /privacy renders without a client crash (934ms)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+  ✓  26 test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /terms renders without a client crash (961ms)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+  ✓  27 test/smoke/pr-u-tab-coverage.spec.ts:41:9 › PR-U — every addressable tab opens (empty/partial states) › /auth/signin renders without a client crash (932ms)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+  ✓  28 test/smoke/pr-u-tab-coverage.spec.ts:52:7 › PR-U — every addressable tab opens (empty/partial states) › Compare with a single verdict-less stock (TCS) renders honestly (2.7s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+  ✓  29 test/smoke/pr-u-tab-coverage.spec.ts:74:7 › PR-U — every addressable tab opens (empty/partial states) › Watchlist tab renders with an empty list (no fabricated conviction) (1.4s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+  ✓  30 test/smoke/pr-u-tab-coverage.spec.ts:88:7 › PR-U — every addressable tab opens (empty/partial states) › Portfolio (Overview) tab renders with no holdings (1.4s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+  ✓  31 test/smoke/pr-u-tab-coverage.spec.ts:102:7 › PR-U — every addressable tab opens (empty/partial states) › Economy Plus (pulse macro tab) renders (927ms)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [verdicts/store] readVerdictForSymbol failed: Missing Supabase URL or service-role key environment variables
+  ✓  32 test/smoke/ssr-content.spec.ts:52:5 › stock page serves the content sections in the raw SSR HTML — and NO verdict section on seed data (P0-1) (68ms)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [verdicts/store] readVerdictForSymbol failed: Missing Supabase URL or service-role key environment variables
+  ✓  33 test/smoke/ssr-content.spec.ts:67:5 › Y4 null-not-zero holds in the SSR HTML of a bank page (positive + negative control) (37ms)
+  ✘  34 test/smoke/ssr-content.spec.ts:94:5 › HYD-PINS: /pulse first byte carries the honest FX state, never a stranding fetch promise (19ms)
+(node:7398) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  35 test/smoke/ssr-content.spec.ts:117:5 › round 54: /news first byte carries 'No headlines yet' — never a stranding skeleton (36ms)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  36 test/smoke/v81-pulse.spec.ts:28:9 › v8.1 Economy Plus — nine tabs on the bento layer › ?tab=overview renders without a client error (1.1s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  37 test/smoke/v81-pulse.spec.ts:28:9 › v8.1 Economy Plus — nine tabs on the bento layer › ?tab=global renders without a client error (1.0s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  38 test/smoke/v81-pulse.spec.ts:28:9 › v8.1 Economy Plus — nine tabs on the bento layer › ?tab=sectors renders without a client error (1.2s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  39 test/smoke/v81-pulse.spec.ts:28:9 › v8.1 Economy Plus — nine tabs on the bento layer › ?tab=macro renders without a client error (1.1s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  40 test/smoke/v81-pulse.spec.ts:28:9 › v8.1 Economy Plus — nine tabs on the bento layer › ?tab=deals renders without a client error (1.2s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  41 test/smoke/v81-pulse.spec.ts:28:9 › v8.1 Economy Plus — nine tabs on the bento layer › ?tab=evidence renders without a client error (1.1s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [NSE] BANDHANBNK: HTTP 403
+[WebServer] [Yahoo] BANDHANBNK: HTTP 401
+  ✘  42 test/smoke/v81-pulse.spec.ts:41:7 › v8.1 Economy Plus — nine tabs on the bento layer › the shared Economist Lens reframes the takeaways (5.8s)
+(node:7697) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+  ✓  43 test/smoke/v81-pulse.spec.ts:59:7 › v8.1 Economy Plus — nine tabs on the bento layer › the rotation board is labelled SIMULATED or honestly unavailable — never a bare RRG (1.4s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+  ✘  44 test/smoke/v81-pulse.spec.ts:74:7 › v8.1 Economy Plus — nine tabs on the bento layer › the FX shock slider calculates from the published matrix (6.8s)
+(node:7795) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  45 test/smoke/v81-pulse.spec.ts:111:7 › v8.1 Economy Plus — nine tabs on the bento layer › the nine-field registry (QA fragment #metric-registry) lists the Pulse derived metrics — never the empty state (1.4s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  46 test/smoke/v81-pulse.spec.ts:128:7 › v8.1 Economy Plus — nine tabs on the bento layer › with a live-shaped breadth payload the mood readout still passes axe WCAG 2.2 AA (4.0s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  47 test/smoke/v81-pulse.spec.ts:143:7 › v8.1 Economy Plus — nine tabs on the bento layer › the yield curve and breadth never render a fabricated point without a payload (2.4s)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-macro/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-macro/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-macro/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  48 test/smoke/v81-pulse.spec.ts:160:7 › v8.1 Economy Plus — 390 px composition › no page-level horizontal overflow on any tab (4.1s)
+
+
+  1) test/smoke/ssr-content.spec.ts:94:5 › HYD-PINS: /pulse first byte carries the honest FX state, never a stranding fetch promise 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Live currency rates unavailable right now"
+    Received string:    "<!DOCTYPE html><html lang=\"en\" data-scroll-behavior=\"smooth\" data-theme=\"emerald-light\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/1yabgw__h_4uu.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/26-jiqmvl9-u6.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/static/chunks/0g19wlm5t9e6-.js\"/><script src=\"/_next/static/chunks/31r1mlm7oxtix.js\" async=\"\"></script><script src=\"/_next/static/chunks/0gq-zyl43cq_b.js\" async=\"\"></script><script src=\"/_next/static/chunks/39xc3kqm9a637.js\" async=\"\"></script><script src=\"/_next/static/chunks/turbopack-2lihmh2pdnr2x.js\" async=\"\"></script><script src=\"/_next/static/chunks/1f8jszeyx-2rn.js\" async=\"\"></script><script src=\"/_next/static/chunks/3h77rr58wp2ob.js\" async=\"\"></script><script src=\"/_next/static/chunks/0s2ewiagn0dev.js\" async=\"\"></script><script src=\"/_next/static/chunks/2vay9lx7ossi-.js\" async=\"\"></script><script src=\"/_next/static/chunks/1tfht7ukp4zkw.js\" async=\"\"></script><script src=\"/_next/static/chunks/2894ps-6aw95a.js\" async=\"\"></script><script src=\"/_next/static/chunks/3_jpgovlee3y0.js\" async=\"\"></script><title>Market Pulse — India macro dashboard | Rishi Terminal</title><meta name=\"description\" content=\"CPI, WPI, repo rate, G-Sec yields, GDP and money supply with regime analysis. Macro data is reference-labelled with per-row as-of dates.\"/><link rel=\"manifest\" href=\"/manifest.webmanifest\"/><link rel=\"canonical\" href=\"https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/pulse\"/><meta property=\"og:title\" content=\"Market Pulse — India macro dashboard | Rishi Terminal\"/><meta property=\"og:description\" content=\"CPI, WPI, repo rate, G-Sec yields, GDP and money supply with regime analysis. Macro data is reference-labelled with per-row as-of dates.\"/><meta property=\"og:url\" content=\"https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/pulse\"/><meta property=\"og:site_name\" content=\"Rishi Terminal\"/><meta property=\"og:type\" content=\"website\"/><meta name=\"twitter:card\" content=\"summary\"/><meta name=\"twitter:title\" content=\"Market Pulse — India macro dashboard | Rishi Terminal\"/><meta name=\"twitter:description\" content=\"CPI, WPI, repo rate, G-Sec yields, GDP and money supply with regime analysis. Macro data is reference-labelled with per-row as-of dates.\"/><link rel=\"icon\" href=\"/favicon.ico?favicon.2vob68tjqpejf.ico\" sizes=\"256x256\" type=\"image/x-icon\"/><link rel=\"icon\" href=\"/favicon.ico\"/><link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\"/><script src=\"/_next/static/chunks/0cz1d0mv5g_q7.js\" noModule=\"\"></script></head><body style=\"margin:0;padding:0;overflow-x:hidden\"><div hidden=\"\"><!--$--><!--/$--></div><script>(function(){try{var k=\"rishi.theme\";var allowed=[\"emerald-light\",\"emerald-dark\",\"saffron-light\",\"saffron-dark\"];var t=localStorage.getItem(k);if(allowed.indexOf(t)<0)t=\"emerald-light\";document.documentElement.setAttribute(\"data-theme\",t);}catch(e){document.documentElement.setAttribute(\"data-theme\",\"emerald-light\");}})();</script><div class=\"v3-shell v81\" style=\"min-height:100vh;display:flex;flex-direction:column\"><header class=\"shell-header\" data-shell-chrome=\"true\"><div class=\"shell-row2 shell-ticker\" data-ticker-strip=\"true\"><div class=\"shell-ticker-badge flex-shrink-0 whitespace-nowrap\" data-ticker-status=\"true\"><span class=\"status-badge status-badge--dashed status-badge--delayed\" data-badge-axis=\"observation\" data-badge-kind=\"DELAYED\"><span aria-hidden=\"true\">◐</span><span>DELAYED</span></span><span class=\"shell-ticker-label whitespace-nowrap\" data-ticker-label=\"true\">CONNECTING…</span></div><div class=\"scroll-fade-wrap shell-ticker-track\" data-scroll-fade=\"ticker\"><div class=\"scroll-fade-track\" data-ticker-track=\"true\" tabindex=\"0\" role=\"region\" aria-label=\"Market ticker\"><div class=\"shell-ticker-marquee\"><span class=\"shell-ticker-item\" data-ticker-symbol=\"NIFTY50\"><span class=\"shell-ticker-sym\">NIFTY 50</span><span class=\"shell-ticker-val\">—</span><span class=\"shell-ticker-chg\">—</span><span class=\"shell-ticker-attr\">connecting to sources…</span></span><span class=\"shell-ticker-item\" data-ticker-symbol=\"SENSEX\"><span class=\"shell-ticker-sym\">SENSEX</span><span class=\"shell-ticker-val\">—</span><span class=\"shell-ticker-chg\">—</span><span class=\"shell-ticker-attr\">connecting to sources…</span></span><span class=\"shell-ticker-item\" data-ticker-symbol=\"BANK_NIFTY\"><span class=\"shell-ticker-sym\">BANK NIFTY</span><span class=\"shell-ticker-val\">—</span><span class=\"shell-ticker-chg\">—</span><span class=\"shell-ticker-attr\">connecting to sources…</span></span><span class=\"shell-ticker-item\" data-ticker-symbol=\"SPX\"><span class=\"shell-ticker-sym\">SPX</span><span class=\"shell-ticker-val\">—</span><span class=\"shell-ticker-chg\">—</span><span class=\"shell-ticker-attr\">connecting to sources…</span></span><span class=\"shell-ticker-item\" data-ticker-symbol=\"DJI\"><span class=\"shell-ticker-sym\">DJI</span><span class=\"shell-ticker-val\">—</span><span class=\"shell-ticker-chg\">—</span><span class=\"shell-ticker-attr\">connecting to sources…</span></span><span class=\"shell-ticker-item\" data-ticker-symbol=\"IXIC\"><span class=\"shell-ticker-sym\">IXIC</span><span class=\"shell-ticker-val\">—</span><span class=\"shell-ticker-chg\">—</span><span class=\"shell-ticker-attr\">connecting to sources…</span></span><span class=\"shell-ticker-item\" data-ticker-symbol=\"DAX\"><span class=\"shell-ticker-sym\">DAX</span><span class=\"shell-ticker-val\">—</span><span class=\"shell-ticker-chg\">—</span><span class=\"shell-ticker-attr\">connecting to sources…</span></span><span class=\"shell-ticker-item\" data-ticker-symbol=\"FTSE\"><span class=\"shell-ticker-sym\">FTSE</span><span class=\"shell-ticker-val\">—</span><span class=\"shell-ticker-chg\">—</span><span class=\"shell-ticker-attr\">connecting to sources…</span></span><span class=\"shell-ticker-item\" data-ticker-symbol=\"HSI\"><span class=\"shell-ticker-sym\">HSI</span><span class=\"shell-ticker-val\">—</span><span class=\"shell-ticker-chg\">—</span><span class=\"shell-ticker-attr\">connecting to sources…</span></span><span class=\"shell-ticker-item\" data-ticker-symbol=\"BTC\"><span class=\"shell-ticker-sym\">BTC</span><span class=\"shell-ticker-val\">—</span><span class=\"shell-ticker-chg\">—</span><span class=\"shell-ticker-attr\">connecting to sources…</span></span><span class=\"shell-ticker-item\" data-ticker-symbol=\"ETH\"><span class=\"shell-ticker-sym\">ETH</span><span class=\"shell-ticker-val\">—</span><span class=\"shell-ticker-chg\">—</span><span class=\"shell-ticker-attr\">connecting to sources…</span></span><span class=\"shell-ticker-item\" data-ticker-symbol=\"GOLD\"><span class=\"shell-ticker-sym\">GOLD</span><span class=\"shell-ticker-val\">—</span><span class=\"shell-ticker-chg\">—</span><span class=\"shell-ticker-attr\">connecting to sources…</span></span><span class=\"shell-ticker-item\" data-ticker-symbol=\"SILVER\"><span class=\"shell-ticker-sym\">SILVER</span><span class=\"shell-ticker-val\">—</span><span class=\"shell-ticker-chg\">—</span><span class=\"shell-ticker-attr\">connecting to sources…</span></span><span class=\"shell-ticker-item\" data-ticker-symbol=\"WTI\"><span class=\"shell-ticker-sym\">WTI</span><span class=\"shell-ticker-val\">—</span><span class=\"shell-ticker-chg\">—</span><span class=\"shell-ticker-attr\">connecting to sources…</span></span><span class=\"shell-ticker-item\" data-ticker-symbol=\"SOL\"><span class=\"shell-ticker-sym\">SOL</span><span class=\"shell-ticker-val\">—</span><span class=\"shell-ticker-chg\">—</span><span class=\"shell-ticker-attr\">connecting to sources…</span></span></div></div></div></div><div class=\"shell-row1 v81-topbar\"><button type=\"button\" class=\"hamburger-btn\" aria-label=\"Open navigation\" aria-expanded=\"false\">☰</button><a class=\"shell-brand\" aria-label=\"Rishi Terminal home\" href=\"/\"><span class=\"shell-brand-mark\" aria-hidden=\"true\">R</span><span>Rishi Terminal</span></a><nav class=\"shell-nav\" aria-label=\"Primary\"><a href=\"/\">Today</a><a aria-current=\"page\" href=\"/pulse\">Markets</a><a href=\"/stocks\">Stocks</a><a href=\"/commodities\">Commodities</a><a href=\"/bonds\">Bonds</a><a href=\"/lab\">Portfolio Lab</a><a href=\"/news\">News</a><a href=\"/alerts\">Alerts</a><a href=\"/rishis\">Rishis</a></nav><div class=\"shell-actions\"><div class=\"shell-search\"><!--$!--><template data-dgst=\"\"></template><div style=\"position:relative;width:100%;max-width:560px\"><div style=\"display:flex;align-items:center;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:12px;padding:0 14px;gap:10px;box-sizing:border-box\" aria-hidden=\"true\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#64748B\" stroke-width=\"2\" style=\"flex-shrink:0\"><circle cx=\"11\" cy=\"11\" r=\"8\"></circle><line x1=\"21\" y1=\"21\" x2=\"16.65\" y2=\"16.65\"></line></svg><input disabled=\"\" tabindex=\"-1\" aria-hidden=\"true\" style=\"flex:1;background:transparent;border:none;outline:none;color:var(--text-primary);font-size:13px;font-family:monospace;padding:10px 0;letter-spacing:0.3px\" autoComplete=\"off\" spellCheck=\"false\"/><span style=\"font-size:10px;color:var(--text-secondary);font-family:monospace;background:var(--bg-elevated);padding:2px 6px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);flex-shrink:0\">/</span></div></div><!--/$--></div><div class=\"shell-lang\" style=\"position:relative;font-family:Inter, sans-serif\"><button type=\"button\" aria-label=\"Language: English\" aria-expanded=\"false\" style=\"display:flex;align-items:center;gap:4px;padding:6px 8px;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:8px;color:var(--text-primary);font-size:12px;font-weight:700;cursor:pointer;min-width:52px\"><span>EN</span><span aria-hidden=\"true\" style=\"font-size:9px\">▼</span></button></div><div class=\"theme-toggle-group\" style=\"display:flex;gap:6px;flex-shrink:0\"><button type=\"button\" class=\"theme-toggle\" aria-label=\"Switch to dark mode\">Dark</button><button type=\"button\" class=\"theme-toggle\" aria-label=\"Switch to Saffron preset\">Emerald</button></div><button type=\"button\" class=\"ctrl-btn\" aria-haspopup=\"dialog\" data-shell-ask=\"true\">Ask Rishi</button><div class=\"shell-account\" data-shell-account=\"true\"><button type=\"button\" class=\"ctrl-btn\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-label=\"Account and access\" data-shell-account-toggle=\"true\">Account ▾</button></div></div></div><div class=\"shell-crumb\" data-shell-crumb=\"true\"><div><a href=\"/\">Rishi Terminal</a><span aria-hidden=\"true\"> / </span><strong>Markets</strong></div></div><!--$!--><template data-dgst=\"\"></template><!--/$--></header><main class=\"shell-main\"><div class=\"page-bg pulse-broadsheet\"><!--$!--><template data-dgst=\"\"></template><!--/$--><div class=\"wrap\"><div class=\"stack\"><div class=\"row\" style=\"align-items:flex-start\"><div style=\"min-width:0;flex:1 1 360px\"><div class=\"row\" style=\"gap:7px;justify-content:flex-start\"><h1 class=\"serif\" style=\"font-size:22px;margin:0;line-height:1.2\">🌐 <!-- -->Market Pulse</h1><span class=\"badge b-nt\">MOOD UNAVAILABLE</span></div><span class=\"page-title-note\">· Macro indicators: editorial reference; reserves / current account / 10Y G-Sec overlay live World Bank + FRED stored observations (— until stored) — as-of shown per row</span><p class=\"ks\" style=\"margin:4px 0 0\">Macro Intelligence · Philosopher Council · Regime Analysis</p></div><section class=\"card\" style=\"min-width:190px;text-align:right;flex-shrink:0\"><div class=\"lbl\">MARKET MOOD</div><div class=\"mono muted\" style=\"font-size:26px;font-weight:800;line-height:1.1\">—</div><div class=\"ks\" style=\"margin-top:4px\">— UNAVAILABLE</div></section></div><section class=\"card alt\" style=\"border-left:3px solid var(--text-muted);padding:10px 14px\"><div style=\"font-size:12.5px;color:var(--text-muted)\">⚡ <!-- -->Market mood unavailable — NSE advances/declines are not observed.</div></section><section class=\"card\"><div class=\"row\" style=\"align-items:flex-start\"><div style=\"min-width:0;flex:1\"><div class=\"lbl\">CURRENT MACRO REGIME</div><div class=\"serif\" style=\"font-size:18px;color:var(--accent);letter-spacing:2px;font-weight:700;margin-top:4px\">Regime not established — macro inputs unsourced</div><div style=\"margin-top:6px;font-size:12px;color:var(--text-muted)\">Macro Regime: <!-- -->Regime not established — macro inputs unsourced</div><div style=\"font-size:12px;color:var(--text-secondary);margin-top:6px\">Policy rate · CPI · WPI · GDP all awaiting a datable source</div><div style=\"font-size:12.5px;color:var(--text-secondary);line-height:1.6;margin-top:6px\">No regime call is made. The inputs this view needs — policy rate, CPI, WPI and GDP — have no licensed, datable source wired yet. Sector implications and regime-fit scores that depended on the old view are withheld until the inputs are sourced.</div><div style=\"font-size:11px;color:var(--text-muted);margin-top:4px\">Historical Analog<!-- -->: <!-- -->None — no live regime to anchor<!-- --> (<!-- -->—<!-- -->)</div></div><div style=\"text-align:right;flex-shrink:0\"><div class=\"lbl\">CONSENSUS SCORE</div><div class=\"mono\" style=\"margin-top:4px;font-size:16px;font-weight:800;color:var(--info-cyan)\">— UNAVAILABLE</div><div style=\"margin-top:6px;font-size:12px;color:var(--text-secondary)\">Council Consensus withheld while the macro regime is not established</div></div></div><div style=\"margin-top:14px;font-size:13px;color:var(--text-secondary);line-height:1.7\">Council regime read withheld while the macro regime is not established — no consensus score is shown rather than a partial one.</div></section><div class=\"stack\" style=\"gap:8px\"><div style=\"display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap\"><div class=\"v81 seg\" role=\"radiogroup\" aria-label=\"Economist lens\" data-lens=\"none\"><button type=\"button\" role=\"radio\" aria-checked=\"true\" class=\"active\" data-lens-key=\"none\">None</button><button type=\"button\" role=\"radio\" aria-checked=\"false\" class=\"\" data-lens-key=\"all\">All</button><button type=\"button\" role=\"radio\" aria-checked=\"false\" class=\"\" data-lens-key=\"hayek\">Hayek</button><button type=\"button\" role=\"radio\" aria-checked=\"false\" class=\"\" data-lens-key=\"friedman\">Friedman</button><button type=\"button\" role=\"radio\" aria-checked=\"false\" class=\"\" data-lens-key=\"keynes\">Keynes</button></div><span class=\"v81 badge b-pu\" data-lens-simulated=\"true\">Simulated</span></div></div></div><div class=\"stack\" style=\"margin-top:14px\"><section class=\"pb-overview\" aria-label=\"Market Pulse overview\"><div class=\"pb-dateline\"><span class=\"pb-mono\">Market Pulse · Overview</span><span class=\"pb-tag pb-tag-cached\">Single Snapshot</span><span class=\"pb-mute\">Default landing route: /pulse always opens Overview</span></div><h2 class=\"pb-headline\">No sector snapshot is available yet — figures stay withheld until an observation lands.</h2><p class=\"pb-deck\">No index observation in the current payload — figures render as observations land and nothing is estimated.</p><div class=\"pb-tape\"><div class=\"pb-tape-item\"><p class=\"pb-tape-name\">NIFTY 50</p><p class=\"pb-tape-price\">—</p><p class=\"pb-tape-chg pb-mute\">—</p><p class=\"pb-tape-asof\">—</p></div><div class=\"pb-tape-item\"><p class=\"pb-tape-name\">SENSEX</p><p class=\"pb-tape-price\">—</p><p class=\"pb-tape-chg pb-mute\">—</p><p class=\"pb-tape-asof\">—</p></div><div class=\"pb-tape-item\"><p class=\"pb-tape-name\">S&amp;P 500</p><p class=\"pb-tape-price\">—</p><p class=\"pb-tape-chg pb-mute\">—</p><p class=\"pb-tape-asof\">—</p></div><div class=\"pb-tape-item\"><p class=\"pb-tape-name\">USD/INR</p><p class=\"pb-tape-price\">—</p><p class=\"pb-tape-chg pb-mute\">—</p><p class=\"pb-tape-asof\">—</p></div><div class=\"pb-tape-item\"><p class=\"pb-tape-name\">GOLD</p><p class=\"pb-tape-price\">—</p><p class=\"pb-tape-chg pb-mute\">—</p><p class=\"pb-tape-asof\">—</p></div><div class=\"pb-tape-item\"><p class=\"pb-tape-name\">BTC</p><p class=\"pb-tape-price\">—</p><p class=\"pb-tape-chg pb-mute\">—</p><p class=\"pb-tape-asof\">—</p></div></div><div class=\"pb-split\"><div class=\"pb-rule-top\"><h3 class=\"pb-h3\">What moved the tape, and what stays withheld</h3><p class=\"pb-p\">No sector move is observed in the current payload — nothing is estimated.<!-- --> <!-- -->Figures render as observations land; monthly macro regime and forward-return statistics stay honestly withheld until datable sources land.</p><div class=\"pb-cols-3\" style=\"margin-top:18px;padding-top:14px;border-top:1px solid var(--pb-hair)\"><div><h3 class=\"pb-h3\">Global divergence</h3><p class=\"pb-p\">The S&amp;P 500 day change is not observed right now.<!-- --> <a class=\"pb-jump\" href=\"/pulse?tab=global\">Open Global →</a></p></div><div><h3 class=\"pb-h3\">Commodities &amp; crypto</h3><p class=\"pb-p\">Gold day change not observed.<!-- --> <!-- -->WTI day change not observed.<!-- --> <a class=\"pb-jump\" href=\"/pulse?tab=global\">World markets →</a></p></div><div><h3 class=\"pb-h3\">Big money moves</h3><p class=\"pb-p\">Block-deal count not observed yet.<!-- --> <a class=\"pb-jump\" href=\"/pulse?tab=deals\">Block Deals →</a></p></div></div></div><aside class=\"pb-side\"><h3 class=\"pb-h3\">Nifty 50 breadth &amp; mood</h3><p class=\"pb-p\">No advance/decline observation in the current payload — nothing is estimated. The A/D ratio and advance share render when constituent counts land.</p><p class=\"pb-p\" style=\"margin-top:14px;padding-top:12px;border-top:1px solid var(--pb-hair)\"><strong>Market Mood: <!-- -->—</strong><br/>Sectors: <span class=\"pb-up pb-mono\">0<!-- --> up</span> ·<!-- --> <span class=\"pb-down pb-mono\">0<!-- --> down</span> (NIFTY 50 excluded as benchmark, never counted as a sector).<br/><a class=\"pb-jump\" style=\"margin-top:6px\" href=\"/pulse?tab=sectors\">See sector rotation →</a></p></aside></div><section class=\"pb-sec-rule-hair\"><p class=\"pb-fig-title\">NSE sector snapshot — no observation in the current payload</p><p class=\"pb-p\">No sector observation in the current payload — nothing is estimated. The chart renders when the breadth payload carries sector rows.</p></section><details class=\"pb-lenses\"><summary><span>How 3 economic lenses read this tape</span><span class=\"pb-mono\" style=\"font-size:12px;color:var(--pb-accent-text)\">Expand · Simulated personas</span></summary><div class=\"pb-lenses-grid\"><div class=\"sb-callout\" style=\"font-size:12.5px\">Lens off — the figures on this tab are shown as observed, without a framing.</div></div></details></section></div><div class=\"ks mono\" style=\"text-align:center;font-size:10px;letter-spacing:1px;margin-top:40px;padding-top:20px;border-top:1px solid var(--border-subtle)\">NOT INVESTMENT ADVICE · EDUCATIONAL SIMULATION · RISHI TERMINAL</div></div></div><!--$--><!--/$--><div style=\"border-top:1px solid rgba(212,175,55,0.2);background:var(--bg-elevated);padding:8px 24px;text-align:center;font-size:10px;color:var(--text-secondary);line-height:1.5;font-family:monospace\"><span style=\"color:var(--accent);font-weight:700\">⚠️ NOT INVESTMENT ADVICE</span> · <!-- -->Educational research tool only. <!-- -->Macro indicators: reference series — as-of dates shown per row; FX and World Bank figures labelled where shown.<!-- --> · <!-- -->Past performance ≠ future results.<!-- --> · <!-- -->Consult a SEBI-registered advisor before investing.<!-- --> · <button style=\"background:none;border:none;color:var(--accent);font-size:10px;font-family:monospace;cursor:pointer;padding:0;text-decoration:underline\">Full Disclaimer</button></div></main></div><script id=\"_R_\">(globalThis[\"TURBOPACK\"] || (globalThis[\"TURBOPACK\"] = [])).push({\"otherChunks\":[\"static/chunks/0g19wlm5t9e6-.js\",\"static/chunks/31r1mlm7oxtix.js\",\"static/chunks/0gq-zyl43cq_b.js\",\"static/chunks/39xc3kqm9a637.js\"],\"runtimeModuleIds\":[94553]});</script><script src=\"/_next/static/chunks/0g19wlm5t9e6-.js\" async=\"\"></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,\"1:\\\"$Sreact.fragment\\\"\\n4:\\\"/_next/static/chunks/1f8jszeyx-2rn.js\\\"\\n5:\\\"/_next/static/chunks/3h77rr58wp2ob.js\\\"\\n6:\\\"/_next/static/chunks/0s2ewiagn0dev.js\\\"\\n7:\\\"NamespaceProvider\\\"\\n8:I[50362,[\\\"$4\\\",\\\"$5\\\",\\\"$6\\\"],\\\"$7\\\"]\\n9:I[39756,[\\\"$4\\\",\\\"$5\\\"],\\\"default\\\"]\\na:I[37457,[\\\"$4\\\",\\\"$5\\\"],\\\"default\\\"]\\nc:I[47257,[\\\"$4\\\",\\\"$5\\\"],\\\"ClientPageRoot\\\"]\\nd:\\\"/_next/static/chunks/2vay9lx7ossi-.js\\\"\\ne:\\\"/_next/static/chunks/1tfht7ukp4zkw.js\\\"\\nf:I[27510,[\\\"$4\\\",\\\"$5\\\",\\\"$6\\\",\\\"$d\\\",\\\"$e\\\"],\\\"default\\\"]\\n12:I[97367,[\\\"$4\\\",\\\"$5\\\"],\\\"OutletBoundary\\\"]\\n13:\\\"$Sreact.suspense\\\"\\n15:\\\"ViewportBoundary\\\"\\n16:I[97367,[\\\"$4\\\",\\\"$5\\\"],\\\"$15\\\"]\\n18:\\\"MetadataBoundary\\\"\\n19:I[97367,[\\\"$4\\\",\\\"$5\\\"],\\\"$18\\\"]\\n1b:\\\"/_next/static/chunks/2894ps-6aw95a.js\\\"\\n1c:I[53348,[\\\"$4\\\",\\\"$5\\\",\\\"$1b\\\"],\\\"default\\\"]\\n:HL[\\\"/_next/static/chunks/1yabgw__h_4uu.css\\\",\\\"style\\\"]\\n:HL[\\\"/_next/static/chunks/26-jiqmvl9-u6.css\\\",\\\"style\\\"]\\nb:[[\\\"children\\\",{\\\"s\\\":\\\"__PAGE__\\\",\\\"h\\\":512,\\\"d\\\":{\\\"r\\\":[\\\"$\\\",\\\"$1\\\",\\\"c\\\",{\\\"children\\\":[[\\\"$\\\",\\\"$Lc\\\",null,{\\\"Component\\\":\\\"$f\\\",\\\"serverProvidedParams\\\":{\\\"searchParams\\\":{},\\\"params\\\":{},\\\"promises\\\":[\\\"$@10\\\",\\\"$@11\\\"]}}],[[\\\"$\\\",\\\"script\\\",\\\"script-0\\\",{\\\"src\\\":\\\"/_next/static/chunks/2vay9lx7ossi-.js\\\",\\\"async\\\":true,\\\"nonce\\\":\\\"$undefined\\\"}],[\\\"$\\\",\\\"script\\\",\\\"script-1\\\",{\\\"src\\\":\\\"/_next/static/chunks/1tfht7ukp4zkw.js\\\",\\\"async\\\":true,\\\"nonce\\\":\\\"$undefined\\\"}]],[\\\"$\\\",\\\"$L12\\\",null,{\\\"children\\\":[\\\"$\\\",\\\"$13\\\",null,{\\\"name\\\":\\\"Next.MetadataOutlet\\\",\\\"children\\\":\\\"$@14\\\"}]}]]}],\\\"p\\\":false,\\\"v\\\":null}}]]\\n\"])</script><script>self.__next_f.push([1,\"3:[[\\\"children\\\",{\\\"s\\\":\\\"pulse\\\",\\\"h\\\":512,\\\"d\\\":{\\\"r\\\":[\\\"$\\\",\\\"$1\\\",\\\"c\\\",{\\\"children\\\":[[[\\\"$\\\",\\\"link\\\",\\\"0\\\",{\\\"rel\\\":\\\"stylesheet\\\",\\\"href\\\":\\\"/_next/static/chunks/26-jiqmvl9-u6.css\\\",\\\"precedence\\\":\\\"next\\\",\\\"crossOrigin\\\":\\\"$undefined\\\",\\\"nonce\\\":\\\"$undefined\\\"}],[\\\"$\\\",\\\"script\\\",\\\"script-0\\\",{\\\"src\\\":\\\"/_next/static/chunks/0s2ewiagn0dev.js\\\",\\\"async\\\":true,\\\"nonce\\\":\\\"$undefined\\\"}]],[\\\"$\\\",\\\"$L8\\\",null,{\\\"ns\\\":{\\\"pulse\\\":{\\\"title\\\":\\\"Market Pulse\\\",\\\"subtitle\\\":\\\"Macro Intelligence · Philosopher Council · Regime Analysis\\\",\\\"backToDashboard\\\":\\\"Dashboard\\\",\\\"marketMood\\\":\\\"MARKET MOOD\\\",\\\"scoreLabel\\\":\\\"Score\\\",\\\"currentMacroRegime\\\":\\\"CURRENT MACRO REGIME\\\",\\\"consensusScore\\\":\\\"CONSENSUS SCORE\\\",\\\"disagreementIndex\\\":\\\"Disagreement Index\\\",\\\"councilRegimeRead\\\":\\\"Council regime read:\\\",\\\"lensLabel\\\":\\\"LENS:\\\",\\\"lensAll\\\":\\\"All\\\",\\\"lensHayek\\\":\\\"Hayek\\\",\\\"lensFriedman\\\":\\\"Friedman\\\",\\\"lensKeynes\\\":\\\"Keynes\\\",\\\"tabs\\\":{\\\"overview\\\":\\\"Overview\\\",\\\"global\\\":\\\"Global\\\",\\\"sectors\\\":\\\"Sectors\\\",\\\"macro\\\":\\\"Macro \\u0026 Brief\\\",\\\"deals\\\":\\\"Block Deals\\\",\\\"evidence\\\":\\\"Evidence\\\",\\\"rotation\\\":\\\"Sector Rotation\\\",\\\"currency\\\":\\\"Currency\\\",\\\"brief\\\":\\\"Daily Brief\\\",\\\"breadth\\\":\\\"Breadth\\\",\\\"blocks\\\":\\\"Block Deals\\\"},\\\"overview\\\":{\\\"sectorSnapshot\\\":\\\"SECTOR SNAPSHOT (NSE INDICES)\\\",\\\"breadthLabel\\\":\\\"Breadth (A/D)\\\",\\\"blockDealsLabel\\\":\\\"Block Deals\\\",\\\"upSuffix\\\":\\\"up\\\",\\\"downSuffix\\\":\\\"down\\\",\\\"lastLabel\\\":\\\"Last\\\"},\\\"macro\\\":{\\\"historicalAnalog\\\":\\\"Historical Analog\\\",\\\"currencyImpact\\\":\\\"CURRENCY IMPACT – INR SNAPSHOT\\\",\\\"asOfLabel\\\":\\\"As of\\\",\\\"trendLabel\\\":\\\"Trend\\\",\\\"volLabel\\\":\\\"Vol\\\"},\\\"rotation\\\":{\\\"title\\\":\\\"SECTOR ROTATION OUTLOOK\\\",\\\"description\\\":\\\"Scores are regime-based (updated when macro view is updated). Live market data is shown in Overview/Breadth/Currency/Blocks tabs.\\\",\\\"tableHeaders\\\":{\\\"sector\\\":\\\"SECTOR\\\",\\\"hayek\\\":\\\"HAYEK\\\",\\\"friedman\\\":\\\"FRIEDMAN\\\",\\\"keynes\\\":\\\"KEYNES\\\",\\\"consensus\\\":\\\"CONSENSUS\\\",\\\"spread\\\":\\\"SPREAD\\\",\\\"bias\\\":\\\"BIAS\\\",\\\"driver\\\":\\\"KEY MACRO DRIVER\\\"}},\\\"evidence\\\":{\\\"title\\\":\\\"HISTORICAL EVIDENCE ENGINE\\\",\\\"description\\\":\\\"Evidence cards: macro condition → historical outcome. Filtered by lens.\\\",\\\"regimeMatch\\\":\\\"CURRENT REGIME MATCH\\\",\\\"winRate\\\":\\\"WIN RATE\\\",\\\"avg\\\":\\\"AVG\\\",\\\"instances\\\":\\\"N\\\",\\\"conditionLabel\\\":\\\"Condition:\\\",\\\"outcomeLabel\\\":\\\"Outcome:\\\",\\\"confidenceSuffix\\\":\\\"Confidence\\\"},\\\"currency\\\":{\\\"title\\\":\\\"CURRENCY SENSITIVITY MATRIX\\\",\\\"description\\\":\\\"Estimated earnings sensitivity per 1% INR move (heuristic).\\\",\\\"tableHeaders\\\":{\\\"sector\\\":\\\"SECTOR\\\",\\\"rev\\\":\\\"REV\\\",\\\"cost\\\":\\\"COST\\\",\\\"inrWeak\\\":\\\"INR WEAK +1%\\\",\\\"inrStrong\\\":\\\"INR STRONG +1%\\\",\\\"bias\\\":\\\"BIAS\\\",\\\"examples\\\":\\\"EXAMPLES\\\"}},\\\"breadth\\\":{\\\"title\\\":\\\"BREADTH (NSE INDICES SNAPSHOT)\\\",\\\"advancing\\\":\\\"Advancing\\\",\\\"declining\\\":\\\"Declining\\\",\\\"unchanged\\\":\\\"Unchanged\\\",\\\"unknown\\\":\\\"No Data\\\",\\\"adRatio\\\":\\\"A/D Ratio\\\",\\\"sectorMovesTitle\\\":\\\"SECTOR INDEX MOVES (LIVE)\\\",\\\"tableHeaders\\\":{\\\"sector\\\":\\\"Sector\\\",\\\"last\\\":\\\"Last\\\",\\\"change\\\":\\\"% Chg\\\",\\\"high\\\":\\\"High\\\",\\\"low\\\":\\\"Low\\\",\\\"open\\\":\\\"Open\\\",\\\"prevClose\\\":\\\"Prev Close\\\"}},\\\"blocks\\\":{\\\"description\\\":\\\"NSE block deals — as-of the provider timestamp shown below; when the feed has no fresh observation, none is estimated.\\\",\\\"tableHeaders\\\":{\\\"symbol\\\":\\\"Symbol\\\",\\\"qty\\\":\\\"Qty\\\",\\\"price\\\":\\\"Price\\\",\\\"value\\\":\\\"Value (Cr)\\\",\\\"change\\\":\\\"Chg %\\\",\\\"side\\\":\\\"Side\\\",\\\"series\\\":\\\"Series\\\"}},\\\"consensus\\\":{\\\"highConviction\\\":\\\"High Conviction\\\",\\\"moderateConviction\\\":\\\"Moderate\\\",\\\"lowConviction\\\":\\\"Low Conviction\\\"}}},\\\"children\\\":[\\\"$\\\",\\\"$L9\\\",null,{\\\"parallelRouterKey\\\":\\\"children\\\",\\\"error\\\":\\\"$undefined\\\",\\\"errorStyles\\\":\\\"$undefined\\\",\\\"errorScripts\\\":\\\"$undefined\\\",\\\"template\\\":[\\\"$\\\",\\\"$La\\\",null,{}],\\\"templateStyles\\\":\\\"$undefined\\\",\\\"templateScripts\\\":\\\"$undefined\\\",\\\"notFound\\\":\\\"$undefined\\\",\\\"forbidden\\\":\\\"$undefined\\\",\\\"unauthorized\\\":\\\"$undefined\\\"}]}]]}],\\\"p\\\":false,\\\"v\\\":null},\\\"c\\\":\\\"$Qb\\\"}]]\\n\"])</script><script>self.__next_f.push([1,\"0:{\\\"P\\\":null,\\\"c\\\":[\\\"\\\",\\\"pulse\\\"],\\\"q\\\":\\\"\\\",\\\"i\\\":false,\\\"t\\\":{\\\"t\\\":{\\\"s\\\":\\\"\\\",\\\"h\\\":528,\\\"d\\\":{\\\"r\\\":[\\\"$\\\",\\\"$1\\\",\\\"c\\\",{\\\"children\\\":[[[\\\"$\\\",\\\"link\\\",\\\"0\\\",{\\\"rel\\\":\\\"stylesheet\\\",\\\"href\\\":\\\"/_next/static/chunks/1yabgw__h_4uu.css\\\",\\\"precedence\\\":\\\"next\\\",\\\"crossOrigin\\\":\\\"$undefined\\\",\\\"nonce\\\":\\\"$undefined\\\"}],[\\\"$\\\",\\\"script\\\",\\\"script-0\\\",{\\\"src\\\":\\\"/_next/static/chunks/1f8jszeyx-2rn.js\\\",\\\"async\\\":true,\\\"nonce\\\":\\\"$undefined\\\"}],[\\\"$\\\",\\\"script\\\",\\\"script-1\\\",{\\\"src\\\":\\\"/_next/static/chunks/3h77rr58wp2ob.js\\\",\\\"async\\\":true,\\\"nonce\\\":\\\"$undefined\\\"}]],\\\"$L2\\\"]}],\\\"p\\\":false,\\\"v\\\":null},\\\"c\\\":\\\"$Q3\\\"},\\\"h\\\":{\\\"r\\\":[\\\"$\\\",\\\"$1\\\",\\\"h\\\",{\\\"children\\\":[null,[\\\"$\\\",\\\"$L16\\\",null,{\\\"children\\\":\\\"$L17\\\"}],[\\\"$\\\",\\\"$L19\\\",null,{\\\"children\\\":[[\\\"$\\\",\\\"div\\\",null,{\\\"hidden\\\":true,\\\"children\\\":[\\\"$\\\",\\\"$13\\\",null,{\\\"name\\\":\\\"Next.Metadata\\\",\\\"children\\\":\\\"$L1a\\\"}]}],null]}],null]}],\\\"p\\\":false,\\\"v\\\":null}},\\\"m\\\":\\\"$undefined\\\",\\\"G\\\":[\\\"$1c\\\",[[\\\"$\\\",\\\"link\\\",\\\"0\\\",{\\\"rel\\\":\\\"stylesheet\\\",\\\"href\\\":\\\"/_next/static/chunks/1yabgw__h_4uu.css\\\",\\\"precedence\\\":\\\"next\\\",\\\"crossOrigin\\\":\\\"$undefined\\\",\\\"nonce\\\":\\\"$undefined\\\"}]]],\\\"S\\\":true,\\\"r\\\":\\\"$undefined\\\",\\\"s\\\":\\\"$undefined\\\",\\\"a\\\":\\\"$undefined\\\",\\\"p\\\":\\\"$undefined\\\",\\\"d\\\":\\\"$undefined\\\",\\\"b\\\":\\\"ILPwuXIuT9i5SzkYUji12\\\"}\\n\"])</script><script>self.__next_f.push([1,\"1d:I[45356,[\\\"$4\\\",\\\"$5\\\"],\\\"default\\\"]\\n1e:\\\"LanguageProvider\\\"\\n1f:I[19450,[\\\"$4\\\",\\\"$5\\\"],\\\"$1e\\\"]\\n20:I[83036,[\\\"$4\\\",\\\"$5\\\"],\\\"AppShell\\\"]\\n21:\\\"/_next/static/chunks/3_jpgovlee3y0.js\\\"\\n22:I[8821,[\\\"$4\\\",\\\"$5\\\",\\\"$21\\\"],\\\"default\\\"]\\n23:I[64709,[\\\"$4\\\",\\\"$5\\\"],\\\"LegalDisclaimer\\\"]\\n24:\\\"ServiceWorkerRegister\\\"\\n25:I[46479,[\\\"$4\\\",\\\"$5\\\"],\\\"$24\\\"]\\n10:{}\\n11:\\\"$b:0:1:d:r:props:children:0:props:serverProvidedParams:params\\\"\\n\"])</script><script>self.__next_f.push([1,\"2:[\\\"$\\\",\\\"html\\\",null,{\\\"lang\\\":\\\"en\\\",\\\"data-scroll-behavior\\\":\\\"smooth\\\",\\\"data-theme\\\":\\\"emerald-light\\\",\\\"suppressHydrationWarning\\\":true,\\\"children\\\":[\\\"$\\\",\\\"body\\\",null,{\\\"suppressHydrationWarning\\\":true,\\\"style\\\":{\\\"margin\\\":0,\\\"padding\\\":0,\\\"overflowX\\\":\\\"hidden\\\"},\\\"children\\\":[[\\\"$\\\",\\\"script\\\",null,{\\\"dangerouslySetInnerHTML\\\":{\\\"__html\\\":\\\"(function(){try{var k=\\\\\\\"rishi.theme\\\\\\\";var allowed=[\\\\\\\"emerald-light\\\\\\\",\\\\\\\"emerald-dark\\\\\\\",\\\\\\\"saffron-light\\\\\\\",\\\\\\\"saffron-dark\\\\\\\"];var t=localStorage.getItem(k);if(allowed.indexOf(t)\\u003c0)t=\\\\\\\"emerald-light\\\\\\\";document.documentElement.setAttribute(\\\\\\\"data-theme\\\\\\\",t);}catch(e){document.documentElement.setAttribute(\\\\\\\"data-theme\\\\\\\",\\\\\\\"emerald-light\\\\\\\");}})();\\\"}}],[\\\"$\\\",\\\"$L1d\\\",null,{\\\"children\\\":[\\\"$\\\",\\\"$L1f\\\",null,{\\\"shell\\\":{\\\"nav\\\":{\\\"terminal\\\":\\\"RISHI TERMINAL\\\",\\\"bonds\\\":\\\"Bonds\\\",\\\"forex\\\":\\\"Forex\\\",\\\"rishis\\\":\\\"Rishis\\\",\\\"pairs\\\":\\\"PAIRS\\\",\\\"core\\\":\\\"CORE\\\",\\\"dashboard\\\":\\\"Dashboard\\\",\\\"today\\\":\\\"Today\\\",\\\"screener\\\":\\\"Stocks\\\",\\\"portfolioLab\\\":\\\"Portfolio Lab\\\",\\\"alerts\\\":\\\"Alerts\\\",\\\"markets\\\":\\\"MARKETS\\\",\\\"marketsSection\\\":\\\"Markets\\\",\\\"privacy\\\":\\\"Privacy\\\",\\\"terms\\\":\\\"Terms\\\",\\\"crypto\\\":\\\"Crypto\\\",\\\"commodities\\\":\\\"Commodities\\\",\\\"economyPlus\\\":\\\"Market Pulse\\\",\\\"intelligence\\\":\\\"INTELLIGENCE\\\",\\\"chatWithRishis\\\":\\\"Chat with Rishis\\\",\\\"news\\\":\\\"News\\\",\\\"pricing\\\":\\\"Pricing\\\",\\\"methodology\\\":\\\"Methodology\\\",\\\"compare\\\":\\\"Compare\\\",\\\"portfolio\\\":\\\"Portfolio\\\",\\\"watchlist\\\":\\\"Watchlist\\\",\\\"allRishis\\\":\\\"All Rishis\\\"},\\\"common\\\":{\\\"loading\\\":\\\"Loading...\\\",\\\"error\\\":\\\"Error\\\",\\\"search\\\":\\\"Search stocks - TITAN, INFY, RELIANCE, TCS...\\\",\\\"viewAll\\\":\\\"View All\\\",\\\"back\\\":\\\"Back\\\",\\\"close\\\":\\\"Close\\\",\\\"export\\\":\\\"Export\\\",\\\"save\\\":\\\"Save\\\",\\\"cancel\\\":\\\"Cancel\\\",\\\"delete\\\":\\\"Remove\\\",\\\"edit\\\":\\\"Edit\\\",\\\"add\\\":\\\"Add\\\",\\\"viewDetails\\\":\\\"View Details\\\",\\\"streak\\\":\\\"Streak\\\",\\\"stack\\\":\\\"stack\\\",\\\"rishiScore\\\":\\\"RISHI SCORE\\\",\\\"philosophicalSpread\\\":\\\"PHILOSOPHICAL SPREAD\\\",\\\"keyMetrics\\\":\\\"Key Metrics\\\",\\\"valuationSnapshot\\\":\\\"VALUATION SNAPSHOT\\\",\\\"shareholdingPattern\\\":\\\"Shareholding Pattern\\\",\\\"noDebates\\\":\\\"No philosophical debates detected for this stock\\\",\\\"qvpsScore\\\":\\\"QUALITY-VALUE PILLAR SCORE\\\"},\\\"header\\\":{\\\"title\\\":\\\"RISHI TERMINAL\\\",\\\"investmentWisdomOS\\\":\\\"INVESTMENT WISDOM OS\\\",\\\"wisdomOverHype\\\":\\\"Wisdom over hype.\\\",\\\"time\\\":\\\"IST\\\",\\\"exchanges\\\":\\\"NSE - BSE - MCX - GLOBAL\\\"},\\\"language\\\":{\\\"select\\\":\\\"Language\\\",\\\"english\\\":\\\"English\\\",\\\"hindi\\\":\\\"हिंदी\\\",\\\"gujarati\\\":\\\"ગુજરાતી\\\"},\\\"legal\\\":{\\\"rishiDisclaimer\\\":\\\"All \\\\\\\"Rishis\\\\\\\" shown are\\\",\\\"fictional\\\":\\\"purely fictional interpretations\\\",\\\"inspired\\\":\\\"inspired by the public philosophies\\\"}},\\\"children\\\":[\\\"$\\\",\\\"$L20\\\",null,{\\\"tickerInitialPrices\\\":{},\\\"children\\\":[[\\\"$\\\",\\\"$L9\\\",null,{\\\"parallelRouterKey\\\":\\\"children\\\",\\\"error\\\":\\\"$22\\\",\\\"errorStyles\\\":[],\\\"errorScripts\\\":[[\\\"$\\\",\\\"script\\\",\\\"script-0\\\",{\\\"src\\\":\\\"/_next/static/chunks/3_jpgovlee3y0.js\\\",\\\"async\\\":true,\\\"nonce\\\":\\\"$undefined\\\"}]],\\\"template\\\":[\\\"$\\\",\\\"$La\\\",null,{}],\\\"templateStyles\\\":\\\"$undefined\\\",\\\"templateScripts\\\":\\\"$undefined\\\",\\\"notFound\\\":[[[\\\"$\\\",\\\"title\\\",null,{\\\"children\\\":\\\"404: This page could not be found.\\\"}],[\\\"$\\\",\\\"div\\\",null,{\\\"style\\\":{\\\"fontFamily\\\":\\\"system-ui,\\\\\\\"Segoe UI\\\\\\\",Roboto,Helvetica,Arial,sans-serif,\\\\\\\"Apple Color Emoji\\\\\\\",\\\\\\\"Segoe UI Emoji\\\\\\\"\\\",\\\"height\\\":\\\"100vh\\\",\\\"textAlign\\\":\\\"center\\\",\\\"display\\\":\\\"flex\\\",\\\"flexDirection\\\":\\\"column\\\",\\\"alignItems\\\":\\\"center\\\",\\\"justifyContent\\\":\\\"center\\\"},\\\"children\\\":[\\\"$\\\",\\\"div\\\",null,{\\\"children\\\":[[\\\"$\\\",\\\"style\\\",null,{\\\"dangerouslySetInnerHTML\\\":{\\\"__html\\\":\\\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\\\"}}],[\\\"$\\\",\\\"h1\\\",null,{\\\"className\\\":\\\"next-error-h1\\\",\\\"style\\\":{\\\"display\\\":\\\"inline-block\\\",\\\"margin\\\":\\\"0 20px 0 0\\\",\\\"padding\\\":\\\"0 23px 0 0\\\",\\\"fontSize\\\":24,\\\"fontWeight\\\":500,\\\"verticalAlign\\\":\\\"top\\\",\\\"lineHeight\\\":\\\"49px\\\"},\\\"children\\\":404}],[\\\"$\\\",\\\"div\\\",null,{\\\"style\\\":{\\\"display\\\":\\\"inline-block\\\"},\\\"children\\\":[\\\"$\\\",\\\"h2\\\",null,{\\\"style\\\":{\\\"fontSize\\\":14,\\\"fontWeight\\\":400,\\\"lineHeight\\\":\\\"49px\\\",\\\"margin\\\":0},\\\"children\\\":\\\"This page could not be found.\\\"}]}]]}]}]],[]],\\\"forbidden\\\":\\\"$undefined\\\",\\\"unauthorized\\\":\\\"$undefined\\\"}],[\\\"$\\\",\\\"$L23\\\",null,{}]]}]}]}],[\\\"$\\\",\\\"$L25\\\",null,{}]]}]}]\\n\"])</script><script>self.__next_f.push([1,\"17:[[\\\"$\\\",\\\"meta\\\",\\\"0\\\",{\\\"charSet\\\":\\\"utf-8\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"1\\\",{\\\"name\\\":\\\"viewport\\\",\\\"content\\\":\\\"width=device-width, initial-scale=1\\\"}]]\\n\"])</script><script>self.__next_f.push([1,\"26:I[27201,[\\\"$4\\\",\\\"$5\\\"],\\\"IconMark\\\"]\\n14:null\\n\"])</script><script>self.__next_f.push([1,\"1a:[[\\\"$\\\",\\\"title\\\",\\\"0\\\",{\\\"children\\\":\\\"Market Pulse — India macro dashboard | Rishi Terminal\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"1\\\",{\\\"name\\\":\\\"description\\\",\\\"content\\\":\\\"CPI, WPI, repo rate, G-Sec yields, GDP and money supply with regime analysis. Macro data is reference-labelled with per-row as-of dates.\\\"}],[\\\"$\\\",\\\"link\\\",\\\"2\\\",{\\\"rel\\\":\\\"manifest\\\",\\\"href\\\":\\\"/manifest.webmanifest\\\",\\\"crossOrigin\\\":\\\"$undefined\\\"}],[\\\"$\\\",\\\"link\\\",\\\"3\\\",{\\\"rel\\\":\\\"canonical\\\",\\\"href\\\":\\\"https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/pulse\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"4\\\",{\\\"property\\\":\\\"og:title\\\",\\\"content\\\":\\\"Market Pulse — India macro dashboard | Rishi Terminal\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"5\\\",{\\\"property\\\":\\\"og:description\\\",\\\"content\\\":\\\"CPI, WPI, repo rate, G-Sec yields, GDP and money supply with regime analysis. Macro data is reference-labelled with per-row as-of dates.\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"6\\\",{\\\"property\\\":\\\"og:url\\\",\\\"content\\\":\\\"https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/pulse\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"7\\\",{\\\"property\\\":\\\"og:site_name\\\",\\\"content\\\":\\\"Rishi Terminal\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"8\\\",{\\\"property\\\":\\\"og:type\\\",\\\"content\\\":\\\"website\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"9\\\",{\\\"name\\\":\\\"twitter:card\\\",\\\"content\\\":\\\"summary\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"10\\\",{\\\"name\\\":\\\"twitter:title\\\",\\\"content\\\":\\\"Market Pulse — India macro dashboard | Rishi Terminal\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"11\\\",{\\\"name\\\":\\\"twitter:description\\\",\\\"content\\\":\\\"CPI, WPI, repo rate, G-Sec yields, GDP and money supply with regime analysis. Macro data is reference-labelled with per-row as-of dates.\\\"}],[\\\"$\\\",\\\"link\\\",\\\"12\\\",{\\\"rel\\\":\\\"icon\\\",\\\"href\\\":\\\"/favicon.ico?favicon.2vob68tjqpejf.ico\\\",\\\"sizes\\\":\\\"256x256\\\",\\\"type\\\":\\\"image/x-icon\\\"}],[\\\"$\\\",\\\"link\\\",\\\"13\\\",{\\\"rel\\\":\\\"icon\\\",\\\"href\\\":\\\"/favicon.ico\\\"}],[\\\"$\\\",\\\"link\\\",\\\"14\\\",{\\\"rel\\\":\\\"apple-touch-icon\\\",\\\"href\\\":\\\"/apple-touch-icon.png\\\"}],[\\\"$\\\",\\\"$L26\\\",\\\"15\\\",{}]]\\n\"])</script></body></html>"
+
+      103 |   expect(html).not.toContain("Fetching live currency rates");
+      104 |   // the honest no-JS state is present verbatim
+    > 105 |   expect(html).toContain("Live currency rates unavailable right now");
+          |                ^
+      106 | });
+      107 |
+      108 | // Round 54 (founder order 2026-10-13): "Render 'No headlines yet' in the
+        at /home/z/work/pulse-macro/test/smoke/ssr-content.spec.ts:105:16
+
+    Error Context: test-results/smoke-ssr-content-HYD-PINS-e1f09-r-a-stranding-fetch-promise/error-context.md
+
+  2) test/smoke/v81-pulse.spec.ts:41:7 › v8.1 Economy Plus — nine tabs on the bento layer › the shared Economist Lens reframes the takeaways 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  getByText('Lens off — the figures on this tab are shown as observed, without a framing.')
+    Expected: visible
+    Received: hidden
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeVisible" getByText('Lens off — the figures on this tab are shown as observed, without a framing.') with timeout 5000ms
+      - waiting for getByText('Lens off — the figures on this tab are shown as observed, without a framing.')
+        14 × locator resolved to <div class="sb-callout">Lens off — the figures on this tab are shown as o…</div>
+           - unexpected value "hidden"
+
+
+      45 |     const group = page.getByRole("radiogroup", { name: "Economist lens" });
+      46 |     await expect(group).toBeVisible();
+    > 47 |     await expect(page.getByText("Lens off — the figures on this tab are shown as observed, without a framing.")).toBeVisible();
+         |                                                                                                                  ^
+      48 |     await group.getByRole("radio", { name: "Hayek" }).click();
+      49 |     await expect(page.getByText(/Hayek/).first()).toBeVisible();
+      50 |     await expect(page.getByText(/Simulated illustrative persona read of observed values/)).toBeVisible();
+        at /home/z/work/pulse-macro/test/smoke/v81-pulse.spec.ts:47:114
+
+    Error Context: test-results/smoke-v81-pulse-v8-1-Econo-3ac49-Lens-reframes-the-takeaways/error-context.md
+
+  3) test/smoke/v81-pulse.spec.ts:74:7 › v8.1 Economy Plus — nine tabs on the bento layer › the FX shock slider calculates from the published matrix 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.pb-sim-panel')
+    Expected substring: "98.1750"
+    Received string:    "Interactive FX Impact — USD/INR Shock HEURISTICSlide to test a rupee move against base spot 93.5000 (observed 1 Jan 2027) (positive % = weaker INR). SIMULATED heuristic — not a forecast.Shock: -3.0% → 90.6950SectorUSD RevenueUSD CostEst. EPS ImpactSensitivityITHigh USDLow USD−5.40%Benefits from Weak INRPharmaHigh USDMedium USD−3.60%Benefits from Weak INRAutoLow USDMedium USD+2.40%Benefits from Strong INRFMCGNoneMedium USD+1.80%Benefits from Strong INRBankingNoneNone0.00%NeutralHEURISTIC / SIMULATED — impacts scale each sector's published ±1% INR sensitivity (an editorial estimate) linearly with the slider. They are not measured elasticities and not a forecast."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('.pb-sim-panel') with timeout 5000ms
+      - waiting for locator('.pb-sim-panel')
+        14 × locator resolved to <div class="pb-sim-panel">…</div>
+           - unexpected value "Interactive FX Impact — USD/INR Shock HEURISTICSlide to test a rupee move against base spot 93.5000 (observed 1 Jan 2027) (positive % = weaker INR). SIMULATED heuristic — not a forecast.Shock: -3.0% → 90.6950SectorUSD RevenueUSD CostEst. EPS ImpactSensitivityITHigh USDLow USD−5.40%Benefits from Weak INRPharmaHigh USDMedium USD−3.60%Benefits from Weak INRAutoLow USDMedium USD+2.40%Benefits from Strong INRFMCGNoneMedium USD+1.80%Benefits from Strong INRBankingNoneNone0.00%NeutralHEURISTIC / SIMULATED — impacts scale each sector's published ±1% INR sensitivity (an editorial estimate) linearly with the slider. They are not measured elasticities and not a forecast."
+
+
+      106 |     await expect(it).toContainText("−5.40%");
+      107 |     // the shocked spot is computed from the observed base (93.5 × 1.05)
+    > 108 |     await expect(panel).toContainText("98.1750");
+          |                         ^
+      109 |   });
+      110 |
+      111 |   test("the nine-field registry (QA fragment #metric-registry) lists the Pulse derived metrics — never the empty state", async ({ page }) => {
+        at /home/z/work/pulse-macro/test/smoke/v81-pulse.spec.ts:108:25
+
+    Error Context: test-results/smoke-v81-pulse-v8-1-Econo-c6368-s-from-the-published-matrix/error-context.md
+
+  3 failed
+    test/smoke/ssr-content.spec.ts:94:5 › HYD-PINS: /pulse first byte carries the honest FX state, never a stranding fetch promise 
+    test/smoke/v81-pulse.spec.ts:41:7 › v8.1 Economy Plus — nine tabs on the bento layer › the shared Economist Lens reframes the takeaways 
+    test/smoke/v81-pulse.spec.ts:74:7 › v8.1 Economy Plus — nine tabs on the bento layer › the FX shock slider calculates from the published matrix 
+  45 passed (1.5m)
+exit=1

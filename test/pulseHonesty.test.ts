@@ -42,10 +42,15 @@ describe("HISTORICAL_CORRELATIONS — no invented performance stats", () => {
   });
 
   it("evidence cards guard every stat cell on null (never 'null%' / '80%')", () => {
-    const src = readFileSync(path.join(process.cwd(), "app/pulse/page.tsx"), "utf8");
-    expect(src).toContain("c.winRate === null");
-    expect(src).toContain("c.confidence === null");
-    expect(src).not.toMatch(/\{c\.winRate\}%/);
+    // pulse-macro-deals-evidence: the correlation card wall was replaced by
+    // the locked design's integrity manifesto — the withheld statistics
+    // render through the null-guarded WITHHELD_STATISTICS seam (never a
+    // bare interpolation that could print 'null%').
+    const src = readFileSync(path.join(process.cwd(), "components/pulse/EvidenceTab.tsx"), "utf8");
+    expect(src).toContain('WITHHELD_STATISTICS.winRate ?? "—"');
+    expect(src).toContain('WITHHELD_STATISTICS.averageForwardReturn ?? "—"');
+    expect(src).toContain('WITHHELD_STATISTICS.verifiedInstances ?? "—"');
+    expect(src).not.toMatch(/\{WITHHELD_STATISTICS\.[a-z]+\}/);
   });
 });
 

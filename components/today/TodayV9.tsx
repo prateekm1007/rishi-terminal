@@ -9,20 +9,33 @@
 // observe renders its honest empty state — never a placeholder number.
 
 import Link from "next/link";
-import { EDITION_LABEL } from "@/lib/today/v9";
+import { EDITION_LABEL, PROTOTYPE_TAGLINE } from "@/lib/today/v9";
 import type { ExpectationRow } from "@/lib/today/v9";
 
-/** "Since you're here" — the reader's own state (pins / follows / theses)
- *  painted after hydration by the island (it reads the shared keys); the
- *  server renders the honest zero-state sentence so first paint is never
- *  blank. */
-export function ContinuityStrip() {
+/** "Since you're here" — the edition state strip (v9 directive §5.C): the
+ *  edition date, the copy-morning-brief action, the counts of pinned
+ *  signals / followed stories / saved theses (painted after hydration by
+ *  the island from the SHARED keys; the server renders the honest
+ *  zero-state sentence so first paint is never blank), the quick jumps to
+ *  the You-Call-It checks, the thesis journal, and the story / news /
+ *  numbers / scenario areas. */
+export function ContinuityStrip({ editionDate, briefReady = false }: { editionDate?: string; briefReady?: boolean }) {
   return (
     <div aria-live="polite" className="continuity-strip" data-continuity-strip id="continuityStrip">
+      {editionDate ? <span className="rt-small mute">{editionDate} edition</span> : null}
       <span data-continuity-summary id="continuitySummary">Edition state: nothing pinned, followed or saved in this browser yet.</span>
       <div className="continuity-actions">
         <a href="#you-call-it">Quick checks</a>
-        <a href="#decision-journal">Open thesis journal</a>
+        <a href="#decision-journal">Thesis journal</a>
+        <a href="#session-story">Story</a>
+        <a href="#news-stream">News</a>
+        <a href="#market-rail">Numbers</a>
+        <a href="#scenario-lab">Scenario</a>
+        {briefReady ? (
+          <button type="button" data-copy-brief="continuity" title="Copy the computed 4-line morning brief">
+            Copy morning brief
+          </button>
+        ) : null}
         <button type="button" data-continuity-brief id="continuityBriefBtn">
           My Brief
         </button>
@@ -129,6 +142,10 @@ export function FinishLine({ editionDate, checkpoints, briefReady }: { editionDa
         </a>
         <span className="mute" style={{ fontSize: 10.5 }}>
           Bookmark a pin or save a thesis above; it will be waiting next session.
+        </span>
+        {/* v9 directive §1: the edition's version line reads exactly this. */}
+        <span className="mute rt-small">
+          {EDITION_LABEL} · {PROTOTYPE_TAGLINE}
         </span>
       </div>
     </section>

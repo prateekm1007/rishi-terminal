@@ -464,10 +464,12 @@ export function TodayPanel({
       {/* 2 · My Brief — pins and note shared with Market Pulse */}
       <TodayBriefDrawer />
 
-      {/* 2b · v9: the continuity strip — the reader's own state, painted by
-          the island from the shared keys; the server renders the honest
-          zero-state sentence (never a "Loading" placeholder). */}
-      <ContinuityStrip />
+      {/* 2b · v9: the edition state strip (directive §5.C) — the date, the
+          copy-morning-brief action, the reader's own counts (painted by
+          the island from the shared keys) and the quick jumps. The server
+          renders the honest zero-state sentence (never a "Loading"
+          placeholder). */}
+      <ContinuityStrip briefReady={briefReady} editionDate={finishDate} />
 
       {/* 4 · the reading route + Skim / Deep */}
       <ReadingRoute />

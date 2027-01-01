@@ -12,6 +12,11 @@
 /** The edition footer reads exactly this (locked v9 audit fix). */
 export const EDITION_LABEL = "Rishi Today v9";
 
+/** The prototype tagline the finish line carries beside the edition label
+ *  (v9 production directive §1: the footer/version text reads "Rishi Today
+ *  v9 · Editorial intelligence & You-Call-It prototype", not v8). */
+export const PROTOTYPE_TAGLINE = "Editorial intelligence & You-Call-It prototype";
+
 /** The hedged expectations-table header (locked v9 audit fix): a share
  *  price sketches one plausible embedded expectation — never "the"
  *  expectation, never a causal claim. */
@@ -167,11 +172,16 @@ export function newsFilterView(filterKey: string, itemCount: number): { empty: b
  * The Edition Continuity strip line, built from the SHARED briefStore
  * state (pins + desk note, read in the client island over the raw
  * storage strings — this builder stays pure over already-read values).
+ * The v9 production directive §5.C: the counts cover pinned signals,
+ * followed stories AND saved theses — the optional `views` carries the
+ * saved-thesis count (omitted by callers that predate it; zero parts are
+ * never rendered as "0 x", the sentence simply omits them).
  */
-export function continuityLine(state: { pins: readonly string[]; noteSaved: boolean; followed: number }): string {
+export function continuityLine(state: { pins: readonly string[]; noteSaved: boolean; followed: number; views?: number }): string {
   const parts: string[] = [];
   if (state.pins.length > 0) parts.push(`${state.pins.length} pinned`);
   if (state.followed > 0) parts.push(`${state.followed} followed`);
+  if (state.views !== undefined && state.views > 0) parts.push(`${state.views} saved ${state.views === 1 ? "thesis" : "theses"}`);
   if (state.noteSaved) parts.push("desk note saved in this browser");
   if (parts.length === 0) return "Nothing pinned or followed yet — your brief starts empty.";
   return `Since you're here: ${parts.join(" · ")}.`;

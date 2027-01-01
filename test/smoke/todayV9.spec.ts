@@ -45,6 +45,29 @@ test.describe("today-v9 — the engagement layer", () => {
     await expect(summary).toContainText("Since you're here: 1 pinned");
     await page.locator("[data-today-clear-pins]").click();
     await expect(summary).toContainText("Nothing pinned or followed yet");
+    // a saved thesis counts too (directive §5.C: pinned + followed + theses)
+    await page.locator("[data-view-thesis]").fill("A test thesis for the continuity count");
+    await page.locator("[data-view-save]").click();
+    await expect(summary).toContainText("1 saved thesis");
+    await expect(page.locator("[data-view-clear]").isVisible().catch(() => false)).toBeTruthy();
+  });
+
+  test("the strip's quick jumps land on their anchored areas (scroll-margin clears the sticky shell)", async ({ page }) => {
+    await open(page);
+    for (const anchor of ["#news-stream", "#market-rail", "#scenario-lab"]) {
+      await page.locator(`.continuity-actions a[href="${anchor}"]`).click();
+      await page.waitForTimeout(250);
+      const inView = await page.evaluate(
+        (a) => {
+          const el = document.querySelector(a);
+          if (!el) return false;
+          const r = el.getBoundingClientRect();
+          return r.top >= 60 && r.bottom > 0;
+        },
+        anchor,
+      );
+      expect(inView, `${anchor} quick jump lands`).toBe(true);
+    }
   });
 
   test("You Call It: one guess per card reveals the page's own observation and the score counts", async ({ page }) => {

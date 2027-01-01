@@ -116,6 +116,14 @@ describe("today-v9 — the engagement layer renders on the observed edition", ()
     expect(text(summary)).toBe("Edition state: nothing pinned, followed or saved in this browser yet.");
   });
 
+  it("the continuity strip carries the edition date and the §5.C quick jumps", () => {
+    const strip = html.match(/<div[^>]*data-continuity-strip[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? html;
+    for (const anchor of ['#you-call-it', "#decision-journal", "#session-story", "#news-stream", "#market-rail", "#scenario-lab"]) {
+      expect(strip, anchor).toContain(`href="${anchor}"`);
+    }
+    expect(text(strip)).toMatch(/edition$/);
+  });
+
   it("the hairline reading bar exists exactly once and is aria-hidden", () => {
     expect(html.split('id="readingProgress"').length - 1).toBe(1);
     expect(html).toContain('aria-hidden="true"');
@@ -141,9 +149,10 @@ describe("today-v9 — the engagement layer renders on the observed edition", ()
     expect(rows).toBeLessThanOrEqual(3);
   });
 
-  it("the finish line closes the page with the locked edition label, computed checkpoints and the edition date", () => {
+  it("the finish line closes the page with the locked edition label, the prototype tagline, computed checkpoints and the edition date", () => {
     expect(html).toContain("data-finish-line");
     expect(text(html)).toContain("Rishi Today v9");
+    expect(text(html)).toContain("Editorial intelligence & You-Call-It prototype");
     // checkpoints are the page's only <b>Checkpoint:</b> marker — scoped count
     const checkpoints = html.split("Checkpoint:").length - 1;
     expect(checkpoints).toBeGreaterThanOrEqual(1);
@@ -151,8 +160,8 @@ describe("today-v9 — the engagement layer renders on the observed edition", ()
     expect(text(html)).toContain("No infinite scroll.");
   });
 
-  it("the copy-brief payload: 2 buttons, a JSON script whose first line is the bench and whose last is the disclaimer", () => {
-    expect(html.split("data-copy-brief").length - 1).toBe(2);
+  it("the copy-brief payload: 3 buttons (continuity + masthead + finish), a JSON script whose first line is the bench and whose last is the disclaimer", () => {
+    expect(html.split("data-copy-brief").length - 1).toBe(3);
     const payload = html.match(/<script[^>]*id="todayBriefLines"[^>]*>([\s\S]*?)<\/script>/)?.[1] ?? "";
     expect(payload.length).toBeGreaterThan(10);
     const lines: string[] = JSON.parse(payload);

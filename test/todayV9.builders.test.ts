@@ -9,6 +9,7 @@ import {
   EXPECTATION_HEADER,
   buildYouCallItCards,
   continuityLine,
+  PROTOTYPE_TAGLINE,
   dualPrintHeading,
   filingCheckpoint,
   goldSilverRatio,
@@ -45,6 +46,7 @@ const seed = (over: Partial<YciSeed> = {}): YciSeed => ({
 describe("v9 — locked edition strings", () => {
   it("footer and hedged expectation header read verbatim", () => {
     expect(EDITION_LABEL).toBe("Rishi Today v9");
+    expect(PROTOTYPE_TAGLINE).toBe("Editorial intelligence & You-Call-It prototype");
     expect(EXPECTATION_HEADER).toBe("One plausible expectation (illustrative)");
   });
 });
@@ -111,6 +113,9 @@ describe("v9 — edition continuity line", () => {
   it("summarises shared brief state; empty state starts empty", () => {
     expect(continuityLine({ pins: [], noteSaved: false, followed: 0 })).toBe("Nothing pinned or followed yet — your brief starts empty.");
     expect(continuityLine({ pins: ["NIFTY50", "BTC"], noteSaved: true, followed: 1 })).toBe("Since you're here: 2 pinned · 1 followed · desk note saved in this browser.");
+    // v9 directive §5.C: the strip also counts saved theses (pluralised)
+    expect(continuityLine({ pins: [], noteSaved: false, followed: 0, views: 1 })).toBe("Since you're here: 1 saved thesis.");
+    expect(continuityLine({ pins: ["WTI"], noteSaved: false, followed: 1, views: 2 })).toBe("Since you're here: 1 pinned · 1 followed · 2 saved theses.");
   });
 });
 

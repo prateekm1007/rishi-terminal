@@ -100,7 +100,10 @@ export function TodayInteractions() {
     };
     setDepth(readDepth(get(DEPTH_STORAGE_NAME), "deep"));
 
-    /* ── today-v9: Edition Continuity strip (shared briefStore state) ── */
+    /* ── today-v9: Edition Continuity strip (shared briefStore state) ──
+       v9 production directive §5.C: the counts cover pinned signals,
+       followed stories AND saved theses, all read from the SHARED keys
+       (rishi_pulse_pins_v3 / rishi_follow / the v6 decision-views key). */
     const syncContinuity = (): void => {
       const el = root.querySelector<HTMLElement>("[data-continuity-summary]");
       if (!el) return;
@@ -108,6 +111,7 @@ export function TodayInteractions() {
         pins: readPins(get(PINS_STORAGE_NAME)),
         noteSaved: readNote(get(NOTE_STORAGE_NAME)).length > 0,
         followed: readFollows(get(FOLLOW_STORAGE_NAME)).length,
+        views: readViews(get(VIEWS_STORAGE_NAME)).length,
       });
     };
     syncContinuity();

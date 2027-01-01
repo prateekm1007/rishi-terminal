@@ -44,6 +44,14 @@ test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
     await page.waitForTimeout(600);
     const group = page.getByRole("radiogroup", { name: "Economist lens" });
     await expect(group).toBeVisible();
+    // pulse-shell-6tab: on the Overview tab the reads live inside the
+    // owner-locked collapsible lenses drawer ("How 3 economic lenses read
+    // this tape"), which starts CLOSED — open it before asserting on the
+    // reads (the locked design: "Expand · Simulated personas").
+    const drawer = page.locator("details.pb-lenses");
+    await expect(drawer).toBeVisible();
+    await drawer.locator("summary").click();
+    await expect(drawer).toHaveAttribute("open", "");
     await expect(page.getByText("Lens off — the figures on this tab are shown as observed, without a framing.")).toBeVisible();
     await group.getByRole("radio", { name: "Hayek" }).click();
     await expect(page.getByText(/Hayek/).first()).toBeVisible();

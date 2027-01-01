@@ -1,8 +1,11 @@
 'use client';
 
-export const dynamic = 'force-dynamic';
+// NOTE: this file's former `export const dynamic = 'force-dynamic'` was
+// dead config — Next reads route segment configs from SERVER files only,
+// so a client page's export is ignored and the route prerendered. The
+// live config now sits in app/pulse/layout.tsx (see its comment).
 
-import { Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { WorldMarketsGrid } from '../../components/markets/WorldMarketsGrid';
 import Link from 'next/link';
@@ -98,17 +101,7 @@ function clamp(n: number, lo: number, hi: number) {
 interface WbPanelIndicator { code: string; label: string; unit: string; value: number; year: number }
 interface WbPanelData { country: string; source: string; feedId: string; attribution: string; fetchedAt: string; indicators: WbPanelIndicator[] }
 
-/** Isolated so useSearchParams cannot deopt /pulse prerender (same pattern as StockTabSync). */
-function PulseTabSync({ onTab }: { onTab: (tab: string) => void }) {
-  const searchParams = useSearchParams();
-  useEffect(() => {
-    const t = searchParams.get('tab');
-    onTab(canonicalPulseTab(t));
-  }, [searchParams, onTab]);
-  return null;
-}
-
-export default function MarketPulsePage() {
+function PulsePageBody() {
   const { t, locale } = useLanguage();
 
   // Select data based on locale
@@ -144,7 +137,16 @@ export default function MarketPulsePage() {
   const CURRENCY_SENSITIVITY = localeData.CURRENCY_SENSITIVITY;
   const getDailyBrief = localeData.getDailyBrief;
 
-  const [tab, setTab] = useState<PulseTab>('overview');
+  // pulse-shell-6tab verification fix (follow-up to #756): the tab is
+  // DERIVED from the live router search state — the route is
+  // force-dynamic, so useSearchParams answers the real ?tab= during SSR
+  // too and the FIRST BYTE carries the pane the URL names (the HYD-PINS
+  // first-byte contract: /pulse?tab=macro's raw HTML includes the honest
+  // FX-unavailable state, not a default-tab first byte that swaps after
+  // hydration). One source of tab state (rule 14): no sync effect, no
+  // popstate listener — the router owns navigation.
+  const searchParams = useSearchParams();
+  const tab: PulseTab = canonicalPulseTab(searchParams.get('tab'));
   const [activeLens, setActiveLens] = useState<LensKey>('none');
 
   const [prices, setPrices] = useState<Record<string, any> | null>(null);
@@ -201,21 +203,6 @@ export default function MarketPulsePage() {
     evidenceRecencyHours?: number;
     pricedIn?: boolean;
   } | null>(null);
-
-  const syncTab = useCallback((raw: string) => {
-    setTab(canonicalPulseTab(raw));
-  }, []);
-  // Deep-link tabs via ?tab= (shell Row 2 owns the strip).
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const onPop = () => {
-      const t = new URLSearchParams(window.location.search).get('tab');
-      setTab(canonicalPulseTab(t));
-    };
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
-  }, []);
 
   // Persist lens
   useEffect(() => {
@@ -524,9 +511,6 @@ export default function MarketPulsePage() {
 
   return (
     <div className="page-bg pulse-broadsheet">
-      <Suspense fallback={null}>
-        <PulseTabSync onTab={syncTab} />
-      </Suspense>
       <div className="wrap">
         {/* HEADER */}
         <div className="stack">
@@ -1086,5 +1070,23 @@ export default function MarketPulsePage() {
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * The default export wraps the page body in the Suspense boundary the
+ * framework requires for a useSearchParams() read at render time: during
+ * prerendering (the build's export phase) the suspended tree falls back
+ * to null and the build succeeds (the old PulseTabSync carried the same
+ * boundary one level down); on every dynamic request the params resolve
+ * server-side and the FIRST RESPONSE carries the pane the URL names
+ * (the HYD-PINS first-byte contract — /pulse?tab=macro's raw HTML
+ * includes the honest FX-unavailable state).
+ */
+export default function MarketPulsePage() {
+  return (
+    <Suspense fallback={null}>
+      <PulsePageBody />
+    </Suspense>
   );
 }

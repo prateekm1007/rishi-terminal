@@ -1,0 +1,130 @@
+# route-audit.txt — raw enumeration at origin/main 3739548ace2893eaa3772b046ef3988830eea0e5
+# generated 2026-12-31T05:14:33Z
+
+$ find app -type f \( -name page.tsx -o -name page.ts -o -name page.jsx -o -name page.js -o -name route.ts -o -name route.js \) | wc -l
+90
+
+$ find app/api -name "route.ts" | sort | xargs wc -l
+    78 app/api/account/delete/route.ts
+    46 app/api/account/export/route.ts
+    80 app/api/admin/providers/route.ts
+    88 app/api/alerts/evaluate/route.ts
+   155 app/api/alerts/route.ts
+   150 app/api/alerts/unsubscribe/route.ts
+    23 app/api/auth/me/route.ts
+    29 app/api/chat/personas/route.ts
+   724 app/api/chat/route.ts
+    90 app/api/commodity-detail/[symbol]/route.ts
+    57 app/api/crypto/analytics/route.ts
+    43 app/api/csp-report/route.ts
+   250 app/api/fundamentals/route.ts
+    26 app/api/fx/reference/route.ts
+   249 app/api/gurus/route.ts
+    26 app/api/health/route.ts
+   150 app/api/history/breadth/route.ts
+   205 app/api/history/route.ts
+    65 app/api/ingest/financials/route.ts
+    74 app/api/ingest/fundamentals/route.ts
+    50 app/api/ingest/index-strip/route.ts
+   118 app/api/ingest/licence-safe/status/route.ts
+    41 app/api/ingest/observations/route.ts
+   342 app/api/ingest/quotes-warm/route.ts
+    43 app/api/ingest/snapshot/route.ts
+   381 app/api/intelligence/route.ts
+   109 app/api/macro/live/route.ts
+    87 app/api/macro/worldbank/route.ts
+   101 app/api/news/route.ts
+    37 app/api/payment/route.ts
+    32 app/api/payment/webhook/route.ts
+    52 app/api/portfolio/import/[id]/route.ts
+   182 app/api/portfolio/import/route.ts
+   109 app/api/portfolio/summary/route.ts
+   240 app/api/prices/batch/route.ts
+   187 app/api/prices/route.ts
+   136 app/api/probe/ai-loop/route.ts
+    93 app/api/pulse/blocks/route.ts
+   160 app/api/pulse/breadth/route.ts
+   117 app/api/pulse/currency/route.ts
+    90 app/api/rishis/[symbol]/route.ts
+    35 app/api/runtime/status/route.ts
+    98 app/api/screener/export/route.ts
+   118 app/api/screener/query/route.ts
+   110 app/api/screens/[id]/route.ts
+   106 app/api/screens/route.ts
+   136 app/api/search/route.ts
+    78 app/api/stock-detail/[symbol]/route.ts
+    75 app/api/stock/[symbol]/route.ts
+   116 app/api/technical/route.ts
+   130 app/api/v1/bars/route.ts
+    34 app/api/version/route.ts
+  6351 total
+
+$ find app/api -name "route.ts" | sort
+app/api/account/delete/route.ts
+app/api/account/export/route.ts
+app/api/admin/providers/route.ts
+app/api/alerts/evaluate/route.ts
+app/api/alerts/route.ts
+app/api/alerts/unsubscribe/route.ts
+app/api/auth/me/route.ts
+app/api/chat/personas/route.ts
+app/api/chat/route.ts
+app/api/commodity-detail/[symbol]/route.ts
+app/api/crypto/analytics/route.ts
+app/api/csp-report/route.ts
+app/api/fundamentals/route.ts
+app/api/fx/reference/route.ts
+app/api/gurus/route.ts
+app/api/health/route.ts
+app/api/history/breadth/route.ts
+app/api/history/route.ts
+app/api/ingest/financials/route.ts
+app/api/ingest/fundamentals/route.ts
+app/api/ingest/index-strip/route.ts
+app/api/ingest/licence-safe/status/route.ts
+app/api/ingest/observations/route.ts
+app/api/ingest/quotes-warm/route.ts
+app/api/ingest/snapshot/route.ts
+app/api/intelligence/route.ts
+app/api/macro/live/route.ts
+app/api/macro/worldbank/route.ts
+app/api/news/route.ts
+app/api/payment/route.ts
+app/api/payment/webhook/route.ts
+app/api/portfolio/import/[id]/route.ts
+app/api/portfolio/import/route.ts
+app/api/portfolio/summary/route.ts
+app/api/prices/batch/route.ts
+app/api/prices/route.ts
+app/api/probe/ai-loop/route.ts
+app/api/pulse/blocks/route.ts
+app/api/pulse/breadth/route.ts
+app/api/pulse/currency/route.ts
+app/api/rishis/[symbol]/route.ts
+app/api/runtime/status/route.ts
+app/api/screener/export/route.ts
+app/api/screener/query/route.ts
+app/api/screens/[id]/route.ts
+app/api/screens/route.ts
+app/api/search/route.ts
+app/api/stock-detail/[symbol]/route.ts
+app/api/stock/[symbol]/route.ts
+app/api/technical/route.ts
+app/api/v1/bars/route.ts
+app/api/version/route.ts
+
+$ ls middleware.ts proxy.ts 2>&1; find . -maxdepth 3 -name "middleware.*" -not -path "./node_modules/*"
+ls: cannot access 'middleware.ts': No such file or directory
+proxy.ts
+
+$ grep -nE "status:\s*[0-9]{3}" proxy.ts
+45:      return new NextResponse(null, { status: 404 });
+
+$ npm run routeAudit
+
+> rishi-terminal@0.1.0 routeAudit
+> node scripts/routeIntegrityAudit.mjs
+
+routeIntegrity: 90 filesystem routes · 128 internal hrefs scanned
+routeIntegrity: PASS — every internal link resolves to a real route
+exit=0

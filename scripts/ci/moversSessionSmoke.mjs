@@ -76,7 +76,11 @@ export function moversSessionVerdict(html, nowMs, holidayFile) {
   if (markup.includes("data-movers-notgenerated")) {
     return ok("no snapshot yet (honest empty state)");
   }
-  if (markup.includes("data-movers-stale")) {
+  // The STALE attribute must not match the Today session-state row's
+  // `data-movers-stale="false"` (the honest current-session marker the
+  // Today trees render on the identity block) — a bare includes() matched
+  // it and pushed a current-session render into the stale branch.
+  if (/data-movers-stale(?!="false")/.test(markup)) {
     // Stale render is HONEST only with the relabel: "Last session:" must
     // replace every "Today" claim on the movers titles.
     const relabeled = /Last session: [0-9]{1,2} [A-Z][a-z]{2} [0-9]{4} Top 5 (Winners|Movers|Losers)/.test(markup);

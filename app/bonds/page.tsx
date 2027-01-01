@@ -397,7 +397,8 @@ export default function BondsPage() {
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', fontWeight: 700, fontSize: 16, color: ytmColor(bond.ytm), fontFamily: 'monospace' }}>
                       {(bond.ytmIsLive || bond.ytmIsCached) && bond.ytm !== null ? `${bond.ytm.toFixed(2)}%${bond.maturity === 'matured' ? ' (at maturity)' : ''}` : '—'}
-                      <ProvenanceChip state={chipStateForPresentation(bond.ytmIsLive ? 'live' : bond.ytmIsCached ? 'cached' : 'static')} title={bond.ytmIsLive ? 'Live yield observation' : bond.ytmIsCached ? 'Cached stored yield — a replay, not a fresh observation' : 'Live yield unavailable — static reference yield withheld (AUDIT P0)'} />
+                      {/* bond-table-reference-flash (2026-12-31): while the price store is still loading, every row is unobserved — the static-state chip (REFERENCE) printed a data-state claim that was false at that moment (C35). No chip until the load settles. */}
+                      {loading && !bond.ytmIsLive && !bond.ytmIsCached ? null : <ProvenanceChip state={chipStateForPresentation(bond.ytmIsLive ? 'live' : bond.ytmIsCached ? 'cached' : 'static')} title={bond.ytmIsLive ? 'Live yield observation' : bond.ytmIsCached ? 'Cached stored yield — a replay, not a fresh observation' : 'Live yield unavailable — static reference yield withheld (AUDIT P0)'} />}
                     </td>
                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
                       {new Date(bond.maturityDate).toLocaleDateString('en-IN', { year: 'numeric', month: 'short' })}

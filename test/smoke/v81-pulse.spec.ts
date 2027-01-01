@@ -44,11 +44,14 @@ test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
     await page.waitForTimeout(600);
     const group = page.getByRole("radiogroup", { name: "Economist lens" });
     await expect(group).toBeVisible();
-    // pulse-shell-6tab's locked design renders the lens reads inside a
-    // collapsed <details> drawer — open it before asserting the reads
-    // (the interactions the locked design itself prescribes).
+    // pulse-shell-6tab: on the Overview tab the reads live inside the
+    // owner-locked collapsible lenses drawer ("How 3 economic lenses read
+    // this tape"), which starts CLOSED — open it before asserting on the
+    // reads (the locked design: "Expand · Simulated personas").
     const drawer = page.locator("details.pb-lenses");
+    await expect(drawer).toBeVisible();
     await drawer.locator("summary").click();
+    await expect(drawer).toHaveAttribute("open", "");
     await expect(page.getByText("Lens off — the figures on this tab are shown as observed, without a framing.")).toBeVisible();
     await group.getByRole("radio", { name: "Hayek" }).click();
     await expect(page.getByText(/Hayek/).first()).toBeVisible();
@@ -83,17 +86,21 @@ test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
     // design). A local build may have no live FX upstream — serve a
     // live-shaped observation so the slider's MATH is the thing under
     // test (the unavailable branch is pinned by the unit suite and the
-    // no-payload leg below). The plain /api/prices fetch only; the tenor
-    // fetch (/api/prices?symbols=…) passes through untouched.
-    await page.route(/\/api\/prices$/, (route) =>
-      route.fulfill({
+    // no-payload leg below). The snapshot fetch only — since PR 2
+    // (pulse-global-sectors) it is /api/prices?symbols=<parity set>, so the
+    // route matches with or without a query and reads the symbols; the tenor
+    // fetch (/api/prices?symbols=US3MTB,…) passes through untouched.
+    await page.route(/\/api\/prices(\?.*)?$/, (route) => {
+      const symbols = new URL(route.request().url()).searchParams.get("symbols") ?? "";
+      if (symbols.includes("US10Y")) return route.continue();
+      return route.fulfill({
         status: 200,
         contentType: "application/json",
         body: JSON.stringify({
           "USD/INR": { price: 93.5, changePercent24h: -0.1, status: "CACHED", source: "yahoo", observedAt: "2027-01-01T02:00:00.000Z" },
         }),
-      }),
-    );
+      });
+    });
     await page.goto("/pulse?tab=macro", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(600);
     const slider = page.getByLabel("USD/INR percentage shock");
@@ -156,7 +163,9 @@ test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
     await page.goto("/pulse?tab=sectors", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(900);
     await expect(page.getByText("No advance/decline observation in the current payload — nothing is estimated.")).toBeVisible();
-    await expect(page.getByText("No sector observation in the current payload — nothing is estimated.")).toBeVisible();
+    // pulse-global-sectors: the withheld line now rides both KPI cells and the
+    // empty table body — assert the first visible occurrence (strict mode).
+    await expect(page.getByText("No sector observation in the current payload — nothing is estimated.").first()).toBeVisible();
   });
 });
 

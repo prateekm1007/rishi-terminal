@@ -112,12 +112,11 @@ describe("[pulse-shell-6tab] routing — one ?tab source of truth, Overview defa
 
   it("the page rides the canonical mapping and starts on Overview", () => {
     expect(PAGE).toContain("canonicalPulseTab");
-    // pulse-macro-deals-evidence (HYD-PINS): the tab initializes from the
-    // URL (dynamically rendered route — the requested pane rides the first
-    // byte); with no param canonicalPulseTab(null) === "overview", so
-    // /pulse still lands on Overview. The old macro default must not return.
-    expect(PAGE).toContain("useState<PulseTab>(() => canonicalPulseTab(urlSearchParams.get('tab')))");
-    expect(PAGE).toContain("useSearchParams()");
+    // the tab is DERIVED from the live router search state (the first byte
+    // carries the pane the URL names — the HYD-PINS contract), never a
+    // stale useState default
+    expect(PAGE).toContain("canonicalPulseTab(searchParams.get('tab'))");
+    expect(PAGE).not.toContain("useState<PulseTab>(");
     // the old default (macro) must not come back as the landing tab
     expect(PAGE).not.toContain("useState<PulseTab>('macro')");
   });
@@ -137,13 +136,14 @@ describe("[pulse-shell-6tab] routing — one ?tab source of truth, Overview defa
     expect(read("components/pulse/DealsTab.tsx")).toContain("blocks?.timestamp");
     expect(read("components/pulse/MacroBriefTab.tsx")).toContain("buildYieldCurve");
     expect(read("components/pulse/MacroBriefTab.tsx")).toContain("Annual structural baseline");
-    // the sectors pane's legacy content is untouched
-    expect(PAGE).toContain("SECTOR_ROTATION");
-    expect(PAGE).toContain("breadthCountsFace(breadth?.breadth)");
-    // the honest breadth-unavailable line rides the panes (OverviewTab and
-    // the legacy BreadthDonut both render it when nothing was observed)
+    // PR 2 of 3 (pulse-global-sectors) rebuilt the Sectors pane in the same
+    // stack: the legacy rotation / breadth panes and BreadthDonut left the
+    // page, and the honest breadth-unavailable line rides OverviewTab and
+    // SectorsTab instead.
+    expect(PAGE).not.toContain("SECTOR_ROTATION");
+    expect(PAGE).not.toContain("breadthCountsFace(breadth?.breadth)");
     expect(read("components/pulse/OverviewTab.tsx")).toContain("No advance/decline observation in the current payload");
-    expect(read("components/pulse/BreadthDonut.tsx")).toContain("No advance/decline observation in the current payload");
+    expect(read("components/pulse/SectorsTab.tsx")).toContain("No advance/decline observation in the current payload");
     // the macro payloads still flow through the page (the props the rebuilt
     // tab components read)
     expect(PAGE).toContain("MACRO_INDICATORS_LIVE");
@@ -153,6 +153,25 @@ describe("[pulse-shell-6tab] routing — one ?tab source of truth, Overview defa
     const deals = sliceBetween(PAGE, "tab === 'deals'", "\u0000");
     expect(deals).toContain("<DealsTab");
     expect(deals).toContain("blocks={blocks}");
+  });
+
+  it("the PR2 successors carry the rebuilt Global/Sectors content", () => {
+    expect(PAGE).toContain("<GlobalTab");
+    expect(PAGE).toContain("<SectorsTab");
+    // the world data rides the pulse's ONE snapshot (ticker parity,
+    // owner directive 2027-01-01: the page's single /api/prices fetch,
+    // passed down as a prop — the Global tab issues no quote fetch)
+    const globalTab = read("components/pulse/GlobalTab.tsx");
+    expect(globalTab).toContain("WORLD_ROSTER");
+    expect(globalTab).toContain("prices: Readonly<Record<string, PulseQuoteEntry>> | null");
+    expect(globalTab).not.toContain("useLivePrices(");
+    // deep links to the former standalone world route keep answering
+    expect(existsSync(path.join(process.cwd(), "app/pulse/markets/page.tsx"))).toBe(true);
+    // the merged Sectors tab keeps the honest breadth-unavailable line
+    expect(read("components/pulse/SectorsTab.tsx")).toContain("No advance/decline observation in the current payload");
+    expect(read("components/pulse/OverviewTab.tsx")).toContain("No advance/decline observation in the current payload");
+    // the withdrawn philosopher placeholder table does not come back
+    expect(PAGE).not.toContain("SECTOR_ROTATION");
   });
 });
 

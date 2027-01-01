@@ -7,16 +7,16 @@ import { routeMetadata } from "@/lib/seo/routeMetadata";
 // (a CSS @import of Google Fonts, as app/globals.css does).
 import './pulse-broadsheet.css';
 
-// pulse-macro-deals-evidence (HYD-PINS, founder direction 2026-10-10): the
-// /pulse first byte must carry the honest state of the REQUESTED tab, not a
-// prerendered Overview shell for every ?tab= value. Route segment config is
-// only honored in server components, so the export lives here (the nearest
-// server segment) — the page's client component then reads useSearchParams
-// during the initial server render and renders the requested pane.
-// Trade-off (C9, disclosed in the PR): /pulse and /pulse/markets SSR per
-// request instead of serving a prerendered shell; the pages' data still
-// arrives via client-side fetches, and the Y1 ISR gate pins / and
-// /stock/[symbol] only (test/y1.isrSegmentConfig.test.ts).
+// pulse-macro-deals-evidence + pulse-shell-6tab (HYD-PINS, founder direction
+// 2026-10-10): the /pulse first byte must carry the honest state of the
+// REQUESTED tab, not a prerendered Overview shell for every ?tab= value.
+// Route segment config is only honored in server components, so the export
+// lives here (the nearest server segment) — the page's client component
+// then reads useSearchParams during the initial server render and renders
+// the requested pane. Trade-off (C9, disclosed in #758): /pulse and
+// /pulse/markets SSR per request instead of serving a prerendered shell;
+// the pages' data still arrives via client-side fetches, and the Y1 ISR gate
+// pins / and /stock/[symbol] only (test/y1.isrSegmentConfig.test.ts).
 export const dynamic = 'force-dynamic';
 
 // Round-5 audit (finding 18): client pages cannot export metadata —

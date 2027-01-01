@@ -1,0 +1,1352 @@
+[WebServer] (node:25978) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 37 tests using 1 worker
+
+(node:26033) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] Feed failed (Mint Markets): Error: HTTP 403
+[WebServer] Feed failed (Mint Companies): Error: HTTP 403
+[WebServer] Feed failed (CoinDesk): Error: HTTP 403
+[WebServer] Feed failed (Mint Economy): Error: HTTP 403
+  ✓   1 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=overview (light, 1440px) is free of WCAG 2.2 AA violations (2.9s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] Feed failed (Investing Forex): Error: HTTP 404
+[WebServer] Feed failed (Investing Economy): Error: HTTP 404
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] Feed failed (Investing Stocks): Error: HTTP 404
+  ✓   2 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=global (light, 1440px) is free of WCAG 2.2 AA violations (2.4s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓   3 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=sectors (light, 1440px) is free of WCAG 2.2 AA violations (3.2s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓   4 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=macro (light, 1440px) is free of WCAG 2.2 AA violations (4.1s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓   5 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=deals (light, 1440px) is free of WCAG 2.2 AA violations (3.0s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓   6 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=evidence (light, 1440px) is free of WCAG 2.2 AA violations (3.1s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓   7 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=overview (dark, 1440px) is free of WCAG 2.2 AA violations (3.2s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓   8 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=global (dark, 1440px) is free of WCAG 2.2 AA violations (2.9s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓   9 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=sectors (dark, 1440px) is free of WCAG 2.2 AA violations (3.3s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  10 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=macro (dark, 1440px) is free of WCAG 2.2 AA violations (4.4s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  11 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=deals (dark, 1440px) is free of WCAG 2.2 AA violations (3.2s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  12 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=evidence (dark, 1440px) is free of WCAG 2.2 AA violations (3.3s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  13 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=overview (light, 390px) is free of WCAG 2.2 AA violations (3.9s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  14 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=global (light, 390px) is free of WCAG 2.2 AA violations (2.3s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  15 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=sectors (light, 390px) is free of WCAG 2.2 AA violations (2.8s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  16 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=macro (light, 390px) is free of WCAG 2.2 AA violations (3.1s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  17 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=deals (light, 390px) is free of WCAG 2.2 AA violations (2.6s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  18 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=evidence (light, 390px) is free of WCAG 2.2 AA violations (2.5s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  19 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=overview (dark, 390px) is free of WCAG 2.2 AA violations (3.4s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [NSE] BANDHANBNK: HTTP 403
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [Yahoo] BANDHANBNK: HTTP 401
+  ✓  20 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=global (dark, 390px) is free of WCAG 2.2 AA violations (3.2s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  21 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=sectors (dark, 390px) is free of WCAG 2.2 AA violations (3.4s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  22 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=macro (dark, 390px) is free of WCAG 2.2 AA violations (4.0s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  23 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=deals (dark, 390px) is free of WCAG 2.2 AA violations (3.5s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  24 test/smoke/pulseShell6Tab.spec.ts:91:13 › [pulse-shell-6tab] axe — six tabs, both themes, desk + mobile › axe: /pulse?tab=evidence (dark, 390px) is free of WCAG 2.2 AA violations (3.4s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  25 test/smoke/pulseShell6Tab.spec.ts:109:7 › [pulse-shell-6tab] the default route lands on Overview › /pulse with no query param renders the Overview tab (Overview pill current, Overview pane visible) (2.3s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  26 test/smoke/pulseShell6Tab.spec.ts:141:13 › [pulse-shell-6tab] screenshots — six tabs, light + dark (evidence artifacts) › screenshot: /pulse?tab=overview (light) (2.3s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  27 test/smoke/pulseShell6Tab.spec.ts:141:13 › [pulse-shell-6tab] screenshots — six tabs, light + dark (evidence artifacts) › screenshot: /pulse?tab=overview (dark) (2.2s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  28 test/smoke/pulseShell6Tab.spec.ts:141:13 › [pulse-shell-6tab] screenshots — six tabs, light + dark (evidence artifacts) › screenshot: /pulse?tab=global (light) (2.1s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  29 test/smoke/pulseShell6Tab.spec.ts:141:13 › [pulse-shell-6tab] screenshots — six tabs, light + dark (evidence artifacts) › screenshot: /pulse?tab=global (dark) (2.1s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  30 test/smoke/pulseShell6Tab.spec.ts:141:13 › [pulse-shell-6tab] screenshots — six tabs, light + dark (evidence artifacts) › screenshot: /pulse?tab=sectors (light) (2.0s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  31 test/smoke/pulseShell6Tab.spec.ts:141:13 › [pulse-shell-6tab] screenshots — six tabs, light + dark (evidence artifacts) › screenshot: /pulse?tab=sectors (dark) (2.2s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  32 test/smoke/pulseShell6Tab.spec.ts:141:13 › [pulse-shell-6tab] screenshots — six tabs, light + dark (evidence artifacts) › screenshot: /pulse?tab=macro (light) (2.3s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  33 test/smoke/pulseShell6Tab.spec.ts:141:13 › [pulse-shell-6tab] screenshots — six tabs, light + dark (evidence artifacts) › screenshot: /pulse?tab=macro (dark) (2.4s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  34 test/smoke/pulseShell6Tab.spec.ts:141:13 › [pulse-shell-6tab] screenshots — six tabs, light + dark (evidence artifacts) › screenshot: /pulse?tab=deals (light) (2.0s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  35 test/smoke/pulseShell6Tab.spec.ts:141:13 › [pulse-shell-6tab] screenshots — six tabs, light + dark (evidence artifacts) › screenshot: /pulse?tab=deals (dark) (1.9s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [macro/worldbank] unavailable: UNAVAILABLE
+  ✓  36 test/smoke/pulseShell6Tab.spec.ts:141:13 › [pulse-shell-6tab] screenshots — six tabs, light + dark (evidence artifacts) › screenshot: /pulse?tab=evidence (light) (2.0s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] claim rpc failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:6089)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7149
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1v8fr8sv25e0l._.js:1:7114
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+[WebServer] [/api/pulse/blocks] fetch failed: Error: NSE block-deal HTTP 403
+[WebServer]     at /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:505
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async r5.renderToResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
+[WebServer]     at async r5.executeRequest (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
+[WebServer]     at async _ (/home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:4642)
+[WebServer]     at async r5.handleResponse (/home/z/work/pulse-shell/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5702
+[WebServer]     at async /home/z/work/pulse-shell/.next/server/chunks/_1u5so7ddzkpw6._.js:1:5667
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/pulse-shell/node_modules/next/dist/server/base-server.js:1837:24)
+  ✓  37 test/smoke/pulseShell6Tab.spec.ts:141:13 › [pulse-shell-6tab] screenshots — six tabs, light + dark (evidence artifacts) › screenshot: /pulse?tab=evidence (dark) (1.9s)
+
+  37 passed (1.8m)
+exit: 0

@@ -9,16 +9,19 @@
  * reconcile them. (Live values at capture: breadth.breadth = 10/1/0 →
  * ratio 10; equityBreadth = 36/14 → share 0.72.)
  *
- * The donut's METRIC is honest and stays — the ring is a share and the
- * center number matches it. The NAME was the lie: a share of movers
- * advancing is an "advancing share", never an "A/D ratio". A/D ratio
- * (advances ÷ declines) keeps its one meaning everywhere.
+ * The donut's METRIC was honest — the ring was a share and the center
+ * number matched it. The NAME was the lie: a share of movers advancing is
+ * an "advancing share", never an "A/D ratio". A/D ratio (advances ÷
+ * declines) keeps its one meaning everywhere.
  *
- * Also pinned: the Overview tile now rides the ONE face
- * (breadthCountsFace) like the Breadth tab does — the old raw
- * truthy-checked String( ) render printed "10" where the tab printed
- * "10.00", and a real observed 0.00 (every index declining) was
- * truthy-filtered to "—". Rule 14: one face, both tabs.
+ * pulse-global-sectors (PR 2, 2027-01-01): the Breadth pane merged into
+ * the Sectors tab KPI strip per the locked mockup; the donut and the
+ * sector-indices A/D tile left the page with it. The invariant this file
+ * guards is unchanged and now pins the successor: the merged strip
+ * carries the two truths as SEPARATE labeled metrics off the ONE
+ * constituent face — "Nifty-50 A/D Ratio" (advances ÷ declines) and
+ * "Advance Share" (advances ÷ total) — and the sector counts exclude the
+ * NIFTY 50 benchmark.
  *
  * Fail-first (C5): the label/face pins are RED on main 9a7babda; the
  * breadthCountsFace zero case is a positive control proving the face
@@ -29,32 +32,40 @@ import { describe, expect, it } from "vitest";
 import { breadthCountsFace } from "@/lib/pulse/mood";
 
 const page = readFileSync("app/pulse/page.tsx", "utf8");
-const donut = readFileSync("components/pulse/BreadthDonut.tsx", "utf8");
+const sectorsTab = readFileSync("components/pulse/SectorsTab.tsx", "utf8");
+const overviewTab = readFileSync("components/pulse/OverviewTab.tsx", "utf8");
 
 describe("pulse breadth — one formula per label (P0-1, 2027-01-01)", () => {
-  it("the donut no longer calls a proportion an A/D ratio", () => {
+  it("the merged Sectors strip never calls a proportion an A/D ratio", () => {
     // the RENDERED strings are banned (the doc comment may name the
     // history — comments are internal, like S2-03 in lib/verdicts/*)
-    expect(donut).not.toContain("A/D ratio = advances");
-    expect(donut).not.toContain(">A / D<");
+    expect(sectorsTab).not.toContain("A/D ratio = advances");
+    expect(sectorsTab).not.toContain(">A / D<");
   });
 
-  it("the donut's metric keeps its formula and gains its honest name", () => {
-    // positive control: the proportion itself is UNCHANGED — only the label moves
-    expect(donut).toContain("source.c.advances / (source.c.advances + source.c.declines)");
-    expect(donut).toContain("Advancing share = advances ÷ (advances + declines)");
-    expect(donut).toContain("ADV SHARE");
+  it("both truths ride the ONE constituent face, each with its own label and formula", () => {
+    // positive control: the metrics themselves are the same two formulas
+    // the old surfaces carried — only the presentation moved.
+    expect(sectorsTab).toContain("constituentBreadthFace(breadth?.equityBreadth) ?? constituentBreadthFace(breadth?.breadth)");
+    expect(sectorsTab).toContain("Nifty-50 A/D Ratio");
+    expect(sectorsTab).toContain("Advance Share");
+    // A/D is advances ÷ declines; the share is advances ÷ total — the
+    // sub lines state each formula next to its own number.
+    expect(sectorsTab).toContain("advancing ÷");
+    expect(sectorsTab).toContain("÷");
+    expect(sectorsTab).toContain("constituents");
   });
 
-  it("the Overview tile rides the ONE face — no raw truthy-checked String render", () => {
+  it("the Overview tab reads the same face — one face, both tabs", () => {
     expect(page).not.toContain("advanceDeclineRatio ? String(");
-    // the Overview Kpi and the Breadth tab Kpi read the same face call
-    expect(page).toContain("breadthCountsFace(breadth?.breadth).adRatio");
-    expect(page.match(/breadthCountsFace\(breadth\?\.breadth\)/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(overviewTab).toContain("constituentBreadthFace(breadth?.equityBreadth) ?? constituentBreadthFace(breadth?.breadth)");
+    expect(overviewTab).toContain("A/D ratio");
+    expect(overviewTab).toContain("Advance share");
   });
 
-  it("the A/D Ratio Kpi names its universe and its formula", () => {
-    expect(page).toContain("sector indices · advances ÷ declines");
+  it("the sector counts exclude the benchmark — the universes are named, never mixed", () => {
+    expect(sectorsTab).toContain("sectorBreadthCounts");
+    expect(sectorsTab).toContain("NIFTY 50 benchmark excluded");
   });
 
   it("positive control: the face renders a real 0.00, never a truthy dash", () => {

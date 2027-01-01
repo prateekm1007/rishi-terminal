@@ -1,0 +1,43 @@
+# methodology-page-copy — fail-first evidence (C5), session [steward-31f9]
+# Founder fix queue (v8.8.4 live audit 2026-01-01, P0-2). Tree at RED: main d01acbc6.
+
+## RED
+
+$ npx vitest run test/methodologyPageCopy.test.ts
+ Tests  2 failed | 2 passed (4)   (the passes are the positive controls
+ proving the disclosure contract exists to be preserved)
+
+## GREEN
+
+$ npx vitest run test/methodologyPageCopy.test.ts test/demoState.r13.test.ts \
+    test/methodology.markdown.test.ts
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+
+Intermediate correction, recorded: the first rewrite wrapped "not
+investment advice" across two JSX source lines, failing the pin on raw
+source — the sentence was reflowed so the disclosure phrase stays on one
+greppable line (rendered text unchanged; JSX collapses the whitespace).
+
+## Supersession gate maintenance
+
+test/demoState.r13.test.ts pinned the S2-03/S2-04 literal on the page
+(TODAY-VERDICTS, 2026-10-14). The founder's 2026-01-01 order removes the
+internal ticket IDs from the customer page; the pin flips to not.toContain
+while KEEPING the one-source mechanism pins (the demoState import +
+data-methodology-tracking) — the intent (the tracking line rides the ONE
+source) is untouched.
+
+## Gates — all exit 0 / below baseline
+
+$ npx tsc --noEmit          -> exit 0
+$ npm run lint:ratchet      -> 216 warnings (Baseline: 217)
+$ npm run validate:encoding -> passed
+
+## What stayed (rule 31 — the disclosure is legal scope, not dev copy)
+
+"educational simulation inspired by well-known investors, not the real
+people, and not investment advice" and the forward-return tracking line
+(state + facts + the verdicts ledger + day-0 baseline) — the internal
+VOICE went, the disclosure stayed. The S2-03/S2-04 identifiers remain in
+code comments (lib/verdicts/*, lib/demoState.ts) where they belong.

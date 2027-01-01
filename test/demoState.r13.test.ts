@@ -41,7 +41,10 @@ describe("R13 — the Today view and the tracking line", () => {
     const page = read("app/methodology/page.tsx");
     expect(page).toContain("from '@/lib/demoState'");
     expect(page).toContain("data-methodology-tracking");
-    expect(page).toContain("S2-03/S2-04");
+    // Internal ticket IDs (S2-03/S2-04) left the customer page by founder
+    // order (v8.8.4 live audit, 2026-01-01, P0-2); the tracking line still
+    // rides the ONE source — the pin is the mechanism, not the ticket IDs.
+    expect(page).not.toContain("S2-03/S2-04");
     // TODAY-VERDICTS (founder order, 2026-10-14): the line still rides
     // the ONE source — now the state-derived pair (trackingLineFor /
     // trackingStatusFor, both exported by lib/demoState) fed by the

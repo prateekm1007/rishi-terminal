@@ -105,9 +105,9 @@ export function TodayInteractions() {
       const el = root.querySelector<HTMLElement>("[data-continuity-summary]");
       if (!el) return;
       el.textContent = continuityLine({
-        pins: readPins(get(PINS_KEY)),
-        noteSaved: readNote(get(NOTE_KEY)).length > 0,
-        followed: readFollows(get(FOLLOW_KEY)).length,
+        pins: readPins(get(PINS_STORAGE_NAME)),
+        noteSaved: readNote(get(NOTE_STORAGE_NAME)).length > 0,
+        followed: readFollows(get(FOLLOW_STORAGE_NAME)).length,
       });
     };
     syncContinuity();

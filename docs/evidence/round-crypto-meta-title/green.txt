@@ -1,0 +1,15 @@
+
+$ # GREEN
+$ npx vitest run test/cryptoMetaTitle.test.ts test/cryptoAnalyticsPresentation.test.ts
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+exit=0
+$ npx eslint 'app/crypto/[symbol]/page.tsx' test/cryptoMetaTitle.test.ts
+exit=0
+$ npx tsc --noEmit
+test/ecsHygiene.workflow.test.ts(35,18): error TS7016: Could not find a declaration file for module 'js-yaml'. '/home/z/work/rishi/node_modules/js-yaml/dist/js-yaml.mjs' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/js-yaml` if it exists or add a new declaration (.d.ts) file containing `declare module 'js-yaml';`
+exit=2
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+exit=0

@@ -1,0 +1,9 @@
+$ # RED — final test file against main's page (edit stashed)
+$ git stash push -q 'app/crypto/[symbol]/page.tsx' && npx vitest run test/cryptoMetaTitle.test.ts
+     × bites: no hardcoded Rishi count in the metadata title or description 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/cryptoMetaTitle.test.ts > crypto metadata title > bites: no hardcoded Rishi count in the metadata title or description
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+exit=1
+$ git stash pop -q

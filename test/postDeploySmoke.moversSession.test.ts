@@ -103,6 +103,25 @@ describe("movers-session gate — stale snapshot (real production markup)", () =
     expect(v.ok).toBe(false);
     expect(v.message).toContain("relabeled=false");
   });
+
+  it("the Today session-state row's data-movers-stale=\"false\" attribute is NOT the stale marker (regression: a current-session render was pushed into the stale branch)", () => {
+    // The Today trees render the identity block's session-state line with
+    // data-movers-stale="false" when the gate says current — a bare
+    // includes() matched it and the verdict demanded the "Last session:"
+    // relabel on an honestly-current panel (the live post-deploy-smoke
+    // failures of 2027-01-01 19:53Z and 21:02Z, both with
+    // relabeled=false/claimsToday=true on an honest page).
+    const html = `${fresh()}<p class="rt-session-state" data-today-session-state="closed" data-movers-stale="false">NSE session closed · today’s completed session</p>`;
+    const v = moversSessionVerdict(html, Date.parse("2026-12-31T05:30:00Z"), HOLIDAYS);
+    expect(v.ok).toBe(true);
+  });
+
+  it("a truly stale render carrying the false attribute still fails (the fix did not blind the gate)", () => {
+    const html = `${STALE_HTML.replace(/Last session: 31 Dec 2026/g, "Today")}<p data-movers-stale="false"></p>`;
+    const v = moversSessionVerdict(html, ist1000("2027-01-01"), HOLIDAYS);
+    expect(v.ok).toBe(false);
+    expect(v.message).toBe("stale movers panel without the full relabel (relabeled=false, claimsToday=true)");
+  });
 });
 
 describe("movers-session gate — today wording (real rows under the fresh label)", () => {

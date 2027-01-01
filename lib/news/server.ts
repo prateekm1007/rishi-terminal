@@ -523,7 +523,12 @@ async function aggregateLiveNewsUncached(region?: string | null): Promise<LiveNe
     if (r.status !== 'fulfilled') return;
 
     r.value.forEach(item => {
-      const headline = item.headline.replace(/\\/g, "").trim();
+      // Task news-xml-entities (2026-12-31): JSON-path headlines can arrive
+      // HTML-escaped (Google News serves "S&amp;P 500"), and the page then
+      // rendered the entity literally (React escapes the stored "&amp;" a
+      // second time). The RSS path already decodes via decodeHtml; the JSON
+      // path now does too — same rule for both ingests.
+      const headline = decodeHtml(item.headline.replace(/\\/g, "").trim());
       if (isSeoSpamHeadline(headline)) return;
       const key = headlineKey(headline);
       if (!key || seen.has(key)) return;
@@ -533,7 +538,7 @@ async function aggregateLiveNewsUncached(region?: string | null): Promise<LiveNe
       all.push({
         ...item,
         headline,
-        summary: (item.summary ?? "").replace(/\\/g, "").trim(),
+        summary: decodeHtml((item.summary ?? "").replace(/\\/g, "").trim()),
         pubDate,
         minutesAgo,
         category: classifyNewsCategory(headline, item.summary ?? "", item.category, item.region),

@@ -71,6 +71,18 @@ test.describe("today-v8 — command bar, prompts and shared preferences", () => 
   });
 
   test("the instrument search finds NIFTY 50, opens it from the keyboard and closes on Escape", async ({ page }) => {
+    // Hermetic: the smoke server has no Supabase universe, so /api/search
+    // answers empty locally — mock the canonical route's wire shape (this
+    // test pins the combobox wiring, not the database).
+    await page.route(/\/api\/search\?/, (route) => {
+      const q = (new URL(route.request().url()).searchParams.get("q") ?? "").toUpperCase();
+      const rows = q.includes("NIFTY")
+        ? [{ symbol: "NIFTY50", name: "NIFTY 50", category: "index", url: "/index/NIFTY50" }]
+        : q.includes("SENSEX")
+          ? [{ symbol: "SENSEX", name: "SENSEX", category: "index", url: "/index/SENSEX" }]
+          : [];
+      return route.fulfill({ contentType: "application/json", body: JSON.stringify({ results: rows }) });
+    });
     const box = page.getByRole("combobox", { name: "Search instruments on Today", exact: true });
     await box.fill("NIFTY");
     const list = page.locator("[data-today-command-bar] [role='listbox']");

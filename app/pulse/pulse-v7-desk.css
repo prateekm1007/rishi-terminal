@@ -1,0 +1,625 @@
+/*
+ * app/pulse/pulse-v7-desk.css — the v7 desk shell for /pulse (token:
+ * pulse-v7-desk-chrome).
+ *
+ * The v7 mockup (upload/db0d3be654e42a61/rishi_market_pulse_v7_wsj_meets_
+ * storybook_editorial_edition.html) styled its desk chrome against a
+ * flat token set (--paper, --ink, --hair, --accent …). Those tokens map
+ * one-to-one onto the broadsheet palette (app/pulse/pulse-broadsheet.css
+ * owns the --pb-* values); the two tokens v7 added — the elevated paper
+ * and the ink that sits on the accent — are defined here, in both themes.
+ *
+ * Every rule is scoped to .pulse-broadsheet (the /pulse root): nothing
+ * leaks app-wide (C13 — globals.css belongs to other PRs). Three class
+ * names are the shared DOM contract the sibling v7 PRs compose through and
+ * keep the mockup's names verbatim: .deep-only, .pin-btn and .skim-banner.
+ *
+ * Accessibility: every control clears the 24px target minimum, focus
+ * rings are visible on all of them, and no meaning rides on colour alone.
+ */
+
+/* ── the two v7 tokens the broadsheet palette did not carry ── */
+.pulse-broadsheet {
+  --pb-paper-elev: #FFFFFF;
+  --pb-accent-ink: #FFFFFF;
+}
+html[data-theme="emerald-dark"] .pulse-broadsheet,
+html[data-theme="saffron-dark"] .pulse-broadsheet {
+  --pb-paper-elev: #161C19;
+  --pb-accent-ink: #111513;
+}
+
+/* ── Depth Toggle (progressive disclosure) — the shared rule ── */
+[data-depth="skim"] .deep-only { display: none !important; }
+
+.pulse-broadsheet .skim-banner {
+  display: flex;
+  background: var(--pb-accent-soft);
+  border-left: 2px solid var(--pb-accent);
+  padding: 8px 12px;
+  margin: 14px 0 6px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--pb-accent-text);
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pulse-broadsheet .pvd-desk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 10px 0 0;
+  border-bottom: 1px solid var(--pb-hair);
+}
+.pulse-broadsheet .pvd-route-hint {
+  font-size: 11.5px;
+  color: var(--pb-mute);
+  padding-bottom: 9px;
+  word-break: break-all;
+}
+.pulse-broadsheet .pvd-seg-toggle {
+  display: inline-flex;
+  border: 1px solid var(--pb-hair);
+  background: var(--pb-paper-alt);
+  margin-bottom: 6px;
+}
+.pulse-broadsheet .pvd-seg-toggle button {
+  font-family: var(--pb-mono);
+  font-size: 11px;
+  color: var(--pb-mute);
+  background: transparent;
+  border: none;
+  padding: 5px 10px;
+  min-height: 24px;
+  min-width: 24px;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+}
+.pulse-broadsheet .pvd-seg-toggle button.active {
+  background: var(--pb-hair-strong);
+  color: var(--pb-paper);
+  font-weight: 500;
+}
+
+/* ── Masthead utilities ── */
+.pulse-broadsheet .pvd-masthead-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.pulse-broadsheet .pvd-masthead-utils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.pulse-broadsheet .pvd-util-btn {
+  font-family: var(--pb-mono);
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--pb-ink-2);
+  background: var(--pb-paper-alt);
+  border: 1px solid var(--pb-hair);
+  padding: 6px 10px;
+  min-height: 24px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pulse-broadsheet .pvd-util-btn:hover {
+  border-color: var(--pb-accent);
+  color: var(--pb-accent-text);
+}
+.pulse-broadsheet .pvd-util-btn.pvd-accent-btn {
+  background: var(--pb-accent);
+  border-color: var(--pb-accent);
+  color: var(--pb-accent-ink);
+  font-weight: 500;
+}
+.pulse-broadsheet .pvd-util-btn.pvd-accent-btn:hover {
+  opacity: 0.9;
+  color: var(--pb-accent-ink);
+}
+.pulse-broadsheet .pvd-util-btn:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.pulse-broadsheet .pvd-kbd-hint {
+  font-family: var(--pb-mono);
+  font-size: 10px;
+  color: var(--pb-mute);
+  border: 1px solid var(--pb-hair);
+  padding: 0 4px;
+  margin-left: 5px;
+  background: var(--pb-paper);
+}
+
+/* ── the quiet jump link (banners, drawers, the next-tab row) ── */
+.pulse-broadsheet .pvd-jump-link {
+  font-family: var(--pb-mono);
+  font-size: 12px;
+  color: var(--pb-accent-text);
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--pb-accent);
+  padding: 2px 0 1px;
+  min-height: 24px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+.pulse-broadsheet .pvd-jump-link:hover { opacity: 0.78; }
+.pulse-broadsheet .pvd-jump-link:disabled {
+  cursor: default;
+  color: var(--pb-mute);
+  border-bottom-color: var(--pb-hair);
+}
+
+/* ── My Brief desk drawer ── */
+.pulse-broadsheet .pvd-desk-drawer {
+  background: var(--pb-paper-alt);
+  border-bottom: 2px solid var(--pb-hair-strong);
+  padding: 18px 20px;
+  margin-bottom: 8px;
+}
+.pulse-broadsheet .pvd-desk-drawer.open { display: block; animation: pvd-fade-in 0.16s ease; }
+.pulse-broadsheet .pvd-desk-drawer[hidden] { display: none; }
+.pulse-broadsheet .pvd-drawer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 22px 32px;
+  align-items: start;
+}
+.pulse-broadsheet .pvd-drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pulse-broadsheet .pvd-drawer-title {
+  font-family: var(--pb-serif);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.25;
+  margin: 0;
+  color: var(--pb-ink);
+}
+.pulse-broadsheet .pvd-drawer-lede { font-size: 12.5px; margin: 3px 0 0; line-height: 1.5; }
+.pulse-broadsheet .pvd-drawer-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.pulse-broadsheet .pvd-drawer-empty { font-size: 12.5px; }
+.pulse-broadsheet .pvd-drawer-empty strong { color: var(--pb-ink); }
+.pulse-broadsheet .pvd-note-input {
+  width: 100%;
+  min-height: 76px;
+  background: var(--pb-paper);
+  color: var(--pb-ink);
+  border: 1px solid var(--pb-hair);
+  padding: 9px 11px;
+  font-family: var(--pb-sans);
+  font-size: 13.5px;
+  line-height: 1.45;
+  resize: vertical;
+  display: block;
+  margin-top: 6px;
+}
+.pulse-broadsheet .pvd-note-input:focus {
+  outline: none;
+  border-color: var(--pb-accent);
+}
+.pulse-broadsheet .pvd-pin-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pulse-broadsheet .pvd-pin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--pb-paper);
+  border: 1px solid var(--pb-hair);
+  padding: 2px 6px 2px 9px;
+  font-size: 12px;
+}
+.pulse-broadsheet .pvd-pin-chip .pvd-chip-open {
+  background: none;
+  border: none;
+  color: var(--pb-ink);
+  cursor: pointer;
+  padding: 3px 0;
+  min-height: 24px;
+  font-family: var(--pb-mono);
+  font-size: 12px;
+}
+.pulse-broadsheet .pvd-pin-chip .pvd-chip-open:hover { color: var(--pb-accent-text); }
+.pulse-broadsheet .pvd-pin-chip .pvd-chip-x {
+  background: none;
+  border: none;
+  color: var(--pb-mute);
+  cursor: pointer;
+  padding: 2px 5px;
+  min-height: 24px;
+  min-width: 24px;
+  font-size: 15px;
+  line-height: 1;
+}
+.pulse-broadsheet .pvd-pin-chip .pvd-chip-x:hover { color: var(--pb-down); }
+
+/* ── the quiet ghost pin toggle (+ / ✓) — the shared class ──
+   The mockup drew this at 65% opacity; at that weight the label falls
+   under 4.5:1, so the quiet look comes from the mute colour and the
+   monospace weight instead. The shell owns the pressed state. */
+.pulse-broadsheet .pin-btn {
+  background: transparent;
+  border: none;
+  color: var(--pb-mute);
+  font-family: var(--pb-mono);
+  font-size: 14px;
+  line-height: 1;
+  padding: 4px 6px;
+  min-height: 24px;
+  min-width: 24px;
+  cursor: pointer;
+  transition: color 0.14s ease;
+}
+.pulse-broadsheet .pin-btn:hover { color: var(--pb-accent-text); }
+.pulse-broadsheet .pin-btn.pinned {
+  color: var(--pb-accent-text);
+  font-weight: 600;
+}
+
+/* ── Stacking (a deliberate departure from the mockup) ──
+   The mockup's overlays sat at 95 / 100 / 120 on a page with no app shell.
+   The live shell's sticky header is z-index 100–101 and its mobile
+   navigation 200–201, so the desk's overlays take the free band between
+   them: the slide-over 120, the modals 125, the toast 140. Below the header
+   the drawer's title and Close button were painted over. */
+
+/* ── Signal slide-over inspector ── */
+.pulse-broadsheet .pvd-slide-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 16, 14, 0.36);
+  z-index: 120;
+  display: flex;
+  justify-content: flex-end;
+}
+.pulse-broadsheet .pvd-slide-drawer {
+  background: var(--pb-paper);
+  border-left: 2px solid var(--pb-hair-strong);
+  width: min(440px, 100vw);
+  height: 100%;
+  overflow-y: auto;
+  padding: 24px 24px 36px;
+  animation: pvd-slide-in 0.18s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.pulse-broadsheet .pvd-slide-drawer:focus { outline: none; }
+.pulse-broadsheet .pvd-inspect-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.pulse-broadsheet .pvd-inspect-sub {
+  font-size: 11px;
+  margin: 6px 0 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pulse-broadsheet .pvd-inspect-title,
+.pulse-broadsheet .pvd-modal-title {
+  font-family: var(--pb-serif);
+  font-size: clamp(23px, 2.7vw, 31px);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  margin: 0;
+  color: var(--pb-ink);
+}
+.pulse-broadsheet .pvd-drawer-kv {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--pb-hair);
+  border-bottom: 1px solid var(--pb-hair);
+}
+.pulse-broadsheet .pvd-kv-val { font-size: 21px; overflow-wrap: anywhere; }
+.pulse-broadsheet .pvd-kv-text {
+  font-family: var(--pb-mono);
+  font-size: 12.5px;
+  margin: 0;
+  color: var(--pb-ink-2);
+  overflow-wrap: anywhere;
+}
+.pulse-broadsheet .pvd-range-block {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--pb-hair);
+}
+.pulse-broadsheet .pvd-range-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.pulse-broadsheet .pvd-range-pct { font-weight: 500; color: var(--pb-ink); }
+.pulse-broadsheet .pvd-range-bar {
+  position: relative;
+  width: 100%;
+  height: 8px;
+  background: var(--pb-hair);
+  display: block;
+}
+.pulse-broadsheet .pvd-range-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--pb-accent);
+}
+.pulse-broadsheet .pvd-range-fill.is-down { background: var(--pb-down); }
+.pulse-broadsheet .pvd-range-tick {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 2px;
+  height: 14px;
+  background: var(--pb-ink);
+  transform: translateX(-50%);
+}
+.pulse-broadsheet .pvd-range-legs {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  margin-top: 6px;
+}
+.pulse-broadsheet .pvd-drawer-context-box {
+  background: var(--pb-paper-alt);
+  border-left: 2px solid var(--pb-accent);
+  padding: 12px 14px;
+}
+.pulse-broadsheet .pvd-context-kicker,
+.pulse-broadsheet .pvd-brief-step-kicker {
+  font-family: var(--pb-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pb-accent-text);
+  margin: 0 0 4px;
+}
+.pulse-broadsheet .pvd-context-text { margin: 0; font-size: 13.5px; }
+.pulse-broadsheet .pvd-inspect-actions,
+.pulse-broadsheet .pvd-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pulse-broadsheet .pvd-compare-box {
+  border-top: 1px solid var(--pb-hair);
+  padding-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+.pulse-broadsheet .pvd-compare-select {
+  width: 100%;
+  background: var(--pb-paper-alt);
+  color: var(--pb-ink);
+  border: 1px solid var(--pb-hair);
+  padding: 6px 9px;
+  min-height: 24px;
+  font-family: var(--pb-mono);
+  font-size: 12px;
+}
+.pulse-broadsheet .pvd-compare-result {
+  background: var(--pb-paper-alt);
+  padding: 10px 12px;
+  border-left: 2px solid var(--pb-accent);
+  font-size: 12.5px;
+  display: grid;
+  gap: 4px;
+}
+.pulse-broadsheet .pvd-compare-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pulse-broadsheet .pvd-compare-spread {
+  border-top: 1px solid var(--pb-hair);
+  padding-top: 4px;
+  margin-top: 2px;
+}
+.pulse-broadsheet .pvd-compare-spread-val { font-weight: 600; color: var(--pb-ink); }
+.pulse-broadsheet .pvd-compare-note { font-size: 11px; }
+.pulse-broadsheet .pvd-inspect-foot {
+  font-size: 11.5px;
+  margin: auto 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--pb-hair);
+  line-height: 1.5;
+}
+
+/* ── Modals (60-Sec Brief and the command palette) ── */
+.pulse-broadsheet .pvd-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 16, 14, 0.56);
+  z-index: 125;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: pvd-fade-in 0.14s ease;
+}
+.pulse-broadsheet .pvd-modal-card {
+  background: var(--pb-paper);
+  border-top: 3px solid var(--pb-accent);
+  border-bottom: 2px solid var(--pb-hair-strong);
+  max-width: 720px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 26px 28px 24px;
+}
+.pulse-broadsheet .pvd-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+.pulse-broadsheet .pvd-modal-kicker { font-size: 11.5px; margin: 0 0 4px; }
+.pulse-broadsheet .pvd-brief-steps { margin-top: 14px; }
+.pulse-broadsheet .pvd-brief-step {
+  border-top: 1px solid var(--pb-hair);
+  padding: 14px 0;
+}
+.pulse-broadsheet .pvd-brief-step.pvd-withheld .pvd-brief-step-kicker { color: var(--pb-stale); }
+.pulse-broadsheet .pvd-brief-text { margin: 0; font-size: 14.5px; line-height: 1.48; }
+.pulse-broadsheet .pvd-modal-actions {
+  justify-content: space-between;
+  margin-top: 16px;
+}
+.pulse-broadsheet .pvd-cmd-card {
+  max-width: 580px;
+  padding: 18px 20px 14px;
+}
+.pulse-broadsheet .pvd-cmd-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.pulse-broadsheet .pvd-cmd-head span { font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+.pulse-broadsheet .pvd-cmd-head span + span { text-transform: none; letter-spacing: 0; }
+.pulse-broadsheet .pvd-cmd-input {
+  width: 100%;
+  background: var(--pb-paper-alt);
+  color: var(--pb-ink);
+  border: 1px solid var(--pb-hair-strong);
+  padding: 11px 13px;
+  font-family: var(--pb-sans);
+  font-size: 14.5px;
+  margin-bottom: 10px;
+  display: block;
+}
+.pulse-broadsheet .pvd-cmd-input:focus {
+  outline: none;
+  border-color: var(--pb-accent);
+}
+.pulse-broadsheet .pvd-cmd-list {
+  max-height: 360px;
+  overflow-y: auto;
+  border-top: 1px solid var(--pb-hair);
+}
+.pulse-broadsheet .pvd-cmd-empty { padding: 14px 8px; font-size: 13px; }
+.pulse-broadsheet .pvd-cmd-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--pb-hair);
+  padding: 9px 8px;
+  cursor: pointer;
+  color: var(--pb-ink-2);
+  font-family: var(--pb-sans);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.pulse-broadsheet .pvd-cmd-item:hover,
+.pulse-broadsheet .pvd-cmd-item.selected {
+  background: var(--pb-accent-soft);
+  color: var(--pb-ink);
+}
+.pulse-broadsheet .pvd-cmd-kind {
+  font-family: var(--pb-mono);
+  font-size: 10.5px;
+  color: var(--pb-mute);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* ── the quiet next-tab row ── */
+.pulse-broadsheet .next-tab-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 34px;
+  padding-top: 14px;
+  border-top: 1px solid var(--pb-hair);
+}
+
+/* ── Toast (the live region) ── */
+.pulse-broadsheet #toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--pb-hair-strong);
+  color: var(--pb-paper);
+  font-family: var(--pb-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 9px 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 140;
+  max-width: calc(100vw - 40px);
+}
+.pulse-broadsheet #toast.show { opacity: 1; }
+
+/* ── focus rings on every desk control ── */
+.pulse-broadsheet .pvd-util-btn:focus-visible,
+.pulse-broadsheet .pvd-seg-toggle button:focus-visible,
+.pulse-broadsheet .pvd-jump-link:focus-visible,
+.pulse-broadsheet .pvd-chip-open:focus-visible,
+.pulse-broadsheet .pvd-chip-x:focus-visible,
+.pulse-broadsheet .pin-btn:focus-visible,
+.pulse-broadsheet .pvd-note-input:focus-visible,
+.pulse-broadsheet .pvd-cmd-input:focus-visible,
+.pulse-broadsheet .pvd-compare-select:focus-visible,
+.pulse-broadsheet [data-inspect]:focus-visible {
+  outline: 2px solid var(--pb-accent);
+  outline-offset: 2px;
+}
+
+@keyframes pvd-fade-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pvd-slide-in {
+  from { transform: translateX(24px); opacity: 0.5; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse-broadsheet .pvd-desk-drawer.open,
+  .pulse-broadsheet .pvd-slide-drawer,
+  .pulse-broadsheet .pvd-modal-backdrop { animation: none; }
+  .pulse-broadsheet #toast { transition: none; }
+}
+
+@media (max-width: 1024px) {
+  .pulse-broadsheet .pvd-drawer-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .pulse-broadsheet .pvd-kbd-hint { display: none; }
+  .pulse-broadsheet .pvd-desk-drawer { padding: 14px 12px; }
+  .pulse-broadsheet .pvd-slide-drawer { padding: 18px 16px 28px; }
+  .pulse-broadsheet .pvd-modal-backdrop { padding: 12px; }
+  .pulse-broadsheet .pvd-modal-card { padding: 20px 16px 18px; }
+  .pulse-broadsheet .pvd-desk-bar { justify-content: flex-start; }
+}

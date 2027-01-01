@@ -1,0 +1,88 @@
+$ npx vitest run test/pulseV7DeskChrome*.test.ts   # RED — captured on the un-fixed tree (main b2546b8d + tests only)
+$ git rev-parse HEAD: b2546b8d
+$ date -u: 2027-01-01T10:38:57Z
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/work/pulse-v7-desk
+
+ ❯ test/pulseV7DeskChrome.source.test.ts (0 test)
+ ❯ test/pulseV7DeskChrome.signalIndex.test.ts (0 test)
+ ❯ test/pulseV7DeskChrome.brief.test.ts (0 test)
+ ❯ test/pulseV7DeskChrome.palette.test.ts (0 test)
+ ❯ test/pulseV7DeskChrome.depth.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/pulseV7DeskChrome.brief.test.ts [ test/pulseV7DeskChrome.brief.test.ts ]
+Error: Cannot find package '@/lib/pulse/desk/brief' imported from /home/z/work/pulse-v7-desk/test/pulseV7DeskChrome.brief.test.ts
+ ❯ test/pulseV7DeskChrome.brief.test.ts:11:1
+      9|  */
+     10| import { describe, expect, it } from "vitest";
+     11| import { buildBrief } from "@/lib/pulse/desk/brief";
+       | ^
+     12| import { buildBriefText, buildMarkdownMemo } from "@/lib/pulse/desk/me…
+     13| import { buildSignalIndex } from "@/lib/pulse/desk/signalIndex";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  test/pulseV7DeskChrome.depth.test.ts [ test/pulseV7DeskChrome.depth.test.ts ]
+Error: Cannot find package '@/lib/pulse/desk/depth' imported from /home/z/work/pulse-v7-desk/test/pulseV7DeskChrome.depth.test.ts
+ ❯ test/pulseV7DeskChrome.depth.test.ts:13:1
+     11| import { createElement } from "react";
+     12| import { renderToStaticMarkup } from "react-dom/server";
+     13| import {
+       | ^
+     14|   DEFAULT_DEPTH,
+     15|   DEPTH_STORAGE_KEY,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/pulseV7DeskChrome.palette.test.ts [ test/pulseV7DeskChrome.palette.test.ts ]
+Error: Cannot find package '@/lib/pulse/desk/palette' imported from /home/z/work/pulse-v7-desk/test/pulseV7DeskChrome.palette.test.ts
+ ❯ test/pulseV7DeskChrome.palette.test.ts:11:1
+      9|  */
+     10| import { describe, expect, it } from "vitest";
+     11| import {
+       | ^
+     12|   buildPaletteItems,
+     13|   evidenceStateSlug,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/pulseV7DeskChrome.signalIndex.test.ts [ test/pulseV7DeskChrome.signalIndex.test.ts ]
+Error: Cannot find package '@/lib/pulse/desk/signalIndex' imported from /home/z/work/pulse-v7-desk/test/pulseV7DeskChrome.signalIndex.test.ts
+ ❯ test/pulseV7DeskChrome.signalIndex.test.ts:13:1
+     11|  */
+     12| import { describe, expect, it } from "vitest";
+     13| import {
+       | ^
+     14|   buildSignalIndex,
+     15|   closeInRangePos,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  test/pulseV7DeskChrome.source.test.ts [ test/pulseV7DeskChrome.source.test.ts ]
+Error: Cannot find package '@/lib/pulse/desk/storage' imported from /home/z/work/pulse-v7-desk/test/pulseV7DeskChrome.source.test.ts
+ ❯ test/pulseV7DeskChrome.source.test.ts:15:1
+     13| import { renderToStaticMarkup } from "react-dom/server";
+     14| import { describe, expect, it } from "vitest";
+     15| import { parseDepth, parseNote, parsePins, DESK_KEYS } from "@/lib/pul…
+       | ^
+     16| import { buildSignalIndex, type SignalIndex } from "@/lib/pulse/desk/s…
+     17| import { buildBrief } from "@/lib/pulse/desk/brief";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  5 failed (5)
+      Tests  no tests
+   Start at  18:38:57
+   Duration  702ms (setup 46%, worker 29%, transform 24%, environment 1%)
+
+    Isolate  5 workers spawned · ~83ms startup each (spawn + environment, per file)
+             at least ~334ms faster with isolate: false — reuses workers across files instead of one per file
+
+exit code: 1

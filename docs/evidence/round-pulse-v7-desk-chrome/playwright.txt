@@ -1,0 +1,42 @@
+$ SMOKE_BASE_URL=http://localhost:3111 PULSE_DESK_SHOTS=1 npx playwright test test/e2e/pulseV7DeskChrome.spec.ts --workers=1
+$ served build: FpXyZyxvr1qHRT3h52zrg from the tree at d50d7d46 + working-tree changes (z-index fix, .next-tab-row rename, this spec) — committed as the follow-up commit
+$ date -u: 2027-01-01T11:26:01Z
+
+Running 31 tests using 1 worker
+
+(node:13636) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 1440px › axe: /pulse — closed (light, 1440px) is free of WCAG 2.2 AA violations (3.2s)
+  ✓   2 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 1440px › axe: /pulse — palette (light, 1440px) is free of WCAG 2.2 AA violations (3.1s)
+  ✓   3 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 1440px › axe: /pulse — brief (light, 1440px) is free of WCAG 2.2 AA violations (3.3s)
+  ✓   4 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 1440px › axe: /pulse — drawer (light, 1440px) is free of WCAG 2.2 AA violations (3.1s)
+  ✓   5 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 1440px › axe: /pulse — inspector (light, 1440px) is free of WCAG 2.2 AA violations (3.3s)
+  ✓   6 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 1440px › axe: /pulse — closed (dark, 1440px) is free of WCAG 2.2 AA violations (3.2s)
+  ✓   7 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 1440px › axe: /pulse — palette (dark, 1440px) is free of WCAG 2.2 AA violations (3.5s)
+  ✓   8 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 1440px › axe: /pulse — brief (dark, 1440px) is free of WCAG 2.2 AA violations (3.0s)
+  ✓   9 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 1440px › axe: /pulse — drawer (dark, 1440px) is free of WCAG 2.2 AA violations (3.2s)
+  ✓  10 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 1440px › axe: /pulse — inspector (dark, 1440px) is free of WCAG 2.2 AA violations (3.2s)
+  ✓  11 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 390px › axe: /pulse — closed (light, 390px) is free of WCAG 2.2 AA violations (2.9s)
+  ✓  12 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 390px › axe: /pulse — palette (light, 390px) is free of WCAG 2.2 AA violations (3.0s)
+  ✓  13 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 390px › axe: /pulse — brief (light, 390px) is free of WCAG 2.2 AA violations (2.9s)
+  ✓  14 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 390px › axe: /pulse — drawer (light, 390px) is free of WCAG 2.2 AA violations (2.8s)
+  ✓  15 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 390px › axe: /pulse — inspector (light, 390px) is free of WCAG 2.2 AA violations (2.9s)
+  ✓  16 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 390px › axe: /pulse — closed (dark, 390px) is free of WCAG 2.2 AA violations (2.8s)
+  ✓  17 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 390px › axe: /pulse — palette (dark, 390px) is free of WCAG 2.2 AA violations (3.2s)
+  ✓  18 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 390px › axe: /pulse — brief (dark, 390px) is free of WCAG 2.2 AA violations (2.8s)
+  ✓  19 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 390px › axe: /pulse — drawer (dark, 390px) is free of WCAG 2.2 AA violations (2.8s)
+  ✓  20 test/e2e/pulseV7DeskChrome.spec.ts:211:13 › [pulse-v7-desk-chrome] axe — five desk surfaces, both themes, 390px › axe: /pulse — inspector (dark, 390px) is free of WCAG 2.2 AA violations (2.8s)
+  ✓  21 test/e2e/pulseV7DeskChrome.spec.ts:231:7 › [pulse-v7-desk-chrome] the depth toggle › default Deep; Skim hides .deep-only, shows the banner, persists across reload, and returns to Deep (2.4s)
+  ✓  22 test/e2e/pulseV7DeskChrome.spec.ts:265:7 › [pulse-v7-desk-chrome] the depth toggle › the route hint names the tab and a non-default Global sub-view (2.2s)
+  ✓  23 test/e2e/pulseV7DeskChrome.spec.ts:273:7 › [pulse-v7-desk-chrome] the depth toggle › the next-tab row advances, then wraps back to Overview (2.3s)
+  ✓  24 test/e2e/pulseV7DeskChrome.spec.ts:295:7 › [pulse-v7-desk-chrome] the command palette › opens from Jump, Ctrl+K and /, filters, runs with Enter, closes on Esc and returns focus (1.6s)
+  ✓  25 test/e2e/pulseV7DeskChrome.spec.ts:339:7 › [pulse-v7-desk-chrome] the command palette › a backdrop click closes the palette; the backdrop itself does not run an item (1.3s)
+  ✓  26 test/e2e/pulseV7DeskChrome.spec.ts:353:7 › [pulse-v7-desk-chrome] pins, the drawer and the clipboard › a sibling's + button pins, the shell owns the pressed state, the chip appears, the memo carries the pin (6.0s)
+  ✓  27 test/e2e/pulseV7DeskChrome.spec.ts:401:7 › [pulse-v7-desk-chrome] pins, the drawer and the clipboard › the desk note persists and Esc closes the drawer with focus returned to its toggle (2.5s)
+  ✓  28 test/e2e/pulseV7DeskChrome.spec.ts:420:7 › [pulse-v7-desk-chrome] the inspector and the brief › the top-most gate bites: an overlay pushed back under the shell's sticky header is detected (negative control) (1.5s)
+  ✓  29 test/e2e/pulseV7DeskChrome.spec.ts:439:7 › [pulse-v7-desk-chrome] the inspector and the brief › data-inspect opens the slide-over, Enter opens it from a focused row, an unknown key opens nothing (1.4s)
+  ✓  30 test/e2e/pulseV7DeskChrome.spec.ts:466:7 › [pulse-v7-desk-chrome] the inspector and the brief › Esc closes palette → inspector → brief in order, one surface at a time (1.4s)
+  ✓  31 test/e2e/pulseV7DeskChrome.spec.ts:486:7 › [pulse-v7-desk-chrome] the inspector and the brief › keys 1–6 switch tabs when not typing, and do nothing inside a text field (1.4s)
+
+  31 passed (1.4m)
+exit code: 0

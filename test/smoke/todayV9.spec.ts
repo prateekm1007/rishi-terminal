@@ -175,7 +175,10 @@ test.describe("today-v9 — the engagement layer", () => {
       await p.goto("/");
       await expect(p.locator("[data-today-panel]")).toHaveAttribute("data-today-interactions", "ready", { timeout: 20_000 });
       await p.waitForTimeout(1_200);
-      await expect(p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+      // await FIRST — Playwright's expect does not auto-await promise actuals
+      // (verified empirically: expect(Promise.resolve(0)).toBeLessThanOrEqual(1) fails)
+      const overflow = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `${width}px light horizontal overflow`).toBeLessThanOrEqual(1);
       let results = await new AxeBuilder({ page: p }).withTags(WCAG_AA_TAGS).analyze();
       expect(violationsOf(results), `${width}px light`).toEqual([]);
       // dark leg — the app's own toggle, not a fabricated storage key

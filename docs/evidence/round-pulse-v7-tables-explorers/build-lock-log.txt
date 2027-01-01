@@ -1,0 +1,45 @@
+[11:46:45Z] waiting for the build lock
+[11:46:45Z] lock acquired
+[11:46:45Z] free 1239224KB < 1.3G — sleeping 120s
+[11:48:45Z] free 1221484KB < 1.3G — sleeping 120s
+[11:50:45Z] free 1221316KB < 1.3G — sleeping 120s
+[11:52:45Z] free 1086024KB < 1.3G — sleeping 120s
+[11:54:45Z] free 1221172KB < 1.3G — sleeping 120s
+[11:56:45Z] NOTE: proceeding with 1220752KB free (< 1.3G, no sibling build on disk; this build needs ~350M)
+c-6b377d15-1463cd94-03296e89ac44-rootfs  9.9G  8.2G  1.2G  88% /
+[11:56:45Z] next build
+[11:57:52Z] build exit 0
+[11:57:52Z] playwright
+[11:59:28Z] playwright exit 0
+  ✓  24 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=global&sub=forex (dark, 390px) (2.6s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  25 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=sectors (dark, 390px) (2.4s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  26 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=macro (dark, 390px) (2.5s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  27 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=deals (dark, 390px) (2.2s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  28 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=evidence (dark, 390px) (2.6s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  29 test/smoke/pulseV7Tables.spec.ts:212:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Global: the spotlight pill dims non-matching rows and writes &ca=; the baseline toggle re-centres in pp (3.0s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  30 test/smoke/pulseV7Tables.spec.ts:238:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Global: the sub-nav links carry &sub= and the forex rows are inspectable and pinnable (1.7s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  31 test/smoke/pulseV7Tables.spec.ts:254:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Sectors: search + Clear, the return-mode toggle (&sec=), keyboard sort (&sort=) and the Near Session Highs KPI (2.0s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  32 test/smoke/pulseV7Tables.spec.ts:289:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Macro & Brief: the scenario presets move the slider and the active pill follows it (1.5s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  33 test/smoke/pulseV7Tables.spec.ts:312:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Evidence: the pill counts equal the rendered roster; search + Clear; the &ev= deep link (3.0s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  34 test/smoke/pulseV7Tables.spec.ts:335:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Block Deals: every row is inspectable with a pin button; no hydration warning on any surface (6.7s)
+
+  34 passed (1.6m)
+EXIT CODE: 0
+c-6b377d15-1463cd94-03296e89ac44-rootfs  9.9G  8.5G  821M  92% /
+[11:59:28Z] .next removed, releasing lock

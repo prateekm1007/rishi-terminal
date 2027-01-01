@@ -1,0 +1,160 @@
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 138ms
+Attention: Next.js now collects completely anonymous telemetry regarding usage.
+This information is used to shape Next.js' roadmap and prioritize features.
+You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+https://nextjs.org/telemetry
+
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 16.7s
+  Running TypeScript ...
+  Finished TypeScript in 27.9s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/1022) ...
+[/api/news] fetch failed: Error: Dynamic server usage: Route /api/news couldn't be rendered statically because it used `request.url`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error
+    at <unknown> (app/api/news/route.ts:66:42)
+  64 | export async function GET(req: Request) {
+  65 |   try {
+> 66 |     const { searchParams } = new URL(req.url);
+     |                                          ^
+  67 |     const region = searchParams.get('region');
+  68 |
+  69 |     const rss = await aggregateLiveNews(region); {
+  description: "Route /api/news couldn't be rendered statically because it used `request.url`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error",
+  digest: 'DYNAMIC_SERVER_USAGE'
+}
+  Generating static pages using 1 worker (255/1022) 
+  Generating static pages using 1 worker (510/1022) 
+  Generating static pages using 1 worker (766/1022) 
+✓ Generating static pages using 1 worker (1022/1022) in 19.3s
+  Finalizing page optimization ...
+
+Route (app)                          Revalidate  Expire
+┌ ○ /                                        1m      1y
+├ ○ /_not-found
+├ ƒ /alerts
+├ ƒ /api/account/delete
+├ ƒ /api/account/export
+├ ƒ /api/admin/providers
+├ ƒ /api/alerts
+├ ƒ /api/alerts/evaluate
+├ ƒ /api/alerts/unsubscribe
+├ ƒ /api/auth/me
+├ ƒ /api/chat
+├ ƒ /api/chat/personas
+├ ƒ /api/commodity-detail/[symbol]
+├ ƒ /api/crypto/analytics
+├ ƒ /api/csp-report
+├ ƒ /api/fundamentals
+├ ƒ /api/fx/reference
+├ ƒ /api/gurus
+├ ƒ /api/health
+├ ƒ /api/history
+├ ƒ /api/history/breadth
+├ ƒ /api/ingest/financials
+├ ƒ /api/ingest/fundamentals
+├ ƒ /api/ingest/index-strip
+├ ƒ /api/ingest/licence-safe/status
+├ ƒ /api/ingest/observations
+├ ƒ /api/ingest/quotes-warm
+├ ƒ /api/ingest/snapshot
+├ ƒ /api/intelligence
+├ ƒ /api/macro/live
+├ ƒ /api/macro/worldbank
+├ ƒ /api/news
+├ ƒ /api/payment
+├ ƒ /api/payment/webhook
+├ ƒ /api/portfolio/import
+├ ƒ /api/portfolio/import/[id]
+├ ƒ /api/portfolio/summary
+├ ƒ /api/prices
+├ ƒ /api/prices/batch
+├ ƒ /api/probe/ai-loop
+├ ƒ /api/pulse/blocks
+├ ƒ /api/pulse/breadth
+├ ƒ /api/pulse/currency
+├ ƒ /api/rishis/[symbol]
+├ ƒ /api/runtime/status
+├ ƒ /api/screener/export
+├ ƒ /api/screener/query
+├ ƒ /api/screens
+├ ƒ /api/screens/[id]
+├ ƒ /api/search
+├ ƒ /api/stock-detail/[symbol]
+├ ƒ /api/stock/[symbol]
+├ ƒ /api/technical
+├ ƒ /api/v1/bars
+├ ƒ /api/version
+├ ○ /auth/callback
+├ ○ /auth/signin
+├ ○ /bonds
+├   /bonds/[symbol]
+│ ├ ● /bonds/IN6YS
+│ ├ ● /bonds/IN10YS
+│ ├ ● /bonds/IN15YS
+│ └ ● [+12 more paths]
+├ ○ /bonds/rishis
+├ ○ /bonds/screener
+├ ○ /chat
+├ ○ /commodities                             1m      1y
+├   /commodities/[symbol]
+│ ├ ● /commodities/GOLD                      1m      1y
+│ ├ ● /commodities/SILVER                    1m      1y
+│ ├ ● /commodities/PLATINUM                  1m      1y
+│ └ ● [+14 more paths]
+├ ○ /crypto
+├   /crypto/[symbol]
+│ ├ ● /crypto/BTC
+│ ├ ● /crypto/ETH
+│ ├ ● /crypto/BNB
+│ └ ● [+9 more paths]
+├ ○ /evidence-fixtures
+├ ○ /fno
+├ ○ /fno/backtester
+├ ○ /fno/options
+├ ○ /forex
+├   /forex/[pair]
+│ ├ ● /forex/EURUSD
+│ ├ ● /forex/GBPUSD
+│ ├ ● /forex/USDJPY
+│ └ ● [+7 more paths]
+├ ○ /forex/pairs
+├ ○ /forex/rishis
+├ ƒ /index/[symbol]
+├ ○ /investors
+├ ○ /lab
+├ ○ /manifest.webmanifest
+├ ○ /methodology                             1m      1y
+├   /methodology/[scorer]
+│ ├ ● /methodology/basant                    1h      1y
+│ ├ ● /methodology/buffett                   1h      1y
+│ ├ ● /methodology/damani                    1h      1y
+│ └ ● [+18 more paths]
+├ ○ /methodology/audit
+├ ○ /news
+├ ƒ /news/[id]
+├ ○ /offline
+├ ○ /pricing
+├ ○ /privacy
+├ ƒ /pulse
+├ ƒ /pulse/markets
+├ ƒ /rishis
+├ ○ /robots.txt
+├ ○ /sitemap.xml
+├   /stock/[symbol]
+│ ├ ● /stock/360ONE                          1m      1y
+│ ├ ● /stock/3MINDIA                         1m      1y
+│ ├ ● /stock/5PAISA                          1m      1y
+│ └ ● [+895 more paths]
+├ ƒ /stocks
+└ ○ /terms
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+
+EXIT CODE: 0

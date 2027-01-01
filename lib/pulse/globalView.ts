@@ -68,6 +68,21 @@ export function filterWorldByRegion<T extends { region: string }>(
   return region === "All" ? [...roster] : roster.filter((r) => r.region === region);
 }
 
+// ── inspect / pin keys (the v7 shared DOM contract) ───────────────────────
+
+/** The display keys the desk shell's signal inspector resolves (the v7
+ *  shared DOM contract: `NIFTY 50`, `S&P 500`, `USD/INR`, `BTC` …). Every
+ *  other symbol answers itself. */
+const INSPECT_KEY_BY_SYMBOL: Readonly<Record<string, string>> = {
+  NIFTY50: "NIFTY 50",
+  SPX: "S&P 500",
+};
+
+/** The `data-inspect` / `data-pin` key for a snapshot symbol. */
+export function inspectKeyForSymbol(sym: string): string {
+  return INSPECT_KEY_BY_SYMBOL[sym] ?? sym;
+}
+
 // ── crypto category vocabulary (the /crypto mapping — one vocabulary) ──────
 
 /** Map the registry's sector label to the /crypto page's pill category.

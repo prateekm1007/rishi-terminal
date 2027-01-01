@@ -1,0 +1,2882 @@
+[WebServer] (node:19898) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 34 tests using 1 worker
+
+(node:19912) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘   1 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=global (light, 1440px) (3.1s)
+(node:19991) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘   2 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=global&sub=crypto (light, 1440px) (2.9s)
+(node:20071) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘   3 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=global&sub=forex (light, 1440px) (2.8s)
+(node:20161) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘   4 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=sectors (light, 1440px) (2.6s)
+(node:20246) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘   5 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=macro (light, 1440px) (2.6s)
+(node:20328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓   6 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=deals (light, 1440px) (2.4s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓   7 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=evidence (light, 1440px) (2.9s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘   8 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=global (dark, 1440px) (2.7s)
+(node:20461) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘   9 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=global&sub=crypto (dark, 1440px) (2.8s)
+(node:20540) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘  10 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=global&sub=forex (dark, 1440px) (2.7s)
+(node:20621) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘  11 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=sectors (dark, 1440px) (2.6s)
+(node:20704) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘  12 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=macro (dark, 1440px) (2.6s)
+(node:20810) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  13 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=deals (dark, 1440px) (2.4s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  14 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=evidence (dark, 1440px) (2.8s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘  15 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=global (light, 390px) (2.5s)
+(node:20977) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘  16 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=global&sub=crypto (light, 390px) (3.0s)
+(node:21077) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘  17 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=global&sub=forex (light, 390px) (3.8s)
+(node:21176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘  18 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=sectors (light, 390px) (3.0s)
+(node:21272) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [Yahoo] BANDHANBNK: HTTP 401
+[WebServer] [NSE] BANDHANBNK: HTTP 403
+  ✘  19 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=macro (light, 390px) (3.0s)
+(node:21376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  20 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=deals (light, 390px) (2.8s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  21 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=evidence (light, 390px) (3.2s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘  22 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=global (dark, 390px) (3.3s)
+(node:21518) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘  23 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=global&sub=crypto (dark, 390px) (3.4s)
+(node:21604) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘  24 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=global&sub=forex (dark, 390px) (3.2s)
+(node:21685) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘  25 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=sectors (dark, 390px) (3.1s)
+(node:21771) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘  26 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=macro (dark, 390px) (3.5s)
+(node:21854) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  27 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=deals (dark, 390px) (2.7s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  28 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=evidence (dark, 390px) (3.3s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  29 test/smoke/pulseV7Tables.spec.ts:212:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Global: the spotlight pill dims non-matching rows and writes &ca=; the baseline toggle re-centres in pp (3.2s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  30 test/smoke/pulseV7Tables.spec.ts:238:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Global: the sub-nav links carry &sub= and the forex rows are inspectable and pinnable (1.6s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✘  31 test/smoke/pulseV7Tables.spec.ts:254:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Sectors: search + Clear, the return-mode toggle (&sec=), keyboard sort (&sort=) and the Near Session Highs KPI (6.5s)
+(node:22034) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  32 test/smoke/pulseV7Tables.spec.ts:288:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Macro & Brief: the scenario presets move the slider and the active pill follows it (1.6s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  33 test/smoke/pulseV7Tables.spec.ts:311:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Evidence: the pill counts equal the rendered roster; search + Clear; the &ev= deep link (3.1s)
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+  ✓  34 test/smoke/pulseV7Tables.spec.ts:334:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Block Deals: every row is inspectable with a pin button; no hydration warning on any surface (6.7s)
+
+
+  1) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=global (light, 1440px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=global (light 1440px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. #crossAssetSvg
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 133
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"WTI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect WTI Crude\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"WTI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"ETH\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect ETH\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"ETH\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SILVER\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Silver\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SILVER\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"BTC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect BTC\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"BTC\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"GOLD\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Gold\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"GOLD\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"NIFTY 50\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nifty 50\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Nifty 50\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SENSEX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Sensex\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Sensex\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DAX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect DAX\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect DAX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"FTSE\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect FTSE 100\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect FTSE 100\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"USD/INR\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect USD/INR\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"USD/INR\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"HSI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Hang Seng\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Hang Seng\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SOL\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect SOL\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SOL\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DJI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Dow Jones\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Dow Jones\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"S&P 500\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect S&P 500\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect S&P 500\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"IXIC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nasdaq\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Nasdaq\"]",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg id=\"crossAssetSvg\" viewBox=\"0 0 760 350\" width=\"100%\" role=\"img\" aria-label=\"Cross-asset percentage change comparison\" style=\"display:block\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           "#crossAssetSvg",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-149de-se-tab-global-light-1440px-/error-context.md
+
+  2) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=global&sub=crypto (light, 1440px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=global&sub=crypto (light 1440px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. #crossAssetSvg
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 133
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"WTI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect WTI Crude\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"WTI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"ETH\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect ETH\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[data-inspect=\"ETH\"][aria-label=\"Inspect ETH\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SILVER\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Silver\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SILVER\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"BTC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect BTC\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[data-inspect=\"BTC\"][aria-label=\"Inspect BTC\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"GOLD\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Gold\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"GOLD\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"NIFTY 50\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nifty 50\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"NIFTY 50\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SENSEX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Sensex\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SENSEX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DAX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect DAX\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"DAX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"FTSE\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect FTSE 100\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"FTSE\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"USD/INR\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect USD/INR\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"USD/INR\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"HSI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Hang Seng\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"HSI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SOL\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect SOL\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[data-inspect=\"SOL\"][aria-label=\"Inspect SOL\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DJI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Dow Jones\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"DJI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"S&P 500\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect S&P 500\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"S&P 500\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"IXIC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nasdaq\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"IXIC\"]",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg id=\"crossAssetSvg\" viewBox=\"0 0 760 350\" width=\"100%\" role=\"img\" aria-label=\"Cross-asset percentage change comparison\" style=\"display: block;\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           "#crossAssetSvg",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-1b35d-al-sub-crypto-light-1440px-/error-context.md
+
+  3) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=global&sub=forex (light, 1440px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=global&sub=forex (light 1440px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. #crossAssetSvg
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 133
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"WTI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect WTI Crude\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"WTI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"ETH\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect ETH\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"ETH\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SILVER\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Silver\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SILVER\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"BTC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect BTC\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"BTC\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"GOLD\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Gold\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"GOLD\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"NIFTY 50\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nifty 50\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"NIFTY 50\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SENSEX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Sensex\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SENSEX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DAX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect DAX\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"DAX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"FTSE\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect FTSE 100\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"FTSE\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"USD/INR\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect USD/INR\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[data-inspect=\"USD/INR\"][aria-label=\"Inspect USD/INR\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"HSI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Hang Seng\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"HSI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SOL\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect SOL\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SOL\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DJI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Dow Jones\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"DJI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"S&P 500\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect S&P 500\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"S&P 500\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"IXIC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nasdaq\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"IXIC\"]",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg id=\"crossAssetSvg\" viewBox=\"0 0 760 350\" width=\"100%\" role=\"img\" aria-label=\"Cross-asset percentage change comparison\" style=\"display:block\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           "#crossAssetSvg",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-13d1e-bal-sub-forex-light-1440px-/error-context.md
+
+  4) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=sectors (light, 1440px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=sectors (light 1440px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. .sb-svg
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 73
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"Metal\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Metal rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Metal rotation point\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"Realty\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Realty rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Realty rotation point\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"IT\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect IT rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect IT rotation point\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"Banking\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Banking rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Banking rotation point\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"Pharma\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Pharma rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Pharma rotation point\"]",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg viewBox=\"0 0 360 210\" class=\"sb-svg\" role=\"img\" aria-label=\"Simulated four-quadrant sector rotation board with 5 sectors\" style=\"max-height: 260px;\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           ".sb-svg",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-cfabf-e-tab-sectors-light-1440px-/error-context.md
+
+  5) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=macro (light, 1440px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=macro (light 1440px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. svg[viewBox="0 0 760 310"]
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 79
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 3M Treasury: 4.12% (CACHED · 29 Dec 2026)\" aria-label=\"US 3M Treasury: 4.12% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(11)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 2Y Treasury: 4.31% (CACHED · 29 Dec 2026)\" aria-label=\"US 2Y Treasury: 4.31% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(12)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 5Y Treasury: 4.40% (CACHED · 29 Dec 2026)\" aria-label=\"US 5Y Treasury: 4.40% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(13)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 10Y Treasury: 4.52% (CACHED · 29 Dec 2026)\" aria-label=\"US 10Y Treasury: 4.52% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(14)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 30Y Treasury: 4.78% (CACHED · 29 Dec 2026)\" aria-label=\"US 30Y Treasury: 4.78% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(15)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"India 10Y G-Sec: 6.71% (STALE · 1 Aug 2026 · yahoo-etf-proxy)\" aria-label=\"India 10Y G-Sec: 6.71% (STALE · 1 Aug 2026 · yahoo-etf-proxy)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(19)",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg viewBox=\"0 0 760 310\" width=\"100%\" role=\"img\" aria-label=\"US Treasury yield curve versus India 10Y G-Sec\" style=\"display: block;\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           "svg[viewBox=\"0 0 760 310\"]",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-dbd20-lse-tab-macro-light-1440px-/error-context.md
+
+  6) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=global (dark, 1440px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=global (dark 1440px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. #crossAssetSvg
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 133
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"WTI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect WTI Crude\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"WTI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"ETH\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect ETH\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"ETH\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SILVER\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Silver\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SILVER\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"BTC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect BTC\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"BTC\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"GOLD\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Gold\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"GOLD\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"NIFTY 50\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nifty 50\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Nifty 50\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SENSEX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Sensex\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Sensex\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DAX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect DAX\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect DAX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"FTSE\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect FTSE 100\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect FTSE 100\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"USD/INR\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect USD/INR\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"USD/INR\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"HSI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Hang Seng\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Hang Seng\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SOL\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect SOL\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SOL\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DJI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Dow Jones\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Dow Jones\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"S&P 500\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect S&P 500\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect S&P 500\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"IXIC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nasdaq\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Nasdaq\"]",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg id=\"crossAssetSvg\" viewBox=\"0 0 760 350\" width=\"100%\" role=\"img\" aria-label=\"Cross-asset percentage change comparison\" style=\"display:block\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           "#crossAssetSvg",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-843de-lse-tab-global-dark-1440px-/error-context.md
+
+  7) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=global&sub=crypto (dark, 1440px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=global&sub=crypto (dark 1440px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. #crossAssetSvg
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 133
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"WTI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect WTI Crude\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"WTI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"ETH\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect ETH\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[data-inspect=\"ETH\"][aria-label=\"Inspect ETH\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SILVER\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Silver\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SILVER\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"BTC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect BTC\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[data-inspect=\"BTC\"][aria-label=\"Inspect BTC\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"GOLD\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Gold\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"GOLD\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"NIFTY 50\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nifty 50\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"NIFTY 50\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SENSEX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Sensex\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SENSEX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DAX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect DAX\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"DAX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"FTSE\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect FTSE 100\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"FTSE\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"USD/INR\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect USD/INR\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"USD/INR\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"HSI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Hang Seng\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"HSI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SOL\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect SOL\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[data-inspect=\"SOL\"][aria-label=\"Inspect SOL\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DJI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Dow Jones\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"DJI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"S&P 500\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect S&P 500\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"S&P 500\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"IXIC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nasdaq\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"IXIC\"]",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg id=\"crossAssetSvg\" viewBox=\"0 0 760 350\" width=\"100%\" role=\"img\" aria-label=\"Cross-asset percentage change comparison\" style=\"display:block\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           "#crossAssetSvg",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-7efb1-bal-sub-crypto-dark-1440px-/error-context.md
+
+  8) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=global&sub=forex (dark, 1440px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=global&sub=forex (dark 1440px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. #crossAssetSvg
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 133
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"WTI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect WTI Crude\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"WTI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"ETH\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect ETH\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"ETH\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SILVER\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Silver\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SILVER\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"BTC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect BTC\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"BTC\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"GOLD\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Gold\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"GOLD\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"NIFTY 50\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nifty 50\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"NIFTY 50\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SENSEX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Sensex\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SENSEX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DAX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect DAX\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"DAX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"FTSE\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect FTSE 100\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"FTSE\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"USD/INR\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect USD/INR\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[data-inspect=\"USD/INR\"][aria-label=\"Inspect USD/INR\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"HSI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Hang Seng\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"HSI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SOL\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect SOL\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SOL\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DJI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Dow Jones\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"DJI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"S&P 500\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect S&P 500\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"S&P 500\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"IXIC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nasdaq\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"IXIC\"]",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg id=\"crossAssetSvg\" viewBox=\"0 0 760 350\" width=\"100%\" role=\"img\" aria-label=\"Cross-asset percentage change comparison\" style=\"display:block\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           "#crossAssetSvg",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-7d7e1-obal-sub-forex-dark-1440px-/error-context.md
+
+  9) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=sectors (dark, 1440px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=sectors (dark 1440px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. .sb-svg
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 73
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"Metal\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Metal rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Metal rotation point\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"Realty\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Realty rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Realty rotation point\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"IT\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect IT rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect IT rotation point\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"Banking\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Banking rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Banking rotation point\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"Pharma\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Pharma rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Pharma rotation point\"]",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg viewBox=\"0 0 360 210\" class=\"sb-svg\" role=\"img\" aria-label=\"Simulated four-quadrant sector rotation board with 5 sectors\" style=\"max-height: 260px;\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           ".sb-svg",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-53be3-se-tab-sectors-dark-1440px-/error-context.md
+
+  10) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=macro (dark, 1440px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=macro (dark 1440px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. svg[viewBox="0 0 760 310"]
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 79
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 3M Treasury: 4.12% (CACHED · 29 Dec 2026)\" aria-label=\"US 3M Treasury: 4.12% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(11)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 2Y Treasury: 4.31% (CACHED · 29 Dec 2026)\" aria-label=\"US 2Y Treasury: 4.31% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(12)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 5Y Treasury: 4.40% (CACHED · 29 Dec 2026)\" aria-label=\"US 5Y Treasury: 4.40% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(13)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 10Y Treasury: 4.52% (CACHED · 29 Dec 2026)\" aria-label=\"US 10Y Treasury: 4.52% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(14)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 30Y Treasury: 4.78% (CACHED · 29 Dec 2026)\" aria-label=\"US 30Y Treasury: 4.78% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(15)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"India 10Y G-Sec: 6.71% (STALE · 1 Aug 2026 · yahoo-etf-proxy)\" aria-label=\"India 10Y G-Sec: 6.71% (STALE · 1 Aug 2026 · yahoo-etf-proxy)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(19)",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg viewBox=\"0 0 760 310\" width=\"100%\" role=\"img\" aria-label=\"US Treasury yield curve versus India 10Y G-Sec\" style=\"display: block;\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           "svg[viewBox=\"0 0 760 310\"]",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-6e72c-ulse-tab-macro-dark-1440px-/error-context.md
+
+  11) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=global (light, 390px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=global (light 390px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. #crossAssetSvg
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 133
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"WTI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect WTI Crude\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"WTI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"ETH\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect ETH\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"ETH\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SILVER\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Silver\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SILVER\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"BTC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect BTC\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"BTC\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"GOLD\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Gold\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"GOLD\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"NIFTY 50\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nifty 50\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Nifty 50\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SENSEX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Sensex\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Sensex\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DAX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect DAX\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect DAX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"FTSE\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect FTSE 100\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect FTSE 100\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"USD/INR\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect USD/INR\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"USD/INR\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"HSI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Hang Seng\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Hang Seng\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SOL\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect SOL\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SOL\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DJI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Dow Jones\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Dow Jones\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"S&P 500\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect S&P 500\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect S&P 500\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"IXIC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nasdaq\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Nasdaq\"]",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg id=\"crossAssetSvg\" viewBox=\"0 0 760 350\" width=\"100%\" role=\"img\" aria-label=\"Cross-asset percentage change comparison\" style=\"display:block\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           "#crossAssetSvg",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-41caa-lse-tab-global-light-390px-/error-context.md
+
+  12) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=global&sub=crypto (light, 390px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=global&sub=crypto (light 390px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. #crossAssetSvg
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 133
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"WTI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect WTI Crude\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"WTI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"ETH\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect ETH\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[data-inspect=\"ETH\"][aria-label=\"Inspect ETH\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SILVER\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Silver\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SILVER\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"BTC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect BTC\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[data-inspect=\"BTC\"][aria-label=\"Inspect BTC\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"GOLD\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Gold\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"GOLD\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"NIFTY 50\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nifty 50\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"NIFTY 50\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SENSEX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Sensex\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SENSEX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DAX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect DAX\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"DAX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"FTSE\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect FTSE 100\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"FTSE\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"USD/INR\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect USD/INR\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"USD/INR\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"HSI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Hang Seng\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"HSI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SOL\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect SOL\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[data-inspect=\"SOL\"][aria-label=\"Inspect SOL\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DJI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Dow Jones\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"DJI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"S&P 500\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect S&P 500\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"S&P 500\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"IXIC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nasdaq\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"IXIC\"]",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg id=\"crossAssetSvg\" viewBox=\"0 0 760 350\" width=\"100%\" role=\"img\" aria-label=\"Cross-asset percentage change comparison\" style=\"display:block\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           "#crossAssetSvg",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-01086-bal-sub-crypto-light-390px-/error-context.md
+
+  13) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=global&sub=forex (light, 390px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=global&sub=forex (light 390px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. #crossAssetSvg
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 133
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"WTI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect WTI Crude\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"WTI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"ETH\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect ETH\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"ETH\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SILVER\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Silver\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SILVER\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"BTC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect BTC\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"BTC\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"GOLD\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Gold\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"GOLD\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"NIFTY 50\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nifty 50\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"NIFTY 50\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SENSEX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Sensex\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SENSEX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DAX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect DAX\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"DAX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"FTSE\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect FTSE 100\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"FTSE\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"USD/INR\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect USD/INR\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[data-inspect=\"USD/INR\"][aria-label=\"Inspect USD/INR\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"HSI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Hang Seng\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"HSI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SOL\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect SOL\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SOL\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DJI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Dow Jones\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"DJI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"S&P 500\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect S&P 500\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"S&P 500\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"IXIC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nasdaq\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"IXIC\"]",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg id=\"crossAssetSvg\" viewBox=\"0 0 760 350\" width=\"100%\" role=\"img\" aria-label=\"Cross-asset percentage change comparison\" style=\"display:block\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           "#crossAssetSvg",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-101ab-obal-sub-forex-light-390px-/error-context.md
+
+  14) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=sectors (light, 390px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=sectors (light 390px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. .sb-svg
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 73
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"Metal\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Metal rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Metal rotation point\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"Realty\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Realty rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Realty rotation point\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"IT\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect IT rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect IT rotation point\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"Banking\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Banking rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Banking rotation point\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"Pharma\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Pharma rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Pharma rotation point\"]",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg viewBox=\"0 0 360 210\" class=\"sb-svg\" role=\"img\" aria-label=\"Simulated four-quadrant sector rotation board with 5 sectors\" style=\"max-height: 260px;\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           ".sb-svg",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-4fbc7-se-tab-sectors-light-390px-/error-context.md
+
+  15) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=macro (light, 390px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=macro (light 390px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. svg[viewBox="0 0 760 310"]
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 79
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 3M Treasury: 4.12% (CACHED · 29 Dec 2026)\" aria-label=\"US 3M Treasury: 4.12% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(11)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 2Y Treasury: 4.31% (CACHED · 29 Dec 2026)\" aria-label=\"US 2Y Treasury: 4.31% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(12)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 5Y Treasury: 4.40% (CACHED · 29 Dec 2026)\" aria-label=\"US 5Y Treasury: 4.40% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(13)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 10Y Treasury: 4.52% (CACHED · 29 Dec 2026)\" aria-label=\"US 10Y Treasury: 4.52% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(14)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 30Y Treasury: 4.78% (CACHED · 29 Dec 2026)\" aria-label=\"US 30Y Treasury: 4.78% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(15)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"India 10Y G-Sec: 6.71% (STALE · 1 Aug 2026 · yahoo-etf-proxy)\" aria-label=\"India 10Y G-Sec: 6.71% (STALE · 1 Aug 2026 · yahoo-etf-proxy)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(19)",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg viewBox=\"0 0 760 310\" width=\"100%\" role=\"img\" aria-label=\"US Treasury yield curve versus India 10Y G-Sec\" style=\"display: block;\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           "svg[viewBox=\"0 0 760 310\"]",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-cc6a7-ulse-tab-macro-light-390px-/error-context.md
+
+  16) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=global (dark, 390px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=global (dark 390px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. #crossAssetSvg
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 133
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"WTI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect WTI Crude\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"WTI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"ETH\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect ETH\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"ETH\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SILVER\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Silver\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SILVER\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"BTC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect BTC\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"BTC\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"GOLD\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Gold\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"GOLD\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"NIFTY 50\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nifty 50\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Nifty 50\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SENSEX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Sensex\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Sensex\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DAX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect DAX\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect DAX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"FTSE\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect FTSE 100\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect FTSE 100\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"USD/INR\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect USD/INR\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"USD/INR\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"HSI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Hang Seng\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Hang Seng\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SOL\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect SOL\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SOL\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DJI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Dow Jones\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Dow Jones\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"S&P 500\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect S&P 500\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect S&P 500\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"IXIC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nasdaq\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Nasdaq\"]",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg id=\"crossAssetSvg\" viewBox=\"0 0 760 350\" width=\"100%\" role=\"img\" aria-label=\"Cross-asset percentage change comparison\" style=\"display:block\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           "#crossAssetSvg",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-e01d2-ulse-tab-global-dark-390px-/error-context.md
+
+  17) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=global&sub=crypto (dark, 390px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=global&sub=crypto (dark 390px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. #crossAssetSvg
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 133
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"WTI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect WTI Crude\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"WTI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"ETH\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect ETH\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[data-inspect=\"ETH\"][aria-label=\"Inspect ETH\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SILVER\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Silver\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SILVER\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"BTC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect BTC\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[data-inspect=\"BTC\"][aria-label=\"Inspect BTC\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"GOLD\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Gold\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"GOLD\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"NIFTY 50\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nifty 50\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"NIFTY 50\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SENSEX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Sensex\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SENSEX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DAX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect DAX\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"DAX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"FTSE\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect FTSE 100\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"FTSE\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"USD/INR\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect USD/INR\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"USD/INR\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"HSI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Hang Seng\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"HSI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SOL\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect SOL\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[data-inspect=\"SOL\"][aria-label=\"Inspect SOL\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DJI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Dow Jones\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"DJI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"S&P 500\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect S&P 500\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"S&P 500\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"IXIC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nasdaq\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"IXIC\"]",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg id=\"crossAssetSvg\" viewBox=\"0 0 760 350\" width=\"100%\" role=\"img\" aria-label=\"Cross-asset percentage change comparison\" style=\"display:block\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           "#crossAssetSvg",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-9ce98-obal-sub-crypto-dark-390px-/error-context.md
+
+  18) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=global&sub=forex (dark, 390px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=global&sub=forex (dark 390px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. #crossAssetSvg
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 133
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"WTI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect WTI Crude\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"WTI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"ETH\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect ETH\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"ETH\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SILVER\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Silver\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SILVER\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"BTC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect BTC\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"BTC\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"GOLD\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Gold\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"GOLD\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"NIFTY 50\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nifty 50\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"NIFTY 50\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SENSEX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Sensex\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SENSEX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DAX\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect DAX\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"DAX\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"FTSE\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect FTSE 100\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"FTSE\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"USD/INR\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect USD/INR\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[data-inspect=\"USD/INR\"][aria-label=\"Inspect USD/INR\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"HSI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Hang Seng\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"HSI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"SOL\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect SOL\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"SOL\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"DJI\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Dow Jones\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"DJI\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"S&P 500\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect S&P 500\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"S&P 500\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"IXIC\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Nasdaq\">",
+    +                 "target": Array [
+    +                   "g[data-inspect=\"IXIC\"]",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg id=\"crossAssetSvg\" viewBox=\"0 0 760 350\" width=\"100%\" role=\"img\" aria-label=\"Cross-asset percentage change comparison\" style=\"display:block\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           "#crossAssetSvg",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-aaf86-lobal-sub-forex-dark-390px-/error-context.md
+
+  19) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=sectors (dark, 390px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=sectors (dark 390px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. .sb-svg
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 73
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"Metal\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Metal rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Metal rotation point\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"Realty\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Realty rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Realty rotation point\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"IT\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect IT rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect IT rotation point\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"Banking\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Banking rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Banking rotation point\"]",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" data-inspect=\"Pharma\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect Pharma rotation point\">",
+    +                 "target": Array [
+    +                   "g[aria-label=\"Inspect Pharma rotation point\"]",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg viewBox=\"0 0 360 210\" class=\"sb-svg\" role=\"img\" aria-label=\"Simulated four-quadrant sector rotation board with 5 sectors\" style=\"max-height: 260px;\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           ".sb-svg",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-0af22-lse-tab-sectors-dark-390px-/error-context.md
+
+  20) test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=macro (dark, 390px) 
+
+    Error: axe found 1 violation kinds on /pulse?tab=macro (dark 390px):
+        nested-interactive [serious] x1 — Interactive controls must not be nested
+          e.g. svg[viewBox="0 0 760 310"]
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 79
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    +     "help": "Interactive controls must not be nested",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/nested-interactive?application=playwright",
+    +     "id": "nested-interactive",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "no-focusable-content",
+    +             "impact": "serious",
+    +             "message": "Element has focusable descendants",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 3M Treasury: 4.12% (CACHED · 29 Dec 2026)\" aria-label=\"US 3M Treasury: 4.12% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(11)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 2Y Treasury: 4.31% (CACHED · 29 Dec 2026)\" aria-label=\"US 2Y Treasury: 4.31% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(12)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 5Y Treasury: 4.40% (CACHED · 29 Dec 2026)\" aria-label=\"US 5Y Treasury: 4.40% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(13)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 10Y Treasury: 4.52% (CACHED · 29 Dec 2026)\" aria-label=\"US 10Y Treasury: 4.52% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(14)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"US 30Y Treasury: 4.78% (CACHED · 29 Dec 2026)\" aria-label=\"US 30Y Treasury: 4.78% (CACHED · 29 Dec 2026)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(15)",
+    +                 ],
+    +               },
+    +               Object {
+    +                 "html": "<g class=\"pb-svg-hover\" tabindex=\"0\" role=\"button\" data-toast=\"India 10Y G-Sec: 6.71% (STALE · 1 Aug 2026 · yahoo-etf-proxy)\" aria-label=\"India 10Y G-Sec: 6.71% (STALE · 1 Aug 2026 · yahoo-etf-proxy)\">",
+    +                 "target": Array [
+    +                   ".pb-svg-hover[role=\"button\"]:nth-child(19)",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has focusable descendants",
+    +         "html": "<svg viewBox=\"0 0 760 310\" width=\"100%\" role=\"img\" aria-label=\"US Treasury yield curve versus India 10Y G-Sec\" style=\"display: block;\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           "svg[viewBox=\"0 0 760 310\"]",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.keyboard",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "TTv5",
+    +       "TT6.a",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      161 |     .map((v) => `${v.id} [${v.impact ?? "none"}] x${v.nodes.length} — ${v.help}\n      e.g. ${v.nodes[0]?.target.join(" ") ?? "(no target)"}`)
+      162 |     .join("\n    ");
+    > 163 |   expect(violations, `axe found ${violations.length} violation kinds on ${route} (${state}):\n    ${summary}`).toEqual([]);
+          |                                                                                                                ^
+      164 | }
+      165 |
+      166 | /** The positive control per surface: the v7 id that must be in the DOM (B-18).
+        at assertClean (/home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:163:112)
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:198:11
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-52edf-pulse-tab-macro-dark-390px-/error-context.md
+
+  21) test/smoke/pulseV7Tables.spec.ts:254:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Sectors: search + Clear, the return-mode toggle (&sec=), keyboard sort (&sort=) and the Near Session Highs KPI 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.pb-kpi-cell').filter({ hasText: 'Near Session Highs' })
+    Expected substring: "1 / 5"
+    Received string:    "Near Session Highs2 / 5Closed ≥ 85% of day range · 5 of 5 with an observed band"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('.pb-kpi-cell').filter({ hasText: 'Near Session Highs' }) with timeout 5000ms
+      - waiting for locator('.pb-kpi-cell').filter({ hasText: 'Near Session Highs' })
+        14 × locator resolved to <div class="pb-kpi-cell">…</div>
+           - unexpected value "Near Session Highs2 / 5Closed ≥ 85% of day range · 5 of 5 with an observed band"
+
+
+      257 |     await settle(page, "/pulse?tab=sectors");
+      258 |     // Metal closed at (9870.4 − 9720.1) ÷ (9880.6 − 9720.1) ≈ 94% → one near-high of five sectors
+    > 259 |     await expect(page.locator(".pb-kpi-cell", { hasText: "Near Session Highs" })).toContainText("1 / 5");
+          |                                                                                   ^
+      260 |     const bodyRows = page.locator("table.pb-table tbody tr[data-inspect]");
+      261 |     await expect(bodyRows).toHaveCount(6);
+      262 |     await page.locator("#sectorSearch").fill("meta");
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Tables.spec.ts:259:83
+
+    Error Context: test-results/smoke-pulseV7Tables--pulse-d2c59--the-Near-Session-Highs-KPI/error-context.md
+
+  21 failed
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=global (light, 1440px) 
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=global&sub=crypto (light, 1440px) 
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=global&sub=forex (light, 1440px) 
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=sectors (light, 1440px) 
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=macro (light, 1440px) 
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=global (dark, 1440px) 
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=global&sub=crypto (dark, 1440px) 
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=global&sub=forex (dark, 1440px) 
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=sectors (dark, 1440px) 
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 1440px › axe + no overflow: /pulse?tab=macro (dark, 1440px) 
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=global (light, 390px) 
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=global&sub=crypto (light, 390px) 
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=global&sub=forex (light, 390px) 
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=sectors (light, 390px) 
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=macro (light, 390px) 
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=global (dark, 390px) 
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=global&sub=crypto (dark, 390px) 
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=global&sub=forex (dark, 390px) 
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=sectors (dark, 390px) 
+    test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=macro (dark, 390px) 
+    test/smoke/pulseV7Tables.spec.ts:254:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Sectors: search + Clear, the return-mode toggle (&sec=), keyboard sort (&sort=) and the Near Session Highs KPI 
+  13 passed (2.0m)
+EXIT CODE: 1

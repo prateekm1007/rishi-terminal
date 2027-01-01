@@ -12,6 +12,10 @@
  * annotation and let near-origin labels overlap. A sector whose label
  * cannot be placed legibly keeps its dot and is listed in the legend
  * fallback below the board (its readings stay on the dot's title).
+ *
+ * v7 (token: pulse-v7-tables-explorers): every point is inspectable — the
+ * svg group carries `data-inspect="<sector>"` and is a keyboard-reachable
+ * button target, so the desk shell's signal inspector opens on it.
  */
 import { shortIstStamp } from "@/lib/pulse/overviewStory";
 import {
@@ -47,7 +51,10 @@ export function RRGChart({ input, generatedAt }: { input: RrgInput; generatedAt?
         </p>
       ) : (
         <>
-          <svg viewBox={`0 0 ${RRG_VIEWBOX.w} ${RRG_VIEWBOX.h}`} className="sb-svg" style={{ maxHeight: 260 }} role="img" aria-label={`Simulated four-quadrant sector rotation board with ${board.points.length} sectors`}>
+          {/* role="group", not "img": the points are keyboard-reachable button
+              targets, and an image's children are presentational to assistive
+              technology (axe nested-interactive). */}
+          <svg viewBox={`0 0 ${RRG_VIEWBOX.w} ${RRG_VIEWBOX.h}`} className="sb-svg" style={{ maxHeight: 260 }} role="group" aria-label={`Simulated four-quadrant sector rotation board with ${board.points.length} sectors`}>
             <rect x="24" y="12" width="156" height="90" fill="var(--info-bg)" stroke="var(--border-subtle)" />
             <rect x="180" y="12" width="156" height="90" fill="var(--accent-bg)" stroke="var(--border-subtle)" />
             <rect x="24" y="102" width="156" height="90" fill="var(--neg-bg)" stroke="var(--border-subtle)" />
@@ -58,7 +65,14 @@ export function RRGChart({ input, generatedAt }: { input: RrgInput; generatedAt?
               </text>
             ))}
             {layout.map((p) => (
-              <g key={p.sector}>
+              <g
+                key={p.sector}
+                className="pb-svg-hover"
+                data-inspect={p.sector}
+                tabIndex={0}
+                role="button"
+                aria-label={`Inspect ${p.sector} rotation point`}
+              >
                 <circle cx={p.px} cy={p.py} r="6" fill={QUADRANT_COLOR[p.quadrant]} stroke="var(--bg-surface)" strokeWidth="2">
                   <title>{`${p.sector}: ${rrgQuadrantLabel(p.quadrant)} · rs ${p.rs.toFixed(2)} pts · momentum ${p.momentum.toFixed(2)} pts`}</title>
                 </circle>

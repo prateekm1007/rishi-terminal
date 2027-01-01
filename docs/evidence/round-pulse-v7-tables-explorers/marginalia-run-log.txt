@@ -1,0 +1,21 @@
+[17:12:23Z] waiting for the build lock
+[17:12:23Z] lock acquired
+[17:12:23Z] free 1293004KB < 1.3G — sleeping 120s
+[17:14:23Z] free 1276848KB < 1.3G — sleeping 120s
+[17:16:23Z] NOTE: proceeding with 1276848KB free (< 1.3G, no sibling build on disk)
+c-6b377d15-1463cd94-03296e89ac44-rootfs  9.9G  8.1G  1.3G  87% /
+[17:16:23Z] clean server + spec
+[17:19:19Z] wrapped exit 0
+  ✓  33 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=sectors (dark, 390px) (2.4s)
+  ✓  34 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=macro (dark, 390px) (2.5s)
+  ✓  35 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=deals (dark, 390px) (2.2s)
+  ✓  36 test/smoke/pulseV7Tables.spec.ts:190:13 › [pulse-v7-tables] axe — seven surfaces, both themes, desk + mobile › 390px › axe + no overflow: /pulse?tab=evidence (dark, 390px) (2.5s)
+  ✓  37 test/smoke/pulseV7Tables.spec.ts:212:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Global: the spotlight pill dims non-matching rows and writes &ca=; the baseline toggle re-centres in pp (3.0s)
+  ✓  38 test/smoke/pulseV7Tables.spec.ts:238:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Global: the sub-nav links carry &sub= and the forex rows are inspectable and pinnable (1.6s)
+  ✓  39 test/smoke/pulseV7Tables.spec.ts:254:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Sectors: search + Clear, the return-mode toggle (&sec=), keyboard sort (&sort=) and the Near Session Highs KPI (2.0s)
+  ✓  40 test/smoke/pulseV7Tables.spec.ts:289:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Macro & Brief: the scenario presets move the slider and the active pill follows it (1.6s)
+  ✓  41 test/smoke/pulseV7Tables.spec.ts:312:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Evidence: the pill counts equal the rendered roster; search + Clear; the &ev= deep link (3.2s)
+  ✓  42 test/smoke/pulseV7Tables.spec.ts:335:7 › [pulse-v7-tables] explorer behaviours (deterministic fixtures) › Block Deals: every row is inspectable with a pin button; no hydration warning on any surface (6.7s)
+  42 passed (2.0m)
+EXIT CODE: 0
+[17:19:19Z] .next removed, releasing lock

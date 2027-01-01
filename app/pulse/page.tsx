@@ -63,6 +63,7 @@ import { canonicalPulseTab, type PulseTab } from '../../lib/pulse/pulseTabs';
 import { OverviewTab } from '../../components/pulse/OverviewTab';
 import { GlobalTab } from '../../components/pulse/GlobalTab';
 import { SectorsTab } from '../../components/pulse/SectorsTab';
+import { pulseSnapshotSymbols, type PulseQuoteEntry } from '../../lib/pulse/globalView';
 
 
 // HYD-PINS: the no-op subscription for the mounted-gate hydration
@@ -226,12 +227,17 @@ export default function MarketPulsePage() {
     try { window.localStorage.setItem('economyPlus.activeLens', activeLens); } catch {}
   }, [activeLens]);
 
-  // Fetch live: prices
+  // Fetch live: prices — the pulse's ONE quote snapshot. The symbol list
+  // is pulseSnapshotSymbols(): the shell-ticker parity set (owner
+  // directive, 2027-01-01) plus the Global desks' crypto/forex rosters, so
+  // the Global tab reads this snapshot as a prop and never issues a
+  // second quote fetch (the shell TickerStrip rides the same canonical
+  // fetcher underneath — one observation per symbol across surfaces).
   useEffect(() => {
     let cancelled = false;
     const run = async () => {
       try {
-        const res = await fetch('/api/prices', { cache: 'no-store' });
+        const res = await fetch('/api/prices?symbols=' + encodeURIComponent(pulseSnapshotSymbols().join(',')), { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
         if (!cancelled) setPrices(data);
@@ -960,7 +966,7 @@ export default function MarketPulsePage() {
               (useLivePrices + /api/crypto/analytics) and the ONE regime
               classifier. /pulse/markets stays reachable for deep links. */}
           {tab === 'global' && (
-            <GlobalTab />
+            <GlobalTab prices={prices as Readonly<Record<string, PulseQuoteEntry>> | null} />
           )}
         </div>
 

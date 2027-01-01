@@ -6,12 +6,19 @@
  * World Markets, Crypto and Forex views into one workspace with three
  * sub-views behind a sub-nav: World Markets / Crypto / Forex.
  *
- * Data layers are the ones the standalone surfaces already ride (one
- * observation per symbol across surfaces, C2 discipline):
- *   - quotes: hooks/useLivePrices — the shared /api/prices/batch lane
- *     /crypto, /forex and /pulse/markets read (no private fetcher);
- *   - crypto aggregates: /api/crypto/analytics — the /crypto wire
- *     (CMC global metrics, alternative.me Fear & Greed, per-coin RSI).
+ * Ticker parity (owner directive, 2027-01-01): every quote this tab
+ * renders comes from the PULSE's ONE snapshot — the page's single
+ * /api/prices fetch, passed down as the `prices` prop. This component
+ * performs NO quote fetch of its own; a symbol absent from the snapshot
+ * renders the honest "—" state, never a second fetch. The shell's top
+ * TickerStrip rides the same canonical fetcher underneath
+ * (lib/livePrice's coalesced observations), so the two surfaces agree
+ * symbol-for-symbol on the same snapshot.
+ *
+ * The one fetch this tab DOES make is /api/crypto/analytics — the
+ * /crypto page's AGGREGATES wire (CMC global metrics, alternative.me
+ * Fear & Greed, per-coin RSI(14) and volumes). Aggregates are not ticker
+ * quote values; the #750 tracked-subset volume disclosure needs them.
  * Every figure renders from the observed payload; the mockup's example
  * values are never hardcoded and a missing observation renders "—"
  * (C36: null is a real value, never zero).
@@ -25,7 +32,7 @@
  *   - the legacy crypto-commentary dev block is NOT rendered here
  *     (deleted until live commentary is sourced).
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { CRYPTO_ASSETS } from "@/data/crypto";
 import { FOREX_PAIRS } from "@/data/forex";
 import { formatUsdCompact } from "@/lib/format";
@@ -47,8 +54,8 @@ import {
   fxDecimalPlaces,
   WORLD_ROSTER,
   type GlobalSubView,
+  type PulseQuoteEntry,
 } from "@/lib/pulse/globalView";
-import { useLivePrices, type PriceData } from "@/hooks/useLivePrices";
 import { ScrollRegion } from "@/components/pulse/ScrollRegion";
 
 /** The /api/crypto/analytics wire shape (structural local type — the
@@ -90,15 +97,21 @@ const FX_EMPTY_NOTE: Record<"INR" | "G10", string> = {
 
 /** An entry's observed percent change, or null — never a read of `change`
  *  (the B-41 absolute/percent aliasing class). */
-function obsChange(e: PriceData | undefined): number | null {
+function obsChange(e: PulseQuoteEntry | null | undefined): number | null {
   return e && typeof e.changePercent24h === "number" && Number.isFinite(e.changePercent24h)
     ? e.changePercent24h
     : null;
 }
 
 /** An entry's observed level, or null. */
-function obsPrice(e: PriceData | undefined): number | null {
+function obsPrice(e: PulseQuoteEntry | null | undefined): number | null {
   return e && typeof e.price === "number" && Number.isFinite(e.price) ? e.price : null;
+}
+
+/** The entry's own observation timestamp, or null (never the fetch time). */
+function obsAt(e: PulseQuoteEntry | null | undefined): string | null {
+  const iso = e?.observedAt ?? e?.lastUpdated ?? null;
+  return typeof iso === "string" && iso ? iso : null;
 }
 
 function pctTone(v: number | null): string {
@@ -112,25 +125,12 @@ const SUB_NAV: ReadonlyArray<{ key: GlobalSubView; label: string; count: number 
   { key: "forex", label: "Forex", count: FOREX_PAIRS.length },
 ];
 
-export function GlobalTab() {
+export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuoteEntry>> | null }) {
   const [sub, setSub] = useState<GlobalSubView>("world");
   const [region, setRegion] = useState<string>("All");
   const [cryptoCat, setCryptoCat] = useState<string>("All");
   const [fxGroup, setFxGroup] = useState<"All" | "INR" | "G10">("All");
   const [analytics, setAnalytics] = useState<CryptoAnalyticsPayload | null>(null);
-
-  // One batch lane for the whole desk: world indices + crypto + forex
-  // (the shared quote cache serves the symbols the other surfaces already
-  // observed; the rest fetch on the Global tab's mount).
-  const symbols = useMemo(
-    () => [
-      ...WORLD_ROSTER.map((w) => w.sym),
-      ...CRYPTO_ASSETS.map((c) => c.symbol),
-      ...FOREX_PAIRS.map((p) => p.pair),
-    ],
-    [],
-  );
-  const { prices } = useLivePrices(symbols);
 
   useEffect(() => {
     let cancelled = false;
@@ -147,12 +147,13 @@ export function GlobalTab() {
 
   // ── world sub-view derivations (all from the observed payload) ─────────
   const worldRows = filterWorldByRegion(WORLD_ROSTER, region);
-  const changeOf = (sym: string) => obsChange(prices[sym]);
+  const quote = (sym: string): PulseQuoteEntry | null => prices?.[sym] ?? null;
+  const changeOf = (sym: string) => obsChange(quote(sym));
   const correlation = crossMarketCorrelation(
     ["SPX", "DJI", "IXIC"].map(changeOf),
     ["NIFTY50", "SENSEX"].map(changeOf),
   );
-  const flows = summarizeFlows(WORLD_ROSTER.map((w) => obsChange(prices[w.sym])));
+  const flows = summarizeFlows(WORLD_ROSTER.map((w) => obsChange(quote(w.sym))));
   const netFlow = netFlowLabel(flows);
   const regimeRegions = Array.from(new Set(WORLD_ROSTER.map((w) => w.region)));
 
@@ -167,16 +168,19 @@ export function GlobalTab() {
     return rsis.length > 0 ? Math.round((rsis.reduce((s, v) => s + v, 0) / rsis.length) * 10) / 10 : null;
   })();
   const rsiCount = CRYPTO_ASSETS.filter((a) => typeof coinAnalytics?.[a.symbol]?.rsi14 === "number").length;
-  const cryptoObserved = CRYPTO_ASSETS.filter((a) => obsPrice(prices[a.symbol]) !== null);
+  const cryptoObserved = CRYPTO_ASSETS.filter((a) => obsPrice(quote(a.symbol)) !== null);
   const cryptoLatestIso = CRYPTO_ASSETS.reduce<string | null>((best, a) => {
-    const iso = prices[a.symbol]?.lastUpdated ?? null;
-    return typeof iso === "string" && (best === null || iso > best) ? iso : best;
+    const iso = obsAt(prices?.[a.symbol]);
+    return iso !== null && (best === null || iso > best) ? iso : best;
   }, null);
   // The #750 partial-aggregate disclosure: the global 24H volume is the
   // WHOLE market while the visible list is this desk's tracked universe —
   // two figures, distinguished with counts. The subtotal only sums assets
-  // with an OBSERVED volume (never presented as the market total).
-  const trackedVolumes = CRYPTO_ASSETS.map((a) => prices[a.symbol]?.volume24h).filter(
+  // with an OBSERVED volume (never presented as the market total). The
+  // /api/prices quote wire carries no volume field, so the per-coin
+  // volumes ride the /crypto analytics wire — the exact fallback the
+  // /crypto volume column uses (one data layer, no second quote fetch).
+  const trackedVolumes = CRYPTO_ASSETS.map((a) => coinAnalytics?.[a.symbol]?.volume24h ?? null).filter(
     (v): v is number => typeof v === "number" && v > 0,
   );
   const trackedVolumeTotal = trackedVolumes.length > 0 ? trackedVolumes.reduce((s, v) => s + v, 0) : null;
@@ -206,7 +210,7 @@ export function GlobalTab() {
   const visiblePairs = fxGroup === "INR" ? inrCrosses : fxGroup === "G10" ? g10Majors : FOREX_PAIRS;
 
   const fxKpi = (pair: string) => {
-    const e = prices[pair];
+    const e = quote(pair);
     const spot = obsPrice(e);
     const chg = obsChange(e);
     const tag = feedTag(presentationState(e));
@@ -254,22 +258,22 @@ export function GlobalTab() {
           </div>
           <div className="pb-index-grid">
             {worldRows.map((m) => {
-              const e = prices[m.sym];
+              const e = quote(m.sym);
               const price = obsPrice(e);
               const chg = obsChange(e);
-              const asOf = formatAsOfIST(e?.lastUpdated);
+              const asOf = formatAsOfIST(obsAt(e));
               const regime = classifyMarketRegime(chg);
               const flow = flowForRegime(regime);
               return (
-                <div className="pb-index-card" key={m.sym} title={m.desc}>
+                <div className="pb-index-card" key={m.sym} data-sym={m.sym} title={m.desc}>
                   <p className="pb-index-region">{m.region}</p>
                   <p className="pb-index-name">{m.label}</p>
-                  <p className="pb-index-price pb-mono">
+                  <p className="pb-index-price pb-mono" data-price>
                     {price === null
                       ? "—"
                       : price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </p>
-                  <p className={`pb-mono ${pctTone(chg)}`} style={{ fontSize: 13, margin: 0 }}>
+                  <p className={`pb-index-chg pb-mono ${pctTone(chg)}`} style={{ fontSize: 13, margin: 0 }}>
                     {tapePct(chg)}
                   </p>
                   <p className="pb-index-meta">
@@ -301,7 +305,7 @@ export function GlobalTab() {
               <h3 className="pb-h3">Global Regime Map</h3>
               {regimeRegions.map((r) => {
                 const observed = WORLD_ROSTER.filter((w) => w.region === r)
-                  .map((w) => obsChange(prices[w.sym]))
+                  .map((w) => obsChange(quote(w.sym)))
                   .filter((v): v is number => v !== null);
                 const avg = observed.length > 0 ? observed.reduce((s, v) => s + v, 0) / observed.length : null;
                 const regime = classifyMarketRegime(avg);
@@ -425,17 +429,17 @@ export function GlobalTab() {
               </thead>
               <tbody>
                 {filteredCrypto.map((a) => {
-                  const e = prices[a.symbol];
+                  const e = quote(a.symbol);
                   const price = obsPrice(e);
                   const chg = obsChange(e);
                   const tag = feedTag(presentationState(e));
                   return (
-                    <tr key={a.symbol}>
+                    <tr key={a.symbol} data-sym={a.symbol}>
                       <td>
                         <strong>{a.symbol}</strong> <span className="pb-mute">· {a.name}</span>
                       </td>
                       <td>{cryptoCategoryOf(a.sector)}</td>
-                      <td className="r pb-mono">
+                      <td className="r pb-mono" data-price>
                         {price === null ? "—" : `$${price.toLocaleString("en-US", { maximumFractionDigits: 2 })}`}
                       </td>
                       <td className={`r pb-mono ${pctTone(chg)}`}>{signedPct(chg)}</td>
@@ -514,7 +518,7 @@ export function GlobalTab() {
                   </tr>
                 ) : (
                   visiblePairs.map((p) => {
-                    const e = prices[p.pair];
+                    const e = quote(p.pair);
                     const spot = obsPrice(e);
                     const chg = obsChange(e);
                     const tag = feedTag(presentationState(e));

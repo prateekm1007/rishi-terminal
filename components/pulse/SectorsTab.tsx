@@ -188,7 +188,7 @@ export function SectorsTab({ breadth, breadthStatus }: SectorsTabProps) {
           <p className="pb-kpi-label">Nifty-50 A/D Ratio</p>
           <p className="pb-kpi-val">{face === null || face.adRatio === null ? "—" : face.adRatio.toFixed(2)}</p>
           <p className="pb-kpi-sub">
-            {face === null ? "No advance/decline observation in the current payload" : `${face.advances} advancing ÷ ${face.declines} declining`}
+            {face === null ? "No advance/decline observation in the current payload — nothing is estimated." : `${face.advances} advancing ÷ ${face.declines} declining`}
           </p>
         </div>
         <div className="pb-kpi-cell">
@@ -248,7 +248,7 @@ export function SectorsTab({ breadth, breadthStatus }: SectorsTabProps) {
               {sorted.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="pb-mute" style={{ padding: 16 }}>
-                    No sector observation in the current payload — the table stays empty rather than padded.
+                    No sector observation in the current payload — nothing is estimated.
                   </td>
                 </tr>
               ) : (

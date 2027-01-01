@@ -132,10 +132,59 @@ describe("[pulse-global-sectors] the Global tab model (lib/pulse/globalView.ts)"
   });
 });
 
+describe("[pulse-global-sectors] Global — ticker parity (owner directive, 2027-01-01)", () => {
+  it("the Global tab renders from the pulse's ONE snapshot — no quote fetch of its own", () => {
+    const src = read(GLOBAL_TAB_REL);
+    // the parity rule: no useLivePrices, no /api/prices call — the page's
+    // single snapshot is the only quote source (a second fetch could serve
+    // a different observation than the shell ticker).
+    expect(src).not.toContain("useLivePrices(");
+    expect(src).not.toContain("fetch('/api/prices");
+    expect(src).not.toContain('fetch("/api/prices');
+    // the snapshot arrives as a prop
+    expect(src).toContain("prices: Readonly<Record<string, PulseQuoteEntry>> | null");
+    // the ONE fetch it does make is the aggregates wire (CMC/F&G/RSI —
+    // not ticker quote values)
+    expect(src).toContain("/api/crypto/analytics");
+  });
+
+  it("the page's ONE /api/prices fetch requests the pulse snapshot symbols", () => {
+    expect(PAGE).toContain("pulseSnapshotSymbols().join(',')");
+    expect(PAGE).toContain("<GlobalTab prices=");
+  });
+
+  it("the snapshot covers every shell-ticker parity symbol (16)", async () => {
+    const mod = await import("@/lib/pulse/globalView");
+    const snapshot = new Set(mod!.pulseSnapshotSymbols());
+    for (const sym of mod!.TICKER_PARITY_SYMBOLS) {
+      expect(snapshot.has(sym), `parity symbol ${sym} missing from the pulse snapshot`).toBe(true);
+    }
+    // the desks' rosters ride the same snapshot (no second fetch to fill them)
+    const { CRYPTO_ASSETS } = await import("@/data/crypto");
+    const { FOREX_PAIRS } = await import("@/data/forex");
+    for (const a of CRYPTO_ASSETS) {
+      expect(snapshot.has(a.symbol), `crypto symbol ${a.symbol} missing`).toBe(true);
+    }
+    for (const p of FOREX_PAIRS) {
+      expect(snapshot.has(p.pair), `forex pair ${p.pair} missing`).toBe(true);
+    }
+  });
+
+  it("the snapshot list passes the /api/prices registry gate (no 400)", async () => {
+    // the page's fetch rides ?symbols= — parseSymbolsList is the exact
+    // gate the route applies; an unregistered symbol would 400 the whole
+    // snapshot and every pane would render dashes.
+    const mod = await import("@/lib/pulse/globalView");
+    const { parseSymbolsList } = await import("@/lib/registry/validateInput");
+    const r = parseSymbolsList(mod!.pulseSnapshotSymbols().join(","));
+    expect(r.ok, r.ok ? "" : `rejected: ${r.error}`).toBe(true);
+    if (r.ok) expect(r.symbols.length).toBe(mod!.pulseSnapshotSymbols().length);
+  });
+});
+
 describe("[pulse-global-sectors] Global — world sub-view", () => {
   it("rides the ONE regime classifier and the shared flow helpers — no second classifier", async () => {
     const src = read(GLOBAL_TAB_REL);
-    expect(src).toContain("useLivePrices(");
     expect(src).toContain("classifyMarketRegime");
     expect(src).toContain("flowForRegime");
     expect(src).toContain("summarizeFlows");
@@ -162,10 +211,23 @@ describe("[pulse-global-sectors] Global — world sub-view", () => {
 });
 
 describe("[pulse-global-sectors] Global — crypto sub-view", () => {
-  it("rides the /crypto data layer (analytics wire + live prices)", () => {
+  it("rides the /crypto data layer (analytics wire for the aggregates)", () => {
     const src = read(GLOBAL_TAB_REL);
     expect(src).toContain("/api/crypto/analytics");
     expect(src).toContain("CRYPTO_ASSETS");
+  });
+
+  it("per-row freshness tags: crypto rows and forex rows carry their own state tag", () => {
+    const src = read(GLOBAL_TAB_REL);
+    // every crypto table row renders a pb-tag with its presentation state
+    // (CACHED when the transport replayed a cache — the honest per-row
+    // state, never a global guess); every forex row carries its LIVE/CACHED
+    // state the same way.
+    expect(src.match(/feedTag\(presentationState\(/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+    expect(src).toContain("pb-tag");
+    // a state with no tag (unavailable/loading) renders the honest dash,
+    // never a fabricated state
+    expect(read("lib/pulse/globalView.ts")).toContain("never a fabricated state");
   });
 
   it("the KPI strip carries the six mockup cells", () => {
@@ -325,6 +387,47 @@ describe("[pulse-global-sectors] honesty — the mockup's example values never h
       expect(src, `${rel} reads the clock in render`).not.toContain("Date.now()");
       expect(src, `${rel} rolls dice in render`).not.toContain("Math.random()");
     }
+  });
+});
+
+describe("[pulse-global-sectors] no internal-only controls ship on the pulse surfaces", () => {
+  // Owner directive (2027-01-01): competitor research, the Full Audit list
+  // and the defect/QA drawers are INTERNAL tooling (v8.7 §07 — the shell
+  // keeps them off the customer surfaces; the Full Audit list lives at
+  // /methodology/audit, the raw registry behind the #metric-registry
+  // fragment). None of that vocabulary may render on /pulse.
+  const PULSE_SURFACES = [
+    "app/pulse/page.tsx",
+    "app/pulse/layout.tsx",
+    "components/pulse/GlobalTab.tsx",
+    "components/pulse/SectorsTab.tsx",
+    "components/pulse/OverviewTab.tsx",
+    "components/pulse/RRGChart.tsx",
+  ];
+
+  it("no internal-only control vocabulary on any pulse surface", () => {
+    for (const rel of PULSE_SURFACES) {
+      const src = read(rel);
+      for (const banned of ["vs Competitors", "Full Audit", "defect drawer", "QA drawer"]) {
+        expect(src, `${rel} ships the internal-only control "${banned}"`).not.toContain(banned);
+      }
+    }
+  });
+
+  it("positive control: the customer controls DO exist on the same surfaces", () => {
+    // B-18: an absence check without a positive control proves nothing —
+    // the interactive controls a customer actually gets are pinned here.
+    const globalTab = read("components/pulse/GlobalTab.tsx");
+    const sectorsTab = read("components/pulse/SectorsTab.tsx");
+    // the sub-nav across the three sub-views
+    expect(globalTab).toContain('role="tablist"');
+    expect(globalTab).toContain('aria-selected');
+    // the filter pills (region / category / group)
+    expect(globalTab).toContain("aria-pressed");
+    // the sortable sector headers
+    expect(sectorsTab).toContain("aria-sort");
+    // the theme toggle ships in the shell (the customer control)
+    expect(read("components/shell/AppShell.tsx")).toContain("ThemeToggle");
   });
 });
 

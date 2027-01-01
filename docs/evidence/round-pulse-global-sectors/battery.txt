@@ -44,3 +44,59 @@ branch-check: FAIL (fix/pulse-global-sectors)
   ✗ branch 'fix/pulse-global-sectors' does not carry commit token 'pulse-shell-6tab' (normalized 'pulseshell6tab' not found in 'fixpulseglobalsectors') — B-25: assert the branch name before committing
   ✗ branch 'fix/pulse-global-sectors' does not carry commit token 'pulse-overview-changes' (normalized 'pulseoverviewchanges' not found in 'fixpulseglobalsectors') — B-25: assert the branch name before committing
 default-base EXIT:1
+
+══════════════════════════════════════════════════════════════════════
+OWNER DIRECTIVE DELTA (ticker parity, per-row tags, internal controls,
+Playwright/axe verification) — the battery below is the FINAL tree,
+the exact tree of the verification commit.
+══════════════════════════════════════════════════════════════════════
+
+=== 1. npx vitest run (full suite, final tree) ===
+ Test Files  425 passed (425)
+      Tests  4645 passed (4645)
+EXIT:0
+(An intermediate full run with 39 ENOSPC failures was discarded — the
+sandbox disk hit 100% during a concurrent build; the clean rerun above is
+the recorded result. Discarded runs count as nothing.)
+
+=== 2. npx tsc --noEmit ===
+EXIT:0 (no output = clean)
+
+=== 3. npm run lint:ratchet ===
+ESLint ratchet: 0 errors, 216 warnings (total 216)
+Baseline: 217
+EXIT:0
+
+=== 4. npm run validate:encoding ===
+✅ Encoding validation passed — no mojibake detected
+EXIT:0
+
+=== 5. npx tsx scripts/provenanceAudit.ts ===
+provenanceAudit (P0-05): 38 pages · seed: 6 · sourced: 14 · static-editorial: 0 · none: 18
+docs/PROVENANCE.md written — no drift (git diff empty)
+EXIT:0
+
+=== 6. npm run build (production, required by the Playwright config) ===
+✓ Generating static pages (1024/1024) in 53s
+EXIT:0   (raw output: build.txt)
+
+=== 7. PLAYWRIGHT_BROWSERS_PATH=/tmp/pw-browsers npx playwright install chromium ===
+EXIT:0
+
+=== 8. Playwright — test/smoke/pulse-global-sectors.spec.ts + test/smoke/v81-pulse.spec.ts ===
+run1 (before the string fix):  17 passed, 2 failed, EXIT:1  (playwright-run1.txt —
+  caught one defect of mine: the Sectors tab's unavailable-line copy; fixed)
+run2 (final):  18 passed, 1 failed, EXIT:1  (playwright-run2.txt)
+  ✓ my 6 tests: parity × 2 themes; axe+screenshot × 4 combos (16 scans, 0
+    violations; 16 screenshots in screenshots/)
+  ✓ v81-pulse: 12 of its 13 tests
+  ✘ the 1 failure is PRE-EXISTING on the stacked base (PR1's Overview
+    drawer hides the "Lens off" callout; components/pulse/OverviewTab.tsx
+    has a 0-line diff vs the base) — see verification.md §4 for the
+    disposition (fix belongs in the pulse-shell-6tab branch).
+
+=== 9. npm run check:branch -- --base origin/fix/pulse-shell-6tab ===
+branch-check: PASS (fix/pulse-global-sectors) — 1 token(s) [pulse-global-sectors]
+EXIT:0
+(default-base run reds on the stacked tokens below this commit — documented
+expected for a stacked PR)

@@ -145,10 +145,13 @@ describe("[pulse-shell-6tab] routing — one ?tab source of truth, Overview defa
   it("the PR2 successors carry the rebuilt Global/Sectors content", () => {
     expect(PAGE).toContain("<GlobalTab");
     expect(PAGE).toContain("<SectorsTab");
-    // the world data rides the same symbols the standalone route observed
+    // the world data rides the pulse's ONE snapshot (ticker parity,
+    // owner directive 2027-01-01: the page's single /api/prices fetch,
+    // passed down as a prop — the Global tab issues no quote fetch)
     const globalTab = read("components/pulse/GlobalTab.tsx");
     expect(globalTab).toContain("WORLD_ROSTER");
-    expect(globalTab).toContain("useLivePrices(");
+    expect(globalTab).toContain("prices: Readonly<Record<string, PulseQuoteEntry>> | null");
+    expect(globalTab).not.toContain("useLivePrices(");
     // deep links to the former standalone world route keep answering
     expect(existsSync(path.join(process.cwd(), "app/pulse/markets/page.tsx"))).toBe(true);
     // the merged Sectors tab keeps the honest breadth-unavailable line

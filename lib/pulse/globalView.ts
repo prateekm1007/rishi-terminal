@@ -10,21 +10,27 @@
  * presentation-state labels); every VALUE renders from the observed
  * payload — the mockup's example numbers are never hardcoded.
  *
- * Data sources are the ones the standalone surfaces already ride:
- *   - world + crypto + forex quotes: hooks/useLivePrices (the shared
- *     /api/prices/batch lane /crypto, /forex and /pulse/markets read);
- *   - crypto aggregates: /api/crypto/analytics (the /crypto wire);
- *   - regime/flow/correlation: lib/pulse/marketsRegime.ts (ONE classifier).
+ * Owner directive (ticker parity, 2027-01-01): the Global tab's numbers
+ * for the shell-ticker symbols must match the shell's top TickerStrip for
+ * the same snapshot — ONE source, identical values. The source is the
+ * PULSE's own snapshot: the page's single /api/prices fetch, whose symbol
+ * list is pulseSnapshotSymbols() below. The Global tab itself performs NO
+ * quote fetch — a symbol absent from the pulse's snapshot renders the
+ * honest state, never a second fetch. (The shell ticker rides the same
+ * canonical fetcher underneath — lib/livePrice's coalesced observations —
+ * so both surfaces serve one observation per symbol.)
  *
- * The rosters mirror the /crypto and /forex registries (data/crypto.ts,
- * data/forex.ts) and the /pulse/markets world list; migrating those
- * surfaces to import this module is a follow-up outside this token's
- * file scope (C26) — the shapes are kept identical so the migration is
- * a rename.
+ * Data sources:
+ *   - quotes: the pulse page's ONE /api/prices fetch (pulseSnapshotSymbols);
+ *   - crypto aggregates: /api/crypto/analytics (the /crypto wire — CMC
+ *     global metrics, alternative.me Fear & Greed, per-coin RSI/volumes);
+ *   - regime/flow/correlation: lib/pulse/marketsRegime.ts (ONE classifier).
  *
  * Pure: no clock, no randomness, no I/O.
  */
 
+import { CRYPTO_ASSETS } from "@/data/crypto";
+import { FOREX_PAIRS } from "@/data/forex";
 import type { PresentationState } from "@/lib/pricePresentation";
 
 /** The Global sub-view vocabulary (the mockup's sub-nav). */
@@ -95,6 +101,53 @@ export function fxDecimalPlaces(v: number | null | undefined): number {
   if (a < 1) return 4;
   if (a < 10) return 3;
   return 2;
+}
+
+// ── the pulse's ONE quote snapshot (ticker parity) ─────────────────────────
+
+/**
+ * The shell-ticker symbols the Global tab must agree with (owner
+ * directive, 2027-01-01 — the mockup's 16-item ticker bar). Every one of
+ * these is inside pulseSnapshotSymbols(); the parity spec asserts it.
+ */
+export const TICKER_PARITY_SYMBOLS = [
+  "NIFTY50", "SENSEX", "BANK_NIFTY", "SPX", "DJI", "IXIC", "DAX", "FTSE",
+  "HSI", "USD/INR", "GOLD", "SILVER", "WTI", "BTC", "ETH", "SOL",
+] as const;
+
+/**
+ * The symbol list the pulse page's ONE /api/prices fetch requests: the
+ * three desks' rosters plus the ticker-only commodities/index the page's
+ * own panes read (tape, lens context). This is the pulse's snapshot — the
+ * Global tab reads it as a prop and never issues a second quote fetch.
+ */
+export function pulseSnapshotSymbols(): string[] {
+  return Array.from(
+    new Set([
+      ...WORLD_ROSTER.map((w) => w.sym),
+      ...CRYPTO_ASSETS.map((c) => c.symbol),
+      ...FOREX_PAIRS.map((p) => p.pair),
+      "BANK_NIFTY",
+      "GOLD",
+      "SILVER",
+      "WTI",
+    ]),
+  );
+}
+
+/**
+ * The structural slice of a /api/prices entry the Global tab reads (the
+ * server route is the single owner of the wire; every field is nullable —
+ * an absent observation is null, never zero).
+ */
+export interface PulseQuoteEntry {
+  price?: number | null;
+  change?: number | null;
+  changePercent24h?: number | null;
+  status?: string | null;
+  source?: string | null;
+  observedAt?: string | null;
+  lastUpdated?: string | null;
 }
 
 // ── feed-state presentation (the honest tag vocabulary) ───────────────────

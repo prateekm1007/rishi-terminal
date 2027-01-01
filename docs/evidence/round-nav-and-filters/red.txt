@@ -1,0 +1,1302 @@
+[owner-delegate-e317df10] RED evidence — task nav-and-filters, fail-first (C5).
+Command: npx vitest run test/navAndFilters.test.ts   (worktree /home/z/work/nav-filters, HEAD f8f65a06, pre-fix)
+Exit code: 1 (7 failed | 6 passed of 13).
+Note: fix-3 (nav placement) pins already held on main — verification outcome, no defect;
+footer = open PR #740's unmerged lane. Fix-1/fix-2 assertions failed as intended = RED.
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/work/nav-filters
+
+ ❯ test/navAndFilters.test.ts (13 tests | 7 failed) 56ms
+   ❯ fix 1 — /forex pairs filter pills (mockup Global → Forex vocabulary) (4)
+     × the pill row offers All Pairs / INR Crosses / G10 Majors with roster-computed counts 14ms
+     × the table renders the FILTERED rows with an explicit empty state, never a blank table 4ms
+   ❯ fix 2 — chart intervals follow the asset-class contract (C36) (5)
+     × every offered interval is one the transport actually serves 9ms
+     × bonds offer NO interval — a yield level is not a price series 3ms
+     × commodities withhold 1D — Yahoo serves no sub-monthly range for continuous futures 2ms
+     × stock, forex and crypto keep the full servable set; unknown classes fail closed 4ms
+     × AssetPriceChart renders the contract — buttons from chartIntervalsFor, honest no-interval state 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/navAndFilters.test.ts > fix 1 — /forex pairs filter pills (mockup Global → Forex vocabulary) > the pill row offers All Pairs / INR Crosses / G10 Majors with roster-computed counts
+AssertionError: expected '\'use client\';\n\nimport { useState,…' to contain '`All Pairs (${enrichedPairs.length})`'
+
+- Expected
++ Received
+
+- `All Pairs (${enrichedPairs.length})`
++ 'use client';
++
++ import { useState, useMemo } from 'react';
++ import Link from 'next/link';
++ import { useRouter } from 'next/navigation';
++ import { FOREX_PAIRS } from '../../data/forex';
++ import { ProvenanceChip, chipStateForPresentation } from '../../components/shared/ProvenanceChip';
++ import { presentationState, type PresentationState } from '../../lib/pricePresentation';
++ import { useLanguage } from '../../lib/language';
++ import { useLivePrices } from '../../hooks/useLivePrices';
++
++ function InfoTooltip({ text }: { text: string }) {
++   const [show, setShow] = useState(false);
++   const [pos, setPos] = useState<{ top: number; left: number; below: boolean } | null>(null);
++
++   const place = (el: HTMLElement) => {
++     if (typeof window === 'undefined') return;
++     const r = el.getBoundingClientRect();
++     const pad = 10;
++     const w = 280;
++
++     let left = r.left + r.width / 2 - w / 2;
++     left = Math.max(pad, Math.min(left, window.innerWidth - w - pad));
++
++     const aboveTop = r.top - 12;
++     const below = aboveTop < 70;
++     const top = below ? (r.bottom + 10) : aboveTop;
++
++     setPos({ top, left, below });
++   };
++
++   return (
++     <span
++       style={{ display: 'inline-block', marginLeft: 6, cursor: 'help' }}
++       onMouseEnter={(e) => { place(e.currentTarget as HTMLElement); setShow(true); }}
++       onMouseLeave={() => setShow(false)}
++       onFocus={(e) => { place(e.currentTarget as HTMLElement); setShow(true); }}
++       onBlur={() => setShow(false)}
++       tabIndex={0}
++       aria-label={text}
++     >
++       <span style={{
++         display: 'inline-flex',
++         alignItems: 'center',
++         justifyContent: 'center',
++         width: 14,
++         height: 14,
++         borderRadius: '50%',
++         border: '1px solid var(--accent-gold)',
++         color: 'var(--accent-gold)',
++         fontSize: 9,
++         fontWeight: 800,
++         lineHeight: 1,
++         verticalAlign: 'middle'
++       }}>ⓘ</span>
++
++       {show && pos && (
++         <div style={{
++           position: 'fixed',
++           top: pos.top,
++           left: pos.left,
++           transform: pos.below ? 'none' : 'translateY(-100%)',
++           width: 280,
++           maxWidth: 'calc(100vw - 20px)',
++           padding: '8px 12px',
++           background: 'var(--bg-card)',
++           border: '1px solid var(--accent-gold)',
++           borderRadius: 8,
++           fontSize: 11,
++           color: 'var(--text-primary)',
++           whiteSpace: 'normal',
++           zIndex: 99999,
++           boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
++           pointerEvents: 'none'
++         }}>
++           {text}
++         </div>
++       )}
++     </span>
++   );
++ }
++ /** Round-5 audit (finding 14): decimal places must follow the magnitude —
++  * a 0.55-yen or 0.88-franc rate rendered at 2dp becomes "0.01"/"0.89"
++  * and destroys the value. Small rates get 4dp, sub-10 rates 3dp. */
++ export function fxDp(v: number | null | undefined): number {
++   if (v == null || !Number.isFinite(v)) return 2;
++   const a = Math.abs(v);
++   if (a < 1) return 4;
++   if (a < 10) return 3;
++   return 2;
++ }
++
++ export default function ForexPage() {
++   const { t } = useLanguage();
++   const router = useRouter();
++   const pairList = Object.values(FOREX_PAIRS);
++
++   // Extract symbols for live price fetching
++   const symbols = useMemo(() => pairList.map(p => p.pair), []);
++   const { prices, loading, error, lastUpdated } = useLivePrices(symbols);
++
++   // Merge the price overlay with static data. Audit 2026-10-02 (P1): a pair
++   // without a live quote keeps its STATIC reference values but is labelled;
++   // the change renders '—' (unavailable), never a fabricated 0% move.
++   // volume24h stays reference-only unless the transport actually carries a
++   // live volume (the forex rate API discloses none today).
++   const enrichedPairs = useMemo(() => {
++     return pairList.map(pair => {
++       const liveData = prices[pair.pair];
++       // G6: a live entry without a price observation is NOT a live spot —
++       // the static reference rate/bid/ask stay and are labelled reference;
++       // only a genuine price observation marks the pair spotIsLive.
++       if (liveData && typeof liveData.price === 'number' && liveData.price > 0) {
++         const liveSpot = liveData.price;
++         // Auditor HOLD (2026-12-25, C36): bid/ask/spread are NEVER derived
++         // from the live spot. The previous code fell back to a fabricated
++         // ZERO spread around the spot (bid = ask = spot) whenever the
++         // seed carried nulls — invented microstructure presented as a
++         // quote. Bid/ask/spread now pass through verbatim from the pair:
++         // supplied upstream → shown; null → '—' until a feed supplies them.
++         const liveVol = typeof liveData.volume24h === 'number' && liveData.volume24h > 0
++           ? liveData.volume24h : null;
++         return {
++           ...pair,
++           spotRate: liveSpot,
++           bid: pair.bid,
++           ask: pair.ask,
++           spread: pair.spread,
++           // Auditor HOLD (2026-12-25, C1): the % figure reads ONLY the
++           // percent field; the absolute `change` is never substituted
++           // into a percent rendering. Absent percent → null ('—').
++           change24h:
++             typeof liveData.changePercent24h === 'number'
++               ? liveData.changePercent24h
++               : null,
++           volume24h: liveVol ?? pair.volume24h,
++           volumeIsLive: liveVol !== null,
++           spotIsLive: true,
++           // Auditor HOLD (2026-12-25, C35 presentation): the observation's
++           // own state (LIVE/CACHED/DERIVED via presentationState) rides
++           // along for labelling — spotIsLive only gates VALUE rendering;
++           // a CACHED replay renders its value under a CACHED chip, never
++           // a LIVE one.
++           spotState: presentationState(liveData),
++         };
++       }
++       return { ...pair, change24h: null, spotIsLive: false, volumeIsLive: false, spotState: 'static' as PresentationState };
++     });
++   }, [prices, pairList]);
++
++   const liveSpotCount = enrichedPairs.filter(p => p.spotIsLive && p.spotState === 'live').length;
++   const cachedSpotCount = enrichedPairs.filter(p => p.spotIsLive && p.spotState === 'cached').length;
++
++   // P1: only genuinely live volumes count toward the total — the forex rate
++   // API discloses none, so this renders the static total WITH a reference
++   // chip instead of posing as a live aggregate next to the LIVE badge.
++   const liveVolumes = enrichedPairs.filter(p => p.volumeIsLive).map(p => p.volume24h);
++   const inrPairCount = enrichedPairs.filter(p => p.baseCurrency === 'INR' || p.quoteCurrency === 'INR').length;
++   // P1-9 (live audit 2026-12-28): a column whose every cell renders "—"
++   // is collapsed entirely. bid/ask/spread visibility is data-driven
++   // (they are NEVER derived — Auditor HOLD, C36 — so they appear only
++   // when an upstream actually discloses them). forward/volatility/ppp
++   // cells are never populated by the list enrichment, so those columns
++   // stay collapsed until the enrichment carries real values.
++   const fxColVisible = {
++     bid: enrichedPairs.some(p => p.spotIsLive && p.bid !== null),
++     ask: enrichedPairs.some(p => p.spotIsLive && p.ask !== null),
++     spread: enrichedPairs.some(p => p.spotIsLive && p.ask !== null && p.bid !== null),
++     forward: false,
++     volatility: false,
++     ppp: false,
++   };
++   const observedVolumes = (liveVolumes.length > 0 ? liveVolumes : enrichedPairs.map(p => p.volume24h))
++     .filter((v): v is number => v !== null);
++   const totalVolume: number | null = observedVolumes.length > 0 ? observedVolumes.reduce((sum, v) => sum + v, 0) : null;
++   const volumeIsLive = liveVolumes.length > 0;
++
++   const usdInrPair = enrichedPairs.find(p => p.symbol === 'USDINR');
++   const eurInrPair = enrichedPairs.find(p => p.symbol === 'EURINR');
++   const gbpInrPair = enrichedPairs.find(p => p.symbol === 'GBPINR');
++
++   const volColor = (vol: number) =>
++     vol < 5 ? 'var(--accent-green)' : vol < 7 ? 'var(--accent-gold)' : 'var(--accent-red)';
++
++   const changeColor = (change: number) =>
++     change > 0 ? 'var(--accent-green)' : change < 0 ? 'var(--accent-red)' : 'var(--text-muted)';
++
++   return (
++     <main className="page-bg">
++
++       {/* Header */}
++       <div className="page-header">
++         <div className="content-wrapper">
++           <div className="page-breadcrumb">
++             <Link href="/" style={{ color: 'var(--accent-gold)', textDecoration: 'none' }}>RISHI TERMINAL</Link>
++             {' > '}
++             <span>{t('forex.breadcrumb')}</span>
++           </div>
++
++           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 24, marginBottom: 28 }}>
++             <div>
++               <h1 className="philosophy-heading" style={{ fontSize: 36, color: 'var(--accent-gold)', letterSpacing: 2, marginBottom: 8, lineHeight: 1.1 }}>
++                 {t('forex.title')}
++               </h1>
++               <p style={{ fontSize: 13, color: 'var(--text-secondary)', maxWidth: 480, lineHeight: 1.6 }}>
++                 {t('forex.subtitle')}
++               </p>
++               {liveSpotCount > 0 && lastUpdated ? (
++                 <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
++                   ⚡ Live • Updated {lastUpdated.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true }) + ' IST'}
++                 </div>
++               ) : cachedSpotCount > 0 ? (
++                 <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
++                   CACHED • last observed spot replay — not a fresh quote
++                 </div>
++               ) : (
++                 <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
++                   No live observations — spot cells show — until a quote is observed
++                 </div>
++               )}
++             </div>
++
++             <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-primary)', borderRadius: 12, padding: '16px 24px', minWidth: 160 }}>
++               <div style={{ fontSize: 9, fontFamily: 'monospace', color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 8 }}>
++                 {t('forex.pairs')}
++               </div>
++               <div style={{ fontSize: 48, fontFamily: 'monospace', fontWeight: 700, color: 'var(--accent-gold)', lineHeight: 1 }}>
++                 {enrichedPairs.length}
++               </div>
++               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>
++                 {/* P1-9: only INR pairs are INR crosses — count them, don't label all pairs as crosses. */}
++                 {inrPairCount} {t('forex.inrCrossRates')}
++               </div>
++             </div>
++           </div>
++
++           {/* Quick Stats */}
++           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
++             {[
++               { label: t('forex.avgVolatility'), value: '—', color: 'var(--accent-gold)', bg: 'rgba(255,215,0,0.08)', border: 'rgba(255,215,0,0.2)', chipState: 'reference' as const, chipTitle: 'Volatilities are static reference values — withheld (AUDIT P0)' },
++               { label: t('forex.volume24h'), value: volumeIsLive && totalVolume !== null ? '$' + (totalVolume / 1e9).toFixed(1) + 'B' : '—', color: 'var(--accent-green)', bg: 'rgba(0,186,124,0.08)', border: 'rgba(0,186,124,0.2)', chipState: volumeIsLive ? ('live' as const) : ('reference' as const), chipTitle: volumeIsLive ? `Sum of live-transport 24h volumes (${liveVolumes.length} of ${enrichedPairs.length} pairs) — partial coverage when fewer than all pairs report` : 'FX is over-the-counter — no consolidated volume exists; the rate API discloses no live volume (static aggregate withheld, AUDIT P0)' },
++               { // changePct24h, not `change`: the value is a PERCENT sourced
++                 // solely from changePercent24h upstream (Auditor HOLD C1) —
++                 // naming it `change` re-invites the absolute/percent alias.
++                 label: t('forex.usdInrSpot'),
++                 value: usdInrPair?.spotIsLive && usdInrPair.spotRate !== null ? usdInrPair.spotRate.toFixed(2) : '—',
++                 changePct24h: usdInrPair?.change24h ?? undefined,
++                 color: '#60a5fa', 
++                 bg: 'rgba(96,165,250,0.08)', 
++                 border: 'rgba(96,165,250,0.2)',
++                 chipState: usdInrPair ? chipStateForPresentation(usdInrPair.spotState) : ('reference' as const),
++                 chipTitle: usdInrPair?.spotState === 'live' ? 'Live spot observation' : usdInrPair?.spotState === 'cached' ? 'Cached spot observation — a replay, not a fresh quote' : 'Static reference rate — live quote unavailable',
++               },
++               { 
++                 label: t('forex.eurInrSpot'), 
++                 value: eurInrPair?.spotIsLive && eurInrPair.spotRate !== null ? eurInrPair.spotRate.toFixed(2) : '—',
++                 changePct24h: eurInrPair?.change24h ?? undefined,
++                 color: '#c084fc', 
++                 bg: 'rgba(192,132,252,0.08)', 
++                 border: 'rgba(192,132,252,0.2)',
++                 chipState: eurInrPair ? chipStateForPresentation(eurInrPair.spotState) : ('reference' as const),
++                 chipTitle: eurInrPair?.spotState === 'live' ? 'Live spot observation' : eurInrPair?.spotState === 'cached' ? 'Cached spot observation — a replay, not a fresh quote' : 'Static reference rate — live quote unavailable',
++               },
++               {
++                 label: 'GBP/INR spot',
++                 value: gbpInrPair?.spotIsLive && gbpInrPair.spotRate !== null ? gbpInrPair.spotRate.toFixed(2) : '—',
++                 changePct24h: gbpInrPair?.change24h ?? undefined,
++                 color: 'var(--text-primary)',
++                 bg: 'var(--bg-elevated)',
++                 border: 'var(--border-subtle)',
++                 chipState: gbpInrPair ? chipStateForPresentation(gbpInrPair.spotState) : ('reference' as const),
++                 chipTitle: gbpInrPair?.spotState === 'live' ? 'Live spot observation' : gbpInrPair?.spotState === 'cached' ? 'Cached spot observation — a replay, not a fresh quote' : 'Static reference rate — live quote unavailable',
++               },
++             ].map(stat => (
++               <div
++                 key={stat.label}
++                 style={{
++                   background: stat.bg,
++                   border: '1px solid ' + stat.border,
++                   borderRadius: 10,
++                   padding: '12px 16px',
++                 }}
++               >
++                 <div style={{ fontSize: 9, fontFamily: 'monospace', color: 'var(--text-muted)', marginBottom: 4, letterSpacing: 1, display: 'flex', alignItems: 'center' }}>
++                   <span>{stat.label.toUpperCase()}</span>
++                   <ProvenanceChip state={stat.chipState} title={stat.chipTitle} />
++                 </div>
++                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
++                   <div style={{ fontSize: 22, fontFamily: 'monospace', fontWeight: 700, color: stat.color }}>
++                     {stat.value}
++                   </div>
++                   {stat.changePct24h !== undefined && (
++                     <div style={{ fontSize: 11, fontFamily: 'monospace', color: changeColor(stat.changePct24h) }}>
++                       {stat.changePct24h > 0 ? '+' : ''}{stat.changePct24h.toFixed(2)}%
++                     </div>
++                   )}
++                 </div>
++               </div>
++             ))}
++           </div>
++         </div>
++       </div>
++
++       {/* Loading State */}
++       {loading && (
++         <div className="content-wrapper" style={{ padding: '28px 24px', textAlign: 'center' }}>
++           <div style={{ fontSize: 13, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
++             ⚡ Fetching live forex rates...
++           </div>
++         </div>
++       )}
++
++       {/* Error State */}
++       {error && (
++         <div className="content-wrapper" style={{ padding: '28px 24px' }}>
++           <div style={{ 
++             background: 'rgba(239,68,68,0.1)', 
++             border: '1px solid rgba(239,68,68,0.3)', 
++             borderRadius: 8, 
++             padding: 16, 
++             fontSize: 12, 
++             color: 'var(--accent-red)' 
++           }}>
++             ⚠️ {error}
++           </div>
++         </div>
++       )}
++
++       {/* Forex Table */}
++       <div className="content-wrapper" style={{ padding: '28px 24px' }}>
++         <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginBottom: 16, fontFamily: 'monospace' }}>
++           {t('forex.currencyPairs')}
++         </div>
++
++         <div className="card-sacred" style={{ overflow: 'hidden' }}>
++           <div style={{ overflowX: 'auto' }}>
++             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
++               <thead>
++                 <tr style={{ borderBottom: '1px solid var(--border-primary)', background: 'var(--bg-secondary)' }}>
++                   {[
++   { label: t('forex.pair') },
++   { label: t('forex.spot') },
++   { label: '24H CHANGE' },
++   { label: t('forex.bid'), tip: 'Approx exit price (bid side)', show: fxColVisible.bid },
++   { label: t('forex.ask'), tip: 'Approx entry price (ask side)', show: fxColVisible.ask },
++   { label: t('forex.spread'), tip: 'Bid–Ask difference (transaction cost)', show: fxColVisible.spread },
++   { label: t('forex.forward1m'), tip: '1M forward (interest-diff estimate)', show: fxColVisible.forward },
++   { label: t('forex.volatility'), tip: 'Typical movement (risk proxy)', show: fxColVisible.volatility },
++   { label: t('forex.ppp'), tip: 'PPP: fair value based on cost of goods', show: fxColVisible.ppp }
++ ].filter((h: any) => h.show !== false).map((h: any, i) => (
++   <th key={h.label} style={{
++     textAlign: i === 0 ? 'left' : 'right',
++     padding: '14px 24px',
++     fontSize: 9,
++     fontFamily: 'monospace',
++     color: 'var(--text-muted)',
++     letterSpacing: 1,
++     fontWeight: 600,
++     whiteSpace: 'nowrap',
++   }}>
++     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}>
++       {h.label.toUpperCase()}{h.tip ? <InfoTooltip text={h.tip} /> : null}
++     </span>
++   </th>
++ ))}
++                 </tr>
++               </thead>
++               <tbody>
++                 {enrichedPairs.map(pair => (
++                   <tr
++                     key={pair.symbol}
++                     style={{ borderBottom: '1px solid var(--border-subtle)', cursor: 'pointer', transition: 'background 0.15s' }}
++                     onClick={() => router.push('/forex/' + pair.symbol)}
++                     onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'rgba(255,215,0,0.03)'}
++                     onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}
++                   >
++                     <td style={{ padding: '16px 24px' }}>
++                       <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: 16, marginBottom: 4, display: 'flex', alignItems: 'center' }}>
++                         <span>{pair.baseCurrency}/{pair.quoteCurrency}</span>
++                         <ProvenanceChip state={chipStateForPresentation(pair.spotState)} title={pair.spotState === 'live' ? 'Live spot observation (bid/ask/spread shown only when the upstream supplies them)' : pair.spotState === 'cached' ? 'Cached spot observation — a replay, not a fresh quote (bid/ask/spread shown only when the upstream supplies them)' : 'Static reference rate — live quote unavailable'} />
++                       </div>
++                       <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{pair.name}</div>
++                     </td>
++                     <td style={{ textAlign: 'right', padding: '16px 24px', fontWeight: 700, fontSize: 18, color: 'var(--accent-gold)', fontFamily: 'monospace' }}>
++                       {pair.spotIsLive && pair.spotRate !== null ? pair.spotRate.toFixed(fxDp(pair.spotRate)) : '—'}
++                     </td>
++                     <td style={{ textAlign: 'right', padding: '16px 24px', fontFamily: 'monospace' }}>
++                       <span style={{ 
++                         color: pair.change24h === null || pair.change24h === undefined ? 'var(--text-muted)' : changeColor(pair.change24h),
++                         fontSize: 13, 
++                         fontWeight: 600 
++                       }}>
++                         {pair.change24h === null || pair.change24h === undefined
++                           ? '—'
++                           : (pair.change24h > 0 ? '+' : '') + pair.change24h.toFixed(2) + '%'}
++                       </span>
++                     </td>
++                     {fxColVisible.bid && (
++                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--accent-green)', fontFamily: 'monospace' }}>
++                       {pair.spotIsLive && pair.bid !== null ? pair.bid.toFixed(fxDp(pair.bid)) : '—'}
++                     </td>
++                     )}
++                     {fxColVisible.ask && (
++                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--accent-red)', fontFamily: 'monospace' }}>
++                       {pair.spotIsLive && pair.ask !== null ? pair.ask.toFixed(fxDp(pair.ask)) : '—'}
++                     </td>
++                     )}
++                     {fxColVisible.spread && (
++                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace', fontSize: 12 }}>
++                       {pair.spotIsLive && pair.ask !== null && pair.bid !== null ? (pair.spread ?? (pair.ask - pair.bid)).toFixed(fxDp(pair.spread ?? (pair.ask - pair.bid))) : '—'}
++                     </td>
++                     )}
++                     {fxColVisible.forward && (
++                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
++                       {'—'}
++                     </td>
++                     )}
++                     {fxColVisible.volatility && (
++                     <td style={{ textAlign: 'right', padding: '16px 24px' }}>
++                       <span style={{
++                         fontSize: 11,
++                         fontWeight: 700,
++                         padding: '4px 10px',
++                         borderRadius: 6,
++                         background: pair.volatility === null ? 'var(--text-secondary)20' : volColor(pair.volatility) + '20',
++                         color: pair.volatility === null ? 'var(--text-secondary)' : volColor(pair.volatility),
++                         fontFamily: 'monospace',
++                       }}>
++                         {'—'}
++                       </span>
++                     </td>
++                     )}
++                     {fxColVisible.ppp && (
++                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
++                       {'—'}
++                     </td>
++                     )}
++                   </tr>
++                 ))}
++               </tbody>
++             </table>
++           </div>
++         </div>
++       </div>
++     </main>
++   );
++ }
++
+
+ ❯ test/navAndFilters.test.ts:27:17
+     25|
+     26|   it('the pill row offers All Pairs / INR Crosses / G10 Majors with ro…
+     27|     expect(src).toContain('`All Pairs (${enrichedPairs.length})`');
+       |                 ^
+     28|     expect(src).toContain('`INR Crosses (${inrCrossPairs.length})`');
+     29|     expect(src).toContain('`G10 Majors (${g10MajorPairs.length})`');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  test/navAndFilters.test.ts > fix 1 — /forex pairs filter pills (mockup Global → Forex vocabulary) > the table renders the FILTERED rows with an explicit empty state, never a blank table
+AssertionError: expected '\'use client\';\n\nimport { useState,…' to contain 'visiblePairs.length === 0'
+
+- Expected
++ Received
+
+- visiblePairs.length === 0
++ 'use client';
++
++ import { useState, useMemo } from 'react';
++ import Link from 'next/link';
++ import { useRouter } from 'next/navigation';
++ import { FOREX_PAIRS } from '../../data/forex';
++ import { ProvenanceChip, chipStateForPresentation } from '../../components/shared/ProvenanceChip';
++ import { presentationState, type PresentationState } from '../../lib/pricePresentation';
++ import { useLanguage } from '../../lib/language';
++ import { useLivePrices } from '../../hooks/useLivePrices';
++
++ function InfoTooltip({ text }: { text: string }) {
++   const [show, setShow] = useState(false);
++   const [pos, setPos] = useState<{ top: number; left: number; below: boolean } | null>(null);
++
++   const place = (el: HTMLElement) => {
++     if (typeof window === 'undefined') return;
++     const r = el.getBoundingClientRect();
++     const pad = 10;
++     const w = 280;
++
++     let left = r.left + r.width / 2 - w / 2;
++     left = Math.max(pad, Math.min(left, window.innerWidth - w - pad));
++
++     const aboveTop = r.top - 12;
++     const below = aboveTop < 70;
++     const top = below ? (r.bottom + 10) : aboveTop;
++
++     setPos({ top, left, below });
++   };
++
++   return (
++     <span
++       style={{ display: 'inline-block', marginLeft: 6, cursor: 'help' }}
++       onMouseEnter={(e) => { place(e.currentTarget as HTMLElement); setShow(true); }}
++       onMouseLeave={() => setShow(false)}
++       onFocus={(e) => { place(e.currentTarget as HTMLElement); setShow(true); }}
++       onBlur={() => setShow(false)}
++       tabIndex={0}
++       aria-label={text}
++     >
++       <span style={{
++         display: 'inline-flex',
++         alignItems: 'center',
++         justifyContent: 'center',
++         width: 14,
++         height: 14,
++         borderRadius: '50%',
++         border: '1px solid var(--accent-gold)',
++         color: 'var(--accent-gold)',
++         fontSize: 9,
++         fontWeight: 800,
++         lineHeight: 1,
++         verticalAlign: 'middle'
++       }}>ⓘ</span>
++
++       {show && pos && (
++         <div style={{
++           position: 'fixed',
++           top: pos.top,
++           left: pos.left,
++           transform: pos.below ? 'none' : 'translateY(-100%)',
++           width: 280,
++           maxWidth: 'calc(100vw - 20px)',
++           padding: '8px 12px',
++           background: 'var(--bg-card)',
++           border: '1px solid var(--accent-gold)',
++           borderRadius: 8,
++           fontSize: 11,
++           color: 'var(--text-primary)',
++           whiteSpace: 'normal',
++           zIndex: 99999,
++           boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
++           pointerEvents: 'none'
++         }}>
++           {text}
++         </div>
++       )}
++     </span>
++   );
++ }
++ /** Round-5 audit (finding 14): decimal places must follow the magnitude —
++  * a 0.55-yen or 0.88-franc rate rendered at 2dp becomes "0.01"/"0.89"
++  * and destroys the value. Small rates get 4dp, sub-10 rates 3dp. */
++ export function fxDp(v: number | null | undefined): number {
++   if (v == null || !Number.isFinite(v)) return 2;
++   const a = Math.abs(v);
++   if (a < 1) return 4;
++   if (a < 10) return 3;
++   return 2;
++ }
++
++ export default function ForexPage() {
++   const { t } = useLanguage();
++   const router = useRouter();
++   const pairList = Object.values(FOREX_PAIRS);
++
++   // Extract symbols for live price fetching
++   const symbols = useMemo(() => pairList.map(p => p.pair), []);
++   const { prices, loading, error, lastUpdated } = useLivePrices(symbols);
++
++   // Merge the price overlay with static data. Audit 2026-10-02 (P1): a pair
++   // without a live quote keeps its STATIC reference values but is labelled;
++   // the change renders '—' (unavailable), never a fabricated 0% move.
++   // volume24h stays reference-only unless the transport actually carries a
++   // live volume (the forex rate API discloses none today).
++   const enrichedPairs = useMemo(() => {
++     return pairList.map(pair => {
++       const liveData = prices[pair.pair];
++       // G6: a live entry without a price observation is NOT a live spot —
++       // the static reference rate/bid/ask stay and are labelled reference;
++       // only a genuine price observation marks the pair spotIsLive.
++       if (liveData && typeof liveData.price === 'number' && liveData.price > 0) {
++         const liveSpot = liveData.price;
++         // Auditor HOLD (2026-12-25, C36): bid/ask/spread are NEVER derived
++         // from the live spot. The previous code fell back to a fabricated
++         // ZERO spread around the spot (bid = ask = spot) whenever the
++         // seed carried nulls — invented microstructure presented as a
++         // quote. Bid/ask/spread now pass through verbatim from the pair:
++         // supplied upstream → shown; null → '—' until a feed supplies them.
++         const liveVol = typeof liveData.volume24h === 'number' && liveData.volume24h > 0
++           ? liveData.volume24h : null;
++         return {
++           ...pair,
++           spotRate: liveSpot,
++           bid: pair.bid,
++           ask: pair.ask,
++           spread: pair.spread,
++           // Auditor HOLD (2026-12-25, C1): the % figure reads ONLY the
++           // percent field; the absolute `change` is never substituted
++           // into a percent rendering. Absent percent → null ('—').
++           change24h:
++             typeof liveData.changePercent24h === 'number'
++               ? liveData.changePercent24h
++               : null,
++           volume24h: liveVol ?? pair.volume24h,
++           volumeIsLive: liveVol !== null,
++           spotIsLive: true,
++           // Auditor HOLD (2026-12-25, C35 presentation): the observation's
++           // own state (LIVE/CACHED/DERIVED via presentationState) rides
++           // along for labelling — spotIsLive only gates VALUE rendering;
++           // a CACHED replay renders its value under a CACHED chip, never
++           // a LIVE one.
++           spotState: presentationState(liveData),
++         };
++       }
++       return { ...pair, change24h: null, spotIsLive: false, volumeIsLive: false, spotState: 'static' as PresentationState };
++     });
++   }, [prices, pairList]);
++
++   const liveSpotCount = enrichedPairs.filter(p => p.spotIsLive && p.spotState === 'live').length;
++   const cachedSpotCount = enrichedPairs.filter(p => p.spotIsLive && p.spotState === 'cached').length;
++
++   // P1: only genuinely live volumes count toward the total — the forex rate
++   // API discloses none, so this renders the static total WITH a reference
++   // chip instead of posing as a live aggregate next to the LIVE badge.
++   const liveVolumes = enrichedPairs.filter(p => p.volumeIsLive).map(p => p.volume24h);
++   const inrPairCount = enrichedPairs.filter(p => p.baseCurrency === 'INR' || p.quoteCurrency === 'INR').length;
++   // P1-9 (live audit 2026-12-28): a column whose every cell renders "—"
++   // is collapsed entirely. bid/ask/spread visibility is data-driven
++   // (they are NEVER derived — Auditor HOLD, C36 — so they appear only
++   // when an upstream actually discloses them). forward/volatility/ppp
++   // cells are never populated by the list enrichment, so those columns
++   // stay collapsed until the enrichment carries real values.
++   const fxColVisible = {
++     bid: enrichedPairs.some(p => p.spotIsLive && p.bid !== null),
++     ask: enrichedPairs.some(p => p.spotIsLive && p.ask !== null),
++     spread: enrichedPairs.some(p => p.spotIsLive && p.ask !== null && p.bid !== null),
++     forward: false,
++     volatility: false,
++     ppp: false,
++   };
++   const observedVolumes = (liveVolumes.length > 0 ? liveVolumes : enrichedPairs.map(p => p.volume24h))
++     .filter((v): v is number => v !== null);
++   const totalVolume: number | null = observedVolumes.length > 0 ? observedVolumes.reduce((sum, v) => sum + v, 0) : null;
++   const volumeIsLive = liveVolumes.length > 0;
++
++   const usdInrPair = enrichedPairs.find(p => p.symbol === 'USDINR');
++   const eurInrPair = enrichedPairs.find(p => p.symbol === 'EURINR');
++   const gbpInrPair = enrichedPairs.find(p => p.symbol === 'GBPINR');
++
++   const volColor = (vol: number) =>
++     vol < 5 ? 'var(--accent-green)' : vol < 7 ? 'var(--accent-gold)' : 'var(--accent-red)';
++
++   const changeColor = (change: number) =>
++     change > 0 ? 'var(--accent-green)' : change < 0 ? 'var(--accent-red)' : 'var(--text-muted)';
++
++   return (
++     <main className="page-bg">
++
++       {/* Header */}
++       <div className="page-header">
++         <div className="content-wrapper">
++           <div className="page-breadcrumb">
++             <Link href="/" style={{ color: 'var(--accent-gold)', textDecoration: 'none' }}>RISHI TERMINAL</Link>
++             {' > '}
++             <span>{t('forex.breadcrumb')}</span>
++           </div>
++
++           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 24, marginBottom: 28 }}>
++             <div>
++               <h1 className="philosophy-heading" style={{ fontSize: 36, color: 'var(--accent-gold)', letterSpacing: 2, marginBottom: 8, lineHeight: 1.1 }}>
++                 {t('forex.title')}
++               </h1>
++               <p style={{ fontSize: 13, color: 'var(--text-secondary)', maxWidth: 480, lineHeight: 1.6 }}>
++                 {t('forex.subtitle')}
++               </p>
++               {liveSpotCount > 0 && lastUpdated ? (
++                 <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
++                   ⚡ Live • Updated {lastUpdated.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true }) + ' IST'}
++                 </div>
++               ) : cachedSpotCount > 0 ? (
++                 <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
++                   CACHED • last observed spot replay — not a fresh quote
++                 </div>
++               ) : (
++                 <div style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 8 }}>
++                   No live observations — spot cells show — until a quote is observed
++                 </div>
++               )}
++             </div>
++
++             <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-primary)', borderRadius: 12, padding: '16px 24px', minWidth: 160 }}>
++               <div style={{ fontSize: 9, fontFamily: 'monospace', color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 8 }}>
++                 {t('forex.pairs')}
++               </div>
++               <div style={{ fontSize: 48, fontFamily: 'monospace', fontWeight: 700, color: 'var(--accent-gold)', lineHeight: 1 }}>
++                 {enrichedPairs.length}
++               </div>
++               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>
++                 {/* P1-9: only INR pairs are INR crosses — count them, don't label all pairs as crosses. */}
++                 {inrPairCount} {t('forex.inrCrossRates')}
++               </div>
++             </div>
++           </div>
++
++           {/* Quick Stats */}
++           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
++             {[
++               { label: t('forex.avgVolatility'), value: '—', color: 'var(--accent-gold)', bg: 'rgba(255,215,0,0.08)', border: 'rgba(255,215,0,0.2)', chipState: 'reference' as const, chipTitle: 'Volatilities are static reference values — withheld (AUDIT P0)' },
++               { label: t('forex.volume24h'), value: volumeIsLive && totalVolume !== null ? '$' + (totalVolume / 1e9).toFixed(1) + 'B' : '—', color: 'var(--accent-green)', bg: 'rgba(0,186,124,0.08)', border: 'rgba(0,186,124,0.2)', chipState: volumeIsLive ? ('live' as const) : ('reference' as const), chipTitle: volumeIsLive ? `Sum of live-transport 24h volumes (${liveVolumes.length} of ${enrichedPairs.length} pairs) — partial coverage when fewer than all pairs report` : 'FX is over-the-counter — no consolidated volume exists; the rate API discloses no live volume (static aggregate withheld, AUDIT P0)' },
++               { // changePct24h, not `change`: the value is a PERCENT sourced
++                 // solely from changePercent24h upstream (Auditor HOLD C1) —
++                 // naming it `change` re-invites the absolute/percent alias.
++                 label: t('forex.usdInrSpot'),
++                 value: usdInrPair?.spotIsLive && usdInrPair.spotRate !== null ? usdInrPair.spotRate.toFixed(2) : '—',
++                 changePct24h: usdInrPair?.change24h ?? undefined,
++                 color: '#60a5fa', 
++                 bg: 'rgba(96,165,250,0.08)', 
++                 border: 'rgba(96,165,250,0.2)',
++                 chipState: usdInrPair ? chipStateForPresentation(usdInrPair.spotState) : ('reference' as const),
++                 chipTitle: usdInrPair?.spotState === 'live' ? 'Live spot observation' : usdInrPair?.spotState === 'cached' ? 'Cached spot observation — a replay, not a fresh quote' : 'Static reference rate — live quote unavailable',
++               },
++               { 
++                 label: t('forex.eurInrSpot'), 
++                 value: eurInrPair?.spotIsLive && eurInrPair.spotRate !== null ? eurInrPair.spotRate.toFixed(2) : '—',
++                 changePct24h: eurInrPair?.change24h ?? undefined,
++                 color: '#c084fc', 
++                 bg: 'rgba(192,132,252,0.08)', 
++                 border: 'rgba(192,132,252,0.2)',
++                 chipState: eurInrPair ? chipStateForPresentation(eurInrPair.spotState) : ('reference' as const),
++                 chipTitle: eurInrPair?.spotState === 'live' ? 'Live spot observation' : eurInrPair?.spotState === 'cached' ? 'Cached spot observation — a replay, not a fresh quote' : 'Static reference rate — live quote unavailable',
++               },
++               {
++                 label: 'GBP/INR spot',
++                 value: gbpInrPair?.spotIsLive && gbpInrPair.spotRate !== null ? gbpInrPair.spotRate.toFixed(2) : '—',
++                 changePct24h: gbpInrPair?.change24h ?? undefined,
++                 color: 'var(--text-primary)',
++                 bg: 'var(--bg-elevated)',
++                 border: 'var(--border-subtle)',
++                 chipState: gbpInrPair ? chipStateForPresentation(gbpInrPair.spotState) : ('reference' as const),
++                 chipTitle: gbpInrPair?.spotState === 'live' ? 'Live spot observation' : gbpInrPair?.spotState === 'cached' ? 'Cached spot observation — a replay, not a fresh quote' : 'Static reference rate — live quote unavailable',
++               },
++             ].map(stat => (
++               <div
++                 key={stat.label}
++                 style={{
++                   background: stat.bg,
++                   border: '1px solid ' + stat.border,
++                   borderRadius: 10,
++                   padding: '12px 16px',
++                 }}
++               >
++                 <div style={{ fontSize: 9, fontFamily: 'monospace', color: 'var(--text-muted)', marginBottom: 4, letterSpacing: 1, display: 'flex', alignItems: 'center' }}>
++                   <span>{stat.label.toUpperCase()}</span>
++                   <ProvenanceChip state={stat.chipState} title={stat.chipTitle} />
++                 </div>
++                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
++                   <div style={{ fontSize: 22, fontFamily: 'monospace', fontWeight: 700, color: stat.color }}>
++                     {stat.value}
++                   </div>
++                   {stat.changePct24h !== undefined && (
++                     <div style={{ fontSize: 11, fontFamily: 'monospace', color: changeColor(stat.changePct24h) }}>
++                       {stat.changePct24h > 0 ? '+' : ''}{stat.changePct24h.toFixed(2)}%
++                     </div>
++                   )}
++                 </div>
++               </div>
++             ))}
++           </div>
++         </div>
++       </div>
++
++       {/* Loading State */}
++       {loading && (
++         <div className="content-wrapper" style={{ padding: '28px 24px', textAlign: 'center' }}>
++           <div style={{ fontSize: 13, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
++             ⚡ Fetching live forex rates...
++           </div>
++         </div>
++       )}
++
++       {/* Error State */}
++       {error && (
++         <div className="content-wrapper" style={{ padding: '28px 24px' }}>
++           <div style={{ 
++             background: 'rgba(239,68,68,0.1)', 
++             border: '1px solid rgba(239,68,68,0.3)', 
++             borderRadius: 8, 
++             padding: 16, 
++             fontSize: 12, 
++             color: 'var(--accent-red)' 
++           }}>
++             ⚠️ {error}
++           </div>
++         </div>
++       )}
++
++       {/* Forex Table */}
++       <div className="content-wrapper" style={{ padding: '28px 24px' }}>
++         <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginBottom: 16, fontFamily: 'monospace' }}>
++           {t('forex.currencyPairs')}
++         </div>
++
++         <div className="card-sacred" style={{ overflow: 'hidden' }}>
++           <div style={{ overflowX: 'auto' }}>
++             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
++               <thead>
++                 <tr style={{ borderBottom: '1px solid var(--border-primary)', background: 'var(--bg-secondary)' }}>
++                   {[
++   { label: t('forex.pair') },
++   { label: t('forex.spot') },
++   { label: '24H CHANGE' },
++   { label: t('forex.bid'), tip: 'Approx exit price (bid side)', show: fxColVisible.bid },
++   { label: t('forex.ask'), tip: 'Approx entry price (ask side)', show: fxColVisible.ask },
++   { label: t('forex.spread'), tip: 'Bid–Ask difference (transaction cost)', show: fxColVisible.spread },
++   { label: t('forex.forward1m'), tip: '1M forward (interest-diff estimate)', show: fxColVisible.forward },
++   { label: t('forex.volatility'), tip: 'Typical movement (risk proxy)', show: fxColVisible.volatility },
++   { label: t('forex.ppp'), tip: 'PPP: fair value based on cost of goods', show: fxColVisible.ppp }
++ ].filter((h: any) => h.show !== false).map((h: any, i) => (
++   <th key={h.label} style={{
++     textAlign: i === 0 ? 'left' : 'right',
++     padding: '14px 24px',
++     fontSize: 9,
++     fontFamily: 'monospace',
++     color: 'var(--text-muted)',
++     letterSpacing: 1,
++     fontWeight: 600,
++     whiteSpace: 'nowrap',
++   }}>
++     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}>
++       {h.label.toUpperCase()}{h.tip ? <InfoTooltip text={h.tip} /> : null}
++     </span>
++   </th>
++ ))}
++                 </tr>
++               </thead>
++               <tbody>
++                 {enrichedPairs.map(pair => (
++                   <tr
++                     key={pair.symbol}
++                     style={{ borderBottom: '1px solid var(--border-subtle)', cursor: 'pointer', transition: 'background 0.15s' }}
++                     onClick={() => router.push('/forex/' + pair.symbol)}
++                     onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'rgba(255,215,0,0.03)'}
++                     onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}
++                   >
++                     <td style={{ padding: '16px 24px' }}>
++                       <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: 16, marginBottom: 4, display: 'flex', alignItems: 'center' }}>
++                         <span>{pair.baseCurrency}/{pair.quoteCurrency}</span>
++                         <ProvenanceChip state={chipStateForPresentation(pair.spotState)} title={pair.spotState === 'live' ? 'Live spot observation (bid/ask/spread shown only when the upstream supplies them)' : pair.spotState === 'cached' ? 'Cached spot observation — a replay, not a fresh quote (bid/ask/spread shown only when the upstream supplies them)' : 'Static reference rate — live quote unavailable'} />
++                       </div>
++                       <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{pair.name}</div>
++                     </td>
++                     <td style={{ textAlign: 'right', padding: '16px 24px', fontWeight: 700, fontSize: 18, color: 'var(--accent-gold)', fontFamily: 'monospace' }}>
++                       {pair.spotIsLive && pair.spotRate !== null ? pair.spotRate.toFixed(fxDp(pair.spotRate)) : '—'}
++                     </td>
++                     <td style={{ textAlign: 'right', padding: '16px 24px', fontFamily: 'monospace' }}>
++                       <span style={{ 
++                         color: pair.change24h === null || pair.change24h === undefined ? 'var(--text-muted)' : changeColor(pair.change24h),
++                         fontSize: 13, 
++                         fontWeight: 600 
++                       }}>
++                         {pair.change24h === null || pair.change24h === undefined
++                           ? '—'
++                           : (pair.change24h > 0 ? '+' : '') + pair.change24h.toFixed(2) + '%'}
++                       </span>
++                     </td>
++                     {fxColVisible.bid && (
++                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--accent-green)', fontFamily: 'monospace' }}>
++                       {pair.spotIsLive && pair.bid !== null ? pair.bid.toFixed(fxDp(pair.bid)) : '—'}
++                     </td>
++                     )}
++                     {fxColVisible.ask && (
++                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--accent-red)', fontFamily: 'monospace' }}>
++                       {pair.spotIsLive && pair.ask !== null ? pair.ask.toFixed(fxDp(pair.ask)) : '—'}
++                     </td>
++                     )}
++                     {fxColVisible.spread && (
++                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace', fontSize: 12 }}>
++                       {pair.spotIsLive && pair.ask !== null && pair.bid !== null ? (pair.spread ?? (pair.ask - pair.bid)).toFixed(fxDp(pair.spread ?? (pair.ask - pair.bid))) : '—'}
++                     </td>
++                     )}
++                     {fxColVisible.forward && (
++                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
++                       {'—'}
++                     </td>
++                     )}
++                     {fxColVisible.volatility && (
++                     <td style={{ textAlign: 'right', padding: '16px 24px' }}>
++                       <span style={{
++                         fontSize: 11,
++                         fontWeight: 700,
++                         padding: '4px 10px',
++                         borderRadius: 6,
++                         background: pair.volatility === null ? 'var(--text-secondary)20' : volColor(pair.volatility) + '20',
++                         color: pair.volatility === null ? 'var(--text-secondary)' : volColor(pair.volatility),
++                         fontFamily: 'monospace',
++                       }}>
++                         {'—'}
++                       </span>
++                     </td>
++                     )}
++                     {fxColVisible.ppp && (
++                     <td style={{ textAlign: 'right', padding: '16px 24px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
++                       {'—'}
++                     </td>
++                     )}
++                   </tr>
++                 ))}
++               </tbody>
++             </table>
++           </div>
++         </div>
++       </div>
++     </main>
++   );
++ }
++
+
+ ❯ test/navAndFilters.test.ts:40:17
+     38|
+     39|   it('the table renders the FILTERED rows with an explicit empty state…
+     40|     expect(src).toContain('visiblePairs.length === 0');
+       |                 ^
+     41|     expect(src).toContain('visiblePairs.map(pair =>');
+     42|     expect(src).not.toContain('enrichedPairs.map(pair =>');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  test/navAndFilters.test.ts > fix 2 — chart intervals follow the asset-class contract (C36) > every offered interval is one the transport actually serves
+Error: Cannot find module '/lib/chartIntervalContract' imported from /home/z/work/nav-filters/test/navAndFilters.test.ts
+ ❯ test/navAndFilters.test.ts:60:39
+     58|
+     59|   it('every offered interval is one the transport actually serves', as…
+     60|     const { ASSET_CHART_INTERVALS } = await import('../lib/chartInterv…
+       |                                       ^
+     61|     const served = new Set((route.match(/"(1D|1W|1M|3M|6M|1Y|3Y|5Y|MAX…
+     62|     expect(served.size).toBe(9); // positive control: the TF table is …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  test/navAndFilters.test.ts > fix 2 — chart intervals follow the asset-class contract (C36) > bonds offer NO interval — a yield level is not a price series
+Error: Cannot find module '/lib/chartIntervalContract' imported from /home/z/work/nav-filters/test/navAndFilters.test.ts
+ ❯ test/navAndFilters.test.ts:69:56
+     67|
+     68|   it('bonds offer NO interval — a yield level is not a price series', …
+     69|     const { chartIntervalsFor, NO_INTERVAL_REASONS } = await import('.…
+       |                                                        ^
+     70|     expect(chartIntervalsFor('bond')).toEqual([]);
+     71|     expect(NO_INTERVAL_REASONS.bond).toMatch(/yield is a level, not a …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  test/navAndFilters.test.ts > fix 2 — chart intervals follow the asset-class contract (C36) > commodities withhold 1D — Yahoo serves no sub-monthly range for continuous futures
+Error: Cannot find module '/lib/chartIntervalContract' imported from /home/z/work/nav-filters/test/navAndFilters.test.ts
+ ❯ test/navAndFilters.test.ts:76:35
+     74|
+     75|   it('commodities withhold 1D — Yahoo serves no sub-monthly range for …
+     76|     const { chartIntervalsFor } = await import('../lib/chartIntervalCo…
+       |                                   ^
+     77|     expect(chartIntervalsFor('commodity')).not.toContain('1D');
+     78|     expect(chartIntervalsFor('commodity')).toEqual(['1W', '1M', '3M', …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  test/navAndFilters.test.ts > fix 2 — chart intervals follow the asset-class contract (C36) > stock, forex and crypto keep the full servable set; unknown classes fail closed
+Error: Cannot find module '/lib/chartIntervalContract' imported from /home/z/work/nav-filters/test/navAndFilters.test.ts
+ ❯ test/navAndFilters.test.ts:83:35
+     81|
+     82|   it('stock, forex and crypto keep the full servable set; unknown clas…
+     83|     const { chartIntervalsFor } = await import('../lib/chartIntervalCo…
+       |                                   ^
+     84|     for (const c of ['stock', 'forex', 'crypto']) {
+     85|       expect(chartIntervalsFor(c)).toEqual(['1D', '1W', '1M', '3M', '6…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  test/navAndFilters.test.ts > fix 2 — chart intervals follow the asset-class contract (C36) > AssetPriceChart renders the contract — buttons from chartIntervalsFor, honest no-interval state
+AssertionError: expected '// components/terminal/AssetPriceChar…' to contain 'chartIntervalsFor('
+
+- Expected
++ Received
+
+- chartIntervalsFor(
++ // components/terminal/AssetPriceChart.tsx
++ // TOOLTIP_CHART_V2
++ 'use client';
++
++ import React, { useState } from 'react';
++ import { useLanguage } from '../../lib/language';
++ import type { UniversalAsset } from '../../lib/types/asset';
++ import { usePriceHistory, type Timeframe, type PricePoint } from '../../hooks/usePriceHistory';
++ import {
++   chartQuoteCoherence,
++   formatInstrumentPrice,
++   formatIstClock,
++   formatIstDate,
++   formatSignedPercent,
++   seriesSummary,
++   type PriceKind,
++   type QuoteObservationLike,
++ } from '../../lib/priceChartContract';
++
++ interface Props {
++   asset: UniversalAsset;
++   /** PR-W5: the page header's observation, when the detail client has one.
++    *  Absent means "nothing to compare" — never a fabricated match. */
++   quote?: QuoteObservationLike | null;
++ }
++
++ /** PR-W5: the asset class owns its precision/currency contract. A commodity
++  *  is unit-quoted ($/oz, $/bbl) and a bond prints a unit price, so both use
++  *  the bare 2-decimal kind and let the card carry the unit. */
++ function kindFor(asset: UniversalAsset | null | undefined): PriceKind {
++   switch (asset?.category) {
++     case 'stock': return 'inr-equity';
++     case 'forex': return 'fx-rate';
++     case 'crypto': return 'usd-crypto';
++     default: return 'numeric';
++   }
++ }
++
++ const INTRADAY: ReadonlySet<Timeframe> = new Set<Timeframe>(['1D', '1W']);
++ // ── TIMEFRAMES ──────────────────────────────────────────────
++ const TIMEFRAMES: Timeframe[] = ['1D','1W','1M','3M','6M','1Y','3Y','5Y','MAX'];
++ const TF_LABEL: Record<Timeframe,string> = {
++   '1D':'1 Day','1W':'1 Week','1M':'1 Month','3M':'3 Months',
++   '6M':'6 Months','1Y':'1 Year','3Y':'3 Years','5Y':'5 Years','MAX':'All Time',
++ };
++
++ // ── TOOLTIP STATE ───────────────────────────────────────────
++ interface TooltipState { x: number; y: number; price: number; date: string; visible: boolean; }
++
++ // ── SVG LINE CHART WITH TOOLTIP ─────────────────────────────
++ function LineChart({ points, positive, timeframe, kind }: { points: PricePoint[]; positive: boolean; timeframe: Timeframe; kind: PriceKind }) {
++   const [tip, setTip] = React.useState<TooltipState>({ x:0, y:0, price:0, date:'', visible:false });
++
++   if (!points || points.length < 2) return null;
++
++   const W=900; const H=220;
++   const PAD={ t:16, r:8, b:24, l:64 };
++   const cW=W-PAD.l-PAD.r; const cH=H-PAD.t-PAD.b;
++
++   const vals  = points.map(p=>p.v);
++   const times = points.map(p=>p.t);
++   const vMin  = Math.min(...vals); const vMax=Math.max(...vals);
++   const tMin  = Math.min(...times); const tMax=Math.max(...times);
++   const vRange= vMax-vMin||1; const tRange=tMax-tMin||1;
++
++   const px=(t:number)=>PAD.l+((t-tMin)/tRange)*cW;
++   const py=(v:number)=>PAD.t+cH-((v-vMin)/vRange)*cH;
++
++   const linePts  = points.map(p=>`${px(p.t).toFixed(1)},${py(p.v).toFixed(1)}`).join(' ');
++   const areaPath = [
++     `M ${px(times[0]).toFixed(1)},${(PAD.t+cH).toFixed(1)}`,
++     ...points.map(p=>`L ${px(p.t).toFixed(1)},${py(p.v).toFixed(1)}`),
++     `L ${px(times[times.length-1]).toFixed(1)},${(PAD.t+cH).toFixed(1)}`,
++     'Z',
++   ].join(' ');
++
++   const color  = positive ? '#22C55E' : '#EF4444';
++   const fillId = `cf_${positive?'g':'r'}_${Math.abs(points.length)}`;
++
++   // PR-W5: the axis prints the class contract's precision (never a mixed
++   // 0-or-2-decimal ladder) and IST labels — the previous locale-date call
++   // printed the VIEWER's timezone, so an intraday NSE session read
++   // 04:00–10:00 and the same series could label itself differently in two
++   // browsers (Rule 18).
++   const yTicks = Array.from({length:5},(_,i)=>{
++     const v=vMin+(vRange/4)*i;
++     return { y:py(v), label: formatInstrumentPrice(v, kind)?.numeric ?? '' };
++   });
++
++   const xTicks = Array.from({length:5},(_,i)=>{
++     const t=tMin+(tRange/4)*i;
++     return {
++       x:px(t),
++       label: INTRADAY.has(timeframe) ? (formatIstClock(t) ?? '') : (formatIstDate(t)?.replace(/ \d{4}$/, '') ?? ''),
++     };
++   });
++
++   // Convert SVG coords to nearest data point for tooltip
++   function handleMouseMove(e: React.MouseEvent<SVGSVGElement>) {
++     const svg = e.currentTarget;
++     const rect = svg.getBoundingClientRect();
++     const rawX = ((e.clientX - rect.left) / rect.width) * W;
++     const rawY = ((e.clientY - rect.top) / rect.height) * H;
++
++     // Find closest point by X
++     const tCursor = ((rawX - PAD.l) / cW) * tRange + tMin;
++     let best = points[0]; let bestDiff = Infinity;
++     for (const p of points) {
++       const d = Math.abs(p.t - tCursor);
++       if (d < bestDiff) { bestDiff=d; best=p; }
++     }
++
++     const snapX = px(best.t);
++     const snapY = py(best.v);
++     const dateStr = `${formatIstDate(best.t) ?? ''}${INTRADAY.has(timeframe) ? ` ${formatIstClock(best.t) ?? ''} IST` : ''}`;
++
++     setTip({ x:snapX, y:snapY, price:best.v, date:dateStr, visible:true });
++   }
++
++   function handleMouseLeave() { setTip(t=>({...t,visible:false})); }
++
++   // Tooltip position (keep inside SVG bounds)
++   const tipW=160; const tipH=44;
++   const tipX = tip.x + tipW + 16 > W ? tip.x - tipW - 8 : tip.x + 12;
++   const tipY = tip.y - tipH/2 < 0 ? 4 : tip.y + tipH/2 > H ? H - tipH - 4 : tip.y - tipH/2;
++
++   return (
++     <svg
++       viewBox={`0 0 ${W} ${H}`}
++       style={{ width:'100%', height:'100%', overflow:'visible', cursor:'crosshair' }}
++       preserveAspectRatio="none"
++       onMouseMove={handleMouseMove}
++       onMouseLeave={handleMouseLeave}
++     >
++       <defs>
++         <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
++           <stop offset="0%"   stopColor={color} stopOpacity="0.22"/>
++           <stop offset="100%" stopColor={color} stopOpacity="0.01"/>
++         </linearGradient>
++       </defs>
++
++       {/* Y grid + labels */}
++       {yTicks.map((tk,i)=>(
++         <g key={i}>
++           <line x1={PAD.l} y1={tk.y} x2={W-PAD.r} y2={tk.y}
++             stroke="rgba(255,255,255,0.04)" strokeWidth="1"/>
++           <text x={PAD.l-6} y={tk.y+4} textAnchor="end"
++             fill="rgba(148,163,184,0.75)" fontSize="10" fontFamily="monospace">
++             {tk.label}
++           </text>
++         </g>
++       ))}
++
++       {/* X labels */}
++       {xTicks.map((tk,i)=>(
++         <text key={i} x={tk.x} y={H-4} textAnchor="middle"
++           fill="rgba(148,163,184,0.65)" fontSize="9" fontFamily="monospace">
++           {tk.label}
++         </text>
++       ))}
++
++       {/* Area */}
++       <path d={areaPath} fill={`url(#${fillId})`}/>
++
++       {/* Line */}
++       <polyline points={linePts} fill="none" stroke={color}
++         strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"/>
++
++       {/* Last dot */}
++       <circle cx={px(times[times.length-1])} cy={py(vals[vals.length-1])}
++         r="3.5" fill={color} stroke="#0A0F1C" strokeWidth="1.5"/>
++
++       {/* Crosshair */}
++       {tip.visible && (
++         <>
++           <line x1={tip.x} y1={PAD.t} x2={tip.x} y2={PAD.t+cH}
++             stroke="rgba(255,255,255,0.15)" strokeWidth="1" strokeDasharray="3 3"/>
++           <line x1={PAD.l} y1={tip.y} x2={W-PAD.r} y2={tip.y}
++             stroke="rgba(255,255,255,0.1)" strokeWidth="1" strokeDasharray="3 3"/>
++           <circle cx={tip.x} cy={tip.y} r="4.5" fill={color} stroke="#0A0F1C" strokeWidth="2"/>
++
++           {/* Tooltip box */}
++           <rect x={tipX} y={tipY} width={tipW} height={tipH}
++             rx="6" fill="#111827" stroke="rgba(212,175,55,0.4)" strokeWidth="1"
++             filter="drop-shadow(0 2px 8px rgba(0,0,0,0.6))"/>
++           <text x={tipX+10} y={tipY+16} fill="rgba(148,163,184,0.8)" fontSize="9" fontFamily="monospace">
++             {tip.date}
++           </text>
++           <text x={tipX+10} y={tipY+33} fill="#D4AF37" fontSize="13" fontWeight="700" fontFamily="monospace">
++             {formatInstrumentPrice(tip.price, kind)?.text ?? '—'}
++           </text>
++         </>
++       )}
++     </svg>
++   );
++ }
++ export function AssetPriceChart({ asset, quote = null }: Props) {
++   const { t } = useLanguage();
++   const [tf, setTf] = useState<Timeframe>('1M');
++   const { points, loading, error, source } = usePriceHistory(asset?.symbol ?? '', tf);
++   if (!asset) return null;
++
++   const kind = kindFor(asset);
++   // PR-W5.2: the card's number comes from the SERIES only. The pre-fix
++   // loading branch and the empty-series fallback both printed the adapter's
++   // SEED price (the audit's hardcoded loading-flash class) — both are gone;
++   // an unloaded or empty series renders an em dash.
++   const summary = seriesSummary(points);
++   const coherence = chartQuoteCoherence({ quote, series: summary });
++   const lastPrice = summary.last == null ? null : formatInstrumentPrice(summary.last, kind);
++   const changeText = formatSignedPercent(summary.changePct);
++   const pos = summary.positive;
++   const seriesDate = summary.lastT == null ? null : formatIstDate(summary.lastT);
++   const seriesClock = summary.lastT != null && INTRADAY.has(tf) ? formatIstClock(summary.lastT) : null;
++
++   return (
++     <div className="card-sacred p-6">
++       <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', marginBottom:20, flexWrap:'wrap', gap:12 }}>
++         <div>
++           <div style={{ fontSize:10, color:'var(--text-muted)', letterSpacing:'0.1em', fontFamily:'Cinzel,serif', marginBottom:8 }}>{t("chart.priceChart")}</div>
++           <div data-testid="asset-chart-series-price" style={{ fontSize:36, fontWeight:700, fontFamily:'JetBrains Mono,monospace', color:'var(--text-primary)' }}>
++             {loading && summary.last == null ? '—' : (lastPrice?.text ?? '—')}
++           </div>
++           <div style={{ fontSize:13, fontFamily:'monospace', marginTop:6, color: changeText === null ? 'var(--text-muted)' : pos ? 'var(--accent-green)' : 'var(--accent-red)' }}>
++             {loading && summary.last == null ? t("chart.loading") : changeText === null ? '—' : `${changeText} (${TF_LABEL[tf]})`}
++           </div>
++           <div style={{ fontSize:10, color:'var(--text-muted)', fontFamily:'monospace', marginTop:4 }}>
++             {seriesDate
++               ? `SERIES CLOSE · ${seriesDate}${seriesClock ? ` ${seriesClock} IST` : ''}`
++               : t("chart.noData")}
++           </div>
++         </div>
++         <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
++           {TIMEFRAMES.map(t=>(
++             <button key={t} onClick={()=>setTf(t)} style={{
++               padding:'5px 10px', fontSize:10, fontFamily:'monospace', borderRadius:6,
++               border: tf===t ? '1px solid var(--accent-gold)' : '1px solid var(--border-primary)',
++               background: tf===t ? 'rgba(255,215,0,0.15)' : 'transparent',
++               color: tf===t ? 'var(--accent-gold)' : 'var(--text-muted)',
++               cursor:'pointer', transition:'all 0.15s',
++             }}>{t}</button>
++           ))}
++         </div>
++       </div>
++
++       {coherence.state === 'divergent' && coherence.message && (
++         <div
++           role="status"
++           data-testid="asset-chart-quote-divergence"
++           style={{
++             marginBottom: 12, padding: '8px 12px', borderRadius: 8,
++             border: '1px solid rgba(212,175,55,0.35)', background: 'rgba(212,175,55,0.08)',
++             color: 'var(--text-secondary)', fontSize: 11, fontFamily: 'monospace', lineHeight: 1.5,
++           }}
++         >
++           {coherence.message}
++         </div>
++       )}
++
++       <div style={{ height:240, background:'rgba(255,255,255,0.02)', borderRadius:8, border:'1px solid var(--border-subtle)', position:'relative', overflow:'hidden' }}>
++         {loading && <div style={{ position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-muted)',fontSize:12,fontFamily:'monospace' }}>Loading…</div>}
++         {!loading && error && <div style={{ position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--accent-red)',fontSize:11,fontFamily:'monospace' }}>{t("chart.loadFailed")}</div>}
++         {!loading && !error && points.length>=2 && <LineChart points={points} positive={pos} timeframe={tf} kind={kind} />}
++         {!loading && !error && points.length<2 && <div style={{ position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-muted)',fontSize:11 }}>{t("chart.noData")}</div>}
++       </div>
++
++       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginTop:8 }}>
++         <span style={{ fontSize:10, color:'var(--text-muted)', fontFamily:'monospace' }}>Source: {source??'—'} · {points.length} pts · Hover to inspect</span>
++         <span style={{ fontSize:10, color:'var(--text-muted)', fontFamily:'monospace' }}>Not investment advice</span>
++       </div>
++     </div>
++   );
++ }
+
+ ❯ test/navAndFilters.test.ts:92:19
+     90|
+     91|   it('AssetPriceChart renders the contract — buttons from chartInterva…
+     92|     expect(chart).toContain('chartIntervalsFor(');
+       |                   ^
+     93|     expect(chart).toContain('intervals.map(t=>(');
+     94|     expect(chart).toContain('intervals.length === 0');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 6 passed (13)
+   Start at  07:19:17
+   Duration  374ms (transform 56%, tests 30%, import 6%, setup 5%, worker 3%)
+

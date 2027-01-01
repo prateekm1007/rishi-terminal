@@ -71,6 +71,12 @@ const IST_MONTHS_SHORT = [
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ] as const;
 
+/** Full month names for the long dateline ("1 January 2027", the locked design's format). */
+const IST_MONTHS_LONG = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+] as const;
+
 const two = (n: number) => String(n).padStart(2, "0");
 
 /** "Friday, 1 January 2027 · 03:05 IST" — or null when no timestamp. */
@@ -79,7 +85,7 @@ export function longIstStamp(iso: string | null | undefined): string | null {
   const p = istParts(Date.parse(iso));
   const hh = two(Math.floor(p.minutesFromMidnight / 60));
   const mm = two(p.minutesFromMidnight % 60);
-  return `${IST_WEEKDAYS_LONG[p.weekday]}, ${p.day} ${IST_MONTHS_SHORT[p.month - 1]} ${p.year} · ${hh}:${mm} IST`;
+  return `${IST_WEEKDAYS_LONG[p.weekday]}, ${p.day} ${IST_MONTHS_LONG[p.month - 1]} ${p.year} · ${hh}:${mm} IST`;
 }
 
 /** "03:05 IST" — or null when no timestamp. */

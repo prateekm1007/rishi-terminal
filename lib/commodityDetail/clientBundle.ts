@@ -22,7 +22,7 @@
 
 import type { CommodityDetailBundle, CommodityPriceSeries } from "./types";
 import { COMMODITY_TIMEFRAMES, type CommodityTimeframe } from "./constants";
-import { sliceAligned, visibleBars, type DetailBar } from "@/lib/stockDetail/clientBundle";
+import { BundleRequestShare, sliceAligned, visibleBars, type DetailBar } from "@/lib/stockDetail/clientBundle";
 import type { PriceSeries } from "@/lib/stockDetail/ohlcv";
 
 export type { CommodityDetailBundle, CommodityPriceSeries, DetailBar, CommodityTimeframe };
@@ -77,17 +77,33 @@ export function bundleAnswersTimeframe(bundle: CommodityDetailBundle, timeframe:
   return bundle?.price_series?.timeframe === timeframe;
 }
 
-export async function fetchCommodityDetailBundle(
+// ── one URL, one request (task story-snapshot) ──────────────────────────────
+// The page's workspace AND its Storybook both read this bundle; the share in
+// lib/stockDetail/clientBundle makes one URL ONE transport call (concurrent
+// callers join the in-flight request; a later caller within the TTL reads the
+// settled result; only `ok` results are kept; no caller's signal reaches the
+// shared transport). The stock and commodity boundaries keep separate shares.
+
+/** The module's ONE default transport — a stable identity, so every production caller shares. */
+const defaultTransport: Fetcher = (input, init) => fetch(input, init);
+const share = new BundleRequestShare<FetchCommodityDetailResult>();
+
+const abortedResult = (): FetchCommodityDetailResult => ({ ok: false, reason: "aborted", aborted: true });
+
+/** The transport call and its guards for ONE bundle URL. It is the shared
+ *  request, so it never carries a caller's signal (see BundleRequestShare). */
+async function requestCommodityDetailBundle(
+  url: string,
   symbol: string,
   timeframe: CommodityTimeframe,
-  opts: { signal?: AbortSignal; fetcher?: Fetcher } = {},
+  transport: Fetcher,
+  signal?: AbortSignal,
 ): Promise<FetchCommodityDetailResult> {
-  const fetcher: Fetcher = opts.fetcher ?? ((input, init) => fetch(input, init));
   let response: Response;
   try {
-    response = await fetcher(`/api/commodity-detail/${encodeURIComponent(symbol)}?tf=${timeframe}`, { signal: opts.signal });
+    response = await transport(url, { signal });
   } catch (error) {
-    if (error instanceof Error && error.name === "AbortError") return { ok: false, reason: "aborted", aborted: true };
+    if (error instanceof Error && error.name === "AbortError") return abortedResult();
     return { ok: false, reason: "Commodity detail bundle unavailable (network)" };
   }
   let body: unknown;
@@ -113,6 +129,22 @@ export async function fetchCommodityDetailBundle(
     return { ok: false, reason, status: response.status, bundle };
   }
   return { ok: true, bundle };
+}
+
+export async function fetchCommodityDetailBundle(
+  symbol: string,
+  timeframe: CommodityTimeframe,
+  opts: { signal?: AbortSignal; fetcher?: Fetcher } = {},
+): Promise<FetchCommodityDetailResult> {
+  const url = `/api/commodity-detail/${encodeURIComponent(symbol)}?tf=${timeframe}`;
+  const transport: Fetcher = opts.fetcher ?? defaultTransport;
+  return share.request(
+    url,
+    transport,
+    opts.signal,
+    (signal) => requestCommodityDetailBundle(url, symbol, timeframe, transport, signal),
+    abortedResult(),
+  );
 }
 
 /** The visible bars of a commodity series: warm-up prefix excluded (the

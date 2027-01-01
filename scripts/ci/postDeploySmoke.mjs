@@ -14,16 +14,10 @@ import { readFileSync } from "node:fs";
 // below runs during module evaluation and needs them. The file carries its
 // own provenance block (source, as-of, scope); the site's
 // lib/marketHours.ts reads the same file (rule 14: one source of truth).
+// The per-year lookup (a year without an adopted array degrades to
+// weekend-only, as lib/marketHours does) lives beside its consumers, in
+// scripts/ci/moversSessionSmoke.mjs.
 const HOLIDAY_FILE = JSON.parse(readFileSync(new URL("../../data/nse-holidays.json", import.meta.url), "utf8"));
-/** Per-year adopted holiday facts (2026 + 2027); a year without an adopted
- *  array degrades to weekend-only (matches lib/marketHours). */
-function holidaysForYear(year) {
-  if (HOLIDAY_FILE.years && Array.isArray(HOLIDAY_FILE.years[String(year)])) {
-    return new Set(HOLIDAY_FILE.years[String(year)]);
-  }
-  return year === HOLIDAY_FILE.year ? new Set(HOLIDAY_FILE.holidays) : new Set();
-}
-const NSE_HOLIDAYS = new Set(HOLIDAY_FILE.holidays); // legacy 2026 fixtures; live checks use holidaysForYear()
 //
 // Calibration note (measured 2026-10-04, this is the point of the rewrite):
 // the Round-14 acceptance `grep -c "Key Metrics\|..."` counts matching
@@ -103,6 +97,7 @@ const NSE_HOLIDAYS = new Set(HOLIDAY_FILE.holidays); // legacy 2026 fixtures; li
 // Exit codes: 0 = smoke green, 1 = smoke FAILED, 2 = usage/transport error.
 
 import { classifyRecordClass } from "./recordClass.mjs";
+import { istOpenAt, moversSessionVerdict } from "./moversSessionSmoke.mjs";
 
 /** FD-34 canonical production origin (ECS ap-southeast-2). */
 const CANONICAL_ECS_BASE =
@@ -350,33 +345,6 @@ function runLivenessSelfTest() {
   process.exit(green ? 0 : 1);
 }
 
-/** P0: the expected NSE session date as "DD Mon YYYY" (IST), mirroring
- * lib/marketHours: today when the IST clock is past the open on a trading
- * day, else the most recent prior trading day. Weekend/holiday arithmetic
- * reuses the adopted holiday facts loaded above (independent of the site's
- * own module — a watchdog must not import what it watches). */
-function expectedSessionDate(nowMs) {
-  const IST = 330 * 60_000;
-  const d = new Date(nowMs + IST);
-  const fmt = (x) =>
-    `${String(x.getUTCDate()).padStart(2, "0")} ${MONTHS_SHORT[x.getUTCMonth()]} ${x.getUTCFullYear()}`;
-  const isTradingDay = (x) => {
-    const wd = x.getUTCDay();
-    const iso = `${x.getUTCFullYear()}-${String(x.getUTCMonth() + 1).padStart(2, "0")}-${String(x.getUTCDate()).padStart(2, "0")}`;
-    return wd >= 1 && wd <= 5 && !NSE_HOLIDAYS.has(iso);
-  };
-  const minutes = d.getUTCHours() * 60 + d.getUTCMinutes();
-  if (isTradingDay(d) && minutes >= 9 * 60 + 15) return fmt(d);
-  for (let i = 1; i <= 7; i += 1) {
-    const back = new Date(d.getTime() - i * 24 * 60 * 60_000);
-    if (isTradingDay(back)) return fmt(back);
-  }
-  return fmt(d);
-}
-
-const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-
 let base = DEFAULT_BASE;
 let expectSha = null;
 const extraSections = [];
@@ -458,58 +426,21 @@ try {
 // smoke FAILS if the live homepage carries a movers panel whose rows are
 // stamped for any session OTHER than the expected one while still using
 // today wording — and fails if a stale panel still claims "Today".
+// The verdict logic lives in scripts/ci/moversSessionSmoke.mjs — a pure
+// function unit-tested on the real render markup
+// (test/postDeploySmoke.moversSession.test.ts). Token
+// post-deploy-smoke-movers-relabel: the matchers read the markup a reader
+// sees; the inline regexes never matched React's output (the title is three
+// adjacent text nodes, "Last session: 31 Dec 2026<!-- --> <!-- -->Top 5 …"),
+// so the stale path false-failed an honest render (run 53089653234) and the
+// today path never audited a row (run 53075676971).
 try {
   const r = await fetchText(`${base}/?smoke=${Date.now()}`);
-  const html = r.text;
   if (r.status !== 200) {
     report(false, "movers-session", `homepage HTTP ${r.status}`);
-  } else if (html.includes("data-movers-notgenerated")) {
-    report(true, "movers-session", "no snapshot yet (honest empty state)");
-  } else if (html.includes("data-movers-stale")) {
-    // Stale render is HONEST only with the relabel: "Last session:" must
-    // replace every "Today" claim on the movers titles.
-    const relabeled = /Last session: [0-9]{1,2} [A-Z][a-z]{2} [0-9]{4} Top 5 (Winners|Movers|Losers)/.test(html);
-    const claimsToday = /Today Top 5|Today&#x27;s Top 5/.test(html);
-    if (relabeled && !claimsToday) {
-      report(true, "movers-session", "stale snapshot honestly relabelled as last session");
-    } else {
-      report(false, "movers-session",
-        `stale movers panel without the full relabel (relabeled=${relabeled}, claimsToday=${claimsToday})`);
-    }
-  } else if (/Today(?:&#x27;|')s Top 5 (Winners|Movers|Losers)/.test(html)) {
-    // "Today" wording is only acceptable when the snapshot really is from
-    // the expected session — verify the row as-of stamps agree with the
-    // expected NSE session date (the panel's attribution lines carry IST
-    // dates). On a mismatch the gate failed; fail the smoke.
-    const expected = expectedSessionDate(Date.now()); // "DD Mon YYYY"
-    // The movers rows' as-of stamps (lib/pricePresentation.formatIstStamp):
-    // "Mon 23 Nov, 15:27 IST" — weekday, day, month, NO year. Compare on
-    // the "DD Mon" pair against the expected session's own "DD Mon".
-    const expectedParts = expected.split(" "); // ["24", "Dec", "2026"]
-    const expectedDayMon = `${Number(expectedParts[0])} ${expectedParts[1]}`; // "24 Dec" (no leading zero)
-    const asOfs = [...html.matchAll(/\b[A-Z][a-z]{2} (\d{1,2} [A-Z][a-z]{2}), \d{2}:\d{2} IST/g)].map((m) => m[1]);
-    // C35 hardening (auditor round 3): the panel may claim "Today" only
-    // when EVERY displayed row discloses a usable upstream timestamp. A
-    // row whose observedAt is missing renders "Source · —" (lib/movers/
-    // presentation.ts) — the warmer wrote, but no usable observation
-    // exists. Zero usable stamps + a Today claim = smoke failure.
-    const rows = (html.match(/data-movers-row/g) || []).length;
-    const usableStamps = asOfs.length;
-    const norm = (d) => d.replace(/^0/, ""); // "04 Dec" -> "4 Dec"
-    const foreign = [...new Set(asOfs.filter((d) => norm(d) !== expectedDayMon))];
-    if (rows > 0 && usableStamps < rows) {
-      report(false, "movers-session",
-        `movers claim Today but ${rows - usableStamps}/${rows} row(s) carry no usable observedAt stamp (C35: a missing timestamp never permits a Today claim)`);
-    } else if (rows === 0) {
-      report(true, "movers-session", `today wording matches the expected session (${expected}; no rows rendered)`);
-    } else if (foreign.length > 0) {
-      report(false, "movers-session",
-        `movers claim Today but rows are stamped ${[...new Set(foreign)].slice(0, 3).join(", ")} (expected session ${expected})`);
-    } else {
-      report(true, "movers-session", `today wording matches the expected session (${expected})`);
-    }
   } else {
-    report(true, "movers-session", "movers panel absent from first-byte HTML (no today claim to audit)");
+    const verdict = moversSessionVerdict(r.text, Date.now(), HOLIDAY_FILE);
+    report(verdict.ok, "movers-session", verdict.message);
   }
 } catch (err) {
   report(false, "movers-session", `transport error: ${err.message}`);
@@ -778,22 +709,6 @@ function licenceMarkerVerdict(recorded, count) {
   return count >= 1 ? null : `recorded state is "unresolved" but the page never renders the DELIV-2 label — the gate refuses while the written answer is absent`;
 }
 
-function istOpenAt(nowMs) {
-  const ist = new Date(nowMs + 330 * 60_000);
-  const wd = ist.getUTCDay();
-  if (wd < 1 || wd > 5) return false;
-  // Round 55: the probe's open-session clock reads the SAME sourced NSE
-  // closed-day calendar the site reads (data/nse-holidays.json — one source
-  // of truth, rule 14). Without this, a holiday deploy would classify as
-  // "open" here while the site honestly computes closed, and the 15-minute
-  // freshness rule would fail on honestly-stale lines. Outside the file's
-  // year scope the weekend rule alone applies (documented degradation).
-  const isoDate = `${ist.getUTCFullYear()}-${String(ist.getUTCMonth() + 1).padStart(2, "0")}-${String(ist.getUTCDate()).padStart(2, "0")}`;
-  if (NSE_HOLIDAYS.has(isoDate)) return false;
-  const mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
-  return mins >= NSE_OPEN_MIN && mins < NSE_CLOSE_MIN;
-}
-
 /** Parse Y3 observation stamps in rendered HTML → [{ms, qualifier}]. The
  *  stamp carries no year ("Mon 12 Oct, 15:15 IST"); resolve against the
  *  probe year with a day-boundary slide. Returns [] when the page exposes
@@ -859,7 +774,7 @@ function checkRenderFreshness(html, nowMs) {
       detail: `server HTML states a market state — the server render must never state one, whatever the clock says — "${stateLine.tail.slice(0, 72)}"`,
     };
   }
-  const open = istOpenAt(nowMs);
+  const open = istOpenAt(nowMs, HOLIDAY_FILE, NSE_OPEN_MIN, NSE_CLOSE_MIN);
   if (open) {
     for (const l of lines) {
       const ageMin = Math.round((nowMs - l.ms) / 60000);

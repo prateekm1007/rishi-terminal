@@ -147,7 +147,10 @@ describe("today-v9 — the engagement layer renders on the observed edition", ()
   it("the expectations section renders with at most three tape-verified rows", () => {
     expect(html).toContain("data-expectations");
     expect(text(html)).toContain("have to believe");
-    const rows = html.split('class="exp-table"').length - 1 > 0 ? (html.match(/<tr>/g) ?? []).length - 1 : 0;
+    // scoped to the exp table itself (the page carries other tables whose
+    // rows are none of this assertion's business); header row excluded
+    const table = html.match(/<table[^>]*class="exp-table"[\s\S]*?<\/table>/)?.[0] ?? "";
+    const rows = table ? (table.match(/<tr>/g) ?? []).length - 1 : 0;
     expect(rows).toBeLessThanOrEqual(3);
   });
 

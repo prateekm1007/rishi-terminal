@@ -137,7 +137,9 @@ test.describe("v8.1 Economy Plus — nine tabs on the bento layer", () => {
     await page.goto("/pulse?tab=sectors", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(900);
     await expect(page.getByText("No advance/decline observation in the current payload — nothing is estimated.")).toBeVisible();
-    await expect(page.getByText("No sector observation in the current payload — nothing is estimated.")).toBeVisible();
+    // pulse-global-sectors: the withheld line now rides both KPI cells and the
+    // empty table body — assert the first visible occurrence (strict mode).
+    await expect(page.getByText("No sector observation in the current payload — nothing is estimated.").first()).toBeVisible();
   });
 });
 

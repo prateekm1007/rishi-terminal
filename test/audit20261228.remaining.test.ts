@@ -143,7 +143,13 @@ describe("P1-7 — Pulse withheld-regime surfaces stay withheld", () => {
     const src = read("app/pulse/page.tsx");
     expect(src).toContain("regimeNotEstablished");
     expect(src).toContain("{!regimeNotEstablished && (");
-    expect(src).toContain("Sector rotation scores are withheld while the macro regime is not established");
+    // pulse-global-sectors (PR 2, 2027-01-01): the philosopher rotation-score
+    // table left the merged Sectors tab by the locked mockup — there is no
+    // score surface left to withhold, so the pin flips to its ABSENCE (the
+    // scores must not come back, under a withheld regime or otherwise).
+    expect(src).not.toContain("SECTOR_ROTATION");
+    const sectors = read("components/pulse/SectorsTab.tsx");
+    expect(sectors).not.toMatch(/hayek|friedman|keynes|forwardBias|keyMacroDriver/i);
   });
 
   it("macro card footer has no trailing middot on an empty trend", () => {

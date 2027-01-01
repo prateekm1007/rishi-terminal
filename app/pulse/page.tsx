@@ -7,10 +7,8 @@
 
 import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { WorldMarketsGrid } from '../../components/markets/WorldMarketsGrid';
-import Link from 'next/link';
 import { useLanguage } from '../../lib/language';
-import { computePulseMood, breadthCountsFace } from '../../lib/pulse/mood';
+import { computePulseMood } from '../../lib/pulse/mood';
 import { selectMarketMood } from '../../lib/pulse/marketMood';
 import { formatSignedPctSmart } from '../../lib/pulse/pctFormat';
 import {
@@ -28,9 +26,6 @@ import { applyMacroFreshness } from '../../lib/macro/freshness';
 import { Badge, Hint, Kpi, SectionHead, Tile } from '../../components/v81/Bento';
 import { EconomistLens } from '../../components/v81/EconomistLens';
 import { LensReads } from '../../components/pulse/LensReads';
-import { SectorBars, type SectorRow } from '../../components/pulse/SectorBars';
-import { RRGChart } from '../../components/pulse/RRGChart';
-import { BreadthDonut } from '../../components/pulse/BreadthDonut';
 import { ScrollRegion } from '../../components/pulse/ScrollRegion';
 import { YieldCurveChart } from '../../components/pulse/YieldCurveChart';
 import { FxShockSlider } from '../../components/pulse/FxShockSlider';
@@ -39,7 +34,7 @@ import { observedChangePct } from '../../lib/pulse/overviewChange';
 import { LENS_LABEL, parseLensKey, type LensKey } from '../../lib/economistLens';
 import { pctOrDash } from '../../lib/storybook/facts';
 import { buildYieldCurve, type QuoteLike } from '../../lib/pulse/yieldCurve';
-import { buildRrgBoard } from '../../lib/pulse/rrg';
+import { buildRrgBoard, type RrgInput } from '../../lib/pulse/rrg';
 import { pulseRegistryEntries } from '../../lib/pulse/registry';
 import { useMetricRegistryPublisher } from '../../components/v81/registryStore';
 
@@ -69,6 +64,9 @@ import {
 } from '../../data/economyPlus/macroData.ta';
 import { canonicalPulseTab, type PulseTab } from '../../lib/pulse/pulseTabs';
 import { OverviewTab } from '../../components/pulse/OverviewTab';
+import { GlobalTab } from '../../components/pulse/GlobalTab';
+import { SectorsTab } from '../../components/pulse/SectorsTab';
+import { pulseSnapshotSymbols, type PulseQuoteEntry } from '../../lib/pulse/globalView';
 
 
 // HYD-PINS: the no-op subscription for the mounted-gate hydration
@@ -111,12 +109,12 @@ function PulsePageBody() {
   // it is rewritten from current sourced data.
   const WITHDRAWN_VIEW: any[] = [];
   const localeDataMap: Record<string, any> = {
-    en: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, PHILOSOPHER_STANCES: WITHDRAWN_VIEW, SECTOR_ROTATION: WITHDRAWN_VIEW, HISTORICAL_CORRELATIONS: WITHDRAWN_VIEW, CURRENCY_SENSITIVITY: CURRENCY_SENSITIVITY_EN, getDailyBrief: getDailyBrief_EN },
-    hi: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, /* AUDIT 2026-12-27: stale macro figures withdrawn in every locale; English sourced values (C10) */ PHILOSOPHER_STANCES: WITHDRAWN_VIEW, SECTOR_ROTATION: WITHDRAWN_VIEW, HISTORICAL_CORRELATIONS: WITHDRAWN_VIEW, CURRENCY_SENSITIVITY: CURRENCY_SENSITIVITY_HI, getDailyBrief: getDailyBrief_HI },
-    bn: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, /* AUDIT 2026-12-27: stale macro figures withdrawn in every locale; English sourced values (C10) */ PHILOSOPHER_STANCES: WITHDRAWN_VIEW, SECTOR_ROTATION: WITHDRAWN_VIEW, HISTORICAL_CORRELATIONS: WITHDRAWN_VIEW, CURRENCY_SENSITIVITY: CURRENCY_SENSITIVITY_BN, getDailyBrief: getDailyBrief_BN },
-    mr: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, /* AUDIT 2026-12-27: stale macro figures withdrawn in every locale; English sourced values (C10) */ PHILOSOPHER_STANCES: WITHDRAWN_VIEW, SECTOR_ROTATION: WITHDRAWN_VIEW, HISTORICAL_CORRELATIONS: WITHDRAWN_VIEW, CURRENCY_SENSITIVITY: CURRENCY_SENSITIVITY_MR, getDailyBrief: getDailyBrief_MR },
-    te: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, /* AUDIT 2026-12-27: stale macro figures withdrawn in every locale; English sourced values (C10) */ PHILOSOPHER_STANCES: WITHDRAWN_VIEW, SECTOR_ROTATION: WITHDRAWN_VIEW, HISTORICAL_CORRELATIONS: WITHDRAWN_VIEW, CURRENCY_SENSITIVITY: CURRENCY_SENSITIVITY_TE, getDailyBrief: getDailyBrief_TE },
-    ta: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, /* AUDIT 2026-12-27: stale macro figures withdrawn in every locale; English sourced values (C10) */ PHILOSOPHER_STANCES: WITHDRAWN_VIEW, SECTOR_ROTATION: WITHDRAWN_VIEW, HISTORICAL_CORRELATIONS: WITHDRAWN_VIEW, CURRENCY_SENSITIVITY: CURRENCY_SENSITIVITY_TA, getDailyBrief: getDailyBrief_TA },
+    en: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, PHILOSOPHER_STANCES: WITHDRAWN_VIEW, HISTORICAL_CORRELATIONS: WITHDRAWN_VIEW, CURRENCY_SENSITIVITY: CURRENCY_SENSITIVITY_EN, getDailyBrief: getDailyBrief_EN },
+    hi: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, /* AUDIT 2026-12-27: stale macro figures withdrawn in every locale; English sourced values (C10) */ PHILOSOPHER_STANCES: WITHDRAWN_VIEW, HISTORICAL_CORRELATIONS: WITHDRAWN_VIEW, CURRENCY_SENSITIVITY: CURRENCY_SENSITIVITY_HI, getDailyBrief: getDailyBrief_HI },
+    bn: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, /* AUDIT 2026-12-27: stale macro figures withdrawn in every locale; English sourced values (C10) */ PHILOSOPHER_STANCES: WITHDRAWN_VIEW, HISTORICAL_CORRELATIONS: WITHDRAWN_VIEW, CURRENCY_SENSITIVITY: CURRENCY_SENSITIVITY_BN, getDailyBrief: getDailyBrief_BN },
+    mr: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, /* AUDIT 2026-12-27: stale macro figures withdrawn in every locale; English sourced values (C10) */ PHILOSOPHER_STANCES: WITHDRAWN_VIEW, HISTORICAL_CORRELATIONS: WITHDRAWN_VIEW, CURRENCY_SENSITIVITY: CURRENCY_SENSITIVITY_MR, getDailyBrief: getDailyBrief_MR },
+    te: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, /* AUDIT 2026-12-27: stale macro figures withdrawn in every locale; English sourced values (C10) */ PHILOSOPHER_STANCES: WITHDRAWN_VIEW, HISTORICAL_CORRELATIONS: WITHDRAWN_VIEW, CURRENCY_SENSITIVITY: CURRENCY_SENSITIVITY_TE, getDailyBrief: getDailyBrief_TE },
+    ta: { MACRO_REGIME: MACRO_REGIME_EN, MACRO_INDICATORS: MACRO_INDICATORS_EN, /* AUDIT 2026-12-27: stale macro figures withdrawn in every locale; English sourced values (C10) */ PHILOSOPHER_STANCES: WITHDRAWN_VIEW, HISTORICAL_CORRELATIONS: WITHDRAWN_VIEW, CURRENCY_SENSITIVITY: CURRENCY_SENSITIVITY_TA, getDailyBrief: getDailyBrief_TA },
   };
   const localeData = localeDataMap[locale] || localeDataMap.en;
   const MACRO_REGIME = localeData.MACRO_REGIME;
@@ -132,7 +130,6 @@ function PulsePageBody() {
   // formerly-hardcoded cards (reserves/CAD/10Y) overlay live values,
   // "—" while unavailable, never the stale static number.
   const PHILOSOPHER_STANCES = localeData.PHILOSOPHER_STANCES;
-  const SECTOR_ROTATION = localeData.SECTOR_ROTATION;
   const HISTORICAL_CORRELATIONS = localeData.HISTORICAL_CORRELATIONS;
   const CURRENCY_SENSITIVITY = localeData.CURRENCY_SENSITIVITY;
   const getDailyBrief = localeData.getDailyBrief;
@@ -217,12 +214,17 @@ function PulsePageBody() {
     try { window.localStorage.setItem('economyPlus.activeLens', activeLens); } catch {}
   }, [activeLens]);
 
-  // Fetch live: prices
+  // Fetch live: prices — the pulse's ONE quote snapshot. The symbol list
+  // is pulseSnapshotSymbols(): the shell-ticker parity set (owner
+  // directive, 2027-01-01) plus the Global desks' crypto/forex rosters, so
+  // the Global tab reads this snapshot as a prop and never issues a
+  // second quote fetch (the shell TickerStrip rides the same canonical
+  // fetcher underneath — one observation per symbol across surfaces).
   useEffect(() => {
     let cancelled = false;
     const run = async () => {
       try {
-        const res = await fetch('/api/prices', { cache: 'no-store' });
+        const res = await fetch('/api/prices?symbols=' + encodeURIComponent(pulseSnapshotSymbols().join(',')), { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
         if (!cancelled) setPrices(data);
@@ -463,7 +465,7 @@ function PulsePageBody() {
   // v8.1 §4.C: the yield curve reads the ONE quote surface by its registry
   // tenor symbols (FRED US tenors + the IN 10Y proxy); the default tiles
   // payload does not carry them.
-  const sectorRows: SectorRow[] = Array.isArray(breadth?.sectors) ? breadth.sectors : [];
+  const sectorRows: RrgInput['sectors'][number][] = Array.isArray(breadth?.sectors) ? breadth.sectors : [];
   const benchRow = sectorRows.find((s) => s.sector === 'NIFTY 50') ?? null;
   const sortedSectors = [...sectorRows.filter((s) => s.sector !== 'NIFTY 50')].sort(
     (a, b) => (safeNum(b.changePct) ?? -Infinity) - (safeNum(a.changePct) ?? -Infinity),
@@ -736,59 +738,14 @@ function PulsePageBody() {
             </div>
           )}
 
-          {/* SECTORS — breadth + rotation, one tab (the legacy rotation pane;
-              PR3 rebuilds it on the locked design). */}
+          {/* SECTORS — the merged Breadth + Rotation tab (token:
+              pulse-global-sectors, PR 2 of 3): the KPI strip (the two
+              breadth truths with the benchmark excluded), the SIMULATED
+              rotation map and the one sortable sector table. The former
+              rotation pane's withdrawn philosopher table and the breadth
+              pane's duplicate sector table are gone by the locked design. */}
           {tab === 'sectors' && (
-            <div className="stack">
-              <Tile variant="alt">
-                <h2 className="serif" style={{ fontSize: 17 }}>🔄 {t('pulse.rotation.title')}</h2>
-                <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.6, marginTop: 6 }}>{t('pulse.rotation.description')}</div>
-              </Tile>
-
-              {regimeNotEstablished ? (
-                <Hint title="Sector rotation scores withheld">
-                  Sector rotation scores are withheld while the macro regime is not established ({regime.sublabel}). No sector consensus, spread or bias is shown rather than unverified drivers.
-                </Hint>
-              ) : (
-              <ScrollRegion label="Sector rotation table">
-                <table className="tbl">
-                  <thead>
-                    <tr>
-                      <th>{t('pulse.rotation.tableHeaders.sector')}</th>
-                      <th className="r">🏛️ {t('pulse.rotation.tableHeaders.hayek')}</th>
-                      <th className="r">📊 {t('pulse.rotation.tableHeaders.friedman')}</th>
-                      <th className="r">⚙️ {t('pulse.rotation.tableHeaders.keynes')}</th>
-                      <th className="r">{t('pulse.rotation.tableHeaders.consensus')}</th>
-                      <th className="r">{t('pulse.rotation.tableHeaders.spread')}</th>
-                      <th>{t('pulse.rotation.tableHeaders.bias')}</th>
-                      <th>{t('pulse.rotation.tableHeaders.driver')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {SECTOR_ROTATION.map((s: any) => {
-                      const spreadTone = s.spread >= 50 ? 'neg' : s.spread >= 30 ? 'warn' : 'pos';
-                      const scoreTone = (score: number) => (score >= 70 ? 'pos' : score >= 55 ? 'warn' : 'neg');
-                      return (
-                        <tr key={s.sector}>
-                          <td><strong>{s.icon} {s.sector}</strong></td>
-                          <td className={`r ${scoreTone(s.hayek.score)}`}>{s.hayek.score}<div className="ks" style={{ fontSize: 10 }}>{s.hayek.stance}</div></td>
-                          <td className={`r ${scoreTone(s.friedman.score)}`}>{s.friedman.score}<div className="ks" style={{ fontSize: 10 }}>{s.friedman.stance}</div></td>
-                          <td className={`r ${scoreTone(s.keynes.score)}`}>{s.keynes.score}<div className="ks" style={{ fontSize: 10 }}>{s.keynes.stance}</div></td>
-                          <td className={`r ${scoreTone(s.consensus)}`} style={{ fontSize: 15 }}>{s.consensus}</td>
-                          <td className={`r ${spreadTone}`}>{s.spread}</td>
-                          <td><Badge tone={s.forwardBias === 'Neutral' ? 'nt' : 'sky'}>{s.forwardBias}</Badge></td>
-                          <td className="ks">{s.keyMacroDriver}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </ScrollRegion>
-              )}
-
-              <RRGChart input={{ sectors: sectorRows, benchmark: benchRow }} generatedAt={breadth?.generatedAt} />
-              <SectorBars sectors={sectorRows} status={breadthStatus} generatedAt={breadth?.generatedAt} />
-            </div>
+            <SectorsTab breadth={breadth} breadthStatus={breadthStatus} />
           )}
 
           {/* EVIDENCE — honest empty state until verified ledger outcomes exist. */}
@@ -913,71 +870,6 @@ function PulsePageBody() {
             <YieldCurveChart quotes={yieldQuotes} nowMs={nowMs} />
           )}
 
-          {/* BREADTH (legacy pane, kept mounted under Sectors). */}
-          {tab === 'sectors' && (
-            <div className="stack">
-              <div className="g4">
-                {/* P0-7: counts AND ratio derive from the ONE classified
-                    set (breadth.breadth, incl. NIFTY 50) via the pure
-                    face helper — never recount the 11 sector rows, which
-                    printed 6/4 beside a 7/4 ratio. R9 §17: unknown indices
-                    stay counted as unknown, never as "unchanged". */}
-                {(() => {
-                  const f = breadthCountsFace(breadth?.breadth);
-                  return (
-                    <>
-                      <Kpi label={t('pulse.breadth.advancing')} value={f.advances} valueClass="pos" badge={<Badge tone="sky">{breadthStatus ?? 'UNAVAILABLE'}</Badge>} />
-                      <Kpi label={t('pulse.breadth.declining')} value={f.declines} valueClass="neg" />
-                      <Kpi label={t('pulse.breadth.unchanged')} value={f.unchanged} />
-                      {f.unknown > 0 && (
-                        <Kpi label={t('pulse.breadth.unknown')} value={String(f.unknown)} valueClass="muted" />
-                      )}
-                      <Kpi label={t('pulse.breadth.adRatio')} value={breadthCountsFace(breadth?.breadth).adRatio} valueClass="warn" hint="sector indices · advances ÷ declines" />
-                    </>
-                  );
-                })()}
-              </div>
-              <BreadthDonut equity={breadth?.equityBreadth} indexLevel={breadth?.breadth} status={breadthStatus} generatedAt={breadth?.generatedAt} />
-              <Tile>
-                <SectionHead title={`📊 ${t('pulse.breadth.sectorMovesTitle')}`} sub={`${breadthStatus ?? 'UNAVAILABLE'}${Array.isArray(breadth?.sectors) ? ` · ${breadth.sectors.length} sector rows` : ''}`} />
-                <ScrollRegion label="Sector moves table">
-                  <table className="tbl">
-                    <thead>
-                      <tr>
-                        <th>{t('pulse.breadth.tableHeaders.sector')}</th>
-                        <th className="r">{t('pulse.breadth.tableHeaders.last')}</th>
-                        <th className="r">{t('pulse.breadth.tableHeaders.change')}</th>
-                        <th className="r">{t('pulse.breadth.tableHeaders.high')}</th>
-                        <th className="r">{t('pulse.breadth.tableHeaders.low')}</th>
-                        <th className="r">{t('pulse.breadth.tableHeaders.open')}</th>
-                        <th className="r">{t('pulse.breadth.tableHeaders.prevClose')}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(sectorRows as Array<SectorRow & Record<string, unknown>>).map((s) => {
-                        // R9 §17: missing change → '—' with no color claim.
-                        const pct = safeNum(s.changePct);
-                        const col = pct === null ? 'muted' : pct >= 0 ? 'pos' : 'neg';
-                        const f = (v: unknown) => (safeNum(v) !== null ? Number(v).toFixed(2) : '—');
-                        return (
-                          <tr key={s.sector}>
-                            <td><strong>{s.sector}</strong></td>
-                            <td className="r ks">{f(s.last)}</td>
-                            <td className={`r ${col}`} style={{ fontWeight: 800 }}>{pctOrDash(pct)}</td>
-                            <td className="r muted">{f(s.high)}</td>
-                            <td className="r muted">{f(s.low)}</td>
-                            <td className="r muted">{f(s.open)}</td>
-                            <td className="r muted">{f(s.prevClose)}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </ScrollRegion>
-              </Tile>
-              <LensReads reads={lensTakeaway(activeLens, lensContext)} lens={activeLens} />
-            </div>
-          )}
 
           {/* BLOCK DEALS (the Deals tab; the legacy pane, kept mounted). */}
           {tab === 'deals' && (
@@ -1054,15 +946,13 @@ function PulsePageBody() {
             </div>
           )}
 
-          {/* GLOBAL — world markets is a distinct route (/pulse/markets), kept
-              reachable here until PR2 rebuilds the Global tab (crypto and
-              forex keep their own routes; their strip entries folded into
-              the six). */}
+          {/* GLOBAL — the Cross-Asset Global Desk (token: pulse-global-sectors,
+              PR 2 of 3): World Markets / Crypto / Forex behind the mockup's
+              sub-nav, riding the standalone surfaces' data layers
+              (useLivePrices + /api/crypto/analytics) and the ONE regime
+              classifier. /pulse/markets stays reachable for deep links. */}
           {tab === 'global' && (
-            <Tile variant="hero" style={{ textAlign: 'center', padding: '26px 18px' }}>
-              <h2 className="serif" style={{ fontSize: 18 }}>World Markets Command Center is a distinct route.</h2>
-              <Link href="/pulse/markets" className="btn-ghost primary" style={{ marginTop: 12 }}>Open World Markets →</Link>
-            </Tile>
+            <GlobalTab prices={prices as Readonly<Record<string, PulseQuoteEntry>> | null} />
           )}
         </div>
 

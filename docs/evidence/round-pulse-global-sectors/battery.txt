@@ -1,0 +1,102 @@
+=== 1. npx vitest run (full suite, final tree) ===
+ Test Files  425 passed (425)
+      Tests  4638 passed (4638)
+   Duration  202.88s (tests 70%, import 24%, transform 4%, setup 1%, worker 1%)
+EXIT:0
+
+=== 2. npx tsc --noEmit ===
+EXIT:0 (no output = clean)
+
+=== 3. npm run lint:ratchet ===
+ESLint ratchet: 0 errors, 215 warnings (total 215)
+Baseline: 217
+Count (215) is below the baseline (217).
+EXIT:0
+
+=== 4. npm run validate:encoding ===
+
+✅ Encoding validation passed — no mojibake detected
+
+=== 5. npx tsx scripts/provenanceAudit.ts ===
+provenanceAudit (P0-05): 38 pages
+  seed: 6 · sourced: 14 · static-editorial: 0 · none: 18
+  docs/PROVENANCE.md written
+git diff docs/PROVENANCE.md (empty = no drift):
+[no output above = no drift]
+
+=== 6. npm run check:branch -- --base origin/fix/pulse-shell-6tab ===
+(captured pre-commit — the range was empty; the post-commit run is 6b below)
+branch-check: no commits in the audited range fbd48c128086..HEAD
+EXIT:0
+
+=== 6b. check:branch AFTER the commit (stacked base) ===
+
+branch-check: WARNING: branch base is 12 commit(s) behind origin/main — rebase before reporting (Tier-1 checklist, v2)
+branch-check: PASS (fix/pulse-global-sectors) — 1 token(s) [pulse-global-sectors], 1 commit(s) audited against fbd48c128086
+stacked-base EXIT:0
+
+=== 6c. check:branch on the DEFAULT base (origin/main) — the documented
+     stacked-token red: the branch carries the two queued PRs below it
+     (pulse-shell-6tab, pulse-overview-changes) — expected for a stacked
+     PR; the stacked-base run above is the passing gate. ===
+branch-check: FAIL (fix/pulse-global-sectors)
+  ✗ multiple task tokens in one branch: pulse-global-sectors, pulse-shell-6tab, pulse-overview-changes — one item, one PR, one branch (C7)
+  ✗ branch 'fix/pulse-global-sectors' does not carry commit token 'pulse-shell-6tab' (normalized 'pulseshell6tab' not found in 'fixpulseglobalsectors') — B-25: assert the branch name before committing
+  ✗ branch 'fix/pulse-global-sectors' does not carry commit token 'pulse-overview-changes' (normalized 'pulseoverviewchanges' not found in 'fixpulseglobalsectors') — B-25: assert the branch name before committing
+default-base EXIT:1
+
+══════════════════════════════════════════════════════════════════════
+OWNER DIRECTIVE DELTA (ticker parity, per-row tags, internal controls,
+Playwright/axe verification) — the battery below is the FINAL tree,
+the exact tree of the verification commit.
+══════════════════════════════════════════════════════════════════════
+
+=== 1. npx vitest run (full suite, final tree) ===
+ Test Files  425 passed (425)
+      Tests  4645 passed (4645)
+EXIT:0
+(An intermediate full run with 39 ENOSPC failures was discarded — the
+sandbox disk hit 100% during a concurrent build; the clean rerun above is
+the recorded result. Discarded runs count as nothing.)
+
+=== 2. npx tsc --noEmit ===
+EXIT:0 (no output = clean)
+
+=== 3. npm run lint:ratchet ===
+ESLint ratchet: 0 errors, 216 warnings (total 216)
+Baseline: 217
+EXIT:0
+
+=== 4. npm run validate:encoding ===
+✅ Encoding validation passed — no mojibake detected
+EXIT:0
+
+=== 5. npx tsx scripts/provenanceAudit.ts ===
+provenanceAudit (P0-05): 38 pages · seed: 6 · sourced: 14 · static-editorial: 0 · none: 18
+docs/PROVENANCE.md written — no drift (git diff empty)
+EXIT:0
+
+=== 6. npm run build (production, required by the Playwright config) ===
+✓ Generating static pages (1024/1024) in 53s
+EXIT:0   (raw output: build.txt)
+
+=== 7. PLAYWRIGHT_BROWSERS_PATH=/tmp/pw-browsers npx playwright install chromium ===
+EXIT:0
+
+=== 8. Playwright — test/smoke/pulse-global-sectors.spec.ts + test/smoke/v81-pulse.spec.ts ===
+run1 (before the string fix):  17 passed, 2 failed, EXIT:1  (playwright-run1.txt —
+  caught one defect of mine: the Sectors tab's unavailable-line copy; fixed)
+run2 (final):  18 passed, 1 failed, EXIT:1  (playwright-run2.txt)
+  ✓ my 6 tests: parity × 2 themes; axe+screenshot × 4 combos (16 scans, 0
+    violations; 16 screenshots in screenshots/)
+  ✓ v81-pulse: 12 of its 13 tests
+  ✘ the 1 failure is PRE-EXISTING on the stacked base (PR1's Overview
+    drawer hides the "Lens off" callout; components/pulse/OverviewTab.tsx
+    has a 0-line diff vs the base) — see verification.md §4 for the
+    disposition (fix belongs in the pulse-shell-6tab branch).
+
+=== 9. npm run check:branch -- --base origin/fix/pulse-shell-6tab ===
+branch-check: PASS (fix/pulse-global-sectors) — 1 token(s) [pulse-global-sectors]
+EXIT:0
+(default-base run reds on the stacked tokens below this commit — documented
+expected for a stacked PR)

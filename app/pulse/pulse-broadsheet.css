@@ -28,6 +28,8 @@
   --pb-down: #A32018;
   --pb-stale: #7C4408;
   --pb-stale-bg: #F6ECD9;
+  --pb-sim: #5B3B8C;
+  --pb-sim-bg: #F1ECF8;
   --pb-serif: "Newsreader", Georgia, serif;
   --pb-sans: "Inter", system-ui, -apple-system, sans-serif;
   --pb-mono: "IBM Plex Mono", ui-monospace, monospace;
@@ -52,6 +54,8 @@ html[data-theme="saffron-dark"] .pulse-broadsheet {
   --pb-down: #F27266;
   --pb-stale: #F0B65B;
   --pb-stale-bg: #2A2112;
+  --pb-sim: #B79BE6;
+  --pb-sim-bg: #231C30;
 }
 
 /* ── typography ── */
@@ -87,6 +91,74 @@ html[data-theme="saffron-dark"] .pulse-broadsheet {
 .pulse-broadsheet .pb-tag-cached { color: var(--pb-accent-text); background: var(--pb-accent-soft); border-bottom: 1px solid var(--pb-accent); }
 .pulse-broadsheet .pb-tag-stale { color: var(--pb-stale); background: var(--pb-stale-bg); border-bottom: 1px solid var(--pb-stale); }
 .pulse-broadsheet .pb-tag-muted { color: var(--pb-mute); border-bottom: 1px solid var(--pb-hair); }
+
+/* ── the Global / Sectors additions (token: pulse-global-sectors, PR 2 of 3) ── */
+.pulse-broadsheet .pb-tag-live { color: var(--pb-up); background: color-mix(in srgb, var(--pb-up) 10%, transparent); border-bottom: 1px solid var(--pb-up); }
+.pulse-broadsheet .pb-tag-sim { color: var(--pb-sim); background: var(--pb-sim-bg); border-bottom: 1px solid var(--pb-sim); }
+
+/* sub-nav (the Global tab's three sub-views) */
+.pulse-broadsheet .pb-sub-nav {
+  display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 12px 0; margin-bottom: 18px;
+  border-bottom: 1px solid var(--pb-hair); align-items: center;
+}
+.pulse-broadsheet .pb-sub-btn {
+  font-size: 13.5px; font-weight: 500; color: var(--pb-mute); background: none;
+  border: none; border-bottom: 2px solid transparent; padding: 3px 0 5px; cursor: pointer;
+}
+.pulse-broadsheet .pb-sub-btn:hover { color: var(--pb-ink); }
+.pulse-broadsheet .pb-sub-btn.active { color: var(--pb-accent-text); border-bottom-color: var(--pb-accent); font-weight: 600; }
+
+/* filter pills (region / category / group — the #755 convention) */
+.pulse-broadsheet .pb-pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 18px; }
+.pulse-broadsheet .pb-pill {
+  font-family: var(--pb-sans); font-size: 12.5px; color: var(--pb-ink-2);
+  background: transparent; border: 1px solid var(--pb-hair); padding: 4px 12px; cursor: pointer;
+}
+.pulse-broadsheet .pb-pill:hover { border-color: var(--pb-accent); color: var(--pb-accent-text); }
+.pulse-broadsheet .pb-pill.active { background: var(--pb-accent); color: #fff; border-color: var(--pb-accent); }
+/* E6-08 (WCAG AA): #fff on the bright dark-theme accent measures ~3.2:1 at
+   the pill's 12.5px text — dark ink on the same accent passes. The light
+   palette keeps the locked white-on-accent (6.5:1). */
+html[data-theme="emerald-dark"] .pulse-broadsheet .pb-pill.active,
+html[data-theme="saffron-dark"] .pulse-broadsheet .pb-pill.active { color: #0E1613; }
+
+/* KPI strips (the mockup's flat hairline cells) */
+.pulse-broadsheet .pb-kpi-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 20px;
+  padding: 16px 0; border-top: 1px solid var(--pb-hair); border-bottom: 1px solid var(--pb-hair);
+  margin-bottom: 22px;
+}
+.pulse-broadsheet .pb-kpi-strip-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.pulse-broadsheet .pb-kpi-cell { border-left: 1px solid var(--pb-hair); padding-left: 14px; min-width: 0; }
+.pulse-broadsheet .pb-kpi-cell:first-child { border-left: none; padding-left: 0; }
+.pulse-broadsheet .pb-kpi-label {
+  font-size: 11.5px; font-weight: 600; color: var(--pb-mute); letter-spacing: 0.03em;
+  text-transform: uppercase; margin: 0 0 4px;
+}
+.pulse-broadsheet .pb-kpi-cell .pb-kpi-sub { line-height: 1.45; }
+
+/* world index cards */
+.pulse-broadsheet .pb-index-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 22px; }
+.pulse-broadsheet .pb-index-card { border-top: 2px solid var(--pb-hair-strong); padding: 12px 0 14px; border-bottom: 1px solid var(--pb-hair); min-width: 0; }
+.pulse-broadsheet .pb-index-region { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--pb-mute); margin: 0 0 4px; }
+.pulse-broadsheet .pb-index-name { font-family: var(--pb-serif); font-size: 20px; font-weight: 500; margin: 0 0 6px; color: var(--pb-ink); }
+.pulse-broadsheet .pb-index-price { font-family: var(--pb-mono); font-size: 21px; font-weight: 500; margin: 0 0 2px; color: var(--pb-ink); white-space: nowrap; }
+.pulse-broadsheet .pb-index-meta { font-size: 12px; color: var(--pb-mute); margin: 6px 0 0; }
+
+/* the broadsheet tables (Global crypto/forex + the Sectors sortable table) */
+.pulse-broadsheet .pb-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.pulse-broadsheet .pb-table thead th {
+  text-align: left; font-family: var(--pb-mono); font-size: 11.5px; font-weight: 500;
+  color: var(--pb-mute); padding: 9px 10px 9px 0; border-bottom: 2px solid var(--pb-hair-strong); white-space: nowrap;
+}
+.pulse-broadsheet .pb-table thead th.r, .pulse-broadsheet .pb-table tbody td.r { text-align: right; padding-right: 0; padding-left: 10px; }
+.pulse-broadsheet .pb-table tbody td { padding: 10px 10px 10px 0; border-bottom: 1px solid var(--pb-hair); color: var(--pb-ink-2); vertical-align: middle; }
+.pulse-broadsheet .pb-table tbody tr:hover td { background: var(--pb-paper-alt); }
+.pulse-broadsheet .pb-table thead th.pb-sortable { cursor: pointer; user-select: none; }
+.pulse-broadsheet .pb-table thead th.pb-sortable:hover { color: var(--pb-accent-text); }
+.pulse-broadsheet .pb-table tbody tr.pb-bench-row td { background: var(--pb-paper-alt); font-weight: 500; border-bottom: 2px solid var(--pb-hair); }
+.pulse-broadsheet .pb-table tbody td strong { color: var(--pb-ink); font-weight: 600; }
+
 
 /* ── the 6-item single-snapshot tape ── */
 .pulse-broadsheet .pb-tape {
@@ -147,7 +219,11 @@ html[data-theme="saffron-dark"] .pulse-broadsheet {
   .pulse-broadsheet .pb-split { grid-template-columns: 1fr; }
   .pulse-broadsheet .pb-side { border-left: none; border-top: 1px solid var(--pb-hair); padding-left: 0; padding-top: 18px; }
   .pulse-broadsheet .pb-cols-3 { grid-template-columns: 1fr; }
+  .pulse-broadsheet .pb-kpi-strip-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pulse-broadsheet .pb-kpi-strip-6 .pb-kpi-cell:nth-child(4) { border-left: none; padding-left: 0; }
+  .pulse-broadsheet .pb-index-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
   .pulse-broadsheet .pb-tape { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pulse-broadsheet .pb-kpi-strip, .pulse-broadsheet .pb-kpi-strip-6, .pulse-broadsheet .pb-index-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

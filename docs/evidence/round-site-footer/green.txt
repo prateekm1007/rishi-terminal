@@ -1,0 +1,16 @@
+
+$ # GREEN
+$ npx vitest run test/siteFooter.test.ts
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+exit=0
+$ npx eslint components/shell/AppShell.tsx test/siteFooter.test.ts
+exit=0
+$ npx tsc --noEmit
+exit=0
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+exit=0
+$ npm run lint:ratchet
+Lock it in explicitly with: npm run lint:ratchet -- --update-baseline
+exit=0

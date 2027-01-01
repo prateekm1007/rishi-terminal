@@ -255,8 +255,9 @@ test.describe("[pulse-v7-tables] explorer behaviours (deterministic fixtures)", 
     await boot(page, "emerald-light");
     await fixtures(page);
     await settle(page, "/pulse?tab=sectors");
-    // Metal closed at (9870.4 − 9720.1) ÷ (9880.6 − 9720.1) ≈ 94% → one near-high of five sectors
-    await expect(page.locator(".pb-kpi-cell", { hasText: "Near Session Highs" })).toContainText("1 / 5");
+    // Metal (9870.4 − 9720.1) ÷ (9880.6 − 9720.1) ≈ 94% and Banking (61200.3 − 60790.2) ÷ (61250.4 − 60790.2)
+    // ≈ 89% close at ≥ 85% of their band; Realty ≈ 81%, IT ≈ 27%, Pharma ≈ 15% → two near-highs of five
+    await expect(page.locator(".pb-kpi-cell", { hasText: "Near Session Highs" })).toContainText("2 / 5");
     const bodyRows = page.locator("table.pb-table tbody tr[data-inspect]");
     await expect(bodyRows).toHaveCount(6);
     await page.locator("#sectorSearch").fill("meta");

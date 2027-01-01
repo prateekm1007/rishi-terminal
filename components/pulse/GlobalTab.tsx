@@ -361,6 +361,15 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
   const g10Majors = FOREX_PAIRS.filter((p) => forexGroupOf(p) === "G10");
   const visiblePairs = fxGroup === "INR" ? inrCrosses : fxGroup === "G10" ? g10Majors : FOREX_PAIRS;
 
+  // A sub-view link keeps the active spotlight (the mockup's spotlight
+  // survives a sub-view switch); the world sub-view is the bare route.
+  const subHref = (key: GlobalSubView): string => {
+    const parts = ["tab=global"];
+    if (key !== "world") parts.push(`sub=${key}`);
+    if (caSpot !== "all") parts.push(`ca=${encodeURIComponent(caSpot)}`);
+    return `/pulse?${parts.join("&")}`;
+  };
+
   const fxKpi = (pair: string) => {
     const e = quote(pair);
     const spot = obsPrice(e);
@@ -439,7 +448,7 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
             id="crossAssetSvg"
             viewBox={`0 0 760 ${caHeight}`}
             width="100%"
-            role="img"
+            role="group"
             aria-label={`Cross-asset ${caBase === "abs" ? "percentage change" : "change relative to the benchmark, in percentage points"} comparison`}
             style={{ display: "block" }}
           >
@@ -533,7 +542,7 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
         {SUB_NAV.map((s) => (
           <Link
             key={s.key}
-            href={s.key === "world" ? "/pulse?tab=global" : `/pulse?tab=global&sub=${s.key}`}
+            href={subHref(s.key)}
             role="tab"
             data-sub={s.key}
             aria-selected={sub === s.key}

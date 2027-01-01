@@ -51,7 +51,10 @@ export function RRGChart({ input, generatedAt }: { input: RrgInput; generatedAt?
         </p>
       ) : (
         <>
-          <svg viewBox={`0 0 ${RRG_VIEWBOX.w} ${RRG_VIEWBOX.h}`} className="sb-svg" style={{ maxHeight: 260 }} role="img" aria-label={`Simulated four-quadrant sector rotation board with ${board.points.length} sectors`}>
+          {/* role="group", not "img": the points are keyboard-reachable button
+              targets, and an image's children are presentational to assistive
+              technology (axe nested-interactive). */}
+          <svg viewBox={`0 0 ${RRG_VIEWBOX.w} ${RRG_VIEWBOX.h}`} className="sb-svg" style={{ maxHeight: 260 }} role="group" aria-label={`Simulated four-quadrant sector rotation board with ${board.points.length} sectors`}>
             <rect x="24" y="12" width="156" height="90" fill="var(--info-bg)" stroke="var(--border-subtle)" />
             <rect x="180" y="12" width="156" height="90" fill="var(--accent-bg)" stroke="var(--border-subtle)" />
             <rect x="24" y="102" width="156" height="90" fill="var(--neg-bg)" stroke="var(--border-subtle)" />

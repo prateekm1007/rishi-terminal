@@ -395,7 +395,7 @@ export function MacroBriefTab({
           <svg
             viewBox="0 0 760 310"
             width="100%"
-            role="img"
+            role="group"
             aria-label="US Treasury yield curve versus India 10Y G-Sec"
             style={{ display: "block" }}
           >

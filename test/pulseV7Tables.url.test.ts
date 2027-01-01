@@ -118,6 +118,18 @@ describe("pulse-v7 tables — Global: &ca= spotlights rows, &sub= opens a sub-vi
     expect(html).toMatch(/aria-selected="true"[^>]*>Forex \(10\)</);
     expect(html).toMatch(/data-sub="forex"[^>]*aria-selected="true"|aria-selected="true"[^>]*data-sub="forex"/);
   });
+
+  it("a sub-view link carries the active spotlight along (the mockup keeps it across sub-view switches)", async () => {
+    mockQuery = "tab=global&ca=Crypto";
+    const GlobalTab = (await import("@/components/pulse/GlobalTab")).GlobalTab;
+    const html = renderToStaticMarkup(createElement(GlobalTab, { prices: QUOTES }));
+    expect(html).toContain('href="/pulse?tab=global&amp;sub=forex&amp;ca=Crypto"');
+    expect(html).toContain('href="/pulse?tab=global&amp;ca=Crypto"');
+    mockQuery = "tab=global";
+    const plain = renderToStaticMarkup(createElement(GlobalTab, { prices: QUOTES }));
+    expect(plain).toContain('href="/pulse?tab=global&amp;sub=forex"');
+    expect(plain).not.toContain("ca=Crypto");
+  });
 });
 
 describe("pulse-v7 tables — Global: the crypto and forex rows are inspectable with a name-cell button", () => {

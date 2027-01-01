@@ -38,18 +38,42 @@ export function PulseGlobal({ activeLens = 'None' }: { activeLens?: 'None' | 'Al
   const [sub, setSub] = useState<GlobalSub>('world');
   // The whole-market figures (CoinMarketCap global metrics via
   // /api/crypto/analytics) — the disambiguation basis for the 24H volume.
-  const [analytics, setAnalytics] = useState<{ totalVolume24hUsd: number | null; totalMarketCapUsd: number | null; btcDominancePct: number | null } | null>(null);
+  // fearGreed rides the same endpoint (alternative.me, LIVE).
+  const [analytics, setAnalytics] = useState<{
+    totalVolume24hUsd: number | null;
+    totalMarketCapUsd: number | null;
+    btcDominancePct: number | null;
+    fearGreed: { value: number; classification: string; yesterday: number | null; source: string } | null;
+  } | null>(null);
   useEffect(() => {
     let cancelled = false;
     fetch('/api/crypto/analytics', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (!cancelled && d?.global) setAnalytics({ totalVolume24hUsd: typeof d.global.totalVolume24hUsd === 'number' ? d.global.totalVolume24hUsd : null, totalMarketCapUsd: typeof d.global.totalMarketCapUsd === 'number' ? d.global.totalMarketCapUsd : null, btcDominancePct: typeof d.global.btcDominancePct === 'number' ? d.global.btcDominancePct : null }); })
+      .then((d) => {
+        if (!cancelled && d?.global) setAnalytics({
+          totalVolume24hUsd: typeof d.global.totalVolume24hUsd === 'number' ? d.global.totalVolume24hUsd : null,
+          totalMarketCapUsd: typeof d.global.totalMarketCapUsd === 'number' ? d.global.totalMarketCapUsd : null,
+          btcDominancePct: typeof d.global.btcDominancePct === 'number' ? d.global.btcDominancePct : null,
+          fearGreed: d.fearGreed && typeof d.fearGreed.value === 'number'
+            ? {
+                value: d.fearGreed.value,
+                classification: String(d.fearGreed.classification ?? '—'),
+                yesterday: typeof d.fearGreed.yesterday === 'number' ? d.fearGreed.yesterday : null,
+                source: String(d.fearGreed.source ?? 'alternative.me-fear-and-greed'),
+              }
+            : null,
+        });
+      })
       .catch(() => {});
     return () => { cancelled = true; };
   }, []);
 
   const cryptoSymbols = useMemo(() => CRYPTO_ASSETS.map((c) => c.symbol), []);
   const { prices: cryptoPrices } = useLivePrices(cryptoSymbols, 60000);
+  // Category pills derive from the assets' OWN sector vocabulary (never the
+  // mockup's exemplar labels) and filter the desk table.
+  const CATS = useMemo(() => Array.from(new Set(CRYPTO_ASSETS.map((c) => c.sector ?? '—'))), []);
+  const [cat, setCat] = useState<string>('All');
   // The LISTED-subset 24H volume: summed over the observed assets only —
   // the honest counterpart to the whole-market figure above.
   const listedVolume = useMemo(() => {
@@ -103,6 +127,29 @@ export function PulseGlobal({ activeLens = 'None' }: { activeLens?: 'None' | 'Al
               <p className="mp-kpi-val">{analytics?.btcDominancePct != null ? `${analytics.btcDominancePct.toFixed(2)}%` : '—'}</p>
               <p className="mp-kpi-sub">CoinMarketCap</p>
             </div>
+            <div className="mp-kpi-cell">
+              <p className="mp-kpi-label">Fear &amp; Greed</p>
+              <p className="mp-kpi-val">{analytics?.fearGreed ? `${analytics.fearGreed.value} · ${analytics.fearGreed.classification}` : '—'}</p>
+              <p className="mp-kpi-sub">{analytics?.fearGreed ? `${analytics.fearGreed.source} · yesterday ${analytics.fearGreed.yesterday ?? '—'}` : 'No datable source connected'}</p>
+            </div>
+            <div className="mp-kpi-cell">
+              <p className="mp-kpi-label">Coverage</p>
+              <p className="mp-kpi-val">{Object.keys(cryptoPrices).length > 0 ? `${CRYPTO_ASSETS.filter((a) => { const p = cryptoPrices[a.symbol]?.price; return typeof p === 'number' && Number.isFinite(p) && p > 0; }).length} / ${CRYPTO_ASSETS.length}` : '—'}</p>
+              <p className="mp-kpi-sub">Observed quotes on this snapshot</p>
+            </div>
+            <div className="mp-kpi-cell">
+              <p className="mp-kpi-label">Avg RSI</p>
+              <p className="mp-kpi-val">—</p>
+              <p className="mp-kpi-sub">No licensed history source (crypto history rights gate)</p>
+            </div>
+          </div>
+
+          <div className="mp-pill-row" role="group" aria-label="Crypto category filter">
+            {['All', ...CATS].map((c) => (
+              <button key={c} type="button" className={`mp-pill ${cat === c ? 'active' : ''}`} onClick={() => setCat(c)}>
+                {c === 'All' ? `All (${CRYPTO_ASSETS.length})` : c}
+              </button>
+            ))}
           </div>
           <p className="mp-small mp-mute" style={{ marginTop: 10 }}>
             Global 24H volume above is the whole market figure from the analytics feed; the
@@ -121,7 +168,7 @@ export function PulseGlobal({ activeLens = 'None' }: { activeLens?: 'None' | 'Al
                 </tr>
               </thead>
               <tbody>
-                {CRYPTO_ASSETS.map((a) => {
+                {(cat === 'All' ? CRYPTO_ASSETS : CRYPTO_ASSETS.filter((a) => a.sector === cat)).map((a) => {
                   const q = cryptoPrices[a.symbol];
                   const price = typeof q?.price === 'number' ? q.price : null;
                   const chg = typeof q?.changePercent24h === 'number' ? q.changePercent24h : null;

@@ -256,6 +256,25 @@ describe("pulse six-tab — per-figure provenance (founder spec, 2027-01-01)", (
     expect(macroTab).toMatch(/maximumFractionDigits: 2/);
     expect(macroTab).not.toMatch(/\{ind\.value\}\{ind\.unit/);
   });
+
+  it("the crypto desk carries the 6-KPI strip (Fear & Greed, Coverage, and the honestly-withheld Avg RSI) and category pills from the assets' own vocabulary", () => {
+    // Founder spec (Tab 2, crypto): a 6-KPI strip and category pills. The
+    // sources: Fear & Greed is LIVE from alternative.me via
+    // /api/crypto/analytics; Coverage counts observed quotes on THIS
+    // snapshot (— before prices resolve, never 0/12); Avg RSI has NO
+    // licensed history source (crypto history rights gate) so its cell is
+    // an explicit — withholding, never a made-up index.
+    const globalTab = readNew("components/pulse/sixTab/PulseGlobal.tsx");
+    expect(globalTab).toContain("Fear &amp; Greed");
+    expect(globalTab).toContain("fearGreed");
+    expect(globalTab).toContain("Coverage");
+    expect(globalTab).toContain("Avg RSI");
+    expect(globalTab).toContain("No licensed history source");
+    expect(globalTab).toMatch(/mp-pill/);
+    // pills derive from the assets' actual category vocabulary, not the
+    // mockup's exemplar labels
+    expect(globalTab).toMatch(/new Set\(CRYPTO_ASSETS\.map/);
+  });
 });
 
 describe("pulse six-tab — the broadsheet design system (locked visuals)", () => {

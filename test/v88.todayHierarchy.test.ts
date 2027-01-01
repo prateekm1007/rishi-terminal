@@ -159,7 +159,8 @@ describe("v88 — ONE identity block", () => {
     // the strip's date survives in the as-of line
     expect(html).toMatch(/2026-12-30 IST/);
     // the disclosure is deduplicated: one source name per source, one observation stamp
-    const identity = html.slice(html.indexOf("data-today-identity"), html.indexOf("data-home-top-row"));
+    // today-v7-unified-intelligence: the slice ends at the reading route (the identity block's end in the v7 edition)
+    const identity = html.slice(html.indexOf("data-today-identity"), html.indexOf("data-reading-route"));
     expect(count(text(identity), "Yahoo Finance")).toBe(1);
     expect(text(identity)).toContain("Mint Markets (news headline)");
     expect(text(identity)).toContain("Wed 30 Dec, 15:15 IST");
@@ -195,14 +196,19 @@ describe("v88 — ONE identity block", () => {
 });
 
 describe("v88 — titled sections in spec order, the Economist Lens anchored lowest", () => {
-  const ORDER = ["Your book", "India Benchmarks", "Market Mood", "US Treasury Yield Curve", "Important moves", "News drivers", "Economist Lens"];
+  // today-v7-unified-intelligence (owner directive 2027-01-01, "implement the Today
+  // page using the design specifications I am attaching"): the v7 edition's reading
+  // sequence places the news stream BEFORE the numbers rail and "Your book" in the
+  // bottom workspace. The order below is the v7 DOM order of the same seven titled
+  // sections — each still renders exactly once, as an h2, in this order.
+  const ORDER = ["News drivers", "India Benchmarks", "Market Mood", "US Treasury Yield Curve", "Important moves", "Economist Lens", "Your book"];
 
   it("every section heading renders as an h2 in the spec order", () => {
     const html = renderToday();
     // every titled section, in DOM order
     const heads = [...html.matchAll(/<h2 id="today-heading-[^"]+"[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]!));
     for (const title of ORDER) expect(heads.filter((h) => h === title).length, `${title} renders exactly once`).toBe(1);
-    // the spec's seven titled sections appear in order (the World Markets and
+    // the spec's titled sections appear in order (the World Markets and
     // Multi-Asset Desk sections sit between the yield curve and the moves)
     const positions = ORDER.map((title) => heads.indexOf(title));
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
@@ -219,7 +225,7 @@ describe("v88 — titled sections in spec order, the Economist Lens anchored low
     expect(html).toContain('aria-labelledby="today-heading-economist-lens"');
   });
 
-  it("the Lens sits after the movers and the news drivers in DOM order (anchored lowest of the Today sections)", () => {
+  it("the Lens sits after the movers and the news drivers in DOM order (anchored lowest of the numbers rail)", () => {
     const html = renderToday();
     const lens = html.indexOf('<section class="p1-lens"');
     const mood = html.indexOf("data-home-mood");
@@ -228,9 +234,16 @@ describe("v88 — titled sections in spec order, the Economist Lens anchored low
     expect(lens).toBeGreaterThan(mood);
     expect(lens).toBeGreaterThan(movers);
     expect(lens).toBeGreaterThan(five);
-    // the Lens is the panel's LAST section (only its own closing tag follows)
-    expect(html.slice(lens).match(/<section/g)?.length ?? 0).toBe(1);
-    expect(html.slice(html.indexOf("</section>", lens) + 10).replace(/<\/section>/g, "")).toBe("");
+    // today-v7-unified-intelligence: the Lens is the numbers RAIL's last section (it
+    // closes the rail); the working studio — scenario lab, decision journal, how to
+    // read, the book — follows, as the v7 reading sequence orders it.
+    const rail = html.indexOf('id="market-rail"');
+    expect(rail).toBeGreaterThan(-1);
+    expect(lens).toBeGreaterThan(rail);
+    const studio = html.lastIndexOf("<section", html.indexOf('id="scenario-lab"')); // the studio's opening tag
+    expect(html.slice(lens, studio).match(/<section/g)?.length ?? 0).toBe(1);
+    // after the Lens only the rail's and the front grid's closing tags follow
+    expect(html.slice(html.indexOf("</section>", lens) + 10, studio).replace(/<\/[a-z0-9]+>/g, "")).toBe("");
   });
 
   it("the Simulated persona disclosure is kept verbatim on the Lens", () => {

@@ -1,0 +1,13 @@
+$ npm run validate:encoding
+
+> rishi-terminal@0.1.0 validate:encoding
+> npx tsx scripts/validateEncoding.ts
+
+✅ Encoding validation passed — no mojibake detected
+ENCODING_EXIT=0
+$ npx tsx scripts/provenanceAudit.ts
+provenanceAudit (P0-05): 38 pages
+  seed: 6 · sourced: 14 · static-editorial: 0 · none: 18
+  docs/PROVENANCE.md written
+PROVENANCE_EXIT=0
+$ git diff --stat docs/PROVENANCE.md

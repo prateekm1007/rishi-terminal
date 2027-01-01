@@ -1,0 +1,10 @@
+$ npm run lint:ratchet
+
+> rishi-terminal@0.1.0 lint:ratchet
+> node scripts/eslintRatchet.mjs
+
+ESLint ratchet: 0 errors, 198 warnings (total 198)
+Baseline: 217
+Count (198) is below the baseline (217).
+Lock it in explicitly with: npm run lint:ratchet -- --update-baseline
+LINT_EXIT=0

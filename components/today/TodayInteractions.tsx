@@ -1,0 +1,419 @@
+"use client";
+
+// components/today/TodayInteractions.tsx — today-v7-unified-intelligence.
+//
+// The page's ONE client island. Every piece of the edition is server-rendered
+// (first-byte content, C9's paired guard on the bundle budget); this island
+// only wires behaviour onto that markup through event delegation on the page
+// root — the same shape as the prototype's single script. It never renders
+// content of its own and never re-renders a server tree.
+//
+// Hydration-safe: localStorage and the clock are read ONLY inside the effect
+// and inside handlers, never during render.
+
+import { useEffect } from "react";
+import {
+  DEPTH_STORAGE_NAME,
+  NOTE_STORAGE_NAME,
+  PINS_STORAGE_NAME,
+  clearPins,
+  deskNoteClipboard,
+  pinDeskHref,
+  readDepth,
+  readNote,
+  readPins,
+  togglePin,
+  writeDepth,
+  writeNote,
+  writePins,
+  type Depth,
+} from "@/lib/today/briefStore";
+import {
+  FOLLOW_STORAGE_NAME,
+  DAILY_NOTE_STORAGE_NAME,
+  VIEWS_STORAGE_NAME,
+  appendView,
+  readDailyNote,
+  readFollows,
+  readViews,
+  toggleFollow,
+  writeFollows,
+  writeViews,
+  type DecisionView,
+} from "@/lib/today/localStore";
+import { scenarioPrice, stakeImpact } from "@/lib/today/numbers";
+
+const all = <T extends Element>(root: ParentNode, sel: string): T[] => Array.from(root.querySelectorAll<T>(sel));
+
+export function TodayInteractions() {
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>("[data-today-panel]");
+    if (!root) return;
+    const store = (): Storage | null => {
+      try {
+        return window.localStorage;
+      } catch {
+        return null;
+      }
+    };
+    const get = (key: string): string | null => {
+      const s = store();
+      try {
+        return s ? s.getItem(key) : null;
+      } catch {
+        return null;
+      }
+    };
+    const set = (key: string, raw: string): boolean => {
+      const s = store();
+      if (!s) return false;
+      try {
+        s.setItem(key, raw);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const reduceMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const scrollTo = (target: Element | null, block: ScrollLogicalPosition): void => {
+      target?.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block });
+    };
+    const setStatus = (id: string, text: string): void => {
+      const node = document.getElementById(id);
+      if (node) node.textContent = text;
+    };
+
+    /* ── Skim / Deep (shared with Market Pulse) ─────────────────────── */
+    const setDepth = (mode: Depth): void => {
+      root.setAttribute("data-depth", mode);
+      for (const btn of all<HTMLButtonElement>(root, "[data-depth-btn]")) {
+        const on = btn.dataset.depthBtn === mode;
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-pressed", String(on));
+      }
+      set(DEPTH_STORAGE_NAME, writeDepth(mode));
+    };
+    setDepth(readDepth(get(DEPTH_STORAGE_NAME), "deep"));
+
+    /* ── My Brief: pins (shared) + desk note (shared) ────────────────── */
+    let pins = readPins(get(PINS_STORAGE_NAME));
+    const paintPins = (): void => {
+      const count = root.querySelector<HTMLElement>("[data-today-pin-count]");
+      if (count) count.textContent = String(pins.length);
+      const list = root.querySelector<HTMLElement>("[data-today-pin-list]");
+      if (list) {
+        list.replaceChildren();
+        if (pins.length === 0) {
+          const empty = document.createElement("span");
+          empty.className = "mute";
+          empty.textContent = "No signals pinned yet. Use the + beside a figure.";
+          list.append(empty);
+        } else {
+          for (const id of pins) {
+            const chip = document.createElement("span");
+            chip.className = "pin-chip";
+            const open = document.createElement("a");
+            open.className = "chip-open";
+            open.textContent = id;
+            open.href = pinDeskHref(id);
+            open.title = `Open ${id} in its Market Pulse desk`;
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "chip-x";
+            remove.dataset.unpin = id;
+            remove.setAttribute("aria-label", `Unpin ${id}`);
+            remove.textContent = "×";
+            chip.append(open, remove);
+            list.append(chip);
+          }
+        }
+      }
+      for (const btn of all<HTMLButtonElement>(root, "[data-pin]")) {
+        const id = btn.dataset.pin ?? "";
+        const on = pins.includes(id);
+        btn.classList.toggle("pinned", on);
+        btn.textContent = on ? "✓" : "+";
+        btn.setAttribute("aria-label", `${on ? "Unpin" : "Pin"} ${id} ${on ? "from" : "to"} My Brief`);
+        btn.setAttribute("aria-pressed", String(on));
+      }
+    };
+    paintPins();
+
+    const drawer = root.querySelector<HTMLElement>("[data-today-brief-drawer]");
+    const toggleBrief = root.querySelector<HTMLButtonElement>("[data-today-brief-toggle]");
+    const setDrawer = (open: boolean): void => {
+      drawer?.classList.toggle("open", open);
+      toggleBrief?.setAttribute("aria-expanded", String(open));
+    };
+    setDrawer(false);
+
+    const note = root.querySelector<HTMLTextAreaElement>("[data-today-desk-note]");
+    if (note) {
+      note.value = readNote(get(NOTE_STORAGE_NAME));
+      note.addEventListener("input", () => {
+        const ok = set(NOTE_STORAGE_NAME, writeNote(note.value));
+        setStatus("todayNoteStatus", ok ? "Saved locally · shared with Market Pulse." : "This browser did not allow local storage.");
+      });
+    }
+
+    /* ── the lead story frames ───────────────────────────────────────── */
+    const selectFrame = (btn: HTMLElement): void => {
+      const seq = btn.dataset.seq;
+      for (const b of all<HTMLElement>(root, "[data-seq]")) b.setAttribute("aria-selected", String(b === btn));
+      for (const panel of all<HTMLElement>(root, "[data-seq-panel]")) panel.hidden = panel.dataset.seqPanel !== seq;
+    };
+
+    /* ── the transmission explorer ───────────────────────────────────── */
+    const selectPath = (btn: HTMLElement): void => {
+      const path = btn.dataset.path;
+      for (const b of all<HTMLElement>(root, "[data-path]")) b.setAttribute("aria-pressed", String(b === btn));
+      for (const panel of all<HTMLElement>(root, "[data-path-panel]")) panel.hidden = panel.dataset.pathPanel !== path;
+    };
+
+    /* ── the desk news filter ────────────────────────────────────────── */
+    const filterNews = (btn: HTMLElement): void => {
+      const f = btn.dataset.newsFilter ?? "all";
+      for (const b of all<HTMLElement>(root, "[data-news-filter]")) b.setAttribute("aria-pressed", String(b === btn));
+      for (const col of all<HTMLElement>(root, "[data-home-news-col]")) col.hidden = !(f === "all" || col.dataset.homeNewsCol === f);
+    };
+
+    /* ── stories worth your time: follow + "to be continued" ─────────── */
+    const stories = all<HTMLElement>(root, "[data-story]");
+    const drawThreads = (follows: string[]): void => {
+      const list = root.querySelector<HTMLElement>("[data-today-threads]");
+      if (!list) return;
+      list.replaceChildren();
+      const rows = stories.filter((s) => follows.includes(s.dataset.story ?? ""));
+      if (rows.length === 0) {
+        const li = document.createElement("li");
+        li.className = "mute";
+        li.textContent = "Nothing followed yet.";
+        list.append(li);
+        return;
+      }
+      for (const s of rows) {
+        const li = document.createElement("li");
+        const title = s.querySelector("h3")?.textContent ?? "Saved story";
+        li.textContent = `${title} — ${s.dataset.watch ?? "Follow for the next update."}`;
+        list.append(li);
+      }
+    };
+    let follows = readFollows(get(FOLLOW_STORAGE_NAME));
+    for (const box of all<HTMLInputElement>(root, "[data-f]")) {
+      const key = box.dataset.f ?? "";
+      box.checked = follows.includes(key);
+      box.addEventListener("change", () => {
+        follows = toggleFollow(follows, key);
+        set(FOLLOW_STORAGE_NAME, writeFollows(follows));
+        drawThreads(follows);
+      });
+    }
+    drawThreads(follows);
+
+    /* ── the stake-impact column ─────────────────────────────────────── */
+    const amt = root.querySelector<HTMLInputElement>("[data-stake-input]");
+    const paintStake = (): void => {
+      const a = amt ? Math.max(0, Number(amt.value) || 0) : 0;
+      for (const span of all<HTMLElement>(root, "[data-m]")) {
+        span.textContent = stakeImpact(a, Number(span.dataset.m)) ?? "—";
+        span.classList.toggle("up", Number(span.dataset.m) > 0);
+        span.classList.toggle("down", Number(span.dataset.m) < 0);
+      }
+    };
+    amt?.addEventListener("input", paintStake);
+    paintStake();
+
+    /* ── the oil-shock scenario ──────────────────────────────────────── */
+    const oil = root.querySelector<HTMLInputElement>("[data-oil-shock]");
+    const paintOil = (): void => {
+      if (!oil) return;
+      const shock = Number(oil.value);
+      const base = Number(oil.dataset.base);
+      const price = scenarioPrice(Number.isFinite(base) ? base : null, shock);
+      const out = root.querySelector<HTMLElement>("[data-oil-price]");
+      const move = root.querySelector<HTMLElement>("[data-oil-move]");
+      if (out) out.textContent = price === null ? "—" : `$${price.toFixed(2)}`;
+      if (move) move.textContent = `${shock > 0 ? "+" : ""}${shock.toFixed(1)}% from base`;
+    };
+    oil?.addEventListener("input", paintOil);
+    paintOil();
+
+    /* ── the decision journal (browser-local) ────────────────────────── */
+    const prob = root.querySelector<HTMLInputElement>("[data-view-probability]");
+    const paintProb = (): void => {
+      const out = root.querySelector<HTMLElement>("[data-view-probability-value]");
+      if (out && prob) out.textContent = `${prob.value}%`;
+    };
+    prob?.addEventListener("input", paintProb);
+    paintProb();
+
+    const text = (sel: string): string => (root.querySelector<HTMLInputElement | HTMLTextAreaElement>(sel)?.value ?? "").trim();
+    const clearForm = (): void => {
+      for (const sel of ["[data-view-thesis]", "[data-view-falsifier]", "[data-view-review]"]) {
+        const node = root.querySelector<HTMLInputElement | HTMLTextAreaElement>(sel);
+        if (node) node.value = "";
+      }
+      if (prob) prob.value = "50";
+      paintProb();
+    };
+    const viewsOut = root.querySelector<HTMLElement>("[data-saved-views]");
+    const drawViews = (rows: DecisionView[]): void => {
+      if (!viewsOut) return;
+      viewsOut.replaceChildren();
+      if (rows.length === 0) {
+        const p = document.createElement("p");
+        p.className = "mute";
+        p.style.fontSize = "11px";
+        p.textContent = "No saved views in this browser yet.";
+        viewsOut.append(p);
+        return;
+      }
+      for (const row of [...rows].reverse()) {
+        const wrap = document.createElement("div");
+        wrap.className = "saved-view";
+        const left = document.createElement("div");
+        const p = document.createElement("p");
+        p.textContent = row.thesis;
+        const small = document.createElement("small");
+        small.textContent = `Saved ${row.saved}${row.review ? ` · review ${row.review}` : ""}${row.falsifier ? ` · revise if: ${row.falsifier}` : ""}`;
+        left.append(p, small);
+        const right = document.createElement("b");
+        right.textContent = `${row.probability}%`;
+        wrap.append(left, right);
+        viewsOut.append(wrap);
+      }
+    };
+    let views = readViews(get(VIEWS_STORAGE_NAME));
+    drawViews(views);
+
+    /* ── the daily note (browser-local) ──────────────────────────────── */
+    const daily = root.querySelector<HTMLTextAreaElement>("[data-daily-note]");
+    if (daily) daily.value = readDailyNote(get(DAILY_NOTE_STORAGE_NAME));
+
+    /* ── one delegated listener for every control ────────────────────── */
+    const handlers: ReadonlyArray<readonly [string, (node: HTMLElement) => void]> = [
+      ["[data-depth-btn]", (n) => setDepth(n.dataset.depthBtn === "skim" ? "skim" : "deep")],
+      [
+        "[data-pin]",
+        (n) => {
+          pins = togglePin(pins, n.dataset.pin ?? "");
+          set(PINS_STORAGE_NAME, writePins(pins));
+          paintPins();
+        },
+      ],
+      [
+        "[data-unpin]",
+        (n) => {
+          pins = pins.filter((x) => x !== n.dataset.unpin);
+          set(PINS_STORAGE_NAME, writePins(pins));
+          paintPins();
+        },
+      ],
+      [
+        "[data-today-clear-pins]",
+        () => {
+          pins = clearPins();
+          set(PINS_STORAGE_NAME, writePins(pins));
+          paintPins();
+        },
+      ],
+      [
+        "[data-today-copy-note]",
+        () => {
+          const clip = navigator.clipboard;
+          if (!clip) return setStatus("todayNoteStatus", "Copy is unavailable in this browser.");
+          clip.writeText(deskNoteClipboard(pins, note?.value ?? "")).then(
+            () => setStatus("todayNoteStatus", "Copied desk note."),
+            () => setStatus("todayNoteStatus", "Copy is unavailable in this browser."),
+          );
+        },
+      ],
+      ["[data-today-brief-toggle]", () => setDrawer(!drawer?.classList.contains("open"))],
+      ["[data-today-sixty]", () => scrollTo(root.querySelector("[data-opening-spread]"), "start")],
+      [
+        "[data-today-jump-desks]",
+        () => {
+          const desks = root.querySelector<HTMLElement>("[data-pulse-desks]");
+          scrollTo(desks, "center");
+          desks?.focus({ preventScroll: true });
+        },
+      ],
+      ["[data-seq]", selectFrame],
+      ["[data-path]", selectPath],
+      ["[data-news-filter]", filterNews],
+      [
+        "[data-view-save]",
+        () => {
+          const thesis = text("[data-view-thesis]");
+          if (!thesis) {
+            setStatus("viewStatus", "Write a thesis before saving.");
+            root.querySelector<HTMLTextAreaElement>("[data-view-thesis]")?.focus();
+            return;
+          }
+          views = appendView(views, {
+            thesis,
+            falsifier: text("[data-view-falsifier]"),
+            probability: Number(prob?.value ?? 50),
+            review: text("[data-view-review]"),
+            saved: new Date().toLocaleString(),
+          });
+          const ok = set(VIEWS_STORAGE_NAME, writeViews(views));
+          setStatus("viewStatus", ok ? "Saved locally. Revisit it when the next evidence arrives." : "This browser did not allow local storage.");
+          drawViews(views);
+        },
+      ],
+      [
+        "[data-view-clear]",
+        () => {
+          clearForm();
+          setStatus("viewStatus", "Fields cleared. Nothing was deleted from saved views.");
+        },
+      ],
+      [
+        "[data-daily-save]",
+        () => {
+          const ok = set(DAILY_NOTE_STORAGE_NAME, daily?.value ?? "");
+          setStatus("msg", ok ? "Saved in this browser." : "Could not save here.");
+        },
+      ],
+    ];
+    const onClick = (e: Event): void => {
+      const target = e.target instanceof Element ? e.target : null;
+      if (!target) return;
+      for (const [sel, run] of handlers) {
+        const node = target.closest<HTMLElement>(sel);
+        if (node) return run(node);
+      }
+    };
+    root.addEventListener("click", onClick);
+
+    const onKey = (e: KeyboardEvent): void => {
+      const target = e.target as HTMLElement | null;
+      const typing = Boolean(target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)));
+      if (!typing && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") {
+        e.preventDefault();
+        const desks = root.querySelector<HTMLElement>("[data-pulse-desks]");
+        scrollTo(desks, "center");
+        desks?.focus({ preventScroll: true });
+      }
+      if (e.key === "Escape") setDrawer(false);
+      // the frames tablist is keyboard-reachable: left / right move the selection
+      const tab = target?.closest<HTMLElement>("[data-seq]");
+      if (tab && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+        const tabs = all<HTMLElement>(root, "[data-seq]");
+        const i = tabs.indexOf(tab);
+        const next = tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+        next?.focus();
+        if (next) selectFrame(next);
+        e.preventDefault();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      root.removeEventListener("click", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  });
+
+  return null;
+}

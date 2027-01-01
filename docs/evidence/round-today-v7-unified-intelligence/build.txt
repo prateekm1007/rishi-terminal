@@ -1,4 +1,4 @@
-$ npx next build  (under /tmp/pulse-v7-build.lock, 2027-01-01T12:18:35Z, tree ae424fde — origin/main 2705eb9e merged; built from a clean git-archive of the branch with a hardlinked node_modules because Turbopack cannot resolve next through this worktree's symlinked node_modules)
+$ env NEXT_PUBLIC_SUPABASE_URL=https://placeholder.supabase.co NEXT_PUBLIC_SUPABASE_ANON_KEY=ci-placeholder-anon-key EVIDENCE_FIXTURES_ENABLED=1 RANKINGS_ENABLED=true npx next build  (the smoke job's build env, .github/workflows/ci.yml)
 ▲ Next.js 16.5.3 (Turbopack)
 ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
  We detected multiple lockfiles and selected the directory of /home/z/work/today-v7/package-lock.json as the root directory.
@@ -15,9 +15,9 @@ https://nextjs.org/telemetry
 
 
   Creating an optimized production build ...
-✓ Compiled successfully in 12.5s
+✓ Compiled successfully in 11.0s
   Running TypeScript ...
-  Finished TypeScript in 33.9s ...
+  Finished TypeScript in 21.8s ...
   Collecting page data using 1 worker ...
   Generating static pages using 1 worker (0/1022) ...
 [/api/news] fetch failed: Error: Dynamic server usage: Route /api/news couldn't be rendered statically because it used `request.url`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error
@@ -35,7 +35,7 @@ https://nextjs.org/telemetry
   Generating static pages using 1 worker (255/1022) 
   Generating static pages using 1 worker (510/1022) 
   Generating static pages using 1 worker (766/1022) 
-✓ Generating static pages using 1 worker (1022/1022) in 28.5s
+✓ Generating static pages using 1 worker (1022/1022) in 20.4s
   Finalizing page optimization ...
 
 Route (app)                          Revalidate  Expire
@@ -165,4 +165,4 @@ Route (app)                          Revalidate  Expire
 ●  (SSG)      prerendered as static HTML (uses generateStaticParams)
 ƒ  (Dynamic)  server-rendered on demand
 
-BUILD_EXIT=0
+(built from the working tree in a scratch copy with a hardlinked node_modules, under /tmp/pulse-v7-build.lock; Turbopack cannot resolve next through this worktree's symlinked node_modules)

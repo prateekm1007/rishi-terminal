@@ -313,7 +313,7 @@ export function TodayPanel({
       <TodayBriefDrawer />
 
       {/* 3 · the ONE identity block: h1, the as-of line, the computed lead, Ask, the tape at a glance */}
-      <header data-today-identity className="rt-identity">
+      <header data-today-identity className="today-identity rt-identity">
         <TodayMastheadTools />
         <TodayHeading level={1} id="today-title" title="today.title" />
         <TodayAsOf

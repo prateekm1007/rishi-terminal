@@ -1,6 +1,12 @@
-The branch squashed to ONE commit on top of origin/main 381bbab8 (browser-storage key constants renamed *_STORAGE_NAME); 2027-01-01T14:11:58Z
+tree: 7413db1d (the coordinator's smoke fix) + this commit; 2027-01-01T15:23:22Z
 $ npx tsc --noEmit
 TSC_EXIT=0
+$ npm run lint:ratchet
+ESLint ratchet: 0 errors, 198 warnings (total 198)
+Baseline: 217
+Count (198) is below the baseline (217).
+Lock it in explicitly with: npm run lint:ratchet -- --update-baseline
+LINT_EXIT=0
 $ npm run validate:encoding
 ✅ Encoding validation passed — no mojibake detected
 ENCODING_EXIT=0
@@ -8,9 +14,9 @@ $ npx tsx scripts/provenanceAudit.ts
   seed: 6 · sourced: 14 · static-editorial: 0 · none: 18
   docs/PROVENANCE.md written
 PROVENANCE_EXIT=0
-$ git diff --stat docs/PROVENANCE.md (empty = no drift to commit)
+$ git diff --stat docs/PROVENANCE.md (empty = no drift)
 $ npm run check:branch
-branch-check: PASS (fix/today-v7-unified-intelligence) — 1 token(s) [today-v7-unified-intelligence], 1 commit(s) audited against 381bbab8ac1c
+branch-check: PASS (fix/today-v7-unified-intelligence) — 1 token(s) [today-v7-unified-intelligence], 3 commit(s) audited against 381bbab8ac1c
 BRANCH_EXIT=0
 $ git ls-files | grep -E '(^|/)\.env'
 .env.example

@@ -231,6 +231,12 @@ for (const vp of VIEWPORTS) {
         const d = document.createElement("div");
         d.setAttribute("data-overflow-selftest", "true");
         d.style.width = "5000px";
+        // globals.css declares `* { max-width: 100%; }`, which caps EVERY element
+        // at its container's width — a plain 5000px div never reaches past the
+        // viewport and this control could never fire. The self-test leak lifts
+        // that cap on itself alone, so it genuinely leaks and the SAME predicate
+        // must catch it.
+        d.style.maxWidth = "none";
         d.style.height = "2px";
         panel.appendChild(d);
         return "injected";

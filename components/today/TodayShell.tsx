@@ -80,7 +80,7 @@ export function TodayBriefDrawer() {
       <div className="drawer-grid">
         <div>
           <div className="drawer-title-row">
-            <h2 className="drawer-title">My Pinned Signals</h2>
+            <p className="drawer-title">My Pinned Signals</p>
             <button type="button" className="jump-link" id="clearTodayPins" data-today-clear-pins>
               Clear pins
             </button>
@@ -100,7 +100,7 @@ export function TodayBriefDrawer() {
         </div>
         <div>
           <div className="drawer-title-row">
-            <h2 className="drawer-title">Today&rsquo;s Desk Note</h2>
+            <p className="drawer-title">Today&rsquo;s Desk Note</p>
             <button type="button" className="jump-link" id="copyTodayMemo" data-today-copy-note>
               Copy note
             </button>

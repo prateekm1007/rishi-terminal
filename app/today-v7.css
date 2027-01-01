@@ -189,7 +189,7 @@ html[data-theme="saffron-dark"] .rt-root {
 .rt-root .today-brief-drawer.open { display: block; animation: rt-fade-in .16s ease; }
 .rt-root .drawer-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px 32px; align-items: start; }
 .rt-root .drawer-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.rt-root .drawer-title { font: 500 19px var(--rt-serif); color: var(--ink); }
+.rt-root .drawer-title { margin: 0; font: 500 19px var(--rt-serif); color: var(--ink); }
 .rt-root .drawer-help { margin: 4px 0 6px; font-size: 11.5px !important; }
 .rt-root .drawer-status { margin: 5px 0 0; color: var(--mute); font: 9px var(--rt-mono); }
 .rt-root .note-input { width: 100%; min-height: 82px; background: var(--paper); color: var(--ink); border: 1px solid var(--hair); padding: 9px 11px; font-family: var(--rt-sans); font-size: 13.5px; line-height: 1.45; resize: vertical; }
@@ -598,13 +598,24 @@ html[data-theme="saffron-dark"] .rt-root {
   .rt-root .drawer-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
-  .rt-root .pulse-desk-nav { overflow-x: auto; flex-wrap: nowrap; white-space: nowrap; scrollbar-width: thin; }
+  /* The desks strip WRAPS at narrow widths rather than scrolling: a horizontal
+     scroller's links sit past the viewport edge, which the hierarchy smoke
+     spec (rightfully) counts as content outside the viewport. */
+  .rt-root .pulse-desk-nav { overflow: visible; flex-wrap: wrap; white-space: normal; row-gap: 2px; }
   .rt-root .pulse-desk-label { flex: 0 0 auto; }
   .rt-root .pulse-desk-nav a { flex: 0 0 auto; }
   .rt-root .rt-masthead-tools { width: 100%; justify-content: flex-start; }
 }
+@media (max-width: 640px) {
+  /* 44px primary targets on mobile (the v88 hierarchy contract) */
+  .rt-root .pulse-desk-nav a, .rt-root .route-links a, .rt-root .util-btn, .rt-root .story-index button, .rt-root .transmission-tabs button { min-height: 44px; }
+}
 @media (max-width: 620px) {
   .rt-root { padding-left: 14px; padding-right: 14px; }
+  /* Tables fit their column by wrapping — nothing inside the panel may extend past the viewport */
+  .rt-root table.terminal-table, .rt-root .tape-comparison { table-layout: fixed; width: 100%; max-width: 100%; }
+  .rt-root table.terminal-table th, .rt-root table.terminal-table td { white-space: normal; overflow-wrap: anywhere; padding-right: 6px; }
+  .rt-root .sc { overflow-x: visible; }
   .rt-root .front-grid { gap: 18px; }
   .rt-root .reading-route { align-items: flex-start; gap: 8px; }
   .rt-root .route-links { width: 100%; }

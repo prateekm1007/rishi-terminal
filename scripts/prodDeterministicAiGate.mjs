@@ -44,7 +44,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "docs", "evidence", "commit-n", "production-deterministic-ai-gate.json");
 
 const EXPECTED_PROVIDER = process.env.CANARY_EXPECTED_PROVIDER || "chat-api";
-const EXPECTED_MODEL = process.env.CANARY_EXPECTED_MODEL || "agnes-2.5-flash";
+const EXPECTED_MODEL = process.env.CANARY_EXPECTED_MODEL || "agnes-3.0-flash";
 const EXPECTED_TOOL = "getPrices";
 const EXPECTED_SYMBOL = "RELIANCE";
 

@@ -118,7 +118,7 @@ describe("T7 — chat provider selection", () => {
     calls = [];
     stubOpenAiProvider({ CHAT_MODEL: "" });
     await POST(makeReq(okBody, "10.7.0.4"));
-    expect(calls[0].body.model).toBe("agnes-2.5-flash");
+    expect(calls[0].body.model).toBe("agnes-3.0-flash"); // the registry-attested default (re-attested 2027-01-01)
   });
 
   it("normalises trailing slashes and a full path base URL", async () => {

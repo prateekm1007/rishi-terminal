@@ -1,0 +1,43 @@
+{
+  "timestamp": "2027-01-01T10:58:34.340Z",
+  "configuredProvider": "openai-compatible (CHAT_API_BASE_URL + CHAT_API_KEY)",
+  "configuredEndpoint": "https://apihub.agnes-ai.com/v1",
+  "configuredModelEnv": "agnes-3.0-flash",
+  "codeDefaultModel": "agnes-3.0-flash",
+  "effectiveModel": "agnes-3.0-flash",
+  "providerRegistry": {
+    "chatApi": {
+      "approved": true,
+      "status": "APPROVED"
+    },
+    "gemini": {
+      "approved": true,
+      "status": "APPROVED"
+    }
+  },
+  "probe": {
+    "modelsListed": [
+      "agnes-2.5-pro-theta",
+      "agnes-video-2.5-flash",
+      "agnes-3.0-flash",
+      "agnes-image-2.1-flash",
+      "agnes-video-2.5",
+      "agnes-image-2.0-flash",
+      "agnes-3.1-pro",
+      "agnes-3.0-pro",
+      "agnes-video-3.0-preview",
+      "agnes-2.5-pro",
+      "agnes-image-2.5-flash",
+      "agnes-sys1-1.0"
+    ],
+    "modelsListError": null,
+    "completionReturnedModel": "agnes-3.0-flash",
+    "completionEchoMatchesRequested": true,
+    "completionError": null
+  },
+  "verdict": {
+    "modelIdentityEstablished": true,
+    "basis": "the provider's /models list contains the model id; the completion response itself echoes model=\"agnes-3.0-flash\"",
+    "notes": []
+  }
+}

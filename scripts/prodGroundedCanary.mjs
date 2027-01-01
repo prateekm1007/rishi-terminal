@@ -69,7 +69,7 @@ const ATTEMPT_PACING_MS = Number(process.env.CANARY_PACING_MS ?? 6000);
 // scratch verification of a NEWLY attested model before the registry
 // lands).
 const EXPECTED_PROVIDER = process.env.CANARY_EXPECTED_PROVIDER || "chat-api";
-const EXPECTED_MODEL = process.env.CANARY_EXPECTED_MODEL || "agnes-2.5-flash";
+const EXPECTED_MODEL = process.env.CANARY_EXPECTED_MODEL || "agnes-3.0-flash";
 const EXPECTED_TOOL = "getPrices";
 const EXPECTED_SYMBOL = "RELIANCE";
 

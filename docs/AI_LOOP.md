@@ -226,6 +226,15 @@ tree: state-consistency ×4, strict-args ×2, forged-result ×1).
 
 ## Model identity (Commit M7)
 
+**Re-attested 2027-01-01 — the provider retired `agnes-2.5-flash`.** The
+provider's `/models` list no longer contains the id and every completion
+returned HTTP 500 `get_channel_failed`, which took the live `/api/chat` to
+HTTP 502. The registry default is now `agnes-3.0-flash`, established the
+same way (Rule 1): the id is in the provider's own `/models` list and the
+completion echoes `model: "agnes-3.0-flash"`. Raw evidence:
+`docs/evidence/round-agnes-chat-model-attestation/`. The historical
+statement below describes Commit M7 and is kept as the record of that audit.
+
 `DEFAULT_OPENAI_MODEL = "agnes-2.5-flash"` is INDEPENDENTLY ESTABLISHED
 from configuration and provider evidence (Rule 1):
 `docs/evidence/commit-m/model-identity-audit.json` — production env sets

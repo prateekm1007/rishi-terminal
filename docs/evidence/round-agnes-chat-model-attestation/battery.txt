@@ -1,0 +1,11 @@
+# Battery for fix/agnes-chat-model-attestation @ 7565bf59 — run 2027-01-01T11:03:38Z
+npx vitest run            -> exit 0
+ Test Files  440 passed (440)
+      Tests  4804 passed (4804)
+   Duration  245.07s (tests 66%, import 26%, transform 5%, setup 1%, worker 1%)
+npx tsc --noEmit          -> exit 0
+npm run lint:ratchet      -> exit 0 (ESLint ratchet: 0 errors, 198 warnings (total 198))
+npm run validate:encoding -> exit 0
+npx tsx scripts/provenanceAudit.ts -> no drift in docs/PROVENANCE.md
+npm run check:branch      -> PASS (1 token, 1 commit audited)
+next build                -> not run locally (shared sandbox disk); the PR's Docker image CI job builds the app

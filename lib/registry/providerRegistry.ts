@@ -296,13 +296,18 @@ export function approvedProviders(): ProviderDefinition[] {
  * authoritative provenance metadata) only when it is attested HERE, in the
  * approved provider registry. Attestation basis for each entry:
  *
- *  - chat-api / "agnes-2.5-flash": the operator's OpenAI-compatible endpoint
- *    (CHAT_API_BASE_URL, documented in .env.example) serves this model id;
- *    archived production AI-probe output records `model: "agnes-2.5-flash"`
- *    from live production responses (production-ugly-path-matrix.json), and
- *    scripts/auditModelIdentity.ts re-verifies it against the provider's
+ *  - chat-api / "agnes-3.0-flash": the operator's OpenAI-compatible endpoint
+ *    (CHAT_API_BASE_URL, documented in .env.example) serves this model id.
+ *    Re-attested 2027-01-01 after the provider RETIRED the previous default
+ *    "agnes-2.5-flash": that id vanished from the provider's /models list and
+ *    every completion returned HTTP 500 get_channel_failed, which took the
+ *    live chat to HTTP 502. Raw evidence (the /models list, the failing
+ *    agnes-2.5-flash completion, the agnes-3.0-flash completion echoing
+ *    `model: "agnes-3.0-flash"`, and the live 502) is archived in
+ *    docs/evidence/round-agnes-chat-model-attestation/, and
+ *    scripts/auditModelIdentity.ts re-verifies the id against the provider's
  *    own /models + completion echo. Not a guess: archived + re-runnable
- *    evidence.
+ *    evidence. The retired id is deliberately NOT attested.
  *  - gemini / "models/gemini-2.5-flash": the Google-approved model family
  *    per the Gemini API docs (provider docsUrl), the runtime fallback
  *    since Phase 5.
@@ -314,7 +319,7 @@ export function approvedProviders(): ProviderDefinition[] {
  * keeps control characters/whitespace out of provider metadata (rule 9).
  */
 export const ATTESTED_PROVIDER_MODELS: Record<string, ReadonlySet<string>> = {
-  [PROVIDER_IDS.CHAT_API]: new Set(["agnes-2.5-flash"]),
+  [PROVIDER_IDS.CHAT_API]: new Set(["agnes-3.0-flash"]),
   [PROVIDER_IDS.GEMINI]: new Set(["models/gemini-2.5-flash"]),
 };
 

@@ -1,0 +1,25 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/ailoop.attestation.test.ts > provider/model identity attestation (founder §25) > the registry attests the chat-api and gemini defaults
+AssertionError: expected 'agnes-2.5-flash' to be 'agnes-3.0-flash' // Object.is equality
+
+Expected: "agnes-3.0-flash"
+Received: "agnes-2.5-flash"
+
+ ❯ test/ailoop.attestation.test.ts:27:46
+     25|   it("the registry attests the chat-api and gemini defaults", async ()…
+     26|     const { ATTESTED_PROVIDER_MODELS, attestedDefaultModel } = await i…
+     27|     expect(attestedDefaultModel("chat-api")).toBe("agnes-3.0-flash");
+       |                                              ^
+     28|     expect(attestedDefaultModel("gemini")).toBe("models/gemini-2.5-fla…
+     29|     expect(ATTESTED_PROVIDER_MODELS["chat-api"]?.has("agnes-3.0-flash"…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  18:57:34
+   Duration  3.36s (tests 95%, transform 3%, worker 1%, setup 1%)
+

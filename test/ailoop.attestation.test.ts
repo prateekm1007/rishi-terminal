@@ -24,9 +24,12 @@ afterEach(() => {
 describe("provider/model identity attestation (founder §25)", () => {
   it("the registry attests the chat-api and gemini defaults", async () => {
     const { ATTESTED_PROVIDER_MODELS, attestedDefaultModel } = await import("@/lib/registry/providerRegistry");
-    expect(attestedDefaultModel("chat-api")).toBe("agnes-2.5-flash");
+    expect(attestedDefaultModel("chat-api")).toBe("agnes-3.0-flash");
     expect(attestedDefaultModel("gemini")).toBe("models/gemini-2.5-flash");
-    expect(ATTESTED_PROVIDER_MODELS["chat-api"]?.has("agnes-2.5-flash")).toBe(true);
+    expect(ATTESTED_PROVIDER_MODELS["chat-api"]?.has("agnes-3.0-flash")).toBe(true);
+    // agnes-2.5-flash was retired by the provider (absent from /models, completions return
+    // HTTP 500 get_channel_failed) — it must no longer be attested as the default.
+    expect(ATTESTED_PROVIDER_MODELS["chat-api"]?.has("agnes-2.5-flash")).toBe(false);
   });
 
   it("an unset CHAT_MODEL resolves to the ATTESTED registry default (not a router constant)", async () => {

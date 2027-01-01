@@ -221,6 +221,11 @@ provider authority; APPROVED-only routing is enforced inside the routing
 primitive. No provider was added, removed, or switched in Round 9
 (directive 13: `chat-api / agnes-2.5-flash` remains the attested AI
 provider/model — vendor changes are Rule-31 founder decisions).
+Update 2027-01-01: the provider retired `agnes-2.5-flash` (absent from
+`/models`; completions fail with HTTP 500 `get_channel_failed`), so the
+attested chat-api model is now `agnes-3.0-flash` — evidence in
+`docs/evidence/round-agnes-chat-model-attestation/`. Same provider, same
+endpoint; only the model id changed.
 
 ## The 2026-10-11 licensing review (founder research) — routing consequences
 

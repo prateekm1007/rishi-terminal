@@ -1,0 +1,7 @@
+# Live production chat before the fix — captured 2027-01-01T10:57:30Z
+# POST https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/api/chat {"personaId":"jhunjhunwala","history":[],"message":"Reply with the single word: ok"}
+# live /api/version:
+{"sha":"4fa4bc547c1983a7152c844efdd6a14c6e041ab7","shaSource":"APP_GIT_COMMIT_SHA","host":"aws-ecs","now":"2027-01-01T10:57:30.778Z","node":"v22.24.0"}
+# response (this 502 was observed at 10:5xZ, before the runtime env sync run 53128570187):
+HTTP 502
+{"error": "Chat service error"}

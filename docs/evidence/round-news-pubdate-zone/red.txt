@@ -1,0 +1,12 @@
+$ # RED — final test file against main's classify.ts/server.ts (edits stashed)
+$ git stash -q && npx vitest run test/newsPubDateZone.test.ts
+     × fail-first: a zone-less stamp parses to different instants in different zones; the normalised one does not 39ms
+     × pins the two zone-less shapes; other shapes pass through untouched 1ms
+     × bites: empty and null stay empty — no stamp is invented 0ms
+     × the RSS and JSON ingest paths both call normalizeNewsPubDate 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/newsPubDateZone.test.ts > normalizeNewsPubDate > fail-first: a zone-less stamp parses to different instants in different zones; the normalised one does not
+AssertionError: expected 7 to be 8 // Object.is equality
+ FAIL  test/newsPubDateZone.test.ts > normalizeNewsPubDate > pins the two zone-less shapes; other shapes pass through untouched
+exit=1
+$ git stash pop -q

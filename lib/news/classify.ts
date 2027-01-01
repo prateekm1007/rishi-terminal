@@ -25,6 +25,26 @@ export function isSeoSpamHeadline(headline: string): boolean {
   return /share\s+price\s+today/i.test(headline);
 }
 
+/**
+ * Normalise a feed's publication stamp to an unambiguous instant
+ * (task news-pubdate-zone, 2026-12-31).
+ *
+ * Investing News serves `2026-12-31 08:53:04` — no zone. `Date.parse` reads a
+ * zone-less string in the RUNTIME's local zone: the server (UTC) got it right
+ * by accident, while a browser in IST read the same stamp as 08:53 IST and
+ * showed "8h ago" for an 8-minute-old item. Those stamps are UTC (verified
+ * live: the server-side age of `08:53:04` was 7 min at 09:01Z, and the items
+ * are the feed's newest), so the zone is made explicit at ingest. Stamps that
+ * already carry a zone (RFC 822 `… GMT` / `+0530`, ISO `…Z`) pass through.
+ */
+const ZONE_LESS_STAMP = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}(?::\d{2})?)$/;
+
+export function normalizeNewsPubDate(pubDate: string | null | undefined): string {
+  const raw = typeof pubDate === 'string' ? pubDate.trim() : '';
+  const m = ZONE_LESS_STAMP.exec(raw);
+  return m ? `${m[1]}T${m[2]}Z` : raw;
+}
+
 export function minutesAgoFromPubDate(pubDate: string | null | undefined, nowMs = Date.now()): number | null {
   if (!pubDate) return null;
   const ms = Date.parse(pubDate);

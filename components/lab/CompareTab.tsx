@@ -15,9 +15,13 @@ import { useLivePrices } from '@/hooks/useLivePrices';
 import { formatChangePct } from '@/lib/portfolio/valuation';
 import { useLanguage } from '../../lib/language';
 import { fetchHistoryPoints } from '@/components/lab/helpers';
-import { tensionWord, rishiShortName, spreadLabel, compareMarketCapCr, compareFcfYieldPct, selectSectorPeers, positiveOrNull, explicitOrNull, winnerSymbol, heatmapCellObserved } from '@/components/lab/compareMatrixFormat';
+import {
+  tensionWord, rishiShortName, spreadLabel, compareMarketCapCr, compareFcfYieldPct, selectSectorPeers,
+  positiveOrNull, explicitOrNull, winnerSymbol, heatmapCellObserved,
+  philosophyScoreCell, isVerdictSuppressed, parseRishiUpgradeResponse, disagreementFigures,
+  type RishiVerdictUpgrade,
+} from '@/components/lab/compareMatrixFormat';
 import type { HistoryPoint } from '@/components/lab/helpers';
-import { disagreementIndex as maxMinSpread } from '@/lib/lab/frameworkRows';
 import {
   RadarChart,
   Radar,
@@ -109,7 +113,11 @@ interface Props {
 export default function CompareTab({ rows }: Props) {
   const { t } = useLanguage();
   const rowMap = useMemo(() => new Map(rows.map(r => [r.symbol, r])), [rows]);
-  const [verdictUpgrades, setVerdictUpgrades] = useState<Record<string, RishiScore[]>>({});
+  // Defects 1+2 (founder fix queue 2027-01-01): the upgrade is stored WHOLE —
+  // verdicts together with the response's dataQuality, consensus, category,
+  // tension and spread — so each verdict-derived field on this tab reads
+  // ONE availability state per symbol (C20).
+  const [verdictUpgrades, setVerdictUpgrades] = useState<Record<string, RishiVerdictUpgrade>>({});
   const [symbols, setSymbols] = useState<string[]>([]);
   const [viewMode, setViewMode] = useState<ViewMode>('matrix');
   const [addSymbol, setAddSymbol] = useState('');
@@ -250,18 +258,23 @@ export default function CompareTab({ rows }: Props) {
   // set via the server route (the route is per-IP rate-limited for
   // per-request compute/abuse control; the same data is public on every
   // stock page). Portfolio Lab needs no sign-in.
+  // Defect 1 (2027-01-01): the response is parsed WHOLE — its dataQuality
+  // decides whether the philosophy view renders numbers or the explicit
+  // suppressed state; a malformed quality claim discards the upgrade and
+  // the surface stays on the seed row (fail closed).
   useEffect(() => {
     if (symbols.length === 0) return;
     let cancelled = false;
     void (async () => {
-      const next: Record<string, RishiScore[]> = {};
+      const next: Record<string, RishiVerdictUpgrade> = {};
       await Promise.all(symbols.map(async sym => {
         try {
           const res = await fetch(`/api/rishis/${encodeURIComponent(sym)}`, { cache: 'no-store' });
           if (!res.ok) return;
           const data = await res.json();
-          if (Array.isArray(data.verdicts)) {
-            next[sym] = data.verdicts;
+          const upgrade = parseRishiUpgradeResponse(data);
+          if (upgrade) {
+            next[sym] = upgrade;
           }
         } catch {
           // network failure: keep the free slice
@@ -277,8 +290,17 @@ export default function CompareTab({ rows }: Props) {
       .map(sym => {
         const row = rowMap.get(sym);
         if (!row) return null;
-        // N1: the bounded list summary, upgraded to the full set when fetched
-        const scores: RishiScore[] = verdictUpgrades[sym] ?? row.summaryScores;
+        // N1: the bounded list summary, upgraded to the full set when fetched.
+        // Defects 1+2 (2027-01-01): the upgrade's judgement fields switch
+        // together — scores, dataQuality, consensus, category, tension and
+        // spread — never piecemeal, so no surface on this tab can render an
+        // overlay-aware verdict beside a seed-suppressed one (C20).
+        const upgrade = verdictUpgrades[sym];
+        const scores: RishiScore[] = upgrade?.verdicts ?? row.summaryScores;
+        // Defect 1: the philosophy view's numeric rendering is gated on the
+        // SAME dataQuality the server's verdict gate used — seed/missing
+        // renders the explicit suppressed state, never numbers.
+        const verdictSuppressed = isVerdictSuppressed(upgrade?.dataQuality, row.dataQuality);
         const live = prices[sym]?.price ?? null; // T14: no seed fallback
         // PR-O: no observation is null (rendered "—"), never 0.
         const chg = prices[sym]?.changePercent24h ?? null;
@@ -323,15 +345,16 @@ export default function CompareTab({ rows }: Props) {
           de: explicitOrNull(row.de),
           fcfYield,
           mktcap: liveMktcap,
-          consensus: row.consensus,
-          category: row.category,
-          tension: row.tension,
-          tensionSpread: row.tensionSpread,
+          consensus: upgrade?.consensus ?? row.consensus,
+          category: upgrade?.category ?? row.category,
+          tension: upgrade?.tension ?? row.tension,
+          tensionSpread: upgrade?.tensionSpread ?? row.tensionSpread,
           // Task 2 (audit 2026-12-27): an unobserved top-bull/top-bear is
           // null (rendered "—"), never the literal placeholder string or a
           // thrown `.split` on null when the verdict gate suppresses it.
-          topBull: row.topBull?.full ?? null,
-          topBear: row.topBear?.full ?? null,
+          topBull: upgrade?.topBullFull ?? row.topBull?.full ?? null,
+          topBear: upgrade?.topBearFull ?? row.topBear?.full ?? null,
+          verdictSuppressed,
           scores,
           moatScore: scores.find((r: any) => r.full === 'Warren Buffett')?.score ?? null,
           valuationScore: scores.find((r: any) => r.full === 'Benjamin Graham')?.score ?? null,
@@ -345,30 +368,24 @@ export default function CompareTab({ rows }: Props) {
       .filter(Boolean) as any[];
   }, [symbols, prices, rowMap, verdictUpgrades, bulkFund]);
 
-  const disagreementIndex = useMemo(() => {
-    // PR-S: verdict-less rows carry tensionSpread null. A null spread is
-    // not 0 — only observed spreads enter the average, and none observed
-    // means the metric itself is unavailable (null), never a fake 0/100.
-    const observed = enriched.filter(
-      (e: any): e is { tensionSpread: number } => typeof e.tensionSpread === 'number',
-    );
-    if (observed.length === 0) return null;
-    // Task 3: the `?? 0` that used to sit in this reduce was dead only
-    // because the filter above already proved the type — with the filter
-    // typed, no coalesce can creep back in and re-introduce a fake zero.
-    return Math.round(observed.reduce((s: number, e: { tensionSpread: number }) => s + e.tensionSpread, 0) / observed.length);
-  }, [enriched]);
-
-  // v8.1 (PDF p.2 defect #4, p.8): the Disagreement Index is max − min over
-  // each stock's own per-framework scores — computed directly, so it is never
-  // "unavailable" above an observed spread. The legacy average tension below
-  // is kept as its own labelled figure.
-  const frameworkSpreads = useMemo(() => {
-    return enriched.map((e: { symbol: string; scores: { score?: number | null }[] }) => {
-      const nums = (e.scores ?? []).map((r) => r.score).filter((n): n is number => typeof n === 'number' && Number.isFinite(n));
-      return { symbol: e.symbol, spread: nums.length >= 2 ? maxMinSpread(nums) : null, frameworks: nums.length };
-    });
-  }, [enriched]);
+  // v8.1 (PDF p.2 defect #4, p.8) + defect 2 (founder fix queue 2027-01-01):
+  // the Disagreement Index is max − min over each stock's own per-framework
+  // scores, and the legacy average tension is its own labelled figure —
+  // but BOTH now derive from the SAME per-symbol availability state (the
+  // upgrade's scores AND its own tensionSpread). The pre-fix average read
+  // the slim row's seed-null spread while the spreads read the upgraded
+  // scores, so the panel could print "75 pts · 20 frameworks" directly
+  // beside "No observed verdict spread" (C20).
+  const { figures: frameworkSpreads, avgTension: disagreementIndex } = useMemo(
+    () => disagreementFigures(
+      enriched.map((e: { symbol: string; scores: { score?: number | null }[]; tensionSpread: number | null }) => ({
+        symbol: e.symbol,
+        scores: e.scores,
+        tensionSpread: e.tensionSpread,
+      })),
+    ),
+    [enriched],
+  );
 
   // Build dynamic Rishi list from actual scores
   const allRishis = useMemo(() => {
@@ -437,12 +454,19 @@ export default function CompareTab({ rows }: Props) {
       .catch(() => showToast('❌ Copy failed'));
   }
 
-  // Fetch historical data
+  // Fetch historical data — BOUNDED (defect 3, founder fix queue 2027-01-01,
+  // the #746 pattern): each request carries the 12 s deadline inside
+  // fetchHistoryPoints (above the route's 9 s upstream timeout), and the
+  // effect's own cleanup aborts its controller so a view switch discards
+  // stale results instead of landing them late.
   useEffect(() => {
     if (viewMode !== 'historical' || !symbols.length) return;
+    let cancelled = false;
+    const outer = new AbortController();
     setHistLoading(true);
-    Promise.all(symbols.map(sym => fetchHistoryPoints(sym, histTF)))
+    Promise.all(symbols.map(sym => fetchHistoryPoints(sym, histTF, outer.signal)))
       .then(results => {
+        if (cancelled) return;
         const map: Record<string, HistoryPoint[]> = {};
         symbols.forEach((sym, i) => {
           map[sym] = results[i];
@@ -451,9 +475,11 @@ export default function CompareTab({ rows }: Props) {
         setHistLoading(false);
       })
       .catch(() => {
+        if (cancelled) return;
         setHistLoading(false);
         showToast('❌ Failed to fetch history');
       });
+    return () => { cancelled = true; outer.abort(); };
   }, [viewMode, symbols.join(','), histTF]);
 
   const normalizedHistData = useMemo(() => {
@@ -901,6 +927,10 @@ export default function CompareTab({ rows }: Props) {
                     const row = enriched.map((e: any) => ({
                       sym: e.symbol,
                       score: e.scores.find((r: any) => r.full === rishi)?.score ?? null,
+                      // Defect 1 (2027-01-01): the cell's rendering gate — a
+                      // seed/missing judgement renders the explicit
+                      // suppressed state, never a number.
+                      suppressed: e.verdictSuppressed,
                     }));
                     const observedScores = row.map(r => r.score).filter((sc: number | null): sc is number => typeof sc === 'number');
                     const maxScore = observedScores.length ? Math.max(...observedScores) : null;
@@ -930,13 +960,13 @@ export default function CompareTab({ rows }: Props) {
                                 background: r.score !== null && maxScore !== null && r.score === maxScore && maxScore > 0 ? 'rgba(212,175,55,0.15)' : 'transparent',
                                 border: r.score !== null && maxScore !== null && r.score === maxScore && maxScore > 0 ? '1px solid rgba(212,175,55,0.3)' : '1px solid transparent',
                                 fontWeight: r.score !== null && maxScore !== null && r.score === maxScore ? 800 : 400,
-                                color: scoreColor(r.score),
+                                color: r.suppressed ? 'var(--text-muted)' : scoreColor(r.score),
                                 fontFamily: 'monospace',
                                 fontSize: 11,
                               }}
                             >
                               {r.score !== null && maxScore !== null && r.score === maxScore && maxScore > 0 ? '👑 ' : ''}
-                              {displayScore(r.score)}
+                              {philosophyScoreCell(r.score, r.suppressed)}
                             </span>
                           </td>
                         ))}
@@ -953,9 +983,9 @@ export default function CompareTab({ rows }: Props) {
                       const maxC = observedC.length ? Math.max(...observedC) : null;
                       return (
                         <td key={e.symbol} style={{ ...tdStyle, textAlign: 'center' }}>
-                          <span style={{ fontWeight: 900, fontSize: 14, color: scoreColor(e.consensus), fontFamily: 'monospace' }}>
+                          <span style={{ fontWeight: 900, fontSize: 14, color: e.verdictSuppressed ? 'var(--text-muted)' : scoreColor(e.consensus), fontFamily: 'monospace' }}>
                             {typeof e.consensus === 'number' && e.consensus === maxC ? '🏆 ' : ''}
-                            {displayScore(e.consensus)}
+                            {philosophyScoreCell(e.consensus, e.verdictSuppressed)}
                           </span>
                         </td>
                       );

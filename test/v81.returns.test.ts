@@ -38,13 +38,18 @@ describe("v81 money layer — paise exactness", () => {
     expect(isUsablePrice(1)).toBe(true);
   });
 
+  // Founder fix queue 2027-01-01 (defect 5): the rupees part now carries
+  // Indian digit grouping (en-IN, 2-2-3) — "₹24,610.00", not "₹24610.00".
+  // These pins were updated to the grouped contract (a behavior change
+  // in this PR, not a loosened check — test/labCompareIntegrity.test.ts
+  // pins the new grouping against the observed live values).
   it("formatSignedINR / formatINR render paise-exact strings", () => {
     expect(formatSignedINR(-31400)).toBe("−₹314.00");
     expect(formatSignedINR(12050)).toBe("+₹120.50");
     expect(formatSignedINR(0)).toBe("₹0.00");
-    expect(formatINR(2461000)).toBe("₹24610.00");
+    expect(formatINR(2461000)).toBe("₹24,610.00");
     expect(formatINR(3200)).toBe("₹32.00");
-    expect(formatINR(1996800, 0)).toBe("₹19968");
+    expect(formatINR(1996800, 0)).toBe("₹19,968");
   });
 });
 

@@ -113,10 +113,15 @@ describe("whole units + cash remainder (p.7 example: ₹20,000 @ ₹104)", () =>
 describe("the p.7 NEW VALUE (HYP.) + 55/45 weights", () => {
   const result = simulateWhatIf(current, scenario);
 
+  // Founder fix queue 2027-01-01 (defect 5): the rupees part now carries
+  // Indian digit grouping (en-IN, 2-2-3) — the PDF's own p.9 fixture text
+  // already writes grouped rupees ("−₹12,797 · …"), so the pins below were
+  // updated to the grouped contract (a behavior change in this PR, not a
+  // loosened check — test/labCompareIntegrity.test.ts pins the grouping).
   it("hypothetical value = current + FULL cash added (₹44,610)", () => {
     expect(result.hypotheticalValuePaise).toBe(toPaise(44_610));
     expect(result.currentValuePaise).toBe(TCS_VALUE_PAISE);
-    expect(formatINR(result.hypotheticalValuePaise, 0)).toBe("₹44610");
+    expect(formatINR(result.hypotheticalValuePaise, 0)).toBe("₹44,610");
   });
 
   it("weights display as 55% TCS · 45% G-Sec (fractions stay full precision)", () => {
@@ -257,8 +262,8 @@ describe("X-Ray — the p.7 3×3 grid (₹24,610 current, explicit text labels)"
     expect(rchina.valuePaise).toBe(TCS_VALUE_PAISE);
     expect(rfed.valuePaise).toBe(2_485_610);
     expect(rfx.valuePaise).toBe(2_559_440);
-    expect(formatINR(r2008.valuePaise, 0)).toBe("₹11813");
-    expect(formatINR(rcovid.valuePaise, 0)).toBe("₹15258");
+    expect(formatINR(r2008.valuePaise, 0)).toBe("₹11,813");
+    expect(formatINR(rcovid.valuePaise, 0)).toBe("₹15,258");
 
     // Deltas (PDF: −₹12,797 · −₹9,352 · −₹7,383 · −₹4,430 · −₹492 · 0 · 0 ·
     // +₹246 · +₹984)
@@ -269,7 +274,7 @@ describe("X-Ray — the p.7 3×3 grid (₹24,610 current, explicit text labels)"
     expect(rslow.deltaPaise).toBe(-49_220);
     expect(roil.deltaPaise).toBe(0);
     expect(rfx.deltaPaise).toBe(98_440);
-    expect(formatINR(Math.abs(r2008.deltaPaise), 0)).toBe("₹12797");
+    expect(formatINR(Math.abs(r2008.deltaPaise), 0)).toBe("₹12,797");
     expect(formatINR(rfx.deltaPaise, 0)).toBe("₹984");
   });
 

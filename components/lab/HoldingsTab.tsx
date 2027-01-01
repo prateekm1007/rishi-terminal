@@ -12,8 +12,23 @@ import { useLivePrices } from '@/hooks/useLivePrices';
 import { summarizePositions, valuePosition } from '@/lib/portfolio/valuation';
 import PortfolioXRay from '@/components/portfolio/PortfolioXRay';
 import InfoTip from '@/components/lab/InfoTip';
+// Defect 6 (founder fix queue 2027-01-01): the LTP column reads the SAME
+// quote channel the /stock/[symbol] workspace header reads —
+// lib/stockDetail/clientBundle (with its in-flight share, so concurrent
+// surfaces dedupe). The movers-session live price stays the basis of
+// value/P&L; the two bases are disclosed in the table footnote (C36).
+import { fetchStockDetailBundle } from '@/lib/stockDetail/clientBundle';
+import { formatIstDate } from '@/lib/priceChartContract';
 
 type InnerTab = 'holdings' | 'xray';
+
+/** The LTP cell's own quote, as the /stock detail header serves it. */
+interface DetailLtpQuote {
+  ltp: number | null;
+  status: string | null;
+  source: string | null;
+  observedAt: number | null;
+}
 
 function formatCurrency(n: number): string {
   // P2-3 (live audit 2026-12-28): the rupee sign everywhere — "Rs " was
@@ -67,6 +82,39 @@ export default function HoldingsTab({ rows }: Props) {
     setHoldings(loadPortfolio().holdings);
   }, []);
 
+  // Defect 6 (2027-01-01): per-holding detail-bundle quote for the LTP
+  // cell — the /stock header's channel. An unavailable bundle leaves the
+  // cell at its honest "—" (never the movers price relabeled as a close).
+  const [detailQuotes, setDetailQuotes] = useState<Record<string, DetailLtpQuote>>({});
+  const [detailDone, setDetailDone] = useState(false);
+  useEffect(() => {
+    if (holdings.length === 0) return;
+    let cancelled = false;
+    setDetailDone(false);
+    void (async () => {
+      const next: Record<string, DetailLtpQuote> = {};
+      await Promise.all(holdings.map(async h => {
+        try {
+          const res = await fetchStockDetailBundle(h.symbol, '1Y');
+          if (!res.ok) return;
+          next[h.symbol] = {
+            ltp: res.bundle.quote.ltp,
+            status: res.bundle.quote.status,
+            source: res.bundle.quote.source,
+            observedAt: res.bundle.quote.observed_at,
+          };
+        } catch {
+          // the channel's own failure: the cell renders "—" — no fallback
+          // to a different basis (C36: one number per concept).
+        }
+      }));
+      if (cancelled) return;
+      setDetailQuotes(next);
+      setDetailDone(true);
+    })();
+    return () => { cancelled = true; };
+  }, [holdings]);
+
   const symbols = useMemo(() => holdings.map(h => h.symbol), [holdings]);
   const { prices, loading } = useLivePrices(symbols);
 
@@ -84,7 +132,6 @@ export default function HoldingsTab({ rows }: Props) {
 
       return {
         ...h, row, score,
-        livePrice: v.currentPrice,
         invested: v.costBasis,
         current: v.marketValue,
         pl: v.unrealizedPnL,
@@ -277,6 +324,7 @@ export default function HoldingsTab({ rows }: Props) {
 
           {/* Holdings table */}
           {holdings.length > 0 && (
+            <>
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                 <thead>
@@ -299,7 +347,30 @@ export default function HoldingsTab({ rows }: Props) {
                       </td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-primary)' }}>{h.shares.toLocaleString()}</td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-primary)' }}>{h.avgPrice.toLocaleString('en-IN')}</td>
-                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-primary)' }}>{h.livePrice === null ? '—' : h.livePrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                      <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-primary)' }}>
+                        {(() => {
+                          // Defect 6 (2027-01-01): the LTP cell reads the
+                          // detail-bundle quote — the same number and basis
+                          // the /stock/[symbol] header shows — with its
+                          // provenance labelled per row (C34/C36).
+                          const detailQuote = detailQuotes[h.symbol];
+                          if (!detailDone) return '…';
+                          if (!detailQuote || detailQuote.ltp === null) return '—';
+                          return (
+                            <div>
+                              <div>{detailQuote.ltp.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                              <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 2, whiteSpace: 'nowrap' }}>
+                                {[
+                                  detailQuote.status,
+                                  'last daily close',
+                                  detailQuote.source,
+                                  detailQuote.observedAt === null ? null : formatIstDate(detailQuote.observedAt),
+                                ].filter(Boolean).join(' · ')}
+                              </div>
+                            </div>
+                          );
+                        })()}
+                      </td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-secondary)' }}>{formatCurrency(h.invested)}</td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: 'var(--text-primary)' }}>{h.current === null ? 'Unavailable' : formatCurrency(h.current)}</td>
                       <td style={{ padding: '12px 12px', fontFamily: 'monospace', color: h.pl === null ? 'var(--text-muted)' : plColor(h.pl), fontWeight: 600 }}>{h.pl === null ? '—' : formatCurrency(h.pl)}</td>
@@ -317,6 +388,14 @@ export default function HoldingsTab({ rows }: Props) {
                 </tbody>
               </table>
             </div>
+            {/* C36 (defect 6): the table's two price bases are DISCLOSED, never
+                silently mixed — the LTP cell is the /stock detail channel's
+                delayed daily close; Current/P&L are the live session price. */}
+            <div style={{ marginTop: 8, fontSize: 10, color: 'var(--text-muted)' }}>
+              LTP: last daily close (delayed snapshot) — the same quote the /stock page header shows.
+              Current value and P&L: live session price — a different, fresher snapshot, never mixed into one figure.
+            </div>
+            </>
           )}
         </div>
       )}

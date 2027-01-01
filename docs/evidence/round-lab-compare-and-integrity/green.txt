@@ -1,0 +1,16 @@
+# lab-compare-and-integrity — GREEN (fail-first, C5), session [owner-delegate-e317df10]
+# Same tree as red.txt PLUS the six fixes applied (all changes listed in the PR).
+
+$ npx vitest run test/labCompareIntegrity.test.ts
+# exit code: 0
+
+# --- run header + per-test results (verbatim) ---
+ RUN  v5.0.2 /home/z/work/lab-compare
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Duration  241ms (transform 61%, tests 17%, import 11%, worker 5%, setup 5%)
+
+# 26/26 pass (22 previously RED + 4 positive controls). One intermediate RED,
+# recorded: the first formatSignedINR implementation dropped the paise->rupee
+# division (rendered -₹31,400.00 for -31400 paise) — this same test file caught
+# it before any commit; the division is restored.

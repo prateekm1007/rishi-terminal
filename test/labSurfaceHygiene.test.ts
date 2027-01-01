@@ -54,6 +54,14 @@ describe("lab-surface-hygiene — founder fix queue 2026-12-31 (/lab P2)", () =>
   });
 
   it("the Holdings LTP keeps its trailing zero (₹2,518.90, matching the Watchlist)", () => {
-    expect(holdings).toContain("h.livePrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })");
+    // Founder fix queue 2027-01-01 (lab-compare-and-integrity defect 6): the
+    // LTP cell moved from the movers live price to the /stock detail
+    // channel's quote — the trailing-zero guard now bites on the NEW source
+    // (the guard's intent is unchanged; the pinned variable is the fix).
+    expect(holdings).toContain(
+      "detailQuote.ltp.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })",
+    );
+    // and the LTP still reads the detail-bundle channel, never a movers price
+    expect(holdings).toContain("fetchStockDetailBundle");
   });
 });

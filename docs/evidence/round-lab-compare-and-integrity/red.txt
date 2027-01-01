@@ -1,0 +1,147 @@
+# lab-compare-and-integrity — RED (fail-first, C5), session [owner-delegate-e317df10]
+# Tree at RED: branch fix/lab-compare-and-integrity at origin/main eb4fec21,
+# only test/labCompareIntegrity.test.ts added — NONE of the six fixes applied yet.
+# (vitest's run header printed a sibling worktree path; the run itself executed
+# this tree's files — the test file exists only here, and the source-pin
+# failures below quote this tree's un-fixed sources. One invalid spinner byte
+# was dropped from the header line; test names, errors and counts are verbatim.)
+
+$ npx vitest run test/labCompareIntegrity.test.ts
+# exit code: 1
+
+# --- run header + per-test results (verbatim) ---
+ RUN  v5.0.2 /home/z/work/ask-rishi
+ ❯ test/labCompareIntegrity.test.ts (26 tests | 22 failed) 60079ms
+   ❯ defect 1 — philosophy scores render the explicit suppressed state on seed data (7)
+     × a seed-suppressed cell renders 'No verdict', never a number (even if a score leaked through) 4ms
+     × an allowed (live/delayed) cell renders its observed score; an unobserved one renders — 1ms
+     × the gate derives from the UPGRADE's dataQuality first, the slim row's second, and fails closed on neither 1ms
+     × the upgrade response is parsed WHOLE — verdicts and their dataQuality/consensus/tension travel together (C20) 1ms
+     × bites: a malformed quality claim discards the upgrade WHOLE (fail closed — the surface keeps the seed row) 0ms
+     × wiring: the upgrade effect stores the parsed response; the philosophy cells render through the gate 7ms
+   ❯ defect 2 — both disagreement figures derive from ONE availability state (5)
+     × an all-suppressed arena yields NO figures — the panel's both halves are unavailable together 0ms
+     × an observed arena yields BOTH the framework spread and the average tension (no '75 pts' beside 'not observed') 0ms
+     × a single observed score yields no spread (max − min needs two), and the tension still averages 0ms
+     × an empty arena has no figures at all (never a fabricated 0) 0ms
+     × wiring: CompareTab renders the panel through disagreementFigures (one computation, both figures) 4ms
+   ❯ defect 3 — a stalled history request is never an eternal 'Analyzing historical price series...' (5)
+     × fail-first: the history fetch is bounded by a 12 s deadline (above the route's 9 s upstream timeout) 1ms
+     × a request that never settles resolves [] within the deadline — the view renders its existing unavailable state 30000ms
+     × an outer abort (the caller's cleanup) settles [] without waiting for the deadline 30019ms
+     × wiring: CompareTab's historical effect passes its cleanup controller into the bounded fetch 6ms
+   ❯ defect 4 — the Philosophy Alignment card renders an honest empty state (1)
+     × wiring: an empty philosophyRishis renders the explicit No-verdict state, not a bare empty grid 2ms
+   ❯ defect 5 — formatINR/formatSignedINR group rupees Indian-style (en-IN, 2-2-3) (4)
+     × the observed live values group: 2518900 paise -> ₹25,189.00, −1309828 -> −₹13,098.28 2ms
+     × zero-digit and one-digit forms group the rupees part too 1ms
+     × crore-scale amounts use the full 2-2-3 ladder: 12345678900 paise -> ₹12,34,56,789.00 1ms
+   ❯ defect 6 — the Holdings LTP reads the /stock detail channel, disclosed (4)
+     × wiring: the LTP cell renders the detail-bundle quote with its basis label 12ms
+     × bites: the LTP cell no longer renders the movers-session live price as LTP 3ms
+     × C36 disclosure: the two bases in the table are named in a footnote 2ms
+ ❯ test/labCompareIntegrity.test.ts:70:12
+ ❯ test/labCompareIntegrity.test.ts:77:12
+ ❯ test/labCompareIntegrity.test.ts:84:12
+ ❯ test/labCompareIntegrity.test.ts:96:15
+ ❯ test/labCompareIntegrity.test.ts:121:12
+ ❯ test/labCompareIntegrity.test.ts:130:17
+ ❯ test/labCompareIntegrity.test.ts:149:37
+ ❯ test/labCompareIntegrity.test.ts:160:37
+ ❯ test/labCompareIntegrity.test.ts:168:37
+ ❯ test/labCompareIntegrity.test.ts:175:37
+ ❯ test/labCompareIntegrity.test.ts:182:17
+ ❯ test/labCompareIntegrity.test.ts:191:38
+ ❯ test/labCompareIntegrity.test.ts:194:3
+ ❯ test/labCompareIntegrity.test.ts:237:3
+ ❯ test/labCompareIntegrity.test.ts:259:17
+ ❯ test/labCompareIntegrity.test.ts:267:17
+ ❯ test/labCompareIntegrity.test.ts:274:32
+ ❯ test/labCompareIntegrity.test.ts:281:35
+ ❯ test/labCompareIntegrity.test.ts:288:36
+ ❯ test/labCompareIntegrity.test.ts:304:17
+ ❯ test/labCompareIntegrity.test.ts:313:21
+ ❯ test/labCompareIntegrity.test.ts:319:17
+
+# --- each failure's header + first error line (verbatim; vitest prints ~30
+#     lines of +/- source context under each, elided here — reproducible
+#     verbatim with the command above) ---
+ FAIL  test/labCompareIntegrity.test.ts > defect 1 — philosophy scores render the explicit suppressed state on seed data > a seed-suppressed cell renders 'No verdict', never a number (even if a score leaked through)
+  TypeError: philosophyScoreCell is not a function
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 1 — philosophy scores render the explicit suppressed state on seed data > an allowed (live/delayed) cell renders its observed score; an unobserved one renders —
+  TypeError: philosophyScoreCell is not a function
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 1 — philosophy scores render the explicit suppressed state on seed data > the gate derives from the UPGRADE's dataQuality first, the slim row's second, and fails closed on neither
+  TypeError: isVerdictSuppressed is not a function
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 1 — philosophy scores render the explicit suppressed state on seed data > the upgrade response is parsed WHOLE — verdicts and their dataQuality/consensus/tension travel together (C20)
+  TypeError: parseRishiUpgradeResponse is not a function
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 1 — philosophy scores render the explicit suppressed state on seed data > bites: a malformed quality claim discards the upgrade WHOLE (fail closed — the surface keeps the seed row)
+  TypeError: parseRishiUpgradeResponse is not a function
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 1 — philosophy scores render the explicit suppressed state on seed data > wiring: the upgrade effect stores the parsed response; the philosophy cells render through the gate
+  AssertionError: expected '\'use client\';\n\nimport { useEffect…' to contain 'parseRishiUpgradeResponse'
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 2 — both disagreement figures derive from ONE availability state > an all-suppressed arena yields NO figures — the panel's both halves are unavailable together
+  TypeError: disagreementFigures is not a function
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 2 — both disagreement figures derive from ONE availability state > an observed arena yields BOTH the framework spread and the average tension (no '75 pts' beside 'not observed')
+  TypeError: disagreementFigures is not a function
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 2 — both disagreement figures derive from ONE availability state > a single observed score yields no spread (max − min needs two), and the tension still averages
+  TypeError: disagreementFigures is not a function
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 2 — both disagreement figures derive from ONE availability state > an empty arena has no figures at all (never a fabricated 0)
+  TypeError: disagreementFigures is not a function
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 2 — both disagreement figures derive from ONE availability state > wiring: CompareTab renders the panel through disagreementFigures (one computation, both figures)
+  AssertionError: expected '\'use client\';\n\nimport { useEffect…' to contain 'disagreementFigures('
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 3 — a stalled history request is never an eternal 'Analyzing historical price series...' > fail-first: the history fetch is bounded by a 12 s deadline (above the route's 9 s upstream timeout)
+  AssertionError: expected undefined to be 12000 // Object.is equality
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 3 — a stalled history request is never an eternal 'Analyzing historical price series...' > a request that never settles resolves [] within the deadline — the view renders its existing unavailable state
+  Error: Test timed out in 30000ms.
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 3 — a stalled history request is never an eternal 'Analyzing historical price series...' > an outer abort (the caller's cleanup) settles [] without waiting for the deadline
+  Error: Test timed out in 30000ms.
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 3 — a stalled history request is never an eternal 'Analyzing historical price series...' > wiring: CompareTab's historical effect passes its cleanup controller into the bounded fetch
+  AssertionError: expected '\'use client\';\n\nimport { useEffect…' to contain 'fetchHistoryPoints(sym, histTF, outer…'
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 4 — the Philosophy Alignment card renders an honest empty state > wiring: an empty philosophyRishis renders the explicit No-verdict state, not a bare empty grid
+  AssertionError: expected '\'use client\';\n\nimport { useEffect…' to contain 'philosophyRishis.length === 0'
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 5 — formatINR/formatSignedINR group rupees Indian-style (en-IN, 2-2-3) > the observed live values group: 2518900 paise -> ₹25,189.00, −1309828 -> −₹13,098.28
+  AssertionError: expected '₹25189.00' to be '₹25,189.00' // Object.is equality
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 5 — formatINR/formatSignedINR group rupees Indian-style (en-IN, 2-2-3) > zero-digit and one-digit forms group the rupees part too
+  AssertionError: expected '₹44610' to be '₹44,610' // Object.is equality
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 5 — formatINR/formatSignedINR group rupees Indian-style (en-IN, 2-2-3) > crore-scale amounts use the full 2-2-3 ladder: 12345678900 paise -> ₹12,34,56,789.00
+  AssertionError: expected '₹123456789.00' to be '₹12,34,56,789.00' // Object.is equality
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 6 — the Holdings LTP reads the /stock detail channel, disclosed > wiring: the LTP cell renders the detail-bundle quote with its basis label
+  AssertionError: expected '\'use client\';\n\nimport { useEffect…' to contain 'fetchStockDetailBundle'
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 6 — the Holdings LTP reads the /stock detail channel, disclosed > bites: the LTP cell no longer renders the movers-session live price as LTP
+  AssertionError: expected '\'use client\';\n\nimport { useEffect…' not to contain 'h.livePrice.toLocaleString'
+
+ FAIL  test/labCompareIntegrity.test.ts > defect 6 — the Holdings LTP reads the /stock detail channel, disclosed > C36 disclosure: the two bases in the table are named in a footnote
+  AssertionError: expected '\'use client\';\n\nimport { useEffect…' to contain 'last daily close'
+
+
+# The two stalled-fetch tests fail by 'Error: Test timed out in 30000ms.' — on the
+# un-fixed helper a request that never settles NEVER resolves, which is exactly
+# the eternal-'Analyzing historical price series...' defect (defect 3).
+
+ Test Files  1 failed (1)
+      Tests  22 failed | 4 passed (26)
+   Duration  60.33s (tests 100%)
+
+# 22 failed / 4 passed. The 4 passes are the positive controls that must keep
+# passing after the fix: #731's winnerSymbol wiring pins, the settled-JSON
+# history parse, the sub-₹1,000 money exactness fixtures, and the old LTP
+# trailing-zero source guard (which defect 6 then moves onto its new source).

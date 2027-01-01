@@ -14,6 +14,15 @@
 // Rule (C1 / rule 16): an unobserved value renders "—", never 0 / null /
 // NaN / a thrown exception. A suppressed verdict is "not observed", not
 // "zero disagreement".
+//
+// Defects 1 + 2 (founder fix queue 2027-01-01, /lab audit): the helpers
+// below keep ONE verdict availability state per symbol on the Compare
+// surface — the upgrade response's judgement fields travel together, and
+// both disagreement figures derive from the same state.
+
+import { DATA_QUALITY_VALUES, verdictsAllowed, type DataQuality } from '@/lib/dataQuality';
+import { disagreementIndex as maxMinSpread } from '@/lib/lab/frameworkRows';
+import type { RishiScore } from '@/lib/types';
 
 /** The tension words only ("Strong Consensus" -> "Strong"); null -> "—". */
 export function tensionWord(tension: string | null | undefined): string {
@@ -180,4 +189,150 @@ export function selectSectorPeers(
     }
   }
   return out;
+}
+
+// ── Defects 1 + 2 (founder fix queue 2027-01-01, /lab audit) ────────────────
+
+/** The explicit suppressed state a Philosophy cell renders when the
+ *  underlying judgment is seed/missing data — the house pattern
+ *  (StockTable's score cell, IntelligenceTab's knowledge-gap row): never a
+ *  number, and distinct from "—" (an em dash says "unobserved"; a
+ *  suppressed verdict says "no verdict exists on this data"). */
+export const PHILOSOPHY_NO_VERDICT_LABEL = 'No verdict';
+
+/**
+ * One Philosophy score cell (defect 1): `verdictSuppressed` comes from the
+ * dataQuality the server's own verdict gate used, so the philosophy view can
+ * never print numbers beside a surface whose judgement is suppressed.
+ * The #731 winnerSymbol rule is untouched — an unobserved contest has no
+ * winner; this is only about what the SCORE cell says.
+ */
+export function philosophyScoreCell(
+  score: number | null | undefined,
+  verdictSuppressed: boolean,
+): string {
+  if (verdictSuppressed) return PHILOSOPHY_NO_VERDICT_LABEL;
+  return typeof score === 'number' && Number.isFinite(score) ? String(score) : '—';
+}
+
+/**
+ * Is the verdict suppressed for one symbol? The UPGRADE's dataQuality wins
+ * (GET /api/rishis/[symbol] is overlay-aware); the slim row's is the
+ * fallback while the upgrade is in flight or after a network failure (the
+ * slim list is seed-only, so its answer is "suppressed"). A missing quality
+ * claim fails closed — no verdict renders.
+ */
+export function isVerdictSuppressed(
+  upgradeDq: DataQuality | null | undefined,
+  rowDq: DataQuality | null | undefined,
+): boolean {
+  const dq = upgradeDq ?? rowDq;
+  return dq == null ? true : !verdictsAllowed(dq);
+}
+
+/** One symbol's overlay-aware verdict upgrade — the /api/rishis/[symbol]
+ *  response's judgement fields travel TOGETHER (C20: one availability
+ *  state per symbol; verdicts never render beside a suppressed consensus,
+ *  and the disagreement panel never mixes an upgraded spread with a
+ *  seed-null tension average). */
+export interface RishiVerdictUpgrade {
+  verdicts: RishiScore[];
+  dataQuality: DataQuality;
+  consensus: number | null;
+  category: string | null;
+  tension: string | null;
+  tensionSpread: number | null;
+  topBullFull: string | null;
+  topBearFull: string | null;
+}
+
+const isFiniteNumber = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isFinite(v);
+
+/**
+ * Parse one upgrade response. Fail closed (C2): anything malformed — not an
+ * object, no verdicts array, or a dataQuality outside the closed
+ * vocabulary — discards the upgrade WHOLE, and the caller stays on the
+ * seed row. The route always sends every field (sanitizeConsensus), so a
+ * malformed payload means a broken transport, never a guess.
+ */
+export function parseRishiUpgradeResponse(data: unknown): RishiVerdictUpgrade | null {
+  if (data == null || typeof data !== 'object') return null;
+  const d = data as Record<string, unknown>;
+  if (!Array.isArray(d.verdicts)) return null;
+  const dq = d.dataQuality;
+  if (typeof dq !== 'string' || !(DATA_QUALITY_VALUES as readonly string[]).includes(dq)) {
+    return null;
+  }
+  const verdicts = (d.verdicts as unknown[]).filter(
+    (v): v is RishiScore => v != null && typeof v === 'object',
+  );
+  const bull = d.topBull;
+  const bear = d.topBear;
+  const fullName = (v: unknown): string | null =>
+    v != null && typeof v === 'object' && typeof (v as { full?: unknown }).full === 'string'
+      ? (v as { full: string }).full
+      : null;
+  return {
+    verdicts,
+    dataQuality: dq as DataQuality,
+    consensus: isFiniteNumber(d.consensus) ? d.consensus : null,
+    category: typeof d.category === 'string' && d.category ? d.category : null,
+    tension: typeof d.tension === 'string' && d.tension ? d.tension : null,
+    tensionSpread: isFiniteNumber(d.tensionSpread) ? d.tensionSpread : null,
+    topBullFull: fullName(bull),
+    topBearFull: fullName(bear),
+  };
+}
+
+/** The rows disagreementFigures reads — the SAME availability state for the
+ *  scores and the tension spread (defect 2): both come from the upgrade
+ *  response when one was fetched, the slim row otherwise. */
+export interface DisagreementRowInput {
+  symbol: string;
+  scores: ReadonlyArray<{ score?: number | null }>;
+  /** The per-symbol council spread (upgrade's own field when fetched). */
+  tensionSpread: number | null;
+}
+
+export interface DisagreementFigure {
+  symbol: string;
+  /** max − min over the observed framework scores; null when fewer than
+   *  two were observed (a suppressed arena yields null, never 0). */
+  spread: number | null;
+  /** How many framework scores were observed (0 when suppressed). */
+  frameworks: number;
+}
+
+/**
+ * BOTH disagreement figures from ONE computation over ONE availability
+ * state per row (defect 2, founder fix queue 2027-01-01): the per-stock
+ * max − min framework spread AND the average tension. The pre-fix panel
+ * printed "75 pts · 20 frameworks" (spreads from the UPGRADED scores)
+ * directly beside "No observed verdict spread" (the average read the slim
+ * row's seed-null tensionSpread) — a C20 contradiction on one surface.
+ */
+export function disagreementFigures(rows: readonly DisagreementRowInput[]): {
+  figures: DisagreementFigure[];
+  avgTension: number | null;
+} {
+  const figures: DisagreementFigure[] = rows.map((r) => {
+    const nums = (r.scores ?? [])
+      .map((s) => (s == null ? undefined : s.score))
+      .filter((n): n is number => typeof n === 'number' && Number.isFinite(n));
+    return {
+      symbol: r.symbol,
+      spread: nums.length >= 2 ? maxMinSpread(nums) : null,
+      frameworks: nums.length,
+    };
+  });
+  const observed = rows.filter(
+    (r): r is DisagreementRowInput & { tensionSpread: number } =>
+      typeof r.tensionSpread === 'number',
+  );
+  const avgTension =
+    observed.length === 0
+      ? null
+      : Math.round(observed.reduce((s, r) => s + r.tensionSpread, 0) / observed.length);
+  return { figures, avgTension };
 }

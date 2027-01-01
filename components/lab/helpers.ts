@@ -173,15 +173,41 @@ function normalizeHistory(raw: any): HistoryPoint[] {
   return out;
 }
 
-export async function fetchHistoryPoints(symbol: string, tf: string): Promise<HistoryPoint[]> {
+/** Defect 3 (founder fix queue 2027-01-01, the #746 pattern): a stalled
+ *  /api/history request is never an eternal "Analyzing historical price
+ *  series…" — past this deadline the fetch aborts and the caller renders
+ *  its explicit unavailable state. 12 s covers the route's own worst
+ *  legitimate path (a 9 s Yahoo/CoinGecko transport timeout plus
+ *  overhead), so a merely slow answer still lands. */
+export const HISTORY_LOAD_DEADLINE_MS = 12_000;
+
+export async function fetchHistoryPoints(
+  symbol: string,
+  tf: string,
+  outerSignal?: AbortSignal,
+): Promise<HistoryPoint[]> {
+  // The fetch is BOUNDED: a request that never settles (stalled connection,
+  // held proxy) would otherwise leave the loading state as the permanent
+  // terminal state. The deadline aborts it into the empty result the
+  // callers already render as their honest unavailable state; an outer
+  // abort (the caller's cleanup) propagates through the same controller.
+  const bounded = new AbortController();
+  const onAbort = () => bounded.abort();
+  outerSignal?.addEventListener('abort', onAbort, { once: true });
+  const deadline = setTimeout(() => bounded.abort(), HISTORY_LOAD_DEADLINE_MS);
   try {
     const u = '/api/history?symbol=' + encodeURIComponent(symbol) + '&tf=' + encodeURIComponent(tf);
-    const res = await fetch(u);
+    const res = await fetch(u, { signal: bounded.signal });
     if (!res.ok) return [];
     const raw = await res.json();
     return normalizeHistory(raw);
   } catch {
+    // Deadline, outer abort or transport failure: no partial data — the
+    // empty result renders the callers' explicit unavailable state.
     return [];
+  } finally {
+    clearTimeout(deadline);
+    outerSignal?.removeEventListener('abort', onAbort);
   }
 }
 

@@ -13,6 +13,10 @@
  *
  * and explicitly NOT the prototype's `qty × LTP × |%change|` path
  * (10 × 2461 × 1.26% = −₹310.09 — the number the PDF forbids).
+ *
+ * Display convention (founder fix queue 2027-01-01): the rupees part of
+ * every formatted amount carries Indian digit grouping (en-IN, 2-2-3) —
+ * "₹25,189.00", never "₹25189.00".
  */
 
 export function isUsablePrice(p: number | null | undefined): p is number {
@@ -69,26 +73,43 @@ export function dailyPnl(input: DailyPnlInput): DailyPnlResult {
   return { paise: result, display: formatSignedINR(result), priced: true };
 }
 
-/** Signed ₹ display from integer paise (proper minus sign, 2 decimal places). */
+/**
+ * Indian digit grouping for the rupees part — en-IN, 2-2-3 (25,189 /
+ * 2,46,123 / 12,34,56,789), the house convention (helpers.ts
+ * formatCurrency and the LTP/price cells use toLocaleString('en-IN');
+ * lib/priceChartContract.ts groupFixed implements the same ladder
+ * deterministically). Computed arithmetically, no Intl — render paths stay
+ * locale-independent (Rule 18).
+ */
+function groupIndianRupees(whole: string): string {
+  if (whole.length <= 3) return whole;
+  const head = whole.slice(0, -3);
+  const tail = whole.slice(-3);
+  return head.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + "," + tail;
+}
+
+/** Signed ₹ display from integer paise (proper minus sign, 2 decimal
+ *  places, Indian digit grouping on the rupees part). */
 export function formatSignedINR(paise: number): string {
-  const body = Math.abs(paise) / 100;
-  const s = `₹${body.toFixed(2)}`;
+  const [whole, frac] = (Math.abs(paise) / 100).toFixed(2).split(".");
+  const s = `₹${groupIndianRupees(whole!)}.${frac}`;
   if (paise < 0) return `−${s}`;
   if (paise > 0) return `+${s}`;
   return "₹0.00";
 }
 
-/** Unsigned ₹ display from integer paise, with optional digit count. */
+/** Unsigned ₹ display from integer paise, with optional digit count and
+ *  Indian digit grouping on the rupees part. */
 export function formatINR(paise: number, digits: 0 | 1 | 2 = 2): string {
   const abs = Math.abs(paise);
   const rupees = Math.floor(abs / 100);
   const rem = abs % 100;
   let s: string;
-  if (digits === 0) s = `${Math.round(abs / 100)}`;
+  if (digits === 0) s = groupIndianRupees(String(Math.round(abs / 100)));
   else if (digits === 1) {
     const tenths = Math.round(rem / 10);
-    s = tenths === 0 ? `${rupees}` : `${rupees}.${tenths}`;
-  } else s = `${rupees}.${rem.toString().padStart(2, "0")}`;
+    s = tenths === 0 ? groupIndianRupees(String(rupees)) : `${groupIndianRupees(String(rupees))}.${tenths}`;
+  } else s = `${groupIndianRupees(String(rupees))}.${rem.toString().padStart(2, "0")}`;
   return `${paise < 0 ? "−" : ""}₹${s}`;
 }
 

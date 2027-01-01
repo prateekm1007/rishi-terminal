@@ -1,0 +1,35 @@
+# Production before-state — live probe, 2027-01-01 ~12:20Z (SHA 2705eb9e, host aws-ecs)
+
+Defect A — instrument search misses indices (GET /api/search on the production origin):
+
+  q=NIFTY       -> {"results":[]}
+  q=SENSEX      -> {"results":[]}
+  q=NIFTY50     -> {"results":[]}
+  q=BANK NIFTY  -> {"results":[]}
+  q=TCS         -> TCS (stock, /stock/TCS)            -- equities ARE searchable
+  q=BTC         -> BTC (crypto, /crypto/BTC)
+  q=USDINR      -> USDINR (forex, /forex/USDINR)
+  q=GOLD        -> GOLD (commodity, /commodities/GOLD)
+
+  The homepage rendered NIFTY 50 quotes in the same viewport (the live Chromium
+  audit's finding): the search universe derived from five registries contained
+  no index rows — data/indexes.ts sat outside the route's CANDIDATES set and
+  the Category union had no "index" member.
+
+Defect B — prompt chips do not replace the composer text (homepage, live click path):
+
+  1. Typed "my custom typed question" into the Today hero composer.
+  2. Clicked the "Explain: NIFTY 50 ▼ 0.08%" prompt chip.
+  3. The hero composer STILL showed "my custom typed question" (unchanged);
+     the chip question appeared only in the shell's Ask sheet that opened
+     over it. The sheet's own key-remount replaces on later chip clicks —
+     the defect is the composer the user typed into (components/dashboard/p1/
+     TodayAskBar.tsx:51 called requestAsk(chip.question) directly, bypassing
+     the component's controlled input state).
+
+Root causes and fix outline recorded in test/searchIndices.todayv8.test.ts and
+test/todayAskChips.replace.test.ts headers; red.txt = both suites failing on
+the pre-fix code (7 failed / 5 passed), green.txt = the targeted battery green
+(7 files, 52 tests) plus `npx tsc --noEmit` exit 0 and the eslint ratchet at
+198 warnings against the 217 baseline. Full vitest battery, production build,
+Playwright smoke and axe run in CI on the pushed head.

@@ -1,11 +1,14 @@
-// lib/today/localStore.ts — today-v7-unified-intelligence.
+// lib/today/localStore.ts — today-v8-integrated-today storage contract.
 //
 // The page's OWN browser-local state — never shared with another desk:
-//   - rishi_follow                  followed story keys (a JSON array)
-//   - rishi_today_decision_views    the decision journal (a JSON array of
-//                                   records, capped by the caller)
-//   - rishi_today_note              the daily note (a RAW string, as the
-//                                   prototype stored it)
+//   - rishi_follow                     followed story keys (a JSON array)
+//   - rishi_today_v6_decision_views    the decision journal (the prototype's
+//                                      v6 key; an entry under the interim
+//                                      rishi_today_decision_views key is
+//                                      adopted once — directive §5)
+//   - rishi_today_note                 the retired freeform note — read once
+//                                      to migrate into the shared desk note,
+//                                      never written again
 // Everything here is PURE over the raw string a Storage returns; the
 // Storage is touched only in effects and handlers (hydration-safe). The
 // UI labels every one of these "Saved in this browser".
@@ -15,8 +18,13 @@ import { storyKey } from "./story";
 export { storyKey };
 
 export const FOLLOW_STORAGE_NAME = "rishi_follow";
-export const VIEWS_STORAGE_NAME = "rishi_today_decision_views";
-export const DAILY_NOTE_STORAGE_NAME = "rishi_today_note";
+// today-v8-integrated-today (directive §5): the journal's canonical key is
+// the prototype's v6 key; an entry under the interim key is adopted once.
+export const VIEWS_STORAGE_NAME = "rishi_today_v6_decision_views";
+export const LEGACY_VIEWS_STORAGE_NAME = "rishi_today_decision_views";
+/** The retired Today-only freeform note — read once to migrate into the
+ *  shared desk note (rishi_pulse_note_v3), never written again. */
+export const LEGACY_NOTE_STORAGE_NAME = "rishi_today_note";
 
 /** The journal keeps at most this many views (the prototype's cap). */
 export const MAX_VIEWS = 12;
@@ -69,7 +77,3 @@ export function writeViews(views: readonly DecisionView[]): string {
   return JSON.stringify(views);
 }
 
-/** The daily note is a raw string — no JSON wrapper. */
-export function readDailyNote(raw: string | null): string {
-  return raw ?? "";
-}

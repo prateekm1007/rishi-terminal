@@ -54,6 +54,7 @@ import DashboardClient from '@/components/dashboard/DashboardClient';
 import { NamespaceProvider } from '@/components/shared/NamespaceProvider';
 import { dashboard, dashboard2, today } from '@/messages/en.json'; // v88: + today — the page's titled sections (Today hierarchy)
 import '@/app/today-v7.css'; // today-v7-unified-intelligence: the v7 edition's stylesheet, scoped to the page root (.rt-root)
+import '@/app/today-v8.css'; // today-v8-integrated-today: the v8 additions (command bar, rail cards), scoped the same way
 
 // X4 (Round 11): this page's dictionary namespaces are imported on the
 // server and handed to the client tree via <NamespaceProvider> — they ride

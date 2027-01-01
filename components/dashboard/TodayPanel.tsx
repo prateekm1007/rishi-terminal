@@ -57,7 +57,18 @@ import { TodayInteractionsLazy } from '@/components/today/TodayInteractionsLazy'
 import { OpeningSpread, ReadingRoute, TodayGlance } from '@/components/today/TodayHero';
 import { CheckedRow, DeskHandoff, DeskNewsFilter, HeadlinesChecked, LeadStory, SequenceTimeline, Stories, TransmissionExplorer, TransmissionPath, TimelineCell } from '@/components/today/TodayStream';
 import { DerivedRatios, LeadersLaggards, MoneyPrices, MoverMap, RailHead, WhatRemainsUnknown } from '@/components/today/NumbersRail';
-import { DailyNote, DecisionJournal, HowToRead, PortfolioLabLink, ScenarioLab } from '@/components/today/TodayStudio';
+import { DecisionJournal, HowToRead, PortfolioLabLink, ScenarioLab } from '@/components/today/TodayStudio';
+import { ConvictionCard, DigitalAssets, WiderMarket } from '@/components/today/NumbersRail';
+import { TodayCommandBar } from '@/components/today/TodayCommandBar';
+
+/** today-v8-integrated-today: the edition's standing Ask prompts (directive
+ *  §3.C). Each REPLACES the composer text; the reader submits it. */
+const ASK_PROMPTS = [
+  { label: 'Explain the index divergence', question: 'Why is the Nifty quiet while selected stocks are moving so much?' },
+  { label: 'Stress-test crude', question: 'What could a sustained rise in crude mean for India, and what evidence is missing?' },
+  { label: 'Check news against the tape', question: 'Compare the latest market news with the observed price action. Separate confirmation from coincidence.' },
+  { label: 'Stress-test my book', question: 'Stress-test my saved portfolio using only observed prices and clearly labelled assumptions.' },
+] as const;
 
 /** v88: the identity's ONE disclosure — the sources and observation stamps
  *  behind the observed values, each named once (the retired strip repeated a
@@ -139,6 +150,12 @@ export function TodayPanel({
   // empty-SOD dashed box keyed off it; the flag's meaning is identical,
   // the leaked UI it once drove is what the pin guards against).
   const sessionKey = marketOpen && !movers.stale ? 'today.sessionLive' : 'today.sessionLastCompleted';
+  // today-v8-integrated-today: the explicit session + data state the v8
+  // dateline carries (open / closed, and whether the movers are this
+  // session's or the last completed one).
+  const sessionState = marketOpen
+    ? (movers.stale ? 'NSE session open · stock activity below is the last completed session’s' : 'NSE session open · quotes are delayed')
+    : (movers.stale ? 'NSE session closed · showing the last completed session' : 'NSE session closed · today’s completed session');
   void indices;
   void indexStripFallback;
 
@@ -309,9 +326,6 @@ export function TodayPanel({
       {/* 1 · Market Pulse desks */}
       <TodayDeskStrip />
 
-      {/* 2 · My Brief — pins and note shared with Market Pulse */}
-      <TodayBriefDrawer />
-
       {/* 3 · the ONE identity block: h1, the as-of line, the computed lead, Ask, the tape at a glance */}
       <header data-today-identity className="today-identity rt-identity">
         <TodayMastheadTools />
@@ -324,6 +338,10 @@ export function TodayPanel({
           sources={disclosure.sources}
           observed={disclosure.observed}
         />
+        <p className="rt-session-state" data-today-session-state={marketOpen ? 'open' : 'closed'} data-movers-stale={movers.stale ? 'true' : 'false'}>
+          {sessionState}
+        </p>
+        <TodayCommandBar screenedCount={universeCount} />
         <div className="hero-split">
           <div className="hero-copy">
             <h2 className="rt-lead" data-today-lead>
@@ -334,7 +352,7 @@ export function TodayPanel({
             </p>
             {/* v8.7 §01: the command bar sits under the lead — date, then
                 the way to ask about it. */}
-            <TodayAskBar chips={askChips} />
+            <TodayAskBar chips={askChips} prompts={ASK_PROMPTS} />
             <div className="home-hero-actions rt-ctas">
               <Link href="/lab?tab=compare" className="home-btn-secondary">Compare Stocks</Link>
               <Link href="/stocks" className="home-btn-primary">Screen {universeCount} Stocks</Link>
@@ -343,6 +361,9 @@ export function TodayPanel({
           <TodayGlance edition={edition} />
         </div>
       </header>
+
+      {/* 2 · My Brief — pins and note shared with Market Pulse */}
+      <TodayBriefDrawer />
 
       {/* 4 · the reading route + Skim / Deep */}
       <ReadingRoute />
@@ -388,11 +409,28 @@ export function TodayPanel({
 
         <aside aria-label="Live market numbers" className="market-column" id="market-rail">
           <RailHead stale={movers.stale} />
+          {/* 1 · Your book — the reader's saved holdings (never a sample); the empty state links to the Lab */}
+          <section className="rail-card rt-book" data-today-section="your-book" aria-labelledby="today-heading-your-book">
+            <TodayHeading id="today-heading-your-book" title="today.yourBook" purpose="today.yourBookPurpose" />
+            <div className="rail-card-head">
+              <span className="eyebrow">YOUR PORTFOLIO LAB</span>
+              <Link className="jump-link" href="/lab">Open Lab →</Link>
+            </div>
+            <TodayLabCardLazy initialPrices={initialPrices} />
+          </section>
           <HomeMarketCards initialPrices={initialPrices}>
-            {/* Benchmarks (the three index cards above) keep one LEVEL per index; the map and tables below print moves only. */}
-            <MoverMap gainers={snap?.gainers ?? []} losers={snap?.losers ?? []} label={railLabel} />
+            {/* 2–4 · India benchmarks, Market Mood, US Treasury yield curve (the three cards above) */}
+            {/* 5 · leaders & laggards, then 6 · the selected-stock spread (moves only; one LEVEL per index above) */}
             <LeadersLaggards gainers={snap?.gainers ?? []} losers={snap?.losers ?? []} label={railLabel} />
+            <MoverMap gainers={snap?.gainers ?? []} losers={snap?.losers ?? []} label={railLabel} />
 
+            {/* 7 · the conviction gate (readiness, never a ranked list before five) */}
+            <ConvictionCard verdicts={verdicts} />
+
+            {/* 8 · wider market: broad movers, coverage, price-band caution */}
+            <WiderMarket rows={snap?.movers ?? []} observed={snap?.moversUniverseObserved ?? null} screened={universeCount} label={railLabel} />
+
+            {/* 9 · most traded / Stock of the Day + the movers panel */}
             <section className="rail-card wide-card" data-today-section="important-moves" data-p1-movers aria-labelledby="today-heading-important-moves">
               <div className="rail-card-head">
                 <div>
@@ -404,7 +442,7 @@ export function TodayPanel({
               <MoversPanel movers={movers} screenedUniverse={universeCount} />
               {pick && snap?.pick ? (
                 <div data-today-sod-row className="bento-card">
-                  <span style={{ color: "var(--text-secondary)" }}>Stock of the Day: </span>
+                  <span style={{ color: "var(--text-secondary)" }}>Most traded by value · Stock of the Day: </span>
                   {pick.href ? (
                     <Link href={pick.href} data-today-sod style={{ color: "var(--accent)", fontWeight: 600 }}>
                       {pick.symbol}
@@ -435,6 +473,7 @@ export function TodayPanel({
               ) : null}
             </section>
 
+            {/* 10 · world & real assets */}
             <section className="rail-card world-card" aria-label="World and real assets">
               <div className="rail-card-head">
                 <div>
@@ -449,6 +488,10 @@ export function TodayPanel({
               <p className="rail-source-note">Each print keeps its own source and observation time. Older observations are explicitly not presented as live.</p>
             </section>
 
+            {/* 11 · digital assets (24/7; day change only when supplied) */}
+            <DigitalAssets prices={initialPrices} />
+
+            {/* 12 · currency and rates, 13 · what remains unknown */}
             <MoneyPrices usdInr={{ value: usdInrFace.value, move: usdInrMove, attribution: usdInrFace.attribution }} />
 
             <WhatRemainsUnknown rows={unknowns} triggers={triggers} breadthLoaded={false} />
@@ -469,15 +512,11 @@ export function TodayPanel({
         <div className="g2">
           <div>
             {/* v8.7.1 blueprint P0: the Lab figures on Today are locked to the user's
-                SAVED holdings — never a hypothetical or a sample book. */}
-            <section data-today-section="your-book" aria-labelledby="today-heading-your-book">
-              <TodayHeading id="today-heading-your-book" title="today.yourBook" purpose="today.yourBookPurpose" />
-              <TodayLabCardLazy initialPrices={initialPrices} />
-            </section>
-            <p className="mute rt-small">Value, holding-period return and today&rsquo;s profit or loss appear once you save holdings. A sample book is never substituted.</p>
+                SAVED holdings — never a hypothetical or a sample book. The book
+                itself now opens the numbers rail (today-v8-integrated-today). */}
+            <p className="mute rt-small">Your book opens the numbers rail on this page. Value, holding-period return and today&rsquo;s profit or loss appear once you save holdings; a sample book is never substituted. The desk note lives in My Brief and is shared with Market Pulse.</p>
             <PortfolioLabLink />
           </div>
-          <DailyNote />
         </div>
         <div data-today-tracking-footer style={{ color: "var(--text-muted)", fontSize: 12 }}>
           Forward-return tracking:{" "}

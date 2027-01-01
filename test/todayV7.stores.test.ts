@@ -4,8 +4,9 @@
  * My Brief shares its storage keys and JSON shapes with Market Pulse
  * (rishi_pulse_pins_v3 / rishi_pulse_note_v3 / rishi_pulse_depth_v3) so a pin
  * made on Today is waiting on the Pulse desk. The decision journal, the
- * followed stories and the daily note are browser-local only and live under
- * the page's own keys (rishi_today_* / rishi_follow).
+ * followed stories and the decision journal are browser-local only and live
+ * under the page's own keys (rishi_today_v6_decision_views / rishi_follow);
+ * the legacy daily note migrates once into the shared desk note.
  *
  * Fail-first at origin/main 4fa4bc54: lib/today/briefStore.ts and
  * lib/today/localStore.ts do not exist.
@@ -27,7 +28,8 @@ import {
 } from "@/lib/today/briefStore";
 import {
   FOLLOW_STORAGE_NAME,
-  DAILY_NOTE_STORAGE_NAME,
+  LEGACY_NOTE_STORAGE_NAME,
+  LEGACY_VIEWS_STORAGE_NAME,
   VIEWS_STORAGE_NAME,
   readFollows,
   readViews,
@@ -84,8 +86,12 @@ describe("briefStore — the Market Pulse shared contract", () => {
 describe("localStore — browser-local only, under the page's own keys", () => {
   it("the keys are the prototype's", () => {
     expect(FOLLOW_STORAGE_NAME).toBe("rishi_follow");
-    expect(VIEWS_STORAGE_NAME).toBe("rishi_today_decision_views");
-    expect(DAILY_NOTE_STORAGE_NAME).toBe("rishi_today_note");
+    // today-v8-integrated-today (directive §5): the journal's canonical key is
+    // the prototype's v6 key; the interim v7 key and the legacy daily note are
+    // read once for migration and never written again.
+    expect(VIEWS_STORAGE_NAME).toBe("rishi_today_v6_decision_views");
+    expect(LEGACY_VIEWS_STORAGE_NAME).toBe("rishi_today_decision_views");
+    expect(LEGACY_NOTE_STORAGE_NAME).toBe("rishi_today_note");
   });
 
   it("follows are a JSON array of story keys; views a JSON array of records", () => {

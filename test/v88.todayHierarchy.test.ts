@@ -201,7 +201,9 @@ describe("v88 — titled sections in spec order, the Economist Lens anchored low
   // sequence places the news stream BEFORE the numbers rail and "Your book" in the
   // bottom workspace. The order below is the v7 DOM order of the same seven titled
   // sections — each still renders exactly once, as an h2, in this order.
-  const ORDER = ["News drivers", "India Benchmarks", "Market Mood", "US Treasury Yield Curve", "Important moves", "Economist Lens", "Your book"];
+  // today-v8-integrated-today (directive §3.F): "Your book" opens the numbers
+  // rail, so it now follows the news stream and precedes the benchmarks.
+  const ORDER = ["News drivers", "Your book", "India Benchmarks", "Market Mood", "US Treasury Yield Curve", "Important moves", "Economist Lens"];
 
   it("every section heading renders as an h2 in the spec order", () => {
     const html = renderToday();

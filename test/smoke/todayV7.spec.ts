@@ -73,7 +73,7 @@ for (const [width, height] of [
   }
 }
 
-test("today-v7 interactions: Skim/Deep, frames (mouse + arrows), paths, desk filter, My Brief shared keys, journal, daily note, honest empty states", async ({ page }) => {
+test("today-v7 interactions: Skim/Deep, frames (mouse + arrows), paths, desk filter, My Brief shared keys, journal, the shared (not daily) note, honest empty states", async ({ page }) => {
   await open(page, "emerald-light");
   const root = page.locator("[data-today-panel]");
 
@@ -145,7 +145,8 @@ test("today-v7 interactions: Skim/Deep, frames (mouse + arrows), paths, desk fil
   await page.locator("#saveView").click();
   await expect(page.locator("#savedViewsList .saved-view")).toHaveCount(1);
   await expect(page.locator("#savedViewsList")).toContainText("70%");
-  const views = await page.evaluate(() => localStorage.getItem("rishi_today_decision_views"));
+  // today-v8-integrated-today (directive §5): the journal's canonical key
+  const views = await page.evaluate(() => localStorage.getItem("rishi_today_v6_decision_views"));
   expect(views).toContain('"probability":70');
   await page.locator("#saveView").click(); // a thesis still present saves a second view
   await page.locator("#clearViewForm").click();
@@ -153,10 +154,10 @@ test("today-v7 interactions: Skim/Deep, frames (mouse + arrows), paths, desk fil
   await expect(page.locator("#viewStatus")).toContainText("Write a thesis before saving");
   await expect(page.locator("#savedViewsList .saved-view")).toHaveCount(2);
 
-  // the daily note
-  await page.locator("#j").fill("Do nothing today; revisit after the close");
-  await page.locator("#save").click();
-  await expect(page.locator("#msg")).toHaveText("Saved in this browser.");
+  // today-v8-integrated-today (directive §5): the Today-only daily note is
+  // retired — the ONE desk note is the shared one in My Brief (asserted above)
+  await expect(page.locator("#j")).toHaveCount(0);
+  await expect(page.locator("[data-today-desk-note]")).toHaveCount(1);
 
   // honest empty states when the local server has no data to observe
   const withheld = root.locator("[data-scenario-withheld]");

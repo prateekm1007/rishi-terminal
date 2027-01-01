@@ -12,6 +12,7 @@
 // and inside handlers, never during render.
 
 import { useEffect } from "react";
+import { viewsRawWithFallback } from "@/lib/today/v8";
 import {
   DEPTH_STORAGE_NAME,
   NOTE_STORAGE_NAME,
@@ -26,14 +27,13 @@ import {
   writeDepth,
   writeNote,
   writePins,
-  type Depth,
-} from "@/lib/today/briefStore";
+  type Depth, mergedNoteRaw } from "@/lib/today/briefStore";
 import {
   FOLLOW_STORAGE_NAME,
-  DAILY_NOTE_STORAGE_NAME,
+  LEGACY_NOTE_STORAGE_NAME,
   VIEWS_STORAGE_NAME,
+  LEGACY_VIEWS_STORAGE_NAME,
   appendView,
-  readDailyNote,
   readFollows,
   readViews,
   toggleFollow,
@@ -49,6 +49,10 @@ export function TodayInteractions() {
   useEffect(() => {
     const root = document.querySelector<HTMLElement>("[data-today-panel]");
     if (!root) return;
+    // the island's mount marker (the smoke suite waits on it — the SSR markup
+    // already carries the default states, so this is the one honest signal
+    // that the controls are wired)
+    root.setAttribute("data-today-interactions", "ready");
     const store = (): Storage | null => {
       try {
         return window.localStorage;
@@ -149,6 +153,16 @@ export function TodayInteractions() {
 
     const note = root.querySelector<HTMLTextAreaElement>("[data-today-desk-note]");
     if (note) {
+      // the one-time legacy-note migration (shared note wins; legacy text is
+      // adopted only into an empty shared note, then the legacy key is retired)
+      const migrated = mergedNoteRaw(get(NOTE_STORAGE_NAME), get(LEGACY_NOTE_STORAGE_NAME));
+      if (migrated !== null && set(NOTE_STORAGE_NAME, migrated)) {
+        try {
+          store()?.removeItem(LEGACY_NOTE_STORAGE_NAME);
+        } catch {
+          // the legacy key stays; the shared note already holds the text
+        }
+      }
       note.value = readNote(get(NOTE_STORAGE_NAME));
       note.addEventListener("input", () => {
         const ok = set(NOTE_STORAGE_NAME, writeNote(note.value));
@@ -283,12 +297,10 @@ export function TodayInteractions() {
         viewsOut.append(wrap);
       }
     };
-    let views = readViews(get(VIEWS_STORAGE_NAME));
+    // the v8 key contract: canonical key first, the interim key adopted once
+    let views = readViews(viewsRawWithFallback(get(VIEWS_STORAGE_NAME), get(LEGACY_VIEWS_STORAGE_NAME)));
+    if (views.length > 0 && get(VIEWS_STORAGE_NAME) === null) set(VIEWS_STORAGE_NAME, writeViews(views));
     drawViews(views);
-
-    /* ── the daily note (browser-local) ──────────────────────────────── */
-    const daily = root.querySelector<HTMLTextAreaElement>("[data-daily-note]");
-    if (daily) daily.value = readDailyNote(get(DAILY_NOTE_STORAGE_NAME));
 
     /* ── one delegated listener for every control ────────────────────── */
     const handlers: ReadonlyArray<readonly [string, (node: HTMLElement) => void]> = [
@@ -369,13 +381,7 @@ export function TodayInteractions() {
           setStatus("viewStatus", "Fields cleared. Nothing was deleted from saved views.");
         },
       ],
-      [
-        "[data-daily-save]",
-        () => {
-          const ok = set(DAILY_NOTE_STORAGE_NAME, daily?.value ?? "");
-          setStatus("msg", ok ? "Saved in this browser." : "Could not save here.");
-        },
-      ],
+
     ];
     const onClick = (e: Event): void => {
       const target = e.target instanceof Element ? e.target : null;

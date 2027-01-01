@@ -77,7 +77,8 @@ describe('The Ask bar hands the question to the shell’s ONE Ask Rishi sheet', 
 
   it('TodayPanel passes only observed values into the chips and renders the bar in the hero', () => {
     const panel = read('components/dashboard/TodayPanel.tsx');
-    expect(panel).toMatch(/<TodayAskBar chips=\{askChips\} \/>/);
+    // today-v8-integrated-today: the bar also carries the edition's standing prompts
+    expect(panel).toMatch(/<TodayAskBar chips=\{askChips\} prompts=\{ASK_PROMPTS\} \/>/);
     expect(panel).toMatch(/usdInr\.value !== "—" \? usdInr\.value : null/);
     expect(panel).toMatch(/pick && pick\.symbol && !movers\.stale \? \{ symbol: pick\.symbol, changePct: movers\.snapshot\?\.pick\?\.changePct \?\? null \} : null/);
     // A stale snapshot loses every "today" claim — the hero's static copy included (P0 render rule).
@@ -128,17 +129,19 @@ describe('Today "Your Portfolio Lab" card — figures locked to the saved book v
     expect(summarizeLab({ holdings: [], prices: {} })).toMatchObject({ holdingsCount: 0, pricedCount: 0, valuePaise: null, dailyPnlPaise: null, topHolding: null });
   });
 
-  it('TodayPanel renders the card in the bottom workspace, and the card reads the same storage key as the Lab', () => {
+  it('TodayPanel renders the card at the head of the numbers rail, and the card reads the same storage key as the Lab', () => {
     // Loaded on demand (bundle ratchet E6-02): the card is not in the first-load JS; the placeholder reserves its height.
     // v88 (founder order 2026-12-30): the card sat in its own titled section ("Your book") directly above the index cards.
-    // today-v7-unified-intelligence (owner directive 2027-01-01): the v7 edition places "Your book" in the bottom
-    // workspace ("Your book and your decision"), AFTER the news stream and the numbers rail — the order assertion
-    // follows the new reading sequence; the titled-section adjacency and every storage assertion are unchanged.
+    // today-v7-unified-intelligence (owner directive 2027-01-01): the v7 edition placed "Your book" in the bottom
+    // workspace. today-v8-integrated-telligence (founder directive 2027-01-01 §3.F): "Your book" now OPENS the
+    // numbers rail, ahead of the benchmark cards; every storage assertion is unchanged.
     const panel = read('components/dashboard/TodayPanel.tsx');
     const labAt = panel.indexOf('<TodayLabCardLazy initialPrices={initialPrices} />');
     expect(labAt).toBeGreaterThan(-1); // positive control: the lazy mount survives
-    expect(panel.indexOf('<HomeMarketCards')).toBeLessThan(labAt); // the book now follows the numbers rail
-    expect(panel.indexOf('className="bottom-workspace"')).toBeLessThan(labAt); // ... inside the bottom workspace
+    const railAt = panel.indexOf('id="market-rail"');
+    expect(railAt).toBeGreaterThan(-1);
+    expect(railAt).toBeLessThan(labAt); // the book opens the rail ...
+    expect(labAt).toBeLessThan(panel.indexOf('<HomeMarketCards')); // ... ahead of the benchmark cards
     expect(labAt).toBeLessThan(panel.indexOf('data-today-tracking-footer'));
     expect(panel).toMatch(/<section[^>]*aria-labelledby="today-heading-your-book"[^>]*>\s*<TodayHeading[^>]*title="today\.yourBook"/);
     const lazy = read('components/dashboard/p1/TodayLabCardLazy.tsx');

@@ -56,12 +56,17 @@ export function PinButton({ id, label }: { id: string; label: string }) {
   );
 }
 
-export function TodayMastheadTools() {
+export function TodayMastheadTools({ briefReady = false }: { briefReady?: boolean }) {
   return (
     <div className="masthead-right rt-masthead-tools" data-today-masthead-tools>
       <button type="button" className="util-btn" id="jumpDesks" data-today-jump-desks title="Jump to a Market Pulse desk">
         Jump <span className="kbd-hint" aria-hidden="true">⌘J</span>
       </button>
+      {briefReady ? (
+        <button type="button" className="util-btn" data-copy-brief="masthead" title="Copy the computed 4-line morning brief">
+          Copy brief
+        </button>
+      ) : null}
       <button type="button" className="util-btn accent-btn" id="openSixtyBrief" data-today-sixty>
         60-Sec Brief
       </button>

@@ -49,7 +49,7 @@ import { HomeNewsBento } from '@/components/dashboard/HomeNewsBento';
 import { ageLabel } from '@/components/dashboard/HomeNewsBento';
 import { EMPTY_HOME_NEWS_BUNDLE, type HomeNewsBentoData } from '@/lib/news/homeBento';
 import { buildEdition, buildOpeningSpread, moveOf, selectedSpread, signedPct, stampOf } from '@/lib/today/edition';
-import { EDITION_LABEL, buildYouCallItCards, goldSilverRatio, type YciSeed } from '@/lib/today/v9';
+import { buildYouCallItCards, goldSilverRatio, type YciSeed } from '@/lib/today/v9';
 import { crossPrints, largestPrint, selectedStockOf, tapeQuote } from '@/lib/today/faces';
 import { buildLeadStory, buildStories, instrumentVocab, tapeCheckFor, type FeedItem, type TapeCheck } from '@/lib/today/story';
 import { derivedRatios, pageTriggers, unknownRows, type Priced } from '@/lib/today/numbers';
@@ -59,6 +59,8 @@ import { OpeningSpread, ReadingRoute, TodayGlance } from '@/components/today/Tod
 import { CheckedRow, DeskHandoff, DeskNewsFilter, HeadlinesChecked, LeadStory, SequenceTimeline, Stories, TransmissionExplorer, TransmissionPath, TimelineCell } from '@/components/today/TodayStream';
 import { DerivedRatios, LeadersLaggards, MoneyPrices, MoverMap, RailHead, WhatRemainsUnknown } from '@/components/today/NumbersRail';
 import { DecisionJournal, HowToRead, PortfolioLabLink, ScenarioLab } from '@/components/today/TodayStudio';
+import { ContinuityStrip, ExpectationsTable, FinishLine } from '@/components/today/TodayV9';
+import { EDITION_LABEL, buildExpectations, finishCheckpoints, microSpread, microZero, morningBriefLines } from '@/lib/today/v9';
 import { ConvictionCard, DigitalAssets, WiderMarket } from '@/components/today/NumbersRail';
 import { TodayCommandBar } from '@/components/today/TodayCommandBar';
 
@@ -395,18 +397,37 @@ export function TodayPanel({
   const railLabel = movers.labelText;
   const usdInrFace = tickerRowFace(prices?.['USD/INR'] ?? null, { usd: false });
 
+  /* ── today-v9-editorial-intelligence (additive follow-up on the v9-delta
+   * lane): the modules #775 did not carry — the expectations reframe, the
+   * hairline micro-diagrams, the reading-progress bar, the 4-line copy
+   * brief and the checkpoint finish line. Pure derivations over what THIS
+   * render already observed; each renders its honest empty state. */
+  const expectations = buildExpectations(stories);
+  const checkpoints = finishCheckpoints(
+    stories,
+    paths.map((p) => p.next),
+  );
+  const briefLines = morningBriefLines(edition.stats);
+  const briefReady = edition.stats.some((s) => s.observed);
+  const finishDate = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "long", year: "numeric" }).format(new Date());
+
   return (
     <section data-today-panel aria-label="Today" className="rt-root" data-depth="deep">
       {/* Skim / Deep is applied before first paint from the shared preference */}
       <script dangerouslySetInnerHTML={{ __html: DEPTH_BOOTSTRAP }} />
+      {/* v9: the hairline reading-progress indicator (fixed, aria-hidden —
+          decorative pacing only; the island drives its width on scroll). */}
+      <div aria-hidden="true" className="reading-progress" id="readingProgress" />
       <TodayInteractionsLazy />
 
       {/* 1 · Market Pulse desks */}
       <TodayDeskStrip />
 
       {/* 3 · the ONE identity block: h1, the as-of line, the computed lead, Ask, the tape at a glance */}
+      {/* 3 · the ONE identity block: h1, the as-of line, the computed lead, Ask, the tape at a glance.
+          today-v8-integrated-today: it precedes the My Brief drawer so the page's first heading is its h1. */}
       <header data-today-identity className="today-identity rt-identity">
-        <TodayMastheadTools />
+        <TodayMastheadTools briefReady={briefReady} />
         <TodayHeading level={1} id="today-title" title="today.title" />
         <TodayAsOf
           istDate={istDate}
@@ -443,20 +464,25 @@ export function TodayPanel({
       {/* 2 · My Brief — pins and note shared with Market Pulse */}
       <TodayBriefDrawer />
 
-      {/* today-v9 · Edition Continuity strip — the client island fills the
-          line from the SHARED briefStore keys (pins/note) at runtime. */}
-      <div className="continuity-strip" id="continuityStrip">
-        <span data-continuity-summary>Loading your reading state.</span>
-        <div className="continuity-actions">
-          <button type="button" data-continuity-brief>My Brief</button>
-        </div>
-      </div>
+      {/* 2b · v9: the edition state strip (directive §5.C) — the date, the
+          copy-morning-brief action, the reader's own counts (painted by
+          the island from the shared keys) and the quick jumps. The server
+          renders the honest zero-state sentence (never a "Loading"
+          placeholder). */}
+      <ContinuityStrip briefReady={briefReady} editionDate={finishDate} />
 
       {/* 4 · the reading route + Skim / Deep */}
       <ReadingRoute />
 
-      {/* 5 · the session in three observations */}
-      <OpeningSpread opening={opening} />
+      {/* 5 · the session in three observations (+ the v9 hairline micro-diagrams) */}
+      <OpeningSpread
+        opening={opening}
+        micro={{
+          centre: microZero(benchmark),
+          edges: microSpread(leader?.move ?? null, laggard?.move ?? null),
+          outside: microZero(largest ? largest.move : { pct: null, at: null }),
+        }}
+      />
 
       {/* 6 · the front grid: the news stream + the numbers rail */}
       <div className="front-grid">
@@ -480,16 +506,23 @@ export function TodayPanel({
 
           {/* today-v9 · You Call It — guess before you check; the reveal
               names each observed print at its own clock (dual-timestamp
-              reconciliation in lib/today/v9). No streaks, no prompts. */}
-          {yciCards.length > 0 && (
-            <section aria-labelledby="yciTitle" className="you-call-it" id="you-call-it">
-              <div className="yci-head">
-                <div>
-                  <span className="eyebrow">YOU CALL IT · GUESS BEFORE YOU CHECK</span>
-                  <h2 id="yciTitle">Where the headline and the tape disagreed.</h2>
-                </div>
-                <span className="yci-score" data-yci-score>{yciCheckedLabel}</span>
+              reconciliation in lib/today/v9). No streaks, no prompts.
+              The follow-up lane keeps the section mounted with its honest
+              empty note when no observed pair could anchor a check — the
+              page never pads a quiz on an unobserved number. */}
+          <section aria-labelledby="yciTitle" className="you-call-it" id="you-call-it">
+            <div className="yci-head">
+              <div>
+                <span className="eyebrow">YOU CALL IT · GUESS BEFORE YOU CHECK</span>
+                <h2 id="yciTitle">Where the headline and the tape disagreed.</h2>
               </div>
+              <span className="yci-score" data-yci-score>{yciCards.length > 0 ? yciCheckedLabel : "—"}</span>
+            </div>
+            {yciCards.length === 0 ? (
+              <p className="mute" data-yci-empty>
+                — No observed pair on this render could anchor a check. The page will not quiz on an unobserved number.
+              </p>
+            ) : (
               <div className="yci-grid">
                 {yciCards.map((card) => (
                   <article className="yci-card" data-yci={card.id} key={card.id}>
@@ -507,13 +540,20 @@ export function TodayPanel({
                   </article>
                 ))}
               </div>
-            </section>
-          )}
+            )}
+            <p className="yci-foot mute">Wrong options are quiz mechanics, not market claims. Each reveal cites the observation it was derived from, at its own clock.</p>
+          </section>
 
           <aside className="explain-note deep-only">
             <strong>A market price is a verdict on expectations, not just on the headline.</strong>
             <p>Strong news can arrive alongside a flat share price; weak news can coexist with a rising stock. The missing variable is often what investors already expected, plus margins, mix, timing and future cash flows. Without those inputs, the divergence is a question to investigate — not a causal conclusion.</p>
           </aside>
+
+          {/* v9 (follow-up): the expectations table — computed from the
+              stories this render verified against its own tape; renders
+              its honest empty state when no story carried one. The You Call
+              It section above (v9-delta) stays the lane's own. */}
+          <ExpectationsTable rows={expectations} />
 
           <Stories stories={stories} />
 
@@ -656,6 +696,15 @@ export function TodayPanel({
       <p className="mute rt-disclaimer">
         Each value keeps its own source, observation time and state; a missing observation is never zero or estimated. Educational research only; not investment advice.
       </p>
+
+      {/* 10 · v9: the finish line — the page ends and says what would make the
+          next edition worth opening. The brief lines ride a JSON script the
+          island reads at click time (the same embed pattern as the depth
+          bootstrap; nothing sensitive, no storage). */}
+      {briefReady ? (
+        <script dangerouslySetInnerHTML={{ __html: JSON.stringify(briefLines) }} id="todayBriefLines" type="application/json" />
+      ) : null}
+      <FinishLine checkpoints={checkpoints} editionDate={finishDate} briefReady={briefReady} />
     </section>
   );
 }

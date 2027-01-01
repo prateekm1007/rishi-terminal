@@ -12,6 +12,11 @@
 /** The edition footer reads exactly this (locked v9 audit fix). */
 export const EDITION_LABEL = "Rishi Today v9";
 
+/** The prototype tagline the finish line carries beside the edition label
+ *  (v9 production directive §1: the footer/version text reads "Rishi Today
+ *  v9 · Editorial intelligence & You-Call-It prototype", not v8). */
+export const PROTOTYPE_TAGLINE = "Editorial intelligence & You-Call-It prototype";
+
 /** The hedged expectations-table header (locked v9 audit fix): a share
  *  price sketches one plausible embedded expectation — never "the"
  *  expectation, never a causal claim. */
@@ -109,10 +114,14 @@ export function buildYouCallItCards(seeds: readonly YciSeed[]): YciCardView[] {
 }
 
 /** "2 / 3 checked" — a session count only. No streaks, no prompts, no
- *  persistence: the guess-before-reveal mechanic never gamifies. */
-export function yciScore(checked: readonly boolean[]): string {
+ *  persistence: the guess-before-reveal mechanic never gamifies. The
+ *  follow-up lane's optional second argument appends the verdict half
+ *  ("· 1 right") once the island tracks which guesses were correct. */
+export function yciScore(checked: readonly boolean[], right?: number): string {
   const done = checked.filter(Boolean).length;
-  return `${done} / ${checked.length} checked`;
+  const base = `${done} / ${checked.length} checked`;
+  if (right === undefined || !Number.isFinite(right)) return base;
+  return `${base} · ${Math.max(0, Math.min(right, done))} right`;
 }
 
 export interface GoldSilverRatio {
@@ -163,12 +172,150 @@ export function newsFilterView(filterKey: string, itemCount: number): { empty: b
  * The Edition Continuity strip line, built from the SHARED briefStore
  * state (pins + desk note, read in the client island over the raw
  * storage strings — this builder stays pure over already-read values).
+ * The v9 production directive §5.C: the counts cover pinned signals,
+ * followed stories AND saved theses — the optional `views` carries the
+ * saved-thesis count (omitted by callers that predate it; zero parts are
+ * never rendered as "0 x", the sentence simply omits them).
  */
-export function continuityLine(state: { pins: readonly string[]; noteSaved: boolean; followed: number }): string {
+export function continuityLine(state: { pins: readonly string[]; noteSaved: boolean; followed: number; views?: number }): string {
   const parts: string[] = [];
   if (state.pins.length > 0) parts.push(`${state.pins.length} pinned`);
   if (state.followed > 0) parts.push(`${state.followed} followed`);
+  if (state.views !== undefined && state.views > 0) parts.push(`${state.views} saved ${state.views === 1 ? "thesis" : "theses"}`);
   if (state.noteSaved) parts.push("desk note saved in this browser");
   if (parts.length === 0) return "Nothing pinned or followed yet — your brief starts empty.";
   return `Since you're here: ${parts.join(" · ")}.`;
+}
+
+/* ── today-v9-editorial-intelligence (follow-up lane on today-v9-delta):
+ * the prototype modules #775 did not carry — the hairline micro-diagram
+ * specs, the Mauboussin-style expectations rows, the 4-line copy brief
+ * and the finish-line checkpoints. Same purity contract as above: no
+ * clock, no storage, no I/O; every number arrives as an observation
+ * input and an unobserved input drops its module, never pads it. */
+
+import type { Story } from "./story";
+import type { ObservedMove } from "./edition";
+
+/* ── micro-diagrams (the opening spread's hairline bars) ─────────────── */
+
+/** The bar's width on a 0–100% hairline track: |pct| × 8, capped at 49% —
+ *  a magnitude visual only (aria-hidden), the number prints beside it. */
+export function microBarWidthPct(pct: number | null | undefined): number | null {
+  if (pct === null || pct === undefined || !Number.isFinite(pct) || pct === 0) return null;
+  return Math.min(Math.abs(pct) * 8, 49);
+}
+
+/** One bar growing from the centre tick: down grows left, up grows right. */
+export interface MicroZeroSpec {
+  kind: "zero";
+  /** Bar width in track percent, or null when the move is unobserved. */
+  widthPct: number | null;
+  up: boolean;
+}
+
+/** The selected-extremes spread: the lagging bar grows left of centre,
+ *  the leading bar grows right of it. */
+export interface MicroSpreadSpec {
+  kind: "spread";
+  lowWidthPct: number | null;
+  highWidthPct: number | null;
+}
+
+/** The centre cell's diagram — from the benchmark's own move. */
+export function microZero(move: ObservedMove): MicroZeroSpec {
+  const w = microBarWidthPct(move.pct);
+  return { kind: "zero", widthPct: w, up: (move.pct ?? 0) > 0 };
+}
+
+/** The edges cell's diagram — from the selected leader/laggard pair. */
+export function microSpread(leader: ObservedMove | null | undefined, laggard: ObservedMove | null | undefined): MicroSpreadSpec {
+  return {
+    kind: "spread",
+    lowWidthPct: microBarWidthPct(laggard?.pct ?? null),
+    highWidthPct: microBarWidthPct(leader?.pct ?? null),
+  };
+}
+
+/* ── expectations rows (Mauboussin reframe of the page's stories) ─────── */
+
+export interface ExpectationRow {
+  /** The instrument the story's tape check resolved (its own label). */
+  instrument: string;
+  headline: string;
+  /** The observed tape beside the headline, its own text. */
+  tape: string;
+  at: string | null;
+  /** One plausible embedded expectation — REFRAMED from the story's own
+   *  why/catch, always labelled illustrative, never a recommendation. */
+  plausible: string;
+  /** The story's watch-next line: the observable that would test it. */
+  nextTest: string;
+  url: string | null;
+}
+
+/** Expectations rows exist only for stories whose instrument the page
+ *  actually observed on the tape — max 3, honest empty otherwise. */
+export function buildExpectations(stories: ReadonlyArray<Story>, limit = 3): ExpectationRow[] {
+  const rows: ExpectationRow[] = [];
+  for (const s of stories) {
+    if (rows.length >= limit) break;
+    const t = s.tape;
+    if (!t || !t.observed || !t.changeText) continue;
+    rows.push({
+      instrument: t.instrument,
+      headline: s.title,
+      tape: t.changeText,
+      at: t.at,
+      plausible: `The move already prices this story plus what investors expected of it. ${s.why} ${s.catch}`,
+      nextTest: s.watch,
+      url: s.url,
+    });
+  }
+  return rows;
+}
+
+/* ── the 4-line morning brief (copy-brief payload) ───────────────────── */
+
+/** The four brief lines, only from what this render observed; an
+ *  unobserved input names itself, never a substitute. */
+export function morningBriefLines(editionStats: ReadonlyArray<{ label: string; big: string; level: string | null; small: string; observed: boolean }>): string[] {
+  const lines: string[] = [];
+  const bench = editionStats[0];
+  if (bench) lines.push(`• ${bench.label}: ${bench.level ?? "—"} (${bench.big}${bench.observed ? `, ${bench.small}` : " — not observed"})`);
+  const stats = editionStats
+    .slice(1)
+    .filter((s) => s.observed)
+    .slice(0, 2)
+    .map((s) => `${s.label} ${s.big}${s.level ? ` (${s.level})` : ""}`);
+  if (stats.length > 0) lines.push(`• Selected prints: ${stats.join(" | ")}`);
+  const unobserved = editionStats.filter((s) => !s.observed).map((s) => s.label);
+  if (unobserved.length > 0) lines.push(`• Not observed: ${unobserved.join(", ")} — no value is inferred.`);
+  lines.push("• Every number keeps its own source and observation time. Educational research only — not investment advice.");
+  return lines;
+}
+
+/* ── finish-line checkpoints (the concrete "come back when") ────────── */
+
+/** The stories' watch-next lines, deduped, capped — the honest "come back
+ *  when" list. Falls back to the transmission paths' next checks when no
+ *  story carried one. */
+export function finishCheckpoints(stories: ReadonlyArray<Story>, pathNexts: ReadonlyArray<string>, limit = 3): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const s of stories) {
+    const w = s.watch.trim();
+    if (!w || seen.has(w)) continue;
+    seen.add(w);
+    out.push(w);
+    if (out.length >= limit) return out;
+  }
+  for (const n of pathNexts) {
+    const t = n.trim();
+    if (!t || seen.has(t)) continue;
+    seen.add(t);
+    out.push(t);
+    if (out.length >= limit) break;
+  }
+  return out;
 }

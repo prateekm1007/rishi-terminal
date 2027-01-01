@@ -8,7 +8,37 @@
 
 import Link from "next/link";
 import type { Edition, OpeningSpread } from "@/lib/today/edition";
+import type { MicroSpreadSpec, MicroZeroSpec } from "@/lib/today/v9";
 import { PinButton } from "./TodayShell";
+
+/** The v9 hairline micro-diagram: a one-line magnitude visual (aria-hidden)
+ *  under a cell's big number — the number itself prints right above it. */
+function MicroDiagram({ spec }: { spec: MicroZeroSpec | MicroSpreadSpec }) {
+  if (spec.kind === "zero") {
+    if (spec.widthPct === null) return null;
+    return (
+      <div aria-hidden="true" className="v9-micro-zero">
+        <span className="v9-micro-zero-tick" />
+        <span
+          className="v9-micro-zero-bar"
+          style={spec.up ? { left: "50%", width: `${spec.widthPct}%` } : { right: "50%", width: `${spec.widthPct}%` }}
+        />
+      </div>
+    );
+  }
+  if (spec.lowWidthPct === null && spec.highWidthPct === null) return null;
+  return (
+    <div aria-hidden="true" className="v9-micro-spread">
+      {spec.lowWidthPct !== null ? (
+        <span className="v9-micro-spread-low" style={{ right: "50%", width: `${spec.lowWidthPct}%` }} />
+      ) : null}
+      <span className="v9-micro-zero-tick" />
+      {spec.highWidthPct !== null ? (
+        <span className="v9-micro-spread-high" style={{ left: "50%", width: `${spec.highWidthPct}%` }} />
+      ) : null}
+    </div>
+  );
+}
 
 /** The Pulse pin id behind a glance figure, when it has one (stocks do not). */
 const PIN_ID: Record<string, string> = { "NIFTY 50": "NIFTY 50", SENSEX: "SENSEX", "BANK NIFTY": "BANK NIFTY", "S&P 500": "S&P 500", GOLD: "GOLD", SILVER: "SILVER", "WTI Crude": "WTI", Bitcoin: "BTC" };
@@ -72,13 +102,20 @@ export function ReadingRoute() {
   );
 }
 
-export function OpeningSpread({ opening }: { opening: OpeningSpread }) {
+export function OpeningSpread({
+  opening,
+  micro,
+}: {
+  opening: OpeningSpread;
+  micro?: { centre: MicroZeroSpec; edges: MicroSpreadSpec; outside: MicroZeroSpec };
+}) {
   const cell = (key: "centre" | "edges" | "outside") => {
     const c = opening[key];
     return (
       <article className="opening-cell" data-opening-cell={key}>
         <span className="eyebrow">{c.eyebrow}</span>
         <span className={`big-num ${c.tone}`}>{c.big}</span>
+        {micro ? <MicroDiagram spec={micro[key]} /> : null}
         <h3>{c.title}</h3>
         <p>{c.body}</p>
       </article>

@@ -32,6 +32,7 @@ import { ScrollRegion } from '../../components/pulse/ScrollRegion';
 import { YieldCurveChart } from '../../components/pulse/YieldCurveChart';
 import { FxShockSlider } from '../../components/pulse/FxShockSlider';
 import { lensTakeaway, type LensContext } from '../../lib/pulse/lens';
+import { observedChangePct } from '../../lib/pulse/overviewChange';
 import { LENS_LABEL, parseLensKey, type LensKey } from '../../lib/economistLens';
 import { pctOrDash } from '../../lib/storybook/facts';
 import { buildYieldCurve, type QuoteLike } from '../../lib/pulse/yieldCurve';
@@ -63,6 +64,7 @@ import {
   CURRENCY_SENSITIVITY as CURRENCY_SENSITIVITY_TA,
   getDailyBrief as getDailyBrief_TA,
 } from '../../data/economyPlus/macroData.ta';
+import { MARKETS_TABS } from '../../lib/shell/subtabs';
 
 type PulseTab =
   | 'overview'
@@ -100,13 +102,16 @@ function safeNum(x: any): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+// P0 (live audit 2027-01-01, token pulse-overview-changes): ONE extraction
+// for every %-change read on this page — the wire's percent channels
+// (canonical changePercent24h first; `change` IS a percent on this wire
+// per lib/quotePath.ts). The old local body divided that percent by the
+// price level — NIFTY's 0.92% on 25,309.9 printed as "0.00%" while the
+// shell ticker showed the move (the B-41 absolute/percent aliasing
+// class). Arithmetic consumers keep the 0-for-missing semantics; display
+// consumers read observedChangePct's null directly (see pctStr).
 function getPct(x: any): number {
-  if (!x) return 0;
-  if (typeof x.changePercent === 'number') return x.changePercent;
-  if (typeof x.percentChange === 'number') return x.percentChange;
-  if (typeof x.pChange === 'number') return x.pChange;
-  if (typeof x.change === 'number' && typeof x.price === 'number' && x.price !== 0) return (x.change / x.price) * 100;
-  return 0;
+  return observedChangePct(x) ?? 0;
 }
 
 function clamp(n: number, lo: number, hi: number) {
@@ -492,13 +497,16 @@ export default function MarketPulsePage() {
   };
   const pctStr = (k: string) => {
     const q = live(k);
-    const p = getPct(q);
     // v8.1: no usable price observation → no change claim (rule 16: null is
-    // not 0). getPct answers 0 for a missing quote, so gate on the price.
+    // not 0).
     if (safeNum(q?.price ?? q?.last ?? q?.regularMarketPrice) === null) return '';
-    // a price without a disclosed change is not a 0% day (getPct answers 0 then)
-    const disclosed = [q?.changePercent, q?.percentChange, q?.pChange, q?.change, q?.changePercent24h].some((v) => safeNum(v) !== null);
-    if (!disclosed || !Number.isFinite(p)) return '';
+    // P0 (2027-01-01): the observed change comes from the ONE extraction —
+    // the same canonical changePercent24h channel the shell ticker reads,
+    // so one wire prints one percent on both surfaces. A price with no
+    // disclosed change is not a 0% day: the helper answers null and the
+    // tile renders '—'.
+    const p = observedChangePct(q);
+    if (p === null || !Number.isFinite(p)) return '';
     const r = Math.round(p * 100) / 100;
     // never print "-0.00%" (the prototype's KPI mismatch defect)
     return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toFixed(2) + '%';
@@ -572,7 +580,7 @@ export default function MarketPulsePage() {
               <div className="row" style={{ gap: 7, justifyContent: 'flex-start' }}>
                 <h1 className="serif" style={{ fontSize: 22, margin: 0, lineHeight: 1.2 }}>🌐 {t('pulse.title')}</h1>
                 <Badge tone={mood.score === null ? 'nt' : 'sky'}>{mood.score === null ? 'MOOD UNAVAILABLE' : `CACHED · Mood ${mood.score}/100 ${mood.mood}`}</Badge>
-                <Badge tone="em">All 9 tabs</Badge>
+                <Badge tone="em">All {MARKETS_TABS.length} tabs</Badge>
               </div>
               <span className="page-title-note">· Macro indicators: editorial reference; reserves / current account / 10Y G-Sec overlay live World Bank + FRED stored observations (— until stored) — as-of shown per row</span>
               <p className="ks" style={{ margin: '4px 0 0' }}>{t('pulse.subtitle')}</p>
@@ -666,9 +674,14 @@ export default function MarketPulsePage() {
                 <Kpi label="USD/INR" value={priceStr('USD/INR', 4)} hint={<span style={{ color: toneFor('USD/INR', true) }}>{pctStr('USD/INR') || '—'}</span>} />
                 <Kpi label="GOLD" value={priceStr('GOLD', 2)} hint={<span style={{ color: toneFor('GOLD') }}>{pctStr('GOLD') || '—'}</span>} />
                 <Kpi label="BTC" value={priceStr('BTC', 0)} hint={<span style={{ color: toneFor('BTC') }}>{pctStr('BTC') || '—'}</span>} />
+                {/* P0-1 (live audit 2027-01-01): the Overview tile rides the
+                    ONE face (breadthCountsFace) — the old raw truthy-checked
+                    String( ) print showed "10" where the Breadth tab showed
+                    "10.00", and a real observed 0.00 (all indices declining)
+                    was truthy-filtered to "—". Same face, both tabs (rule 14). */}
                 <Kpi
                   label={t('pulse.overview.breadthLabel')}
-                  value={breadth?.breadth?.advanceDeclineRatio ? String(breadth.breadth.advanceDeclineRatio) : null}
+                  value={breadthCountsFace(breadth?.breadth).adRatio}
                   badge={<Badge tone="am">A/D</Badge>}
                   hint={<button type="button" className="btn-ghost" style={{ minHeight: 28, padding: '2px 8px', fontSize: 11 }} onClick={() => setTab('breadth')}>{t('pulse.tabs.breadth')} →</button>}
                 />
@@ -997,7 +1010,7 @@ export default function MarketPulsePage() {
                       {f.unknown > 0 && (
                         <Kpi label={t('pulse.breadth.unknown')} value={String(f.unknown)} valueClass="muted" />
                       )}
-                      <Kpi label={t('pulse.breadth.adRatio')} value={f.adRatio} valueClass="warn" hint="one source of truth — same badge as the ticker" />
+                      <Kpi label={t('pulse.breadth.adRatio')} value={f.adRatio} valueClass="warn" hint="sector indices · advances ÷ declines — the same face as the Overview tile" />
                     </>
                   );
                 })()}

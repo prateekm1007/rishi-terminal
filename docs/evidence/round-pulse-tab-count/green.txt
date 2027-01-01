@@ -1,0 +1,22 @@
+
+$ # GREEN
+$ npx vitest run test/pulseTabCount.test.ts test/*subtab*.test.ts test/*shell*.test.ts
+ Test Files  2 passed (2)
+      Tests  12 passed (12)
+exit=0
+
+$ npx eslint app/pulse/page.tsx lib/shell/subtabs.ts test/pulseTabCount.test.ts
+✖ 27 problems (0 errors, 27 warnings)
+
+exit=0
+
+$ npm run lint:ratchet
+Ratchet holds. Reduce the count to lower the bar.
+exit=0
+
+$ npx tsc --noEmit
+exit=0
+
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+exit=0

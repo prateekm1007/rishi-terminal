@@ -145,3 +145,24 @@ test("switching symbols replaces identity — TCS ISIN never leaks onto LUPIN", 
   await expect(line).toContainText("INE326A01037");
   await expect(line).not.toContainText("INE467B01029");
 });
+
+test("story-snapshot: the page's two bundle consumers (workspace + Storybook) share ONE /api/stock-detail request on load", async ({ page }) => {
+  // The workspace and the Storybook both read GET /api/stock-detail/<SYMBOL>?tf=<the workspace's initial interval>.
+  // The client boundary shares one request per URL (lib/stockDetail/clientBundle), so the ~100 KB bundle —
+  // which the route serves with s-maxage only, no browser max-age — is downloaded once, not twice.
+  const asked: string[] = [];
+  page.on("request", (r) => { if (r.url().includes("/api/stock-detail/")) asked.push(r.url()); });
+  const pageErrors: string[] = [];
+  page.on("pageerror", (e) => pageErrors.push(e.message));
+
+  await page.goto("/stock/TCS", { waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("sdw-identity-line")).toBeVisible({ timeout: 30000 });
+  await expect(page.locator("[data-storybook-root]")).toBeVisible({ timeout: 30000 });
+  // both consumers have settled: the Story's hero carries the shared bundle's quote, not the not-observed state
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator(".sb-hero-headline")).not.toContainText("no live price observation", { timeout: 15000 });
+
+  expect(asked).toHaveLength(1);
+  expect(asked[0]).toContain("/api/stock-detail/TCS?tf=1Y");
+  expect(pageErrors).toEqual([]);
+});

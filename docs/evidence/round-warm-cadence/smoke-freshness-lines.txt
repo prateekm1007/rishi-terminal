@@ -1,0 +1,22 @@
+# smoke-freshness-lines.txt — verbatim (ANSI-stripped) lines from two post-deploy-smoke runs against the ECS host, pulled via the API on 2026-12-31T05:41:39Z
+# rule: scripts/ci/postDeploySmoke.mjs:166 STALE_AFTER_MS = 15 * 60 * 1000; the age is now minus the observation line's IST time (ageMin, :866); fails when age > STALE_AFTER_MS (:867).
+
+## run 52898445918
+2026-12-31T04:04:33.8381656Z FAIL  version — live sha e6e8aff66e1a != expected 41b83eec748b
+2026-12-31T04:04:34.3130947Z FAIL  bare-cache render-freshness /stock/SBIN — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:19 IST</span></span><span class="shell
+2026-12-31T04:04:34.4777049Z FAIL  render-freshness /stock/SBIN — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:19 IST</span></span><span class="shell-ticker-ite
+2026-12-31T04:04:34.6389494Z FAIL  bare-cache render-freshness /stock/BANKBARODA — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:19 IST</span></span><span class=
+2026-12-31T04:04:34.7973889Z FAIL  render-freshness /stock/BANKBARODA — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:19 IST</span></span><span class="shell-tick
+2026-12-31T04:04:34.9578268Z FAIL  bare-cache render-freshness RELIANCE — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:19 IST</span></span><span class="shell-ti
+2026-12-31T04:04:35.1173830Z FAIL  render-freshness RELIANCE — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:19 IST</span></span><span class="shell-ticker-item" 
+2026-12-31T04:04:36.0533152Z post-deploy-smoke: FAIL — 7 failed check(s)
+
+## run 52903428499
+2026-12-31T04:44:34.0961855Z FAIL  bare-cache render-freshness /stock/SBIN — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:59 IST</span></span><span class="shell
+2026-12-31T04:44:34.3069408Z FAIL  render-freshness /stock/SBIN — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:59 IST</span></span><span class="shell-ticker-ite
+2026-12-31T04:44:34.5115990Z FAIL  bare-cache render-freshness /stock/BANKBARODA — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:59 IST</span></span><span class=
+2026-12-31T04:44:34.7165344Z FAIL  render-freshness /stock/BANKBARODA — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:59 IST</span></span><span class="shell-tick
+2026-12-31T04:44:34.9234012Z FAIL  bare-cache render-freshness RELIANCE — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:59 IST</span></span><span class="shell-ti
+2026-12-31T04:44:35.1269719Z FAIL  render-freshness RELIANCE — open session: a 16-minute-old observation line (must be ≤15) — "Thu 31 Dec, 09:59 IST</span></span><span class="shell-ticker-item" 
+2026-12-31T04:44:36.1526246Z post-deploy-smoke: FAIL — 6 failed check(s)
+

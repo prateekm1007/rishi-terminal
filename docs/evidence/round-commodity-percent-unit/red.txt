@@ -1,0 +1,10 @@
+$ # RED — final test file against main's view (edit stashed)
+$ git stash push -q components/commodityWorkspace/CommodityWorkspaceView.tsx && npx vitest run test/commodityPercentUnit.test.ts
+     × bites: no metric row pairs a percent-formatted value with a "%" unit 6ms
+     × positive control: the rows exist and the renderer appends the unit only when set 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/commodityPercentUnit.test.ts > the percent metrics carry no % unit > bites: no metric row pairs a percent-formatted value with a "%" unit
++                   {conversion ? ` · ${t("commodityWorkspace.converted")} ×${conversion.factor} (${conversion.from} → ${conversion.to})` : ""}
++             [t("commodityWorkspace.conversionLabel"), conversion ? `${conversion.from} → ${conversion.to} ×${conversion.factor}` : ready ? t("commodityWorkspace.none") : "—"],
+exit=1
+$ git stash pop -q

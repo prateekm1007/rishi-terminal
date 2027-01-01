@@ -1,0 +1,13 @@
+
+$ # GREEN
+$ npx vitest run test/commodityPercentUnit.test.ts test/v88CommodityWorkspace.test.ts test/v88CommodityDetail.test.ts
+ Test Files  3 passed (3)
+      Tests  56 passed (56)
+exit=0
+$ npx eslint components/commodityWorkspace/CommodityWorkspaceView.tsx test/commodityPercentUnit.test.ts
+exit=0
+$ npx tsc --noEmit
+exit=0
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+exit=0

@@ -71,6 +71,11 @@ const fmtSigned = (v: number | null | undefined, pct: boolean): string =>
   v === null || v === undefined || !Number.isFinite(v) ? "—" : `${v >= 0 ? "+" : "−"}${pct ? Math.abs(v).toFixed(2) : fmt2(Math.abs(v))}${pct ? "%" : ""}`;
 const fmtPct1 = (v: number | null | undefined): string => (v === null || v === undefined || !Number.isFinite(v) ? "—" : `${v.toFixed(1)}%`);
 
+// Task commodity-percent-unit (2026-12-31): fmtSigned(_, true) and fmtPct1 already
+// append "%" to the value; their metric rows therefore carry NO unit — the
+// renderer prints `{value} {unit}`, and a "%" unit produced the live
+// "−3.26% %" / "32.3% %" double-percent on /commodities/WTI.
+
 /** Elapsed text from the observation to the bundle's generation instant. */
 function fmtAge(observedMs: number | null, generatedIso: string | null): string {
   if (observedMs === null || !Number.isFinite(observedMs) || !generatedIso) return "—";
@@ -153,10 +158,10 @@ export function CommodityWorkspaceView(props: CommodityWorkspaceViewProps) {
         { key: "referencePrice", label: t("commodityWorkspace.referencePrice"), value: fmt2(quote.ltp), unit, state: stateOf(quote.status), metric: "quote" },
         { key: "previousClose", label: t("commodityWorkspace.previousClose"), value: fmt2(quote.previous_close), unit, state: stateOf(quote.status), metric: "quote" },
         { key: "changeAbs", label: t("commodityWorkspace.changeAbs"), value: fmtSigned(quote.absolute_change, false), unit, state: stateOf(quote.status), derivation: "DERIVED", metric: "quote" },
-        { key: "changePct", label: t("commodityWorkspace.changePct"), value: fmtSigned(quote.percentage_change, true), unit: "%", state: stateOf(quote.status), derivation: "DERIVED", metric: "quote" },
+        { key: "changePct", label: t("commodityWorkspace.changePct"), value: fmtSigned(quote.percentage_change, true), unit: null, state: stateOf(quote.status), derivation: "DERIVED", metric: "quote" },
         { key: "low52w", label: t("commodityWorkspace.low52w"), value: fmt2(range.low_52w), unit, state: stateOf(range.status), derivation: "DERIVED", metric: "range_52w" },
         { key: "high52w", label: t("commodityWorkspace.high52w"), value: fmt2(range.high_52w), unit, state: stateOf(range.status), derivation: "DERIVED", metric: "range_52w" },
-        { key: "position52w", label: t("commodityWorkspace.position52w"), value: fmtPct1(range.range_position_pct), unit: "%", state: stateOf(range.status), derivation: "DERIVED", metric: "range_52w" },
+        { key: "position52w", label: t("commodityWorkspace.position52w"), value: fmtPct1(range.range_position_pct), unit: null, state: stateOf(range.status), derivation: "DERIVED", metric: "range_52w" },
         { key: "lastClose", label: t("commodityWorkspace.chartClose"), value: fmt2(lastClose), unit, state: stateOf(series?.status), metric: "price_series" },
         { key: "rsi14", label: t("commodityWorkspace.rsi14"), value: fmt2(lastValid?.rsi14 ?? null), unit: null, state: stateOf(bundle.technicals.status), derivation: "DERIVED", metric: "technicals" },
         { key: "sma20", label: t("commodityWorkspace.sma20"), value: fmt2(lastValid?.sma20 ?? null), unit, state: stateOf(bundle.technicals.status), derivation: "DERIVED", metric: "technicals" },

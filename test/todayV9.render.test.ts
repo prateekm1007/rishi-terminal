@@ -121,7 +121,8 @@ describe("today-v9 — the engagement layer renders on the observed edition", ()
     for (const anchor of ['#you-call-it', "#decision-journal", "#session-story", "#news-stream", "#market-rail", "#scenario-lab"]) {
       expect(strip, anchor).toContain(`href="${anchor}"`);
     }
-    expect(text(strip)).toMatch(/edition$/);
+    // the IST edition date leads the strip's text
+    expect(text(strip)).toMatch(/^\d{1,2} \w+ \d{4} edition/);
   });
 
   it("the hairline reading bar exists exactly once and is aria-hidden", () => {
@@ -137,7 +138,8 @@ describe("today-v9 — the engagement layer renders on the observed edition", ()
     expect(html.split('data-yci-choice="wrong1"').length - 1).toBe(cards);
     expect(html.split('data-yci-choice="wrong2"').length - 1).toBe(cards);
     // the reveal starts hidden — the observation is not given away in markup
-    expect(html).toContain('data-yci-reveal hidden');
+    // (React renders the boolean attribute as hidden="")
+    expect(html).toMatch(/<div[^>]*data-yci-reveal[^>]*hidden=""/);
     expect(text(html)).toContain("quiz mechanics, not market claims");
     expect(text(html)).toContain("0 / 3 checked");
   });
@@ -153,8 +155,10 @@ describe("today-v9 — the engagement layer renders on the observed edition", ()
     expect(html).toContain("data-finish-line");
     expect(text(html)).toContain("Rishi Today v9");
     expect(text(html)).toContain("Editorial intelligence & You-Call-It prototype");
-    // checkpoints are the page's only <b>Checkpoint:</b> marker — scoped count
-    const checkpoints = html.split("Checkpoint:").length - 1;
+    // scoped count: the finish line's own <b>Checkpoint:</b> markers (the
+    // stories' watch lines elsewhere may carry the word too)
+    const finish = html.match(/<section[^>]*data-finish-line[\s\S]*?<\/section>/)?.[0] ?? "";
+    const checkpoints = finish.split("Checkpoint:").length - 1;
     expect(checkpoints).toBeGreaterThanOrEqual(1);
     expect(checkpoints).toBeLessThanOrEqual(3);
     expect(text(html)).toContain("No infinite scroll.");

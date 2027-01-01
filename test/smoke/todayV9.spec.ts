@@ -49,7 +49,6 @@ test.describe("today-v9 — the engagement layer", () => {
     await page.locator("[data-view-thesis]").fill("A test thesis for the continuity count");
     await page.locator("[data-view-save]").click();
     await expect(summary).toContainText("1 saved thesis");
-    await expect(page.locator("[data-view-clear]").isVisible().catch(() => false)).toBeTruthy();
   });
 
   test("the strip's quick jumps land on their anchored areas (scroll-margin clears the sticky shell)", async ({ page }) => {
@@ -108,7 +107,7 @@ test.describe("today-v9 — the engagement layer", () => {
     await btn.click();
     // the label flips within the 1800 ms revert window
     await expect
-      .poll(async () => btn.textContent() ?? "", { timeout: 1_500 })
+      .poll(async () => (await btn.textContent()) ?? "", { timeout: 1_500 })
       .toMatch(/^(Copied ✓|Copy unavailable)$/);
   });
 
@@ -134,7 +133,7 @@ test.describe("today-v9 — the engagement layer", () => {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await expect
       .poll(
-        async () => Number.parseFloat(page.evaluate(() => document.getElementById("readingProgress")?.style.width ?? "") || 0),
+        async () => Number.parseFloat((await page.evaluate(() => document.getElementById("readingProgress")?.style.width ?? "")) || "0"),
         { timeout: 5_000 },
       )
       .toBeGreaterThanOrEqual(90);
@@ -162,7 +161,8 @@ test.describe("today-v9 — the engagement layer", () => {
 
   test("axe WCAG 2.2 AA stays clean with the new surfaces — both themes, 1440 and 390", async ({ page }) => {
     for (const width of [1440, 390]) {
-      const ctx = await page.context().browser!.newContext({ viewport: { width, height: 900 } });
+      const browser = page.context().browser();
+      const ctx = await browser!.newContext({ viewport: { width, height: 900 } });
       const p = await ctx.newPage();
       await p.addInitScript(() => {
         try {

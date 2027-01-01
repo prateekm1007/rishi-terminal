@@ -103,6 +103,18 @@ export function parseMarkdown(src: string): MdBlock[] {
       continue;
     }
 
+    // Task methodology-list-continuation (2026-12-31): a non-bullet line
+    // directly under an open list is the lazy continuation of its LAST
+    // item (CommonMark). Before this, it accumulated in `para` while the
+    // list stayed open, and the next blank line/heading flushed the
+    // paragraph FIRST — so a wrapped bullet's tail ("…under a different
+    // rate regime…") rendered as its own paragraph ABOVE the list it
+    // belonged to (50 wrapped bullets across docs/methodology).
+    if (list !== null) {
+      list[list.length - 1] = `${list[list.length - 1]} ${line.trim()}`;
+      continue;
+    }
+
     para.push(line.trim());
   }
   // EOF

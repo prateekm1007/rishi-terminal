@@ -40,6 +40,31 @@ describe("S2-01 — markdown subset parser", () => {
     expect(code.text).toBe("fenced line 1\nfenced line 2");
   });
 
+  it("a wrapped bullet's continuation line stays inside its bullet (task methodology-list-continuation)", () => {
+    // Shape of 50 wrapped bullets in docs/methodology (e.g. basant.md L27):
+    const src = [
+      "## Limits",
+      "",
+      "- Consumer gate: FMCG/retail sectors 100, everything else 50 (half the",
+      "  pillar for non-consumer names — the framework still scores them)",
+      "- Second bullet",
+      "",
+      "After the list.",
+    ].join("\n");
+    const blocks = parseMarkdown(src);
+    const lists = blocks.filter((b) => b.type === "ul");
+    const paras = blocks.filter((b) => b.type === "p").map((b) => (b as { text: string }).text);
+    expect(lists).toHaveLength(1);
+    expect((lists[0] as { items: string[] }).items).toEqual([
+      "Consumer gate: FMCG/retail sectors 100, everything else 50 (half the pillar for non-consumer names — the framework still scores them)",
+      "Second bullet",
+    ]);
+    // the continuation never becomes a paragraph of its own, before or after
+    expect(paras).toEqual(["After the list."]);
+    // order: the list block comes before the paragraph that follows it
+    expect(blocks.indexOf(lists[0])).toBeLessThan(blocks.findIndex((b) => b.type === "p"));
+  });
+
   it("multi-line paragraphs join into one block", () => {
     const blocks = parseMarkdown("line one\ncontinues here\nand here.\n\nNew paragraph.");
     expect(blocks).toHaveLength(2);

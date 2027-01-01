@@ -1,0 +1,20 @@
+
+$ # GREEN — parser keeps the continuation inside its bullet
+$ npx vitest run test/methodology.markdown.test.ts test/methodology.coverage.test.ts test/pr-s.methodologyReadme.test.ts
+ Test Files  3 passed (3)
+      Tests  16 passed (16)
+exit=0
+
+$ npx eslint lib/methodology/markdown.ts test/methodology.markdown.test.ts
+exit=0
+
+$ npm run lint:ratchet
+Ratchet holds. Reduce the count to lower the bar.
+exit=0
+
+$ npx tsc --noEmit
+exit=0
+
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+exit=0

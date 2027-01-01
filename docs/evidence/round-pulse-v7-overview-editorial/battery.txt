@@ -1,0 +1,29 @@
+# pulse-v7-overview-editorial — full battery on the final tree (raw summary lines; commands and exit codes verbatim)
+
+$ npx vitest run
+ Test Files  441 passed (441)
+      Tests  4844 passed (4844)
+   Duration  185.41s (tests 71%, import 22%, transform 5%, setup 1%, worker 1%)
+exit 0
+
+$ npx tsc --noEmit
+exit 0 (no output)
+
+$ npm run lint:ratchet
+ESLint ratchet: 0 errors, 198 warnings (total 198)
+Baseline: 217
+Count (198) is below the baseline (217).
+exit 0
+(the new files add no warning: eslint on OverviewTab.tsx / OverviewSectorChart.tsx / overviewEditorial.ts / the new test reports only the pre-existing react-hooks/set-state-in-effect site in OverviewTab.tsx; the baseline file is untouched — main already sits below its 217 baseline)
+
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+exit 0
+
+$ npx tsx scripts/provenanceAudit.ts
+provenanceAudit (P0-05): 38 pages · seed: 6 · sourced: 14 · static-editorial: 0 · none: 18 · docs/PROVENANCE.md written
+exit 0 (git diff docs/PROVENANCE.md empty — no drift)
+
+$ npm run check:branch
+branch-check: PASS (fix/pulse-v7-overview-editorial) — 1 token(s) [pulse-v7-overview-editorial], 1 commit(s) audited against 4fa4bc547c19
+exit 0

@@ -147,6 +147,9 @@ describe("the duplicate CURRENCY IMPACT tile is gone from ?tab=macro", () => {
         fxBase: null,
         fxBaseObservedAt: null,
         regimeEstablished: false,
+        breadth: null,
+        blocks: null,
+        prices: null,
       } as ComponentProps<typeof MacroBriefTab>),
     );
     expect(html).toContain("USD/INR spot not observed right now");
@@ -161,7 +164,7 @@ describe("every tab renders exactly one semantic <h1> — its own derived headli
     ["overview", createElement(OverviewTab, { prices: null, breadth: null, blocks: null, mood: { label: "Neutral", score: null }, breadthStatus: null, lensContext: LENS_CONTEXT })],
     ["global", createElement(GlobalTab, { prices: null })],
     ["sectors", createElement(SectorsTab, { breadth: null, breadthStatus: null })],
-    ["macro", createElement(MacroBriefTab, { indicators: MACRO_INDICATORS, wbMacro: null, wbDone: false, yieldQuotes: null, nowMs: 0, fxMatrix: CURRENCY_SENSITIVITY, fxBase: null, fxBaseObservedAt: null, regimeEstablished: false })],
+    ["macro", createElement(MacroBriefTab, { indicators: MACRO_INDICATORS, wbMacro: null, wbDone: false, yieldQuotes: null, nowMs: 0, fxMatrix: CURRENCY_SENSITIVITY, fxBase: null, fxBaseObservedAt: null, regimeEstablished: false, breadth: null, blocks: null, prices: null })],
     ["deals", createElement(DealsTab, { blocks: null })],
     ["evidence", createElement(EvidenceTab, { prices: null, wbMacro: null, yieldQuotes: null, nowMs: 0, indicators: MACRO_INDICATORS, fxMatrix: CURRENCY_SENSITIVITY })],
   ];

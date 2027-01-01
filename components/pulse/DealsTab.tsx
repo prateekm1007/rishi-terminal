@@ -15,6 +15,8 @@
  * Deterministic: no clock in render, no randomness.
  */
 import { ScrollRegion } from "./ScrollRegion";
+import { Storyboard3 } from "@/components/pulse/Storyboard3";
+import { dealsPanels } from "@/lib/pulse/storyboardPanels";
 import { dealsFace, dealsStory, formatCrore, type BlocksPayload, type DealRow } from "@/lib/pulse/dealsFace";
 
 function finite(v: unknown): number | null {
@@ -31,6 +33,17 @@ function signedPct(v: number | null): string {
 export function DealsTab({ blocks }: { blocks: BlocksPayload | null }) {
   const face = dealsFace(blocks);
   const story = dealsStory(face);
+  // v7 McCloud pass: the 3-panel block-deal rhythm — largest print, flow
+  // skew, and the Overview-parity window, each derived from the SAME
+  // blocks payload the table renders.
+  const storyboardPanels = dealsPanels({
+    rows: (blocks?.deals ?? []).map((r) => ({
+      sym: r.symbol,
+      valueCr: r.value,
+      changePct: r.changePct,
+    })),
+    totalCr: face.totalValueCr,
+  });
   const deals: DealRow[] = Array.isArray(blocks?.deals) ? blocks!.deals : [];
   const asOf = typeof blocks?.timestamp === "string" && blocks.timestamp ? blocks.timestamp : null;
 
@@ -53,6 +66,9 @@ export function DealsTab({ blocks }: { blocks: BlocksPayload | null }) {
       </div>
       <h1 className="pb-headline">{story.headline}</h1>
       <p className="pb-deck">{story.deck}</p>
+
+      {/* v7 McCloud pass: the 3-panel block-deal rhythm. */}
+      <Storyboard3 label="Block deals in three visual panels" panels={storyboardPanels} />
 
       <div className="pb-kpi-strip">
         <div className="pb-kpi-cell">

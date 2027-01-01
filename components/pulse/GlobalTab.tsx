@@ -46,6 +46,8 @@ import {
   summarizeFlows,
 } from "@/lib/pulse/marketsRegime";
 import { signedPct, tapeAsOf, tapePct } from "@/lib/pulse/overviewStory";
+import { Storyboard3 } from "@/components/pulse/Storyboard3";
+import { globalPanels } from "@/lib/pulse/storyboardPanels";
 import { globalStory } from "@/lib/pulse/tabStories";
 import {
   cryptoCategoryOf,
@@ -149,6 +151,26 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
   // ── world sub-view derivations (all from the observed payload) ─────────
   const worldRows = filterWorldByRegion(WORLD_ROSTER, region);
   const quote = (sym: string): PulseQuoteEntry | null => prices?.[sym] ?? null;
+  // v7 McCloud pass: the Global 3-panel storyboard (US trio → Europe/Asia
+  // trio → strongest commodity), each average computed from the observed
+  // day changes on this snapshot.
+  const storyboardPanels = globalPanels({
+    us: [
+      { name: "S&P 500", changePct: obsChange(quote("SPX")) },
+      { name: "Dow Jones", changePct: obsChange(quote("DJI")) },
+      { name: "Nasdaq", changePct: obsChange(quote("IXIC")) },
+    ],
+    euAsia: [
+      { name: "DAX", changePct: obsChange(quote("DAX")) },
+      { name: "FTSE 100", changePct: obsChange(quote("FTSE")) },
+      { name: "Hang Seng", changePct: obsChange(quote("HSI")) },
+    ],
+    commodity: (
+      ["WTI", "SILVER", "GOLD"] as const
+    ).map((sym) => ({ name: sym === "WTI" ? "WTI crude" : sym === "SILVER" ? "Silver" : "Gold", changePct: obsChange(quote(sym)) }))
+      .filter((c) => c.changePct !== null)
+      .sort((a, b) => Math.abs(b.changePct as number) - Math.abs(a.changePct as number))[0] ?? null,
+  });
   const changeOf = (sym: string) => obsChange(quote(sym));
   const correlation = crossMarketCorrelation(
     ["SPX", "DJI", "IXIC"].map(changeOf),
@@ -234,6 +256,10 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
       </div>
       <h1 className="pb-headline">{story.headline}</h1>
       <p className="pb-deck">{story.deck}</p>
+
+      {/* v7 McCloud pass: the 3-panel opening rhythm — every statistic and
+          sentence computed from the same snapshot the tape renders. */}
+      <Storyboard3 label="Global session in three visual panels" panels={storyboardPanels} />
 
       {/* the sub-nav — the mockup's three sub-views, counts from the rosters */}
       <div className="pb-sub-nav" role="tablist" aria-label="Global sub-views">

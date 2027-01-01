@@ -60,7 +60,7 @@ import { CheckedRow, DeskHandoff, DeskNewsFilter, HeadlinesChecked, LeadStory, S
 import { DerivedRatios, LeadersLaggards, MoneyPrices, MoverMap, RailHead, WhatRemainsUnknown } from '@/components/today/NumbersRail';
 import { DecisionJournal, HowToRead, PortfolioLabLink, ScenarioLab } from '@/components/today/TodayStudio';
 import { ContinuityStrip, ExpectationsTable, FinishLine } from '@/components/today/TodayV9';
-import { buildExpectations, finishCheckpoints, microSpread, microZero, morningBriefLines } from '@/lib/today/v9';
+import { EDITION_LABEL, buildExpectations, finishCheckpoints, microSpread, microZero, morningBriefLines } from '@/lib/today/v9';
 import { ConvictionCard, DigitalAssets, WiderMarket } from '@/components/today/NumbersRail';
 import { TodayCommandBar } from '@/components/today/TodayCommandBar';
 

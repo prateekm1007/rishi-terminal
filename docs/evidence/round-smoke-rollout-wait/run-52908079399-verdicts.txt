@@ -1,0 +1,83 @@
+2026-12-31T05:27:34.4211163Z ##[group]Run set -euo pipefail
+2026-12-31T05:27:34.4211361Z [36;1mset -euo pipefail[0m
+2026-12-31T05:27:34.4211502Z [36;1mecho "event: workflow_run"[0m
+2026-12-31T05:27:34.4211662Z [36;1mecho "target base: $RISHI_BASE_URL"[0m
+2026-12-31T05:27:34.4211839Z [36;1mif [ "workflow_run" = "workflow_run" ]; then[0m
+2026-12-31T05:27:34.4212051Z [36;1m  EXPECT="3b8de957f59308dea4716a16c640f80f4bf94c34"[0m
+2026-12-31T05:27:34.4212309Z [36;1m  echo "deploy workflow_run conclusion=success head_branch=main head_sha=$EXPECT"[0m
+2026-12-31T05:27:34.4212527Z [36;1melse[0m
+2026-12-31T05:27:34.4212644Z [36;1m  EXPECT=""[0m
+2026-12-31T05:27:34.4212814Z [36;1m  echo "manual workflow_dispatch expect_sha=${EXPECT:-<none>}"[0m
+2026-12-31T05:27:34.4213002Z [36;1mfi[0m
+2026-12-31T05:27:34.4213157Z [36;1m# With an expected SHA, fail unless the live origin serves it.[0m
+2026-12-31T05:27:34.4213393Z [36;1m# Without one (manual exploratory run), the smoke still executes[0m
+2026-12-31T05:27:34.4213723Z [36;1m# every content probe and REPORTS the served SHA (C2/C42).[0m
+2026-12-31T05:27:34.4213924Z [36;1mif [ -n "$EXPECT" ]; then[0m
+2026-12-31T05:27:34.4214157Z [36;1m  node scripts/ci/postDeploySmoke.mjs --base "$RISHI_BASE_URL" --expect-sha "$EXPECT"[0m
+2026-12-31T05:27:34.4214386Z [36;1melse[0m
+2026-12-31T05:27:34.4214542Z [36;1m  node scripts/ci/postDeploySmoke.mjs --base "$RISHI_BASE_URL"[0m
+2026-12-31T05:27:34.4214726Z [36;1mfi[0m
+2026-12-31T05:27:34.4245308Z shell: /usr/bin/bash -e {0}
+2026-12-31T05:27:34.4245442Z env:
+2026-12-31T05:27:34.4245659Z   RISHI_BASE_URL: https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws
+2026-12-31T05:27:34.4245896Z ##[endgroup]
+2026-12-31T05:27:34.4290223Z event: workflow_run
+2026-12-31T05:27:34.4290695Z target base: https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws
+2026-12-31T05:27:34.4291486Z deploy workflow_run conclusion=success head_branch=main head_sha=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:27:35.3131126Z PASS  version — live sha 3b8de957f593 (matches expected)
+2026-12-31T05:27:37.0749146Z PASS  movers-session — no snapshot yet (honest empty state)
+2026-12-31T05:27:37.3700962Z edge-headers  bare-cache /stock/SBIN — age: — · x-vercel-cache: —
+2026-12-31T05:27:37.3702830Z PASS  bare-cache page-integrity /stock/SBIN — <h1 present: true; title marker: true; 102227 bytes
+2026-12-31T05:27:37.3703583Z PASS  bare-cache section /stock/SBIN "Key Metrics" — 3 occurrence(s)
+2026-12-31T05:27:37.3704144Z PASS  bare-cache section /stock/SBIN "Peer Comparison" — 2 occurrence(s)
+2026-12-31T05:27:37.3705263Z PASS  bare-cache verdict-state /stock/SBIN "RISHI COMMENTARY" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+2026-12-31T05:27:37.3706146Z PASS  bare-cache verdict-state /stock/SBIN "Pillar Breakdown" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+2026-12-31T05:27:37.3706702Z PASS  bare-cache price /stock/SBIN "PRICE UNAVAILABLE" — 0 occurrence(s) (must be 0)
+2026-12-31T05:27:37.3712177Z PASS  bare-cache release-marker /stock/SBIN "Licence pending" vs recorded state "licensed" — 0 occurrence(s) — consistent
+2026-12-31T05:27:37.3718273Z PASS  bare-cache render-freshness /stock/SBIN — no observation line (unavailable page) — nothing to age
+2026-12-31T05:27:37.5609893Z PASS  page-integrity /stock/SBIN — <h1 present: true; title marker: true; 102227 bytes
+2026-12-31T05:27:37.5610523Z PASS  section /stock/SBIN "Key Metrics" — 3 occurrence(s)
+2026-12-31T05:27:37.5620271Z PASS  section /stock/SBIN "Peer Comparison" — 2 occurrence(s)
+2026-12-31T05:27:37.5620942Z PASS  verdict-state /stock/SBIN "RISHI COMMENTARY" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+2026-12-31T05:27:37.5621718Z PASS  verdict-state /stock/SBIN "Pillar Breakdown" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+2026-12-31T05:27:37.5622350Z PASS  price /stock/SBIN "PRICE UNAVAILABLE" — 0 occurrence(s) (must be 0)
+2026-12-31T05:27:37.5623468Z PASS  release-marker /stock/SBIN "Licence pending" vs recorded state "licensed" — 0 occurrence(s) — consistent
+2026-12-31T05:27:37.5623897Z PASS  render-freshness /stock/SBIN — no observation line (unavailable page) — nothing to age
+2026-12-31T05:27:37.7718505Z edge-headers  bare-cache /stock/BANKBARODA — age: — · x-vercel-cache: —
+2026-12-31T05:27:37.7719021Z PASS  bare-cache page-integrity /stock/BANKBARODA — <h1 present: true; title marker: true; 102361 bytes
+2026-12-31T05:27:37.7725664Z PASS  bare-cache section /stock/BANKBARODA "Key Metrics" — 3 occurrence(s)
+2026-12-31T05:27:37.7726202Z PASS  bare-cache section /stock/BANKBARODA "Peer Comparison" — 2 occurrence(s)
+2026-12-31T05:27:37.7726756Z PASS  bare-cache verdict-state /stock/BANKBARODA "RISHI COMMENTARY" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+2026-12-31T05:27:37.7727295Z PASS  bare-cache verdict-state /stock/BANKBARODA "Pillar Breakdown" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+2026-12-31T05:27:37.7727767Z PASS  bare-cache price /stock/BANKBARODA "PRICE UNAVAILABLE" — 0 occurrence(s) (must be 0)
+2026-12-31T05:27:37.7728204Z PASS  bare-cache render-freshness /stock/BANKBARODA — no observation line (unavailable page) — nothing to age
+2026-12-31T05:27:37.9579963Z PASS  page-integrity /stock/BANKBARODA — <h1 present: true; title marker: true; 102361 bytes
+2026-12-31T05:27:37.9580625Z PASS  section /stock/BANKBARODA "Key Metrics" — 3 occurrence(s)
+2026-12-31T05:27:37.9581135Z PASS  section /stock/BANKBARODA "Peer Comparison" — 2 occurrence(s)
+2026-12-31T05:27:37.9581844Z PASS  verdict-state /stock/BANKBARODA "RISHI COMMENTARY" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+2026-12-31T05:27:37.9582682Z PASS  verdict-state /stock/BANKBARODA "Pillar Breakdown" suppressed — 0 occurrence(s) (must be 0 on seed data — P0-1)
+2026-12-31T05:27:37.9583354Z PASS  price /stock/BANKBARODA "PRICE UNAVAILABLE" — 0 occurrence(s) (must be 0)
+2026-12-31T05:27:37.9584034Z PASS  render-freshness /stock/BANKBARODA — no observation line (unavailable page) — nothing to age
+2026-12-31T05:27:38.1581238Z edge-headers  bare-cache seedleak RELIANCE — age: — · x-vercel-cache: —
+2026-12-31T05:27:38.1582066Z PASS  bare-cache seedleak RELIANCE page-integrity — <h1 present: true; title marker: true; 108609 bytes
+2026-12-31T05:27:38.1585947Z PASS  bare-cache seedleak RELIANCE record-control — record class: seed (seed=1 missing=0 ledger=0 verdict-surfaces=0/2 [])
+2026-12-31T05:27:38.1587311Z PASS  bare-cache seedleak RELIANCE "HIGH Data" — 0 occurrence(s) (must be 0 — the QVPS coverage grade was renamed to coverage, P0-1 rule 2)
+2026-12-31T05:27:38.1588140Z PASS  bare-cache seedleak RELIANCE "REDUCE" — 0 occurrence(s) (must be 0 — the action vocabulary is retired, P0-6)
+2026-12-31T05:27:38.1589062Z PASS  bare-cache seedleak RELIANCE old QVPS badge "v2.0 · <grade> Data" — 0 occurrence(s) (must be 0 — retired markup, renders a score for a seed record)
+2026-12-31T05:27:38.1590283Z PASS  bare-cache seedleak RELIANCE QVPS score on seed record — 0 occurrence(s) of the tile label (must be 0 on seed/missing — P0-1; 0 on the page overall)
+2026-12-31T05:27:38.1591091Z PASS  bare-cache render-freshness RELIANCE — no observation line (unavailable page) — nothing to age
+2026-12-31T05:27:38.5480313Z PASS  seedleak RELIANCE page-integrity — <h1 present: true; title marker: true; 108609 bytes
+2026-12-31T05:27:38.5482485Z PASS  seedleak RELIANCE record-control — record class: seed (seed=1 missing=0 ledger=0 verdict-surfaces=0/2 [])
+2026-12-31T05:27:38.5483378Z PASS  seedleak RELIANCE "HIGH Data" — 0 occurrence(s) (must be 0 — the QVPS coverage grade was renamed to coverage, P0-1 rule 2)
+2026-12-31T05:27:38.5484176Z PASS  seedleak RELIANCE "REDUCE" — 0 occurrence(s) (must be 0 — the action vocabulary is retired, P0-6)
+2026-12-31T05:27:38.5485058Z PASS  seedleak RELIANCE old QVPS badge "v2.0 · <grade> Data" — 0 occurrence(s) (must be 0 — retired markup, renders a score for a seed record)
+2026-12-31T05:27:38.5486524Z PASS  seedleak RELIANCE QVPS score on seed record — 0 occurrence(s) of the tile label (must be 0 on seed/missing — P0-1; 0 on the page overall)
+2026-12-31T05:27:38.5487269Z PASS  render-freshness RELIANCE — no observation line (unavailable page) — nothing to age
+2026-12-31T05:27:39.2584556Z PASS  rishis roster region — region present: true (positive control)
+2026-12-31T05:27:39.2585249Z PASS  release-marker /rishis "CHAT-ONLY" — 1 occurrence(s) (must be >= 1 — RISHI-21)
+2026-12-31T05:27:40.2803665Z PASS  bare-cache rishis roster region — region present: true (positive control)
+2026-12-31T05:27:40.2804398Z PASS  bare-cache release-marker /rishis "CHAT-ONLY" — 1 occurrence(s) (must be >= 1 — RISHI-21)
+2026-12-31T05:27:40.5463130Z PASS  nullzero "Promoter Hold0.0%" — 0 occurrence(s) (must be 0)
+2026-12-31T05:27:40.5463635Z PASS  nullzero "D/E Ratio0.0x" — 0 occurrence(s) (must be 0)
+2026-12-31T05:27:40.5464165Z PASS  nullzero panel control "hidden for banks" — 1 occurrence(s) (must be >= 1)
+2026-12-31T05:27:40.5464967Z post-deploy-smoke: PASS (https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws, sha 3b8de957f593)

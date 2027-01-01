@@ -1,0 +1,37 @@
+2026-12-31T05:23:05.6268183Z ##[group]Run set -euo pipefail
+2026-12-31T05:23:05.6268518Z [36;1mset -euo pipefail[0m
+2026-12-31T05:23:05.6268792Z [36;1m# deploy-aws-ecs completes when the ECS service update is accepted; the[0m
+2026-12-31T05:23:05.6269130Z [36;1m# new task serves some minutes later (observed 2026-12-31: ~5 min, and the[0m
+2026-12-31T05:23:05.6269756Z [36;1m# automatic smoke failed only on `version — live sha <previous> != expected`).[0m
+2026-12-31T05:23:05.6270103Z [36;1m# Poll /api/version until it reports the deployed SHA, then let the smoke[0m
+2026-12-31T05:23:05.6270433Z [36;1m# assert it. Bounded: on timeout the smoke still runs and fails on its own[0m
+2026-12-31T05:23:05.6270761Z [36;1m# version check — nothing is skipped and nothing is reported green here.[0m
+2026-12-31T05:23:05.6271069Z [36;1mdeadline=$((SECONDS + ${ROLLOUT_WAIT_SECONDS:-900}))[0m
+2026-12-31T05:23:05.6271311Z [36;1mwhile [ "$SECONDS" -lt "$deadline" ]; do[0m
+2026-12-31T05:23:05.6271936Z [36;1m  served="$(curl -fsS --max-time 20 "$RISHI_BASE_URL/api/version" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(JSON.parse(s).sha||"")}catch{process.stdout.write("")}})' || true)"[0m
+2026-12-31T05:23:05.6272541Z [36;1m  echo "$(date -u +%H:%M:%SZ) served=${served:-<none>} expected=$EXPECT"[0m
+2026-12-31T05:23:05.6272850Z [36;1m  if [ -n "$served" ] && [ "$served" = "$EXPECT" ]; then exit 0; fi[0m
+2026-12-31T05:23:05.6273100Z [36;1m  sleep "${ROLLOUT_POLL_SECONDS:-20}"[0m
+2026-12-31T05:23:05.6273293Z [36;1mdone[0m
+2026-12-31T05:23:05.6273613Z [36;1mecho "rollout wait timed out after ${ROLLOUT_WAIT_SECONDS:-900}s; the smoke's version check will report the served SHA"[0m
+2026-12-31T05:23:05.6588887Z shell: /usr/bin/bash -e {0}
+2026-12-31T05:23:05.6589137Z env:
+2026-12-31T05:23:05.6589566Z   RISHI_BASE_URL: https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws
+2026-12-31T05:23:05.6589922Z   EXPECT: 3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:23:05.6590137Z   ROLLOUT_WAIT_SECONDS: 900
+2026-12-31T05:23:05.6590310Z   ROLLOUT_POLL_SECONDS: 20
+2026-12-31T05:23:05.6590491Z ##[endgroup]
+2026-12-31T05:23:06.3436827Z 05:23:06Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:23:26.9764028Z 05:23:26Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:23:47.5928951Z 05:23:47Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:24:08.1807244Z 05:24:08Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:24:28.7398806Z 05:24:28Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:24:49.2950914Z 05:24:49Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:25:09.9242259Z 05:25:09Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:25:30.5232874Z 05:25:30Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:25:51.1584863Z 05:25:51Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:26:11.7957190Z 05:26:11Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:26:32.4506212Z 05:26:32Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:26:53.1192884Z 05:26:53Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:27:13.8023899Z 05:27:13Z served=3739548ace2893eaa3772b046ef3988830eea0e5 expected=3b8de957f59308dea4716a16c640f80f4bf94c34
+2026-12-31T05:27:34.4160556Z 05:27:34Z served=3b8de957f59308dea4716a16c640f80f4bf94c34 expected=3b8de957f59308dea4716a16c640f80f4bf94c34

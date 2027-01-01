@@ -1,0 +1,8 @@
+1440px sectors: 1 table(s)
+   cols=7 minHeaderGap=81.3px scrollRegion=true table=1224px wrap=1224px :: Index ↕ | Last ↕ | % Chg ↕ | Open | High | Low | Prev Close
+1440px macro: 3 table(s)
+   cols=4 minHeaderGap=18px scrollRegion=true table=592px wrap=592px :: Indicator | Value | Year | Cycle Status
+   cols=3 minHeaderGap=53.3px scrollRegion=true table=565px wrap=565px :: Indicator | Last Held | Disposition
+   cols=5 minHeaderGap=18px scrollRegion=true table=1184px wrap=1184px :: Sector | USD Revenue | USD Cost | Est. EPS Impact | Sensitivity
+1440px deals: 1 table(s)
+   cols=7 minHeaderGap=18px scrollRegion=true table=1224px wrap=1224px :: Symbol | Quantity | Execution Price | Deal Value | Day Chg | Flow Tag | Series

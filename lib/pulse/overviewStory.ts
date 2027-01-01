@@ -263,7 +263,14 @@ export function overviewStory(inputs: OverviewStoryInputs): OverviewStory {
     );
   }
   if (inputs.spxChangePct !== null) {
-    deckClauses.push(`the S&P 500 ${inputs.spxChangePct >= 0 ? "gains" : "eases"} ${signedPct(Math.abs(inputs.spxChangePct))}`);
+    // The verb carries the direction; the figure is the signed observation for a
+    // gain and the unsigned magnitude for an easing ("eases +0.90 %" beside a
+    // ▼ 0.90 % tape was a sign contradiction — signedPct(abs(v)) always prints a plus).
+    deckClauses.push(
+      inputs.spxChangePct >= 0
+        ? `the S&P 500 gains ${signedPct(inputs.spxChangePct)}`
+        : `the S&P 500 eases ${Math.abs(inputs.spxChangePct).toFixed(2)}%`,
+    );
   }
   const deck = deckClauses.length > 0
     ? `${deckClauses.join("; ")}. Figures render as observations land — nothing here is estimated.`

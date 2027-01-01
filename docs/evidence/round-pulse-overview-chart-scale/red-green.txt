@@ -1,0 +1,30 @@
+# pulse-overview-chart-scale — fail-first and green (raw outputs)
+
+## RED — npx vitest run test/pulseOverviewChartScale.test.ts (pre-fix tree)
+     × exemplar day: every bar lies inside the plot area 5ms
+     × down session (largest move negative): every bar lies inside the plot area — none reaches the label column 3ms
+     × down session: every value label sits inside the plot area (never clipped to nothing) 5ms
+     × a falling S&P 500 eases by its magnitude — never 'eases +…' 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 48.39999999999998 to be greater than or equal to 250
+AssertionError: bar from 158.8 to 250: expected 158.8 to be greater than or equal to 250
+AssertionError: expected 11 to be 10 // Object.is equality
+AssertionError: expected 'Nifty 50 moves −0.27% with 1 of 10 NS…' to contain 'the S&P 500 eases 0.90%'
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)
+exit 1
+
+## GREEN — same command after the fix
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+exit 0
+
+## Gates on the fixed tree
+npx tsc --noEmit -> exit 0
+ESLint ratchet: 0 errors, 213 warnings (total 213)
+ Test Files  436 passed (436)
+      Tests  4746 passed (4746)
+npm run validate:encoding -> exit 0 (CI)
+npx tsx scripts/provenanceAudit.ts && git diff --exit-code docs/PROVENANCE.md -> exit 0
+npx next build -> exit 0
+npx playwright test (7 pulse spec files) -> 79 passed, exit 0

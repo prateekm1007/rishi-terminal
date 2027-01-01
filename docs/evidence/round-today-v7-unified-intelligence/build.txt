@@ -1,99 +1,5 @@
-$ env NEXT_PUBLIC_SUPABASE_URL=https://placeholder.supabase.co NEXT_PUBLIC_SUPABASE_ANON_KEY=ci-placeholder-anon-key EVIDENCE_FIXTURES_ENABLED=1 RANKINGS_ENABLED=true npx next build  (the smoke job's build env, .github/workflows/ci.yml)
-▲ Next.js 16.5.3 (Turbopack)
-⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
- We detected multiple lockfiles and selected the directory of /home/z/work/today-v7/package-lock.json as the root directory.
- To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
-   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
- Detected additional lockfiles: 
-   * /home/z/work/today-v7/.build-scratch/package-lock.json
-
-✓ Running next.config.ts took 41ms
-Attention: Next.js now collects completely anonymous telemetry regarding usage.
-This information is used to shape Next.js' roadmap and prioritize features.
-You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
-https://nextjs.org/telemetry
-
-
-  Creating an optimized production build ...
-✓ Compiled successfully in 11.0s
-  Running TypeScript ...
-  Finished TypeScript in 21.8s ...
-  Collecting page data using 1 worker ...
-  Generating static pages using 1 worker (0/1022) ...
-[/api/news] fetch failed: Error: Dynamic server usage: Route /api/news couldn't be rendered statically because it used `request.url`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error
-    at <unknown> (app/api/news/route.ts:66:42)
-  64 | export async function GET(req: Request) {
-  65 |   try {
-> 66 |     const { searchParams } = new URL(req.url);
-     |                                          ^
-  67 |     const region = searchParams.get('region');
-  68 |
-  69 |     const rss = await aggregateLiveNews(region); {
-  description: "Route /api/news couldn't be rendered statically because it used `request.url`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error",
-  digest: 'DYNAMIC_SERVER_USAGE'
-}
-  Generating static pages using 1 worker (255/1022) 
-  Generating static pages using 1 worker (510/1022) 
-  Generating static pages using 1 worker (766/1022) 
-✓ Generating static pages using 1 worker (1022/1022) in 20.4s
-  Finalizing page optimization ...
-
-Route (app)                          Revalidate  Expire
-┌ ○ /                                        1m      1y
-├ ○ /_not-found
-├ ƒ /alerts
-├ ƒ /api/account/delete
-├ ƒ /api/account/export
-├ ƒ /api/admin/providers
-├ ƒ /api/alerts
-├ ƒ /api/alerts/evaluate
-├ ƒ /api/alerts/unsubscribe
-├ ƒ /api/auth/me
-├ ƒ /api/chat
-├ ƒ /api/chat/personas
-├ ƒ /api/commodity-detail/[symbol]
-├ ƒ /api/crypto/analytics
-├ ƒ /api/csp-report
-├ ƒ /api/fundamentals
-├ ƒ /api/fx/reference
-├ ƒ /api/gurus
-├ ƒ /api/health
-├ ƒ /api/history
-├ ƒ /api/history/breadth
-├ ƒ /api/ingest/financials
-├ ƒ /api/ingest/fundamentals
-├ ƒ /api/ingest/index-strip
-├ ƒ /api/ingest/licence-safe/status
-├ ƒ /api/ingest/observations
-├ ƒ /api/ingest/quotes-warm
-├ ƒ /api/ingest/snapshot
-├ ƒ /api/intelligence
-├ ƒ /api/macro/live
-├ ƒ /api/macro/worldbank
-├ ƒ /api/news
-├ ƒ /api/payment
-├ ƒ /api/payment/webhook
-├ ƒ /api/portfolio/import
-├ ƒ /api/portfolio/import/[id]
-├ ƒ /api/portfolio/summary
-├ ƒ /api/prices
-├ ƒ /api/prices/batch
-├ ƒ /api/probe/ai-loop
-├ ƒ /api/pulse/blocks
-├ ƒ /api/pulse/breadth
-├ ƒ /api/pulse/currency
-├ ƒ /api/rishis/[symbol]
-├ ƒ /api/runtime/status
-├ ƒ /api/screener/export
-├ ƒ /api/screener/query
-├ ƒ /api/screens
-├ ƒ /api/screens/[id]
-├ ƒ /api/search
-├ ƒ /api/stock-detail/[symbol]
-├ ƒ /api/stock/[symbol]
-├ ƒ /api/technical
-├ ƒ /api/v1/bars
-├ ƒ /api/version
+tree: e0b606c4 [= cd3cdc81, byte-identical tree 67eb68cf] (merge of origin/main into 42585f8a); 2027-01-01T15:35:50Z
+$ env NEXT_PUBLIC_SUPABASE_URL=https://placeholder.supabase.co NEXT_PUBLIC_SUPABASE_ANON_KEY=<ci placeholder> npx next build   (the quality job's build env)
 ├ ○ /auth/callback
 ├ ○ /auth/signin
 ├ ○ /bonds
@@ -164,5 +70,4 @@ Route (app)                          Revalidate  Expire
 ○  (Static)   prerendered as static content
 ●  (SSG)      prerendered as static HTML (uses generateStaticParams)
 ƒ  (Dynamic)  server-rendered on demand
-
-(built from the working tree in a scratch copy with a hardlinked node_modules, under /tmp/pulse-v7-build.lock; Turbopack cannot resolve next through this worktree's symlinked node_modules)
+BUILD_EXIT=0

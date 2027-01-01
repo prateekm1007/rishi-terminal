@@ -1,0 +1,23 @@
+tree: cd3cdc81 (tree 67eb68cf) + uncommitted evidence and one comment-only change in lib/today/briefStore.ts; 2027-01-01T15:57:40Z
+server: the Playwright webServer (npm run start, RANKINGS_ENABLED=true EVIDENCE_FIXTURES_ENABLED=1) over the smoke job's build env (build exit 0)
+
+$ npx playwright test test/demo/a11y-demo-path.spec.ts --repeat-each=3
+  ✓   1 test/demo/a11y-demo-path.spec.ts:64:7 › ENG-4 — axe on the demo-path states › axe: search results dropdown OPEN (the demo's first surface) (4.0s)
+  ✓   2 test/demo/a11y-demo-path.spec.ts:73:7 › ENG-4 — axe on the demo-path states › axe: Rishi Wisdom section — the honest no-verdict record (the demo's dissent stop) (3.9s)
+  ✓   3 test/demo/a11y-demo-path.spec.ts:83:7 › ENG-4 — axe on the demo-path states › axe: watchlist with an added row (the demo's lab stop) (2.4s)
+  ✓   4 test/demo/a11y-demo-path.spec.ts:93:7 › ENG-4 — axe on the demo-path states › axe: the gate BITES — an injected contrast violation is reported on this build (rule 24) (4.3s)
+  ✓   5 test/demo/a11y-demo-path.spec.ts:64:7 › ENG-4 — axe on the demo-path states › axe: search results dropdown OPEN (the demo's first surface) (3.8s)
+  ✘   6 test/demo/a11y-demo-path.spec.ts:73:7 › ENG-4 — axe on the demo-path states › axe: Rishi Wisdom section — the honest no-verdict record (the demo's dissent stop) (4.0s)
+  ✓   7 test/demo/a11y-demo-path.spec.ts:83:7 › ENG-4 — axe on the demo-path states › axe: watchlist with an added row (the demo's lab stop) (2.6s)
+  ✓   8 test/demo/a11y-demo-path.spec.ts:93:7 › ENG-4 — axe on the demo-path states › axe: the gate BITES — an injected contrast violation is reported on this build (rule 24) (4.9s)
+  ✓   9 test/demo/a11y-demo-path.spec.ts:64:7 › ENG-4 — axe on the demo-path states › axe: search results dropdown OPEN (the demo's first surface) (3.9s)
+  ✘  10 test/demo/a11y-demo-path.spec.ts:73:7 › ENG-4 — axe on the demo-path states › axe: Rishi Wisdom section — the honest no-verdict record (the demo's dissent stop) (4.0s)
+  ✓  11 test/demo/a11y-demo-path.spec.ts:83:7 › ENG-4 — axe on the demo-path states › axe: watchlist with an added row (the demo's lab stop) (2.7s)
+  ✓  12 test/demo/a11y-demo-path.spec.ts:93:7 › ENG-4 — axe on the demo-path states › axe: the gate BITES — an injected contrast violation is reported on this build (rule 24) (4.3s)
+  2 failed
+  10 passed (49.1s)
+DEMO_PATH_X3_EXIT=1
+
+$ npx playwright test test/smoke/shell.spec.ts test/smoke/v88-today-hierarchy.spec.ts test/smoke/todayV7.spec.ts
+  30 passed (55.5s)
+TARGETED_EXIT=0

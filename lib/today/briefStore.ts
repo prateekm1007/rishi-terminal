@@ -10,8 +10,16 @@
 // localStorage is origin-scoped: the two pages share state only when they
 // are served from the same origin.
 //
-// TODO(today-v7): when the Pulse desk store (components/pulse/desk/**) lands,
-// replace this module with that store — same keys, same shapes, one owner.
+// TODO(today-v7): ONE owner for these parsers. The Pulse desk store has
+// landed (lib/pulse/desk/storage.ts, PR #767) and was checked against this
+// module where this branch merged main: the same three storage names, the
+// same JSON shapes, and every id in TodayShell's PINNABLE list byte-identical
+// to a Pulse canonical signal id (lib/pulse/desk/signalIndex.ts) — a pin or
+// a note made on either page is read by the other. What remains is to import
+// Pulse's parsers here instead of keeping a second copy. Deliberately not
+// done in this PR: storage.ts pulls in depth.ts, which carries the Pulse tab
+// vocabulary, and coupling the home route's client island to that is a
+// decision for both page owners.
 
 export const PINS_STORAGE_NAME = "rishi_pulse_pins_v3";
 export const NOTE_STORAGE_NAME = "rishi_pulse_note_v3";

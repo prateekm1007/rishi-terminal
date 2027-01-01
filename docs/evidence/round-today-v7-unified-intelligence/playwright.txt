@@ -1,118 +1,20 @@
-$ npx playwright test test/smoke/todayV7.spec.ts  (lock held; .next deleted after; 2027-01-01T12:19:56Z; tree ae424fde; local server has no database — the page renders its honest not-observed states)
-[WebServer] (node:25175) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
-[WebServer]  We detected multiple lockfiles and selected the directory of /home/z/work/today-v7/package-lock.json as the root directory.
-[WebServer]  To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
-[WebServer]    See https://nextjs.org/docs/app/api-reference/config/next-config-js/output#caveats for more information.
-[WebServer]  Detected additional lockfiles: 
-[WebServer]    * /home/z/work/today-v7/.build-scratch/package-lock.json
-[WebServer] 
+tree: cd3cdc81 + the uncommitted final changes (one scoped CSS selector, the saffron scan legs, the stylesheet-scope pin, one comment); 2027-01-01T16:09:27Z
+server: the Playwright webServer (npm run start, RANKINGS_ENABLED=true EVIDENCE_FIXTURES_ENABLED=1) over the smoke job's build env (build exit 0)
 
-Running 6 tests using 1 worker
+$ TODAY_V7_SHOTS_DIR=<evidence>/shots npx playwright test test/smoke/todayV7.spec.ts
+  ✓   1 test/smoke/todayV7.spec.ts:53:9 › today-v7 1440px emerald-light: the edition's hooks render, no horizontal overflow, axe WCAG 2.2 AA clean (3.6s)
+  ✓   2 test/smoke/todayV7.spec.ts:53:9 › today-v7 1440px emerald-dark: the edition's hooks render, no horizontal overflow, axe WCAG 2.2 AA clean (3.6s)
+  ✓   3 test/smoke/todayV7.spec.ts:53:9 › today-v7 1440px saffron-light: the edition's hooks render, no horizontal overflow, axe WCAG 2.2 AA clean (3.2s)
+  ✓   4 test/smoke/todayV7.spec.ts:53:9 › today-v7 1440px saffron-dark: the edition's hooks render, no horizontal overflow, axe WCAG 2.2 AA clean (3.1s)
+  ✓   5 test/smoke/todayV7.spec.ts:53:9 › today-v7 390px emerald-light: the edition's hooks render, no horizontal overflow, axe WCAG 2.2 AA clean (3.2s)
+  ✓   6 test/smoke/todayV7.spec.ts:53:9 › today-v7 390px emerald-dark: the edition's hooks render, no horizontal overflow, axe WCAG 2.2 AA clean (3.3s)
+  ✓   7 test/smoke/todayV7.spec.ts:53:9 › today-v7 390px saffron-light: the edition's hooks render, no horizontal overflow, axe WCAG 2.2 AA clean (3.1s)
+  ✓   8 test/smoke/todayV7.spec.ts:53:9 › today-v7 390px saffron-dark: the edition's hooks render, no horizontal overflow, axe WCAG 2.2 AA clean (3.2s)
+  ✓   9 test/smoke/todayV7.spec.ts:76:5 › today-v7 interactions: Skim/Deep, frames (mouse + arrows), paths, desk filter, My Brief shared keys, journal, daily note, honest empty states (7.9s)
+  ✓  10 test/smoke/todayV7.spec.ts:175:5 › rule 24 bite: the same scan reports an injected WCAG violation (3.2s)
+  10 passed (39.2s)
+PLAYWRIGHT_EXIT=0
 
-(node:25256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
-[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
-[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
-[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
-[WebServer]     at /home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:504
-[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
-[WebServer]     at async r5.renderToResponse (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
-[WebServer]     at async r5.executeRequest (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
-[WebServer]     at async _ (/home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:6103)
-[WebServer]     at async r5.handleResponse (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
-[WebServer]     at async /home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:7163
-[WebServer]     at async /home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:7128
-[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/server/base-server.js:1778:9)
-[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/server/base-server.js:1837:24)
-  ✓  1 test/smoke/todayV7.spec.ts:50:9 › today-v7 1440px emerald-light: the edition's hooks render, no horizontal overflow, axe WCAG 2.2 AA clean (5.2s)
-[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
-[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
-[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
-[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
-[WebServer]     at /home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:504
-[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
-[WebServer]     at async r5.renderToResponse (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
-[WebServer]     at async r5.executeRequest (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
-[WebServer]     at async _ (/home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:6103)
-[WebServer]     at async r5.handleResponse (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
-[WebServer]     at async /home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:7163
-[WebServer]     at async /home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:7128
-[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/server/base-server.js:1778:9)
-[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/server/base-server.js:1837:24)
-  ✓  2 test/smoke/todayV7.spec.ts:50:9 › today-v7 1440px emerald-dark: the edition's hooks render, no horizontal overflow, axe WCAG 2.2 AA clean (5.4s)
-[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
-[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
-[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
-[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
-[WebServer]     at /home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:504
-[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
-[WebServer]     at async r5.renderToResponse (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
-[WebServer]     at async r5.executeRequest (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
-[WebServer]     at async _ (/home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:6103)
-[WebServer]     at async r5.handleResponse (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
-[WebServer]     at async /home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:7163
-[WebServer]     at async /home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:7128
-[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/server/base-server.js:1778:9)
-[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/server/base-server.js:1837:24)
-  ✓  3 test/smoke/todayV7.spec.ts:50:9 › today-v7 390px emerald-light: the edition's hooks render, no horizontal overflow, axe WCAG 2.2 AA clean (5.0s)
-[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
-[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
-[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
-[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
-[WebServer]     at /home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:504
-[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
-[WebServer]     at async r5.renderToResponse (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
-[WebServer]     at async r5.executeRequest (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
-[WebServer]     at async _ (/home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:6103)
-[WebServer]     at async r5.handleResponse (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
-[WebServer]     at async /home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:7163
-[WebServer]     at async /home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:7128
-[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/server/base-server.js:1778:9)
-[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/server/base-server.js:1837:24)
-  ✓  4 test/smoke/todayV7.spec.ts:50:9 › today-v7 390px emerald-dark: the edition's hooks render, no horizontal overflow, axe WCAG 2.2 AA clean (4.9s)
-[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
-[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
-[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
-[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
-[WebServer]     at /home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:504
-[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
-[WebServer]     at async r5.renderToResponse (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
-[WebServer]     at async r5.executeRequest (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
-[WebServer]     at async _ (/home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:6103)
-[WebServer]     at async r5.handleResponse (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
-[WebServer]     at async /home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:7163
-[WebServer]     at async /home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:7128
-[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/server/base-server.js:1778:9)
-[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/server/base-server.js:1837:24)
-  ✓  5 test/smoke/todayV7.spec.ts:70:5 › today-v7 interactions: Skim/Deep, frames (mouse + arrows), paths, desk filter, My Brief shared keys, journal, daily note, honest empty states (8.3s)
-[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
-[WebServer] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
-[WebServer] [movers/store] read failed: Missing Supabase URL or service-role key environment variables
-[WebServer] [verdicts/store] readVerdictsToday failed: Missing Supabase URL or service-role key environment variables
-[WebServer] [verdicts/store] readTrackingState failed: Missing Supabase URL or service-role key environment variables
-[WebServer] Feed failed (Mint Companies): Error: HTTP 403
-[WebServer] Feed failed (Mint Economy): Error: HTTP 403
-[WebServer] Feed failed (CoinDesk): Error: HTTP 403
-[WebServer] Feed failed (Investing Economy): Error: HTTP 404
-[WebServer] Feed failed (Mint Markets): Error: HTTP 403
-[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
-[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
-[WebServer] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
-[WebServer] [/api/pulse/breadth] fetch failed: Error: NSE allIndices HTTP 403
-[WebServer]     at /home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:504
-[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
-[WebServer]     at async r5.renderToResponse (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:17069)
-[WebServer]     at async r5.executeRequest (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:5:20226)
-[WebServer]     at async _ (/home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:6103)
-[WebServer]     at async r5.handleResponse (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.prod.js:1:130476)
-[WebServer]     at async /home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:7163
-[WebServer]     at async /home/z/work/today-v7/.build-scratch/.next/server/chunks/_build-scratch_11-ovvhsrd2x5._.js:1:7128
-[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/server/base-server.js:1778:9)
-[WebServer]     at async NextNodeServer.renderPageComponent (/home/z/work/today-v7/.build-scratch/node_modules/next/dist/server/base-server.js:1837:24)
-  ✓  6 test/smoke/todayV7.spec.ts:169:5 › rule 24 bite: the same scan reports an injected WCAG violation (5.2s)
-
-  6 passed (36.9s)
-PW_EXIT=0
+$ npx playwright test test/smoke/shell.spec.ts test/smoke/v88-today-hierarchy.spec.ts
+  24 passed (30.3s)
+SHELL_SPECS_EXIT=0

@@ -5,8 +5,11 @@ import path from "node:path";
 
 // today-v7-unified-intelligence — the v7 Today edition in a real browser.
 //
-// Per viewport (1440px desktop, 390px mobile) and per theme (the app's
-// emerald-light / emerald-dark presets), the home route renders the edition's
+// Per viewport (1440px desktop, 390px mobile) and per theme — all four of
+// the app's presets (emerald-light / emerald-dark / saffron-light /
+// saffron-dark; the page root's own --accent* custom properties shadow the
+// app's same-named tokens inside the panel, so the two saffron themes are
+// scanned too, not assumed) — the home route renders the edition's
 // hooks, has no horizontal overflow, and scans clean under axe WCAG 2.2 AA.
 // One interaction leg drives the page's one client island: Skim / Deep, the
 // frame tablist (mouse + arrow keys), the transmission paths, the desk
@@ -46,7 +49,7 @@ for (const [width, height] of [
   [1440, 900],
   [390, 844],
 ] as const) {
-  for (const theme of ["emerald-light", "emerald-dark"] as const) {
+  for (const theme of ["emerald-light", "emerald-dark", "saffron-light", "saffron-dark"] as const) {
     test(`today-v7 ${width}px ${theme}: the edition's hooks render, no horizontal overflow, axe WCAG 2.2 AA clean`, async ({ browser }) => {
       const ctx = await browser.newContext({ viewport: { width, height } });
       const page = await ctx.newPage();
@@ -59,7 +62,10 @@ for (const [width, height] of [
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `${width}px ${theme}: horizontal overflow`).toBeLessThanOrEqual(1);
-      await page.screenshot({ path: path.join(SHOTS, `today-${width}-${theme}.png`), fullPage: false });
+      // the committed evidence keeps one light / dark pair of captures; the saffron legs are scanned, not captured
+      if (theme.startsWith("emerald")) {
+        await page.screenshot({ path: path.join(SHOTS, `today-${width}-${theme}.png`), fullPage: false });
+      }
       const { violations } = await scan(page);
       expect(summary(violations) || "none", `${width}px ${theme}`).toBe("none");
       await ctx.close();

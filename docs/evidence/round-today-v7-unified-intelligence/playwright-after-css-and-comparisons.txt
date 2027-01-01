@@ -1,0 +1,32 @@
+tree: cd3cdc81 (tree 67eb68cf) + the .brief-mode-note scope fix and its pin; 2027-01-01T16:06:04Z
+server: the Playwright webServer (npm run start, RANKINGS_ENABLED=true EVIDENCE_FIXTURES_ENABLED=1) over the smoke job's build env (build exit 0)
+
+$ npx playwright test test/smoke/todayV7.spec.ts test/smoke/shell.spec.ts test/smoke/v88-today-hierarchy.spec.ts
+  30 passed (1.0m)
+AFTER_CSS_EXIT=0
+
+$ npx playwright test test/smoke/zz-saffron-probe.spec.ts   (a probe kept in the scratch copy only — the same seeding and axe tags as todayV7.spec.ts, on the two saffron themes the app offers)
+SAFFRON_PROBE saffron-light @ 1440: html[data-theme]=saffron-light violations=0 overflowPx=0 pageErrors=0
+SAFFRON_PROBE saffron-dark @ 1440: html[data-theme]=saffron-dark violations=0 overflowPx=0 pageErrors=0
+SAFFRON_PROBE saffron-light @ 390: html[data-theme]=saffron-light violations=0 overflowPx=0 pageErrors=0
+SAFFRON_PROBE saffron-dark @ 390: html[data-theme]=saffron-dark violations=0 overflowPx=0 pageErrors=0
+  4 passed (18.3s)
+SAFFRON_PROBE_EXIT=0
+
+===== comparison on MAIN's own tree (b2eaad74), built and served the same way =====
+$ npx playwright test test/demo/a11y-demo-path.spec.ts --repeat-each=3
+  ✓   1 test/demo/a11y-demo-path.spec.ts:64:7 › ENG-4 — axe on the demo-path states › axe: search results dropdown OPEN (the demo's first surface) (3.8s)
+  ✘   2 test/demo/a11y-demo-path.spec.ts:73:7 › ENG-4 — axe on the demo-path states › axe: Rishi Wisdom section — the honest no-verdict record (the demo's dissent stop) (3.9s)
+  ✓   3 test/demo/a11y-demo-path.spec.ts:83:7 › ENG-4 — axe on the demo-path states › axe: watchlist with an added row (the demo's lab stop) (2.7s)
+  ✓   4 test/demo/a11y-demo-path.spec.ts:93:7 › ENG-4 — axe on the demo-path states › axe: the gate BITES — an injected contrast violation is reported on this build (rule 24) (4.6s)
+  ✓   5 test/demo/a11y-demo-path.spec.ts:64:7 › ENG-4 — axe on the demo-path states › axe: search results dropdown OPEN (the demo's first surface) (3.3s)
+  ✘   6 test/demo/a11y-demo-path.spec.ts:73:7 › ENG-4 — axe on the demo-path states › axe: Rishi Wisdom section — the honest no-verdict record (the demo's dissent stop) (3.9s)
+  ✓   7 test/demo/a11y-demo-path.spec.ts:83:7 › ENG-4 — axe on the demo-path states › axe: watchlist with an added row (the demo's lab stop) (2.5s)
+  ✓   8 test/demo/a11y-demo-path.spec.ts:93:7 › ENG-4 — axe on the demo-path states › axe: the gate BITES — an injected contrast violation is reported on this build (rule 24) (4.3s)
+  ✓   9 test/demo/a11y-demo-path.spec.ts:64:7 › ENG-4 — axe on the demo-path states › axe: search results dropdown OPEN (the demo's first surface) (3.2s)
+  ✘  10 test/demo/a11y-demo-path.spec.ts:73:7 › ENG-4 — axe on the demo-path states › axe: Rishi Wisdom section — the honest no-verdict record (the demo's dissent stop) (4.0s)
+  ✓  11 test/demo/a11y-demo-path.spec.ts:83:7 › ENG-4 — axe on the demo-path states › axe: watchlist with an added row (the demo's lab stop) (2.6s)
+  ✓  12 test/demo/a11y-demo-path.spec.ts:93:7 › ENG-4 — axe on the demo-path states › axe: the gate BITES — an injected contrast violation is reported on this build (rule 24) (4.2s)
+  3 failed
+  9 passed (48.0s)
+MAIN_DEMO_PATH_X3_EXIT=1

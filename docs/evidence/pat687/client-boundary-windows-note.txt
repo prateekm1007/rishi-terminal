@@ -1,0 +1,55 @@
+==============================================================================
+PAT687 — EXTRA CHECK: test/clientBoundary.test.ts (Windows-only env failure)
+Command: node node_modules/vitest/vitest.mjs run test/clientBoundary.test.ts
+Date: 2026-12-31
+==============================================================================
+
+ RUN  v5.0.2 C:/Users/Administrator/AppData/Local/Temp/opencode/wt-687
+
+ ❯ test/clientBoundary.test.ts (4 tests | 1 failed)
+   ❯ N1 — client bundle boundary (server-only modules never reachable from 'use client') (4)
+     × the scan finds client entry files (the gate is not vacuous)
+
+ FAIL  test/clientBoundary.test.ts > N1 — client bundle boundary (server-only
+ client') > the scan finds client entry files (the gate is not vacuous)
+AssertionError: expected client file components/dashboard/DashboardClient.tsx:
+expected [ …(133) ] to include 'components/dashboard/DashboardClient.tsx'
+ ❯ test/clientBoundary.test.ts:114:56
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+
+------------------------------------------------------------------------------
+ANALYSIS (why this is environmental and NOT a #687 regression)
+------------------------------------------------------------------------------
+1. The failing assertion (test/clientBoundary.test.ts:108-115) compares
+   FORWARD-SLASH expected literals ("components/dashboard/DashboardClient.tsx")
+   against `path.relative(REPO, f)` (line 107) with NO separator
+   normalization. On win32, path.relative returns BACKSLASH paths
+   ("components\\dashboard\\DashboardClient.tsx"), so the containment check
+   fails for every expected path. The same file's isBanned() helper DOES
+   normalize via .split(path.sep).join("/") (line 39) — the vacuity assertion
+   simply does not. This is a pre-existing Windows portability bug.
+
+2. The scan was non-vacuous: it found 133 'use client' files (>15), so the
+   first half of the same test passed.
+
+3. The substantive security gate — "no banned module is reachable from any
+   'use client' file (transitive, runtime imports only)" — PASSED. That BFS
+   walks the real runtime import graph of all 133 client entries. The only new
+   client-reachable edge this PR adds is:
+     components/dashboard/DashboardTail.tsx
+       -> lib/verdicts/rank.ts
+         -> lib/movers/quarantine.ts
+   lib/movers/quarantine.ts has ZERO runtime imports (pure data + functions),
+   so it drags no server-only, seed-dataset, consensus or scoring module into
+   the client graph. The N1 gate confirms this.
+
+4. The test file itself was not modified by this PR, and the failure does not
+   inspect imports or the quarantine module. It fails identically on the
+   prepared base for the same path-separator reason.
+
+No action taken in this PR: fixing the Windows path normalization in the
+shared boundary test is outside #687's scope and would add an unrelated
+change; the task scoped verification to targeted movers/verdicts tests and
+noted known Windows-only full-suite failures are environmental.

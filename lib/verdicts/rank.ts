@@ -31,6 +31,7 @@
 // surface carries is present on both lines.
 
 import type { DataQuality } from "@/lib/dataQuality";
+import { isQuarantinedMover } from "@/lib/movers/quarantine";
 import type { VerdictsTodayFace } from "./types";
 
 /** The panels populate once the day's pool reaches this many produced
@@ -65,15 +66,21 @@ export interface VerdictRanking {
 
 function rowsFromFace(face: VerdictsTodayFace | null): RankedVerdictRow[] {
   if (!face) return [];
-  return face.today.map((v) => ({
-    symbol: v.symbol,
-    name: v.name,
-    consensus: v.consensus,
-    category: v.category,
-    dataQuality: v.dataQuality,
-    fundamentalsSource: v.fundamentalsSource,
-    producedAt: v.producedAt,
-  }));
+  // #687: a quarantined symbol (unresolved cross-transport price
+  // contradiction) never enters the ledger-sourced verdict rankings, even if
+  // a verdict row was produced before the candidate gate existed. Filtering
+  // here also makes coverage/eligibility describe the SERVED pool.
+  return face.today
+    .filter((v) => !isQuarantinedMover(v.symbol))
+    .map((v) => ({
+      symbol: v.symbol,
+      name: v.name,
+      consensus: v.consensus,
+      category: v.category,
+      dataQuality: v.dataQuality,
+      fundamentalsSource: v.fundamentalsSource,
+      producedAt: v.producedAt,
+    }));
 }
 
 function ranking(rows: RankedVerdictRow[], compare: (a: RankedVerdictRow, b: RankedVerdictRow) => number, n: number): VerdictRanking {

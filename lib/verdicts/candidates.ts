@@ -22,6 +22,7 @@
 // lib/verdicts/warm.ts.
 
 import { STOCKS } from "@/data/stocks";
+import { isQuarantinedMover } from "@/lib/movers/quarantine";
 import { VERDICT_CANDIDATES } from "./produce";
 
 /** Where the candidate set came from — the disclosure's backbone. */
@@ -85,7 +86,14 @@ export function candidateSetFromNifty(
   const tracked = new Set<string>();
   for (const raw of nifty.symbols) {
     const key = registryKeyForNseSymbol(raw);
-    if (key) tracked.add(key);
+    if (!key) continue;
+    // #687 (auditor P1): a quarantined symbol is excluded from verdict
+    // production even when the licensed NSE constituent list carries it —
+    // the cross-transport contradiction is unresolved. Check both the
+    // canonical registry key and the raw NSE spelling (case/whitespace
+    // normalized inside the predicate).
+    if (isQuarantinedMover(key) || isQuarantinedMover(raw)) continue;
+    tracked.add(key);
   }
   if (tracked.size === 0) {
     // A registry-empty intersection is pathological (the Nifty 50 is

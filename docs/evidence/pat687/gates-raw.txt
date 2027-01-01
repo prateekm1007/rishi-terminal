@@ -1,0 +1,57 @@
+==============================================================================
+PAT687 — TYPECHECK + LINT RAW
+Worktree: C:\Users\Administrator\AppData\Local\Temp\opencode\wt-687
+==============================================================================
+
+------------------------------------------------------------------------------
+TYPECHECK (after all source + test edits; re-run after the test lint cleanup)
+Command: node node_modules/typescript/bin/tsc --noEmit
+------------------------------------------------------------------------------
+
+(no stdout / no stderr — zero diagnostics)
+
+TSC_EXIT=0
+
+TypeScript: Version bundled in node_modules (strict: true per tsconfig.json;
+test/** is included). 0 errors.
+
+------------------------------------------------------------------------------
+LINT — changed files only
+Command:
+  node node_modules/eslint/bin/eslint.js \
+    lib/movers/quarantine.ts \
+    lib/movers/store.ts \
+    lib/verdicts/candidates.ts \
+    lib/verdicts/rank.ts \
+    lib/verdicts/store.ts \
+    test/movers.quarantine.test.ts
+------------------------------------------------------------------------------
+
+First run (before removing unused underscore-prefixed fake params):
+
+  test/movers.quarantine.test.ts
+    56:12  warning  '_cols' is defined but never used  @typescript-eslint/no-unused-vars
+    76:8   warning  '_col' is defined but never used   @typescript-eslint/no-unused-vars
+    76:24  warning  '_val' is defined but never used   @typescript-eslint/no-unused-vars
+    79:9   warning  '_col' is defined but never used   @typescript-eslint/no-unused-vars
+    79:25  warning  '_val' is defined but never used   @typescript-eslint/no-unused-vars
+    82:11  warning  '_col' is defined but never used   @typescript-eslint/no-unused-vars
+    82:27  warning  '_opts' is defined but never used  @typescript-eslint/no-unused-vars
+    85:11  warning  '_n' is defined but never used     @typescript-eslint/no-unused-vars
+
+  ✖ 8 problems (0 errors, 8 warnings)
+
+  ESLINT_EXIT=0
+
+Action: removed the unused parameter names from the in-memory Supabase fake's
+chain methods (extra call arguments are ignored by JS at runtime; the store is
+type-checked against the real Supabase types, not the fake). Re-ran:
+
+Final run:
+
+  (no output)
+
+  ESLINT_EXIT=0
+
+Result: 0 errors AND 0 warnings on all six changed/new files.
+ESLint v9.39.4 with eslint-config-next core-web-vitals + typescript.

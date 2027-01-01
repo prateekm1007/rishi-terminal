@@ -1,0 +1,96 @@
+==============================================================================
+PAT687 — GREEN RAW (targeted vitest runs)
+Worktree: C:\Users\Administrator\AppData\Local\Temp\opencode\wt-687
+Branch: fix/pat687-mover-quarantine
+Prepared base: 5a47f4454656039c91268e5badd53ca134326de2
+Runner: node node_modules/vitest/vitest.mjs run <files>  (vitest v5.0.2)
+Note: PowerShell wraps the vitest stderr config warning as a NativeCommandError
+      when 2>&1 is merged; the real node exit code was checked via
+      $LASTEXITCODE and is 0 on every GREEN run below.
+==============================================================================
+
+------------------------------------------------------------------------------
+RUN 1 — the new fail-first file alone, after implementation
+Command: node node_modules/vitest/vitest.mjs run test/movers.quarantine.test.ts
+------------------------------------------------------------------------------
+
+ RUN  v5.0.2 C:/Users/Administrator/AppData/Local/Temp/opencode/wt-687
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Duration  ~3.6s
+
+VITEST_EXIT=0
+
+(20 tests: registry completeness 2; isQuarantined normalization 2;
+filterQuarantinedRows 2; contradiction detector 6; movers store boundary 5;
+verdict surfaces 3.)
+
+------------------------------------------------------------------------------
+RUN 2 — the task's required existing suites + new file + compute
+Command: node node_modules/vitest/vitest.mjs run \
+  test/movers.quarantine.test.ts \
+  test/movers.panel.test.ts \
+  test/p0.moversSessionGate.test.ts \
+  test/verdicts.today.test.ts \
+  test/movers.compute.test.ts
+------------------------------------------------------------------------------
+
+ RUN  v5.0.2 C:/Users/Administrator/AppData/Local/Temp/opencode/wt-687
+
+ Test Files  5 passed (5)
+      Tests  87 passed (87)
+   Start at  10:26:55
+   Duration  5.18s
+
+VITEST_EXIT=0
+
+------------------------------------------------------------------------------
+RUN 3 — authoritative targeted set (18 files): new + every movers/verdict/
+        snapshot/price-resolution suite found in the repo
+Command: node node_modules/vitest/vitest.mjs run \
+  test/movers.quarantine.test.ts \
+  test/movers.panel.test.ts \
+  test/p0.moversSessionGate.test.ts \
+  test/verdicts.today.test.ts \
+  test/movers.compute.test.ts \
+  test/moversProvenance.contradiction.test.ts \
+  test/movers.nse.test.ts \
+  test/movers.footnoteProvenance.test.ts \
+  test/p0.moversStaleRender.test.ts \
+  test/verdicts.rank.test.ts \
+  test/verdicts.nifty.test.ts \
+  test/homepageSinglePrice.test.ts \
+  test/pricesRoutes.sharedCache.test.ts \
+  test/pricesRoutes.unavailable.test.ts \
+  test/pricesBatch.errorContract.test.ts \
+  test/priceObservedAtParity.round9.test.ts \
+  test/quoteResolution.crossSurface.test.ts \
+  test/demoState.r13.test.ts
+------------------------------------------------------------------------------
+
+ RUN  v5.0.2 C:/Users/Administrator/AppData/Local/Temp/opencode/wt-687
+
+ Test Files  18 passed (18)
+      Tests  171 passed (171)
+   Start at  10:34:24
+   Duration  9.76s
+
+VITEST_EXIT=0
+
+==============================================================================
+RELATED EXTRA CHECK (not part of the 18-file targeted set):
+test/clientBoundary.test.ts — the N1 client-graph gate.
+Result: 3 passed, 1 failed. The single failure is the pre-existing WINDOWS
+path-separator bug in the "scan finds client entry files" vacuity assertion
+(test/clientBoundary.test.ts:114): the test builds expected paths with "/" but
+compares against path.relative() output, which uses "\" on win32. The scan
+itself found 133 client files (>15) and the substantive test
+"no banned module is reachable from any 'use client' file (transitive, runtime
+imports only)" PASSED — proving the new client-reachable import
+(components/dashboard/DashboardTail.tsx -> lib/verdicts/rank.ts ->
+lib/movers/quarantine.ts, a zero-import pure module) introduces no N1
+violation. This failure is independent of #687 (the assertion does not inspect
+imports and the test file was not modified). Raw detail in
+client-boundary-windows-note.txt.
+==============================================================================

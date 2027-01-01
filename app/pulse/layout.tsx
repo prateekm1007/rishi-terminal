@@ -1,6 +1,20 @@
 import { NamespaceProvider } from '@/components/shared/NamespaceProvider';
 import { pulse } from '@/messages/en.json';
 import { routeMetadata } from "@/lib/seo/routeMetadata";
+// pulse-shell-6tab: the broadsheet theme, scoped to the /pulse tree (C13 —
+// globals.css is owned by queued PRs). The @import'd Newsreader /
+// IBM Plex Mono / Inter faces follow the repo's font convention
+// (a CSS @import of Google Fonts, as app/globals.css does).
+import './pulse-broadsheet.css';
+
+// pulse-shell-6tab verification fix: /pulse renders the tab the URL names
+// in the FIRST RESPONSE (the HYD-PINS contract). Route segment configs are
+// read from SERVER files only — the old `export const dynamic` sat in the
+// client page where Next ignores it (the route prerendered ○ Static with a
+// baked default pane). Here it applies: the segment renders per request,
+// and the useSearchParams Suspense boundary in the page resolves
+// server-side with the real ?tab=.
+export const dynamic = 'force-dynamic';
 
 // Round-5 audit (finding 18): client pages cannot export metadata —
 // this server layout carries the per-route title/description.

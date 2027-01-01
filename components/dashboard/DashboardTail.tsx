@@ -134,7 +134,7 @@ const MARKETS = [
   { href: '/forex',            icon: '💱', label: 'Forex',        desc: '10 currency pairs' },
   { href: '/commodities',      icon: '🥇', label: 'Commodities',  desc: 'Reference data — live pricing pending' },
   { href: '/bonds',            icon: '📜', label: 'Bonds',        desc: 'Reference data — live pricing pending' },
-  { href: '/pulse?tab=macro',  icon: '📡', label: 'Economy Plus', desc: 'Macro regime & rotation' },
+  { href: '/pulse?tab=overview',  icon: '📡', label: 'Market Pulse', desc: 'Six-tab market overview · macro, sectors, deals' },
   // Commit O (#18): /compare never existed — the real compare surface is the Lab's Compare tab.
   { href: '/lab?tab=compare', icon: '⚖️', label: 'Compare',      desc: 'Side-by-side analysis' },
 ];

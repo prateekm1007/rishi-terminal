@@ -92,11 +92,11 @@ test("Y4 null-not-zero holds in the SSR HTML of a bank page (positive + negative
 // pre-fix raw HTML contained the stranding marker (RED capture in
 // docs/evidence/round43/red-hyd-pins.txt).
 test("HYD-PINS: /pulse first byte carries the honest FX state, never a stranding fetch promise", async ({ request }) => {
-  const res = await request.get("/pulse");
+  const res = await request.get("/pulse?tab=macro");
   expect(res.status()).toBe(200);
   const html = await res.text();
   // positive control FIRST (B-18): the currency section itself is in the
-  // first byte (the macro tab is the default tab) — the section's stable
+  // first byte (the macro pane carries it; Overview is the default tab) — the section's stable
   // heading rides the RSC payload.
   expect(html).toContain("CURRENCY IMPACT");
   // the stranding loading promise must be gone from the raw HTML

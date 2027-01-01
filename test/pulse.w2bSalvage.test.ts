@@ -68,13 +68,13 @@ describe("PR-W2b: Block Deals tab honesty", () => {
   it("the banner shows the provider timestamp, not a live-feed claim", () => {
     const page = text("app/pulse/page.tsx");
     expect(page).toContain("no fresh provider observation");
-    const blocksSection = page.slice(page.indexOf("tab === 'blocks'"));
+    const blocksSection = page.slice(page.indexOf("tab === 'deals'"));
     expect(blocksSection).toContain("blocks?.timestamp");
   });
 
   it("an empty payload renders an honest empty state", () => {
     const page = text("app/pulse/page.tsx");
-    const blocksSection = page.slice(page.indexOf("tab === 'blocks'"));
+    const blocksSection = page.slice(page.indexOf("tab === 'deals'"));
     expect(blocksSection).toContain("No block-deal observation in the provider payload");
   });
 

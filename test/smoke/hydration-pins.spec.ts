@@ -76,7 +76,7 @@ test.describe("HYD-PINS — hydrated-or-empty states on the real surfaces", () =
 
   test("/pulse FX settles to labelled live FX or the honest unavailable state", async ({ page }) => {
     await page.addInitScript(() => window.localStorage.setItem("rishi_disclaimer_v2", "accepted"));
-    await page.goto("/pulse");
+    await page.goto("/pulse?tab=macro");
 
     // The currency section (the default macro tab). Scope by the section
     // heading — the RSC payload carries the same string, but the locator
@@ -111,7 +111,7 @@ test.describe("HYD-PINS — hydrated-or-empty states on the real surfaces", () =
     await page.route(/\/api\/pulse\/currency/, (route) =>
       route.fulfill({ status: 503, contentType: "application/json", body: '{"error":"unavailable"}' }),
     );
-    await page.goto("/pulse");
+    await page.goto("/pulse?tab=macro");
 
     const fxCard = page.locator(".card").filter({ hasText: "CURRENCY IMPACT" }).first();
     await expect(fxCard).toBeVisible({ timeout: 20_000 });

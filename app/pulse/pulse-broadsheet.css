@@ -1,0 +1,153 @@
+/*
+ * app/pulse/pulse-broadsheet.css — the Market Pulse broadsheet theme
+ * (token: pulse-shell-6tab, PR 1 of 3).
+ *
+ * Owner-locked design (upload/db0d3be654e42a61/rishi_market_pulse_complete_
+ * wsj_meets_storybook_interactive_mockup.html): broadsheet paper, ink
+ * hairlines, 2px structural rules, Emerald accent — up/down/stale stay
+ * separate colors. Scoped to `.pulse-broadsheet` (the /pulse page root):
+ * globals.css is owned by queued PRs #733/#740/#737 (C13 — disjoint file
+ * scopes), so every rule here rides the Pulse wrapper and nothing leaks
+ * app-wide. Dark palette follows the app's data-theme presets
+ * (emerald-dark / saffron-dark); the light tokens are the default.
+ */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap");
+
+.pulse-broadsheet {
+  --pb-paper: #FCFBF7;
+  --pb-paper-alt: #F3F0E8;
+  --pb-ink: #121514;
+  --pb-ink-2: #2D3632;
+  --pb-mute: #515C57;
+  --pb-hair: #D5D6CF;
+  --pb-hair-strong: #1B211E;
+  --pb-accent: #0A6C4F;
+  --pb-accent-text: #074E39;
+  --pb-accent-soft: #E7F2EE;
+  --pb-up: #0E6A34;
+  --pb-down: #A32018;
+  --pb-stale: #7C4408;
+  --pb-stale-bg: #F6ECD9;
+  --pb-serif: "Newsreader", Georgia, serif;
+  --pb-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --pb-mono: "IBM Plex Mono", ui-monospace, monospace;
+  background: var(--pb-paper);
+  color: var(--pb-ink);
+  font-family: var(--pb-sans);
+}
+
+html[data-theme="emerald-dark"] .pulse-broadsheet,
+html[data-theme="saffron-dark"] .pulse-broadsheet {
+  --pb-paper: #111513;
+  --pb-paper-alt: #181E1B;
+  --pb-ink: #F2F4F2;
+  --pb-ink-2: #CBD3CE;
+  --pb-mute: #94A099;
+  --pb-hair: #2A332E;
+  --pb-hair-strong: #CBD3CE;
+  --pb-accent: #22A378;
+  --pb-accent-text: #4DD1A3;
+  --pb-accent-soft: #132A22;
+  --pb-up: #42C977;
+  --pb-down: #F27266;
+  --pb-stale: #F0B65B;
+  --pb-stale-bg: #2A2112;
+}
+
+/* ── typography ── */
+.pulse-broadsheet .pb-mono { font-family: var(--pb-mono); font-variant-numeric: tabular-nums; }
+.pulse-broadsheet .pb-up { color: var(--pb-up); }
+.pulse-broadsheet .pb-down { color: var(--pb-down); }
+.pulse-broadsheet .pb-mute { color: var(--pb-mute); }
+
+.pulse-broadsheet .pb-dateline {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  font-size: 12.5px; color: var(--pb-mute); margin: 22px 0 10px;
+}
+.pulse-broadsheet .pb-headline {
+  font-family: var(--pb-serif); font-weight: 500; line-height: 1.12;
+  letter-spacing: -0.02em; margin: 0 0 12px; max-width: 30ch;
+  font-size: clamp(26px, 3.4vw, 40px); text-wrap: pretty; color: var(--pb-ink);
+}
+.pulse-broadsheet .pb-deck {
+  font-family: var(--pb-serif); line-height: 1.45; color: var(--pb-ink-2);
+  margin: 0 0 20px; max-width: 68ch; font-size: clamp(16px, 1.6vw, 19px);
+}
+.pulse-broadsheet .pb-h3 {
+  font-family: var(--pb-serif); font-size: 18px; font-weight: 500;
+  line-height: 1.25; margin: 0 0 6px; color: var(--pb-ink);
+}
+.pulse-broadsheet .pb-p { margin: 0 0 10px; color: var(--pb-ink-2); font-size: 13.5px; line-height: 1.6; }
+
+/* ── badges (the honest-state vocabulary) ── */
+.pulse-broadsheet .pb-tag {
+  display: inline-block; font-family: var(--pb-mono); font-size: 11px; font-weight: 500;
+  padding: 1px 6px; white-space: nowrap; letter-spacing: 0.02em;
+}
+.pulse-broadsheet .pb-tag-cached { color: var(--pb-accent-text); background: var(--pb-accent-soft); border-bottom: 1px solid var(--pb-accent); }
+.pulse-broadsheet .pb-tag-stale { color: var(--pb-stale); background: var(--pb-stale-bg); border-bottom: 1px solid var(--pb-stale); }
+.pulse-broadsheet .pb-tag-muted { color: var(--pb-mute); border-bottom: 1px solid var(--pb-hair); }
+
+/* ── the 6-item single-snapshot tape ── */
+.pulse-broadsheet .pb-tape {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px 14px;
+  padding: 18px 0; border-top: 1px solid var(--pb-hair); border-bottom: 1px solid var(--pb-hair);
+}
+.pulse-broadsheet .pb-tape-item { border-left: 1px solid var(--pb-hair); padding-left: 14px; min-width: 0; }
+.pulse-broadsheet .pb-tape-item:first-child { border-left: none; padding-left: 0; }
+.pulse-broadsheet .pb-tape-name { font-size: 11.5px; font-weight: 600; color: var(--pb-mute); margin: 0 0 4px; letter-spacing: 0.03em; }
+.pulse-broadsheet .pb-tape-price { font-family: var(--pb-mono); font-size: 18px; font-weight: 500; color: var(--pb-ink); margin: 0 0 2px; white-space: nowrap; }
+.pulse-broadsheet .pb-tape-chg { font-family: var(--pb-mono); font-size: 13px; font-weight: 500; margin: 0 0 3px; white-space: nowrap; }
+.pulse-broadsheet .pb-tape-asof { font-size: 11.5px; color: var(--pb-mute); margin: 0; }
+
+/* ── the 7/5 editorial split ── */
+.pulse-broadsheet .pb-split {
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 26px 40px; align-items: start; margin-top: 32px;
+}
+.pulse-broadsheet .pb-rule-top { border-top: 2px solid var(--pb-accent); padding-top: 14px; }
+.pulse-broadsheet .pb-side { border-left: 1px solid var(--pb-hair); padding-left: 26px; }
+.pulse-broadsheet .pb-cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 26px; }
+
+.pulse-broadsheet .pb-jump {
+  font-family: var(--pb-mono); font-size: 12px; color: var(--pb-accent-text);
+  background: none; border: none; border-bottom: 1px solid var(--pb-accent);
+  padding: 0 0 1px; cursor: pointer; text-decoration: none;
+}
+.pulse-broadsheet .pb-jump:hover { opacity: 0.78; }
+
+/* ── breadth block ── */
+.pulse-broadsheet .pb-kpi-val { font-family: var(--pb-mono); font-size: 26px; font-weight: 500; color: var(--pb-ink); line-height: 1.15; margin: 0 0 3px; }
+.pulse-broadsheet .pb-kpi-sub { font-size: 12px; color: var(--pb-mute); margin: 0; }
+.pulse-broadsheet .pb-breadth-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 12px 0; border-top: 1px solid var(--pb-hair); border-bottom: 1px solid var(--pb-hair); margin: 12px 0; }
+.pulse-broadsheet .pb-breadth-bar { display: flex; height: 13px; width: 100%; background: var(--pb-hair); margin: 10px 0 8px; }
+.pulse-broadsheet .pb-breadth-bar .pb-seg-adv { background: var(--pb-up); }
+.pulse-broadsheet .pb-breadth-bar .pb-seg-dec { background: var(--pb-down); }
+
+/* ── figures ── */
+.pulse-broadsheet .pb-fig-title { font-family: var(--pb-serif); font-size: 19px; font-weight: 600; line-height: 1.3; color: var(--pb-ink); margin: 0 0 6px; }
+.pulse-broadsheet .pb-figcaption { font-size: 12.5px; color: var(--pb-mute); margin-top: 8px; }
+.pulse-broadsheet .pb-sec-rule-hair { border-top: 1px solid var(--pb-hair); padding-top: 16px; margin-top: 32px; }
+
+/* ── the collapsible lenses drawer ── */
+.pulse-broadsheet details.pb-lenses {
+  margin-top: 34px; border-top: 2px solid var(--pb-hair-strong); border-bottom: 1px solid var(--pb-hair); padding: 14px 0;
+}
+.pulse-broadsheet details.pb-lenses summary {
+  list-style: none; cursor: pointer; display: flex; flex-wrap: wrap;
+  justify-content: space-between; align-items: baseline; gap: 8px 18px;
+  font-family: var(--pb-serif); font-size: 20px; font-weight: 500; color: var(--pb-ink);
+}
+.pulse-broadsheet details.pb-lenses summary::-webkit-details-marker { display: none; }
+.pulse-broadsheet .pb-lenses-grid { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--pb-hair); }
+
+@media (max-width: 1024px) {
+  .pulse-broadsheet .pb-tape { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pulse-broadsheet .pb-tape-item:nth-child(4) { border-left: none; padding-left: 0; }
+  .pulse-broadsheet .pb-split { grid-template-columns: 1fr; }
+  .pulse-broadsheet .pb-side { border-left: none; border-top: 1px solid var(--pb-hair); padding-left: 0; padding-top: 18px; }
+  .pulse-broadsheet .pb-cols-3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .pulse-broadsheet .pb-tape { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

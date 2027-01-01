@@ -132,8 +132,12 @@ describe("P0-PARITY — layout", () => {
     expect(page.match(/t\('pulse\.currentMacroRegime'\)/g)?.length).toBe(1);
     expect(page).toContain("{regime.description}");
     expect(page).toContain("regime.historicalAnalog");
-    // The 9 sub-tabs live in the shell strip and are untouched.
-    expect(source("lib/shell/subtabs.ts")).toContain("World Markets");
+    // The sub-tabs live in the shell strip (pulse-shell-6tab: the six
+    // owner-locked tabs replace the 11-entry strip; World Markets stopped
+    // being a strip entry but its route stays reachable from the page's
+    // Global pane — pinned there).
+    expect(source("lib/shell/subtabs.ts")).toContain("Overview");
+    expect(source("app/pulse/page.tsx")).toContain("/pulse/markets");
   });
 
   it("the Economy Plus disclaimer wraps as its own block under the heading", () => {

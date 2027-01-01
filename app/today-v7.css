@@ -669,3 +669,45 @@ html[data-theme="saffron-dark"] .rt-root {
 @media (prefers-reduced-motion: reduce) {
   .rt-root *, .rt-root *::before, .rt-root *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* -- today-v9 (token: today-v9-delta): You Call It, continuity strip,
+   Finish Line. Palette tokens ride the edition root vars already defined
+   above (--paper/--ink/--hair/--accent/--accent-text/--mute). Anchored
+   sections clear the sticky shell header (74px) on jump navigation. */
+.rt-root [data-today-section],
+.rt-root section[id] { scroll-margin-top: 74px; }
+.rt-root .continuity-strip {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair);
+  padding: 9px 0; margin: 14px 0 0; font-size: 13px; color: var(--ink-2, var(--ink));
+}
+.rt-root .continuity-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.rt-root .continuity-actions button {
+  font: 600 12px var(--rt-sans); color: var(--accent-text); background: none;
+  border: 1px solid var(--hair); padding: 6px 12px; cursor: pointer; min-height: 44px;
+}
+.rt-root .you-call-it { margin-top: 28px; }
+.rt-root .yci-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 18px; }
+.rt-root .yci-score { font-family: var(--rt-mono); font-size: 12.5px; color: var(--accent-text); }
+.rt-root .yci-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 20px; margin-top: 14px; }
+.rt-root .yci-card { border-top: 2px solid var(--hair-strong, var(--ink)); padding-top: 12px; min-width: 0; }
+.rt-root .yci-q { font-size: 14.5px; margin: 6px 0 12px; }
+.rt-root .yci-opts { display: flex; flex-direction: column; gap: 8px; }
+.rt-root .yci-opt {
+  text-align: left; font: 500 13px var(--rt-sans); color: var(--ink);
+  background: var(--paper-alt, transparent); border: 1px solid var(--hair);
+  padding: 9px 12px; cursor: pointer; min-height: 44px;
+}
+.rt-root .yci-opt:hover { border-color: var(--accent); }
+.rt-root .yci-opt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.rt-root .yci-opt:disabled { cursor: default; opacity: .85; }
+.rt-root .yci-reveal { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hair); font-size: 13px; }
+.rt-root .yci-reveal strong { display: block; font-family: var(--rt-mono); font-size: 12px; letter-spacing: .02em; color: var(--accent-text); margin-bottom: 6px; }
+.rt-root .finish-line {
+  margin-top: 36px; border-top: 2px solid var(--hair-strong, var(--ink)); padding-top: 14px;
+  display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; font-size: 13px; color: var(--mute);
+}
+.rt-root .finish-line-title { font-family: var(--rt-serif); font-size: 19px; color: var(--ink); }
+@media (max-width: 900px) {
+  .rt-root .yci-grid { grid-template-columns: 1fr; }
+}

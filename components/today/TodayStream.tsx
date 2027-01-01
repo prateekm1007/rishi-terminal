@@ -11,6 +11,7 @@ import Link from "next/link";
 import type { LeadStory, Story, TapeCheck } from "@/lib/today/story";
 import type { ObservedMove } from "@/lib/today/edition";
 import { signedPct } from "@/lib/today/edition";
+import { newsFilterView } from "@/lib/today/v9";
 
 /* ── desk filter ─────────────────────────────────────────────────────── */
 
@@ -24,6 +25,15 @@ const DESKS = [
  *  toggle the news columns (`data-home-news-col`) the bento renders. */
 export function DeskNewsFilter({ news }: { news: { market: unknown[]; finance: unknown[]; sports: unknown[] } }) {
   const present = DESKS.filter((d) => (news[d.key]?.length ?? 0) > 0);
+  // today-v9 empty-state guard: when every desk is empty the filter strip
+  // says so plainly (lib/today/v9 newsFilterView) instead of vanishing.
+  if (present.length === 0) {
+    return (
+      <p className="mute" data-news-filter-empty>
+        {newsFilterView("all", 0).message}
+      </p>
+    );
+  }
   if (present.length < 2) return null;
   return (
     <div aria-label="Filter news by desk" className="story-index" role="group" data-news-filter-group>

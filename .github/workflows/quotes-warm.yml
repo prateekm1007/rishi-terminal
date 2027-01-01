@@ -6,10 +6,13 @@
 # dedicated warm-loop task definition that POSTs all 6 slices to the ECS
 # service every 15 minutes inside the NSE trading window (09:15-15:30 IST =
 # 03:45-10:00 UTC, 26 ticks/day). The GitHub Actions `schedule:` cron was
-# REMOVED at cutover (founder brief 2026-12-28 item 3: disable the scheduled
-# cron once the EventBridge rule set is live; keep the manual fallback).
+# removed at the 2026-12-28 cutover but RESTORED on 2027-01-01 (#707): the
+# EventBridge-only lane left no repo-visible scheduled run history and the
+# stale-observation incident recurred. The GH schedule is the reliable,
+# logged lane; EventBridge and the per-minute pg_cron job may also write, and
+# overlap is safe (DB claim dedupe + migration 046 monotonic observed_at).
 #
-# This workflow remains the manual verification lane (`workflow_dispatch`):
+# `workflow_dispatch` remains the manual verification lane:
 # `force` passes force=1 to the ingest endpoint, which lifts the endpoint's
 # own market-hours gate for OFF-HOURS verification runs. The endpoint stays
 # Bearer-gated and logs the forced flag.
@@ -25,6 +28,11 @@
 name: quotes-warm
 
 on:
+  schedule:
+    # Restored 2027-01-01 (#707 permanent fix). Off the high-load boundaries
+    # (R16 C4): minutes 7/22/37/52, hours 3-10 UTC, Mon-Fri. The endpoint's
+    # market-hours gate safely no-ops ticks outside 03:45-10:00 UTC.
+    - cron: "7-52/15 3-10 * * 1-5"
   workflow_dispatch:
     # Manual runs for verification. `force` passes force=1 to the ingest
     # endpoint, which lifts the endpoint's own market-hours gate for

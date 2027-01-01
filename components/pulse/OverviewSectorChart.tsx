@@ -55,12 +55,21 @@ export function OverviewSectorChart({
   const ROW_H = 34;
   const TOP = 8;
   const height = TOP + rows.length * ROW_H + 30;
-  const ZX = 250;
+  // The plot area is x ∈ [PLOT_LEFT, PLOT_RIGHT]; the sector-name column ends
+  // at x = PLOT_LEFT. The zero axis sits at the MIDPOINT so the two halves are
+  // equal: one scale then fits the largest move whichever side it falls on.
+  // (The axis used to sit at x = 250 with 480 px to its right and 250 px to
+  // its left — on a session whose largest move was negative the widest bar ran
+  // into the name column and covered it; even the design's exemplar day put
+  // the −1.05 % bar at x = 48.)
+  const PLOT_LEFT = 250;
   const RIGHT = 730;
+  const ZX = (PLOT_LEFT + RIGHT) / 2;
+  const HALF = RIGHT - ZX;
   const maxAbs = Math.max(0.25, ...rows.map((r) => Math.abs(r.pct ?? 0)));
   // round the scale up to a clean quarter-percent grid multiple of 0.5
   const span = Math.max(0.5, Math.ceil(maxAbs * 2) / 2);
-  const scale = (RIGHT - ZX) / span;
+  const scale = HALF / span;
   const gridlines = [1, 2, 3, 4, 5].map((k) => span >= k || k === 1 ? k : null).filter((k): k is number => k !== null && k <= Math.ceil(span)).slice(0, 4);
 
   return (
@@ -99,11 +108,13 @@ export function OverviewSectorChart({
         {rows.map((r, i) => {
           const y = TOP + i * ROW_H;
           const p = r.pct;
-          const w = p === null ? 0 : Math.min(RIGHT - ZX, Math.abs(p) * scale);
+          const w = p === null ? 0 : Math.min(HALF, Math.abs(p) * scale);
           const x = p !== null && p < 0 ? ZX - w : ZX;
           const fill = p === null ? "var(--pb-hair)" : p >= 0 ? "var(--pb-up)" : "var(--pb-down)";
-          const labelX = p === null ? ZX + 8 : p >= 0 ? Math.min(RIGHT - 8, x + w + 8) : Math.max(4, x - 8);
-          const anchor = p === null || p >= 0 ? "start" : "end";
+          // A decliner's value prints just RIGHT of the zero axis (the locked
+          // design's placement): left of the bar it would sit in the name column.
+          const labelX = p === null ? ZX + 8 : p >= 0 ? Math.min(RIGHT - 8, x + w + 8) : ZX + 8;
+          const anchor = "start";
           return (
             <g key={r.name}>
               <title>{`${r.name}: ${signedPct(p)}${generatedAt ? ` · observed ${tapeAsOf(generatedAt) ?? "—"}` : ""}`}</title>

@@ -875,3 +875,52 @@ END
 $$;
 
 \echo '── X3-05b invariants: all passed'
+
+-- ============================================================
+-- #707 / migration 046: quote_cache observed_at monotonic guard.
+-- A stale writer (fresh refreshed_at + frozen older observed_at) must not
+-- regress a fresher stored observation; null must not erase it; a genuinely
+-- newer stamp is allowed. Runs against the fresh CI harness DB.
+-- ============================================================
+\echo '── QM-046: quote_cache observed_at monotonic guard'
+DO $$
+DECLARE
+  sym text := 'ZZINV046';
+  ts timestamptz;
+BEGIN
+  DELETE FROM public.quote_cache WHERE symbol = sym;
+
+  INSERT INTO public.quote_cache (symbol, price, currency, source, observed_at)
+  VALUES (sym, 100.00, 'INR', 'ci-invariant', timestamptz '2027-01-01 10:00:00+00');
+
+  -- Older upstream stamp with a FRESH refreshed_at (the #707 regression).
+  UPDATE public.quote_cache
+     SET observed_at = timestamptz '2027-01-01 04:26:11+00',
+         refreshed_at = timestamptz '2027-01-01 10:05:00+00'
+   WHERE symbol = sym;
+  SELECT observed_at INTO ts FROM public.quote_cache WHERE symbol = sym;
+  IF ts <> timestamptz '2027-01-01 10:00:00+00' THEN
+    RAISE EXCEPTION 'QM-046 FAILED: stale observed_at overwrote fresher stamp (%)', ts;
+  END IF;
+
+  -- A null incoming observation must not erase the known stamp.
+  UPDATE public.quote_cache SET observed_at = NULL WHERE symbol = sym;
+  SELECT observed_at INTO ts FROM public.quote_cache WHERE symbol = sym;
+  IF ts IS DISTINCT FROM timestamptz '2027-01-01 10:00:00+00' THEN
+    RAISE EXCEPTION 'QM-046 FAILED: null observed_at erased the stamp (%)', ts;
+  END IF;
+
+  -- A genuinely newer observation is allowed through.
+  UPDATE public.quote_cache
+     SET observed_at = timestamptz '2027-01-01 11:00:00+00'
+   WHERE symbol = sym;
+  SELECT observed_at INTO ts FROM public.quote_cache WHERE symbol = sym;
+  IF ts <> timestamptz '2027-01-01 11:00:00+00' THEN
+    RAISE EXCEPTION 'QM-046 FAILED: newer observed_at was blocked (%)', ts;
+  END IF;
+
+  DELETE FROM public.quote_cache WHERE symbol = sym;
+END
+$$;
+
+\echo '── QM-046 invariants: all passed'

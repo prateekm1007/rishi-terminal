@@ -1,0 +1,249 @@
+/*
+ * app/pulse/pulse-v7-overview.css — the v7 Overview editorial layer (token:
+ * pulse-v7-overview-editorial): the principle line, the curiosity rail, the
+ * causal story chain, the Smart Brevity list, the marginalia toggles, the two
+ * separate-scale sentiment boxes, the sector spotlight pills and the morning
+ * calibration card.
+ *
+ * Owner-locked design (upload/db0d3be654e42a61/rishi_market_pulse_v7_wsj_meets_
+ * storybook_editorial_edition.html — CSS L469–527, L606–619, L645–657,
+ * L859–864, L892–999, L1089–1107). Ported faithfully — spacing, type scale,
+ * hairlines, focus rings, dark theme — with the mockup's tokens mapped onto
+ * the existing `--pb-*` vars of pulse-broadsheet.css, plus v7's two new
+ * tokens (`--paper-elev`, `--accent-ink`). Scoped to `.pulse-broadsheet`
+ * and the tab's own `.pb-overview` root; every new class carries the `pb-`
+ * prefix so the parallel v7 PRs' stylesheets cannot collide (C13).
+ */
+
+/* v7's new tokens: the raised paper surface and the ink that reads on the accent */
+.pulse-broadsheet {
+  --pb-paper-elev: #FFFFFF;
+  --pb-accent-ink: #FFFFFF;
+}
+html[data-theme="emerald-dark"] .pulse-broadsheet,
+html[data-theme="saffron-dark"] .pulse-broadsheet {
+  --pb-paper-elev: #161C19;
+  --pb-accent-ink: #111513;
+}
+
+/* ── section headings (the mockup's h2 scale) ── */
+.pulse-broadsheet .pb-h2 {
+  font-family: var(--pb-serif); font-size: clamp(23px, 2.7vw, 31px); font-weight: 500;
+  line-height: 1.18; letter-spacing: -0.015em; margin: 0 0 10px; color: var(--pb-ink);
+}
+
+/* ── v5: the session principle epigram (deep-only in the mockup) ── */
+.pulse-broadsheet .pb-principle-line {
+  margin: 18px 0 0; padding: 11px 14px;
+  border-left: 2px solid var(--pb-accent); background: var(--pb-paper-alt);
+  font-family: var(--pb-serif); font-style: italic; font-size: 15.5px; line-height: 1.42;
+  color: var(--pb-ink-2);
+}
+.pulse-broadsheet .pb-principle-line .pb-mono {
+  font-style: normal; font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--pb-accent-text); margin-right: 8px;
+}
+
+/* ── the curiosity-gap rail ── */
+.pulse-broadsheet .pb-curiosity-rail {
+  margin-top: 28px; padding: 18px 0 6px;
+  border-top: 2px solid var(--pb-hair-strong); border-bottom: 1px solid var(--pb-hair);
+}
+.pulse-broadsheet .pb-curiosity-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+  gap: 8px 16px; margin-bottom: 14px;
+}
+.pulse-broadsheet .pb-curiosity-head .pb-h2 { margin: 0; }
+.pulse-broadsheet .pb-curiosity-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; padding-bottom: 14px;
+}
+.pulse-broadsheet .pb-curiosity-card {
+  background: transparent; border: none; border-top: 1px solid var(--pb-hair);
+  padding: 12px 0 4px; text-align: left; cursor: pointer; color: inherit; font: inherit;
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+  text-decoration: none; transition: border-color 0.14s ease;
+}
+.pulse-broadsheet .pb-curiosity-card:hover { border-top-color: var(--pb-accent); }
+.pulse-broadsheet .pb-curiosity-card:hover .pb-q-title { color: var(--pb-accent-text); }
+.pulse-broadsheet .pb-q-kicker {
+  font-family: var(--pb-mono); font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--pb-mute); display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.pulse-broadsheet .pb-q-kicker .pb-q-read { color: var(--pb-accent-text); font-weight: 500; white-space: nowrap; }
+.pulse-broadsheet .pb-q-title {
+  font-family: var(--pb-serif); font-size: 18.5px; line-height: 1.28; font-weight: 500; color: var(--pb-ink);
+}
+.pulse-broadsheet .pb-q-teaser { font-size: 13px; color: var(--pb-mute); margin: 0; }
+
+/* ── v4: the causal story chain (deep-only in the mockup) ── */
+.pulse-broadsheet .pb-causal-strip {
+  margin-top: 20px; padding: 14px 16px; background: var(--pb-paper-alt);
+  border-top: 1px solid var(--pb-hair); border-bottom: 1px solid var(--pb-hair);
+}
+.pulse-broadsheet .pb-causal-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+  gap: 8px 14px; margin-bottom: 10px;
+}
+.pulse-broadsheet .pb-causal-head .pb-causal-kicker {
+  font-family: var(--pb-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--pb-accent-text);
+}
+.pulse-broadsheet .pb-causal-head .pb-causal-hint { font-size: 12px; color: var(--pb-mute); }
+.pulse-broadsheet .pb-causal-nodes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.pulse-broadsheet .pb-causal-node {
+  background: var(--pb-paper); border: 1px solid var(--pb-hair); padding: 7px 11px;
+  cursor: pointer; text-align: left; color: var(--pb-ink); font: inherit;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.pulse-broadsheet .pb-causal-node:hover,
+.pulse-broadsheet .pb-causal-node[aria-pressed="true"] { border-color: var(--pb-accent); background: var(--pb-accent-soft); }
+.pulse-broadsheet .pb-causal-node .pb-c-lbl {
+  display: block; font-family: var(--pb-mono); font-size: 11px; color: var(--pb-mute); letter-spacing: 0.03em;
+}
+.pulse-broadsheet .pb-causal-node .pb-c-val { display: block; font-family: var(--pb-mono); font-size: 13.5px; font-weight: 500; margin-top: 1px; }
+.pulse-broadsheet .pb-causal-arrow { color: var(--pb-mute); font-family: var(--pb-mono); font-size: 13px; }
+.pulse-broadsheet .pb-causal-explain {
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--pb-hair);
+  font-size: 13.5px; color: var(--pb-ink-2);
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px;
+}
+.pulse-broadsheet .pb-causal-explain p { margin: 0; }
+
+/* ── Smart Brevity beats ── */
+.pulse-broadsheet .pb-brevity-list { display: grid; gap: 11px; margin: 14px 0 16px; }
+.pulse-broadsheet .pb-brevity-beat { border-left: 2px solid var(--pb-accent); padding: 2px 0 2px 13px; }
+.pulse-broadsheet .pb-brevity-beat.pb-withheld-beat { border-left-color: var(--pb-stale); }
+.pulse-broadsheet .pb-brevity-lead {
+  font-family: var(--pb-mono); font-size: 11px; font-weight: 500; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--pb-accent-text); margin: 0 0 2px;
+}
+.pulse-broadsheet .pb-brevity-beat.pb-withheld-beat .pb-brevity-lead { color: var(--pb-stale); }
+.pulse-broadsheet .pb-brevity-beat p { margin: 0; font-size: 14.5px; line-height: 1.48; }
+.pulse-broadsheet .pb-brevity-beat p strong { color: var(--pb-ink); font-weight: 600; }
+.pulse-broadsheet .pb-brevity-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 12px;
+}
+.pulse-broadsheet .pb-brevity-head .pb-h2 { margin: 0; }
+.pulse-broadsheet .pb-copy-status { margin: 0 0 10px; font-family: var(--pb-mono); font-size: 12px; color: var(--pb-accent-text); min-height: 0; }
+.pulse-broadsheet .pb-copy-status:empty { display: none; }
+
+/* ── v4: inline storybook marginalia ── */
+.pulse-broadsheet .pb-marg-toggle {
+  font-family: var(--pb-mono); font-size: 10.5px; color: var(--pb-accent-text);
+  background: transparent; border: 1px solid var(--pb-hair); padding: 0 7px;
+  margin-left: 6px; cursor: pointer; vertical-align: middle;
+  min-height: 24px; display: inline-flex; align-items: center;
+}
+.pulse-broadsheet .pb-marg-toggle:hover,
+.pulse-broadsheet .pb-marg-toggle[aria-expanded="true"] { border-color: var(--pb-accent); background: var(--pb-accent-soft); }
+.pulse-broadsheet .pb-marg-note {
+  margin: 7px 0 0; padding: 8px 11px; background: var(--pb-paper-alt);
+  border-left: 2px solid var(--pb-accent); font-family: var(--pb-serif); font-style: italic;
+  font-size: 14px; line-height: 1.45; color: var(--pb-ink-2);
+}
+.pulse-broadsheet .pb-marg-note[hidden] { display: none; }
+
+/* ── two separated intraday sentiment mini-bars ── */
+.pulse-broadsheet .pb-sentiment-box {
+  background: var(--pb-paper-alt); border-top: 1px solid var(--pb-hair); border-bottom: 1px solid var(--pb-hair);
+  padding: 14px 16px; margin-top: 16px; display: grid; gap: 13px;
+}
+.pulse-broadsheet .pb-sent-row { min-width: 0; }
+.pulse-broadsheet .pb-sent-row + .pb-sent-row { padding-top: 10px; border-top: 1px solid var(--pb-hair); }
+.pulse-broadsheet .pb-sent-row-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 8px;
+  font-size: 12px; margin-bottom: 5px;
+}
+.pulse-broadsheet .pb-sent-row-head strong { color: var(--pb-ink); font-weight: 600; }
+.pulse-broadsheet .pb-sent-val { font-family: var(--pb-mono); font-weight: 500; white-space: nowrap; }
+.pulse-broadsheet .pb-sent-track { height: 7px; width: 100%; background: var(--pb-hair); overflow: hidden; }
+.pulse-broadsheet .pb-sent-fill { height: 100%; background: var(--pb-mute); }
+.pulse-broadsheet .pb-sent-fill.pb-up { background: var(--pb-up); }
+.pulse-broadsheet .pb-sent-fill.pb-down { background: var(--pb-down); }
+.pulse-broadsheet .pb-sent-note { font-size: 11.5px; color: var(--pb-mute); margin: 4px 0 0; }
+.pulse-broadsheet .pb-sent-foot { font-size: 11.5px; color: var(--pb-mute); margin: 0; }
+.pulse-broadsheet .pb-sent-foot strong { color: var(--pb-ink-2); }
+
+/* ── figures: the header row (title + spotlight pills) and the dimmed rows ── */
+.pulse-broadsheet .pb-fig-header {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; margin-bottom: 6px;
+}
+.pulse-broadsheet .pb-fig-header .pb-fig-title { margin: 0; }
+.pulse-broadsheet .pb-spot-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.pulse-broadsheet .pb-spot-pills .pb-pill { min-height: 24px; cursor: pointer; }
+.pulse-broadsheet .pb-spot-pills .pb-pill[aria-pressed="true"] {
+  background: var(--pb-accent); color: var(--pb-accent-ink); border-color: var(--pb-accent); font-weight: 500;
+}
+.pulse-broadsheet .pb-sector-chart svg .pb-sector-row { cursor: pointer; transition: opacity 0.18s ease; }
+.pulse-broadsheet .pb-sector-chart svg .pb-sector-row:hover { opacity: 0.85; }
+.pulse-broadsheet svg .pb-sector-row.svg-dim { opacity: 0.18 !important; }
+.pulse-broadsheet .pb-sector-chart svg .pb-sector-row:focus { outline: none; }
+.pulse-broadsheet .pb-sector-chart svg .pb-sector-row:focus-visible .pb-sector-name { fill: var(--pb-accent-text); font-weight: 600; }
+.pulse-broadsheet .pb-sector-chart svg .pb-sector-row:focus-visible .pb-sector-bar { stroke: var(--pb-ink); stroke-width: 1.5; }
+.pulse-broadsheet .pb-sector-chart svg .pb-sector-row:focus-visible .pb-sector-val { text-decoration: underline; }
+.pulse-broadsheet .pb-spot-note { font-size: 12.5px; color: var(--pb-mute); margin: 0 0 8px; }
+
+/* ── v4: the 3-item morning calibration card (deep-only in the mockup) ── */
+.pulse-broadsheet .pb-pulse-check {
+  background: var(--pb-paper-alt); border-top: 1px solid var(--pb-hair); border-bottom: 1px solid var(--pb-hair);
+  border-left: 3px solid var(--pb-accent); padding: 15px 18px; margin-top: 22px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px;
+}
+.pulse-broadsheet .pb-pulse-check-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; width: 100%;
+}
+.pulse-broadsheet .pb-pulse-check-kicker {
+  font-family: var(--pb-mono); font-size: 10.5px; color: var(--pb-accent-text); letter-spacing: 0.04em;
+  text-transform: uppercase; margin: 0 0 2px;
+}
+.pulse-broadsheet .pb-pulse-check-title { margin: 0; font-size: 14.5px; font-weight: 500; color: var(--pb-ink); }
+.pulse-broadsheet .pb-pulse-check-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.pulse-broadsheet .pb-cal-score { font-size: 12px; color: var(--pb-mute); margin: 0; }
+.pulse-broadsheet .pb-cal-list { display: grid; gap: 10px; width: 100%; margin-top: 8px; }
+.pulse-broadsheet .pb-cal-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 14px; padding: 9px 0; border-top: 1px solid var(--pb-hair);
+}
+.pulse-broadsheet .pb-cal-row:first-child { border-top: none; padding-top: 2px; }
+.pulse-broadsheet .pb-cal-q { font-size: 13.5px; color: var(--pb-ink); font-weight: 500; margin: 0; }
+.pulse-broadsheet .pb-cal-opts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pulse-broadsheet .pb-cal-opts .pb-pill { min-height: 24px; cursor: pointer; }
+.pulse-broadsheet .pb-cal-opts .pb-pill[aria-pressed="true"] {
+  background: var(--pb-accent); color: var(--pb-accent-ink); border-color: var(--pb-accent); font-weight: 500;
+}
+.pulse-broadsheet .pb-cal-feedback { font-size: 12.5px; color: var(--pb-ink-2); width: 100%; margin-top: 2px; }
+.pulse-broadsheet .pb-cal-feedback .pb-jump { margin-left: 6px; }
+
+/* ── the quiet ghost pin toggle (+ / ✓) — the shell owns the pressed state ── */
+.pulse-broadsheet .pin-btn {
+  background: transparent; border: none; color: var(--pb-mute);
+  font-family: var(--pb-mono); font-size: 14px; line-height: 1; padding: 2px 5px;
+  cursor: pointer; opacity: 0.65; transition: opacity 0.14s ease, color 0.14s ease;
+  min-width: 24px; min-height: 24px; display: inline-flex; align-items: center; justify-content: center;
+}
+.pulse-broadsheet .pin-btn:hover { opacity: 1; color: var(--pb-accent-text); }
+.pulse-broadsheet .pin-btn.pinned { opacity: 1; color: var(--pb-accent-text); font-weight: 600; }
+
+/* ── the tape: each cell is an inspect target with its pin button as a SIBLING
+   (an interactive control never nests inside another — axe nested-interactive) ── */
+.pulse-broadsheet .pb-tape .pb-tape-cell { position: relative; min-width: 0; border-left: 1px solid var(--pb-hair); padding-left: 14px; }
+.pulse-broadsheet .pb-tape .pb-tape-cell:first-child { border-left: none; padding-left: 0; }
+.pulse-broadsheet .pb-tape .pb-tape-cell > .pb-tape-item { border-left: none; padding-left: 0; cursor: pointer; transition: opacity 0.14s ease; min-width: 0; }
+.pulse-broadsheet .pb-tape .pb-tape-cell > .pb-tape-item:hover .pb-tape-name { color: var(--pb-accent-text); }
+.pulse-broadsheet .pb-tape .pb-tape-cell > .pb-tape-item:focus-visible { outline: 2px solid var(--pb-accent); outline-offset: 4px; }
+.pulse-broadsheet .pb-tape .pb-tape-cell > .pin-btn { position: absolute; top: -3px; right: 0; }
+
+/* ── focus rings on the new controls (the mockup's global :focus-visible) ── */
+.pulse-broadsheet .pb-overview :is(.pb-curiosity-card, .pb-causal-node, .pb-marg-toggle, .pin-btn, .pb-pill, .pb-jump, .pb-copy-btn):focus-visible {
+  outline: 2px solid var(--pb-accent); outline-offset: 2px;
+}
+
+@media (max-width: 1024px) {
+  .pulse-broadsheet .pb-curiosity-grid { grid-template-columns: 1fr; }
+  .pulse-broadsheet .pb-tape .pb-tape-cell:nth-child(4) { border-left: none; padding-left: 0; }
+  .pulse-broadsheet .pb-causal-explain { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 600px) {
+  .pulse-broadsheet .pb-sent-row-head { flex-direction: column; align-items: flex-start; }
+  .pulse-broadsheet .pb-causal-node { flex: 1 1 100%; }
+}

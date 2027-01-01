@@ -451,7 +451,7 @@ export const FEED_LICENCE_REGISTER: readonly FeedLicenceRow[] = [
     cadence: "n/a — research-tier fallback (default-on since the 2026-12-28 gate lift)",
     publicSurface: false,
     requiresKey: "COINGECKO_DEMO_API_KEY",
-    note: "CoinGecko Demo terms are attribution-only and grant no commercial use (see coingecko-crypto-public). The demo key may backfill a missing CMC coin ONLY behind the research-tier serve gate (default-on since the 2026-12-28 founder lift; ALLOW_RESEARCH_ONLY_FEEDS=false disables; via lib/ingest/researchFeeds), tagged research-only/PROTOTYPE — never a licensed or LIVE public surface, never stored by this lane.",
+    note: "CoinGecko Demo terms are attribution-only and grant no commercial use (see coingecko-crypto-public). The demo key may backfill a missing CMC coin ONLY behind the research-tier serve gate (default-on since the 2026-12-28 founder lift; ALLOW_RESEARCH_ONLY_FEEDS=false disables; via lib/ingest/researchFeeds), tagged research-only/PROTOTYPE — never a licensed or LIVE public surface, never stored by this lane. RECONCILED 2026-12-29 (founder directive: an API key proves access, not commercial display rights): the public crypto analytics history lane (lib/ingest/cryptoAnalytics — 365-day market_chart indicators, markets fallback, ATH) now serves ONLY when COINGECKO_COMMERCIAL_LICENSE_CONFIRMED=true, set in the same change that archives the commercial instrument; by default those fields stay honest-null on /crypto.",
   },
   {
     id: "gleif-lei",

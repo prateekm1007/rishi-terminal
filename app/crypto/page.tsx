@@ -240,15 +240,17 @@ export default function CryptoPage() {
                   : `Sum of live 24h volumes (${liveVolumes.length} of ${CRYPTO_ASSETS.length} assets)`,
             },
             // AUDIT 2026-12-27 (H4): AVG RSI is the mean of per-coin RSI(14)
-            // computed from real CoinGecko daily closes (365-day series).
+            // computed from daily closes — served only under documented
+            // commercial data rights (the 2026-12-29 licensing gate in
+            // lib/ingest/cryptoAnalytics).
             {
               label: t('crypto.avgRsi'),
               value: avgRsi === null ? '—' : String(avgRsi),
               color: 'var(--accent-gold)',
               state: (avgRsi === null ? 'unavailable' : kpiState(true)) as 'unavailable' | 'live' | 'cached',
               title: avgRsi === null
-                ? 'RSI is not computed from live data — unavailable (CoinGecko history lane not configured)'
-                : `Mean RSI(14) across ${CRYPTO_ASSETS.filter(a => typeof coinAnalytics?.[a.symbol]?.rsi14 === 'number').length} priced assets — computed from live CoinGecko daily closes`,
+                ? 'RSI is not computed from live data — unavailable (the history lane requires documented commercial data rights; see the data-sources disclosure)'
+                : `Mean RSI(14) across ${CRYPTO_ASSETS.filter(a => typeof coinAnalytics?.[a.symbol]?.rsi14 === 'number').length} priced assets — computed from daily closes under documented commercial data rights`,
             },
             {
               label: t('crypto.sentiment'),

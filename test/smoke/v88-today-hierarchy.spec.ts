@@ -169,8 +169,17 @@ test.describe("v88 Today hierarchy — one identity, titled sections, the Lens c
     const input = page.locator("[data-today-ask-bar] input[aria-label='Ask Rishi']");
     await expect(input).toBeVisible({ timeout: 20_000 });
     await expect(page.locator("[data-today-ask-submit]")).toBeDisabled();
-    await input.fill("Why did NIFTY 50 move today?");
-    await expect(page.locator("[data-today-ask-submit]")).toBeEnabled();
+    // X2 (Round 11) applies here too: the bar is server-rendered, so toBeVisible
+    // passes BEFORE hydration attaches the controlled input's onChange. A
+    // pre-hydration fill never reaches React state and the submit stays
+    // disabled (run 52876402730 attempt 1, on the docs-only #692 — a slow,
+    // fetch-storm CI minute; the same code passed #686/#691 minutes earlier).
+    // Absorbed by re-filling inside a bounded window; the assertion stays hard.
+    await page.waitForLoadState("load");
+    await expect(async () => {
+      await input.fill("Why did NIFTY 50 move today?");
+      await expect(page.locator("[data-today-ask-submit]")).toBeEnabled({ timeout: 3_000 });
+    }).toPass({ timeout: 30_000 });
     await page.locator("[data-today-ask-submit]").click();
     // the shared sheet (role=dialog, labelled by its heading) opens with the question prefilled
     const sheet = page.getByRole("dialog").filter({ has: page.locator("#ask-rishi-title") });

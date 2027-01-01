@@ -29,3 +29,39 @@ $ npm run check:branch
 branch-check: WARNING: branch base is 3 commit(s) behind origin/main — rebase before reporting (Tier-1 checklist, v2)
 branch-check: PASS (fix/pulse-v7-tables-explorers) — 1 token(s) [pulse-v7-tables-explorers], 4 commit(s) audited against 4fa4bc547c19
 EXIT CODE: 0
+
+==================================================================
+# Final battery on the rebased head 858131d5+ (source identical to the final pushed head) — 2027-01-01T12:14:02Z
+
+$ npx vitest run   (full suite; raw tail)
+Test Files  442 passed (442)
+Tests  4870 passed (4870)
+   Start at  20:08:52
+   Duration  203.51s (tests 68%, import 26%, transform 4%, setup 1%, worker 1%)
+     Import  1030 modules were evaluated 2350 times · 38.92s total, 26% of tracked time
+             ~21.86s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+EXIT CODE: 0
+
+$ npx tsc --noEmit
+EXIT CODE: 0
+
+$ npm run lint:ratchet
+Baseline: 217
+Count (198) is below the baseline (217).
+Lock it in explicitly with: npm run lint:ratchet -- --update-baseline
+EXIT CODE: 0
+
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+EXIT CODE: 0
+
+$ npx tsx scripts/provenanceAudit.ts
+  docs/PROVENANCE.md written
+EXIT CODE: 0
+git diff --stat docs/PROVENANCE.md: (empty = no drift)
+
+$ npm run check:branch
+
+branch-check: PASS (fix/pulse-v7-tables-explorers) — 1 token(s) [pulse-v7-tables-explorers], 5 commit(s) audited against 2705eb9e6545
+EXIT CODE: 0

@@ -1,0 +1,36 @@
+Battery for round pulse-macro-deals-evidence (run on 98102b24, worktree /home/z/work/pulse-macro)
+
+=== 1. npx vitest run (full suite) ===
+ RUN  v5.0.2 /home/z/work/pulse-macro
+error: pathspec 'feature' did not match any file(s) known to git
+Switched to a new branch 'feature'
+Switched to branch 'main'
+post-deploy-smoke: unknown argument '--definitely-not-a-flag'
+ Test Files  425 passed (425)
+      Tests  4636 passed (4636)
+   Start at  07:55:45
+
+=== 2. npx tsc --noEmit ===
+exit=0 (no output — clean)
+
+=== 3. npm run lint:ratchet ===
+ESLint ratchet: 0 errors, 209 warnings (total 209)
+Baseline: 217
+Count (209) is below the baseline (217) — ratchet passed (the baseline is never auto-written; not lowered here).
+exit=0
+
+=== 4. npm run validate:encoding ===
+✅ Encoding validation passed — no mojibake detected
+exit=0
+
+=== 5. npx tsx scripts/provenanceAudit.ts ===
+provenanceAudit (P0-05): 38 pages
+  seed: 6 · sourced: 14 · static-editorial: 0 · none: 18
+  docs/PROVENANCE.md written
+git diff docs/PROVENANCE.md — empty (no drift, nothing to commit)
+exit=0
+
+=== 6. node scripts/ci/branchCheck.mjs --base fbd48c12 ===
+branch-check: WARNING: branch base is 12 commit(s) behind origin/main — rebase before reporting (Tier-1 checklist, v2)
+branch-check: PASS (fix/pulse-macro-deals-evidence) — 1 token(s) [pulse-macro-deals-evidence], 1 commit(s) audited against fbd48c128086
+exit=0 (the stacked-base warning is the documented expected state: this branch sits on unmerged #756)

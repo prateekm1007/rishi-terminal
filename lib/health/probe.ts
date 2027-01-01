@@ -34,6 +34,7 @@ import { computeHealth, type HealthBody, type QuoteCacheCoverage } from "./compu
 import { SCORE_ENGINE_VERSION } from "@/lib/consensus/version";
 import { STOCKS } from "@/data/stocks";
 import { nonEquityTileSymbols, QUOTE_FRESH_WINDOW_S } from "@/lib/quotePath";
+import { marketState } from "@/lib/marketHours";
 
 /** Spec: 10–15 s. Short enough to bound staleness, long enough to absorb
  * bursts and monitoring polls. */
@@ -82,22 +83,31 @@ function downBody(now: Date): HealthBody {
   });
 }
 
-/** Y2: the coverage RPC's row shape (migration 022). */
+/** Y2: the coverage RPC's row shape (migration 022 + the 045 session
+ *  split — session is null when the runtime predates 045). */
 interface CoverageRow {
-  equities?: { fresh?: unknown; total?: unknown };
-  tiles?: { fresh?: unknown; total?: unknown };
+  equities?: { fresh?: unknown; session?: unknown; total?: unknown };
+  tiles?: { fresh?: unknown; session?: unknown; total?: unknown };
   asOf?: unknown;
 }
 
 /** Y2: best-effort coverage telemetry — ONE RPC inside the probe window.
  *  Every failure path returns null (unknown, never zero). */
 async function probeQuoteCoverage(): Promise<QuoteCacheCoverage | null> {
+  // FRESHNESS SEMANTICS (owner order 2026-12-29): the NSE session date
+  // rides the coverage probe (marketState owns the sourced calendar —
+  // art. 14); the RPC counts both the fetch-window rows AND the rows
+  // observed on the session date, so a post-close cache reports
+  // fresh = 0 (honest: no intraday fetches) WITH the session-close
+  // coverage — the zero-fresh incident becomes a truthful pair.
+  const sessionDate = marketState().sessionDate;
   let res: { data: unknown; error: unknown };
   try {
     res = await getServiceSupabase().rpc("quote_cache_coverage", {
       p_universe: Object.keys(STOCKS),
       p_tiles: nonEquityTileSymbols(),
       p_fresh_seconds: QUOTE_COVERAGE_WINDOW_S,
+      p_session_date: sessionDate,
     });
   } catch {
     // Transport-level failure — unknown, not zero.
@@ -115,14 +125,20 @@ async function probeQuoteCoverage(): Promise<QuoteCacheCoverage | null> {
   if (eqFresh === null || eqTotal === null || tiFresh === null || tiTotal === null) {
     return null; // malformed shape — unknown, never guessed
   }
+  const eqSession = num(r.equities?.session);
+  const tiSession = num(r.tiles?.session);
   return {
     equities: {
       fresh: eqFresh,
+      // null = the runtime does not serve the session split yet (Rule 16:
+      // absent is not zero); the health body marks it null, never 0.
+      session: eqSession,
       total: eqTotal,
       coverage: eqTotal > 0 ? eqFresh / eqTotal : 0,
     },
     tiles: {
       fresh: tiFresh,
+      session: tiSession,
       total: tiTotal,
       coverage: tiTotal > 0 ? tiFresh / tiTotal : 0,
     },

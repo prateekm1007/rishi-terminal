@@ -97,8 +97,8 @@ describe("computeHealth", () => {
 
   it("Y2: quoteCache passes through verbatim when provided (telemetry, never severity)", () => {
     const quoteCache = {
-      equities: { fresh: 870, total: 916, coverage: 870 / 916 },
-      tiles: { fresh: 0, total: 16, coverage: 0 },
+      equities: { fresh: 870, session: 905, total: 916, coverage: 870 / 916 },
+      tiles: { fresh: 0, session: 16, total: 16, coverage: 0 },
       windowSeconds: 1800,
       asOf: "2026-10-05T04:00:00.000+00:00",
     };

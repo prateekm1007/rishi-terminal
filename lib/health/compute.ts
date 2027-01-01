@@ -31,6 +31,11 @@ export type HealthStatus = "ok" | "degraded" | "down";
  *  quote_cache rows (the warmer's own sweep sets), and the derived ratio. */
 export interface QuoteClassCoverage {
   fresh: number;
+  /** FRESHNESS SEMANTICS (owner order 2026-12-29): rows observed on the
+   *  CURRENT NSE session date (the closed-market serve rule's clause) —
+   *  the honest post-close companion to the fetch-window `fresh`. Null
+   *  when the runtime does not serve the split yet (absent, never zero). */
+  session: number | null;
   total: number;
   coverage: number;
 }

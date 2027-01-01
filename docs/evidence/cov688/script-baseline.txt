@@ -1,0 +1,16 @@
+# Issue #688 — reproducible static baseline from the committed script
+# branch: feat/cov688-overlay-coverage
+# base: 5a47f445 (origin/main)
+# command (exact reproducer from the issue, run from the worktree root):
+#   node node_modules/tsx/dist/cli.mjs --conditions react-server scripts/dataQuality/seedOnlyCount.ts
+# process exit code: 0
+#
+# A fresh one-shot process has an EMPTY non-persistent globalThis overlay, so
+# this is the STATIC BASELINE (898/898 seed), NOT the warmed ECS runtime
+# count. The warmed runtime gauge is the route's fundamentalsOverlay object
+# (see route-green.txt).
+
+SEED_COUNT_TOTAL 898
+OVERLAY_KEYS 0
+DQ_TALLY {"seed":898}
+SEED_ONLY_COUNT 898

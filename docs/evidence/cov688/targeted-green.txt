@@ -1,0 +1,29 @@
+# Issue #688 — combined targeted GREEN (new tests + directly-related regression)
+# branch: feat/cov688-overlay-coverage
+# base: 5a47f445 (origin/main)
+# command:
+#   node node_modules/vitest/vitest.mjs run \
+#     test/overlayCoverage.contract.test.ts \
+#     test/ingestLicenceSafeStatus.overlayCoverage.test.ts \
+#     test/configuredEnv.wiring.test.ts \
+#     test/verdictParity.cbef6a61.test.ts \
+#     test/liveOverlay.crossBundle.test.ts
+# result: exit 0 — 5 files, 20/20 tests passed.
+#
+# Why these regression files:
+#   - configuredEnv.wiring pins the status route source (exactly two
+#     `configuredEnv,` response sites; names-only env reporting);
+#   - verdictParity.cbef6a61 pins overlayVerdict parity and the seed gate;
+#   - liveOverlay.crossBundle pins the globalThis overlay store the gauge reads.
+# The known Windows-only FULL-suite failures are environmental (per the issue
+# lane notes); this lane runs targeted tests only.
+
+ RUN  v5.0.2 C:/Users/Administrator/AppData/Local/Temp/opencode/wt-688
+
+
+ Test Files  5 passed (5)
+      Tests  20 passed (20)
+   Start at  10:28:22
+   Duration  3.30s (import 40%, transform 32%, tests 26%, setup 1%, worker 1%)
+
+VITEST_EXIT=0

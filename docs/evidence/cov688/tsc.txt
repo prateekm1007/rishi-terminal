@@ -1,0 +1,11 @@
+# Issue #688 — TypeScript type-check (final verification after all edits,
+# including the 503 route test)
+# branch: feat/cov688-overlay-coverage
+# base: 5a47f445 (origin/main)
+# command: node node_modules/typescript/bin/tsc --noEmit
+# result: exit 0 — no diagnostics (0 errors). The temporary warmed-overlay
+#         harness was deleted before this run, so only the five candidate
+#         files plus the rest of the project were checked.
+
+TSC_EXIT=0
+(no output — clean)

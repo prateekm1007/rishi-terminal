@@ -1,0 +1,24 @@
+# Issue #688 — script report path against a WARMED overlay (proof the same
+# code handles a non-empty overlay; the one-shot script process itself starts
+# empty).
+#
+# Method: a TEMPORARY, non-committed harness at the worktree root imported the
+# script's exported buildSeedOnlyCountReport/formatSeedOnlyCount and passed a
+# Map containing ONE synthetic admissible screener-shaped TCS observation
+# (same fixture as test/verdictParity.cbef6a61.test.ts). The harness was
+# deleted immediately after capture; it was never git-added. This is NOT ECS
+# runtime data — it only exercises the warmed code path and the DQ tally.
+#
+# command:
+#   node node_modules/tsx/dist/cli.mjs --conditions react-server __cov688_warm_demo.ts
+# process exit code: 0
+#
+# The dated fixture (lastUpdated 2026-12-20) is beyond the 7-day freshness
+# budget relative to the 2026-12-31 run date, so the real classifier grades
+# the single covered row "delayed" (verdicts still allowed) rather than
+# "live". Exactly one row leaves the seed bucket: 898 -> 897 seed-only.
+
+SEED_COUNT_TOTAL 898
+OVERLAY_KEYS 1
+DQ_TALLY {"seed":897,"delayed":1}
+SEED_ONLY_COUNT 897

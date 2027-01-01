@@ -6,7 +6,12 @@
 //
 // Pure data, no server-only imports: the client component imports it too.
 
-export const TICKER_SYMS = ["NIFTY50","SENSEX","BANK_NIFTY","SPX","DJI","IXIC","DAX","FTSE","HSI","BTC","ETH","GOLD","SILVER","WTI","SOL"];
+// Track A ticker parity (token: pulse-ticker-parity-usdinr): the shell
+// strip carries the SAME 16 symbols in the SAME order as the Pulse
+// snapshot (lib/pulse/globalView TICKER_PARITY_SYMBOLS) — USD/INR sits
+// after HSI, crypto last — so the top ticker, Overview tape and Global
+// desk can never disagree on membership or order.
+export const TICKER_SYMS = ["NIFTY50","SENSEX","BANK_NIFTY","SPX","DJI","IXIC","DAX","FTSE","HSI","USD/INR","GOLD","SILVER","WTI","BTC","ETH","SOL"];
 
 export const TOP_CRYPTO = [
   { symbol:"BTC", name:"Bitcoin",  icon:"₿", color:"#F7931A" },

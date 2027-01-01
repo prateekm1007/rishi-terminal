@@ -90,6 +90,13 @@ function PulsePageBody() {
   const MACRO_REGIME = MACRO_REGIME_EN;
   const MACRO_INDICATORS = MACRO_INDICATORS_EN;
   const CURRENCY_SENSITIVITY = CURRENCY_SENSITIVITY_EN;
+  // Track A FX simulator roster (token: pulse-ticker-parity-usdinr): the
+  // shock table spans exactly the five spec sectors in fixed order —
+  // IT, Pharma, Auto, FMCG, Banking — never re-sorted by impact.
+  const FX_SIM_SECTORS = ['IT', 'Pharma', 'Auto', 'FMCG', 'Banking'] as const;
+  const fxMatrix5 = FX_SIM_SECTORS
+    .map((name) => CURRENCY_SENSITIVITY.find((s) => s.sector === name))
+    .filter((s): s is (typeof CURRENCY_SENSITIVITY)[number] => Boolean(s));
 
 
   // pulse-shell-6tab verification fix (follow-up to #756): the tab is
@@ -418,7 +425,7 @@ function PulsePageBody() {
               wbDone={wbDone}
               yieldQuotes={yieldQuotes}
               nowMs={nowMs}
-              fxMatrix={CURRENCY_SENSITIVITY}
+              fxMatrix={fxMatrix5}
               fxBase={fxBase}
               fxBaseObservedAt={typeof live('USD/INR')?.observedAt === 'string' ? (live('USD/INR')?.observedAt as string) : null}
               regimeEstablished={!regimeNotEstablished}
@@ -450,7 +457,7 @@ function PulsePageBody() {
               yieldQuotes={yieldQuotes}
               nowMs={nowMs}
               indicators={MACRO_INDICATORS_LIVE}
-              fxMatrix={CURRENCY_SENSITIVITY}
+              fxMatrix={fxMatrix5}
             />
           )}
 

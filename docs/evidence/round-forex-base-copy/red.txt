@@ -1,0 +1,10 @@
+$ # RED — final test file against main's files (edits stashed)
+$ git stash push -q lib/forex/cip.ts components/forex/ForexDetailClient.tsx && npx vitest run test/forexBaseCopy.test.ts
+     × fail-first: on EUR/INR the missing currency is EUR — never a USD series presented as the base 4ms
+     × a USD/INR pair is fully covered 1ms
+     × bites: unobserved series leave their currency named, in pair order, deduped 0ms
+     × bites: the fixed "(FRED FEDFUNDS + India 10Y G-Sec)" parenthetical is gone from the unavailability copy 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/forexBaseCopy.test.ts > missingPolicyRateCurrencies > fail-first: on EUR/INR the missing currency is EUR — never a USD series presented as the base
+exit=1
+$ git stash pop -q

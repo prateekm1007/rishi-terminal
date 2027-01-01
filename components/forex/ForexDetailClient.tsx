@@ -13,7 +13,7 @@ import { usePrice } from '../../hooks/useLivePrices';
 import { AssetPriceChart } from '../terminal/AssetPriceChart';
 import { AssetTerminal } from '../terminal/AssetTerminal';
 import { adaptForex } from '../../lib/adapters/forexAdapter';
-import { cipForward, policyRateForCurrency, CIP_TENOR_MONTHS, type PolicyRateObs } from '../../lib/forex/cip';
+import { cipForward, missingPolicyRateCurrencies, policyRateForCurrency, CIP_TENOR_MONTHS, type PolicyRateObs } from '../../lib/forex/cip';
 import { dataQualityFromAssetInputs, verdictsAllowed } from '../../lib/dataQuality';
 import { presentationState, priceChartHeading } from '../../lib/pricePresentation';
 import { ProvenanceChip, chipStateForPresentation } from '../shared/ProvenanceChip';
@@ -367,7 +367,7 @@ const { price: livePriceData, loading: liveLoading } = usePrice(forexSymbol);
                     ))}
                   </div>
                   <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 12, lineHeight: 1.6 }}>
-                    Forwards need an observed policy-rate pair for both currencies (FRED FEDFUNDS + India 10Y G-Sec) and a spot observation — no input, no number.
+                    Forwards need an observed policy rate for both currencies of this pair and a spot observation — no input, no number.{'\n'}{missingPolicyRateCurrencies(livePair.baseCurrency, livePair.quoteCurrency, policyRates?.usd ?? null, policyRates?.inr ?? null).length > 0 && ` No policy-rate series on record for ${missingPolicyRateCurrencies(livePair.baseCurrency, livePair.quoteCurrency, policyRates?.usd ?? null, policyRates?.inr ?? null).join(' or ')} (observed: USD via FRED FEDFUNDS · INR via India 10Y G-Sec, FRED INDIRLTLT01STM).`}
                   </div>
                 </>
               )}

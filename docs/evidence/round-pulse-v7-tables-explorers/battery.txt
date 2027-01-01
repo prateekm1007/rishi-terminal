@@ -1,0 +1,31 @@
+# Battery — token pulse-v7-tables-explorers — head 19ad6e2d (pre-evidence commit; source identical to the pushed head) — 2027-01-01T12:02:46Z
+
+$ npx tsc --noEmit
+EXIT CODE: 0
+
+$ npm run lint:ratchet
+> node scripts/eslintRatchet.mjs
+
+ESLint ratchet: 0 errors, 198 warnings (total 198)
+Baseline: 217
+Count (198) is below the baseline (217).
+Lock it in explicitly with: npm run lint:ratchet -- --update-baseline
+EXIT CODE: 0
+
+$ npm run validate:encoding
+
+✅ Encoding validation passed — no mojibake detected
+EXIT CODE: 0
+
+$ npx tsx scripts/provenanceAudit.ts
+provenanceAudit (P0-05): 38 pages
+  seed: 6 · sourced: 14 · static-editorial: 0 · none: 18
+  docs/PROVENANCE.md written
+EXIT CODE: 0
+git diff --stat docs/PROVENANCE.md:
+(empty above = no drift)
+
+$ npm run check:branch
+branch-check: WARNING: branch base is 3 commit(s) behind origin/main — rebase before reporting (Tier-1 checklist, v2)
+branch-check: PASS (fix/pulse-v7-tables-explorers) — 1 token(s) [pulse-v7-tables-explorers], 4 commit(s) audited against 4fa4bc547c19
+EXIT CODE: 0

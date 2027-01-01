@@ -1,0 +1,97 @@
+# round-stale-obs live probes — series A, generated 2026-12-31T08:51:00Z, target host: the ECS canonical origin
+# https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws (host "aws-ecs", serving 5794bfb2 per /api/version)
+# Read-only: GET /api/version, GET /api/health, POST /api/prices/batch — mirrors the ecs-row-oscillation.txt probe shape.
+# NOTE: series A's per-row age_min column was computed with a round-then-divide bug (age printed ~10x small);
+# the observedAt/refreshedAt/lastPriceIngestAt values themselves are verbatim from the HTTP bodies.
+# The corrected script (live-probes.mjs in this folder) produced series B, appended after the === separator.
+# The file write of series A only failed at save time (directory did not exist yet); the stdout below is the raw record.
+
+$ node _liveprobes.mjs   # stdout, verbatim
+
+# round-stale-obs live probes — generated 2026-12-31T08:51:00.595Z · target host: ECS canonical origin
+# read-only: GET /api/version, GET /api/health, POST /api/prices/batch — mirrors ecs-row-oscillation.txt probe shape
+$ curl -s $ECS/api/version  -> http 200
+{"sha":"5794bfb2aac0e1fd96e6f53bd60ec05e744b0712","shaSource":"VERCEL_GIT_COMMIT_SHA","host":"aws-ecs","now":"2026-12-31T08:51:02.135Z","node":"v22.24.0"}
+
+$ curl -s $ECS/api/health   # sample 1  (probe_now 2026-12-31T08:51:03.891Z, http 200)
+  health body: {"status":"ok","db":true,"lastPriceIngestAt":"2026-12-31 08:50:12.148+00","lastFundamentalsIngestAt":"2026-12-30 13:55:53.602+00","engineVersion":"rishi-merit-v1","asOf":"2026-12-31T08:51:02.442Z","quoteCache":{"equities":{"fresh":744,"total":898,"coverage":0.8285077951002228},"tiles":{"fresh":10,"total":19,"coverage":0.5263157894736842},"windowSeconds":1800,"asOf":"2026-12-31 08:51:04.578269+00"}}
+$ POST /api/prices/batch ["RELIANCE","SBIN","INFY","BANKBARODA"]  -> http 200 (probe_now 2026-12-31T08:51:03.891Z)
+  RELIANCE     status=LIVE source=yahoo-bulk observedAt=2026-12-31T08:47:53.000Z age_min=0.3 price=1220.7
+  SBIN         status=LIVE source=yahoo-bulk observedAt=2026-12-31T08:51:04.000Z age_min=0 price=1081.4
+  INFY         status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:45:24+00:00 age_min=0.6 price=1083.1
+  BANKBARODA   status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:50:49+00:00 age_min=0 price=288.7
+
+$ curl -s $ECS/api/health   # sample 2  (probe_now 2026-12-31T08:51:36.920Z, http 200)
+  health body: {"status":"ok","db":true,"lastPriceIngestAt":"2026-12-31 08:51:22.217+00","lastFundamentalsIngestAt":"2026-12-30 13:55:53.602+00","engineVersion":"rishi-merit-v1","asOf":"2026-12-31T08:51:37.037Z","quoteCache":{"equities":{"fresh":742,"total":898,"coverage":0.8262806236080178},"tiles":{"fresh":10,"total":19,"coverage":0.5263157894736842},"windowSeconds":1800,"asOf":"2026-12-31 08:51:37.689006+00"}}
+$ POST /api/prices/batch ["RELIANCE","SBIN","INFY","BANKBARODA"]  -> http 200 (probe_now 2026-12-31T08:51:36.920Z)
+  RELIANCE     status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:47:53+00:00 age_min=0.4 price=1220.7
+  SBIN         status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:51:04+00:00 age_min=0.1 price=1081.4
+  INFY         status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:45:24+00:00 age_min=0.6 price=1083.1
+  BANKBARODA   status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:50:49+00:00 age_min=0.1 price=288.7
+
+$ curl -s $ECS/api/health   # sample 3  (probe_now 2026-12-31T08:52:09.544Z, http 200)
+  health body: {"status":"ok","db":true,"lastPriceIngestAt":"2026-12-31 08:52:09.098+00","lastFundamentalsIngestAt":"2026-12-30 13:55:53.602+00","engineVersion":"rishi-merit-v1","asOf":"2026-12-31T08:52:09.876Z","quoteCache":{"equities":{"fresh":739,"total":898,"coverage":0.8229398663697105},"tiles":{"fresh":10,"total":19,"coverage":0.5263157894736842},"windowSeconds":1800,"asOf":"2026-12-31 08:52:10.190272+00"}}
+$ POST /api/prices/batch ["RELIANCE","SBIN","INFY","BANKBARODA"]  -> http 200 (probe_now 2026-12-31T08:52:09.544Z)
+  RELIANCE     status=LIVE source=yahoo-bulk observedAt=2026-12-31T08:52:08.000Z age_min=0 price=1221.4
+  SBIN         status=LIVE source=yahoo-bulk observedAt=2026-12-31T08:52:09.000Z age_min=0 price=1081.9
+  INFY         status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:51:50+00:00 age_min=0 price=1083.5
+  BANKBARODA   status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:25:58+00:00 age_min=2.6 price=287.8
+
+$ curl -s $ECS/api/health   # sample 4  (probe_now 2026-12-31T08:52:43.050Z, http 200)
+  health body: {"status":"ok","db":true,"lastPriceIngestAt":"2026-12-31 08:52:09.098+00","lastFundamentalsIngestAt":"2026-12-30 13:55:53.602+00","engineVersion":"rishi-merit-v1","asOf":"2026-12-31T08:52:43.434Z","quoteCache":{"equities":{"fresh":747,"total":898,"coverage":0.8318485523385301},"tiles":{"fresh":10,"total":19,"coverage":0.5263157894736842},"windowSeconds":1800,"asOf":"2026-12-31 08:52:43.749963+00"}}
+$ POST /api/prices/batch ["RELIANCE","SBIN","INFY","BANKBARODA"]  -> http 200 (probe_now 2026-12-31T08:52:43.050Z)
+  RELIANCE     status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:52:08+00:00 age_min=0.1 price=1221.4
+  SBIN         status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:52:09+00:00 age_min=0.1 price=1081.9
+  INFY         status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:51:50+00:00 age_min=0.1 price=1083.5
+  BANKBARODA   status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:25:58+00:00 age_min=2.7 price=287.8
+
+# series A observations (recomputed ages; observedAt values are the raw record):
+# - lastPriceIngestAt advanced 08:50:12 -> 08:51:22 -> 08:52:09 (gaps 70 s, 47 s) — the per-minute lane is still writing rows.
+# - INFY served CACHED at 08:51:03 with observedAt 08:45:24 (5.6 min old observation, fresh row) — the P0 shape, moderate age.
+# - BANKBARODA served CACHED at 08:50:49 (fresh) then, 33 s later at 08:52:09, CACHED at observedAt 08:25:58
+#   (26.2 min old observation) — the row regressed to an older observation within one lane cadence,
+#   the same oscillation shape as ecs-row-oscillation.txt (04:26:11/04:51:57 freezes of the 05:34-05:41Z round).
+
+
+================================================================
+# round-stale-obs live probes — series B generated 2026-12-31T15:56:24.507Z · target host: ECS canonical origin
+# read-only: GET /api/version, GET /api/health, POST /api/prices/batch — mirrors ecs-row-oscillation.txt probe shape
+# (series A is appended above this block; series A's age_min column had a round-then-divide bug and is labelled as such)
+$ curl -s $ECS/api/version  -> http 200
+{"sha":"beb60e9373e203321dd9583a867e5c749e2efcdf","shaSource":"APP_GIT_COMMIT_SHA","host":"aws-ecs","now":"2026-12-31T15:56:25.707Z","node":"v22.24.0"}
+
+$ curl -s $ECS/api/health   # sample 1  (probe_now 2026-12-31T15:56:26.647Z, http 200)
+  lastPriceIngestAt 2026-12-31 11:39:23.422+00
+  health body: {"status":"ok","db":true,"lastPriceIngestAt":"2026-12-31 11:39:23.422+00","lastFundamentalsIngestAt":"2026-12-31 13:55:54.12+00","engineVersion":"rishi-merit-v1","asOf":"2026-12-31T15:56:25.923Z","quoteCache":{"equities":{"fresh":0,"total":898,"coverage":0},"tiles":{"fresh":0,"total":19,"coverage":0},"windowSeconds":1800,"asOf":"2026-12-31 15:56:26.988487+00"}}
+$ POST /api/prices/batch ["RELIANCE","SBIN","INFY","BANKBARODA"]  -> http 200 (probe_now 2026-12-31T15:56:26.647Z)
+  RELIANCE     status=CACHED source=yahoo observedAt=2026-12-31T09:00:33+00:00 age_min=415.9 price=1220.6
+  SBIN         status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:36:58+00:00 age_min=439.5 price=1077.9
+  INFY         status=CACHED source=yahoo-bulk observedAt=2026-12-31T09:08:53+00:00 age_min=407.6 price=1083.9
+  BANKBARODA   status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:55:54+00:00 age_min=420.5 price=288.45
+
+$ curl -s $ECS/api/health   # sample 2  (probe_now 2026-12-31T15:56:59.188Z, http 200)
+  lastPriceIngestAt 2026-12-31 11:39:23.422+00
+  health body: {"status":"ok","db":true,"lastPriceIngestAt":"2026-12-31 11:39:23.422+00","lastFundamentalsIngestAt":"2026-12-31 13:55:54.12+00","engineVersion":"rishi-merit-v1","asOf":"2026-12-31T15:56:58.987Z","quoteCache":{"equities":{"fresh":0,"total":898,"coverage":0},"tiles":{"fresh":0,"total":19,"coverage":0},"windowSeconds":1800,"asOf":"2026-12-31 15:56:59.573198+00"}}
+$ POST /api/prices/batch ["RELIANCE","SBIN","INFY","BANKBARODA"]  -> http 200 (probe_now 2026-12-31T15:56:59.188Z)
+  RELIANCE     status=CACHED source=yahoo observedAt=2026-12-31T09:00:33+00:00 age_min=416.4 price=1220.6
+  SBIN         status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:36:58+00:00 age_min=440 price=1077.9
+  INFY         status=CACHED source=yahoo-bulk observedAt=2026-12-31T09:08:53+00:00 age_min=408.1 price=1083.9
+  BANKBARODA   status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:55:54+00:00 age_min=421.1 price=288.45
+
+$ curl -s $ECS/api/health   # sample 3  (probe_now 2026-12-31T15:57:31.485Z, http 200)
+  lastPriceIngestAt 2026-12-31 11:39:23.422+00
+  health body: {"status":"ok","db":true,"lastPriceIngestAt":"2026-12-31 11:39:23.422+00","lastFundamentalsIngestAt":"2026-12-31 13:55:54.12+00","engineVersion":"rishi-merit-v1","asOf":"2026-12-31T15:57:31.466Z","quoteCache":{"equities":{"fresh":0,"total":898,"coverage":0},"tiles":{"fresh":0,"total":19,"coverage":0},"windowSeconds":1800,"asOf":"2026-12-31 15:57:31.782083+00"}}
+$ POST /api/prices/batch ["RELIANCE","SBIN","INFY","BANKBARODA"]  -> http 200 (probe_now 2026-12-31T15:57:31.485Z)
+  RELIANCE     status=CACHED source=yahoo observedAt=2026-12-31T09:00:33+00:00 age_min=417 price=1220.6
+  SBIN         status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:36:58+00:00 age_min=440.6 price=1077.9
+  INFY         status=CACHED source=yahoo-bulk observedAt=2026-12-31T09:08:53+00:00 age_min=408.6 price=1083.9
+  BANKBARODA   status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:55:54+00:00 age_min=421.6 price=288.45
+
+$ curl -s $ECS/api/health   # sample 4  (probe_now 2026-12-31T15:58:03.823Z, http 200)
+  lastPriceIngestAt 2026-12-31 11:39:23.422+00
+  health body: {"status":"ok","db":true,"lastPriceIngestAt":"2026-12-31 11:39:23.422+00","lastFundamentalsIngestAt":"2026-12-31 13:55:54.12+00","engineVersion":"rishi-merit-v1","asOf":"2026-12-31T15:58:03.793Z","quoteCache":{"equities":{"fresh":0,"total":898,"coverage":0},"tiles":{"fresh":0,"total":19,"coverage":0},"windowSeconds":1800,"asOf":"2026-12-31 15:58:04.12066+00"}}
+$ POST /api/prices/batch ["RELIANCE","SBIN","INFY","BANKBARODA"]  -> http 200 (probe_now 2026-12-31T15:58:03.824Z)
+  RELIANCE     status=CACHED source=yahoo observedAt=2026-12-31T09:00:33+00:00 age_min=417.5 price=1220.6
+  SBIN         status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:36:58+00:00 age_min=441.1 price=1077.9
+  INFY         status=CACHED source=yahoo-bulk observedAt=2026-12-31T09:08:53+00:00 age_min=409.2 price=1083.9
+  BANKBARODA   status=CACHED source=yahoo-bulk observedAt=2026-12-31T08:55:54+00:00 age_min=422.2 price=288.45

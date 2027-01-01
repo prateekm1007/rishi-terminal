@@ -1,0 +1,87 @@
+OWNER_ACTION — read-only SQL read #1 of 2 (proposal #707 §5, first query)
+Status: NOT EXECUTABLE from the builder sandbox — no Supabase service-role key / management PAT on this machine
+        (exact missing credentials in sampling-notes.md in this folder). Owner runs one of the three paths at the bottom.
+Generated: 2026-12-31 (live probes, 08:51Z/15:57Z UTC) to 2027-01-01 (write-up + API captures), by docs/staleobs-p0-timestamp-diagnosis (token staleobs), base beb60e93.
+
+---------------------------------------------------------------------------
+WHAT THIS READ SETTLES
+---------------------------------------------------------------------------
+Does the per-minute pg_cron lane exist, what is its live schedule, and — the
+decisive value — which host URL does its `command` POST to?
+
+The target URL of the lane is stored in the database (cron.job.command), NOT
+in the repo (rule 34, lib/db/migrations/030_quotes_warm_minute_pin.sql:4-6
+"the job COMMAND carries the QUOTES_WARM_SECRET bearer and stays out-of-band
+(rule 34 — never in the repo)", operator step :40-43 "a single
+net.http_post('.../api/ingest/quotes-warm?rotate=1&of=15', ...)" registered
+out-of-band).
+
+Interpretation table (fill after the read):
+  command URL = https://rishi-terminal.vercel.app/...
+      -> hypothesis H1 CONFIRMED: the per-minute lane POSTs to the DEMOTED
+         Vercel host (FD-34), whose Yahoo egress is measured answering with
+         frozen regularMarketTime (docs/evidence/round-warm-cadence/
+         observed-age-probes.txt); the lane's claim-winners upsert those
+         frozen-observation rows into the SHARED quote_cache, which the ECS
+         host then serves within its 60 s refreshed_at TTL. Fix = option A
+         (repoint) in docs/diagnosis/round-stale-obs/diagnosis.md §5.
+  command URL = the ECS origin (https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/...)
+      -> H1 rejected: the lane is not the frozen writer. The remaining
+      candidate is H2 — residual traffic on the demoted Vercel host (FD-34's
+      stale canonical/sitemap signal, docs/FOUNDER_DECISIONS.md:87) driving
+      Vercel's own claim winners, which write the same frozen rows. Same
+      writer path (lib/quoteCache.ts writeRows), different trigger; a
+      tighter EventBridge cadence still will not fix it.
+  job absent / active=false
+      -> the per-minute lane is retired; the frozen-rows writer is the
+      EventBridge 15-min lane's target host or Vercel residual traffic —
+      the §5 §2 sampling (quote-cache-samples.tsv) then attributes the cadence.
+
+Expected values from the repo (to compare against the read):
+  jobname   'quotes-warm'
+  schedule  '* 3-10 * * 1-5'   (the 030 pin, lib/db/migrations/
+            030_quotes_warm_minute_pin.sql:64-68; supersedes the 029 pin
+            '7-52/15 3-10 * * 1-5' per :11-12)
+  command   net.http_post('<URL>/api/ingest/quotes-warm?rotate=1&of=15',
+            with QUOTES_WARM_SECRET bearer) — form per 030:40-43; the URL
+            itself is the unknown.
+Drift to note in the sheet: any schedule other than '* 3-10 * * 1-5' means
+the 030 pin did not reconcile out-of-band (the pin's UPDATE at :64-68 runs
+only when the row exists and has drifted; when the row is absent the :58
+NOTICE says to register it once out-of-band — a different spelling is missed).
+
+---------------------------------------------------------------------------
+THE QUERY (read-only, verbatim from #707 §5)
+---------------------------------------------------------------------------
+select jobname, schedule, command from cron.job where jobname = 'quotes-warm';
+
+---------------------------------------------------------------------------
+OWNER RUN PATHS (pick one; all read-only)
+---------------------------------------------------------------------------
+Path 1 — Supabase SQL editor (fastest):
+  Dashboard -> project mwkreqcbgpjqcpctwllf -> SQL Editor -> run the SELECT
+  above. (The service-role credentials behind the editor already bypass
+  RLS; SELECT on cron.job needs nothing else.)
+
+Path 2 — psql with the service-role connection:
+  psql "postgres://postgres:<SUPABASE_SERVICE_ROLE_KEY>@db.mwkreqcbgpjqcpctwllf.supabase.co:5432/postgres?sslmode=require" \
+    -c "select jobname, schedule, command from cron.job where jobname = 'quotes-warm';"
+  (SUPABASE_SERVICE_ROLE_KEY + SUPABASE_URL live in the ECS task definition
+   and in the GH `staging`/`filings-ingest` environment secrets — the owner
+   has both; the builder sandbox has neither.)
+
+Path 3 — Supabase Management API (PAT):
+  curl -s -X POST "https://api.supabase.com/v1/projects/mwkreqcbgpjqcpctwllf/database/query" \
+    -H "Authorization: Bearer $SUPABASE_PAT" -H "Content-Type: application/json" \
+    -d '{"query": "select jobname, schedule, command from cron.job where jobname = '\''quotes-warm'\'';"}'
+  (same call shape as scripts/phase6Battery.ts:243-247 uses for its DB
+   evidence legs.)
+
+Record the raw output row (jobname / schedule / command) in the table
+below, then fill the interpretation row.
+
+RESULT (owner fills):
+  jobname   | schedule | command (verbatim, the URL is the value that matters)
+  --------- | -------- | ------------------------------------------------------
+            |          |
+Interpretation (H1 / H2 / lane-gone): ____________________

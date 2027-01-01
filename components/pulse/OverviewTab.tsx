@@ -20,6 +20,7 @@ import { EconomistLens } from "@/components/v81/EconomistLens";
 import { LensReads } from "@/components/pulse/LensReads";
 import { parseLensKey } from "@/lib/economistLens";
 import { OverviewSectorChart } from "@/components/pulse/OverviewSectorChart";
+import { Storyboard3, splitDiagram, zeroDiagram } from "./Storyboard3";
 import { lensReads, type LensContext, type LensKey } from "@/lib/pulse/lens";
 import {
   constituentBreadthFace,
@@ -121,6 +122,14 @@ export function OverviewTab({
   const spxPct = quoteChangePct(quote("SPX"));
   const dealCount = typeof blocks?.count === "number" ? blocks.count : null;
   const reads = lensReads(lensContext);
+  // ── v7 storyboard (token: pulse-v7-storyboard): the three-panel opening
+  // strip, derived from the SAME observed snapshot this tab renders — the
+  // mockup's exemplar figures are never typed here. A missing observation
+  // renders "—" and drops the decorative diagram (C36).
+  const chgTone = (p: number | null) => (p === null ? "pb-mute" : p >= 0 ? "pb-up" : "pb-down");
+  const niftyPctSb = quoteChangePct(quote("NIFTY50"));
+  const advSharePctSb =
+    breadthFace && breadthFace.total > 0 ? (breadthFace.advances / breadthFace.total) * 100 : null;
   // The dateline stamp is the NEWEST observation time on the tape — never the
   // wall clock (rule 18) and never "now" dressed as an observation (C35).
   // No timestamped observation -> null -> "—".
@@ -142,6 +151,47 @@ export function OverviewTab({
       </div>
       <h1 className="pb-headline">{story.headline}</h1>
       <p className="pb-deck">{story.deck}</p>
+
+      {/* v7 Scott McCloud opening strip — three hairline panels, one observed
+          stat each; panels 02/03 deep-link to the Global desk. */}
+      <Storyboard3
+        label="Morning session in three visual panels"
+        panels={[
+          {
+            kicker: "India Equities",
+            stat: tapePct(niftyPctSb),
+            statClass: chgTone(niftyPctSb),
+            copy: breadthFace
+              ? `${breadthFace.advances} advancing vs ${breadthFace.declines} declining (${breadthBasis ?? "observed universe"}).`
+              : "Constituent advance/decline counts are not observed yet — nothing is estimated.",
+            diagram: advSharePctSb === null ? null : splitDiagram(advSharePctSb, "up"),
+          },
+          {
+            kicker: "US Repricing",
+            stat: tapePct(spxPct),
+            statClass: chgTone(spxPct),
+            copy:
+              spxPct === null
+                ? "The S&P 500 day change is not observed right now."
+                : "The overnight US session's headline move on this snapshot — the full roster sits on the Global desk.",
+            diagram: zeroDiagram(spxPct),
+            href: "/pulse?tab=global",
+          },
+          {
+            kicker: "Real Assets",
+            stat: tapePct(wtiPct),
+            statClass: chgTone(wtiPct),
+            copy:
+              wtiPct === null
+                ? "WTI day change not observed on this snapshot."
+                : goldPct === null
+                  ? "WTI crude is the commodity desk's headline mover on this snapshot."
+                  : `WTI crude and gold (${signedPct(goldPct)}) pace the commodity desk.`,
+            diagram: zeroDiagram(wtiPct),
+            href: "/pulse?tab=global",
+          },
+        ]}
+      />
 
       {/* 6-item single-snapshot tape — matches the top ticker's change channel */}
       <div className="pb-tape">

@@ -353,6 +353,9 @@ function PulsePageBody() {
               fxBase={fxBase}
               fxBaseObservedAt={typeof live('USD/INR')?.observedAt === 'string' ? (live('USD/INR')?.observedAt as string) : null}
               regimeEstablished={!regimeNotEstablished}
+              breadth={breadth}
+              blocks={blocks}
+              prices={prices}
             />
           )}
 

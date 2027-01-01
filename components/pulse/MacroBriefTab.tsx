@@ -22,8 +22,9 @@
  * Deterministic: no clock in render (nowMs arrives as a prop), no
  * randomness, pure derivations over the observed payloads.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ScrollRegion } from "./ScrollRegion";
+import { Storyboard3, splitDiagram, zeroDiagram } from "./Storyboard3";
 import { getDailyBrief } from "@/data/economyPlus/macroData";
 import { fxShock, FX_SHOCK_RANGE } from "@/lib/pulse/fxShock";
 import {
@@ -36,6 +37,9 @@ import {
   type WbPanelLike,
 } from "@/lib/pulse/macroBrief";
 import { buildYieldCurve, type QuoteLike, US_TENOR_SYMBOLS } from "@/lib/pulse/yieldCurve";
+import { macroSteelman } from "@/lib/pulse/macroSteelman";
+import { dealsFace, type BlocksPayload } from "@/lib/pulse/dealsFace";
+import { quoteChangePct, type StoryQuote } from "@/lib/pulse/overviewStory";
 
 /** The structural slice of the published sensitivity matrix the panel reads. */
 interface FxMatrixEntry {
@@ -66,6 +70,12 @@ export interface MacroBriefTabProps {
   fxBaseObservedAt?: string | null;
   /** False while the macro regime is not established (monthly prints unsourced). */
   regimeEstablished: boolean;
+  /** The breadth payload slice — Act III's steelman breadth leg (v7). */
+  breadth?: { sectors?: Array<{ sector: string; changePct?: number | string | null }> | null } | null;
+  /** The block-deal window payload — Act III's flow leg (v7). */
+  blocks?: BlocksPayload | null;
+  /** The quote snapshot — WTI's observed day change for the cautious case (v7). */
+  prices?: Record<string, StoryQuote> | null;
 }
 
 const TENOR_SLOT: Record<string, number> = Object.fromEntries(
@@ -82,6 +92,9 @@ export function MacroBriefTab({
   fxBase,
   fxBaseObservedAt,
   regimeEstablished,
+  breadth,
+  blocks,
+  prices,
 }: MacroBriefTabProps) {
   const annualRows = useMemo(() => annualBaselineRows(wbMacro), [wbMacro]);
   const curve = useMemo(() => buildYieldCurve(yieldQuotes, nowMs), [yieldQuotes, nowMs]);
@@ -118,6 +131,48 @@ export function MacroBriefTab({
   const slopeBps = curve.slope2s10s !== null ? Math.round(curve.slope2s10s * 100) : null;
   const spreadBps = curve.indiaUsSpread !== null ? Math.round(curve.indiaUsSpread * 100) : null;
 
+  // ── v7 storyboard + Act III derivations (token: pulse-v7-storyboard) ──
+  // The strip and the steelman read the SAME observed payloads this tab
+  // already renders; every leg withholds when its input is unobserved.
+  const gdpRowSb = annualRows.find((r) => /GDP Growth/i.test(r.label)) ?? null;
+  const wtiPctSb = quoteChangePct(prices?.["WTI"] ?? null);
+  const dealsFaceSb = dealsFace(blocks);
+  const steel = macroSteelman({
+    sectors: Array.isArray(breadth?.sectors) ? breadth.sectors : [],
+    annualObserved,
+    annualTotal: annualRows.length,
+    annualYear,
+    gdpText: gdpRowSb?.observed ? gdpRowSb.valueText : null,
+    us10yPct: curve.us.find((p) => p.tenor === "10Y")?.yieldPct ?? null,
+    us10yState: curve.us.find((p) => p.tenor === "10Y")?.state ?? null,
+    wtiPct: wtiPctSb,
+    usdInr: fxBase,
+    slopeBps,
+    dealTotal: dealsFaceSb.totalDeals,
+    distributionCount: dealsFaceSb.distributionCount,
+  });
+  // The checklist persists locally (the Overview lens's storage pattern);
+  // the first render is all-unchecked so SSR and hydration agree.
+  const [falsifyDone, setFalsifyDone] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem("pulse.macroFalsify.v1");
+      if (raw) {
+        const arr: unknown = JSON.parse(raw);
+        if (Array.isArray(arr)) setFalsifyDone(arr.filter((x): x is string => typeof x === "string"));
+      }
+    } catch {}
+  }, []);
+  const toggleFalsify = (id: string) => {
+    setFalsifyDone((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        window.localStorage.setItem("pulse.macroFalsify.v1", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
   return (
     <section className="pb-macro" aria-label="Macro and morning brief">
       <div className="pb-dateline">
@@ -132,7 +187,56 @@ export function MacroBriefTab({
       <h1 className="pb-headline">{story.headline}</h1>
       <p className="pb-deck">{story.deck}</p>
 
-      <div className="pb-split-2 pb-rule-top">
+      {/* v7 Scott McCloud opening strip — the macro session in three panels:
+          the structural base, the rate curve, the withdrawn monthly prints. */}
+      <Storyboard3
+        label="Macro framework in three visual panels"
+        panels={[
+          {
+            kicker: "Structural Base",
+            stat: gdpRowSb?.observed ? gdpRowSb.valueText : "—",
+            statClass: gdpRowSb?.observed ? "pb-up" : "pb-mute",
+            copy:
+              annualObserved > 0
+                ? `${annualObserved} of ${annualRows.length} annual rows observed${
+                    annualYear !== null ? ` (World Bank ${annualYear})` : ""
+                  }.`
+                : "No annual World Bank observation in the current payload — nothing is estimated.",
+            diagram:
+              annualRows.length > 0 && annualObserved > 0
+                ? splitDiagram((annualObserved / annualRows.length) * 100, "up")
+                : null,
+          },
+          {
+            kicker: "Yield Curve",
+            stat: slopeBps !== null ? `${slopeBps >= 0 ? "+" : "−"}${Math.abs(slopeBps)} bps` : "—",
+            statClass: slopeBps === null ? "pb-mute" : slopeBps >= 0 ? "pb-up" : "pb-down",
+            copy:
+              slopeBps !== null
+                ? `US 2s10s slope on the observed tenor stamps${curve.in10y ? `; India 10Y ${curve.in10y.state}` : ""}.`
+                : "The US 2s10s slope needs the observed 2Y and 10Y points.",
+            diagram: zeroDiagram(slopeBps === null ? null : slopeBps / 100),
+          },
+          {
+            kicker: "Withheld Monthly",
+            stat: curve.in10y ? curve.in10y.state : "—",
+            statClass: curve.in10y?.state === "STALE" ? "pb-stale" : "pb-mute",
+            copy: "Monthly CPI, WPI and RBI Repo stay withheld until a datable in-cycle print lands.",
+            diagram: curve.in10y?.state === "STALE" ? splitDiagram(35, "stale") : null,
+          },
+        ]}
+      />
+
+      {/* ── Act I (v7 pacing): what is firm — the annual base vs withdrawn prints ── */}
+      <div className="pb-act-gutter" style={{ marginTop: 18 }}>
+        <div>
+          <span className="pb-act-label">Act I</span>
+          <h2 className="pb-act-title">What&apos;s Firm — Structural Base vs. Withdrawn Prints</h2>
+        </div>
+        <span className="pb-act-note">Annual data stands; monthly regime calls stay withheld</span>
+      </div>
+
+      <div className="pb-split-2">
         <div>
           <h3 className="pb-h3">Annual structural baseline (India)</h3>
           <p className="pb-mute" style={{ fontSize: 13.5 }}>
@@ -219,8 +323,17 @@ export function MacroBriefTab({
         </div>
       </div>
 
+      {/* ── Act II (v7 pacing): what is tense — the rate curve and the FX stress test ── */}
+      <div className="pb-act-gutter">
+        <div>
+          <span className="pb-act-label">Act II</span>
+          <h2 className="pb-act-title">What&apos;s Tense — Rate Curve &amp; USD/INR Stress Test</h2>
+        </div>
+        <span className="pb-act-note">US tenor stamps · FX shocks simulated</span>
+      </div>
+
       {/* ── (c) the yield curve: US 3M–30Y vs the India 10Y diamond ── */}
-      <div className="pb-sec-rule-hair">
+      <div className="pb-sec-rule-hair" style={{ borderTop: "none", paddingTop: 0 }}>
         <p className="pb-fig-title">
           {curve.us.length === 0 && !curve.in10y
             ? "Sovereign yield curve — no observation in the current payload"
@@ -466,6 +579,89 @@ export function MacroBriefTab({
             </p>
           </>
         )}
+      </div>
+
+      {/* ── Act III (v7 pacing): what flips the read — both sides + trigger checklist ── */}
+      <div className="pb-act-gutter">
+        <div>
+          <span className="pb-act-label">Act III</span>
+          <h2 className="pb-act-title">What Flips the Read — Both Sides &amp; Trigger Checklist</h2>
+        </div>
+        <span className="pb-act-note">Derived snapshot · informational, not advice</span>
+      </div>
+
+      <div style={{ marginTop: 6 }}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 8,
+            marginBottom: 12,
+          }}
+        >
+          <span className="pb-tag pb-tag-sim">DERIVED SNAPSHOT</span>
+          <span className="pb-mute" style={{ fontSize: 12 }}>
+            Generated from observed snapshot readings only — informational, not investment advice.
+          </span>
+        </div>
+        <div className="pb-split-2" style={{ marginTop: 0 }}>
+          <div className="pb-steelman">
+            <h3 className="pb-h3 pb-up" style={{ margin: 0 }}>
+              Constructive case (observed evidence)
+            </h3>
+            <ul>
+              {steel.constructive.map((line, i) => (
+                <li key={i}>{line}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="pb-steelman pb-steelman-bear">
+            <h3 className="pb-h3 pb-down" style={{ margin: 0 }}>
+              Cautious case &amp; flip triggers
+            </h3>
+            <ul>
+              {steel.cautious.map((line, i) => (
+                <li key={i}>{line}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="pb-falsify">
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "space-between",
+              alignItems: "baseline",
+              gap: 8,
+            }}
+          >
+            <span
+              className="pb-mono"
+              style={{ fontSize: 11, fontWeight: 500, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--pb-stale)" }}
+            >
+              What would change this read? · Personal trigger checklist
+            </span>
+            <span className="pb-mono pb-mute" style={{ fontSize: 11.5 }}>
+              {falsifyDone.length} / {steel.triggers.length} checked
+            </span>
+          </div>
+          <div className="pb-falsify-list">
+            {steel.triggers.map((t) => (
+              <label key={t.id} className="pb-falsify-item">
+                <input
+                  type="checkbox"
+                  checked={falsifyDone.includes(t.id)}
+                  onChange={() => toggleFalsify(t.id)}
+                  aria-label={t.text}
+                />
+                <span className={falsifyDone.includes(t.id) ? "checked" : ""}>{t.text}</span>
+              </label>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* ── (e) the archival morning brief — STATIC REFERENCE ── */}

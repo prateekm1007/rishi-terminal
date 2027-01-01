@@ -19,6 +19,7 @@
  */
 import { useMemo } from "react";
 import { ScrollRegion } from "./ScrollRegion";
+import { Storyboard3, splitDiagram } from "./Storyboard3";
 import {
   FRESHNESS_STATES,
   WITHHELD_STATISTICS,
@@ -94,6 +95,56 @@ export function EvidenceTab({ prices, wbMacro, yieldQuotes, nowMs, indicators, f
         Replaces the empty card wall with a clear, customer-friendly contract explaining what is
         live, cached, stale, or withheld on this snapshot.
       </p>
+
+      {/* v7 Scott McCloud opening strip — the freshness contract's three
+          groups: how many of each group's states carry a REAL snapshot
+          example right now (a state with no instance counts as withheld,
+          never padded). */}
+      <Storyboard3
+        label="Evidence freshness breakdown in three visual panels"
+        panels={(() => {
+          const hasRealExample = (state: string) => {
+            const ex = examples[state] ?? "";
+            return ex.trim() !== "" && !ex.trimStart().startsWith("—");
+          };
+          const groupCount = (states: readonly string[]) => states.filter(hasRealExample).length;
+          const g1 = groupCount(["LIVE", "CACHED"]);
+          const g2 = groupCount(["ANNUAL OK", "STALE"]);
+          const g3 = groupCount(["SIMULATED", "UNAVAILABLE"]);
+          return [
+            {
+              kicker: "Live & Cached",
+              stat: `${g1} / 2 states`,
+              statClass: g1 > 0 ? "pb-up" : "pb-mute",
+              copy:
+                g1 > 0
+                  ? "LIVE and CACHED each carry a real snapshot example inside their SLA windows."
+                  : "No live or cached instance in this snapshot — the states read as withheld.",
+              diagram: splitDiagram((g1 / 2) * 100, "up"),
+            },
+            {
+              kicker: "Annual / Stale",
+              stat: `${g2} / 2 states`,
+              statClass: g2 > 0 ? "pb-stale" : "pb-mute",
+              copy:
+                g2 > 0
+                  ? "The annual baseline stands; a stale series keeps its own last-held date, never a cached disguise."
+                  : "No annual or stale instance in this snapshot — the states read as withheld.",
+              diagram: splitDiagram((g2 / 2) * 100, "stale"),
+            },
+            {
+              kicker: "Sim & Withheld",
+              stat: `${g3} / 2 states`,
+              statClass: g3 > 0 ? "pb-sim" : "pb-mute",
+              copy:
+                g3 > 0
+                  ? "Simulated models are clearly badged; unavailable series stay held at —."
+                  : "No simulated or unavailable instance in this snapshot — the states read as withheld.",
+              diagram: splitDiagram((g3 / 2) * 100, "sim"),
+            },
+          ];
+        })()}
+      />
 
       <div className="pb-manifesto">
         <blockquote>

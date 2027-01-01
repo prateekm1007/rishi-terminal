@@ -58,6 +58,7 @@ import {
   type PulseQuoteEntry,
 } from "@/lib/pulse/globalView";
 import { ScrollRegion } from "@/components/pulse/ScrollRegion";
+import { Storyboard3, zeroDiagram } from "./Storyboard3";
 
 /** The /api/crypto/analytics wire shape (structural local type — the
  * server route is the single owner; this only types the consumption,
@@ -166,6 +167,23 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
   const netFlow = netFlowLabel(flows);
   const regimeRegions = Array.from(new Set(WORLD_ROSTER.map((w) => w.region)));
 
+  // ── v7 storyboard (token: pulse-v7-storyboard): US / Europe-Asia /
+  // Commodities panels over the SAME quote snapshot every sub-view renders.
+  // A group with no observed change withholds ("—"), never averages zeros.
+  const groupAvg = (syms: readonly string[]): number | null => {
+    const vals = syms.map(changeOf).filter((v): v is number => v !== null);
+    return vals.length > 0 ? vals.reduce((s, v) => s + v, 0) / vals.length : null;
+  };
+  const usAvg = groupAvg(["SPX", "DJI", "IXIC"]);
+  const euAsiaAvg = groupAvg(["DAX", "FTSE", "HSI"]);
+  const commodityMover = ["WTI", "SILVER", "GOLD"]
+    .map((sym) => ({ sym, chg: changeOf(sym) }))
+    .filter((x): x is { sym: string; chg: number } => x.chg !== null)
+    .sort((a, b) => Math.abs(b.chg) - Math.abs(a.chg))[0] ?? null;
+  const usObservedCount = ["SPX", "DJI", "IXIC"].filter((s) => changeOf(s) !== null).length;
+  const euAsiaObservedCount = ["DAX", "FTSE", "HSI"].filter((s) => changeOf(s) !== null).length;
+  const chgToneSb = (p: number | null) => (p === null ? "pb-mute" : p >= 0 ? "pb-up" : "pb-down");
+
   // ── crypto sub-view derivations ───────────────────────────────────────
   const globalMetrics = analytics?.global ?? null;
   const fearGreed = analytics?.fearGreed ?? null;
@@ -234,6 +252,44 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
       </div>
       <h1 className="pb-headline">{story.headline}</h1>
       <p className="pb-deck">{story.deck}</p>
+
+      {/* v7 Scott McCloud opening strip — the three regional acts of the
+          global session, one observed stat each (averages state their
+          observed subset; no zero-filling of unobserved rosters). */}
+      <Storyboard3
+        label="Global session in three visual panels"
+        panels={[
+          {
+            kicker: "US",
+            stat: tapePct(usAvg),
+            statClass: chgToneSb(usAvg),
+            copy:
+              usAvg === null
+                ? "No US day change is observed right now — nothing is averaged."
+                : `Mean of the ${usObservedCount} observed US benchmark moves (S&P 500, Dow, Nasdaq).`,
+            diagram: zeroDiagram(usAvg),
+          },
+          {
+            kicker: "Europe / Asia",
+            stat: tapePct(euAsiaAvg),
+            statClass: chgToneSb(euAsiaAvg),
+            copy:
+              euAsiaAvg === null
+                ? "No Europe/Asia day change is observed right now — nothing is averaged."
+                : `Mean of the ${euAsiaObservedCount} observed moves across DAX, FTSE 100 and Hang Seng.`,
+            diagram: zeroDiagram(euAsiaAvg),
+          },
+          {
+            kicker: "Commodities",
+            stat: commodityMover ? tapePct(commodityMover.chg) : "—",
+            statClass: commodityMover ? chgToneSb(commodityMover.chg) : "pb-mute",
+            copy: commodityMover
+              ? `${commodityMover.sym === "WTI" ? "WTI crude" : commodityMover.sym === "SILVER" ? "Silver" : "Gold"} is the widest commodity move on this snapshot.`
+              : "No commodity day change is observed right now — nothing is estimated.",
+            diagram: zeroDiagram(commodityMover ? commodityMover.chg : null),
+          },
+        ]}
+      />
 
       {/* the sub-nav — the mockup's three sub-views, counts from the rosters */}
       <div className="pb-sub-nav" role="tablist" aria-label="Global sub-views">

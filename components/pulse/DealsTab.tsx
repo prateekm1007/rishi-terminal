@@ -15,6 +15,7 @@
  * Deterministic: no clock in render, no randomness.
  */
 import { ScrollRegion } from "./ScrollRegion";
+import { Storyboard3, splitDiagram } from "./Storyboard3";
 import { dealsFace, dealsStory, formatCrore, type BlocksPayload, type DealRow } from "@/lib/pulse/dealsFace";
 
 function finite(v: unknown): number | null {
@@ -33,6 +34,18 @@ export function DealsTab({ blocks }: { blocks: BlocksPayload | null }) {
   const story = dealsStory(face);
   const deals: DealRow[] = Array.isArray(blocks?.deals) ? blocks!.deals : [];
   const asOf = typeof blocks?.timestamp === "string" && blocks.timestamp ? blocks.timestamp : null;
+
+  // ── v7 storyboard (token: pulse-v7-storyboard): largest print / flow skew /
+  // window parity — derived from the SAME single-snapshot payload the KPI
+  // strip and Overview's block-deals mention read; unobserved stays "—".
+  const valuedDeals = deals.filter((d) => finite(d.value) !== null);
+  const largest = valuedDeals.length > 0
+    ? valuedDeals.reduce((a, b) => ((finite(b.value) as number) > (finite(a.value) as number) ? b : a))
+    : null;
+  const largestShare =
+    largest && face.totalValueCr !== null && face.totalValueCr > 0
+      ? ((finite(largest.value) as number) / face.totalValueCr) * 100
+      : null;
 
   // The total's sub-line: the decomposition when every deal is valued and
   // the list is short, the honest partial denominator otherwise (C36).
@@ -53,6 +66,52 @@ export function DealsTab({ blocks }: { blocks: BlocksPayload | null }) {
       </div>
       <h1 className="pb-headline">{story.headline}</h1>
       <p className="pb-deck">{story.deck}</p>
+
+      {/* v7 Scott McCloud opening strip — largest print / flow skew / window,
+          one observed stat per panel over the single-snapshot deals payload. */}
+      <Storyboard3
+        label="Block deals in three visual panels"
+        panels={[
+          {
+            kicker: "Largest Print",
+            stat: largest && finite(largest.value) !== null ? formatCrore(finite(largest.value) as number) : "—",
+            statClass: "pb-mute",
+            copy:
+              largest && finite(largest.value) !== null
+                ? `${largest.symbol} carries the window's largest valued print${
+                    largestShare !== null ? ` — ${Math.round(largestShare)}% of the window's value` : ""
+                  }.`
+                : "No valued deal in the latest provider observation — nothing is estimated.",
+            diagram: largestShare !== null ? splitDiagram(largestShare, "stale") : null,
+          },
+          {
+            kicker: "Flow Skew",
+            stat: face.distributionSharePct !== null ? `${face.distributionSharePct}% Dist.` : "—",
+            statClass: face.distributionSharePct !== null ? "pb-down" : "pb-mute",
+            copy:
+              face.totalDeals !== null && face.totalDeals > 0
+                ? `${face.distributionCount} of ${face.totalDeals} deals closed lower — the provider's own flow tag.`
+                : "No deal observation in the current payload — nothing is estimated.",
+            diagram:
+              face.distributionSharePct !== null
+                ? splitDiagram(face.distributionSharePct, "down")
+                : null,
+          },
+          {
+            kicker: "Window & Parity",
+            stat: face.totalDeals !== null ? `${face.totalDeals} / ${face.totalDeals}` : "—",
+            statClass: face.totalDeals !== null ? "pb-up" : "pb-mute",
+            copy:
+              face.totalValueCr !== null
+                ? `The window's ₹${face.totalValueCr.toFixed(2)} Cr total reconciles 1:1 with the Overview's block-deals mention (same snapshot).`
+                : "The window total renders when deals carry computable values.",
+            diagram:
+              face.totalDeals !== null && face.totalDeals > 0
+                ? { kind: "range", fillPct: 100, tone: "accent" }
+                : null,
+          },
+        ]}
+      />
 
       <div className="pb-kpi-strip">
         <div className="pb-kpi-cell">

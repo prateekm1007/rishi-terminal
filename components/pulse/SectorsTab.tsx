@@ -24,10 +24,12 @@
 import { useState } from "react";
 import { RRGChart } from "@/components/pulse/RRGChart";
 import { ScrollRegion } from "@/components/pulse/ScrollRegion";
+import { Storyboard3, splitDiagram, rangeDiagram } from "./Storyboard3";
 import {
   constituentBreadthFace,
   sectorBreadthCounts,
   signedPct,
+  tapePct,
 } from "@/lib/pulse/overviewStory";
 import { sectorsStory } from "@/lib/pulse/tabStories";
 
@@ -105,6 +107,28 @@ export function SectorsTab({ breadth, breadthStatus }: SectorsTabProps) {
     .sort((a, b) => a.changePct - b.changePct);
   const laggard = observedSorted[0] ?? null;
 
+  // ── v7 storyboard (token: pulse-v7-storyboard): leaders / breadth / laggard
+  // panels over the observed sector rows — the range position reads each
+  // row's OWN OHLC print, never a typed number (C36 withholds when the
+  // payload lacks the band).
+  const rangePosOf = (s: SectorIndexRow): number | null => {
+    const last = finite(s.last);
+    const high = finite(s.high);
+    const low = finite(s.low);
+    if (last === null || high === null || low === null || high - low <= 0) return null;
+    return Math.max(0, Math.min(100, ((last - low) / (high - low)) * 100));
+  };
+  const sbLeader = observedSorted[observedSorted.length - 1] ?? null;
+  const sbLaggard = laggard;
+  const leaderRange = sbLeader ? rangePosOf(sectorRows.find((s) => s.sector === sbLeader.name)!) : null;
+  const laggardRow = sbLaggard ? sectorRows.find((s) => s.sector === sbLaggard.name) ?? null : null;
+  const laggardRange = laggardRow ? rangePosOf(laggardRow) : null;
+  const rangeRows = sectorRows.filter((s) => rangePosOf(s) !== null);
+  const nearHigh = rangeRows.filter((s) => (rangePosOf(s) as number) >= 85).length;
+  const advSharePctSb =
+    !noPayload && sectorCounts.total > 0 ? (sectorCounts.advancing / sectorCounts.total) * 100 : null;
+  const chgToneSb = (p: number | null) => (p === null ? "pb-mute" : p >= 0 ? "pb-up" : "pb-down");
+
   const onSort = (key: SortKey) => {
     if (key === sortKey) {
       setSortDir((d) => (d === 1 ? -1 : 1));
@@ -171,6 +195,50 @@ export function SectorsTab({ breadth, breadthStatus }: SectorsTabProps) {
       </div>
       <h1 className="pb-headline">{story.headline}</h1>
       <p className="pb-deck">{story.deck}</p>
+
+      {/* v7 Scott McCloud opening strip — leaders / breadth-range / laggard,
+          each panel one observed stat over this tab's own breadth payload. */}
+      <Storyboard3
+        label="Sector conviction in three visual panels"
+        panels={[
+          {
+            kicker: "Leaders",
+            stat: sbLeader ? tapePct(sbLeader.changePct) : "—",
+            statClass: sbLeader ? chgToneSb(sbLeader.changePct) : "pb-mute",
+            copy: sbLeader
+              ? `${sbLeader.name} leads the observed sector rows${
+                  leaderRange !== null ? `, closing at ${Math.round(leaderRange)}% of its day range` : ""
+                }.`
+              : "No sector change is observed in the current payload — nothing is estimated.",
+            diagram: rangeDiagram(leaderRange, false),
+          },
+          {
+            kicker: "Breadth / Range",
+            stat: noPayload ? "—" : `${sectorCounts.advancing} / ${sectorCounts.total}`,
+            statClass: noPayload ? "pb-mute" : "pb-up",
+            copy:
+              noPayload
+                ? "No sector observation in the current payload — nothing is estimated."
+                : rangeRows.length > 0
+                  ? `${nearHigh} of ${rangeRows.length} observed sectors closed at ≥ 85% of their day range.`
+                  : "Sector OHLC bands are not disclosed in this payload — the advancing count stands alone.",
+            diagram: advSharePctSb === null ? null : splitDiagram(advSharePctSb, "up"),
+          },
+          {
+            kicker: "Lone Laggard",
+            stat: sbLaggard ? tapePct(sbLaggard.changePct) : "—",
+            statClass: sbLaggard ? chgToneSb(sbLaggard.changePct) : "pb-mute",
+            copy: sbLaggard
+              ? sbLaggard.changePct < 0
+                ? `${sbLaggard.name} stands alone below zero${
+                    laggardRange !== null ? `, closing at ${Math.round(laggardRange)}% of its day band` : ""
+                  }.`
+                : `No sector declined in the observed set — ${sbLaggard.name} sits at the bottom of a green board.`
+              : "No sector change is observed in the current payload — nothing is estimated.",
+            diagram: laggardRow && laggardRange !== null ? rangeDiagram(laggardRange, sbLaggard!.changePct < 0) : null,
+          },
+        ]}
+      />
 
       {/* The KPI strip — the two breadth truths as separate labeled metrics
           (#742: A/D ratio is advances ÷ declines; advance share is advances

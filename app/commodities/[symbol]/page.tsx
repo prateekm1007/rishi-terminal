@@ -64,7 +64,7 @@ export default async function CommodityPage({ params }: PageProps) {
       {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
           modules, which stay mounted below inside the OPEN "Pro details"
           disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}
-      <StorybookIsland asset="commodities" symbol={commodity.symbol} name={commodity.name} unit={commodity.unit} aliases={[commodity.name]} />
+      <StorybookIsland asset="commodities" key={commodity.symbol} symbol={commodity.symbol} name={commodity.name} unit={commodity.unit} aliases={[commodity.name]} />
       <ProDetails>
       <CommodityDetailClient key={commodity.symbol} commodity={commodity} instrument={instrument ?? undefined} />
       </ProDetails>

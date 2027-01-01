@@ -380,7 +380,7 @@ export default async function StockPage({ params }: StockPageProps) {
         chatSection={<ChatSection symbol={stock.symbol} name={stock.name} />}
       />
       <section id="sd-sec-story" className="sd-section" aria-label="Story">
-      <StorybookIsland asset="stocks" symbol={key} name={stock.name} sector={stock.sector} aliases={[stock.name]}
+      <StorybookIsland asset="stocks" key={key} symbol={key} name={stock.name} sector={stock.sector} aliases={[stock.name]}
         verdict={{ score: sanitized.consensus, allowed: verdictsAllowed(consensus.dataQuality), scoresCount: sanitized.scoresCount, hasLedgerVerdict: showLedgerVerdict }}
         peerSymbols={peerSymbols}
         radarAxes={radarAxes}

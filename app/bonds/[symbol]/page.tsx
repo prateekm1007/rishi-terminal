@@ -71,7 +71,7 @@ export default async function BondPage({
       {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
           modules, which stay mounted below inside the OPEN "Pro details"
           disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}
-      <StorybookIsland asset="bonds" symbol={bond.symbol} name={bond.name} aliases={[bond.name]} />
+      <StorybookIsland asset="bonds" key={bond.symbol} symbol={bond.symbol} name={bond.name} aliases={[bond.name]} />
       <ProDetails>
       <BondDetailClient bond={bond} />
       </ProDetails>

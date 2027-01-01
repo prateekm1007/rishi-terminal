@@ -20,6 +20,8 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { buildScreenerHref, readScreenerBack } from "@/lib/screener/backContext";
 import { TIMEFRAMES, type Timeframe } from "@/lib/stockDetail/indicatorSeries";
 import {
   clampBarIndex,
@@ -116,6 +118,7 @@ interface DrawerState {
 }
 
 export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
+  const router = useRouter();
   const {
     symbol, companyName, sector, identity, timeframe, onTimeframeChange, mode, onModeChange,
     overlays, onOverlayToggle, phase, bundle, unavailableReason,
@@ -307,7 +310,20 @@ export function StockDetailWorkspaceView(props: StockDetailWorkspaceViewProps) {
       </div>
 
       <div className="sdw-toprow">
-        <Link className="sdw-btn sdw-back" href="/stocks">
+        {/* P0-4 (founder fix queue 2026-01-01): return to the screener WITH
+            the view the user left (?q= filter + scroll position, saved by
+            ScreenerClient on unmount). The static href stays the fallback —
+            no saved context (deep link, blocked storage) navigates plainly. */}
+        <Link
+          className="sdw-btn sdw-back"
+          href="/stocks"
+          onClick={(e) => {
+            const saved = readScreenerBack();
+            if (!saved) return; // plain navigation to /stocks
+            e.preventDefault();
+            router.push(buildScreenerHref(saved.search));
+          }}
+        >
           ← Back to Screener
         </Link>
         <div className="sdw-controls" role="group" aria-label="Chart timeframe">

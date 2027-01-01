@@ -1,0 +1,32 @@
+chat-key-rotation-doc — evidence for the docs/RELEASE.md rotation-path fix (C10: one file per round; C1: every claim below is a verbatim capture).
+
+WHAT THE DOC FIX CLAIMS
+  The old sentence: "to rotate, copy it into `CHAT_API_KEY` and re-run the
+  workflow" — while the ECS service holds CHAT_API_KEY as a Secrets Manager
+  reference, that re-run skips the name, so the live container value does
+  not change. The doc now states the two-half rotation explicitly.
+
+PROOF 1 — sync-ecs-runtime-env run 53128570187 (2027-01-01, main, success;
+  verbatim lines from the run's job log via the Actions logs API):
+  runtime env — managed as Secrets Manager references (not writable here): [ALPHA_VANTAGE_API_KEY, CHAT_API_KEY, CMC_API_KEY, COINGECKO_DEMO_API_KEY, FINNHUB_API_KEY, FMP_API_KEY, TWELVE_DATA_API_KEY]
+  runtime env — applied: [CHAT_API_BASE_URL(len 30, unchanged), CHAT_MODEL(len 15, updated)] skipped: [CHAT_API_KEY(managed as a Secrets Manager reference on the service — rotate the secret, not the env), GEMINI_API_KEY(empty value — existing value left untouched), ALPHA_VANTAGE_API_KEY(managed as a Secrets Manager reference on the service — rotate the secret, not the env), TWELVE_DATA_API_KEY(managed as a Secrets Manager reference on the service — rotate the secret, not the env), FINNHUB_API_KEY(managed as a Secrets Manager reference on the service — rotate the secret, not the env), COINGECKO_DEMO_API_KEY(managed as a Secrets Manager reference on the service — rotate the secret, not the env), FMP_API_KEY(managed as a Secrets Manager reference on the service — rotate the secret, not the env), CMC_API_KEY(managed as a Secrets Manager reference on the service — rotate the secret, not the env)]
+  runtime env — VERIFY PASS: every applied name is present on the service
+
+PROOF 2 — production context (no runtime change rides in this docs PR):
+  GET https://ri-2ee86e92ce714a90a2695afa519769ee.ecs.ap-southeast-2.on.aws/api/version
+  {"sha":"2705eb9e6545ec8c7aef9ebe17128691ea959455","shaSource":"APP_GIT_COMMIT_SHA","host":"aws-ecs"}
+  POST /api/chat {"personaId":"jhunjhunwala","message":"Exactly one line: CANARY-OK"}
+  → 200 {"text":"Exactly one line: CANARY-OK","provenance":{"provider":"chat-api","model":"agnes-3.0-flash",...}}
+  (2027-01-01T12:02:45Z — the live chat is healthy on the pre-rotation
+  Secrets Manager key; rotating that value stays the console/IAM
+  OWNER_ACTION recorded in RELEASE.md.)
+
+LOCAL GATES (docs-only diff — the code surface is byte-identical to
+  origin/main 2705eb9e, whose CI run 53133260775 is green; typecheck,
+  lint and vitest outputs are therefore unchanged from main's. The full
+  battery runs on this PR in CI.)
+  node scripts/ci/branchCheck.mjs → PASS (branch name and commit subject
+  carry the token)
+  validateEncoding → deferred to CI (this checkout has no node_modules and
+  the sandbox disk cannot fit npm ci; both new files are UTF-8 ASCII
+  without BOM by construction)

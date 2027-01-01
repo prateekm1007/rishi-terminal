@@ -1,0 +1,14 @@
+$ npx vitest run test/pulseV7DeskChrome '*.test.ts'   # GREEN — after the desk implementation
+$ git rev-parse HEAD (parent, pre-commit): b2546b8d
+$ date -u: 2027-01-01T10:53:09Z
+$ npx tsc --noEmit   # exit code below
+tsc exit code: 0
+
+ RUN  v5.0.2 /home/z/work/pulse-v7-desk
+ Test Files  5 passed (5)
+      Tests  70 passed (70)
+   Start at  18:53:24
+   Duration  3.74s (import 43%, transform 31%, tests 17%, setup 5%, worker 4%)
+    Isolate  5 workers spawned · ~364ms startup each (spawn + environment, per file)
+             at least ~1.46s faster with isolate: false — reuses workers across files instead of one per file
+vitest exit code: 0

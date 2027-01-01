@@ -4,6 +4,8 @@ import { CRYPTO_ASSETS } from "@/data/crypto";
 import { COMMODITIES } from "@/data/markets";
 import { FOREX_PAIRS } from "@/data/forex";
 import { BONDS } from "@/data/bonds";
+import { INDIAN_INDEXES, GLOBAL_INDEXES } from "@/data/indexes";
+import { INDEX_DISPLAY_ALIASES } from "@/lib/registry/validateInput";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,8 +19,18 @@ export const dynamic = "force-dynamic";
 // promising them). A second ticker set is a loaded gun (rule 14): any
 // registry change used to silently leave dead search links to pages that
 // render notFound().
+//
+// Today v8 §5 (live Chromium audit 2027-01-01, defect A): the universe
+// also carried NO indices — "NIFTY" answered "No results found" while the
+// homepage rendered NIFTY 50 in the same viewport. The index candidates
+// below derive from data/indexes.ts (the canonical index registry) and
+// the alias tokens from the ONE canonical alias registry
+// (INDEX_DISPLAY_ALIASES in lib/registry/validateInput — no new alias
+// map). An index links to the Market Pulse desk that actually renders it;
+// indices have no /stock/ page, so a /stock/ URL here would be the exact
+// R11-06 dead end the registry derivation exists to prevent.
 
-type Category = "stock" | "crypto" | "commodity" | "forex" | "bond";
+type Category = "stock" | "crypto" | "commodity" | "forex" | "bond" | "index";
 
 type SearchResult = {
   symbol: string;
@@ -40,7 +52,7 @@ type SearchResult = {
 const UNLISTED_SEARCH_EXCLUSIONS = new Set(["RRVL"]);
 
 /** The searchable candidates, derived once from the registries. */
-const CANDIDATES: Array<{ symbol: string; name: string; category: Category; url: string; sector?: string }> = [
+const CANDIDATES: Array<{ symbol: string; name: string; category: Category; url: string; sector?: string; aliases?: string[] }> = [
   ...Object.values(STOCKS)
     .filter((s) => !UNLISTED_SEARCH_EXCLUSIONS.has(s.symbol))
     .map((s) => ({
@@ -74,14 +86,51 @@ const CANDIDATES: Array<{ symbol: string; name: string; category: Category; url:
     category: "bond" as const,
     url: `/bonds/${b.symbol}`,
   })),
+  // Today v8 §5 defect A: indices join the searchable universe, derived
+  // from the canonical index registry (Rule 14 — no second index list).
+  // Aliases are the wire-vocabulary spellings from the one canonical
+  // alias registry (e.g. NIFTYBANK is quoted as BANK_NIFTY on the wire).
+  // The canonical destination is the index's own detail page
+  // (/index/[symbol] — served from the same registry and listed in
+  // app/sitemap.ts), never a /stock/ dead end.
+  ...[...INDIAN_INDEXES, ...GLOBAL_INDEXES].map((idx) => ({
+    symbol: idx.symbol,
+    name: idx.name,
+    category: "index" as const,
+    url: `/index/${encodeURIComponent(idx.symbol)}`,
+    aliases: Object.prototype.hasOwnProperty.call(INDEX_DISPLAY_ALIASES, idx.symbol)
+      ? [INDEX_DISPLAY_ALIASES[idx.symbol as keyof typeof INDEX_DISPLAY_ALIASES]]
+      : undefined,
+  })),
 ];
 
-function matchScore(sym: string, name: string, q: string) {
+/** Collapses spacing/underscore spellings: "BANK NIFTY" ≡ "BANKNIFTY" ≡ "BANK_NIFTY". */
+function collapseSpacing(s: string): string {
+  return s.replace(/[\s_]+/g, "");
+}
+
+function matchScore(
+  sym: string,
+  name: string,
+  q: string,
+  qn: string,
+  aliases?: string[],
+) {
   const S = sym.toUpperCase();
   const N = name.toUpperCase();
   if (S === q) return 0;
   if (S.startsWith(q)) return 1;
   if (N.includes(q)) return 2;
+  // Alias tokens rank exactly like the symbol itself (an alias IS the
+  // instrument's other canonical spelling, not a weaker match).
+  for (const alias of aliases ?? []) {
+    const A = alias.toUpperCase();
+    const An = collapseSpacing(A);
+    if (A === q || An === qn) return 0;
+    if (A.startsWith(q) || An.startsWith(qn)) return 1;
+  }
+  // Spacing-insensitive name match: "NIFTY 50" must find "Nifty 50".
+  if (qn && collapseSpacing(N).includes(qn)) return 2;
   return 9;
 }
 
@@ -97,6 +146,7 @@ export async function GET(req: NextRequest) {
     }
 
     const q = rawQ.toUpperCase();
+    const qn = collapseSpacing(q);
     const limit = Math.min(Number(searchParams.get("limit") ?? "8") || 8, 15);
 
     // R11-06: collect every registry match, THEN rank and slice. The old
@@ -106,7 +156,7 @@ export async function GET(req: NextRequest) {
     // exact-symbol matches always win.
     const scored: Array<{ entry: (typeof CANDIDATES)[number]; score: number }> = [];
     for (const entry of CANDIDATES) {
-      const score = matchScore(entry.symbol, entry.name, q);
+      const score = matchScore(entry.symbol, entry.name, q, qn, entry.aliases);
       if (score !== 9) scored.push({ entry, score });
     }
 

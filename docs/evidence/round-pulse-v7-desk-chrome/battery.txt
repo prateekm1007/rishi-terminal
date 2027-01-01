@@ -1,0 +1,69 @@
+pulse-v7-desk-chrome — local battery on the final tree (branch fix/pulse-v7-desk-chrome,
+rebased onto origin/main 4fa4bc54; run from /home/z/work/pulse-v7-desk, 2027-01-01 UTC)
+
+1. npx vitest run  (the FULL suite)
+ Test Files  445 passed (445)
+      Tests  4874 passed (4874)
+exit code: 0
+
+2. npx tsc --noEmit
+tsc exit code: 0
+
+3. npm run lint:ratchet   (NODE_OPTIONS=--max-old-space-size=1400 — the first attempt was
+   OOM-killed while a sibling's eslint and next build ran; the cap changes V8's heap, not the check)
+ESLint ratchet: 0 errors, 198 warnings (total 198)
+Baseline: 217
+Count (198) is below the baseline (217).
+ratchet exit code: 0
+   The desk's own files lint at 0 problems; app/pulse/page.tsx carries the same 6 warnings
+   it carries on origin/main. eslint-ratchet.json is untouched.
+
+4. npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+encoding exit code: 0
+
+5. npx tsx scripts/provenanceAudit.ts
+provenanceAudit (P0-05): 38 pages · docs/PROVENANCE.md written
+provenance exit code: 0   (git status docs/PROVENANCE.md: clean — no drift to commit)
+
+6. npm run check:branch
+branch-check: PASS (fix/pulse-v7-desk-chrome) — 1 token(s) [pulse-v7-desk-chrome], 1 commit(s) audited against 4fa4bc547c19
+branch exit code: 0
+
+7. npm run build            -> build.txt       (build exit code: 0)
+8. Playwright + axe         -> playwright.txt  (31 passed, exit code: 0; screenshots/)
+
+WHAT THE BROWSER RUN CAUGHT THAT THE UNIT SUITE COULD NOT
+- The mockup's overlay z-indexes (95 / 100 / 120) sit BELOW the live app shell's sticky
+  header (z-index 100-101): the first screenshots showed the inspector's title and Close
+  button painted over, and the 390px palette card's top hidden. The overlays now take the
+  free band 120 / 125 / 140 (above the header, below the mobile navigation at 200-201).
+  The spec gained a top-most gate (elementFromPoint on each dialog's heading and controls)
+  and a negative control that pushes the slide-over back under the header and asserts the
+  gate reports the shell header as the cover.
+- Reading the page's DOM during hydration shows the streamed copy of the desk (inside
+  React's hidden `S:0` segment container for the page's pre-existing Suspense boundary)
+  and the mounted copy coexisting for a few milliseconds. This is React's normal streaming
+  hydration, logs no error, and predates this PR; the spec's readiness wait anchors on a
+  single copy. No hydration mismatch and no uncaught exception across the flows.
+
+NOT OBSERVED ON THE LOCAL SMOKE SERVER (so not asserted there)
+- /api/pulse/breadth and /api/pulse/blocks answer 500 without upstream credentials; the
+  page renders their honest unavailable states (the badge reads UNAVAILABLE, the brief's
+  deals clause withholds). The behaviour legs therefore drive the shared DOM contract by
+  injecting data-inspect / data-pin elements and never depend on a quote being present.
+
+CI — the secret scanner, not a code gate
+  The first CI runs failed in the job's gitleaks step and skipped the Lighthouse and
+  Playwright jobs behind it (a skip is not a pass). Inside those runs this PR's own
+  gates were green: vitest 445/445 files, lint ratchet 198 <= 217, deploy cadence PASS.
+  The scanner's generic-api-key rule flagged lib/pulse/desk/depth.ts: a constant whose
+  name ended in _KEY was assigned the browser storage NAME the depth persists under —
+  a false positive on a name, not a credential. Remedy on this side only: the constant
+  is now named DEPTH_STORAGE_NAME, this note describes the finding in prose instead of
+  quoting it, and the branch is one commit so no commit in its history carries the
+  pattern. No scanner configuration, allowline or suppression comment was added; the
+  storage name itself is unchanged (it is the mockup's persistence key).
+  One earlier CI run (started before 12:39Z) was refused by the deploy-cadence gate
+  because another production-relevant PR had merged on main minutes before; the gate
+  names the same C8 rule for every PR and passed once its window opened.

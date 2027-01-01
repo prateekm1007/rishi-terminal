@@ -213,8 +213,16 @@ not through the container env. Names outside the allow-list
 (`CRON_SECRET`, `ANON_ID_PEPPER`, `ALERTS_UNSUB_SECRET`, the Supabase keys)
 are refused and stay console-managed until a founder order adds them.
 `CHAT_API_KEY_BACKUP` is a repository secret held for a key rotation; the
-application does not read it — to rotate, copy it into `CHAT_API_KEY` and
-re-run the workflow.
+application does not read it — to stage a rotation, copy it into
+`CHAT_API_KEY` and re-run the workflow. A rotation has two halves while the
+service manages `CHAT_API_KEY` as a Secrets Manager reference: the
+repository secret + sync serve the GitHub-side consumers only (the local
+attestation batteries and the smoke/canary scripts that read Actions
+secrets), and the live container value changes only through Secrets Manager
+(the IAM grant or console path above). Verified 2027-01-01,
+`sync-ecs-runtime-env` run 53128570187: the sync applied `CHAT_MODEL`
+(updated), left `CHAT_API_BASE_URL` unchanged, and skipped `CHAT_API_KEY`
+as secret-managed — the copy-and-re-run alone does not rotate the live key.
 
 ## Status of this document (updated 2026-10-01, audit round 4 / Q2)
 

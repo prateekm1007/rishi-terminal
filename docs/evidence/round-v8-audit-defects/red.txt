@@ -1,0 +1,295 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/my-project/rishi-terminal
+
+ ❯ test/searchIndices.todayv8.test.ts (8 tests | 6 failed) 78ms
+   ❯ Today v8 §5 — the search service finds indices (audit defect A) (8)
+     × the route derives index candidates from data/indexes.ts, not a second list 16ms
+     × NIFTY returns NIFTY 50 first — the audit's failing query 47ms
+     × SENSEX returns SENSEX exactly 4ms
+     × every registry index is findable by its display symbol and links to its desk 1ms
+     × the wire aliases from the ONE canonical alias registry also match 1ms
+     × spacing variants match: BANKNIFTY and BANK NIFTY find Nifty Bank 1ms
+ ❯ test/todayAskChips.replace.test.ts (4 tests | 1 failed) 16ms
+   ❯ Today v8 §5 — prompt chips replace the composer text (audit defect B) (4)
+     × the chip handler replaces the composer state with the chip's question 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/searchIndices.todayv8.test.ts > Today v8 §5 — the search service finds indices (audit defect A) > the route derives index candidates from data/indexes.ts, not a second list
+AssertionError: expected 'import { NextRequest, NextResponse } …' to contain '@/data/indexes'
+
+- Expected
++ Received
+
+- @/data/indexes
++ import { NextRequest, NextResponse } from "next/server";
++ import { STOCKS } from "@/data/stocks";
++ import { CRYPTO_ASSETS } from "@/data/crypto";
++ import { COMMODITIES } from "@/data/markets";
++ import { FOREX_PAIRS } from "@/data/forex";
++ import { BONDS } from "@/data/bonds";
++
++ export const runtime = "nodejs";
++ export const dynamic = "force-dynamic";
++
++ // R11-06 (founder directive 11, Rule 14): every search candidate is
++ // DERIVED from the canonical registries — the same data files the detail
++ // pages themselves serve. The previous implementation hand-listed
++ // crypto/commodity/forex arrays that had already drifted from the
++ // registries (it advertised XRP/DOGE/SHIB and six commodities the
++ // platform never served, and served zero bonds despite the Category type
++ // promising them). A second ticker set is a loaded gun (rule 14): any
++ // registry change used to silently leave dead search links to pages that
++ // render notFound().
++
++ type Category = "stock" | "crypto" | "commodity" | "forex" | "bond";
++
++ type SearchResult = {
++   symbol: string;
++   name: string;
++   category: Category;
++   url: string;
++   sector?: string;
++ };
++
++ /**
++  * Unlisted subsidiaries that must never surface as tradable stocks in
++  * search (audit 2026-12-25): RRVL (Reliance Retail Ventures Ltd) is an
++  * unlisted Reliance Industries subsidiary — no NSE/BSE listing exists
++  * and no live quote can ever arrive for it, yet it was returned as a
++  * stock beside listed names. The seed registry row itself is owned by
++  * the universe lanes (#358/#430) and untouched; this exclusion is
++  * search-surface only.
++  */
++ const UNLISTED_SEARCH_EXCLUSIONS = new Set(["RRVL"]);
++
++ /** The searchable candidates, derived once from the registries. */
++ const CANDIDATES: Array<{ symbol: string; name: string; category: Category; url: string; sector?: string }> = [
++   ...Object.values(STOCKS)
++     .filter((s) => !UNLISTED_SEARCH_EXCLUSIONS.has(s.symbol))
++     .map((s) => ({
++     symbol: s.symbol,
++     name: s.name,
++     category: "stock" as const,
++     url: `/stock/${s.symbol}`,
++     sector: s.sector,
++   })),
++   ...CRYPTO_ASSETS.map((a) => ({
++     symbol: a.symbol,
++     name: a.name,
++     category: "crypto" as const,
++     url: `/crypto/${a.symbol}`,
++   })),
++   ...COMMODITIES.map((c) => ({
++     symbol: c.symbol,
++     name: c.name,
++     category: "commodity" as const,
++     url: `/commodities/${c.symbol}`,
++   })),
++   ...FOREX_PAIRS.map((f) => ({
++     symbol: f.symbol,
++     name: f.name,
++     category: "forex" as const,
++     url: `/forex/${f.symbol}`,
++   })),
++   ...BONDS.map((b) => ({
++     symbol: b.symbol,
++     name: b.name,
++     category: "bond" as const,
++     url: `/bonds/${b.symbol}`,
++   })),
++ ];
++
++ function matchScore(sym: string, name: string, q: string) {
++   const S = sym.toUpperCase();
++   const N = name.toUpperCase();
++   if (S === q) return 0;
++   if (S.startsWith(q)) return 1;
++   if (N.includes(q)) return 2;
++   return 9;
++ }
++
++ export async function GET(req: NextRequest) {
++   try {
++     const { searchParams } = new URL(req.url);
++     const rawQ = (searchParams.get("q") ?? "").trim();
++     if (!rawQ) {
++       return NextResponse.json(
++         { results: [] as SearchResult[] },
++         { headers: { "Cache-Control": "no-store, max-age=0" } }
++       );
++     }
++
++     const q = rawQ.toUpperCase();
++     const limit = Math.min(Number(searchParams.get("limit") ?? "8") || 8, 15);
++
++     // R11-06: collect every registry match, THEN rank and slice. The old
++     // implementation truncated per hand-listed class before sorting, so a
++     // few stock name-substrings could crowd out an exact crypto/bond
++     // symbol match. With 900+ candidates this is still trivially cheap and
++     // exact-symbol matches always win.
++     const scored: Array<{ entry: (typeof CANDIDATES)[number]; score: number }> = [];
++     for (const entry of CANDIDATES) {
++       const score = matchScore(entry.symbol, entry.name, q);
++       if (score !== 9) scored.push({ entry, score });
++     }
++
++     scored.sort((a, b) => {
++       if (a.score !== b.score) return a.score - b.score;
++       // Deterministic tiebreak: registry order is stable (categories in
++       // service order, symbols within each registry's own order).
++       return 0;
++     });
++
++     const results: SearchResult[] = scored.slice(0, limit).map(({ entry }) => ({
++       symbol: entry.symbol,
++       name: entry.name,
++       category: entry.category,
++       url: entry.url,
++       ...(entry.sector !== undefined ? { sector: entry.sector } : {}),
++     }));
++
++     return NextResponse.json(
++       { results },
++       { headers: { "Cache-Control": "no-store, max-age=0" } }
++     );
++   } catch (err) {
++     console.error("[/api/search] error:", err);
++     return NextResponse.json({ results: [] }, { status: 500 });
++   }
++ }
++
+
+ ❯ test/searchIndices.todayv8.test.ts:46:17
+     44|   it("the route derives index candidates from data/indexes.ts, not a s…
+     45|     const src = readFileSync(path.join(process.cwd(), "app/api/search/…
+     46|     expect(src).toContain("@/data/indexes");
+       |                 ^
+     47|     // No hand-listed index array may return (Rule 14).
+     48|     expect(src).not.toMatch(/const INDEXES\b/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  test/searchIndices.todayv8.test.ts > Today v8 §5 — the search service finds indices (audit defect A) > NIFTY returns NIFTY 50 first — the audit's failing query
+AssertionError: expected 0 to be greater than 0
+ ❯ test/searchIndices.todayv8.test.ts:54:25
+     52|   it("NIFTY returns NIFTY 50 first — the audit's failing query", async…
+     53|     const hits = await search("NIFTY");
+     54|     expect(hits.length).toBeGreaterThan(0);
+       |                         ^
+     55|     expect(hits[0]).toMatchObject({
+     56|       symbol: "NIFTY50",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  test/searchIndices.todayv8.test.ts > Today v8 §5 — the search service finds indices (audit defect A) > SENSEX returns SENSEX exactly
+AssertionError: expected undefined to match object { symbol: 'SENSEX', …(2) }
+
+- Expected:
+{
+  "category": "index",
+  "symbol": "SENSEX",
+  "url": "/pulse?tab=overview",
+}
+
++ Received:
+undefined
+
+ ❯ test/searchIndices.todayv8.test.ts:65:21
+     63|   it("SENSEX returns SENSEX exactly", async () => {
+     64|     const hits = await search("SENSEX");
+     65|     expect(hits[0]).toMatchObject({ symbol: "SENSEX", category: "index…
+       |                     ^
+     66|   });
+     67|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  test/searchIndices.todayv8.test.ts > Today v8 §5 — the search service finds indices (audit defect A) > every registry index is findable by its display symbol and links to its desk
+AssertionError: index NIFTY50 missing from search: expected undefined to be defined
+ ❯ test/searchIndices.todayv8.test.ts:72:62
+     70|       const hits = await search(idx.symbol);
+     71|       const hit = hits.find((h) => h.symbol === idx.symbol);
+     72|       expect(hit, `index ${idx.symbol} missing from search`).toBeDefin…
+       |                                                              ^
+     73|       expect(hit!.category).toBe("index");
+     74|       expect(hit!.url).toBe(INDIAN_INDEXES.includes(idx) ? INDIAN_DESK…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  test/searchIndices.todayv8.test.ts > Today v8 §5 — the search service finds indices (audit defect A) > the wire aliases from the ONE canonical alias registry also match
+AssertionError: wire alias SPX does not find index SP500: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/searchIndices.todayv8.test.ts:91:9
+     89|         hits.some((h) => h.symbol === display && h.category === "index…
+     90|         `wire alias ${wire} does not find index ${display}`,
+     91|       ).toBe(true);
+       |         ^
+     92|     }
+     93|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  test/searchIndices.todayv8.test.ts > Today v8 §5 — the search service finds indices (audit defect A) > spacing variants match: BANKNIFTY and BANK NIFTY find Nifty Bank
+AssertionError: query "BANKNIFTY" does not find NIFTYBANK: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/searchIndices.todayv8.test.ts:101:9
+     99|         hits.some((h) => h.symbol === "NIFTYBANK"),
+    100|         `query "${q}" does not find NIFTYBANK`,
+    101|       ).toBe(true);
+       |         ^
+    102|     }
+    103|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  test/todayAskChips.replace.test.ts > Today v8 §5 — prompt chips replace the composer text (audit defect B) > the chip handler replaces the composer state with the chip's question
+AssertionError: expected 'data-today-ask-chip={chip.label}\n   …' to contain 'setQuestion(chip.question)'
+
+- Expected
++ Received
+
+- setQuestion(chip.question)
++ data-today-ask-chip={chip.label}
++             >
++               {chip.label}
++             </button>
++           ))}
++         </div>
++       ) : null}
++     </div>
++   );
++ }
++
+
+ ❯ test/todayAskChips.replace.test.ts:46:25
+     44|     // the shell store. The old defect: requestAsk alone, input untouc…
+     45|     const chipHandler = src.slice(src.indexOf("data-today-ask-chip"));
+     46|     expect(chipHandler).toContain("setQuestion(chip.question)");
+       |                         ^
+     47|     expect(chipHandler.indexOf("setQuestion(chip.question)")).toBeGrea…
+     48|     // The chip still routes through the one store — the sheet opens
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  7 failed | 5 passed (12)
+   Start at  20:18:55
+   Duration  903ms (transform 66%, import 17%, tests 14%, setup 1%, worker 1%)
+

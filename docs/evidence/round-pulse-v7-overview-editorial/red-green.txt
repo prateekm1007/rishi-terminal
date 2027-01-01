@@ -1,0 +1,113 @@
+# pulse-v7-overview-editorial — fail-first (raw outputs)
+
+## RED — npx vitest run test/pulseV7OverviewEditorial.test.ts (pre-fix tree, main b2546b8d + the new test only)
+$ npx vitest run test/pulseV7OverviewEditorial.test.ts
++         status={breadthStatus}
++         generatedAt={typeof breadth?.generatedAt === "string" ? breadth.generatedAt : null}
++       />
++
++       <details className="pb-lenses">
++         <summary>
++           <span>How 3 economic lenses read this tape</span>
++           <span className="pb-mono" style={{ fontSize: 12, color: "var(--pb-accent-text)" }}>
++             Expand · Simulated personas
++           </span>
++         </summary>
++         <div className="pb-lenses-grid">
++           {/* Simulated personas: an illustrative read of observed values —
++               not a real person's view and not advice. The chooser lives here,
++               beside the reads it reframes (the page-level strip is gone). */}
++           <div className="pb-lens-picker">
++             <EconomistLens value={activeLens} onChange={setLensChoice} simulated={false} />
++           </div>
++           <LensReads reads={reads} lens={activeLens} />
++         </div>
++       </details>
++     </section>
++   );
++ }
++
+
+ ❯ test/pulseV7OverviewEditorial.test.ts:610:27
+    608|     const src = read(OVERVIEW);
+    609|     for (const needle of ["pb-principle-line deep-only", "pb-causal-st…
+    610|       expect(src, needle).toContain(needle);
+       |                           ^
+    611|     }
+    612|     // the lenses drawer keeps its pinned class name, so its deep-only…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/36]⎯
+
+ FAIL  test/pulseV7OverviewEditorial.test.ts > the Overview tab carries the v7 editorial layer below the storyboard > nothing observed: every layer withholds in words and renders no figure
+AssertionError: expected '<section class="pb-overview" aria-lab…' to contain 'id="curiosityGrid"'
+
+Expected: "id="curiosityGrid""
+Received: "<section class="pb-overview" aria-label="Market Pulse overview"><div class="pb-dateline"><span class="pb-mono">Market Pulse · Overview</span><span class="pb-tag pb-tag-cached">Single Snapshot</span><span class="pb-mute">—</span></div><h1 class="pb-headline">No sector snapshot is available yet — figures stay withheld until an observation lands.</h1><p class="pb-deck">No index observation in the current payload — figures render as observations land and nothing is estimated.</p><section class="storyboard-3" aria-label="Morning session in three visual panels"><button type="button" class="sb-panel" data-sb-jump="sectors"><span class="sb-kicker"><span>01 · India Equities</span><span>Open →</span></span><span class="sb-stat ">—</span><p class="sb-copy">Constituent breadth is not observed yet — the count renders when the payload lands.</p><span class="pb-micro-none" aria-hidden="true"></span></button><button type="button" class="sb-panel" data-sb-jump="global"><span class="sb-kicker"><span>02 · US Repricing</span><span>Open →</span></span><span class="sb-stat ">—</span><p class="sb-copy">US equities are not observed in the current snapshot — nothing is estimated.</p><span class="pb-micro-none" aria-hidden="true"></span></button><button type="button" class="sb-panel" data-sb-jump="global"><span class="sb-kicker"><span>03 · Real Assets</span><span>Open →</span></span><span class="sb-stat ">—</span><p class="sb-copy">Commodity moves are not observed in the current snapshot — nothing is estimated.</p><span class="pb-micro-none" aria-hidden="true"></span></button></section><div class="pb-tape"><div class="pb-tape-item"><p class="pb-tape-name">NIFTY 50</p><p class="pb-tape-price">—</p><p class="pb-tape-chg pb-mute">—</p><p class="pb-tape-asof">—</p></div><div class="pb-tape-item"><p class="pb-tape-name">SENSEX</p><p class="pb-tape-price">—</p><p class="pb-tape-chg pb-mute">—</p><p class="pb-tape-asof">—</p></div><div class="pb-tape-item"><p class="pb-tape-name">S&amp;P 500</p><p class="pb-tape-price">—</p><p class="pb-tape-chg pb-mute">—</p><p class="pb-tape-asof">—</p></div><div class="pb-tape-item"><p class="pb-tape-name">USD/INR</p><p class="pb-tape-price">—</p><p class="pb-tape-chg pb-mute">—</p><p class="pb-tape-asof">—</p></div><div class="pb-tape-item"><p class="pb-tape-name">GOLD</p><p class="pb-tape-price">—</p><p class="pb-tape-chg pb-mute">—</p><p class="pb-tape-asof">—</p></div><div class="pb-tape-item"><p class="pb-tape-name">BTC</p><p class="pb-tape-price">—</p><p class="pb-tape-chg pb-mute">—</p><p class="pb-tape-asof">—</p></div></div><div class="pb-split"><div class="pb-rule-top"><h3 class="pb-h3">What moved the tape, and what stays withheld</h3><p class="pb-p">No sector move is observed in the current payload — nothing is estimated. Figures render as observations land; monthly macro regime and forward-return statistics stay honestly withheld until datable sources land.</p><div class="pb-cols-3" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--pb-hair)"><div><h3 class="pb-h3">Global divergence</h3><p class="pb-p">The S&amp;P 500 day change is not observed right now. <a class="pb-jump" href="/pulse?tab=global">Open Global →</a></p></div><div><h3 class="pb-h3">Commodities &amp; crypto</h3><p class="pb-p">Gold day change not observed. WTI day change not observed. <a class="pb-jump" href="/pulse?tab=global">World markets →</a></p></div><div><h3 class="pb-h3">Big money moves</h3><p class="pb-p">Block-deal count not observed yet. <a class="pb-jump" href="/pulse?tab=deals">Block Deals →</a></p></div></div></div><aside class="pb-side"><h3 class="pb-h3">Nifty 50 breadth &amp; mood</h3><p class="pb-p">No advance/decline observation in the current payload — nothing is estimated. The A/D ratio and advance share render when constituent counts land.</p><p class="pb-p" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--pb-hair)"><strong>Market Mood: —</strong><br/>Sectors: — (no sector observation in the current payload)<br/><a class="pb-jump" style="margin-top:6px" href="/pulse?tab=sectors">See sector rotation →</a></p></aside></div><section class="pb-sec-rule-hair"><p class="pb-fig-title">NSE sector snapshot — no observation in the current payload</p><p class="pb-p">No sector observation in the current payload — nothing is estimated. The chart renders when the breadth payload carries sector rows.</p></section><details class="pb-lenses"><summary><span>How 3 economic lenses read this tape</span><span class="pb-mono" style="font-size:12px;color:var(--pb-accent-text)">Expand · Simulated personas</span></summary><div class="pb-lenses-grid"><div class="pb-lens-picker"><div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><div class="v81 seg" role="radiogroup" aria-label="Economist lens" data-lens="none"><button type="button" role="radio" aria-checked="true" class="active" data-lens-key="none">None</button><button type="button" role="radio" aria-checked="false" class="" data-lens-key="all">All</button><button type="button" role="radio" aria-checked="false" class="" data-lens-key="hayek">Hayek</button><button type="button" role="radio" aria-checked="false" class="" data-lens-key="friedman">Friedman</button><button type="button" role="radio" aria-checked="false" class="" data-lens-key="keynes">Keynes</button></div></div></div><div class="sb-callout" style="font-size:12.5px">Lens off — the figures on this tab are shown as observed, without a framing.</div></div></details></section>"
+
+ ❯ test/pulseV7OverviewEditorial.test.ts:624:19
+    622|   it("nothing observed: every layer withholds in words and renders no …
+    623|     const empty = renderOverview(NOTHING);
+    624|     expect(empty).toContain('id="curiosityGrid"');
+       |                   ^
+    625|     expect(empty).toContain('id="causalNodes"');
+    626|     expect(empty.match(/class="pb-causal-node /g) ?? []).toHaveLength(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/36]⎯
+
+ FAIL  test/pulseV7OverviewEditorial.test.ts > the Overview tab carries the v7 editorial layer below the storyboard > the stylesheet exists, is scoped to the pulse root, and carries the v7 tokens
+AssertionError: app/pulse/pulse-v7-overview.css: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/pulseV7OverviewEditorial.test.ts:639:80
+    637|
+    638|   it("the stylesheet exists, is scoped to the pulse root, and carries …
+    639|     expect(existsSync(path.join(process.cwd(), EDITORIAL_CSS)), EDITOR…
+       |                                                                                ^
+    640|     const css = read(EDITORIAL_CSS);
+    641|     expect(css).toContain(".pulse-broadsheet");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/36]⎯
+
+ FAIL  test/pulseV7OverviewEditorial.test.ts > the mockup's exemplar figures never enter the v7 Overview source > zero exemplar hits across the new source and its tests
+Error: ENOENT: no such file or directory, open '/home/z/work/pulse-v7-overview/lib/pulse/overviewEditorial.ts'
+ ❯ read test/pulseV7OverviewEditorial.test.ts:31:31
+     29| import type { LensContext } from "@/lib/pulse/lens";
+     30|
+     31| const read = (rel: string) => readFileSync(path.join(process.cwd(), re…
+       |                               ^
+     32| const EDITORIAL_LIB = "lib/pulse/overviewEditorial.ts";
+     33| const EDITORIAL_CSS = "app/pulse/pulse-v7-overview.css";
+ ❯ test/pulseV7OverviewEditorial.test.ts:665:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/36]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  36 failed | 4 passed (40)
+   Start at  18:36:17
+   Duration  587ms (transform 40%, tests 32%, import 24%, worker 2%, setup 2%)
+
+exit 1
+
+## GREEN — same command after the fix
+$ npx vitest run test/pulseV7OverviewEditorial.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+ RUN  v5.0.2 /home/z/work/pulse-v7-overview
+ Test Files  1 passed (1)
+      Tests  40 passed (40)
+   Start at  18:46:20
+   Duration  464ms (transform 55%, import 32%, tests 11%, setup 1%, worker 1%)
+exit 0
+
+## Neighbouring Overview source-pin suites on the fixed tree
+$ npx vitest run test/pulseOverviewChartScale.test.ts test/pulseBroadsheetMasthead.test.ts test/pulseShell6Tab.test.ts test/pulseShell6Tab.breadthBasis.test.ts test/pulseMcCloudEdition.test.ts test/pulseGlobalSectors.test.ts test/pulseMacroDealsEvidence.test.ts test/pulse.breadthLabel.test.ts test/p0Parity.crossPage.test.ts
+ Test Files  9 passed (9)
+      Tests  157 passed (157)
+exit 0

@@ -91,6 +91,9 @@ function safeNum(x: any): number | null {
 // class). Arithmetic consumers keep the 0-for-missing semantics; display
 // consumers read observedChangePct's null directly (see pctStr).
 function getPct(x: any): number {
+  // The B-41 aliasing fix rides the ONE canonical extraction #745 landed
+  // (lib/pulse/overviewChange.ts — changePercent24h first, never a
+  // change/price division); this page adds no second formula (rule 14).
   return observedChangePct(x) ?? 0;
 }
 

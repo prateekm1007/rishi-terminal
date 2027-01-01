@@ -214,6 +214,28 @@ describe("pulse six-tab — per-figure provenance (founder spec, 2027-01-01)", (
     const css = read("app/globals.css");
     expect(css).not.toMatch(/\.mp-seg-adv\s*\{[^}]*72%/);
   });
+
+  it("the tape percent reads the wire's disclosed percent field — the absolute change is never re-divided into a percent", () => {
+    // B-41 / C36 class (caught on the local visual pass): on the /api/prices
+    // wire `change` IS the percent move (changeAbs carries the absolute), so
+    // a change/price fallback that never consulted changePercent24h
+    // collapsed NIFTY 50 +0.92% to 0.00% and GOLD +1.56% to +0.04% on the
+    // tape while the shell ticker showed the true figures — two
+    // contradictory numbers from ONE snapshot on the same screen.
+    const page = read("app/pulse/page.tsx");
+    const idx24h = page.indexOf("typeof x.changePercent24h === 'number'");
+    const idxFallback = page.indexOf("x.change / x.price");
+    expect(idx24h).toBeGreaterThan(-1);
+    expect(idxFallback).toBeGreaterThan(idx24h);
+  });
+
+  it("with no sector rows observed, the aside and figure counts render — — never observed-looking zeros", () => {
+    // Rule 3: missing observations are unavailability, not 0 advancing /
+    // 0 declining (a zero day is a real observation; an empty face is not).
+    const overview = readNew("components/pulse/sixTab/PulseOverview.tsx");
+    expect(overview).toMatch(/sectorRows\.length > 0 \?/);
+    expect(overview).toContain("no sector observations");
+  });
 });
 
 describe("pulse six-tab — the broadsheet design system (locked visuals)", () => {

@@ -198,7 +198,14 @@ export function PulseOverview({
               Market Mood: {mood.score === null ? '— unavailable' : `${mood.score} / 100 · ${mood.label}`}
             </strong>
             <br />
-            Sectors: <span className="mp-up">{sectorAdvancing} up</span> · <span className="mp-down">{sectorDeclining} down</span>
+            Sectors:{' '}
+            {sectorRows.length > 0 ? (
+              <>
+                <span className="mp-up">{sectorAdvancing} up</span> · <span className="mp-down">{sectorDeclining} down</span>
+              </>
+            ) : (
+              <span className="mp-mute">no sector observations</span>
+            )}
             <button type="button" className="mp-jump" style={{ marginTop: 6 }} onClick={() => jump('sectors')}>See sector rotation →</button>
           </p>
 
@@ -229,7 +236,12 @@ export function PulseOverview({
 
       <div className="mp-sec mp-rule-hair">
         <figure>
-          <p className="mp-fig-title">NSE sector daily returns — {sectorAdvancing} advancing, {sectorDeclining} declining</p>
+          <p className="mp-fig-title">
+            NSE sector daily returns —{' '}
+            {sectorRows.length > 0
+              ? `${sectorAdvancing} advancing, ${sectorDeclining} declining`
+              : 'no sector observations on this snapshot'}
+          </p>
           <svg viewBox="0 0 760 440" width="100%" className="mp-bars-svg" role="img"
             aria-label="NSE sector daily returns horizontal bar chart">
             {sectorRows.map((s, i) => {

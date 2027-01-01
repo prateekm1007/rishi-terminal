@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useActivationEvents } from "@/hooks/useActivationEvents"; // DEMO-5: consent-gated activation events
 import { slashShortcutIgnored } from "@/lib/keyboard/slashShortcut";
 
-type Category = "stock" | "crypto" | "commodity" | "forex" | "bond";
+type Category = "stock" | "crypto" | "commodity" | "forex" | "bond" | "index";
 
 interface SearchResult {
   symbol: string;
@@ -21,6 +21,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   commodity: "var(--accent)",
   forex: "var(--info-cyan)",
   bond: "var(--info-cyan)",
+  index: "var(--accent)",
 };
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -29,6 +30,9 @@ const CATEGORY_LABELS: Record<string, string> = {
   commodity: "MCX",
   forex: "FX",
   bond: "BOND",
+  // Today v8 §5: indices are searchable (NIFTY 50, SENSEX, world indices)
+  // and route to the Market Pulse desk that renders them.
+  index: "INDEX",
 };
 
 export function GlobalSearchBar() {
@@ -151,6 +155,13 @@ export function GlobalSearchBar() {
       setFocused(false);
       setSelected(-1);
       inputRef.current?.blur();
+    } else if (e.key === "Tab") {
+      // Today v8 §5 keyboard contract: Tab leaves the combobox (default
+      // focus move is preserved) and the dropdown closes cleanly instead
+      // of lingering over the page.
+      setResults([]);
+      setFocused(false);
+      setSelected(-1);
     }
   };
 

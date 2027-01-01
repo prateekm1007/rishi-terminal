@@ -48,7 +48,15 @@ export function TodayAskBar({ chips }: { chips: readonly AskChip[] }) {
               key={chip.question}
               type="button"
               className="prompt-chip"
-              onClick={() => requestAsk(chip.question)}
+              onClick={() => {
+                // Today v8 §5 (live Chromium audit defect B): a chip
+                // REPLACES the composer's current text — it never appends
+                // and never leaves the input unchanged. The same question
+                // is handed to the shell's one Ask sheet, so the sheet
+                // opens prefilled with exactly what the composer shows.
+                setQuestion(chip.question);
+                requestAsk(chip.question);
+              }}
               data-today-ask-chip={chip.label}
             >
               {chip.label}

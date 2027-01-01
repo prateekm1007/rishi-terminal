@@ -18,7 +18,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/api/', '/lab', '/alerts', '/evidence-fixtures'],
+      disallow: ['/api/', '/lab', '/alerts', '/evidence-fixtures', '/methodology/audit'],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

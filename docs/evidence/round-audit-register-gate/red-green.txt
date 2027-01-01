@@ -1,0 +1,18 @@
+== RED (main 9a7babda, before the fix) ==
+     × the register is env-gated like the fixtures route: production 404s 7ms
+     × robots disallow covers the gated route — fixtures parity 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 1 passed (3)
+
+== GREEN (fix/audit-register-gate) ==
+ Test Files  3 passed (3)
+      Tests  23 passed (23)
+
+== live capture (2026-12-31T20:26Z, rule 28 — premise tested) ==
+  GET /evidence-fixtures -> 404 (gate already fails closed — premise DISPROVED, no change)
+  GET /methodology/audit -> 200 (internal QA register served — the exposure was REAL)
+
+== local battery (fix/audit-register-gate) ==
+  vitest run (FULL): exit 0 (run b8n2g0me2)
+  lint:ratchet:      216 <= baseline 217  PASS
+  tsc --noEmit:      0 errors

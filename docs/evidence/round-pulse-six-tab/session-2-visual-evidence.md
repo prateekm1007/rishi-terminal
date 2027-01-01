@@ -38,6 +38,15 @@ first session's locked six-tab shell (this file supplements, never rewrites,
    (`0adb3b8d`): Sectors' headline/deck/KPIs and Deals' count/value KPIs no
    longer assert observed zeros when no rows/payload exist; the World Bank
    cells round for display (payload keeps the exact figure).
+8. **The crypto desk carries the full 6-KPI strip + category pills**
+   (`33eb35f1`): Fear & Greed is LIVE from alternative.me via
+   /api/crypto/analytics (value · classification · yesterday, source
+   attributed); Coverage counts observed quotes on this snapshot (— before
+   prices resolve, never 0/12); Avg RSI is an explicit — withholding cell
+   (no licensed history source — the crypto history rights gate); the
+   category pills derive from CRYPTO_ASSETS' own sector vocabulary and
+   filter the desk table. Screenshots in this directory are refreshed to
+   the final head.
 
 ## Verbatim local battery at HEAD `0adb3b8d` (TRUE exit codes, not pipe artifacts)
 

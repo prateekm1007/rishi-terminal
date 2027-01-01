@@ -1,6 +1,12 @@
 'use client';
 
-export const dynamic = 'force-dynamic';
+// NOTE (pulse-macro-deals-evidence): route segment config is not honored in
+// a Client Component page — this file's former `export const dynamic =
+// 'force-dynamic'` was silently ignored (the build served /pulse as a
+// prerendered Overview shell for every ?tab=). The real export now lives in
+// app/pulse/layout.tsx (the nearest server segment), which makes this route
+// dynamically rendered so the URL-initialized tab above reaches the first
+// byte.
 
 import { Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -89,6 +95,16 @@ function PulseTabSync({ onTab }: { onTab: (tab: string) => void }) {
 
 export default function MarketPulsePage() {
   const { t, locale } = useLanguage();
+  // HYD-PINS + the six-tab deep links: the REQUESTED pane rides the first
+  // byte. The route is dynamically rendered (app/pulse/layout.tsx), and on
+  // a dynamically rendered route useSearchParams is available on the server
+  // during the initial render of a Client Component (Next 16 docs,
+  // use-search-params) — so the tab initializes from the URL instead of
+  // hardcoding the Overview shell, while no-param /pulse still lands on
+  // Overview (canonicalPulseTab(null) === "overview"). PulseTabSync below
+  // keeps client-side navigations in sync (effects never run during SSR).
+  const urlSearchParams = useSearchParams();
+
 
   // Select data based on locale
   // Select data based on locale (all 6 languages)
@@ -124,7 +140,7 @@ export default function MarketPulsePage() {
   const SECTOR_ROTATION = localeData.SECTOR_ROTATION;
   const CURRENCY_SENSITIVITY = CURRENCY_SENSITIVITY_EN;
 
-  const [tab, setTab] = useState<PulseTab>('overview');
+  const [tab, setTab] = useState<PulseTab>(() => canonicalPulseTab(urlSearchParams.get('tab')));
   const [activeLens, setActiveLens] = useState<LensKey>('none');
 
   const [prices, setPrices] = useState<Record<string, any> | null>(null);

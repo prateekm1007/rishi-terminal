@@ -38,11 +38,15 @@ export interface FxShockResult {
   basis: "heuristic";
 }
 
-export const FX_SHOCK_RANGE = { min: -10, max: 15, step: 1 } as const;
+export const FX_SHOCK_RANGE = { min: -10, max: 15, step: 0.5 } as const;
 
 export function clampShock(v: number): number {
   if (!Number.isFinite(v)) return 0;
-  return Math.max(FX_SHOCK_RANGE.min, Math.min(FX_SHOCK_RANGE.max, Math.round(v)));
+  // Owner directive (2027-01-01, the locked mockup's slider): half-percent
+  // steps across −10%…+15% — snap to the nearest 0.5 so an off-grid value
+  // (e.g. 2.6) lands on the slider's own grid (2.5), never an unreachable one.
+  const snapped = Math.round(v * 2) / 2;
+  return Math.max(FX_SHOCK_RANGE.min, Math.min(FX_SHOCK_RANGE.max, snapped));
 }
 
 export function fxSectorImpact(s: FxSensitivity, shockPct: number): FxSectorImpact {

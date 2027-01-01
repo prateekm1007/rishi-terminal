@@ -112,7 +112,12 @@ describe("[pulse-shell-6tab] routing — one ?tab source of truth, Overview defa
 
   it("the page rides the canonical mapping and starts on Overview", () => {
     expect(PAGE).toContain("canonicalPulseTab");
-    expect(PAGE).toContain("useState<PulseTab>('overview')");
+    // pulse-macro-deals-evidence (HYD-PINS): the tab initializes from the
+    // URL (dynamically rendered route — the requested pane rides the first
+    // byte); with no param canonicalPulseTab(null) === "overview", so
+    // /pulse still lands on Overview. The old macro default must not return.
+    expect(PAGE).toContain("useState<PulseTab>(() => canonicalPulseTab(urlSearchParams.get('tab')))");
+    expect(PAGE).toContain("useSearchParams()");
     // the old default (macro) must not come back as the landing tab
     expect(PAGE).not.toContain("useState<PulseTab>('macro')");
   });

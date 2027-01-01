@@ -212,9 +212,11 @@ describe("[pulse-macro-deals-evidence] Macro & Brief — annual vs monthly split
     }
     // the page passes the observed base (the same fxBase the lens anchor reads)
     expect(PAGE).toContain("fxBase={fxBase}");
-    const { FX_SHOCK_RANGE, fxShock } = await import("@/lib/pulse/fxShock");
+    const { FX_SHOCK_RANGE, fxShock, clampShock } = await import("@/lib/pulse/fxShock");
     expect(FX_SHOCK_RANGE.min).toBe(-10); // the locked mockup range
     expect(FX_SHOCK_RANGE.max).toBe(15);
+    expect(FX_SHOCK_RANGE.step).toBe(0.5); // owner directive: half-percent steps
+    expect(clampShock(2.6)).toBe(2.5); // off-grid values snap to the 0.5 grid
     expect(fxShock([], 5, null).shockedUsdInr).toBeNull(); // no base → no shocked level
   });
 
@@ -241,6 +243,14 @@ describe("[pulse-macro-deals-evidence] Macro & Brief — annual vs monthly split
     expect(MACRO_TAB).toContain("var(--pb-stale)"); // the stale lane's color, never a second one
     // the figcaption carries the observation dates of the plotted points
     expect(MACRO_TAB).toContain("observed");
+  });
+
+  it("owner directive: the vertical spread callout between the US 10Y and India 10Y points", () => {
+    // the dashed vertical connector + the "+X bps" callout between the two
+    // 10Y points, computed from the curve's own indiaUsSpread
+    expect(MACRO_TAB).toContain("indiaUsSpread");
+    expect(MACRO_TAB).toMatch(/Spread \{spreadBps >= 0 \? "\+" : "−"\}/);
+    expect(MACRO_TAB).toContain("strokeDasharray=\"4 3\""); // the dashed connector
   });
 
   it("every macro table scrolls through the focusable ScrollRegion — no bare tbl-wrap", () => {

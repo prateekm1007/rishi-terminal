@@ -30,6 +30,11 @@ export function PulseDeals({ blocks }: Props) {
   const rows: any[] = Array.isArray(blocks?.rows) ? blocks.rows : [];
   const stamp = typeof blocks?.timestamp === 'string' ? blocks.timestamp : null;
   const count = n(blocks?.count) ?? rows.length;
+  // Rule 3: blocks === null (no payload at all — fetch failed / not yet
+  // served) is UNAVAILABILITY, so the count KPIs render —; a payload with
+  // zero rows is a real "no deals this window" observation and renders the
+  // honest zero.
+  const hasPayload = blocks !== null;
   const totalValue = rows.reduce((s, r) => s + (n(r.valueCr) ?? n(r.value) ?? 0), 0);
   const distribution = rows.filter((r) => (n(r.change) ?? n(r.changePercent) ?? 0) < 0).length;
   const distributionShare = rows.length > 0 ? Math.round((distribution / rows.length) * 100) : null;
@@ -51,9 +56,9 @@ export function PulseDeals({ blocks }: Props) {
       </p>
 
       <div className="mp-kpi-strip">
-        <div className="mp-kpi-cell"><p className="mp-kpi-label">Total Deals</p><p className="mp-kpi-val">{count}</p><p className="mp-kpi-sub">Matches the Overview line</p></div>
-        <div className="mp-kpi-cell"><p className="mp-kpi-label">Total Value</p><p className="mp-kpi-val">₹{cr(totalValue)} Cr</p><p className="mp-kpi-sub">Sum of the rows below</p></div>
-        <div className="mp-kpi-cell"><p className="mp-kpi-label">Distribution Share</p><p className="mp-kpi-val mp-down">{distributionShare === null ? '—' : `${distributionShare}%`}</p><p className="mp-kpi-sub">{distribution} of {rows.length} deals closed lower</p></div>
+        <div className="mp-kpi-cell"><p className="mp-kpi-label">Total Deals</p><p className="mp-kpi-val">{hasPayload ? count : '—'}</p><p className="mp-kpi-sub">Matches the Overview line</p></div>
+        <div className="mp-kpi-cell"><p className="mp-kpi-label">Total Value</p><p className="mp-kpi-val">{hasPayload ? `₹${cr(totalValue)} Cr` : '—'}</p><p className="mp-kpi-sub">Sum of the rows below</p></div>
+        <div className="mp-kpi-cell"><p className="mp-kpi-label">Distribution Share</p><p className="mp-kpi-val mp-down">{distributionShare === null ? '—' : `${distributionShare}%`}</p><p className="mp-kpi-sub">{rows.length > 0 ? `${distribution} of ${rows.length} deals closed lower` : 'no deal rows in the payload'}</p></div>
         <div className="mp-kpi-cell"><p className="mp-kpi-label">Series</p><p className="mp-kpi-val">{rows[0]?.series ?? '—'}</p><p className="mp-kpi-sub">NSE block deal window</p></div>
       </div>
 

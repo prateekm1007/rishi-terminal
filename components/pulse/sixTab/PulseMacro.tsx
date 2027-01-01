@@ -28,6 +28,14 @@ interface MacroIndicatorRow {
 
 interface BriefColumn { heading: string; body: string }
 
+// World Bank annual values render display-rounded at the cell (the payload
+// keeps the exact figure) — a raw −0.5174694602815826 is unreadable and
+// jams the Value/Year columns.
+function wbFmt(v: number): string {
+  if (!Number.isFinite(v)) return '—';
+  return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 interface Props {
   wbMacro: WbData | null;
   wbDone: boolean;
@@ -70,7 +78,7 @@ export function PulseMacro({
                 {(wbMacro?.indicators ?? []).map((ind) => (
                   <tr key={ind.code}>
                     <td><strong>{ind.label}</strong></td>
-                    <td className="r mp-mono">{ind.value}{ind.unit ? ` ${ind.unit}` : ''}</td>
+                    <td className="r mp-mono">{wbFmt(ind.value)}{ind.unit ? ` ${ind.unit}` : ''}</td>
                     <td className="mp-mono">{ind.year}</td>
                     <td><span className="mp-tag mp-tag-cached">ANNUAL OK</span></td>
                   </tr>

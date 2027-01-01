@@ -235,6 +235,26 @@ describe("pulse six-tab — per-figure provenance (founder spec, 2027-01-01)", (
     const overview = readNew("components/pulse/sixTab/PulseOverview.tsx");
     expect(overview).toMatch(/sectorRows\.length > 0 \?/);
     expect(overview).toContain("no sector observations");
+    // the SAME contract on the Sectors tab (headline, deck, KPI values)
+    const sectors = readNew("components/pulse/sixTab/PulseSectors.tsx");
+    expect(sectors).toMatch(/sectors\.length > 0 \?/);
+  });
+
+  it("a missing deals payload renders — KPIs — a real zero-deal payload renders the honest zero", () => {
+    // Rule 3: blocks === null (no payload at all) is unavailability; a
+    // payload with zero rows is a real "no deals today" observation.
+    const deals = readNew("components/pulse/sixTab/PulseDeals.tsx");
+    expect(deals).toMatch(/hasPayload/);
+    expect(deals).toMatch(/hasPayload \?/);
+  });
+
+  it("World Bank annual values render display-rounded — never raw float precision", () => {
+    // −0.5174694602815826% of GDP is unreadable and jams the Value/Year
+    // columns; the locked mockup shows −0.52% GDP — display-rounded at the
+    // cell, exact value still owned by the API payload.
+    const macroTab = readNew("components/pulse/sixTab/PulseMacro.tsx");
+    expect(macroTab).toMatch(/maximumFractionDigits: 2/);
+    expect(macroTab).not.toMatch(/\{ind\.value\}\{ind\.unit/);
   });
 });
 

@@ -97,17 +97,32 @@ export function PulseSectors({ sectorRows, benchRow, face, equityTotal, statusWo
         <span className="mp-tag mp-tag-cached">10 Sectors + Benchmark</span>
       </div>
       <h1 className="mp-h1">
-        {sectorAdvancing} sector{sectorAdvancing === 1 ? '' : 's'} advance;
-        {' '}{sectorDeclining === 1 ? 'one stands' : `${sectorDeclining} stand`} in retreat.
+        {sectors.length > 0 ? (
+          <>
+            {sectorAdvancing} sector{sectorAdvancing === 1 ? '' : 's'} advance;
+            {' '}{sectorDeclining === 1 ? 'one stands' : `${sectorDeclining} stand`} in retreat.
+          </>
+        ) : (
+          <>No sector rows are on record for this snapshot — nothing is estimated.</>
+        )}
       </h1>
       <p className="mp-deck">
-        The NIFTY 50 benchmark is separated from the 10 sector rows so breadth reads accurately
-        ({sectorAdvancing} up / {sectorDeclining} down, never a benchmark-inflated count).
+        {sectors.length > 0 ? (
+          <>
+            The NIFTY 50 benchmark is separated from the 10 sector rows so breadth reads accurately
+            ({sectorAdvancing} up / {sectorDeclining} down, never a benchmark-inflated count).
+          </>
+        ) : (
+          <>
+            The breadth face carries no sector rows yet — the advance/decline figures stay — until
+            sector observations land (the NIFTY 50 benchmark is separated either way).
+          </>
+        )}
       </p>
 
       <div className="mp-kpi-strip">
-        <div className="mp-kpi-cell"><p className="mp-kpi-label">Sector Advancing</p><p className="mp-kpi-val mp-up">{sectorAdvancing}</p><p className="mp-kpi-sub">Of {sectors.length} NSE sector indices</p></div>
-        <div className="mp-kpi-cell"><p className="mp-kpi-label">Sector Declining</p><p className="mp-kpi-val mp-down">{sectorDeclining}</p><p className="mp-kpi-sub">Excludes the NIFTY 50 benchmark</p></div>
+        <div className="mp-kpi-cell"><p className="mp-kpi-label">Sector Advancing</p><p className="mp-kpi-val mp-up">{sectors.length > 0 ? sectorAdvancing : '—'}</p><p className="mp-kpi-sub">{sectors.length > 0 ? `Of ${sectors.length} NSE sector indices` : 'No sector rows observed'}</p></div>
+        <div className="mp-kpi-cell"><p className="mp-kpi-label">Sector Declining</p><p className="mp-kpi-val mp-down">{sectors.length > 0 ? sectorDeclining : '—'}</p><p className="mp-kpi-sub">{sectors.length > 0 ? 'Excludes the NIFTY 50 benchmark' : 'No sector rows observed'}</p></div>
         <div className="mp-kpi-cell"><p className="mp-kpi-label">Nifty-50 A/D Ratio</p><p className="mp-kpi-val">{adRatio}</p><p className="mp-kpi-sub">{face.advances} advancing ÷ {face.declines} declining</p></div>
         <div className="mp-kpi-cell"><p className="mp-kpi-label">Advance Share</p><p className="mp-kpi-val">{advShare ?? '—'}</p><p className="mp-kpi-sub">{face.advances} ÷ {equityTotal ?? '—'} constituents</p></div>
       </div>

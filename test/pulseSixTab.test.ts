@@ -215,18 +215,25 @@ describe("pulse six-tab — per-figure provenance (founder spec, 2027-01-01)", (
     expect(css).not.toMatch(/\.mp-seg-adv\s*\{[^}]*72%/);
   });
 
-  it("the tape percent reads the wire's disclosed percent field — the absolute change is never re-divided into a percent", () => {
+  it("the tape percent reads the ONE canonical extraction (#745) — the absolute change is never re-divided into a percent", () => {
     // B-41 / C36 class (caught on the local visual pass): on the /api/prices
     // wire `change` IS the percent move (changeAbs carries the absolute), so
-    // a change/price fallback that never consulted changePercent24h
-    // collapsed NIFTY 50 +0.92% to 0.00% and GOLD +1.56% to +0.04% on the
-    // tape while the shell ticker showed the true figures — two
-    // contradictory numbers from ONE snapshot on the same screen.
+    // a change/price fallback collapsed NIFTY 50 +0.92% to 0.00% and GOLD
+    // +1.56% to +0.04% on the tape while the shell ticker showed the true
+    // figures — two contradictory numbers from ONE snapshot on the same
+    // screen. #745 landed the canonical seam (lib/pulse/overviewChange.ts,
+    // changePercent24h first, nothing divided by a price); the locked page
+    // delegates to it — never a second formula (rule 14, C13/C14
+    // reconciliation).
     const page = read("app/pulse/page.tsx");
-    const idx24h = page.indexOf("typeof x.changePercent24h === 'number'");
-    const idxFallback = page.indexOf("x.change / x.price");
+    expect(page).toMatch(/import \{ observedChangePct \} from '\.\.\/\.\.\/lib\/pulse\/overviewChange'/);
+    expect(page).not.toMatch(/x\.change \/ x\.price/);
+    // the canonical seam is the changePercent24h-first extraction
+    const seam = read("lib/pulse/overviewChange.ts");
+    const idx24h = seam.indexOf('changePercent24h');
+    const idxLegacy = seam.indexOf('"change"');
     expect(idx24h).toBeGreaterThan(-1);
-    expect(idxFallback).toBeGreaterThan(idx24h);
+    expect(idxLegacy).toBeGreaterThan(-1);
   });
 
   it("with no sector rows observed, the aside and figure counts render — — never observed-looking zeros", () => {

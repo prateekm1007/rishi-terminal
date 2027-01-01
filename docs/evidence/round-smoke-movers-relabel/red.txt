@@ -1,0 +1,186 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 /home/z/projects/draft-4e432bce-d572-4539-80c7-57a82a15d783/work/wt-smoke
+
+ ❯ test/postDeploySmoke.moversSession.test.ts (16 tests | 8 failed) 21ms
+   ❯ expectedSessionDate reads the adopted holiday facts of the session's own year (4)
+     × an adopted 2027 exchange holiday (26 Jan 2027) is not a trading day 6ms
+   ❯ movers-session gate — stale snapshot (real production markup) (4)
+     × the honest relabel passes — React's text separators do not hide it 3ms
+     × a stale panel that still claims Today fails, naming the claim 1ms
+   ❯ movers-session gate — today wording (real rows under the fresh label) (6)
+     × rows stamped for the expected session pass — and the audit runs (not 'absent') 1ms
+     × rows stamped for another session fail while the panel claims Today 2ms
+     × a row without a usable observedAt stamp fails (C35) even when every other row is current 1ms
+     × an older stamp OUTSIDE the movers panel (another homepage section) does not fail the movers audit 1ms
+     × the flight payload's echo of the row attributes does not double the row count 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/postDeploySmoke.moversSession.test.ts > expectedSessionDate reads the adopted holiday facts of the session's own year > an adopted 2027 exchange holiday (26 Jan 2027) is not a trading day
+AssertionError: expected '26 Jan 2027' to be '25 Jan 2027' // Object.is equality
+
+Expected: "25 Jan 2027"
+Received: "26 Jan 2027"
+
+ ❯ test/postDeploySmoke.moversSession.test.ts:49:66
+     47|   it("an adopted 2027 exchange holiday (26 Jan 2027) is not a trading …
+     48|     expect(HOLIDAYS.years["2027"]).toContain("2027-01-26"); // the ado…
+     49|     expect(expectedSessionDate(ist1000("2027-01-26"), HOLIDAYS)).toBe(…
+       |                                                                  ^
+     50|   });
+     51|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  test/postDeploySmoke.moversSession.test.ts > movers-session gate — stale snapshot (real production markup) > the honest relabel passes — React's text separators do not hide it
+AssertionError: expected { ok: false, …(1) } to deeply equal { ok: true, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "message": "stale snapshot honestly relabelled as last session",
+-   "ok": true,
++   "message": "stale movers panel without the full relabel (relabeled=false, claimsToday=false)",
++   "ok": false,
+  }
+
+ ❯ test/postDeploySmoke.moversSession.test.ts:71:15
+     69|   it("the honest relabel passes — React's text separators do not hide …
+     70|     const v = moversSessionVerdict(STALE_HTML, ist1000("2027-01-01"), …
+     71|     expect(v).toEqual({ ok: true, message: "stale snapshot honestly re…
+       |               ^
+     72|   });
+     73|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  test/postDeploySmoke.moversSession.test.ts > movers-session gate — stale snapshot (real production markup) > a stale panel that still claims Today fails, naming the claim
+AssertionError: expected 'stale movers panel without the full r…' to be 'stale movers panel without the full r…' // Object.is equality
+
+Expected: "stale movers panel without the full relabel (relabeled=false, claimsToday=true)"
+Received: "stale movers panel without the full relabel (relabeled=false, claimsToday=false)"
+
+ ❯ test/postDeploySmoke.moversSession.test.ts:78:23
+     76|     const v = moversSessionVerdict(html, ist1000("2027-01-01"), HOLIDA…
+     77|     expect(v.ok).toBe(false);
+     78|     expect(v.message).toBe("stale movers panel without the full relabe…
+       |                       ^
+     79|   });
+     80|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  test/postDeploySmoke.moversSession.test.ts > movers-session gate — today wording (real rows under the fresh label) > rows stamped for the expected session pass — and the audit runs (not 'absent')
+AssertionError: expected { ok: true, …(1) } to deeply equal { ok: true, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "message": "today wording matches the expected session (31 Dec 2026)",
++   "message": "movers panel absent from first-byte HTML (no today claim to audit)",
+    "ok": true,
+  }
+
+ ❯ test/postDeploySmoke.moversSession.test.ts:99:15
+     97|   it("rows stamped for the expected session pass — and the audit runs …
+     98|     const v = moversSessionVerdict(fresh(), Date.parse("2026-12-31T05:…
+     99|     expect(v).toEqual({ ok: true, message: "today wording matches the …
+       |               ^
+    100|   });
+    101|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  test/postDeploySmoke.moversSession.test.ts > movers-session gate — today wording (real rows under the fresh label) > rows stamped for another session fail while the panel claims Today
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/postDeploySmoke.moversSession.test.ts:104:18
+    102|   it("rows stamped for another session fail while the panel claims Tod…
+    103|     const v = moversSessionVerdict(fresh(), ist1000("2027-01-01"), HOL…
+    104|     expect(v.ok).toBe(false);
+       |                  ^
+    105|     expect(v.message).toBe("movers claim Today but rows are stamped 31…
+    106|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  test/postDeploySmoke.moversSession.test.ts > movers-session gate — today wording (real rows under the fresh label) > a row without a usable observedAt stamp fails (C35) even when every other row is current
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/postDeploySmoke.moversSession.test.ts:112:18
+    110|     expect(html).toContain("Source · —");
+    111|     const v = moversSessionVerdict(html, Date.parse("2026-12-31T05:30:…
+    112|     expect(v.ok).toBe(false);
+       |                  ^
+    113|     expect(v.message).toBe(
+    114|       "movers claim Today but 1/15 row(s) carry no usable observedAt s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  test/postDeploySmoke.moversSession.test.ts > movers-session gate — today wording (real rows under the fresh label) > an older stamp OUTSIDE the movers panel (another homepage section) does not fail the movers audit
+AssertionError: expected { ok: true, …(1) } to deeply equal { ok: true, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "message": "today wording matches the expected session (31 Dec 2026)",
++   "message": "movers panel absent from first-byte HTML (no today claim to audit)",
+    "ok": true,
+  }
+
+ ❯ test/postDeploySmoke.moversSession.test.ts:121:15
+    119|     const html = `<div class="shell-ticker-item">DAX · Wed 30 Dec, 22:…
+    120|     const v = moversSessionVerdict(html, Date.parse("2026-12-31T05:30:…
+    121|     expect(v).toEqual({ ok: true, message: "today wording matches the …
+       |               ^
+    122|   });
+    123|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  test/postDeploySmoke.moversSession.test.ts > movers-session gate — today wording (real rows under the fresh label) > the flight payload's echo of the row attributes does not double the row count
+AssertionError: expected { ok: true, …(1) } to deeply equal { ok: true, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "message": "today wording matches the expected session (31 Dec 2026)",
++   "message": "movers panel absent from first-byte HTML (no today claim to audit)",
+    "ok": true,
+  }
+
+ ❯ test/postDeploySmoke.moversSession.test.ts:129:15
+    127|     expect(html.match(/data-movers-row/g)).toHaveLength(30); // 15 row…
+    128|     const v = moversSessionVerdict(html, Date.parse("2026-12-31T05:30:…
+    129|     expect(v).toEqual({ ok: true, message: "today wording matches the …
+       |               ^
+    130|   });
+    131| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 8 passed (16)
+   Start at  12:48:44
+   Duration  231ms (transform 56%, tests 24%, import 9%, setup 6%, worker 4%)
+

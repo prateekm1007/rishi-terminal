@@ -1,0 +1,9 @@
+$ # RED — final test file against the page as merged (edit stashed)
+$ git stash push -q components/bonds/BondDetailClient.tsx && npx vitest run test/bondQuotePresentation.test.ts
+     × bites: no price wording and no hard-coded YTM placeholder remain 15ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/bondQuotePresentation.test.ts > BondDetailClient uses the helper > bites: no price wording and no hard-coded YTM placeholder remain
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+exit=1
+$ git stash pop -q

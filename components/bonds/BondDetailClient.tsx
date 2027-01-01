@@ -213,7 +213,7 @@ export function BondDetailClient({ bond }: { bond: Bond }) {
         marginBottom: 24
       }}>
         {[
-          [quote.ytmState === 'UNAVAILABLE' ? 'YTM' : `YTM · ${quote.ytmState}`, quote.yieldText],
+          ['YTM', quote.yieldText],
           ['Duration', `—`],
           ['Spread', `—`],
           ['Coupon', `—`],

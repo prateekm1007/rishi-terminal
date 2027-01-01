@@ -188,6 +188,17 @@ export function OverviewTab({
               <p className="pb-mute" style={{ fontSize: 13 }}>
                 {breadthFace.advances} advancing · {breadthFace.declines} declining · {breadthFace.unchanged} unchanged
               </p>
+              {/* C36: the counts above come from ONE named universe. When NSE disclosed no
+                  NIFTY-50 constituent counts the face falls back to the sector-index
+                  classification — that substitution is stated here, never implied. */}
+              {breadthBasis !== null && (
+                <p className="pb-kpi-sub" style={{ marginTop: 4 }}>
+                  Basis:{" "}
+                  {breadthBasis === "sector indices"
+                    ? "sector indices (NIFTY-50 constituent counts not disclosed)"
+                    : "NIFTY-50 constituents"}
+                </p>
+              )}
               <div className="pb-breadth-grid">
                 <div>
                   <p className="pb-kpi-val">{breadthFace.adRatio === null ? "—" : breadthFace.adRatio.toFixed(2)}</p>

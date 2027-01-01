@@ -8,9 +8,12 @@
 // dynamically rendered so the URL-initialized tab above reaches the first
 // byte.
 
-import { Suspense, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useLanguage } from '../../lib/language';
+// pulse-v7-desk-chrome: the v7 desk shell's styles (depth toggle, masthead
+// utilities, drawers, modals, inspector, toast), scoped to the pulse root.
+import './pulse-v7-desk.css';
 import { computePulseMood } from '../../lib/pulse/mood';
 import { selectMarketMood } from '../../lib/pulse/marketMood';
 import {
@@ -41,6 +44,17 @@ import { EvidenceTab } from '../../components/pulse/EvidenceTab';
 import { GlobalTab } from '../../components/pulse/GlobalTab';
 import { SectorsTab } from '../../components/pulse/SectorsTab';
 import { pulseSnapshotSymbols, type PulseQuoteEntry } from '../../lib/pulse/globalView';
+// pulse-v7-desk-chrome: the v7 desk shell — Skim/Deep, the masthead
+// utilities, the command palette, the 60-Sec Brief, the My Brief drawer, the
+// signal inspector, the global handlers and the next-tab row. Every figure
+// is computed from the payloads this page already fetches.
+import { useDeskChrome } from '../../components/pulse/desk/useDeskChrome';
+import { DeskMastheadUtilities } from '../../components/pulse/desk/DeskMastheadUtilities';
+import { DeskDrawer } from '../../components/pulse/desk/DeskDrawer';
+import { DeskBar } from '../../components/pulse/desk/DeskBar';
+import { DeskOverlays } from '../../components/pulse/desk/DeskOverlays';
+import { NextTabRow } from '../../components/pulse/desk/NextTabRow';
+import { evidenceExamples } from '../../lib/pulse/evidenceStates';
 
 
 function safeNum(x: any): number | null {
@@ -296,8 +310,39 @@ function PulsePageBody() {
     return breadth.status === 'LIVE' && !stale ? 'LIVE' : 'CACHED';
   })();
 
+  // ── pulse-v7-desk-chrome: the v7 desk shell ──────────────────────────────
+  // The brief's withheld beat reads the SAME derivations the Evidence tab
+  // uses (one vocabulary): the monthly indicators with no datable source,
+  // and the curve's own STALE verdict. Nothing here is fetched twice.
+  const withdrawnLabels = useMemo(
+    () => MACRO_INDICATORS_LIVE.filter((i) => typeof i.value === 'string' && i.value.trim() === '—').map((i) => i.label),
+    [MACRO_INDICATORS_LIVE],
+  );
+  const staleNote = useMemo(() => {
+    const curve = buildYieldCurve(yieldQuotes, nowMs);
+    const anyStale = curve.in10y?.state === 'STALE' || curve.us.some((p) => p.state === 'STALE');
+    return anyStale ? evidenceExamples({ yieldCurve: curve, withdrawnIndicatorLabels: withdrawnLabels }).STALE : null;
+  }, [yieldQuotes, nowMs, withdrawnLabels]);
+  const router = useRouter();
+  const navigate = useCallback((href: string) => { router.push(href); }, [router]);
+  // The pulse root — the desk's delegated handlers and pin refresher observe it.
+  const deskRootRef = useRef<HTMLDivElement | null>(null);
+  const desk = useDeskChrome({
+    rootRef: deskRootRef,
+    prices: prices as Record<string, PulseQuoteEntry> | null,
+    breadth: breadth as { sectors?: Array<{ sector: string; last?: number | null; open?: number | null; high?: number | null; low?: number | null; changePct?: number | null }> | null } | null,
+    breadthStatus,
+    blocks: blocks as Parameters<typeof useDeskChrome>[0]['blocks'],
+    us10yPct: safeNum(yieldQuotes?.['US10Y']?.price),
+    withdrawnLabels,
+    staleNote,
+    tab,
+    sub: searchParams.get('sub'),
+    navigate,
+  });
+
   return (
-    <div className="page-bg pulse-broadsheet">
+    <div className="page-bg pulse-broadsheet" data-depth={desk.depth} ref={deskRootRef} onClick={desk.onRootClick}>
       <div className="wrap">
         {/* MASTHEAD — pulse-remove-legacy-board: the locked design's flat
             hairline masthead. No boxed header cards sit above the tabs: the
@@ -306,19 +351,43 @@ function PulsePageBody() {
             the Overview's collapsed drawer. The wordmark is NOT a heading —
             each tab owns the page's single h1 (class pb-headline). The one
             badge is the breadth payload's own freshness (C35: no payload is
-            no freshness claim, so it withholds as UNAVAILABLE). */}
+            no freshness claim, so it withholds as UNAVAILABLE). The v7 desk
+            utilities sit beside the badge (the theme toggle stays the
+            shell's). */}
         <div className="pb-masthead">
           <p className="pb-wordmark">
             Rishi <span>{t('pulse.title')}</span>
           </p>
-          <span
-            className={`pb-tag ${
-              breadthStatus === 'LIVE' ? 'pb-tag-live' : breadthStatus === 'CACHED' ? 'pb-tag-cached' : 'pb-tag-muted'
-            }`}
-          >
-            {breadthStatus ?? 'UNAVAILABLE'}
+          <span className="pvd-masthead-right">
+            <span
+              className={`pb-tag ${
+                breadthStatus === 'LIVE' ? 'pb-tag-live' : breadthStatus === 'CACHED' ? 'pb-tag-cached' : 'pb-tag-muted'
+              }`}
+            >
+              {breadthStatus ?? 'UNAVAILABLE'}
+            </span>
+            <DeskMastheadUtilities
+              pinCount={desk.pins.length}
+              drawerOpen={desk.drawerOpen}
+              onOpenPalette={desk.openPalette}
+              onOpenBrief={desk.openBrief}
+              onToggleDrawer={desk.toggleDrawer}
+            />
           </span>
         </div>
+
+        {/* v7 desk drawer — the pinned signals and the desk note (in-flow, not a modal) */}
+        <DeskDrawer
+          open={desk.drawerOpen}
+          pins={desk.pins}
+          note={desk.note}
+          onNote={desk.setNote}
+          onClear={desk.clearPins}
+          onCopyBrief={desk.copyBrief}
+          onCopyMemo={desk.copyMemo}
+        />
+        {/* v7 desk bar — the route hint and the Skim | Deep control, then the skim banner */}
+        <DeskBar depth={desk.depth} tab={tab} sub={searchParams.get('sub')} onDepth={desk.setDepth} />
 
         {/* TAB CONTENT */}
         <div className="stack" style={{ marginTop: 14 }}>
@@ -404,11 +473,17 @@ function PulsePageBody() {
           )}
         </div>
 
+        {/* v7 next-tab row — the quiet advance above the semantic footer (never a second footer) */}
+        <NextTabRow tab={tab} />
+
         {/* FOOTER */}
         <div className="ks mono" style={{ textAlign: 'center', fontSize: 10, letterSpacing: 1, marginTop: 40, paddingTop: 20, borderTop: '1px solid var(--border-subtle)' }}>
           NOT INVESTMENT ADVICE · EDUCATIONAL SIMULATION · RISHI TERMINAL
         </div>
       </div>
+
+      {/* v7 desk overlays — the palette, the brief, the inspector (mounted only while open) and the toast */}
+      <DeskOverlays desk={desk} />
     </div>
   );
 }

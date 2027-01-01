@@ -29,6 +29,8 @@ import {
   sectorBreadthCounts,
   signedPct,
 } from "@/lib/pulse/overviewStory";
+import { Storyboard3 } from "@/components/pulse/Storyboard3";
+import { sectorsPanels, type SectorPanelRow } from "@/lib/pulse/storyboardPanels";
 import { sectorsStory } from "@/lib/pulse/tabStories";
 
 /** A sector-index row as the breadth wire serves it (numeric fields are
@@ -85,6 +87,19 @@ export function SectorsTab({ breadth, breadthStatus }: SectorsTabProps) {
   // The headline and deck (pulse-remove-legacy-board) — from the SECTOR rows
   // only (the benchmark is already excluded above); nothing observed withholds.
   const story = sectorsStory(sectorRows.map((s) => ({ name: s.sector, changePct: finite(s.changePct) })));
+  // v7 McCloud pass: the sector 3-panel storyboard — leader, the ≥85%-of-
+  // day-range count, and the laggard, each with the Tufte OHLC range
+  // bullet computed from the row's own Low–High print.
+  const storyboardPanels = sectorsPanels({
+    rows: sectorRows.map((r) => ({
+      name: r.sector,
+      changePct: finite(r.changePct),
+      rangePos:
+        typeof r.low === "number" && typeof r.high === "number" && typeof r.last === "number" && r.high > r.low
+          ? ((r.last - r.low) / (r.high - r.low)) * 100
+          : null,
+    })) as ReadonlyArray<SectorPanelRow>,
+  });
   // No payload is not an empty session (rule 16): every count is withheld, not 0.
   const noPayload = breadth === null;
   // The constituent face prefers the NIFTY-50 constituent counts; the
@@ -171,6 +186,9 @@ export function SectorsTab({ breadth, breadthStatus }: SectorsTabProps) {
       </div>
       <h1 className="pb-headline">{story.headline}</h1>
       <p className="pb-deck">{story.deck}</p>
+
+      {/* v7 McCloud pass: the 3-panel sector conviction rhythm. */}
+      <Storyboard3 label="Sector conviction in three visual panels" panels={storyboardPanels} />
 
       {/* The KPI strip — the two breadth truths as separate labeled metrics
           (#742: A/D ratio is advances ÷ declines; advance share is advances

@@ -22,7 +22,7 @@
  * Deterministic: no clock in render (nowMs arrives as a prop), no
  * randomness, pure derivations over the observed payloads.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ScrollRegion } from "./ScrollRegion";
 import { getDailyBrief } from "@/data/economyPlus/macroData";
 import { fxShock, FX_SHOCK_RANGE } from "@/lib/pulse/fxShock";
@@ -36,6 +36,8 @@ import {
   type WbPanelLike,
 } from "@/lib/pulse/macroBrief";
 import { buildYieldCurve, type QuoteLike, US_TENOR_SYMBOLS } from "@/lib/pulse/yieldCurve";
+import { Storyboard3 } from "@/components/pulse/Storyboard3";
+import { macroPanels } from "@/lib/pulse/storyboardPanels";
 
 /** The structural slice of the published sensitivity matrix the panel reads. */
 interface FxMatrixEntry {
@@ -66,6 +68,12 @@ export interface MacroBriefTabProps {
   fxBaseObservedAt?: string | null;
   /** False while the macro regime is not established (monthly prints unsourced). */
   regimeEstablished: boolean;
+  /** The breadth payload — the steelman's sector-leadership read (v7 pass). */
+  breadth: { sectors?: ReadonlyArray<{ sector: string; changePct?: number | null; last?: number | null; low?: number | null; high?: number | null }> | null } | null;
+  /** The block-deals payload — the cautious case's flow-skew read (v7 pass). */
+  blocks: { deals?: ReadonlyArray<{ changePct?: number | null }> | null; count?: number | null } | null;
+  /** The page's quote snapshot — the cautious case's oil read (v7 pass). */
+  prices: Record<string, { changePercent24h?: number | null } | undefined> | null;
 }
 
 const TENOR_SLOT: Record<string, number> = Object.fromEntries(
@@ -82,6 +90,9 @@ export function MacroBriefTab({
   fxBase,
   fxBaseObservedAt,
   regimeEstablished,
+  breadth,
+  blocks,
+  prices,
 }: MacroBriefTabProps) {
   const annualRows = useMemo(() => annualBaselineRows(wbMacro), [wbMacro]);
   const curve = useMemo(() => buildYieldCurve(yieldQuotes, nowMs), [yieldQuotes, nowMs]);
@@ -116,6 +127,112 @@ export function MacroBriefTab({
         ? `observed ${usDates[0]}–${usDates[usDates.length - 1]}`
         : "no observation stamp";
   const slopeBps = curve.slope2s10s !== null ? Math.round(curve.slope2s10s * 100) : null;
+
+  // v7 McCloud pass: the Macro 3-panel storyboard (Structural Annual →
+  // Yield Curve → Withheld Monthly), every input from the observed payloads.
+  const observedAnnual = annualRows.filter((r) => r.observed);
+  const storyboardPanels = macroPanels({
+    annual: observedAnnual.map((r) => ({ label: r.label, value: r.valueText })),
+    us10y: {
+      yieldPct: curve.us.find((p) => p.tenor === "10Y")?.yieldPct ?? null,
+      slopeBps,
+    },
+    in10yState: curve.in10y?.state ?? null,
+    withdrawnCount: hfRows.length,
+  });
+
+  // ── v7 Act III: the steelman cases and the personal trigger checklist —
+  // every level quoted is an OBSERVED value from this snapshot; the
+  // checkbox state is local to the browser (a personal read, never a
+  // sourced fact). No prescriptive language — a description of what the
+  // observed tape shows (the PULSE-ADVICE contract).
+  const sectorLeadership = (() => {
+    const rows = (breadth?.sectors ?? []).filter((r) => r.sector !== "NIFTY 50");
+    const observed = rows.filter((r) => typeof r.changePct === "number");
+    if (observed.length === 0) return null;
+    const advancing = observed.filter((r) => (r.changePct as number) > 0);
+    const top = observed.reduce(
+      (best, r) => ((r.changePct as number) > (best.changePct as number) ? r : best),
+      observed[0],
+    );
+    return { advancing: advancing.length, total: observed.length, topName: top.sector, topPct: top.changePct as number };
+  })();
+  const wtiChange = (() => {
+    const e = prices?.["WTI"];
+    return typeof e?.changePercent24h === "number" && Number.isFinite(e.changePercent24h) ? e.changePercent24h : null;
+  })();
+  const spxChange = (() => {
+    const e = prices?.["SPX"];
+    return typeof e?.changePercent24h === "number" && Number.isFinite(e.changePercent24h) ? e.changePercent24h : null;
+  })();
+  const niftyChange = (() => {
+    const row = (breadth?.sectors ?? []).find((r) => r.sector === "NIFTY 50");
+    return typeof row?.changePct === "number" ? row.changePct : null;
+  })();
+  const distCount = (blocks?.deals ?? []).filter((d) => (d.changePct ?? 0) < 0).length;
+  const dealCount = blocks?.deals?.length ?? 0;
+  const us10yPct = curve.us.find((p) => p.tenor === "10Y")?.yieldPct ?? null;
+
+  const steelmanBull: Array<{ head: string; body: string }> = [];
+  if (sectorLeadership) {
+    steelmanBull.push({
+      head: "Observed sector leadership:",
+      body: `${sectorLeadership.advancing} of ${sectorLeadership.total} NSE sectors carry an observed gain (${sectorLeadership.topName} ${(sectorLeadership.topPct > 0 ? "+" : "−")}${Math.abs(sectorLeadership.topPct).toFixed(2)}% leads).`,
+    });
+  }
+  if (annualObserved > 0) {
+    steelmanBull.push({
+      head: "Structural base observed:",
+      body: `${annualObserved} annual World Bank series${annualYear !== null ? ` (statistical year ${annualYear})` : ""} carry values — the long-horizon baseline, labelled ANNUAL OK.`,
+    });
+  }
+  if (spxChange !== null && niftyChange !== null && spxChange < 0 && niftyChange > spxChange) {
+    steelmanBull.push({
+      head: "Low-correlation session:",
+      body: `Nifty 50 ${niftyChange > 0 ? "+" : "−"}${Math.abs(niftyChange).toFixed(2)}% against S&P 500 ${(spxChange > 0 ? "+" : "−")}${Math.abs(spxChange).toFixed(2)}% — India held its own tape while US equities repriced.`,
+    });
+  }
+  if (steelmanBull.length === 0) {
+    steelmanBull.push({ head: "Withheld:", body: "No observed reading supports a constructive clause in this snapshot — nothing is estimated." });
+  }
+
+  const steelmanBear: Array<{ head: string; body: string }> = [];
+  if (us10yPct !== null) {
+    steelmanBear.push({ head: "Firm US yields observed:", body: `US 10Y at ${us10yPct.toFixed(2)}% keeps discount rates elevated${wtiChange !== null && wtiChange > 0 ? ` alongside WTI ${(wtiChange > 0 ? "+" : "−")}${Math.abs(wtiChange).toFixed(2)}%` : ""}.` });
+  } else if (wtiChange !== null) {
+    steelmanBear.push({ head: "Oil move observed:", body: `WTI ${(wtiChange > 0 ? "+" : "−")}${Math.abs(wtiChange).toFixed(2)}% — sustained moves raise India margin watchpoints.` });
+  }
+  if (dealCount > 0 && distCount === dealCount) {
+    steelmanBear.push({ head: "Institutional distribution observed:", body: `${distCount} of ${dealCount} block prints closed lower — the flow tag reads Distribution on both.` });
+  }
+  steelmanBear.push({
+    head: "Withheld inputs:",
+    body: `${hfRows.length} monthly series (CPI/WPI/RBI Repo) stay withheld until a datable print lands — no regime call is made from them.`,
+  });
+
+  // the personal trigger checklist — four observed-level watch items
+  const falsifyItems: Array<{ id: string; text: string }> = [
+    { id: "fx", text: `USD/INR breaks above its observed base${fxBase !== null ? ` (${fxBase.toFixed(4)})` : ""} — the FX shock simulator's flip level.` },
+    { id: "cpi", text: "A datable monthly CPI / WPI / RBI Repo print lands — the withheld regime inputs resolve." },
+    { id: "flow", text: dealCount > 0 ? `The block-deal flow skew flips from ${distCount} of ${dealCount} distribution prints toward accumulation.` : "A block-deal print lands and its flow direction becomes observable." },
+    { id: "in10y", text: curve.in10y?.state === "STALE" ? "India 10Y G-Sec gets a fresh observation — the STALE verdict re-evaluates against the US curve." : "India 10Y G-Sec's freshness state changes — the spread read re-evaluates." },
+  ];
+  const [falsifyChecked, setFalsifyChecked] = useState<ReadonlySet<string>>(new Set());
+  const toggleFalsify = (id: string) => {
+    setFalsifyChecked((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      try { window.localStorage.setItem("rishi_pulse_falsify_v1", JSON.stringify([...next])); } catch {}
+      return next;
+    });
+  };
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem("rishi_pulse_falsify_v1");
+      if (raw) setFalsifyChecked(new Set(JSON.parse(raw) as string[]));
+    } catch {}
+  }, []);
   const spreadBps = curve.indiaUsSpread !== null ? Math.round(curve.indiaUsSpread * 100) : null;
 
   return (
@@ -132,7 +249,21 @@ export function MacroBriefTab({
       <h1 className="pb-headline">{story.headline}</h1>
       <p className="pb-deck">{story.deck}</p>
 
-      <div className="pb-split-2 pb-rule-top">
+      {/* v7 McCloud pass: the 3-panel Macro rhythm (Structural Annual →
+          Yield Curve → Withheld Monthly), each input observed. */}
+      <Storyboard3 label="Macro framework in three visual panels" panels={storyboardPanels} />
+
+      {/* ── ACT I (v7 McCloud pacing): What's Firm — the structural base
+          versus the withdrawn monthly prints. ── */}
+      <div className="pb-act-gutter" style={{ marginTop: 20 }}>
+        <div>
+          <span className="pb-act-label">Act I</span>
+          <h2 className="pb-act-title">What&rsquo;s Firm — Structural Base vs. Withdrawn Prints</h2>
+        </div>
+        <span className="pb-act-note">Annual data stands; monthly regime calls stay withheld</span>
+      </div>
+
+      <div className="pb-split-2 pb-rule-top" style={{ borderTop: "none", paddingTop: 0 }}>
         <div>
           <h3 className="pb-h3">Annual structural baseline (India)</h3>
           <p className="pb-mute" style={{ fontSize: 13.5 }}>
@@ -220,6 +351,15 @@ export function MacroBriefTab({
       </div>
 
       {/* ── (c) the yield curve: US 3M–30Y vs the India 10Y diamond ── */}
+      {/* ── ACT II (v7 McCloud pacing): What's Tense — the rate curve and
+          the USD/INR stress test. ── */}
+      <div className="pb-act-gutter">
+        <div>
+          <span className="pb-act-label">Act II</span>
+          <h2 className="pb-act-title">What&rsquo;s Tense — Rate Curve &amp; USD/INR Stress Test</h2>
+        </div>
+        <span className="pb-act-note">The curve carries its own stamps · FX shocks simulated</span>
+      </div>
       <div className="pb-sec-rule-hair">
         <p className="pb-fig-title">
           {curve.us.length === 0 && !curve.in10y
@@ -466,6 +606,81 @@ export function MacroBriefTab({
             </p>
           </>
         )}
+      </div>
+
+      {/* ── ACT III (v7 McCloud pacing): What Flips the Read — both sides
+          of the observed tape and a personal trigger checklist. DERIVED
+          SNAPSHOT: generated from observed readings only — informational,
+          not advice. ── */}
+      <div className="pb-act-gutter">
+        <div>
+          <span className="pb-act-label">Act III</span>
+          <h2 className="pb-act-title">What Flips the Read — Both Sides &amp; Trigger Checklist</h2>
+        </div>
+        <span className="pb-act-note">Derived snapshot · informational, not advice</span>
+      </div>
+
+      <div>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 12 }}>
+          <span className="pb-tag pb-tag-sim">DERIVED SNAPSHOT</span>
+          <span className="pb-mute" style={{ fontSize: 12 }}>
+            Generated from observed snapshot readings only — informational, not investment advice.
+          </span>
+        </div>
+        <div className="pb-split-2">
+          <div className="pb-steelman">
+            <h3 className="pb-h3" style={{ color: "var(--pb-up)", margin: 0 }}>
+              Constructive Case (Observed Evidence)
+            </h3>
+            <ul className="pb-steelman-list">
+              {steelmanBull.map((li, i) => (
+                <li key={i}>
+                  <strong>{li.head}</strong> {li.body}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="pb-steelman pb-steelman-bear">
+            <h3 className="pb-h3" style={{ color: "var(--pb-down)", margin: 0 }}>
+              Cautious Case &amp; Flip Triggers
+            </h3>
+            <ul className="pb-steelman-list">
+              {steelmanBear.map((li, i) => (
+                <li key={i}>
+                  <strong>{li.head}</strong> {li.body}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* the personal trigger checklist — the CHECK state is local to this
+            browser (a personal read, never a sourced fact); the trigger
+            LEVELS are the observed values stated beside them. */}
+        <div className="pb-falsify-box">
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+            <span className="pb-mono" style={{ fontSize: 11, fontWeight: 500, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--pb-stale)" }}>
+              What Would Change This Read? · Personal Trigger Checklist
+            </span>
+            <span className="pb-mono pb-mute" style={{ fontSize: 11.5 }}>
+              {falsifyChecked.size} / {falsifyItems.length} checked
+            </span>
+          </div>
+          <div className="pb-falsify-list">
+            {falsifyItems.map((f) => (
+              <label key={f.id} className={`pb-falsify-item${falsifyChecked.has(f.id) ? " checked" : ""}`}>
+                <input
+                  type="checkbox"
+                  checked={falsifyChecked.has(f.id)}
+                  onChange={() => toggleFalsify(f.id)}
+                />
+                <span>
+                  {f.text}
+                </span>
+              </label>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* ── (e) the archival morning brief — STATIC REFERENCE ── */}

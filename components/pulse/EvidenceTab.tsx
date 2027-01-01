@@ -19,6 +19,8 @@
  */
 import { useMemo } from "react";
 import { ScrollRegion } from "./ScrollRegion";
+import { Storyboard3 } from "@/components/pulse/Storyboard3";
+import { evidencePanels } from "@/lib/pulse/storyboardPanels";
 import {
   FRESHNESS_STATES,
   WITHHELD_STATISTICS,
@@ -81,6 +83,11 @@ export function EvidenceTab({ prices, wbMacro, yieldQuotes, nowMs, indicators, f
     [prices, wbMacro, yieldQuotes, nowMs, indicators, fxMatrix],
   );
 
+  // v7 McCloud pass: the 3-panel freshness breakdown — rows per state
+  // group counted from the SAME observed examples the freshness table renders
+  // (a state with an observed example is one row; nothing is invented).
+  const storyboardPanels = evidencePanels({ examples });
+
   return (
     <section className="pb-evidence" aria-label="Data confidence and evidence policy">
       <div className="pb-dateline">
@@ -94,6 +101,9 @@ export function EvidenceTab({ prices, wbMacro, yieldQuotes, nowMs, indicators, f
         Replaces the empty card wall with a clear, customer-friendly contract explaining what is
         live, cached, stale, or withheld on this snapshot.
       </p>
+
+      {/* v7 McCloud pass: the 3-panel freshness breakdown rhythm. */}
+      <Storyboard3 label="Evidence freshness breakdown in three visual panels" panels={storyboardPanels} />
 
       <div className="pb-manifesto">
         <blockquote>

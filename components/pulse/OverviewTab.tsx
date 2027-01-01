@@ -20,6 +20,8 @@ import { EconomistLens } from "@/components/v81/EconomistLens";
 import { LensReads } from "@/components/pulse/LensReads";
 import { parseLensKey } from "@/lib/economistLens";
 import { OverviewSectorChart } from "@/components/pulse/OverviewSectorChart";
+import { Storyboard3 } from "@/components/pulse/Storyboard3";
+import { overviewPanels } from "@/lib/pulse/storyboardPanels";
 import { lensReads, type LensContext, type LensKey } from "@/lib/pulse/lens";
 import {
   constituentBreadthFace,
@@ -107,6 +109,7 @@ export function OverviewTab({
     spxChangePct: quoteChangePct(quote("SPX")),
   });
   const sectorCounts = sectorBreadthCounts(sectors);
+
   // The constituent breadth face prefers the NIFTY-50 constituent counts;
   // the sector-index classification is the named fallback basis.
   const breadthFace =
@@ -116,6 +119,42 @@ export function OverviewTab({
     : constituentBreadthFace(breadth?.breadth)
       ? "sector indices"
       : null;
+  // v7 McCloud pass: the 3-panel storyboard derives from the same breadth +
+  // quotes snapshot (NIFTY 50 benchmark row carries the OHLC the range
+  // sketch uses; the commodity trio rides the pulse snapshot fetch).
+  const niftyRow = sectors.find((r) => String(r.sector).includes("NIFTY 50")) as
+    | { sector: string; changePct?: number | string | null; last?: number; low?: number; high?: number }
+    | undefined;
+  const niftyRange =
+    niftyRow && typeof niftyRow.last === "number" && typeof niftyRow.low === "number" && typeof niftyRow.high === "number" && niftyRow.high > niftyRow.low
+      ? ((niftyRow.last - niftyRow.low) / (niftyRow.high - niftyRow.low)) * 100
+      : null;
+  const qChg = (sym: string): number | null => {
+    const e = (prices as Record<string, { changePercent24h?: number | null }> | null)?.[sym];
+    return typeof e?.changePercent24h === "number" && Number.isFinite(e.changePercent24h) ? e.changePercent24h : null;
+  };
+  const commodityMove = (
+    ["WTI", "SILVER", "GOLD"] as const
+  ).map((sym) => ({ name: sym === "WTI" ? "WTI crude" : sym === "SILVER" ? "Silver" : "Gold", changePct: qChg(sym) }))
+    .filter((c) => c.changePct !== null)
+    .sort((a, b) => Math.abs(b.changePct as number) - Math.abs(a.changePct as number))[0] ?? null;
+  const storyboardPanels = overviewPanels({
+    nifty: {
+      changePct: typeof niftyRow?.changePct === "number" ? niftyRow.changePct : null,
+      rangePos: niftyRange,
+      low: null,
+      high: null,
+    },
+    constituents: constituentBreadthFace(breadth?.equityBreadth) ?? constituentBreadthFace(breadth?.breadth)
+      ? (() => {
+          const f = constituentBreadthFace(breadth?.equityBreadth) ?? constituentBreadthFace(breadth?.breadth);
+          return { advances: f ? f.advances : null, declines: f ? f.declines : null };
+        })()
+      : { advances: null, declines: null },
+    spxChangePct: qChg("SPX"),
+    us10yPct: lensContext.us10yPct,
+    commodity: commodityMove,
+  });
   const goldPct = quoteChangePct(quote("GOLD"));
   const wtiPct = quoteChangePct(quote("WTI"));
   const spxPct = quoteChangePct(quote("SPX"));
@@ -142,6 +181,10 @@ export function OverviewTab({
       </div>
       <h1 className="pb-headline">{story.headline}</h1>
       <p className="pb-deck">{story.deck}</p>
+
+      {/* v7 McCloud pass: the 3-panel opening rhythm — every statistic and
+          sentence computed from the same snapshot the tape renders. */}
+      <Storyboard3 label="Morning session in three visual panels" panels={storyboardPanels} />
 
       {/* 6-item single-snapshot tape — matches the top ticker's change channel */}
       <div className="pb-tape">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { MAX_QUESTION_CHARS, requestAsk } from "@/components/v81/askStore";
 import type { AskChip } from "@/lib/today/askChips";
@@ -14,6 +14,7 @@ import type { AskChip } from "@/lib/today/askChips";
  */
 export function TodayAskBar({ chips }: { chips: readonly AskChip[] }) {
   const [question, setQuestion] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
   const canAsk = question.trim().length > 0;
   const submit = () => {
     if (canAsk) requestAsk(question);
@@ -22,6 +23,7 @@ export function TodayAskBar({ chips }: { chips: readonly AskChip[] }) {
     <div data-today-ask-bar>
       <div className="ask-bar v81">
         <input
+          ref={inputRef}
           type="text"
           className="ask-input"
           value={question}
@@ -48,7 +50,16 @@ export function TodayAskBar({ chips }: { chips: readonly AskChip[] }) {
               key={chip.question}
               type="button"
               className="prompt-chip"
-              onClick={() => requestAsk(chip.question)}
+              // today-v8-audit-defects (live Chromium audit 2027-01-01): a chip
+              // REPLACES the composer's text and returns focus to it — the
+              // reader sees the question they picked and submits it with
+              // Enter or the Ask button (the one submit path). The old
+              // handler opened the sheet directly and left whatever the
+              // reader had typed sitting in the composer.
+              onClick={() => {
+                setQuestion(chip.question);
+                inputRef.current?.focus();
+              }}
               data-today-ask-chip={chip.label}
             >
               {chip.label}

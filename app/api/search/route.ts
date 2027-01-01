@@ -4,6 +4,7 @@ import { CRYPTO_ASSETS } from "@/data/crypto";
 import { COMMODITIES } from "@/data/markets";
 import { FOREX_PAIRS } from "@/data/forex";
 import { BONDS } from "@/data/bonds";
+import { INDEX_SEARCH_ROWS, aliasesFor, matchInstrument, normalizeQuery } from "@/lib/search/instrumentSearch";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,7 +19,7 @@ export const dynamic = "force-dynamic";
 // registry change used to silently leave dead search links to pages that
 // render notFound().
 
-type Category = "stock" | "crypto" | "commodity" | "forex" | "bond";
+type Category = "stock" | "crypto" | "commodity" | "forex" | "bond" | "index";
 
 type SearchResult = {
   symbol: string;
@@ -74,15 +75,23 @@ const CANDIDATES: Array<{ symbol: string; name: string; category: Category; url:
     category: "bond" as const,
     url: `/bonds/${b.symbol}`,
   })),
+  // today-v8-audit-defects: the index registry (data/indexes, served at
+  // /index/[symbol]) — the live audit found NIFTY answering "No results
+  // found" because indices were never candidates. Derived from the one
+  // registry (lib/search/instrumentSearch), never a second ticker list.
+  ...INDEX_SEARCH_ROWS.map((i) => ({
+    symbol: i.symbol,
+    name: i.name,
+    category: "index" as const,
+    url: i.url,
+  })),
 ];
 
-function matchScore(sym: string, name: string, q: string) {
-  const S = sym.toUpperCase();
-  const N = name.toUpperCase();
-  if (S === q) return 0;
-  if (S.startsWith(q)) return 1;
-  if (N.includes(q)) return 2;
-  return 9;
+/** Score one candidate against the normalised query (see
+ *  lib/search/instrumentSearch.matchInstrument); index rows also match
+ *  through their common-name aliases. */
+function matchScore(sym: string, name: string, q: string, category: Category) {
+  return matchInstrument(sym, name, q, category === "index" ? aliasesFor(sym) : []);
 }
 
 export async function GET(req: NextRequest) {
@@ -96,7 +105,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const q = rawQ.toUpperCase();
+    const q = normalizeQuery(rawQ);
     const limit = Math.min(Number(searchParams.get("limit") ?? "8") || 8, 15);
 
     // R11-06: collect every registry match, THEN rank and slice. The old
@@ -106,7 +115,7 @@ export async function GET(req: NextRequest) {
     // exact-symbol matches always win.
     const scored: Array<{ entry: (typeof CANDIDATES)[number]; score: number }> = [];
     for (const entry of CANDIDATES) {
-      const score = matchScore(entry.symbol, entry.name, q);
+      const score = matchScore(entry.symbol, entry.name, q, entry.category);
       if (score !== 9) scored.push({ entry, score });
     }
 

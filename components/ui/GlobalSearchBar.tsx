@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useActivationEvents } from "@/hooks/useActivationEvents"; // DEMO-5: consent-gated activation events
 import { slashShortcutIgnored } from "@/lib/keyboard/slashShortcut";
 
-type Category = "stock" | "crypto" | "commodity" | "forex" | "bond";
+type Category = "stock" | "crypto" | "commodity" | "forex" | "bond" | "index";
 
 interface SearchResult {
   symbol: string;
@@ -21,6 +21,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   commodity: "var(--accent)",
   forex: "var(--info-cyan)",
   bond: "var(--info-cyan)",
+  index: "var(--accent)",
 };
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -29,6 +30,9 @@ const CATEGORY_LABELS: Record<string, string> = {
   commodity: "MCX",
   forex: "FX",
   bond: "BOND",
+  // today-v8-audit-defects: indices are searchable instruments
+  // (/index/[symbol]); NIFTY / SENSEX / S&P 500 resolve here.
+  index: "INDEX",
 };
 
 export function GlobalSearchBar() {
@@ -190,7 +194,7 @@ export function GlobalSearchBar() {
           onChange={e => setQuery(e.target.value)}
           onFocus={() => setFocused(true)}
           onKeyDown={handleKey}
-          placeholder="Search stocks, crypto, commodities, forex..."
+          placeholder="Search stocks, indices, crypto, commodities, forex..."
           role="combobox"
           aria-expanded={showDropdown || showEmpty}
           aria-controls={listboxId}

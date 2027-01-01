@@ -221,7 +221,15 @@ describe("P4 /rishis — debate cards from EXISTING documented data", () => {
     expect(cards.buffett!.blindSpot).toContain("Banks and financials"); // Sectors where it does not apply
     expect(cards.buffett!.blindSpot).toContain("mktcap = 0"); // Known failure modes
     expect(cards.buffett!.blindSpotSource).toContain("Known failure modes / Sectors where it does not apply");
-    expect(cards.buffett!.blindSpotSource).toContain("docs/methodology/buffett.md");
+    // #728 (live audit 2027-01-01, P0-2: "cards cite the document, not the
+    // repository"): a repo file path WAS the internal dev artifact on the
+    // customer card. The citation names the document by its TITLE now —
+    // this supersedes the docs/methodology/buffett.md path expectation;
+    // the traceability intent (source names the doc + the headings)
+    // survives, and the repo-path form is banned outright.
+    expect(cards.buffett!.blindSpotSource).toContain("(Warren Buffett)");
+    expect(cards.buffett!.blindSpotSource).not.toContain("docs/");
+    expect(cards.buffett!.blindSpotSource).not.toContain(".md");
     expect(cards.chanos!.blindSpot).toBeNull();
     expect(NOT_DOCUMENTED).toBe("Not documented");
     expect(cards.chanos!.blindSpotSource).toBeNull();

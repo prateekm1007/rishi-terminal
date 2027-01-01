@@ -46,6 +46,19 @@ export function plainText(s: string): string {
   return s.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1').replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * Internal rule annotations a methodology doc carries — "(T11)", "(C2)",
+ * "(B-25)", "(FD-33)", "(rule 16)", "(§24)" — are engineer-facing references
+ * to the repo's rulebook, not product copy. They are stripped from the
+ * card text; everything else in the sentence is kept verbatim.
+ */
+export function stripRuleAnnotations(text: string): string {
+  return text
+    .replace(/\s*\((?:[A-Z]{1,4}-?\d{1,4}|rule \d+|§\d+)\)/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 /** The text under the given h2 headings (paragraphs + list items), in order. */
 export function sectionText(blocks: MdBlock[], headings: readonly string[]): string | null {
   const parts: string[] = [];
@@ -56,8 +69,8 @@ export function sectionText(blocks: MdBlock[], headings: readonly string[]): str
       continue;
     }
     if (current === null) continue;
-    if (b.type === 'p') parts.push(plainText(b.text));
-    else if (b.type === 'ul') b.items.forEach(i => parts.push(plainText(i)));
+    if (b.type === 'p') parts.push(stripRuleAnnotations(plainText(b.text)));
+    else if (b.type === 'ul') b.items.forEach(i => parts.push(stripRuleAnnotations(plainText(i))));
   }
   return parts.length > 0 ? parts.join(' · ') : null;
 }
@@ -86,7 +99,10 @@ export function buildDebateCards(personas: DebatePersonaSource[], docs: DebateDo
       stance: `${p.philosophy}${p.formula ? ` Formula: ${p.formula}` : ''}`,
       stanceSource: 'persona record (philosophy + formula)',
       blindSpot: blind,
-      blindSpotSource: blind && doc ? `docs/methodology/${doc.slug}.md — ${BLIND_SPOT_HEADINGS.join(' / ')}` : null,
+      // Founder audit 2026-12-31: the repo file path leaked into the product
+      // UI ("docs/methodology/jhunjhunwala.md — …"). The citation names the
+      // document and its sections, not the repository layout.
+      blindSpotSource: blind && doc ? `${doc.title} — ${BLIND_SPOT_HEADINGS.join(' / ')}` : null,
     };
   }
   return out;

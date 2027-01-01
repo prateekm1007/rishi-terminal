@@ -1,0 +1,16 @@
+
+$ # GREEN — cards carry product copy, not repo internals
+$ npx vitest run test/debateArenaPolish.test.ts test/investors.route.test.ts
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+exit=0
+$ npx eslint lib/investors/debateCards.ts test/debateArenaPolish.test.ts
+exit=0
+$ npx tsc --noEmit
+exit=0
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+exit=0
+$ npm run lint:ratchet
+Ratchet holds. Reduce the count to lower the bar.
+exit=0

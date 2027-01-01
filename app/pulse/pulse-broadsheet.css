@@ -212,6 +212,20 @@ html[data-theme="saffron-dark"] .pulse-broadsheet .pb-pill.active { color: #0E16
 }
 .pulse-broadsheet details.pb-lenses summary::-webkit-details-marker { display: none; }
 .pulse-broadsheet .pb-lenses-grid { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--pb-hair); }
+/* the flat masthead (pulse-remove-legacy-board): the Newsreader wordmark and
+   the ONE freshness badge on a 2px hairline — no boxed header cards above
+   the tabs (the locked design: masthead → tabs → dateline → headline). */
+.pulse-broadsheet .pb-masthead {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  padding-bottom: 12px; border-bottom: 2px solid var(--pb-hair-strong);
+}
+.pulse-broadsheet .pb-wordmark {
+  font-family: var(--pb-serif); font-size: 26px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15;
+  margin: 0; color: var(--pb-ink);
+}
+.pulse-broadsheet .pb-wordmark span { color: var(--pb-accent-text); }
+/* the lens chooser sits inside the Overview's lenses drawer, beside the reads */
+.pulse-broadsheet .pb-lens-picker { margin-bottom: 12px; }
 
 @media (max-width: 1024px) {
   .pulse-broadsheet .pb-tape { grid-template-columns: repeat(3, minmax(0, 1fr)); }

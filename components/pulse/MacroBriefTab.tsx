@@ -129,7 +129,7 @@ export function MacroBriefTab({
           <span className="pb-tag pb-tag-cached">World Bank {annualYear} OK</span>
         )}
       </div>
-      <h2 className="pb-headline">{story.headline}</h2>
+      <h1 className="pb-headline">{story.headline}</h1>
       <p className="pb-deck">{story.deck}</p>
 
       <div className="pb-split-2 pb-rule-top">

@@ -91,18 +91,27 @@ test("Y4 null-not-zero holds in the SSR HTML of a bank page (positive + negative
 // browser's fetch), never the stranding loading text. Fail-first: the
 // pre-fix raw HTML contained the stranding marker (RED capture in
 // docs/evidence/round43/red-hyd-pins.txt).
+// pulse-remove-legacy-board (2027-01-01): the duplicate CURRENCY IMPACT tile
+// under Macro & Brief is gone; the contract now rides the FX shock panel the
+// Macro pane renders — its withheld line IS the honest no-JS state.
 test("HYD-PINS: /pulse first byte carries the honest FX state, never a stranding fetch promise", async ({ request }) => {
   const res = await request.get("/pulse?tab=macro");
   expect(res.status()).toBe(200);
-  const html = await res.text();
-  // positive control FIRST (B-18): the currency section itself is in the
-  // first byte (the macro pane carries it; Overview is the default tab) — the section's stable
-  // heading rides the RSC payload.
-  expect(html).toContain("CURRENCY IMPACT");
-  // the stranding loading promise must be gone from the raw HTML
+  const raw = await res.text();
+  // The rendered markup, not the flight payload: the RSC payload ships the
+  // whole locale dictionary, so a retired tile's label can still appear
+  // there as an unused message key. What a no-JS reader sees is the markup.
+  const html = raw.replace(/<script[\s\S]*?<\/script>/g, "");
+  // positive control FIRST (B-18): the FX shock panel is in the first byte
+  // (the macro pane carries it; Overview is the default tab).
+  expect(html).toContain("Interactive FX Impact");
+  // the stranding loading promise must be gone from the first byte
   expect(html).not.toContain("Fetching live currency rates");
-  // the honest no-JS state is present verbatim
-  expect(html).toContain("Live currency rates unavailable right now");
+  // the honest no-JS state is present verbatim (the shock panel withholds
+  // without an observed USD/INR spot — nothing is estimated)
+  expect(html).toContain("USD/INR spot not observed right now");
+  // the legacy duplicate tile is gone from the macro pane's markup
+  expect(html).not.toContain("CURRENCY IMPACT");
 });
 
 // Round 54 (founder order 2026-10-13): "Render 'No headlines yet' in the

@@ -142,7 +142,16 @@ describe("P1-7 — Pulse withheld-regime surfaces stay withheld", () => {
   it("consensus bar and prose hide when the regime is not established", () => {
     const src = read("app/pulse/page.tsx");
     expect(src).toContain("regimeNotEstablished");
-    expect(src).toContain("{!regimeNotEstablished && (");
+    // pulse-remove-legacy-board (2027-01-01): the regime banner — and with it
+    // the consensus bar and the council prose — left the page by the locked
+    // broadsheet design. There is no consensus surface left to withhold, so
+    // the pin flips to its ABSENCE (it must not come back, under a withheld
+    // regime or otherwise); the page still hands Macro & Brief the fact of
+    // whether the regime is established.
+    expect(src).not.toContain("{!regimeNotEstablished && (");
+    expect(src).not.toMatch(/consensus/i);
+    expect(src).not.toContain("regimeRead");
+    expect(src).toContain("regimeEstablished={!regimeNotEstablished}");
     // pulse-global-sectors (PR 2, 2027-01-01): the philosopher rotation-score
     // table left the merged Sectors tab by the locked mockup — there is no
     // score surface left to withhold, so the pin flips to its ABSENCE (the

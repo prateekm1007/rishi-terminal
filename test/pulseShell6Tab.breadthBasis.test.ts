@@ -135,7 +135,9 @@ describe("OverviewTab breadth basis disclosure (pulse-shell-6tab)", () => {
     // no breadth payload -> no freshness claim at all.
     expect(PAGE).toContain("if (!breadth) return null;");
     expect(PAGE).not.toContain("CACHED · Mood");
-    // Positive control: the badge is still rendered from the derived status.
-    expect(PAGE).toContain("${breadthStatus ?? 'UNAVAILABLE'} · Mood");
+    // Positive control: the badge is still rendered from the derived status
+    // (pulse-remove-legacy-board: the masthead's single badge carries the
+    // status alone — the mood reads in the Overview's breadth aside).
+    expect(PAGE).toContain("{breadthStatus ?? 'UNAVAILABLE'}");
   });
 });

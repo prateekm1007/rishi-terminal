@@ -87,9 +87,9 @@ export function EvidenceTab({ prices, wbMacro, yieldQuotes, nowMs, indicators, f
         <span className="pb-mono">Data Confidence &amp; Evidence Policy</span>
         <span className="pb-tag pb-tag-cached">Per-Metric Provenance</span>
       </div>
-      <h2 className="pb-headline">
+      <h1 className="pb-headline">
         Every figure owns its own freshness state — never borrowed from a neighbor.
-      </h2>
+      </h1>
       <p className="pb-deck">
         Replaces the empty card wall with a clear, customer-friendly contract explaining what is
         live, cached, stale, or withheld on this snapshot.

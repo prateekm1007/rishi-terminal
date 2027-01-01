@@ -1,0 +1,266 @@
+$ EVIDENCE_FIXTURES_ENABLED=1 RANKINGS_ENABLED=true SMOKE_BASE_URL=http://localhost:3000 node scripts/ci/withCleanServer.mjs --env EVIDENCE_FIXTURES_ENABLED=1 --env RANKINGS_ENABLED=true -- npx playwright test test/smoke/pulseV7Overview.spec.ts   (head 29250e89, 2027-01-01T17:09:46Z)
+[clean-server 2027-01-01T17:09:46.289Z] 1. port 3000: free
+[clean-server 2027-01-01T17:09:46.290Z] 2. no stale .next present
+[clean-server 2027-01-01T17:09:46.290Z] 3. building fresh (npm run build)
+[clean-server 2027-01-01T17:09:46.290Z]    build env: EVIDENCE_FIXTURES_ENABLED=1
+[clean-server 2027-01-01T17:09:46.290Z]    build env: RANKINGS_ENABLED=true
+
+> rishi-terminal@0.1.0 build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 147ms
+Attention: Next.js now collects completely anonymous telemetry regarding usage.
+This information is used to shape Next.js' roadmap and prioritize features.
+You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+https://nextjs.org/telemetry
+
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 13.3s
+  Running TypeScript ...
+  Finished TypeScript in 22.8s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/1022) ...
+[/api/news] fetch failed: Error: Dynamic server usage: Route /api/news couldn't be rendered statically because it used `request.url`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error
+    at <unknown> (app/api/news/route.ts:66:42)
+  64 | export async function GET(req: Request) {
+  65 |   try {
+> 66 |     const { searchParams } = new URL(req.url);
+     |                                          ^
+  67 |     const region = searchParams.get('region');
+  68 |
+  69 |     const rss = await aggregateLiveNews(region); {
+  description: "Route /api/news couldn't be rendered statically because it used `request.url`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error",
+  digest: 'DYNAMIC_SERVER_USAGE'
+}
+  Generating static pages using 1 worker (255/1022) 
+  Generating static pages using 1 worker (510/1022) 
+  Generating static pages using 1 worker (766/1022) 
+✓ Generating static pages using 1 worker (1022/1022) in 18.7s
+  Finalizing page optimization ...
+
+Route (app)                          Revalidate  Expire
+┌ ○ /                                        1m      1y
+├ ○ /_not-found
+├ ƒ /alerts
+├ ƒ /api/account/delete
+├ ƒ /api/account/export
+├ ƒ /api/admin/providers
+├ ƒ /api/alerts
+├ ƒ /api/alerts/evaluate
+├ ƒ /api/alerts/unsubscribe
+├ ƒ /api/auth/me
+├ ƒ /api/chat
+├ ƒ /api/chat/personas
+├ ƒ /api/commodity-detail/[symbol]
+├ ƒ /api/crypto/analytics
+├ ƒ /api/csp-report
+├ ƒ /api/fundamentals
+├ ƒ /api/fx/reference
+├ ƒ /api/gurus
+├ ƒ /api/health
+├ ƒ /api/history
+├ ƒ /api/history/breadth
+├ ƒ /api/ingest/financials
+├ ƒ /api/ingest/fundamentals
+├ ƒ /api/ingest/index-strip
+├ ƒ /api/ingest/licence-safe/status
+├ ƒ /api/ingest/observations
+├ ƒ /api/ingest/quotes-warm
+├ ƒ /api/ingest/snapshot
+├ ƒ /api/intelligence
+├ ƒ /api/macro/live
+├ ƒ /api/macro/worldbank
+├ ƒ /api/news
+├ ƒ /api/payment
+├ ƒ /api/payment/webhook
+├ ƒ /api/portfolio/import
+├ ƒ /api/portfolio/import/[id]
+├ ƒ /api/portfolio/summary
+├ ƒ /api/prices
+├ ƒ /api/prices/batch
+├ ƒ /api/probe/ai-loop
+├ ƒ /api/pulse/blocks
+├ ƒ /api/pulse/breadth
+├ ƒ /api/pulse/currency
+├ ƒ /api/rishis/[symbol]
+├ ƒ /api/runtime/status
+├ ƒ /api/screener/export
+├ ƒ /api/screener/query
+├ ƒ /api/screens
+├ ƒ /api/screens/[id]
+├ ƒ /api/search
+├ ƒ /api/stock-detail/[symbol]
+├ ƒ /api/stock/[symbol]
+├ ƒ /api/technical
+├ ƒ /api/v1/bars
+├ ƒ /api/version
+├ ○ /auth/callback
+├ ○ /auth/signin
+├ ○ /bonds
+├   /bonds/[symbol]
+│ ├ ● /bonds/IN6YS
+│ ├ ● /bonds/IN10YS
+│ ├ ● /bonds/IN15YS
+│ └ ● [+12 more paths]
+├ ○ /bonds/rishis
+├ ○ /bonds/screener
+├ ○ /chat
+├ ○ /commodities                             1m      1y
+├   /commodities/[symbol]
+│ ├ ● /commodities/GOLD                      1m      1y
+│ ├ ● /commodities/SILVER                    1m      1y
+│ ├ ● /commodities/PLATINUM                  1m      1y
+│ └ ● [+14 more paths]
+├ ○ /crypto
+├   /crypto/[symbol]
+│ ├ ● /crypto/BTC
+│ ├ ● /crypto/ETH
+│ ├ ● /crypto/BNB
+│ └ ● [+9 more paths]
+├ ○ /evidence-fixtures
+├ ○ /fno
+├ ○ /fno/backtester
+├ ○ /fno/options
+├ ○ /forex
+├   /forex/[pair]
+│ ├ ● /forex/EURUSD
+│ ├ ● /forex/GBPUSD
+│ ├ ● /forex/USDJPY
+│ └ ● [+7 more paths]
+├ ○ /forex/pairs
+├ ○ /forex/rishis
+├ ƒ /index/[symbol]
+├ ○ /investors
+├ ○ /lab
+├ ○ /manifest.webmanifest
+├ ○ /methodology                             1m      1y
+├   /methodology/[scorer]
+│ ├ ● /methodology/basant                    1h      1y
+│ ├ ● /methodology/buffett                   1h      1y
+│ ├ ● /methodology/damani                    1h      1y
+│ └ ● [+18 more paths]
+├ ○ /methodology/audit
+├ ○ /news
+├ ƒ /news/[id]
+├ ○ /offline
+├ ○ /pricing
+├ ○ /privacy
+├ ƒ /pulse
+├ ƒ /pulse/markets
+├ ƒ /rishis
+├ ○ /robots.txt
+├ ○ /sitemap.xml
+├   /stock/[symbol]
+│ ├ ● /stock/360ONE                          1m      1y
+│ ├ ● /stock/3MINDIA                         1m      1y
+│ ├ ● /stock/5PAISA                          1m      1y
+│ └ ● [+895 more paths]
+├ ƒ /stocks
+└ ○ /terms
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+
+[clean-server 2027-01-01T17:10:43.265Z] 4. starting exactly one server (npm run start, own process group)
+[clean-server 2027-01-01T17:10:43.268Z]    server pid=20453 (process group -20453)
+[clean-server 2027-01-01T17:10:43.269Z] 5. health-check http://127.0.0.1:3000/api/version
+[server] 
+> rishi-terminal@0.1.0 start
+> next start
+
+[server] ▲ Next.js 16.5.3
+[server] - Local:         http://localhost:3000
+[server] - Network:       http://21.0.11.249:3000
+[server] ✓ Ready in 125ms
+[server] ✓ Running next.config.ts took 43ms
+[clean-server 2027-01-01T17:10:44.130Z]    healthy: {"sha":"unknown","shaSource":"unknown","host":"unknown","now":"2027-01-01T17:10:44.114Z","node":"v24.24.0"}
+[clean-server 2027-01-01T17:10:44.130Z] 6. running: npx playwright test test/smoke/pulseV7Overview.spec.ts
+
+Running 8 tests using 1 worker
+
+(node:20510) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[server:err] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[server:err] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[server] [/api/prices/batch] 15/15 in 214ms (shared-cache equities: 0, direct: 15)
+[server:err] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[server:err] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[server] [/api/prices/batch] 15/15 in 4ms (shared-cache equities: 0, direct: 15)
+  ✓  1 test/smoke/pulseV7Overview.spec.ts:146:7 › [pulse-v7-overview-editorial] the curiosity rail, spotlight and calibration in a browser › three computed questions; opening one records Explored and jumps with the hand-off param (1.6s)
+[server:err] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[server:err] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[server] [/api/prices/batch] 15/15 in 0ms (shared-cache equities: 0, direct: 15)
+[server:err] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[server:err] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[server] [/api/prices/batch] 15/15 in 0ms (shared-cache equities: 0, direct: 15)
+  ✓  2 test/smoke/pulseV7Overview.spec.ts:166:7 › [pulse-v7-overview-editorial] the curiosity rail, spotlight and calibration in a browser › the spotlight pills dim the non-matching rows, state the count, and persist in &spot= (1.1s)
+[server:err] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[server:err] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[server] [/api/prices/batch] 15/15 in 0ms (shared-cache equities: 0, direct: 15)
+[server:err] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[server:err] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[server] [/api/prices/batch] 15/15 in 0ms (shared-cache equities: 0, direct: 15)
+  ✓  3 test/smoke/pulseV7Overview.spec.ts:201:7 › [pulse-v7-overview-editorial] the curiosity rail, spotlight and calibration in a browser › the calibration card derives its answers, persists picks, and resets (1.2s)
+[server:err] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[server:err] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[server] [/api/prices/batch] 15/15 in 1ms (shared-cache equities: 0, direct: 15)
+  ✘  4 test/smoke/pulseV7Overview.spec.ts:230:7 › [pulse-v7-overview-editorial] the curiosity rail, spotlight and calibration in a browser › the marginalia toggle, the causal chain and the copy status line respond to the reader (5.7s)
+(node:20626) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[server:err] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[server:err] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[server] [/api/prices/batch] 15/15 in 1ms (shared-cache equities: 0, direct: 15)
+  ✓  5 test/smoke/pulseV7Overview.spec.ts:284:9 › [pulse-v7-overview-editorial] axe WCAG 2.2 AA + screenshots (light/dark × 1440/390) › axe + screenshot: Overview emerald-light @ 1440px (default, spotlight, calibration answered, marginalia open) (6.0s)
+[server:err] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[server:err] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[server] [/api/prices/batch] 15/15 in 1ms (shared-cache equities: 0, direct: 15)
+  ✓  6 test/smoke/pulseV7Overview.spec.ts:284:9 › [pulse-v7-overview-editorial] axe WCAG 2.2 AA + screenshots (light/dark × 1440/390) › axe + screenshot: Overview emerald-light @ 390px (default, spotlight, calibration answered, marginalia open) (5.7s)
+[server:err] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[server:err] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[server] [/api/prices/batch] 15/15 in 0ms (shared-cache equities: 0, direct: 15)
+  ✓  7 test/smoke/pulseV7Overview.spec.ts:284:9 › [pulse-v7-overview-editorial] axe WCAG 2.2 AA + screenshots (light/dark × 1440/390) › axe + screenshot: Overview emerald-dark @ 1440px (default, spotlight, calibration answered, marginalia open) (5.6s)
+[server:err] [quoteCache] batch peek failed: Missing Supabase URL or service-role key environment variables
+[server:err] [rateLimit] exception (failing open): Missing Supabase URL or service-role key environment variables
+[server] [/api/prices/batch] 15/15 in 1ms (shared-cache equities: 0, direct: 15)
+  ✓  8 test/smoke/pulseV7Overview.spec.ts:284:9 › [pulse-v7-overview-editorial] axe WCAG 2.2 AA + screenshots (light/dark × 1440/390) › axe + screenshot: Overview emerald-dark @ 390px (default, spotlight, calibration answered, marginalia open) (5.5s)
+
+
+  1) test/smoke/pulseV7Overview.spec.ts:230:7 › [pulse-v7-overview-editorial] the curiosity rail, spotlight and calibration in a browser › the marginalia toggle, the causal chain and the copy status line respond to the reader 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('#marg-breadth')
+    Expected: visible
+    Received: hidden
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeVisible" locator('#marg-breadth') with timeout 5000ms
+      - waiting for locator('#marg-breadth')
+        14 × locator resolved to <p id="marg-breadth" class="pb-marg-note">An index can close green on a handful of mega-cap…</p>
+           - unexpected value "hidden"
+
+
+      239 |     await toggle.click();
+      240 |     await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    > 241 |     await expect(page.locator("#marg-breadth")).toBeVisible();
+          |                                                 ^
+      242 |     await expect(page.locator("#marg-breadth")).toContainText("1.72");
+      243 |
+      244 |     await expect(page.locator("#causalNodes .pb-causal-node")).toHaveCount(4);
+        at /home/z/work/pulse-v7-tables/test/smoke/pulseV7Overview.spec.ts:241:49
+
+    Error Context: test-results/smoke-pulseV7Overview--pul-2723e--line-respond-to-the-reader/error-context.md
+
+  1 failed
+    test/smoke/pulseV7Overview.spec.ts:230:7 › [pulse-v7-overview-editorial] the curiosity rail, spotlight and calibration in a browser › the marginalia toggle, the causal chain and the copy status line respond to the reader 
+  7 passed (34.1s)
+[clean-server 2027-01-01T17:11:19.283Z] 6. wrapped command exited 1
+[clean-server 2027-01-01T17:11:19.287Z] 7. teardown: server stopped cleanly
+EXIT CODE: 1

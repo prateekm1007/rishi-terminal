@@ -719,6 +719,42 @@ describe("pulse-v7 tables — the Evidence freshness explorer (render, URL defau
   });
 });
 
+// ── 9b. The marginalia reveal survives the merged Overview styles ──────────
+//
+// Integration defect (PR #768 merged with #766): both stylesheets style the
+// mockup's shared marginalia classes, but #766's Overview reveals its note by
+// REMOVING the `hidden` attribute while this token's stylesheet hid every
+// `.pb-marg-note` with `display: none` unless it carried an `.open` class the
+// Overview never adds — so the Overview's toggle updated aria-expanded and the
+// note stayed hidden (Playwright smoke, pulseV7Overview.spec.ts). One reveal
+// mechanism for the shared class on /pulse: the `hidden` attribute.
+describe("pulse-v7 tables — the marginalia reveal survives the merged Overview styles", () => {
+  const css = read("app/pulse/pulse-v7-tables.css");
+
+  it("this stylesheet never hides a .pb-marg-note that is not [hidden] — the Overview reveals by removing `hidden`", () => {
+    const overview = read("components/pulse/OverviewTab.tsx");
+    // the premise of the defect, pinned so the guard cannot drift: the Overview's note uses the hidden attribute
+    expect(overview).toMatch(/className="pb-marg-note"[^>]*hidden=\{/);
+    // every `display` this stylesheet declares for the note must sit under a [hidden] selector
+    const noteBlocks = css.match(/[^{}]*\.pb-marg-note[^{]*\{[^}]*\}/g) ?? [];
+    expect(noteBlocks.length, "the stylesheet must still style the note").toBeGreaterThan(0);
+    for (const block of noteBlocks) {
+      const selector = block.slice(0, block.indexOf("{"));
+      if (/display\s*:/.test(block)) {
+        expect(selector, `display on a non-hidden note: ${selector.trim()}`).toMatch(/\[hidden\]/);
+      }
+    }
+    expect(css).toMatch(/\.pb-marg-note\[hidden\]\s*\{\s*display:\s*none;/);
+    expect(css).not.toMatch(/\.pb-marg-note\.open/);
+  });
+
+  it("the Global marginalia uses the same reveal as the Overview — the hidden attribute, not an .open class", () => {
+    expect(GLOBAL_TAB).toMatch(/className="pb-marg-note"[^>]*hidden=\{!margOpen\}/);
+    expect(GLOBAL_TAB).not.toContain('" open"');
+    // the rendered form is pinned in test/pulseV7Tables.url.test.ts (the note sits on the &sub=crypto sub-view)
+  });
+});
+
 // ── 10. Shared contract — no persisted state in render, no exemplar figures ─
 
 describe("pulse-v7 tables — shared DOM contract and exemplar absence", () => {

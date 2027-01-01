@@ -11,9 +11,14 @@
  * existing `--pb-*` tokens of pulse-broadsheet.css (paper, ink, hair,
  * accent, up/down) and is scoped to `.pulse-broadsheet` — the dark palette
  * follows the same tokens, so nothing here re-declares a colour. Class names
- * are new (pb-seg-*, pb-search-*, pb-range-*, pb-pin-btn, pb-marg-*, pb-svg-*)
- * so no rule in pulse-broadsheet.css is fought or overridden; the one shared
- * name is `.pin-btn`, the v7 DOM contract's own class.
+ * are new (pb-seg-*, pb-search-*, pb-range-*, pb-svg-*) so no rule in
+ * pulse-broadsheet.css is fought or overridden. Two names are shared on
+ * purpose: `.pin-btn`, the v7 DOM contract's own class, and the mockup's
+ * marginalia classes (`.pb-marg-toggle` / `.pb-marg-note`), which the
+ * Overview's stylesheet (pulse-v7-overview.css) styles as well. For those
+ * the page keeps ONE reveal mechanism — a note is hidden through the
+ * `hidden` attribute and shown by removing it — so neither stylesheet can
+ * keep the other's note hidden (the #768 + #766 integration defect).
  *
  * Loaded by each upgraded tab component (the layout is not this token's file).
  */
@@ -126,11 +131,12 @@
 .pulse-broadsheet .pb-marg-toggle:hover,
 .pulse-broadsheet .pb-marg-toggle[aria-expanded="true"] { border-color: var(--pb-accent); background: var(--pb-accent-soft); }
 .pulse-broadsheet .pb-marg-note {
-  display: none; margin: 7px 0 0; padding: 8px 11px;
+  margin: 7px 0 0; padding: 8px 11px;
   background: var(--pb-paper-alt); border-left: 2px solid var(--pb-accent);
   font-family: var(--pb-serif); font-style: italic; font-size: 14px; line-height: 1.45; color: var(--pb-ink-2);
 }
-.pulse-broadsheet .pb-marg-note.open { display: block; }
+/* the shared reveal mechanism: hidden by attribute, never by a class of our own */
+.pulse-broadsheet .pb-marg-note[hidden] { display: none; }
 
 /* ── the FX scenario pills row and the sub-nav links ──────────────────────── */
 .pulse-broadsheet .pb-fx-pills { margin: 4px 0 8px; }

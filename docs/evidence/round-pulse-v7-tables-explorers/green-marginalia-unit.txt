@@ -1,0 +1,4 @@
+$ npx vitest run test/pulseV7Tables.test.ts test/pulseV7Tables.url.test.ts   (post-fix working tree on 29250e89)
+ Test Files  2 passed (2)
+      Tests  70 passed (70)
+EXIT CODE: 0

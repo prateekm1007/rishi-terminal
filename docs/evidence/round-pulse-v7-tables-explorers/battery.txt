@@ -97,3 +97,37 @@ $ npm run check:branch   (after the fix commit; 7 commits audited)
 branch-check: WARNING: branch base is 4 commit(s) behind origin/main — rebase before reporting (Tier-1 checklist, v2)
 branch-check: PASS (fix/pulse-v7-tables-explorers) — 1 token(s) [pulse-v7-tables-explorers], 7 commit(s) audited against 2705eb9e6545
 EXIT CODE: 0
+
+==================================================================
+# Battery for the marginalia reveal fix — working tree on 29250e89 (source identical to the pushed fix head) — 2027-01-01T17:20:58Z
+
+$ npx vitest run   (full suite on the merged tree; raw tail)
+Test Files  450 passed (450)
+Tests  4996 passed (4996)
+EXIT CODE: 0
+
+$ npx tsc --noEmit
+EXIT CODE: 0
+
+$ npm run lint:ratchet
+ESLint ratchet: 0 errors, 198 warnings (total 198)
+Baseline: 217
+Count (198) is below the baseline (217).
+Lock it in explicitly with: npm run lint:ratchet -- --update-baseline
+EXIT CODE: 0
+
+$ npm run validate:encoding
+✅ Encoding validation passed — no mojibake detected
+EXIT CODE: 0
+
+$ npx tsx scripts/provenanceAudit.ts
+  docs/PROVENANCE.md written
+EXIT CODE: 0
+git diff --stat docs/PROVENANCE.md: (empty = no drift)
+
+$ CI-style reproduction (scripts/ci/withCleanServer.mjs, EVIDENCE_FIXTURES_ENABLED=1 RANKINGS_ENABLED=true): red-marginalia.txt (pre-fix: 1 failed / 7 passed, exit 1) -> green-marginalia.txt (post-fix, Overview spec + this token's spec: 42 passed, exit 0)
+
+$ npm run check:branch   (after the fix commit; 9 commits audited against b2eaad74)
+branch-check: WARNING: branch base is 5 commit(s) behind origin/main — rebase before reporting (Tier-1 checklist, v2)
+branch-check: PASS (fix/pulse-v7-tables-explorers) — 1 token(s) [pulse-v7-tables-explorers], 9 commit(s) audited against b2eaad740368
+EXIT CODE: 0

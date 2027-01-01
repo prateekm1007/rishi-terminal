@@ -146,6 +146,14 @@ describe("pulse-v7 tables — Global: the crypto and forex rows are inspectable 
     expect(crypto).toMatch(/<button type="button" class="pin-btn" data-pin="BTC" aria-label="Pin BTC to My Brief">\+<\/button>/);
     expect(crypto).toContain('id="marg-cvol"');
   });
+
+  it("the crypto marginalia note renders hidden by attribute (the Overview's reveal mechanism), not by an .open class", async () => {
+    const GlobalTab = (await import("@/components/pulse/GlobalTab")).GlobalTab;
+    mockQuery = "tab=global&sub=crypto";
+    const html = renderToStaticMarkup(createElement(GlobalTab, { prices: QUOTES }));
+    expect(html).toMatch(/<p class="pb-marg-note" id="marg-cvol" hidden="" style="font-size:12px">/);
+    expect(html).toMatch(/<button type="button" class="pb-marg-toggle" data-marg="marg-cvol" aria-expanded="false" aria-controls="marg-cvol"/);
+  });
 });
 
 describe("pulse-v7 tables — Evidence: &ev= filters the explorer on the server render", () => {

@@ -708,7 +708,8 @@ export function GlobalTab({ prices }: { prices: Readonly<Record<string, PulseQuo
                   ?
                 </button>
               </p>
-              <p className={`pb-marg-note${margOpen ? " open" : ""}`} id="marg-cvol" style={{ fontSize: 12 }}>
+              {/* the same reveal as the Overview's marginalia: the hidden attribute */}
+              <p className="pb-marg-note" id="marg-cvol" hidden={!margOpen} style={{ fontSize: 12 }}>
                 Why it matters: the global 24h volume covers the whole crypto market — stablecoins and thousands of
                 altcoins included. Keep it separate from the tracked-asset figure in this cell so a total is never
                 overstated.

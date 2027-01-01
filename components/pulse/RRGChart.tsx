@@ -5,14 +5,31 @@
  * SIMULATED proxy built from observed NSE sector-index values — and
  * says so in the badge and the limitation line. The honest unavailable
  * state renders when no sector can be placed.
+ *
+ * Label placement (token: pulse-overview-changes, 2027-01-01): labels come
+ * from the ONE deterministic layout (rrgLabelLayout) — the old renderer's
+ * fixed index-alternating offset put the Pharma label on the LAGGING
+ * annotation and let near-origin labels overlap. A sector whose label
+ * cannot be placed legibly keeps its dot and is listed in the legend
+ * fallback below the board (its readings stay on the dot's title).
  */
 import { Badge, Hint, Tile } from "@/components/v81/Bento";
-import { buildRrgBoard, RRG_LIMITATION, rrgQuadrantLabel, type RrgInput } from "@/lib/pulse/rrg";
+import {
+  buildRrgBoard,
+  RRG_ANNOTATIONS,
+  RRG_LIMITATION,
+  RRG_VIEWBOX,
+  rrgLabelLayout,
+  rrgQuadrantLabel,
+  type RrgInput,
+} from "@/lib/pulse/rrg";
 
 const QUADRANT_COLOR = { improving: "var(--info-cyan)", leading: "var(--accent)", lagging: "var(--neg-fg)", weakening: "var(--warn-fg)" } as const;
 
 export function RRGChart({ input, generatedAt }: { input: RrgInput; generatedAt?: string | null }) {
   const board = buildRrgBoard(input);
+  const layout = board ? rrgLabelLayout(board) : [];
+  const unlabelled = layout.filter((p) => p.label === null);
   return (
     <Tile>
       <div className="row" style={{ marginBottom: 8 }}>
@@ -32,32 +49,35 @@ export function RRGChart({ input, generatedAt }: { input: RrgInput; generatedAt?
         </Hint>
       ) : (
         <>
-          <svg viewBox="0 0 360 210" className="sb-svg" style={{ maxHeight: 260 }} role="img" aria-label={`Simulated four-quadrant sector rotation board with ${board.points.length} sectors`}>
+          <svg viewBox={`0 0 ${RRG_VIEWBOX.w} ${RRG_VIEWBOX.h}`} className="sb-svg" style={{ maxHeight: 260 }} role="img" aria-label={`Simulated four-quadrant sector rotation board with ${board.points.length} sectors`}>
             <rect x="24" y="12" width="156" height="90" fill="var(--info-bg)" stroke="var(--border-subtle)" />
             <rect x="180" y="12" width="156" height="90" fill="var(--accent-bg)" stroke="var(--border-subtle)" />
             <rect x="24" y="102" width="156" height="90" fill="var(--neg-bg)" stroke="var(--border-subtle)" />
             <rect x="180" y="102" width="156" height="90" fill="var(--warn-bg)" stroke="var(--border-subtle)" />
-            <text x="34" y="28" fill="var(--info-cyan)" fontSize="10" fontWeight="700">IMPROVING</text>
-            <text x="326" y="28" fill="var(--accent)" fontSize="10" fontWeight="700" textAnchor="end">LEADING</text>
-            <text x="34" y="182" fill="var(--neg-fg)" fontSize="10" fontWeight="700">LAGGING</text>
-            <text x="326" y="182" fill="var(--warn-fg)" fontSize="10" fontWeight="700" textAnchor="end">WEAKENING</text>
-            {board.points.map((p, i) => {
-              const x = 180 + (p.rs / board.extent.x) * 156;
-              const y = 107 - (p.momentum / board.extent.y) * 95;
-              // alternate label side so neighbouring names do not overlap
-              const right = x < 270;
-              return (
-                <g key={p.sector}>
-                  <circle cx={x} cy={y} r="6" fill={QUADRANT_COLOR[p.quadrant]} stroke="var(--bg-surface)" strokeWidth="2">
-                    <title>{`${p.sector}: ${rrgQuadrantLabel(p.quadrant)} · rs ${p.rs.toFixed(2)} pts · momentum ${p.momentum.toFixed(2)} pts`}</title>
-                  </circle>
-                  <text x={right ? x + 10 : x - 10} y={y + 4 + (i % 2 === 0 ? 0 : 10)} textAnchor={right ? "start" : "end"} fontSize="9.5" fontWeight="700" fill="var(--text-secondary)">
+            {RRG_ANNOTATIONS.map((a) => (
+              <text key={a.text} x={a.x} y={a.y} fill={QUADRANT_COLOR[a.text.toLowerCase() as keyof typeof QUADRANT_COLOR]} fontSize="10" fontWeight="700" textAnchor={a.anchor}>
+                {a.text}
+              </text>
+            ))}
+            {layout.map((p) => (
+              <g key={p.sector}>
+                <circle cx={p.px} cy={p.py} r="6" fill={QUADRANT_COLOR[p.quadrant]} stroke="var(--bg-surface)" strokeWidth="2">
+                  <title>{`${p.sector}: ${rrgQuadrantLabel(p.quadrant)} · rs ${p.rs.toFixed(2)} pts · momentum ${p.momentum.toFixed(2)} pts`}</title>
+                </circle>
+                {p.label && (
+                  <text x={p.label.x} y={p.label.y} textAnchor={p.label.anchor} fontSize="9.5" fontWeight="700" fill="var(--text-secondary)">
                     {p.sector}
                   </text>
-                </g>
-              );
-            })}
+                )}
+              </g>
+            ))}
           </svg>
+          {unlabelled.length > 0 && (
+            <div className="ks" data-rrg-legend style={{ marginTop: 8, fontSize: 11 }}>
+              Labels withheld where they would sit on the annotations or a neighbour — hover the dot for the reading:{" "}
+              {unlabelled.map((p) => `${p.sector} (${rrgQuadrantLabel(p.quadrant)})`).join(" · ")}.
+            </div>
+          )}
           <div className="ks" style={{ marginTop: 8, fontSize: 11 }}>{RRG_LIMITATION}</div>
         </>
       )}

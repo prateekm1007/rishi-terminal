@@ -32,6 +32,7 @@ import { ScrollRegion } from '../../components/pulse/ScrollRegion';
 import { YieldCurveChart } from '../../components/pulse/YieldCurveChart';
 import { FxShockSlider } from '../../components/pulse/FxShockSlider';
 import { lensTakeaway, type LensContext } from '../../lib/pulse/lens';
+import { observedChangePct } from '../../lib/pulse/overviewChange';
 import { LENS_LABEL, parseLensKey, type LensKey } from '../../lib/economistLens';
 import { pctOrDash } from '../../lib/storybook/facts';
 import { buildYieldCurve, type QuoteLike } from '../../lib/pulse/yieldCurve';
@@ -101,13 +102,16 @@ function safeNum(x: any): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+// P0 (live audit 2027-01-01, token pulse-overview-changes): ONE extraction
+// for every %-change read on this page — the wire's percent channels
+// (canonical changePercent24h first; `change` IS a percent on this wire
+// per lib/quotePath.ts). The old local body divided that percent by the
+// price level — NIFTY's 0.92% on 25,309.9 printed as "0.00%" while the
+// shell ticker showed the move (the B-41 absolute/percent aliasing
+// class). Arithmetic consumers keep the 0-for-missing semantics; display
+// consumers read observedChangePct's null directly (see pctStr).
 function getPct(x: any): number {
-  if (!x) return 0;
-  if (typeof x.changePercent === 'number') return x.changePercent;
-  if (typeof x.percentChange === 'number') return x.percentChange;
-  if (typeof x.pChange === 'number') return x.pChange;
-  if (typeof x.change === 'number' && typeof x.price === 'number' && x.price !== 0) return (x.change / x.price) * 100;
-  return 0;
+  return observedChangePct(x) ?? 0;
 }
 
 function clamp(n: number, lo: number, hi: number) {
@@ -493,13 +497,16 @@ export default function MarketPulsePage() {
   };
   const pctStr = (k: string) => {
     const q = live(k);
-    const p = getPct(q);
     // v8.1: no usable price observation → no change claim (rule 16: null is
-    // not 0). getPct answers 0 for a missing quote, so gate on the price.
+    // not 0).
     if (safeNum(q?.price ?? q?.last ?? q?.regularMarketPrice) === null) return '';
-    // a price without a disclosed change is not a 0% day (getPct answers 0 then)
-    const disclosed = [q?.changePercent, q?.percentChange, q?.pChange, q?.change, q?.changePercent24h].some((v) => safeNum(v) !== null);
-    if (!disclosed || !Number.isFinite(p)) return '';
+    // P0 (2027-01-01): the observed change comes from the ONE extraction —
+    // the same canonical changePercent24h channel the shell ticker reads,
+    // so one wire prints one percent on both surfaces. A price with no
+    // disclosed change is not a 0% day: the helper answers null and the
+    // tile renders '—'.
+    const p = observedChangePct(q);
+    if (p === null || !Number.isFinite(p)) return '';
     const r = Math.round(p * 100) / 100;
     // never print "-0.00%" (the prototype's KPI mismatch defect)
     return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toFixed(2) + '%';

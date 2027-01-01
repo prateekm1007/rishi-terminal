@@ -1,0 +1,39 @@
+# Battery — token pulse-overview-changes (2027-01-01, worktree /home/z/work/pulse-overview)
+
+## 1. npx vitest run (full suite)
+     Test Files  423 passed (423)
+          Tests  4586 passed (4586)
+    FULL_SUITE_EXIT=0
+
+## 2. npx tsc --noEmit
+    (no output — clean) TSC_EXIT=0
+
+## 3. npm run lint:ratchet
+    ESLint ratchet: 0 errors, 216 warnings (total 216)
+    Baseline: 217
+    Count (216) is below the baseline (217).
+    RATCHET_EXIT=0
+
+## 4. npm run validate:encoding
+    ✅ Encoding validation passed — no mojibake detected
+    ENC_EXIT=0
+
+## 5. npx tsx scripts/provenanceAudit.ts
+    provenanceAudit (P0-05): 38 pages
+    seed: 6 · sourced: 14 · static-editorial: 0 · none: 18
+    docs/PROVENANCE.md written (no drift: git diff docs/PROVENANCE.md empty)
+    PROV_EXIT=0
+
+## 6. npm run check:branch
+# default range (merge-base with origin/main) — the stacked-PR artifact:
+    branch-check: WARNING: branch base is 11 commit(s) behind origin/main — rebase before reporting (Tier-1 checklist, v2)
+    branch-check: FAIL (fix/pulse-overview-changes)
+      ✗ multiple task tokens in one branch: pulse-overview-changes, pulse-breadth-face — one item, one PR, one branch (C7)
+      ✗ branch 'fix/pulse-overview-changes' does not carry commit token 'pulse-breadth-face' (normalized 'pulsebreadthface' not found in 'fixpulseoverviewchanges') — B-25: assert the branch name before committing
+    DEFAULT_EXIT=1
+# the stacked base range (this PR's own commits only):
+    branch-check: PASS (fix/pulse-overview-changes) — 1 token(s) [pulse-overview-changes], 1 commit(s) audited against 867e39e3d947
+    STACKED_EXIT=0
+# Note: the FAIL is the documented stacked-PR case — the audited range
+# includes the parent PR #742's pulse-breadth-face commits by construction;
+# it clears after #742 merges and this branch rebases onto origin/main.

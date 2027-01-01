@@ -52,6 +52,14 @@ vi.mock("@/lib/services/supabaseAdmin", () => ({
           table === "licence_safe_observations"
             ? { data: ROWS[sym] ?? [], error: null }
             : { data: null, error: { message: "inert" } },
+        // The 2026-12-29 write-through lane: /api/prices writes genuine
+        // non-equity observations into the shared quote cache. This suite
+        // routes real fetches through the route, so the double used to
+        // lack `upsert` and the write-through logged (and swallowed)
+        // ".upsert is not a function" on every run — the root cause was
+        // the INCOMPLETE double, not the production path. The double now
+        // accepts and records the write (never an error).
+        upsert: async () => ({ error: null }),
       };
       return chain;
     },

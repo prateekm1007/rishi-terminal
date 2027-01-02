@@ -388,4 +388,48 @@ test.describe("commodities unified v8 shell — command palette", () => {
     await gotoReady(page, "/commodities");
     await expect(page.locator(".ut-back")).toBeVisible();
   });
+  test("focus placed on the Jump button before hydration survives the bar's move into its fixed layer", async ({ page }) => {
+    await acknowledgeDisclaimer(page);
+    await routeUniverse(page);
+    // Focus the SERVER-RENDERED button exactly once, the moment it exists —
+    // before React hydrates and moves the bar into its fixed portal layer.
+    await page.addInitScript(() => {
+      const observer = new MutationObserver(() => {
+        const button = document.getElementById("btnOpenCmd");
+        if (!button) return;
+        observer.disconnect();
+        button.focus();
+      });
+      // An init script can run before <html> is parsed: start when the
+      // document element exists (never a bare observe(null)).
+      const start = () => observer.observe(document.documentElement, { childList: true, subtree: true });
+      if (document.documentElement) start();
+      else document.addEventListener("readystatechange", start, { once: true });
+    });
+    await gotoReady(page, "/commodities");
+    await expect(page.locator(".cu-topbar.is-fixed")).toBeVisible({ timeout: 20_000 }); // the move has happened
+    await page.waitForTimeout(500);
+    await expect(page.locator("#btnOpenCmd")).toBeFocused();
+  });
+  test("focus placed on a ribbon chip before hydration survives the ribbon's move into its fixed layer", async ({ page }) => {
+    await acknowledgeDisclaimer(page);
+    await routeUniverse(page);
+    await page.addInitScript(() => {
+      const observer = new MutationObserver(() => {
+        const chip = document.querySelector<HTMLElement>('.cu-ribbon [data-select-id="GOLD"]');
+        if (!chip) return;
+        observer.disconnect();
+        chip.focus();
+      });
+      // An init script can run before <html> is parsed: start when the
+      // document element exists (never a bare observe(null)).
+      const start = () => observer.observe(document.documentElement, { childList: true, subtree: true });
+      if (document.documentElement) start();
+      else document.addEventListener("readystatechange", start, { once: true });
+    });
+    await gotoReady(page, "/commodities");
+    await expect(page.locator(".cu-ribbon.is-fixed")).toBeVisible({ timeout: 20_000 }); // the move has happened
+    await page.waitForTimeout(500);
+    await expect(page.locator('.cu-ribbon [data-select-id="GOLD"]')).toBeFocused();
+  });
 });

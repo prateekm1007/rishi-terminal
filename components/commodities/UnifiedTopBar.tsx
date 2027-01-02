@@ -22,7 +22,7 @@
 // other desk inherits it. The command palette itself lives in
 // ./CommandPalette; this bar only opens and closes it and restores focus to
 // the opener on a dismissal.
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -30,6 +30,7 @@ import { useLanguage } from "@/lib/language";
 import { dossierHref, dossierSwitchRow, OVERVIEW_PATH, parseCommoditiesRoute, SCREENER_PATH } from "@/lib/commodities/shellNav";
 import { useCommodityUniverse } from "./UniverseProvider";
 import { CommandPalette } from "./CommandPalette";
+import { captureFocusKey, restoreFocusKey, type FocusKey } from "./focusPreservingMove";
 
 /** The palette trigger's DOM id — the one fixed id this bar owns. */
 export const OPEN_CMD_ID = "btnOpenCmd";
@@ -40,6 +41,8 @@ export function UnifiedTopBar() {
   const { rows } = useCommodityUniverse();
   const barRef = useRef<HTMLElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  /** The control focused inside the bar just before it moved (see focusPreservingMove). */
+  const moveFocusRef = useRef<FocusKey | null>(null);
   const dialogId = useId();
   const [mounted, setMounted] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -47,11 +50,19 @@ export function UnifiedTopBar() {
   const [openSeq, setOpenSeq] = useState(0);
 
   // In-flow → fixed after hydration (deferred off the effect body so no
-  // state is set synchronously inside an effect).
+  // state is set synchronously inside an effect). The move re-creates the
+  // bar's DOM, so the focused control's key is captured first and restored
+  // once the fixed layer is in the document.
   useEffect(() => {
-    const id = setTimeout(() => setMounted(true), 0);
+    const id = setTimeout(() => {
+      moveFocusRef.current = captureFocusKey(barRef.current);
+      setMounted(true);
+    }, 0);
     return () => clearTimeout(id);
   }, []);
+  useLayoutEffect(() => {
+    if (mounted) restoreFocusKey(barRef.current, moveFocusRef.current);
+  }, [mounted]);
 
   // The bar's height is MEASURED (it wraps on narrow viewports and its text
   // is translated), so the fixed layer and its slot always line up and the

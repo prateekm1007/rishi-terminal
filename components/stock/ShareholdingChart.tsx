@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { formatBps, promoterQoq } from "@/lib/stocksUnified/insights";
 
 interface Props {
   symbol: string;
@@ -74,6 +75,9 @@ export function ShareholdingChart({ symbol, refreshMs = 3_600_000 }: Props) {
   }, [symbol, refreshMs]);
 
   const latest = history.length > 0 ? history[history.length - 1] : null;
+  // stocks-unified-v9: promoter holding change between the two most recent
+  // reported quarters, in basis points. Null (not 0) when there is no pair.
+  const promoterQoqDelta = promoterQoq(history);
 
   if (!symbol) return null;
 
@@ -160,8 +164,22 @@ export function ShareholdingChart({ symbol, refreshMs = 3_600_000 }: Props) {
 
           {history.length > 1 && (
             <div style={{ padding: "12px 14px", background: "rgba(255,255,255,0.02)", borderRadius: 10, border: `1px solid ${COLORS.border}` }}>
-              <div style={{ fontSize: 9, color: COLORS.textMuted, marginBottom: 8, letterSpacing: 1 }}>
-                PROMOTER HOLDING TREND
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, marginBottom: 8, flexWrap: "wrap" }}>
+                <div style={{ fontSize: 9, color: COLORS.textMuted, letterSpacing: 1 }}>
+                  PROMOTER HOLDING TREND
+                </div>
+                {promoterQoqDelta && (
+                  <div
+                    data-su-promoter-qoq={promoterQoqDelta.bps}
+                    style={{ fontSize: 11, fontFamily: "monospace", fontWeight: 700, color: COLORS.textPrimary }}
+                  >
+                    <span style={{ color: COLORS.textMuted, fontWeight: 500 }}>Promoter QoQ </span>
+                    <span style={{ color: promoterQoqDelta.bps > 0 ? "var(--accent-green)" : promoterQoqDelta.bps < 0 ? "var(--neg-fg)" : COLORS.textMuted }}>
+                      {formatBps(promoterQoqDelta.bps)}
+                    </span>
+                    <span style={{ color: COLORS.textMuted, fontWeight: 500 }}> ({promoterQoqDelta.from} → {promoterQoqDelta.to})</span>
+                  </div>
+                )}
               </div>
               <div style={{ display: "flex", alignItems: "end", gap: 6, height: 48 }}>
                 {history.slice(-8).map((h, i) => {

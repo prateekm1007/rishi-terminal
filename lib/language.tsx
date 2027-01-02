@@ -5,6 +5,22 @@ import { pickShell, type Messages } from './languageShell';
 
 type Locale = 'en' | 'hi' | 'bn' | 'mr' | 'te' | 'ta' | 'pseudo';
 
+function readStoredLocale(): string | null {
+  try {
+    return window.localStorage.getItem('rishi_locale');
+  } catch {
+    return null; // storage blocked — keep the default locale
+  }
+}
+
+function writeStoredLocale(next: Locale): void {
+  try {
+    window.localStorage.setItem('rishi_locale', next);
+  } catch {
+    // storage blocked — the choice lives for this page only
+  }
+}
+
 export type { Messages };
 
 interface LanguageContextType {
@@ -96,16 +112,11 @@ export function LanguageProvider({
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    // A blocked localStorage (private browsing / sandboxed iframe) must not
-    // take the root provider down with it — the locale simply stays default.
-    let saved: Locale | null = null;
-    if (typeof window !== 'undefined') {
-      try {
-        saved = localStorage.getItem('rishi_locale') as Locale | null;
-      } catch {
-        saved = null;
-      }
-    }
+    // #780 made this read storage-safe first (a blocked localStorage must not
+    // take the root provider down — the locale stays default); stocks-unified-v9
+    // keeps that and guards the WRITE the same way below, so a blocked storage
+    // never aborts app boot and the choice simply lives for this page only.
+    const saved = (typeof window !== 'undefined' ? readStoredLocale() : null) as Locale | null;
     if (saved && ['en', 'hi', 'bn', 'mr', 'te', 'ta', 'pseudo'].includes(saved)) {
       setLocaleState(saved);
     }
@@ -147,7 +158,7 @@ export function LanguageProvider({
   const setLocale = (next: Locale) => {
     setLocaleState(next);
     if (typeof window !== 'undefined') {
-      localStorage.setItem('rishi_locale', next);
+      writeStoredLocale(next);
     }
   };
 

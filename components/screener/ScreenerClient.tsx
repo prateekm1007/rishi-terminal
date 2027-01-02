@@ -17,6 +17,7 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
+import type { ScreenerMedians } from "@/lib/stocksUnified/types";
 import type { ScreenerPickerRow } from '@/lib/transport/slimWire';
 import type { StatPillCounts } from '@/app/stocks/page';
 import { StockTable, type StockTableQuery } from '@/components/screener/StockTable';
@@ -71,9 +72,13 @@ interface Props {
   sectors: string[];
   /** The validated server query (URL state) + pagination position. */
   query: StocksPageQuery;
+  /** stocks-unified-v9 §3.4: filtered-set medians (server-computed) for the table footer. */
+  filteredMedians?: ScreenerMedians;
+  /** registry symbol → canonical instrument_id (v9 compare column). */
+  instrumentIds?: Readonly<Record<string, string>>;
 }
 
-export function ScreenerClient({ rows, totalCount, universeCount, pillCounts, pillNote, sectors, query }: Props) {
+export function ScreenerClient({ rows, totalCount, universeCount, pillCounts, pillNote, sectors, query, filteredMedians, instrumentIds }: Props) {
   const { t } = useLanguage();
   const router = useRouter();
   // X3-05: custom-expression results (server-evaluated). Null = the
@@ -321,6 +326,8 @@ export function ScreenerClient({ rows, totalCount, universeCount, pillCounts, pi
           query={tableQuery}
           onQueryChange={handleTableQueryChange}
           onOpenIntelligence={setIntelligenceSubject}
+          filteredMedians={queryRows ? undefined : filteredMedians}
+          instrumentIds={instrumentIds}
         />
         {/* W1 pagination: moved from the server page into this client so
             ONE nav serves both modes (server slice links preserve the

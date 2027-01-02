@@ -43,6 +43,10 @@ const EXEMPTED_SURFACES: Record<string, string> = {
     "server component; the banner renders in its client child components/lab/LabContent.tsx (above all five tabs)",
   "app/stock/[symbol]/page.tsx":
     "server component; the banner renders in its client child components/stock/StockPageClient.tsx (covers hero, QVPS, metrics, verdicts, graph)",
+  "components/stocksUnified/DossierChrome.tsx":
+    "stocks-unified-v9: server-rendered stepper and hero identity inside /stock/[symbol], whose banner renders in components/stock/StockPageClient.tsx; it prints the registry's symbol order, the ISIN and the canonical instrument_id — no seed-derived number",
+  "components/stocksUnified/KeyNumbersRail.tsx":
+    "stocks-unified-v2: server component inside /stock/[symbol], whose banner renders in components/stock/StockPageClient.tsx; the rail additionally labels its own metrics row 'illustrative seed' whenever the resolved record is not sourced",
   "components/screener/StockTable.tsx":
     "rendered inside ScreenerClient, which shows the banner directly above the table",
   "components/screener/ScreenerQueryBar.tsx":

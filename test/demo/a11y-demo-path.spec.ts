@@ -73,8 +73,8 @@ test.describe("ENG-4 — axe on the demo-path states", () => {
   test("axe: Rishi Wisdom section — the honest no-verdict record (the demo's dissent stop)", async ({ page }) => {
     await page.goto("/stock/RELIANCE", { waitUntil: "load", timeout: 45_000 });
     const main = page.locator("main");
-    // v8.8 §05: the section tabs are gone — the page's anchor navigation scrolls to the Rishi Wisdom section.
-    await page.getByRole("navigation", { name: "Stock detail sections" }).getByRole("link", { name: /Rishi Wisdom/ }).click({ timeout: 20_000 });
+    // stocks-unified-v9 (founder order 2027-01-02): the dossier is nine tabs; open the Rishi Wisdom tab (was: the v8.8 anchor link).
+    await page.getByRole("tab", { name: /Rishi Wisdom/ }).click({ timeout: 20_000 });
     // the demo lands on the honest record (P0-1); scan THAT state
     await expect(main.getByText(/NO VERDICT — ILLUSTRATIVE SEED DATA/i).first()).toBeVisible({ timeout: 15_000 });
     assertClean("/stock/RELIANCE", "Rishi Wisdom section", (await scan(page)).violations);

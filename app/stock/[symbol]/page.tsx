@@ -28,7 +28,8 @@ import { EvidenceSection } from '@/components/stock/detail/EvidenceSection'; // 
 import { stockQuoteFace } from '@/components/stock/detail/quoteFace';
 import { ChatSection } from '@/components/stock/detail/ChatSection'; // v8.8 §05 D: the server-rendered Research Chat section (section 7)
 import { InsufficientDataRecord } from '../../../components/stock/InsufficientDataRecord';
-import { LedgerVerdictCard } from '../../../components/stock/LedgerVerdictCard'; // AUDIT 2026-12-27: the page shows the verdict the ledger counted
+import { LedgerVerdictCard } from '../../../components/stock/LedgerVerdictCard';
+import { NoVerdictRecord } from '../../../components/stock/NoVerdictRecord'; // AUDIT 2026-12-27: the page shows the verdict the ledger counted
 import { verdictsAllowed } from '@/lib/dataQuality';
 import { priceScoresPublic } from '@/lib/licensing'; // P0-8: the exchange-data license state
 import { readVerdictForSymbol } from '@/lib/verdicts/store'; // AUDIT 2026-12-27: the permanent record, per symbol
@@ -41,7 +42,15 @@ import { StorybookIsland } from '@/components/storybook/StorybookIsland';
 import { ProDetails } from '@/components/storybook/ProDetails';
 import { StockDetailWorkspaceLazy } from '@/components/stockDetail/StockDetailWorkspaceLazy'; // v88 chart-first workspace (be61079d); lazy for the bundle ratchet
 import { identityFieldsFor } from '@/lib/registry/equityIdentityTable'; // v88eqid2: canonical identity through the ONE owner
-import { AnchorNav } from '@/components/stock/detail/AnchorNav'; // v8.8 §05 D: scroll-aware navigation across the page's sections
+// stocks-unified-v2 (founder order 2027-01-02: spec §4 + prototype "Full
+// 9-Tab Dossier"): the v8.8 single-scroll anchor strip becomes a 9-tab bar
+// with URL state. Section bodies and ids are unchanged — they are now panels.
+import { SuDossierShell, SuVisitGate } from '@/components/stocksUnified/SuDossierShell';
+import { DossierTabStrip } from '@/components/stocksUnified/DossierTabStrip';
+import { KeyNumbersRail } from '@/components/stocksUnified/KeyNumbersRail';
+import { SuIslandLazy } from '@/components/stocksUnified/SuDossierLazy';
+import { DossierIdentity, DossierStepper } from '@/components/stocksUnified/DossierChrome';
+import { yahooTickerFromSymbol } from '@/lib/registry/yahooTicker'; // declared chart mapping for the rail (verified bars come from the bundle)
 
 /** P0 (Round 52): the ISR generation clock. Reads the time once per
  *  regeneration — the same server-render pattern marketState() served
@@ -339,6 +348,9 @@ export default async function StockPage({ params }: StockPageProps) {
   // v88eqid2: ONE owner of the identity fields (identityFieldsFor) — the same
   // mapping the stock-detail bundle uses, so page and bundle can never disagree.
   const identity = identityFieldsFor(key);
+  // The dossier's canonical key: the identity table's instrument_id (never a
+  // bare ticker), so every bundle/snippet/journal request is instrument-scoped.
+  const dossierInstrumentId = identity?.instrumentId ?? `${stock.exchange}:${key}`;
   const workspaceIdentity = identity
     ? {
         instrumentId: identity.instrumentId,
@@ -353,18 +365,39 @@ export default async function StockPage({ params }: StockPageProps) {
 
   return (
     <NamespaceProvider ns={{ stock: stockNs, chart, kg, rishiGrid, storybook, replay }}>
-      {/* v8.8 §05: ONE chart-first workspace leads the page — the v88
-          StockDetailWorkspace fed by the symbol bundle (/api/stock-detail), as
-          section "Chart". The single-scroll research sections follow
-          (StockPageClient — no tab workflow), then the Storybook v4 shell as the
-          last section ("Story"); the legacy pro modules stay mounted below
-          inside the OPEN "Pro details" disclosure (data-storybook-pro-details)
-          — nothing is deleted or hidden. */}
-      <AnchorNav />
-      <section id="sd-sec-chart" className="sd-chart-host" aria-label="Chart">
+      {/* stocks-unified v2/v9: the same nine sections, now as TABS. ONE
+          chart-first workspace leads (section "Chart"); the research sections
+          follow as panels 2–8 and the Storybook shell + decision journal as
+          panel 9. Every panel's server-rendered body stays in the first byte
+          (hidden by CSS until its tab is active); client-only chart islands
+          mount on first visit (SuVisitGate). The legacy pro modules stay
+          mounted below inside the OPEN "Pro details" disclosure
+          (data-storybook-pro-details). Nothing is deleted. */}
+      <SuDossierShell key={key}>
+      {/* stocks-unified-v9: the honest NO-VERDICT record is PAGE-level and
+          server-rendered — visible on every tab, never hidden inside the Wisdom
+          panel (the smoke and demo-path specs pin it on load). Rendered only
+          when no verdict is allowed; it costs no client JS. */}
+      {!verdictsAllowed(consensus.dataQuality) && (
+        <div className="content-wrapper" style={{ padding: '0 24px' }} data-su-no-verdict>
+          <NoVerdictRecord />
+        </div>
+      )}
+      <DossierStepper symbol={key} />
+      <DossierTabStrip />
+      <div className="su-grid">
+      <div className="su-main">
+      <section id="sd-sec-chart" className="sd-chart-host su-panel" data-su-panel="chart" aria-label="Chart">
         <StockDetailWorkspaceLazy key={key} symbol={key} companyName={stock.name} sector={stock.sector} identity={workspaceIdentity} />
+        {/* v9 tab 1: timeframe lenses, the 52-week thermometer and the rule-based signal gauge. */}
+        <SuIslandLazy kind="pulse" instrumentId={dossierInstrumentId} />
+        <SuIslandLazy kind="replay" instrumentId={dossierInstrumentId} />
+        <SuIslandLazy kind="story" instrumentId={dossierInstrumentId} />
       </section>
       <StockPageClient
+        instrumentId={dossierInstrumentId}
+        rangeBox={<SuIslandLazy kind="range" instrumentId={dossierInstrumentId} />}
+        heroMeta={<DossierIdentity instrumentId={dossierInstrumentId} />}
         stock={stock}
         consensus={sanitized}
         detail={stockDetail}
@@ -379,13 +412,16 @@ export default async function StockPage({ params }: StockPageProps) {
         evidenceSection={<EvidenceSection dataQuality={consensus.dataQuality} allowed={verdictsAllowed(consensus.dataQuality)} quoteSource={quoteFace.source} quoteStatus={quoteFace.status} />}
         chatSection={<ChatSection symbol={stock.symbol} name={stock.name} />}
       />
-      <section id="sd-sec-story" className="sd-section" aria-label="Story">
+      <section id="sd-sec-story" className="sd-section su-panel" data-su-panel="story" aria-label="Story">
+      <SuVisitGate tab="story">
       <StorybookIsland asset="stocks" symbol={key} name={stock.name} sector={stock.sector} aliases={[stock.name]}
         verdict={{ score: sanitized.consensus, allowed: verdictsAllowed(consensus.dataQuality), scoresCount: sanitized.scoresCount, hasLedgerVerdict: showLedgerVerdict }}
         peerSymbols={peerSymbols}
         radarAxes={radarAxes}
         initialPrices={initialPeerPrices[key] ? { [key]: { price: initialPeerPrices[key].price, change: initialPeerPrices[key].change ?? null, changePercent24h: initialPeerPrices[key].changePercent24h ?? null, changeAbs: initialPeerPrices[key].changeAbs ?? null, volume24h: initialPeerPrices[key].volume24h ?? null, lastUpdated: initialPeerPrices[key].lastUpdated ?? null, status: initialPeerPrices[key].status ?? null, source: initialPeerPrices[key].source ?? null } } : null}
       />
+      </SuVisitGate>
+      <SuIslandLazy kind="journal" instrumentId={dossierInstrumentId} symbol={key} />
       </section>
       <ProDetails>
       {/* AUDIT 2026-12-27: the ledger's own record for this symbol, shown
@@ -394,6 +430,17 @@ export default async function StockPage({ params }: StockPageProps) {
       {/* P0-1: the council is verdict content — suppressed on seed data. */}
       {verdictsAllowed(consensus.dataQuality) && <RishiCouncil council={council} />}
       </ProDetails>
+      </div>
+      <KeyNumbersRail
+        symbol={key}
+        price={initialPeerPrices[key]?.price ?? null}
+        quoteSource={initialPeerPrices[key]?.source ?? null}
+        resolved={resolved}
+        hasChartMapping={yahooTickerFromSymbol(key) !== ""}
+        peerCount={new Set(peerSymbols).size + 1}
+      />
+      </div>
+      </SuDossierShell>
     </NamespaceProvider>
   );
 }

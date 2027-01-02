@@ -10,6 +10,7 @@ import { verdictsAllowed } from "@/lib/dataQuality";
 import { IntelligenceBadge } from "@/components/screener/IntelligenceBadge";
 import { StatusBadge } from "@/components/StatusBadge";
 import { sourceDisplayName } from "@/lib/pricePresentation";
+import type { ScreenerMedians } from "@/lib/stocksUnified/types";
 
 export interface StockTableQuery {
   q: string;
@@ -24,6 +25,10 @@ interface Props {
   query: StockTableQuery;
   onQueryChange: (patch: Partial<StockTableQuery>) => void;
   onOpenIntelligence?: (symbol: string) => void;
+  /** stocks-unified-v9 §3.4: medians over the whole filtered set (server-computed), with each column's coverage. */
+  filteredMedians?: ScreenerMedians;
+  /** registry symbol → canonical instrument_id (v9 compare: the canonical ID column). */
+  instrumentIds?: Readonly<Record<string, string>>;
 }
 
 type QuoteFilter = "all" | "seeded" | "live";
@@ -41,7 +46,7 @@ const controlStyle: CSSProperties = {
   colorScheme: "light",
 };
 
-export function StockTable({ stocks, sectors, query, onQueryChange, onOpenIntelligence }: Props) {
+export function StockTable({ stocks, sectors, query, onQueryChange, onOpenIntelligence, filteredMedians, instrumentIds }: Props) {
   const [searchText, setSearchText] = useState(query.q);
   const [syncedQ, setSyncedQ] = useState(query.q);
   const [quoteFilter, setQuoteFilter] = useState<QuoteFilter>("all");
@@ -128,6 +133,7 @@ export function StockTable({ stocks, sectors, query, onQueryChange, onOpenIntell
         <table className="stocks-screener-table">
           <thead>
             <tr>
+              <th className="su-cb" scope="col"><span className="su-sr-only">Compare</span></th>
               <th>
                 <button type="button" onClick={() => handleSort("symbol")} aria-label="Sort by symbol">
                   Symbol
@@ -157,6 +163,19 @@ export function StockTable({ stocks, sectors, query, onQueryChange, onOpenIntell
                     : "unavailable";
               return (
                 <tr key={stock.symbol}>
+                  {/* stocks-unified-v9 §3.4: compare picker. The cell stops propagation so ticking never opens a drawer. */}
+                  <td className="cb-cell" onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      aria-label={`Compare ${stock.symbol}`}
+                      data-cmp-symbol={stock.symbol}
+                      data-cmp-name={stock.name}
+                      data-cmp-sector={stock.sector}
+                      data-cmp-pe={stock.pe ?? ""}
+                      data-cmp-roe={stock.roe ?? ""}
+                      data-cmp-id={instrumentIds?.[stock.symbol] ?? ""}
+                    />
+                  </td>
                   <td data-label="Symbol">
                     {/* WCAG 2.2 AA target-size (axe gate): the symbol link
                         beside the 28px intelligence badge must itself meet
@@ -238,6 +257,23 @@ export function StockTable({ stocks, sectors, query, onQueryChange, onOpenIntell
               );
             })}
           </tbody>
+          {filteredMedians && (
+            <tfoot className="su-tfoot">
+              <tr data-su-medians data-su-rows={filteredMedians.rows}>
+                <td className="cb-cell" />
+                <td>
+                  Median · {filteredMedians.rows.toLocaleString("en-IN")} matching rows
+                  {filteredMedians.observed.price < filteredMedians.rows ? ` (price over ${filteredMedians.observed.price.toLocaleString("en-IN")} with an observation)` : ""}
+                </td>
+                <td className="su-num">{filteredMedians.price !== null ? "₹" + filteredMedians.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"}</td>
+                <td className="su-num">{filteredMedians.pe !== null ? filteredMedians.pe.toFixed(1) + "x" : "—"}</td>
+                <td>—</td>
+                <td className="su-num">{filteredMedians.roe !== null ? filteredMedians.roe.toFixed(1) + "%" : "—"}</td>
+                <td />
+                <td />
+              </tr>
+            </tfoot>
+          )}
         </table>
       </div>
 

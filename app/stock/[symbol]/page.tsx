@@ -28,7 +28,8 @@ import { EvidenceSection } from '@/components/stock/detail/EvidenceSection'; // 
 import { stockQuoteFace } from '@/components/stock/detail/quoteFace';
 import { ChatSection } from '@/components/stock/detail/ChatSection'; // v8.8 §05 D: the server-rendered Research Chat section (section 7)
 import { InsufficientDataRecord } from '../../../components/stock/InsufficientDataRecord';
-import { LedgerVerdictCard } from '../../../components/stock/LedgerVerdictCard'; // AUDIT 2026-12-27: the page shows the verdict the ledger counted
+import { LedgerVerdictCard } from '../../../components/stock/LedgerVerdictCard';
+import { NoVerdictRecord } from '../../../components/stock/NoVerdictRecord'; // AUDIT 2026-12-27: the page shows the verdict the ledger counted
 import { verdictsAllowed } from '@/lib/dataQuality';
 import { priceScoresPublic } from '@/lib/licensing'; // P0-8: the exchange-data license state
 import { readVerdictForSymbol } from '@/lib/verdicts/store'; // AUDIT 2026-12-27: the permanent record, per symbol
@@ -48,6 +49,7 @@ import { SuDossierShell, SuVisitGate } from '@/components/stocksUnified/SuDossie
 import { DossierTabStrip } from '@/components/stocksUnified/DossierTabStrip';
 import { KeyNumbersRail } from '@/components/stocksUnified/KeyNumbersRail';
 import { SuIslandLazy } from '@/components/stocksUnified/SuDossierLazy';
+import { DossierIdentity, DossierStepper } from '@/components/stocksUnified/DossierChrome';
 import { yahooTickerFromSymbol } from '@/lib/registry/yahooTicker'; // declared chart mapping for the rail (verified bars come from the bundle)
 
 /** P0 (Round 52): the ISR generation clock. Reads the time once per
@@ -363,7 +365,7 @@ export default async function StockPage({ params }: StockPageProps) {
 
   return (
     <NamespaceProvider ns={{ stock: stockNs, chart, kg, rishiGrid, storybook, replay }}>
-      {/* stocks-unified-v2: the same nine sections, now as TABS. ONE
+      {/* stocks-unified v2/v9: the same nine sections, now as TABS. ONE
           chart-first workspace leads (section "Chart"); the research sections
           follow as panels 2–8 and the Storybook shell + decision journal as
           panel 9. Every panel's server-rendered body stays in the first byte
@@ -372,17 +374,30 @@ export default async function StockPage({ params }: StockPageProps) {
           mounted below inside the OPEN "Pro details" disclosure
           (data-storybook-pro-details). Nothing is deleted. */}
       <SuDossierShell key={key}>
+      {/* stocks-unified-v9: the honest NO-VERDICT record is PAGE-level and
+          server-rendered — visible on every tab, never hidden inside the Wisdom
+          panel (the smoke and demo-path specs pin it on load). Rendered only
+          when no verdict is allowed; it costs no client JS. */}
+      {!verdictsAllowed(consensus.dataQuality) && (
+        <div className="content-wrapper" style={{ padding: '0 24px' }} data-su-no-verdict>
+          <NoVerdictRecord />
+        </div>
+      )}
+      <DossierStepper symbol={key} />
       <DossierTabStrip />
       <div className="su-grid">
       <div className="su-main">
       <section id="sd-sec-chart" className="sd-chart-host su-panel" data-su-panel="chart" aria-label="Chart">
         <StockDetailWorkspaceLazy key={key} symbol={key} companyName={stock.name} sector={stock.sector} identity={workspaceIdentity} />
+        {/* v9 tab 1: timeframe lenses, the 52-week thermometer and the rule-based signal gauge. */}
+        <SuIslandLazy kind="pulse" instrumentId={dossierInstrumentId} />
         <SuIslandLazy kind="replay" instrumentId={dossierInstrumentId} />
         <SuIslandLazy kind="story" instrumentId={dossierInstrumentId} />
       </section>
       <StockPageClient
         instrumentId={dossierInstrumentId}
         rangeBox={<SuIslandLazy kind="range" instrumentId={dossierInstrumentId} />}
+        heroMeta={<DossierIdentity instrumentId={dossierInstrumentId} />}
         stock={stock}
         consensus={sanitized}
         detail={stockDetail}

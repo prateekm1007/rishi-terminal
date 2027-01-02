@@ -17,9 +17,11 @@ import { dossierTabs, tabFromSearch, type DossierTabKey } from "@/lib/stocksUnif
 function syncDom(root: HTMLElement, active: DossierTabKey): void {
   root.dataset.suActive = active;
   root.dataset.suVisited = [...dossierTabs.getState().visited].join(",");
+  // aria-selected is valid on role=tab only — the rail's "Ask a Rishi" link also carries
+  // data-su-tab (so one click switches tabs) and must not receive it (axe aria-allowed-attr).
   root.querySelectorAll<HTMLElement>("[data-su-tab]").forEach((a) => {
     const on = a.dataset.suTab === active;
-    a.setAttribute("aria-selected", on ? "true" : "false");
+    if (a.getAttribute("role") === "tab") a.setAttribute("aria-selected", on ? "true" : "false");
     a.classList.toggle("active", on);
   });
 }

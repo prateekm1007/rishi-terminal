@@ -61,6 +61,9 @@ export function QuarterlyChart({ symbol, refreshMs = 3_600_000 }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<"loading" | "unavailable" | "live">("loading");
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  // stocks-unified-v9 (spec §3, Financials): the same eight quarters as a
+  // chart or as a table. The switch only exists when there are rows to show.
+  const [view, setView] = useState<"chart" | "table">("chart");
 
   const fetchData = useCallback(async () => {
     if (!symbol) return;
@@ -138,13 +141,51 @@ export function QuarterlyChart({ symbol, refreshMs = 3_600_000 }: Props) {
             {symbol} · Last 8 Quarters
           </div>
         </div>
-        <div style={{
-          fontSize: 9, fontWeight: 700, letterSpacing: 1,
-          padding: "3px 10px", borderRadius: 20,
-          background: badge.bg, color: badge.fg,
-          border: `1px solid ${badge.border}`,
-        }}>
-          {badge.text}
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          {/* Chart ↔ Table (spec §3) — only offered when there are rows to show */}
+          {data.length > 0 && (
+            <div
+              role="group"
+              aria-label="Quarterly results view"
+              data-su-fin-view={view}
+              style={{ display: "flex", border: `1px solid ${COLORS.border}`, borderRadius: 8, overflow: "hidden" }}
+            >
+              {(["chart", "table"] as const).map((v) => {
+                const on = view === v;
+                return (
+                  <button
+                    key={v}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setView(v)}
+                    style={{
+                      minHeight: 24,
+                      padding: "4px 12px",
+                      fontSize: 10,
+                      fontWeight: 700,
+                      letterSpacing: 1,
+                      textTransform: "uppercase",
+                      fontFamily: "monospace",
+                      cursor: "pointer",
+                      border: "none",
+                      background: on ? "var(--accent-bg)" : "transparent",
+                      color: on ? "var(--accent)" : COLORS.textMuted,
+                    }}
+                  >
+                    {v}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <div style={{
+            fontSize: 9, fontWeight: 700, letterSpacing: 1,
+            padding: "3px 10px", borderRadius: 20,
+            background: badge.bg, color: badge.fg,
+            border: `1px solid ${badge.border}`,
+          }}>
+            {badge.text}
+          </div>
         </div>
       </div>
 
@@ -158,109 +199,145 @@ export function QuarterlyChart({ symbol, refreshMs = 3_600_000 }: Props) {
       {/* Bar Graph */}
       {data.length > 0 && (
         <>
-          {/* Legend */}
-          <div style={{ display: "flex", gap: 24, marginBottom: 14, fontSize: 10, color: COLORS.textMuted, letterSpacing: 0.5 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <span style={{ width: 10, height: 10, borderRadius: 2, background: COLORS.revenue }} />
-              Revenue
+          {/* Legend — chart view only */}
+          {view === "chart" && (
+            <div style={{ display: "flex", gap: 24, marginBottom: 14, fontSize: 10, color: COLORS.textMuted, letterSpacing: 0.5 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <span style={{ width: 10, height: 10, borderRadius: 2, background: COLORS.revenue }} />
+                Revenue
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <span style={{ width: 10, height: 10, borderRadius: 2, background: COLORS.profit }} />
+                Net Profit
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <span style={{ width: 10, height: 2, borderRadius: 1, background: COLORS.opmLine }} />
+                OPM %
+              </div>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <span style={{ width: 10, height: 10, borderRadius: 2, background: COLORS.profit }} />
-              Net Profit
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <span style={{ width: 10, height: 2, borderRadius: 1, background: COLORS.opmLine }} />
-              OPM %
-            </div>
-          </div>
+          )}
 
-          {/* Chart area */}
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: `repeat(${data.length}, minmax(50px, 1fr))`,
-            gap: 8,
-            alignItems: "end",
-            height: 220,
-            padding: "16px 4px 4px 4px",
-            border: `1px solid ${COLORS.border}`,
-            borderRadius: 12,
-            background: "rgba(0,0,0,0.15)",
-            position: "relative",
-          }}>
-            {/* OPM reference line at 50% */}
-            <div style={{ position: "absolute", left: 0, right: 0, top: "50%", height: 1, background: "rgba(245,158,11,0.2)", pointerEvents: "none" }} />
+          {/* Chart area — the Table view shows the same rows as a table instead */}
+          {view === "chart" && (
+            <div style={{
+              display: "grid",
+              gridTemplateColumns: `repeat(${data.length}, minmax(50px, 1fr))`,
+              gap: 8,
+              alignItems: "end",
+              height: 220,
+              padding: "16px 4px 4px 4px",
+              border: `1px solid ${COLORS.border}`,
+              borderRadius: 12,
+              background: "rgba(0,0,0,0.15)",
+              position: "relative",
+            }}>
+              {/* OPM reference line at 50% */}
+              <div style={{ position: "absolute", left: 0, right: 0, top: "50%", height: 1, background: "rgba(245,158,11,0.2)", pointerEvents: "none" }} />
 
-            {data.map((q, idx) => {
-              const isHovered = hoveredIdx === idx;
-              const revH = Math.max(8, (Math.abs(q.revenue) / maxRev) * 160);
-              const npH  = Math.max(4, (Math.abs(q.netProfit) / maxNp) * 120);
+              {data.map((q, idx) => {
+                const isHovered = hoveredIdx === idx;
+                const revH = Math.max(8, (Math.abs(q.revenue) / maxRev) * 160);
+                const npH  = Math.max(4, (Math.abs(q.netProfit) / maxNp) * 120);
 
-              return (
-                <div
-                  key={q.period}
-                  onMouseEnter={() => setHoveredIdx(idx)}
-                  onMouseLeave={() => setHoveredIdx(null)}
-                  style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", cursor: "default", position: "relative" }}
-                >
-                  {/* Tooltip */}
-                  {isHovered && (
+                return (
+                  <div
+                    key={q.period}
+                    onMouseEnter={() => setHoveredIdx(idx)}
+                    onMouseLeave={() => setHoveredIdx(null)}
+                    style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", cursor: "default", position: "relative" }}
+                  >
+                    {/* Tooltip */}
+                    {isHovered && (
+                      <div style={{
+                        position: "absolute", bottom: "100%", left: "50%", transform: "translateX(-50%)",
+                        background: "rgba(15,23,42,0.95)", border: "1px solid rgba(212,175,55,0.3)", borderRadius: 8,
+                        padding: "8px 12px", fontSize: 10, whiteSpace: "nowrap", zIndex: 10,
+                        boxShadow: "0 8px 24px rgba(0,0,0,0.5)", marginBottom: 8,
+                      }}>
+                        <div style={{ fontWeight: 700, color: COLORS.textAccent, marginBottom: 4 }}>{q.period}</div>
+                        <div style={{ color: COLORS.revenue }}>Rev: {q.revenue.toLocaleString("en-IN")}</div>
+                        <div style={{ color: COLORS.profit }}>NP: {q.netProfit.toLocaleString("en-IN")}</div>
+                        <div style={{ color: COLORS.opmLine, marginTop: 2 }}>OPM: {Number(q.opm ?? 0).toFixed(1)}%</div>
+                      </div>
+                    )}
+
+                    {/* Bars */}
+                    <div style={{ display: "flex", gap: 4, justifyContent: "center", alignItems: "flex-end" }}>
+                      {/* Revenue bar */}
+                      <div title={`Revenue: ${q.revenue}`} style={{
+                        width: 16, height: revH,
+                        background: isHovered
+                          ? `linear-gradient(180deg, ${COLORS.revenue} 0%, rgba(212,175,55,0.5) 100%)`
+                          : `linear-gradient(180deg, ${COLORS.revenue} 0%, rgba(212,175,55,0.35) 100%)`,
+                        borderRadius: "4px 4px 0 0",
+                        transition: "all 0.3s cubic-bezier(0.4,0,0.2,1)",
+                        boxShadow: isHovered ? `0 0 12px ${COLORS.revenueGlow}` : "none",
+                      }} />
+                      {/* Profit bar */}
+                      <div title={`Net Profit: ${q.netProfit}`} style={{
+                        width: 16, height: npH,
+                        background: isHovered
+                          ? `linear-gradient(180deg, ${COLORS.profit} 0%, rgba(34,197,94,0.4) 100%)`
+                          : `linear-gradient(180deg, ${COLORS.profit} 0%, rgba(34,197,94,0.25) 100%)`,
+                        borderRadius: "4px 4px 0 0",
+                        transition: "all 0.3s cubic-bezier(0.4,0,0.2,1)",
+                        boxShadow: isHovered ? `0 0 12px ${COLORS.profitGlow}` : "none",
+                      }} />
+                    </div>
+
+                    {/* OPM dot */}
                     <div style={{
-                      position: "absolute", bottom: "100%", left: "50%", transform: "translateX(-50%)",
-                      background: "rgba(15,23,42,0.95)", border: "1px solid rgba(212,175,55,0.3)", borderRadius: 8,
-                      padding: "8px 12px", fontSize: 10, whiteSpace: "nowrap", zIndex: 10,
-                      boxShadow: "0 8px 24px rgba(0,0,0,0.5)", marginBottom: 8,
-                    }}>
-                      <div style={{ fontWeight: 700, color: COLORS.textAccent, marginBottom: 4 }}>{q.period}</div>
-                      <div style={{ color: COLORS.revenue }}>Rev: {q.revenue.toLocaleString("en-IN")}</div>
-                      <div style={{ color: COLORS.profit }}>NP: {q.netProfit.toLocaleString("en-IN")}</div>
-                      <div style={{ color: COLORS.opmLine, marginTop: 2 }}>OPM: {Number(q.opm ?? 0).toFixed(1)}%</div>
-                    </div>
-                  )}
-
-                  {/* Bars */}
-                  <div style={{ display: "flex", gap: 4, justifyContent: "center", alignItems: "flex-end" }}>
-                    {/* Revenue bar */}
-                    <div title={`Revenue: ${q.revenue}`} style={{
-                      width: 16, height: revH,
-                      background: isHovered
-                        ? `linear-gradient(180deg, ${COLORS.revenue} 0%, rgba(212,175,55,0.5) 100%)`
-                        : `linear-gradient(180deg, ${COLORS.revenue} 0%, rgba(212,175,55,0.35) 100%)`,
-                      borderRadius: "4px 4px 0 0",
-                      transition: "all 0.3s cubic-bezier(0.4,0,0.2,1)",
-                      boxShadow: isHovered ? `0 0 12px ${COLORS.revenueGlow}` : "none",
+                      width: 6, height: 6, borderRadius: "50%",
+                      background: COLORS.opmLine,
+                      margin: "6px auto 0",
+                      opacity: isHovered ? 1 : 0.6,
+                      transition: "opacity 0.3s",
                     }} />
-                    {/* Profit bar */}
-                    <div title={`Net Profit: ${q.netProfit}`} style={{
-                      width: 16, height: npH,
-                      background: isHovered
-                        ? `linear-gradient(180deg, ${COLORS.profit} 0%, rgba(34,197,94,0.4) 100%)`
-                        : `linear-gradient(180deg, ${COLORS.profit} 0%, rgba(34,197,94,0.25) 100%)`,
-                      borderRadius: "4px 4px 0 0",
-                      transition: "all 0.3s cubic-bezier(0.4,0,0.2,1)",
-                      boxShadow: isHovered ? `0 0 12px ${COLORS.profitGlow}` : "none",
-                    }} />
-                  </div>
 
-                  {/* OPM dot */}
-                  <div style={{
-                    width: 6, height: 6, borderRadius: "50%",
-                    background: COLORS.opmLine,
-                    margin: "6px auto 0",
-                    opacity: isHovered ? 1 : 0.6,
-                    transition: "opacity 0.3s",
-                  }} />
-
-                  {/* Label */}
-                  <div style={{ textAlign: "center", marginTop: 6, fontSize: 9, color: COLORS.textMuted, lineHeight: 1.3, letterSpacing: 0.3 }}>
-                    <div style={{ fontFamily: "monospace", fontWeight: isHovered ? 700 : 500, color: isHovered ? COLORS.textPrimary : COLORS.textMuted, fontSize: 10, transition: "color 0.3s" }}>
-                      {fmtCompact(q.netProfit)}
+                    {/* Label */}
+                    <div style={{ textAlign: "center", marginTop: 6, fontSize: 9, color: COLORS.textMuted, lineHeight: 1.3, letterSpacing: 0.3 }}>
+                      <div style={{ fontFamily: "monospace", fontWeight: isHovered ? 700 : 500, color: isHovered ? COLORS.textPrimary : COLORS.textMuted, fontSize: 10, transition: "color 0.3s" }}>
+                        {fmtCompact(q.netProfit)}
+                      </div>
+                      <div>{fmtPeriod(q.period)}</div>
                     </div>
-                    <div>{fmtPeriod(q.period)}</div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Table view — the same rows, newest quarter first, numbers as reported */}
+          {view === "table" && (
+            <table data-su-fin-table="ready" style={{ width: "100%", borderCollapse: "collapse", fontSize: 11, fontFamily: "monospace" }}>
+              <caption className="su-sr-only">
+                Quarterly results for {symbol}: revenue, net profit and operating margin for the last {data.length} quarters
+              </caption>
+              <thead>
+                <tr>
+                  {["Quarter", "Revenue", "Net Profit", "OPM %"].map((h) => (
+                    <th
+                      key={h}
+                      scope="col"
+                      style={{ padding: "8px 10px", textAlign: "right", fontSize: 10, fontWeight: 700, letterSpacing: 1, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }}
+                    >
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {[...data].reverse().map((q) => (
+                  <tr key={q.period} data-su-fin-row={q.period}>
+                    <th scope="row" style={{ padding: "8px 10px", textAlign: "left", fontWeight: 600, color: COLORS.textPrimary }}>{q.period}</th>
+                    <td style={{ padding: "8px 10px", textAlign: "right", color: COLORS.textPrimary }}>{q.revenue.toLocaleString("en-IN")}</td>
+                    <td style={{ padding: "8px 10px", textAlign: "right", color: COLORS.textPrimary }}>{q.netProfit.toLocaleString("en-IN")}</td>
+                    <td style={{ padding: "8px 10px", textAlign: "right", color: COLORS.textPrimary }}>{Number.isFinite(q.opm) ? Number(q.opm).toFixed(1) : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
 
           {/* Summary footer */}
           {data.length >= 2 && (() => {

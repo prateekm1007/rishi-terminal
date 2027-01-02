@@ -1,8 +1,10 @@
 "use client";
 
 // components/stocksUnified/SuDossierInsights.tsx — the dossier's bundle-fed
-// islands (stocks-unified-v2 prototype: 52-week range track, the six-panel
-// editorial strip, the intraday replay, and the Research Chat history gate).
+// islands (stocks-unified v2 prototype: 52-week range track, the six-panel
+// editorial strip, the intraday replay, the Research Chat history gate; v9
+// blueprint: technical pulse strip, fundamental X-ray, peer quadrant and the
+// Rishi Wisdom Council).
 // Loaded on demand (ssr:false) so none of it is in /stock/[symbol]'s
 // first-load bundle; one shared bundle fetch serves every island.
 //
@@ -10,23 +12,32 @@
 // input is missing the panel says Unavailable — no panel is ever filled from
 // another instrument, a fixture or a plausible phrase (FD-37 rule 1).
 import { useEffect, useState, type ReactElement } from "react";
-import { formatInr, impliedValuation } from "@/lib/stocksUnified/contract";
+import { formatInr, impliedValuation, type SuTimeframe } from "@/lib/stocksUnified/contract";
+import { buildXray, peerQuadrant, signalGauge, thermo } from "@/lib/stocksUnified/insights";
+import type { WisdomAnswer, WisdomGroup } from "@/lib/stocksUnified/v9";
 import { DecisionJournal } from "./DecisionJournal";
-import { bundleGate, loadBundle, loadReplay } from "@/lib/stocksUnified/loaders";
+import { loadBundle, loadReplay } from "@/lib/stocksUnified/loaders";
 import type { SuDossierBundle, SuReplayResponse } from "@/lib/stocksUnified/types";
 
 type Phase<T> = { state: "loading" } | { state: "ready"; value: T } | { state: "error"; message: string };
 
+/**
+ * One bundle fetch per island instance. The stale-response guard is THIS
+ * instance's abort controller: a result that lands after the instance moved
+ * to another instrument (or unmounted) is dropped. It must NOT be a gate
+ * shared across islands by instrument key — a later island mounting would
+ * then invalidate an earlier island's perfectly valid response and leave that
+ * panel a skeleton forever (caught by the v2 Playwright run: the valuation
+ * panel never left "loading").
+ */
 function useBundle(instrumentId: string): Phase<SuDossierBundle> {
   const [phase, setPhase] = useState<Phase<SuDossierBundle>>({ state: "loading" });
   useEffect(() => {
     const controller = new AbortController();
-    const ticket = bundleGate.begin(instrumentId);
     loadBundle(instrumentId, controller.signal).then(
-      (value) => { if (bundleGate.isLatest(instrumentId, ticket)) setPhase({ state: "ready", value }); },
+      (value) => { if (!controller.signal.aborted) setPhase({ state: "ready", value }); },
       (error: unknown) => {
-        if (controller.signal.aborted) return; // superseded by a newer request — paint nothing
-        if (!bundleGate.isLatest(instrumentId, ticket)) return;
+        if (controller.signal.aborted) return; // superseded — paint nothing
         setPhase({ state: "error", message: error instanceof Error && error.name === "AbortError" ? "Request timed out" : "Dossier insights unavailable" });
       },
     );
@@ -35,8 +46,9 @@ function useBundle(instrumentId: string): Phase<SuDossierBundle> {
   return phase;
 }
 
-function Unavailable({ what }: { what: string }) {
-  return <div className="su-unavail" role="status">{what} unavailable — nothing is shown in its place.</div>;
+/** `su` names the island's data attribute so a spec can tell "settled as unavailable" from "still loading". */
+function Unavailable({ what, su }: { what: string; su?: string }) {
+  return <div className="su-unavail" role="status" {...(su ? { [`data-su-${su}`]: "unavailable" } : {})}>{what} unavailable — nothing is shown in its place.</div>;
 }
 
 function ErrorCard({ message, onRetry }: { message: string; onRetry: () => void }) {
@@ -247,8 +259,316 @@ export const SuValuationExplorer = withRetry(function SuValuationExplorerBody({ 
   );
 });
 
+// ---------------------------------------------------------------------------
+// v9 · technical pulse strip (tab 1): one card per verified timeframe, the
+// 52-week drawdown/rebound thermometer and the rule-based signal gauge
+// ---------------------------------------------------------------------------
+const signed = (v: number, digits = 1) => `${v >= 0 ? "+" : ""}${v.toFixed(digits)}`;
+
+export const SuPulseStrip = withRetry(function SuPulseStripBody({ instrumentId, onRetry }: { instrumentId: string } & { onRetry: () => void }) {
+  const phase = useBundle(instrumentId);
+  if (phase.state === "loading") return <div className="su-skeleton" aria-busy="true" data-su-pulse="loading" />;
+  if (phase.state === "error") return <ErrorCard message={phase.message} onRetry={onRetry} />;
+  const b = phase.value;
+  const tfs = (Object.keys(b.chart.by_timeframe) as SuTimeframe[]).filter((tf) => b.chart.by_timeframe[tf] !== undefined);
+  const heat = thermo(b.quote.low52, b.quote.high52, b.quote.value, b.quote.pos52);
+  const lead = b.chart.default_timeframe ? b.chart.by_timeframe[b.chart.default_timeframe] : undefined;
+  const gauge = lead
+    ? signalGauge({
+        rsi: lead.rsi,
+        adx: lead.adx,
+        macd: lead.macd,
+        aboveVwap: lead.vwap !== null && b.quote.value !== null ? b.quote.value >= lead.vwap : null,
+        price: b.quote.value,
+        sma20: b.sma20,
+      })
+    : null;
+  if (tfs.length === 0 && !heat) return <Unavailable what="Technical pulse" su="pulse" />;
+  return (
+    <section className="su-pulse" aria-label="Technical pulse" data-su-pulse="ready">
+      {tfs.length > 0 ? (
+        <div className="su-horizon" aria-label="Timeframe lenses">
+          {tfs.map((tf) => {
+            const d = b.chart.by_timeframe[tf];
+            if (!d) return null;
+            return (
+              <div className="su-hz-card" key={tf} data-su-tf={tf}>
+                <div className="su-hz-top"><span>{tf}</span><span className={d.macd === null ? "" : d.macd >= 0 ? "su-up" : "su-down"}>MACD {d.macd === null ? "—" : signed(d.macd, 2)}</span></div>
+                <div className="su-hz-sub">RSI {d.rsi === null ? "—" : d.rsi.toFixed(1)} · {d.gap} VWAP</div>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+      {heat ? (
+        <div className="su-thermo" data-su-thermo="ready">
+          <div className="su-thermo-row"><span>52W low <strong>{formatInr(heat.low52)}</strong></span><span>Position <strong>{heat.positionPct.toFixed(1)}%</strong></span><span>52W high <strong>{formatInr(heat.high52)}</strong></span></div>
+          <div className="su-thermo-track" role="img" aria-label={`${heat.positionPct.toFixed(1)}% of the 52-week range`}><div className="su-thermo-pin" style={{ left: `${Math.min(98, Math.max(2, heat.positionPct))}%` }} /></div>
+          <div className="su-thermo-row"><span className="su-up">{signed(heat.fromLowPct)}% above the low</span><span className="su-down">{heat.fromHighPct.toFixed(1)}% from the high</span></div>
+        </div>
+      ) : null}
+      {gauge ? (
+        <div className="su-gauge" data-su-gauge={gauge.verdict}>
+          <div className="su-gauge-head"><span className="su-eyebrow">Technical signal summary · rule-based{lead ? ` · ${b.chart.default_timeframe}` : ""}</span><strong>{gauge.verdict} · {gauge.bull} positive · {gauge.neut} neutral · {gauge.bear} negative</strong></div>
+          <div className="su-sig-bar" aria-hidden="true">
+            <div className="su-sig-bull" style={{ width: `${(gauge.bull / gauge.signals.length) * 100}%` }} />
+            <div className="su-sig-neut" style={{ width: `${(gauge.neut / gauge.signals.length) * 100}%` }} />
+            <div className="su-sig-bear" style={{ width: `${(gauge.bear / gauge.signals.length) * 100}%` }} />
+          </div>
+          <div className="su-sig-pills">{gauge.signals.map((s) => <span key={s.name} className={`su-sig-pill ${s.state}`}>{s.name}: {s.label}</span>)}</div>
+        </div>
+      ) : null}
+    </section>
+  );
+});
+
+// ---------------------------------------------------------------------------
+// v9 · rule-based fundamental X-ray (tab 2) — only on OBSERVED ratios (C29)
+// ---------------------------------------------------------------------------
+export const SuXray = withRetry(function SuXrayBody({ instrumentId, onRetry }: { instrumentId: string } & { onRetry: () => void }) {
+  const phase = useBundle(instrumentId);
+  if (phase.state === "loading") return <div className="su-skeleton" aria-busy="true" data-su-xray="loading" />;
+  if (phase.state === "error") return <ErrorCard message={phase.message} onRetry={onRetry} />;
+  const f = phase.value.fundamentals;
+  const x = f.value_type === "Observed" ? buildXray({ roe: f.roe, pe: f.pe, de: f.de, pos52: phase.value.quote.pos52 }) : null;
+  if (!x) {
+    return <div className="su-unavail" role="status" data-su-xray="seed">Automated X-ray withheld — this record&apos;s ratios are illustrative seed data, so no strength or watchout is derived from them.</div>;
+  }
+  return (
+    <section className="su-xray" aria-label="Automated fundamental X-ray" data-su-xray="ready">
+      <div className="su-eyebrow">Automated fundamental X-ray · fixed thresholds, quoted values</div>
+      <div className="su-xray-grid">
+        <div className="su-xray-box pros"><h4>Strengths ({x.pros.length})</h4><ul>{x.pros.map((p) => <li key={p}>{p}</li>)}</ul></div>
+        <div className="su-xray-box cons"><h4>Watchouts ({x.cons.length})</h4><ul>{x.cons.map((c) => <li key={c}>{c}</li>)}</ul></div>
+      </div>
+    </section>
+  );
+});
+
+// ---------------------------------------------------------------------------
+// v9 · peer quadrant + median (tab 5; P0 singleton gate)
+// ---------------------------------------------------------------------------
+export const SuPeerQuadrant = withRetry(function SuPeerQuadrantBody({ instrumentId, onRetry }: { instrumentId: string } & { onRetry: () => void }) {
+  const phase = useBundle(instrumentId);
+  if (phase.state === "loading") return <div className="su-skeleton" aria-busy="true" data-su-peers="loading" />;
+  if (phase.state === "error") return <ErrorCard message={phase.message} onRetry={onRetry} />;
+  const q = peerQuadrant(phase.value.peers);
+  if (!q) return <div className="su-unavail" role="status" data-su-peers="suppressed">Peer quadrant unavailable — fewer than two peers carry both an observed P/E and ROE.</div>;
+  const self = phase.value.instrument.instrument_id;
+  const maxPe = Math.max(...q.points.map((p) => p.pe)) * 1.1;
+  const maxRoe = Math.max(...q.points.map((p) => p.roe)) * 1.1;
+  const x = (pe: number) => 52 + (pe / maxPe) * 540;
+  const y = (roe: number) => 168 - (roe / maxRoe) * 140;
+  return (
+    <section className="su-quadrant" aria-label="Peer P/E versus ROE quadrant" data-su-peers="ready">
+      <div className="su-eyebrow">Peer quadrant · quality value is high ROE at low P/E</div>
+      <svg viewBox="0 0 640 198" role="img" aria-label={`Peer map of ${q.points.length} securities; median P/E ${q.medianPe.toFixed(1)}x, median ROE ${q.medianRoe.toFixed(1)}%`}>
+        <rect x={52} y={28} width={Math.max(0, x(q.medianPe) - 52)} height={Math.max(0, y(q.medianRoe) - 28)} className="su-q-quality" />
+        <line x1={x(q.medianPe)} y1={28} x2={x(q.medianPe)} y2={168} className="su-q-split" />
+        <line x1={52} y1={y(q.medianRoe)} x2={592} y2={y(q.medianRoe)} className="su-q-split" />
+        {q.points.map((p) => (
+          <g key={p.id}>
+            <circle cx={x(p.pe)} cy={y(p.roe)} r={p.id === self ? 7.5 : 5} className={p.id === self ? "su-q-self" : "su-q-peer"} />
+            <text x={x(p.pe) + 9} y={y(p.roe) + 3} className={p.id === self ? "su-q-label self" : "su-q-label"}>{p.symbol}</text>
+          </g>
+        ))}
+      </svg>
+      <p className="su-rail-note" data-su-peer-median>Peer median over {q.points.length} securities with both ratios: P/E {q.medianPe.toFixed(1)}x · ROE {q.medianRoe.toFixed(1)}%</p>
+    </section>
+  );
+});
+
+// ---------------------------------------------------------------------------
+// v9 · Rishi Wisdom Council (tab 6 and /stocks/wisdom/[symbol] share this
+// renderer). P0-1: with no evaluated framework for THIS instrument the pane
+// stays unavailable under every filter and the composer is disabled; nothing
+// from another stock is ever shown. Threads are keyed by canonical
+// instrument_id, so switching stocks never leaks a Q&A.
+// ---------------------------------------------------------------------------
+type Exchange = { q: string; a: WisdomAnswer };
+const wisdomThreads = new Map<string, Exchange[]>();
+const WISDOM_GROUPS: readonly WisdomGroup[] = ["All", "India", "Global"];
+const PROMPTS = [
+  "How does current valuation shape conviction right now?",
+  "What fundamentals and margin factors matter most?",
+  "How does ROE and peer positioning alter downside risk?",
+  "What key filing or catalyst is missing before sizing a position?",
+];
+type FiveField = "framework" | "methodology" | "inputs_used" | "evidence_cited" | "clear_limitations";
+const FIELDS: readonly (readonly [FiveField, string])[] = [
+  ["framework", "1 · Framework"],
+  ["methodology", "2 · Methodology"],
+  ["inputs_used", "3 · Inputs Used"],
+  ["evidence_cited", "4 · Evidence Cited"],
+  ["clear_limitations", "5 · Clear Limitations"],
+];
+
+async function postJson<T>(url: string, body: unknown): Promise<T> {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) {
+    const detail = (await res.json().catch(() => null)) as { message?: string } | null;
+    const error = new Error(detail?.message ?? `Request failed (${res.status})`) as Error & { status?: number };
+    error.status = res.status;
+    throw error;
+  }
+  return (await res.json()) as T;
+}
+
+function mean(values: readonly (number | null)[]): number | null {
+  const nums = values.filter((v): v is number => v !== null && Number.isFinite(v));
+  return nums.length === 0 ? null : nums.reduce((a, b) => a + b, 0) / nums.length;
+}
+
+function FiveFields({ a }: { a: Pick<WisdomAnswer, FiveField> }) {
+  return (
+    <dl className="rw-fields">
+      {FIELDS.map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{a[key]}</dd></div>)}
+    </dl>
+  );
+}
+
+export const RishiWisdomCouncil = withRetry(function RishiWisdomCouncilBody({ instrumentId, symbol, onRetry }: { instrumentId: string; symbol: string } & { onRetry: () => void }) {
+  const phase = useBundle(instrumentId);
+  const [group, setGroup] = useState<WisdomGroup>("All");
+  const [active, setActive] = useState<string>("council");
+  const [question, setQuestion] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  // The viewer's question travels beside the answer on the client only — a reply object itself
+  // carries this instrument's data and nothing else.
+  const [thread, setThread] = useState<{ q: string; a: WisdomAnswer }[]>(() => wisdomThreads.get(instrumentId) ?? []);
+  if (phase.state === "loading") return <div className="su-skeleton su-skeleton-wide" aria-busy="true" data-su-wisdom="loading" />;
+  if (phase.state === "error") return <ErrorCard message={phase.message} onRetry={onRetry} />;
+  const b = phase.value;
+  const rows = b.rishi.persona_rows;
+  const count = (g: WisdomGroup) => (g === "All" ? rows.length : rows.filter((r) => r.group === g).length);
+
+  if (rows.length === 0) {
+    return (
+      <section className="rw" aria-label="Rishi Wisdom Council" data-su-wisdom="unavailable" data-su-wisdom-instrument={instrumentId}>
+        <div className="rw-head"><div><div className="su-eyebrow">✦ Rishi Wisdom Council · Equities</div><h3 className="su-h2">Framework evaluations unavailable for {symbol}</h3></div></div>
+        <div className="rw-filters" role="group" aria-label="Council group">
+          {WISDOM_GROUPS.map((g) => <button key={g} type="button" className="rw-pill" aria-pressed={group === g} onClick={() => setGroup(g)}>{g}</button>)}
+        </div>
+        <div className="su-unavail" role="status">No framework has been evaluated on {symbol}&apos;s observed data, so the council stays unavailable for it under every filter. Nothing from another stock is shown here.</div>
+        <div className="rw-composer">
+          <div className="rw-ask-bar"><input type="text" className="rw-ask-input" disabled aria-label="Ask a Rishi question" placeholder={`Ask a Rishi — unavailable for ${symbol}`} /><button type="button" className="rw-btn-council" disabled>Ask Full Council</button></div>
+        </div>
+      </section>
+    );
+  }
+
+  const visible = group === "All" ? rows : rows.filter((r) => r.group === group);
+  const primary = active !== "council" ? rows.find((r) => r.id === active) ?? visible[0] : visible[0];
+  const pillarMean = mean(b.rishi.wisdom.scores.map(([, v]) => v));
+  const personaMean = mean(rows.map((r) => r.score));
+  const scored = rows.map((r) => r.score).filter((v): v is number => v !== null);
+
+  const ask = async (mode: "single" | "council", q: string) => {
+    if (busy) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const answer = await postJson<WisdomAnswer>(`/api/v1/stocks/${encodeURIComponent(instrumentId)}/rishi-wisdom/ask`, {
+        mode,
+        persona_id: mode === "single" ? (primary?.id ?? null) : null,
+        group,
+        question: q,
+      });
+      if (answer.instrument_id !== instrumentId) return; // a reply for any other instrument is dropped, never rendered
+      const next = [...(wisdomThreads.get(instrumentId) ?? []), { q, a: answer }];
+      wisdomThreads.set(instrumentId, next);
+      setThread(next);
+      setQuestion("");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "The council could not answer right now.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="rw" aria-label="Rishi Wisdom Council" data-su-wisdom="ready" data-su-wisdom-instrument={instrumentId} data-su-wisdom-count={rows.length}>
+      <div className="rw-head">
+        <div><div className="su-eyebrow">✦ Rishi Wisdom Council · {rows.length} evaluated framework{rows.length === 1 ? "" : "s"}</div><h3 className="su-h2">Ask the frameworks on {symbol}</h3></div>
+        <span className="rw-tag">Educational lens · rule-based</span>
+      </div>
+      <div className="rw-tiles">
+        <div className="rw-tile"><div className="rw-tile-label">5-pillar mean</div><div className="rw-tile-value">{pillarMean === null ? "—" : pillarMean.toFixed(1)}</div></div>
+        <div className="rw-tile"><div className="rw-tile-label">Framework mean</div><div className="rw-tile-value">{personaMean === null ? "—" : personaMean.toFixed(1)}</div></div>
+        <div className="rw-tile"><div className="rw-tile-label">Framework spread</div><div className="rw-tile-value">{scored.length ? (Math.max(...scored) - Math.min(...scored)).toFixed(1) : "—"}</div></div>
+        <div className="rw-tile"><div className="rw-tile-label">Thread keyed by</div><div className="rw-tile-value rw-tile-id">{instrumentId}</div></div>
+      </div>
+      <p className="su-rail-note">Pillar and framework means are two different measures and are never blended into one score.</p>
+      <div className="rw-contract" aria-label="Every answer carries five fields">
+        <span>Every answer carries five fields:</span>
+        {FIELDS.map(([, label]) => <span className="rw-chip" key={label}>{label}</span>)}
+      </div>
+      <div className="rw-filters" role="group" aria-label="Council group">
+        {WISDOM_GROUPS.map((g) => <button key={g} type="button" className="rw-pill" aria-pressed={group === g} onClick={() => { setGroup(g); setActive("council"); }}>{g}{count(g) === 0 ? "" : ` (${count(g)})`}</button>)}
+      </div>
+      {visible.length === 0 ? <div className="su-unavail" role="status">No evaluated framework in the {group} group for {symbol}.</div> : null}
+      <div className="rw-grid">
+        {visible.map((r) => {
+          const on = active === r.id;
+          return (
+            <button type="button" key={r.id} className={`rw-card${on ? " active" : ""}`} aria-pressed={on} data-su-persona={r.id} onClick={() => setActive(r.id)}>
+              <span className="rw-card-head"><span className="rw-avatar">{r.initials}</span><span><span className="rw-name">{r.name}</span><span className="rw-sub">{r.group} · {r.title}</span></span></span>
+              <span className="rw-title">{r.title}</span>
+              <span className="rw-lens">{r.lens}</span>
+              <span className="rw-foot"><span>Framework score</span><span className="rw-score">{r.score === null ? "—" : `${r.score}/100`}</span></span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="rw-composer">
+        <div className="rw-chip-row">{PROMPTS.map((p) => <button type="button" key={p} className="rw-prompt" disabled={busy} onClick={() => void ask(active === "council" ? "council" : "single", p)}>{p}</button>)}</div>
+        <div className="rw-ask-bar">
+          <input type="text" className="rw-ask-input" aria-label="Ask a Rishi question" placeholder={`Ask ${primary?.name ?? "the council"} or the full council about ${symbol}…`} value={question} disabled={busy || visible.length === 0} onChange={(e) => setQuestion(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && question.trim()) void ask(active === "council" ? "council" : "single", question.trim()); }} />
+          <button type="button" className="rw-btn-one" disabled={busy || visible.length === 0} onClick={() => void ask("single", question.trim())}>Ask {primary?.name ?? "a framework"}</button>
+          <button type="button" className="rw-btn-council" disabled={busy || visible.length === 0} onClick={() => void ask("council", question.trim())}>Ask Full Council ({visible.length})</button>
+        </div>
+      </div>
+      {notice ? <div className="su-unavail" role="status" data-su-wisdom-notice>{notice}</div> : null}
+      {thread.length === 0 ? (
+        <div className="rw-empty" data-su-wisdom-empty>No questions asked yet for {symbol} ({instrumentId})</div>
+      ) : (
+        <div className="rw-thread" data-su-wisdom-thread={thread.length}>
+          {thread.map(({ q, a }, i) => (
+            <div key={i} className="rw-exchange">
+              <div className="rw-q">{q}</div>
+              <div className="rw-reply">
+                <div className="rw-reply-head"><strong>{a.speaker}</strong><span className="rw-tag">Rule-based lens</span></div>
+                <p>{a.answer}</p>
+                <FiveFields a={a} />
+                {a.council_cards ? (
+                  <div className="rw-council-grid">
+                    {a.council_cards.map((c) => (
+                      <div className="rw-council-card" key={c.name}>
+                        <div className="rw-council-head"><div><strong>{c.name}</strong><div className="rw-sub">{c.group} · {c.title}</div></div><span className="rw-score">{c.score === null ? "—" : `${c.score}/100`}</span></div>
+                        <p>{c.answer}</p>
+                        <FiveFields a={c} />
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="rw-disclaimer"><strong>Framework disclaimer:</strong> Responses apply published analytical frameworks to this stock&apos;s own data snapshot. They are not investment advice, and are not authored, reviewed or endorsed by any named individual.</div>
+    </section>
+  );
+});
+
 /** Every bundle-fed island behind ONE dynamic import (bundle ratchet): the page picks which by `kind`. */
-export type SuInsightKind = "range" | "story" | "replay" | "chat" | "valuation" | "journal";
+export type SuInsightKind = "range" | "story" | "replay" | "chat" | "valuation" | "journal" | "pulse" | "xray" | "peers" | "wisdom";
 export function SuInsightIsland({ kind, instrumentId, symbol }: { kind: SuInsightKind; instrumentId: string; symbol?: string }) {
   switch (kind) {
     case "journal": return <DecisionJournal instrumentId={instrumentId} symbol={symbol ?? instrumentId} />;
@@ -257,5 +577,9 @@ export function SuInsightIsland({ kind, instrumentId, symbol }: { kind: SuInsigh
     case "replay": return <SuReplayStrip instrumentId={instrumentId} />;
     case "chat": return <SuChatGate instrumentId={instrumentId} />;
     case "valuation": return <SuValuationExplorer instrumentId={instrumentId} />;
+    case "pulse": return <SuPulseStrip instrumentId={instrumentId} />;
+    case "xray": return <SuXray instrumentId={instrumentId} />;
+    case "peers": return <SuPeerQuadrant instrumentId={instrumentId} />;
+    case "wisdom": return <RishiWisdomCouncil instrumentId={instrumentId} symbol={symbol ?? instrumentId} />;
   }
 }

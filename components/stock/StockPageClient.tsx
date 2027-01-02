@@ -10,7 +10,6 @@ import type { ResolvedStockMetrics } from '@/lib/scoring';
 import type { EliteKnowledgeGraph } from '../../lib/consensus/eliteGraph';
 import { ConsensusHero }          from './ConsensusHero';
 import { LivePriceWidget }        from './LivePriceWidget';
-import { NoVerdictRecord }        from './NoVerdictRecord';
 import { verdictsAllowed } from '@/lib/dataQuality';
 // stocks-unified-v2 (founder order 2027-01-02): the research sections are the
 // dossier's panels 2–8. SuVisitGate mounts each client-only chart island the
@@ -123,9 +122,11 @@ interface Props {
   instrumentId: string;
   /** stocks-unified-v2: the 52-week range track (an on-demand island fed by the dossier bundle). */
   rangeBox: ReactNode;
+  /** stocks-unified-v9 §4: the hero's canonical identity (ISIN + instrument_id), server-rendered. */
+  heroMeta?: ReactNode;
 }
 
-export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, eliteGraph, initialQuote, initialPeerPrices, evidenceSection, chatSection, renderedAtMs, parallel, hasLedgerVerdict = false, instrumentId, rangeBox }: Props) {
+export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, eliteGraph, initialQuote, initialPeerPrices, evidenceSection, chatSection, renderedAtMs, parallel, hasLedgerVerdict = false, instrumentId, rangeBox, heroMeta }: Props) {
   const [showGraph, setShowGraph] = useState(false);
   const { t } = useLanguage();
   const { track } = useActivationEvents(); // DEMO-5: the stock_viewed activation event (consent-gated, fail-closed)
@@ -320,6 +321,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                 <span>{stock.sector}</span>
                 <span style={{ color: 'rgba(30,41,59,0.8)' }}>|</span>
                 <span>{stock.exchange}</span>
+                {heroMeta}
                 <span style={{ color: 'rgba(30,41,59,0.8)' }}>|</span>
                 <span style={{ color: consensus.consensus === null ? 'var(--text-muted)' : scoreColor(consensus.consensus), fontWeight: 600 }}>
                   {allowed
@@ -393,6 +395,8 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
               {/* stocks-unified-v2 §8: the explorable valuation sliders — an on-demand island fed by the dossier bundle;
                   it shows a disabled notice whenever the price or P/E is unobserved. */}
               <SuIslandLazy kind="valuation" instrumentId={instrumentId} />
+              {/* v9 tab 2: the rule-based X-ray — served only from observed ratios, an explicit notice on seed data. */}
+              <SuIslandLazy kind="xray" instrumentId={instrumentId} />
             </div>
           </section>
 
@@ -409,14 +413,18 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
 
           <section id="sd-sec-peers" className="sd-section su-panel" data-su-panel="peers" aria-labelledby="sd-h-peers">
             <SectionHead s={stockDetailSection('sd-sec-peers')} evidence="peers" />
+            {/* v9 tab 5: P/E-vs-ROE quadrant and peer median; suppressed under the singleton gate. */}
+            <SuIslandLazy kind="peers" instrumentId={instrumentId} />
             <PeerComparison stock={stock} peers={detail.peers} initialPrices={initialPeerPrices} />
           </section>
 
           <section id="sd-sec-wisdom" className="sd-section su-panel" data-su-panel="wisdom" aria-labelledby="sd-h-wisdom">
             <SectionHead s={stockDetailSection('sd-sec-wisdom')} evidence="verdict" />
             <div className="wisdom-reveal">
-              {allowed ? <ConsensusHero consensus={consensus} /> : <NoVerdictRecord />}
+              {allowed ? <ConsensusHero consensus={consensus} /> : null}
             </div>
+            {/* v9 tab 6: the Rishi Wisdom Council — the same renderer as /stocks/wisdom/[symbol]. */}
+            <SuVisitGate tab="wisdom"><SuIslandLazy kind="wisdom" instrumentId={instrumentId} symbol={stock.symbol} /></SuVisitGate>
             {allowed ? (
               <div className="wisdom-reveal-delay-1">
                 <SuVisitGate tab="wisdom"><BullBearBar topBull={consensus.topBull ?? undefined} topBear={consensus.topBear ?? undefined} spread={consensus.tensionSpread} /></SuVisitGate>

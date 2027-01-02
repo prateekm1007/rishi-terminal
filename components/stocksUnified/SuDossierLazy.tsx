@@ -7,6 +7,4 @@
 // declare dynamic imports itself.
 import dynamic from "next/dynamic";
 
-const noop = () => null;
-
-export const SuIslandLazy = dynamic(() => import("./SuDossierInsights").then((m) => m.SuInsightIsland), { ssr: false, loading: noop });
+export const SuIslandLazy = dynamic(() => import("./SuDossierInsights").then((m) => m.SuInsightIsland), { ssr: false });

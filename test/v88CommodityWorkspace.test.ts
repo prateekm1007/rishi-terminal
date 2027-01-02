@@ -62,6 +62,7 @@ import { formatIstDateTime } from "@/lib/priceChartContract";
 import { COMMODITY_WORKSPACE_SECTIONS } from "@/components/commodityWorkspace/sections";
 import { COMMODITIES } from "@/data/markets";
 import { currencyForUnit } from "@/lib/commodityDetail/constants";
+import { resolveCommodityInstrument } from "@/lib/commodityDetail/instruments";
 
 const REPO = path.resolve(__dirname, "..");
 const read = (p: string) => readFileSync(path.join(REPO, p), "utf8");
@@ -102,9 +103,16 @@ function chart(t: Tuple[], symbol: string, currency: string): unknown {
   };
 }
 const healthy = (u: URL): unknown => {
+  if (u.hostname.includes("er-api")) return { rates: {} }; // the FX fallback lane, never needed by a healthy fixture
   const yahoo = decodeURIComponent(u.pathname.split("/chart/")[1] ?? "");
   const spec = CONTRACT[yahoo];
-  if (!spec) return { chart: { result: [], error: { code: "Not Found" } } };
+  if (!spec) {
+    // The MCX legs: fetchLivePrice asks for the future and INR=X with no query.
+    if (yahoo === "INR=X") {
+      return { chart: { result: [{ meta: { symbol: "INR=X", currency: "INR", regularMarketPrice: 85, regularMarketTime: RMT, chartPreviousClose: 84 } }], error: null } };
+    }
+    return { chart: { result: [], error: { code: "Not Found" } } };
+  }
   const interval = u.searchParams.get("interval") ?? "";
   const range = u.searchParams.get("range") ?? "";
   if (interval === "1d" && range === "1y") return chart(DAILY[yahoo]!, yahoo, spec.currency);
@@ -126,11 +134,17 @@ let gold: CommodityDetailBundle;
 let corn: CommodityDetailBundle;
 let gold1Y: CommodityDetailBundle;
 let gold503: CommodityDetailBundle;
+/** An MCX-derived row built through the REAL path (international future × USD/INR). */
+let goldmcx: CommodityDetailBundle;
+let goldmcxHttp: number;
 beforeAll(async () => {
   gold = (await buildCommodityDetailBundle({ symbol: "GOLD", timeframe: "1M", nowMs: NOW, fetchImpl: upstream })).bundle;
   corn = (await buildCommodityDetailBundle({ symbol: "CORN", timeframe: "1M", nowMs: NOW, fetchImpl: upstream })).bundle;
   gold1Y = (await buildCommodityDetailBundle({ symbol: "GOLD", timeframe: "1Y", nowMs: NOW, fetchImpl: upstream })).bundle;
   gold503 = (await buildCommodityDetailBundle({ symbol: "GOLD", timeframe: "1M", nowMs: NOW, fetchImpl: async () => json({}, 500) })).bundle;
+  const mcx = await buildCommodityDetailBundle({ symbol: "GOLDMCX", timeframe: "1M", nowMs: NOW, fetchImpl: upstream });
+  goldmcxHttp = mcx.httpStatus;
+  goldmcx = mcx.bundle;
 });
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
@@ -293,6 +307,15 @@ const renderView = (over: Partial<React.ComponentProps<typeof CommodityWorkspace
     }),
   );
 const numericLeafs = (html: string): string[] => [...html.matchAll(/>(-?\d+(?:\.\d+)?)</g)].map((m) => m[1]!);
+/** One metric card's inner markup, by its `data-cw-metric` key (a card nests no div). */
+const cardHtml = (html: string, key: string): string =>
+  html.match(new RegExp(`<div class="sdw-card cw-metric" data-cw-metric="${key}">([\\s\\S]*?)</div>`))?.[1] ?? "";
+/** The exact text the card's value span renders (unit included). */
+const cardValue = (html: string, key: string): string =>
+  cardHtml(html, key).match(/<span class="cw-metric-value">([^<]*)<\/span>/)?.[1] ?? "";
+/** The chart panel's ready-mode block (`data-cw-mode-unavailable`) for one mode. */
+const modePanel = (html: string, mode: string): string =>
+  html.match(new RegExp(`<div class="sdw-unavail" role="status" data-cw-mode-unavailable="${mode}">([\\s\\S]*?)</div>`))?.[1] ?? "";
 
 describe("the workspace view — every surface in every phase, numbers only when ready", () => {
   it("controls: nine interval buttons (one pressed) and three title-case mode buttons render in EVERY phase", () => {
@@ -399,6 +422,79 @@ describe("the workspace view — every surface in every phase, numbers only when
     // the unavailable (503) phase carries the same sections, so the mode rule still shows
     const curve503 = renderView({ mode: "futures_curve", phase: "unavailable", bundle: gold503 });
     expect(curve503).toContain("data-cw-unavailable");
+  });
+
+  it("defence in depth: a metric card whose resolved state is UNAVAILABLE says Unavailable even when the bundle still carries a value — no number in the card", () => {
+    const lying = clone(gold);
+    lying.quote.status = "UNAVAILABLE"; // the defect shape: a served bundle whose quote cannot be aged but carries ltp
+    expect(lying.quote.ltp).not.toBeNull();
+    const html = renderView({ phase: "ready", bundle: lying });
+    for (const key of ["referencePrice", "previousClose", "changeAbs", "changePct"]) {
+      const card = cardHtml(html, key);
+      expect(card, key).toMatch(/data-provenance-state="UNAVAILABLE"/);
+      expect(cardValue(html, key), key).toBe("commodityWorkspace.unavailableWord"); // the word alone: no number, no unit
+      // no such number anywhere in the rendered card (its text, markup aside) — the four quote-card labels and keys carry no digit
+      expect(card.replace(/<[^>]+>/g, ""), key).not.toMatch(/\d/);
+      expect(card, key).not.toContain('data-provenance-derived="true"'); // and no DERIVED qualifier beside it
+    }
+    // positive control: the same bundle with its DELAYED state shows the number and its unit
+    expect(cardValue(renderView({ phase: "ready", bundle: gold }), "referencePrice")).toBe(`${fmt(gold.quote.ltp!)} ${GOLD_INSTRUMENT.unit}`);
+  });
+});
+
+describe("the derived spot fallback links to its quote evidence (C1/C34)", () => {
+  const mcxInstrument = resolveCommodityInstrument("GOLDMCX")!;
+  const mcxRender = (over: Partial<React.ComponentProps<typeof CommodityWorkspaceView>> = {}) =>
+    renderView({ symbol: "GOLDMCX", instrument: mcxInstrument, phase: "ready", bundle: goldmcx, ...over });
+
+  it("the MCX fixture is a SERVED bundle: a DERIVED quote with an observation time, and no spot section (the defect's precondition)", () => {
+    expect(goldmcxHttp).toBe(200);
+    expect(goldmcx.quote).toMatchObject({ status: "DELAYED", value_type: "derived" });
+    expect(goldmcx.quote.ltp).not.toBeNull();
+    expect(goldmcx.unavailable.spot).toBeUndefined();
+  });
+
+  it("an MCX row: the spot card shows the derived quote under the QUOTE evidence key — whose records carry the value and the derivation lineage", () => {
+    // static markup escapes the apostrophe in "registry's"
+    const html = mcxRender().replace(/&#x27;/g, "'");
+    const spot = cardHtml(html, "spot");
+    expect(spot).toContain('data-evidence="commodities:GOLDMCX:quote"');
+    expect(spot).not.toContain("curve.spot");
+    expect(cardValue(html, "spot")).toBe(`${fmt(goldmcx.quote.ltp!)} ${goldmcx.quote.unit}`);
+    expect(spot).toContain(goldmcx.quote.derivation!); // the lineage under the number
+    // the key substantiates the number it sits under
+    const { group, records } = recordsForEvidenceKey(goldmcx, "GOLDMCX", "commodities:GOLDMCX:quote");
+    expect(group).toBe("quote");
+    const ltp = records.find((r) => r.metric_id === "quote.ltp")!;
+    expect(ltp.value).toBe(goldmcx.quote.ltp);
+    expect(ltp.value).not.toBeNull();
+    expect(ltp.derivation.kind).toBe("DERIVED");
+    expect(ltp.limitations.join(" ")).toContain("derived from two Yahoo legs");
+    // the key the card used to carry substantiated nothing: a null UNAVAILABLE record
+    expect(recordsForEvidenceKey(goldmcx, "GOLDMCX", "commodities:GOLDMCX:curve.spot").records.map((r) => [r.metric_id, r.value, r.status]))
+      .toEqual([["curve.spot", null, "UNAVAILABLE"]]);
+  });
+
+  it("a continuous row keeps the class rule: its spot card links to curve.spot — the explicit Unavailable record with the reason", () => {
+    const spot = cardHtml(renderView({ phase: "ready", bundle: gold }), "spot");
+    expect(spot).toContain('data-evidence="commodities:GOLD:curve.spot"');
+    expect(spot).not.toContain('data-evidence="commodities:GOLD:quote"');
+    expect(spot).toContain(gold.unavailable.spot!.reason);
+    expect(cardValue(renderView({ phase: "ready", bundle: gold }), "spot")).toBe("commodityWorkspace.unavailableWord");
+  });
+
+  it("the chart panel's Spot mode on an MCX row: the derived line with an Inspect control bound to the quote key; a continuous row's panel carries no control", () => {
+    // static markup escapes the apostrophe in "registry's"
+    const panel = modePanel(mcxRender({ mode: "spot" }), "Spot").replace(/&#x27;/g, "'");
+    expect(panel).toContain("commodityWorkspace.spotDerived");
+    expect(panel).toContain(`${fmt(goldmcx.quote.ltp!)} ${goldmcx.quote.unit} · ${goldmcx.quote.derivation}`);
+    // the control this test is about: bound to the QUOTE key, the records that carry the number and its lineage
+    expect(panel).toContain(`data-evidence="commodities:GOLDMCX:quote"`);
+    expect(panel).toContain(">commodityWorkspace.inspect</button>");
+    expect(panel).not.toContain("curve.spot");
+    const continuous = modePanel(renderView({ phase: "ready", mode: "spot", bundle: gold }), "Spot");
+    expect(continuous).toContain(gold.unavailable.spot!.reason);
+    expect(continuous).not.toContain("data-evidence");
   });
 });
 

@@ -16,9 +16,10 @@
 //     disclosed (`unit_conversion`, factor 0.01) in the evidence record.
 //     Absolute and percentage change are separate fields (deriveQuote).
 //   - Fail closed (C2/C18): upstream 5xx, timeout, malformed payload, another
-//     instrument's chart, a close-only history → 503, `Cache-Control:
-//     no-store`, every dependent section an explicit UNAVAILABLE state with a
-//     reason and NO numbers. Nothing is cached in this module.
+//     instrument's chart, a close-only history, a derived quote with no
+//     observation time → 503, `Cache-Control: no-store`, every dependent
+//     section an explicit UNAVAILABLE state with a reason and NO numbers.
+//     Nothing is cached in this module.
 //   - Class contract: no futures curve, expiry or roll-yield assertion
 //     without dated contract-level observations — none exist in this repo
 //     (Yahoo `=F` is a continuous front-month series), so the curve, expiry,
@@ -26,10 +27,16 @@
 //     spot too (no separate spot observation exists for the registry rows).
 //   - MCX-derived rows: the quote is the price path's own DERIVED figure
 //     (international future × USD/INR — lib/livePrice.fetchLivePrice), served
-//     as value_type "derived"; no history instrument exists, so
-//     price_series and every dependent section are Unavailable by design.
+//     as value_type "derived" ONLY when the futures leg disclosed its own
+//     observation time (C35 — the timestamp is never the fetch or serve time);
+//     without one the bundle fails closed (503, no numbers). No history
+//     instrument exists, so price_series and every dependent section are
+//     Unavailable by design.
 //   - Freshness (C35): Yahoo is a DELAYED transport — never LIVE; badges are
 //     resolved against the futures exchange calendar (./freshness).
+//   - Rolls: the quote's change AND the 52-week range are read off the SAME
+//     unadjusted continuous series; each carries its own roll disclosure
+//     (RANGE_ROLL_NOTE for the range). Neither claims a roll occurred.
 //
 // Reuse, not rebuild: the transport, validation, 52-week range, quote
 // arithmetic and indicator series are lib/stockDetail's; the fetch seam
@@ -254,6 +261,17 @@ const curveReason = (curve: CommodityUnavailableBlock, id: string): string => {
   return curve[key]?.reason ?? "unavailable";
 };
 
+/** C35: the fail-closed reason for a derived quote whose futures leg disclosed
+ *  no observation time. The timestamp is never replaced by the fetch or serve
+ *  time, so the quote cannot be aged — it is not served at all. */
+const NO_OBSERVATION_TIME_REASON = "the futures leg disclosed no observation time — no freshness claim can be made";
+
+/** C1/C34: ONE factual limitation on the 52-week range — the series it is read
+ *  off and the mechanism a roll has on it. It states the mechanism, never that
+ *  a roll occurred (that cannot be known without dated contract data). */
+const RANGE_ROLL_NOTE =
+  "the 52-week low, high and position are read off Yahoo's unadjusted continuous front-month series; a contract roll inside the window shifts the series by the spread between the expiring and the next contract and can set or move the low, the high and the position (no roll adjustment is applied; dated contract data is unavailable)";
+
 /** The unit an evidence record's value is stated in (percent, none, or the registry's price unit). */
 const unitFor = (id: string, unit: string): string | null =>
   id.endsWith("percentage_change") || id === "range.position_pct"
@@ -381,13 +399,19 @@ export async function buildCommodityDetailBundle(args: {
       console.error(`[commodityDetail/bundle] ${symbol}: failing closed (${reason}; status ${point?.status ?? "none"})`);
       return unavailableBundle({ instrument, timeframe, nowMs, reason });
     }
+    // The observation time is the futures leg's OWN (fetchLivePrice) — never the fetch
+    // or serve time (C35). Without it the badge resolves UNAVAILABLE beside a served
+    // number the page cannot age: fail closed — no numbers at all (C2/C18).
     const observedAtMs = point.observedAt ? Date.parse(point.observedAt) : NaN;
     const observedAt = Number.isFinite(observedAtMs) ? observedAtMs : null;
+    if (observedAt === null) {
+      console.error(`[commodityDetail/bundle] ${symbol}: failing closed (${NO_OBSERVATION_TIME_REASON})`);
+      return unavailableBundle({ instrument, timeframe, nowMs, reason: NO_OBSERVATION_TIME_REASON });
+    }
     const noHistory = `unavailable: ${UNAVAILABLE_REASONS.mcxHistory}`;
     const unit = instrument.unit;
     const quoteLimitations = [
       "derived from two Yahoo legs (the international future and USD/INR) — not an MCX observation; a two-legged derivation discloses no native change",
-      ...(observedAt === null ? ["the futures leg disclosed no observation time — no freshness claim is made"] : []),
     ];
     const bundle: CommodityDetailBundle = {
       symbol,
@@ -499,9 +523,12 @@ export async function buildCommodityDetailBundle(args: {
   ]);
 
   // ── 52-week range and the raw position of the ltp inside it ──
+  // The range is read off the SAME unadjusted continuous series as the quote's
+  // change, so it carries its own roll disclosure (RANGE_ROLL_NOTE) — the quote's
+  // two-bar note (above) does not speak for the low, the high or the position.
   const range = range52W(daily);
   const position = rangePosition(q.ltp, range.low_52w, range.high_52w);
-  const rangeLimitations = uniq([...range.limitations, ...daily.limitations, ...(conversionNote ? [conversionNote] : [])]);
+  const rangeLimitations = uniq([...range.limitations, ...daily.limitations, RANGE_ROLL_NOTE, ...(conversionNote ? [conversionNote] : [])]);
 
   // ── technicals: the SAME series the chart shows (one snapshot) ──
   const p = TECHNICAL_PARAMETERS;

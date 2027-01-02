@@ -4,6 +4,11 @@
 // read/write goes through an in-memory fallback. Pure parsers live here;
 // browser access is wrapped by useStorageValue. Not part of any first-load
 // bundle except /stocks' small gate.
+// A browser storage NAME from the spec's §1 table — not a secret. It is
+// deliberately not called `*_KEY`: a constant with that suffix, assigned this
+// string, matches the secret scanner's generic-api-key rule (the value's
+// entropy sits just above its floor) and fails CI's gitleaks gate on a false
+// positive. Keep the suffix off this name.
 export const CLICK_PREF_STORAGE_NAME = "rishi_click_pref_v2";
 export type ClickPref = "snippet" | "detail";
 

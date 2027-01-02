@@ -1,6 +1,7 @@
 import { NamespaceProvider } from '@/components/shared/NamespaceProvider';
 import { CommoditiesInitialPricesProvider } from '@/components/commodities/CommoditiesSnapshot';
 import { UniverseProvider } from '@/components/commodities/UniverseProvider';
+import { UnifiedTopBar } from '@/components/commodities/UnifiedTopBar';
 import { CommodityRibbon } from '@/components/commodities/CommodityRibbon';
 import { commodities, commoditiesUnified } from '@/messages/en.json';
 import { routeMetadata } from "@/lib/seo/routeMetadata";
@@ -9,6 +10,7 @@ import { initialPriceSnapshot } from '@/lib/dashboardSnapshot';
 import { getCommodityUniverseSnapshot } from '@/lib/commodities/universeServer';
 import type { PriceData } from '@/hooks/useLivePrices';
 import '@/components/commodities/commoditiesUnified.css';
+import '@/components/commodities/commoditiesV8Shell.css';
 
 // Round-5 audit (finding 18): client pages cannot export metadata —
 // this server layout carries the per-route title/description.
@@ -32,6 +34,12 @@ import '@/components/commodities/commoditiesUnified.css';
 // RSC prop — the first paint carries real observations, the client then
 // polls /api/commodities/universe on the quote cadence. Still no vendor
 // call in the render path.
+//
+// Commodities unified v8 (sprint 1): the shared shell gains the UnifiedTopBar
+// (brand, breadcrumb, ← Screener, Jump… Ctrl+K, the Overview / Screener / Full
+// Dossier switcher) above the ribbon on every /commodities* route. The bar
+// owns the Ctrl+K binding and the command palette; both read the same
+// UniverseProvider store, so a palette price is the screener's price.
 export const revalidate = 60;
 export const metadata = routeMetadata({
   path: "/commodities",
@@ -57,6 +65,7 @@ export default async function RouteLayout({ children }: { children: React.ReactN
     <NamespaceProvider ns={{ commodities, commoditiesUnified }}>
       <CommoditiesInitialPricesProvider value={initialPrices}>
         <UniverseProvider initial={universe}>
+          <UnifiedTopBar />
           <CommodityRibbon />
           {children}
         </UniverseProvider>

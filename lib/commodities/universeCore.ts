@@ -35,10 +35,31 @@ export const COMMODITY_GROUPS: readonly CommodityGroup[] = ["Precious Metals", "
 
 /** The single status enum. `DERIVED` is kept distinct from observations
  *  (C35): the landed-parity MCX rows are computed from two legs and are
- *  never labelled LIVE/CACHED. */
+ *  never labelled LIVE/CACHED.
+ *
+ *  Commodities unified v8 (blueprint §4) — vocabulary note. The repo's
+ *  frozen provenance union is the SEVEN states LIVE | DELAYED | CACHED |
+ *  STALE | REFERENCE | SIMULATED | UNAVAILABLE. `DERIVED` is NOT one of
+ *  them: it is a QUALIFIER on top of a state, and from v8 the row carries
+ *  that qualifier as its own boolean (`CommodityUniverseRow.derived`).
+ *  The `"DERIVED"` member below is the v4 wire label for a derived quote-path
+ *  entry; every v4 surface still prints it ("DERIVED · Landed parity"), so it
+ *  is kept unchanged this sprint and new consumers should read `derived`. */
 export type CommodityStatus = "LIVE" | "CACHED" | "DELAYED" | "DERIVED" | "UNAVAILABLE";
 
+/** The two currencies the universe quotes in; decided from the unit a spec
+ *  declares (`currencyForUnit`), never typed per row a second time. */
 export type CommodityCurrency = "USD" | "INR";
+
+/** The currency a quoting unit is denominated in. The unit string is the one
+ *  declaration ("USD / troy oz", "INR / 10g"); a unit that names neither
+ *  currency is a spec error and fails loudly rather than silently printing
+ *  the wrong symbol. */
+export function currencyForUnit(unit: string): CommodityCurrency {
+  if (unit.startsWith("USD ")) return "USD";
+  if (unit.startsWith("INR ")) return "INR";
+  throw new Error(`currencyForUnit: the unit "${unit}" names no currency (expected a "USD …" or "INR …" unit)`);
+}
 
 export const HORIZONS = ["1W", "1M", "3M", "6M", "1Y", "2Y", "5Y", "MAX"] as const;
 export type Horizon = (typeof HORIZONS)[number];
@@ -73,11 +94,17 @@ export interface UniverseSpec {
   id: string;
   /** Stable exchange:contract:tenor identity shown on every surface. */
   instrument_id: string;
+  /** Compact display form for tight chips and palette rows where the registry
+   *  name is long ("Crude Oil WTI" → "WTI", "Mentha Oil MCX" → "Mentha MCX").
+   *  null = the registry name is already the short form and is used as is —
+   *  the registry stays the single declaration of every name. */
+  shortName: string | null;
   scope: CommodityScope;
   group: CommodityGroup;
   venue: string;
   /** Human quoting unit ("USD / troy oz", "INR / 10g"). */
   unit: string;
+  /** Derived from `unit` through `currencyForUnit` — never typed here. */
   currency: CommodityCurrency;
   /** The Yahoo continuous contract behind the row (global scope), else null. */
   yahoo: string | null;
@@ -88,11 +115,11 @@ export interface UniverseSpec {
   spread: SpreadAnchorSpec;
 }
 
-const G = (id: string, instrument_id: string, group: CommodityGroup, venue: string, yahoo: string, unit: string, spread: SpreadAnchorSpec): UniverseSpec => ({
-  id, instrument_id, scope: "global", group, venue, unit, currency: "USD", yahoo, parity: null, noBenchmarkReason: null, spread,
+const G = (id: string, instrument_id: string, group: CommodityGroup, venue: string, yahoo: string, unit: string, spread: SpreadAnchorSpec, shortName: string | null = null): UniverseSpec => ({
+  id, instrument_id, shortName, scope: "global", group, venue, unit, currency: currencyForUnit(unit), yahoo, parity: null, noBenchmarkReason: null, spread,
 });
-const M = (id: string, code: string, group: CommodityGroup, unit: string, parity: McxParitySpec | null, noBenchmarkReason: string | null): UniverseSpec => ({
-  id, instrument_id: `MCX:${code}:FRONT`, scope: "mcx", group, venue: "MCX India", unit, currency: "INR", yahoo: null, parity, noBenchmarkReason,
+const M = (id: string, code: string, group: CommodityGroup, unit: string, parity: McxParitySpec | null, noBenchmarkReason: string | null, shortName: string | null = null): UniverseSpec => ({
+  id, instrument_id: `MCX:${code}:FRONT`, shortName, scope: "mcx", group, venue: "MCX India", unit, currency: currencyForUnit(unit), yahoo: null, parity, noBenchmarkReason,
   spread: parity ? { kind: "parity" } : { kind: "none" },
 });
 
@@ -107,9 +134,9 @@ export const COMMODITY_UNIVERSE: readonly UniverseSpec[] = [
   G("SILVER", "COMEX:SI:FRONT", "Precious Metals", "COMEX / Global", "SI=F", OZ, AU_AG),
   G("PLATINUM", "NYMEX:PL:FRONT", "Precious Metals", "NYMEX / Global", "PL=F", OZ, { kind: "none" }),
   G("PALLADIUM", "NYMEX:PA:FRONT", "Precious Metals", "NYMEX / Global", "PA=F", OZ, { kind: "none" }),
-  G("WTI", "NYMEX:CL:FRONT", "Energy", "NYMEX / Global", "CL=F", "USD / bbl", BZ_CL),
-  G("BRENT", "ICE:BZ:FRONT", "Energy", "ICE / Global", "BZ=F", "USD / bbl", BZ_CL),
-  G("NATGAS", "NYMEX:NG:FRONT", "Energy", "NYMEX / Global", "NG=F", "USD / MMBtu", { kind: "none" }),
+  G("WTI", "NYMEX:CL:FRONT", "Energy", "NYMEX / Global", "CL=F", "USD / bbl", BZ_CL, "WTI"),
+  G("BRENT", "ICE:BZ:FRONT", "Energy", "ICE / Global", "BZ=F", "USD / bbl", BZ_CL, "Brent"),
+  G("NATGAS", "NYMEX:NG:FRONT", "Energy", "NYMEX / Global", "NG=F", "USD / MMBtu", { kind: "none" }, "NatGas"),
   G("COPPER", "COMEX:HG:FRONT", "Base Metals", "COMEX / Global", "HG=F", "USD / lb", CU_AU),
   G("ALUMINUM", "COMEX:ALI:FRONT", "Base Metals", "COMEX / Global", "ALI=F", "USD / ton", { kind: "mcx_twin", twinId: "ALUMCX" }),
   G("ZINC", "COMEX:ZNC:FRONT", "Base Metals", "COMEX / Global", "ZNC=F", "USD / ton", { kind: "mcx_twin", twinId: "ZINCMCX" }),
@@ -119,13 +146,13 @@ export const COMMODITY_UNIVERSE: readonly UniverseSpec[] = [
   G("COTTON", "ICE:CT:FRONT", "Agriculture", "ICE / Global", "CT=F", "USD / lb", { kind: "none" }),
   M("GOLDMCX", "GOLD", "Precious Metals", "INR / 10g", { benchmarkId: "GOLD", unitConversion: "USD/oz ÷ 31.1034768 g × 10 g", dutyPct: 15 }, null),
   M("SILVERMCX", "SILVER", "Precious Metals", "INR / kg", { benchmarkId: "SILVER", unitConversion: "USD/oz ÷ 31.1034768 g × 1000 g", dutyPct: 15 }, null),
-  M("CRUDEOILMCX", "CRUDEOIL", "Energy", "INR / bbl", { benchmarkId: "WTI", unitConversion: "USD/bbl × 1 (flat)", dutyPct: null }, null),
-  M("NATGASMCX", "NATURALGAS", "Energy", "INR / MMBtu", { benchmarkId: "NATGAS", unitConversion: "USD/MMBtu × 1 (flat)", dutyPct: null }, null),
+  M("CRUDEOILMCX", "CRUDEOIL", "Energy", "INR / bbl", { benchmarkId: "WTI", unitConversion: "USD/bbl × 1 (flat)", dutyPct: null }, null, "Crude MCX"),
+  M("NATGASMCX", "NATURALGAS", "Energy", "INR / MMBtu", { benchmarkId: "NATGAS", unitConversion: "USD/MMBtu × 1 (flat)", dutyPct: null }, null, "NatGas MCX"),
   M("COPPERMCX", "COPPER", "Base Metals", "INR / kg", { benchmarkId: "COPPER", unitConversion: "USD/lb × 2.2046226218 kg⁻¹·lb", dutyPct: null }, null),
-  M("ALUMCX", "ALUMINIUM", "Base Metals", "INR / kg", { benchmarkId: "ALUMINUM", unitConversion: "USD/ton × 0.001", dutyPct: null }, null),
+  M("ALUMCX", "ALUMINIUM", "Base Metals", "INR / kg", { benchmarkId: "ALUMINUM", unitConversion: "USD/ton × 0.001", dutyPct: null }, null, "Alum MCX"),
   M("ZINCMCX", "ZINC", "Base Metals", "INR / kg", { benchmarkId: "ZINC", unitConversion: "USD/ton × 0.001", dutyPct: null }, null),
   M("LEADMCX", "LEAD", "Base Metals", "INR / kg", null, "No lead future is available on the configured transport — nothing is derived from a proxy."),
-  M("MENTHAOIL", "MENTHAOIL", "Agriculture", "INR / kg", null, "Mentha oil is a uniquely Indian contract with no international benchmark leg."),
+  M("MENTHAOIL", "MENTHAOIL", "Agriculture", "INR / kg", null, "Mentha oil is a uniquely Indian contract with no international benchmark leg.", "Mentha MCX"),
 ];
 
 const SPEC_BY_ID = new Map<string, UniverseSpec>(COMMODITY_UNIVERSE.map((s) => [s.id, s] as const));
@@ -213,6 +240,33 @@ export interface CommodityUniverseRow {
   /** True when the row has a history instrument (bars) for the full chart shell. */
   has_full_pro_charts: boolean;
   yahoo: string | null;
+  // ── Commodities unified v8 (blueprint §4) — additive; no key above changed ──
+  /** Compact display form: the spec's short name where the registry name is
+   *  long, else the registry name. */
+  short_name: string;
+  /** A QUALIFIER on top of `status`, never a status of its own: true exactly
+   *  for the MCX landed-parity scope (no MCX observation feed is wired — the
+   *  seven benchmark rows carry their `parity` lineage, the two no-benchmark
+   *  rows are withheld), false for every observed global row. */
+  derived: boolean;
+  /** One sentence assembled from THIS row's own fields (status, derivation /
+   *  benchmark, spread anchor or the reason it is withheld) — templated by
+   *  scope and status, never a hand-written market claim. */
+  summary_note: string;
+  /** False until a dated-contract curve transport is wired; the reason says why. */
+  has_curve_series: boolean;
+  curve_unavailable_reason: string;
+  /** False until a separate spot observation is wired; the reason says why. */
+  has_spot_series: boolean;
+  spot_unavailable_reason: string;
+  /** Low / high of the LATEST DAILY BAR the depth pass loaded — the quote path
+   *  exposes no day low/high, so this is never a "today's range". `day_low` /
+   *  `day_high` are the v4 names for the same bar. Null without a series, for
+   *  MCX rows (no history instrument) and on an UNAVAILABLE row. */
+  last_bar_low: number | null;
+  last_bar_high: number | null;
+  /** Calendar date (UTC) of that bar, "YYYY-MM-DD"; null when the range is. */
+  last_bar_date: string | null;
 }
 
 export interface UniversePayload {
@@ -344,10 +398,41 @@ export interface DepthMetrics {
   returns: HorizonReturns;
   technicals: TechnicalSnapshot;
   missing_bar_warning: Partial<Record<"5Y" | "MAX", number>>;
+  /** Open time (ms) of the latest daily bar the day range was read from —
+   *  the row's `last_bar_date`; null without a daily series. */
+  last_bar_ts: number | null;
 }
 
 export function emptyDepth(): DepthMetrics {
-  return { day_low: null, day_high: null, range_52w_low: null, range_52w_high: null, returns: { ...NULL_RETURNS }, technicals: { ...NULL_TECHNICALS }, missing_bar_warning: {} };
+  return { day_low: null, day_high: null, range_52w_low: null, range_52w_high: null, returns: { ...NULL_RETURNS }, technicals: { ...NULL_TECHNICALS }, missing_bar_warning: {}, last_bar_ts: null };
+}
+
+// ── Series availability (v8): unavailable, WITH the reason ────────────────
+// The chart transport serves one continuous front-month contract per global
+// row and nothing at all for MCX rows. No curve (dated contracts) and no
+// separate spot observation exists on it, so both flags are false and each
+// carries the reason a UI must print next to the gap.
+
+export const SPOT_UNAVAILABLE_REASON_GLOBAL =
+  "Spot unavailable — no separate spot observation is connected; the served series is the front-month continuous contract.";
+export const CURVE_UNAVAILABLE_REASON_GLOBAL =
+  "Futures curve unavailable — no dated contract-level observations (curve, roll yield and expiry are never estimated).";
+export const SPOT_UNAVAILABLE_REASON_MCX =
+  "Spot unavailable — no chart transport is wired for an MCX contract; the MCX scope is a landed-parity derivation, not a served series.";
+export const CURVE_UNAVAILABLE_REASON_MCX =
+  "Futures curve unavailable — no MCX contract-level observations are connected (curve, roll yield and expiry are never estimated).";
+
+export function spotUnavailableReason(scope: CommodityScope): string {
+  return scope === "mcx" ? SPOT_UNAVAILABLE_REASON_MCX : SPOT_UNAVAILABLE_REASON_GLOBAL;
+}
+
+export function curveUnavailableReason(scope: CommodityScope): string {
+  return scope === "mcx" ? CURVE_UNAVAILABLE_REASON_MCX : CURVE_UNAVAILABLE_REASON_GLOBAL;
+}
+
+/** The "YYYY-MM-DD" calendar date (UTC) of a bar's open time. */
+export function barDate(ms: number): string {
+  return new Date(ms).toISOString().slice(0, 10);
 }
 
 function finitePositive(v: unknown): number | null {
@@ -413,6 +498,21 @@ export function buildUniverseRows(args: BuildUniverseArgs): CommodityUniverseRow
       missing_bar_warning: price === null ? {} : { ...d.missing_bar_warning },
       has_full_pro_charts: spec.yahoo !== null,
       yahoo: spec.yahoo,
+      short_name: spec.shortName ?? meta?.name ?? spec.id,
+      // The MCX scope is the landed-parity scope: a benchmark row carries its
+      // parity lineage, a no-benchmark row is withheld — neither is observed.
+      derived: spec.parity !== null || spec.noBenchmarkReason !== null,
+      summary_note: "",
+      has_curve_series: false,
+      curve_unavailable_reason: curveUnavailableReason(spec.scope),
+      has_spot_series: false,
+      spot_unavailable_reason: spotUnavailableReason(spec.scope),
+      // Same gating as day_low / day_high, plus the history-instrument check:
+      // an UNAVAILABLE row carries no number anywhere, and an MCX row has no
+      // history instrument — a stray depth entry for one is never read.
+      last_bar_low: spec.yahoo === null || price === null ? null : finitePositive(d.day_low),
+      last_bar_high: spec.yahoo === null || price === null ? null : finitePositive(d.day_high),
+      last_bar_date: spec.yahoo === null || price === null || d.last_bar_ts === null || !Number.isFinite(d.last_bar_ts) ? null : barDate(d.last_bar_ts),
     };
   });
 
@@ -421,9 +521,35 @@ export function buildUniverseRows(args: BuildUniverseArgs): CommodityUniverseRow
     const spec = SPEC_BY_ID.get(row.id)!;
     row.spread_anchor = resolveSpreadAnchor(spec, byId);
     if (spec.parity) row.parity = resolveParity(spec, row, byId);
+    // The note is assembled last so it can quote the resolved anchor.
+    row.summary_note = summaryNoteFor(row);
   }
   void nowMs;
   return rows;
+}
+
+/** One data-grounded sentence from the row's own fields, templated by scope
+ *  and status: a withheld row states its reason, a derived row names its
+ *  benchmark lineage, a quoted row carries its spread anchor. Nothing is
+ *  typed here — the only figures a note can hold are the row's own
+ *  spread-anchor display (which may quote its MCX twin) and its parity duty
+ *  parameter; the row's price is never repeated. */
+export function summaryNoteFor(row: CommodityUniverseRow): string {
+  const subject = `${row.group} on ${row.venue}`;
+  if (row.status === "UNAVAILABLE") {
+    return `${subject} is withheld — ${row.unavailable_reason ?? "the quote transport returned no observation."}`;
+  }
+  const state = statusLabel(row.status, row.source);
+  if (row.derived) {
+    const lineage = row.parity
+      ? `${row.parity.benchmark_id} (${row.parity.unit_conversion}${row.parity.duty_pct === null ? ", duty not modelled" : `, ${row.parity.duty_pct}% duty`})`
+      : "its benchmark";
+    return `${subject} is a landed-parity derivation from ${lineage} — not an MCX observation; no spread anchor is quoted.`;
+  }
+  const anchor = row.spread_anchor;
+  if (anchor.value !== null) return `${subject} is quoted ${state}; anchor ${anchor.display}.`;
+  if (anchor.label === "—") return `${subject} is quoted ${state}; no cross-spread anchor is defined for this contract.`;
+  return `${subject} is quoted ${state}; anchor ${anchor.label} unavailable — a leg of the anchor is not quoted at this snapshot.`;
 }
 
 function resolveSpreadAnchor(spec: UniverseSpec, byId: Map<string, CommodityUniverseRow>): SpreadAnchor {
@@ -572,6 +698,7 @@ export function computeDepth(inputs: DepthInputs): DepthMetrics {
     const lastTs = daily.timestamps[n - 1];
     out.day_low = finitePositive(daily.low[n - 1]);
     out.day_high = finitePositive(daily.high[n - 1]);
+    out.last_bar_ts = Number.isFinite(lastTs) ? lastTs : null;
     let lo = Infinity;
     let hi = -Infinity;
     const startIdx = Math.max(0, n - 252);
@@ -777,14 +904,17 @@ export function safeStorageSet(key: string, value: string): void {
   }
 }
 
-/** Screener view preferences (persisted; every read is validated). */
+/** Screener view preferences (persisted; every read is validated).
+ *  Key: the blueprint's v8 name — a v4 preference under the old
+ *  `rishi_commodities_screener_v4` key is not migrated (it only held the
+ *  scope/layout/preset choice, which resets to its defaults). */
 export interface ScreenerPrefs {
   scope: CommodityScope;
   layout: "table" | "grid";
   preset: "overview" | "performance" | "technicals";
 }
 
-export const SCREENER_PREFS_KEY = "rishi_commodities_screener_v4";
+export const SCREENER_PREFS_KEY = "rishi_commodities_screener_v5";
 
 export function readScreenerPrefs(): ScreenerPrefs {
   const defaults: ScreenerPrefs = { scope: "global", layout: "table", preset: "overview" };
@@ -808,8 +938,11 @@ export function writeScreenerPrefs(prefs: ScreenerPrefs): void {
   safeStorageSet(SCREENER_PREFS_KEY, JSON.stringify(prefs));
 }
 
-/** Pinned instrument ids (shared vocabulary with the Pulse/Today desks: `rishi_pulse_pins_v3`). */
-export const PINS_KEY = "rishi_pulse_pins_v3";
+/** Pinned instrument ids. Key: the blueprint's v8 name — the commodities
+ *  watchlist owns its own key and no longer shares the Pulse / Today desks'
+ *  `rishi_pulse_pins_v3` (those desks keep theirs; nothing is migrated, as a
+ *  shared key held foreign desk ids alongside the commodity ones). */
+export const PINS_KEY = "rishi_comm_pins_v5";
 
 export function readPins(): string[] {
   const raw = safeStorageGet(PINS_KEY);

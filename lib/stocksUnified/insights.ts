@@ -286,3 +286,27 @@ export function promoterQoq(
 export function formatBps(bps: number): string {
   return `${bps > 0 ? "+" : ""}${Math.round(bps)} bps`;
 }
+
+// ---------------------------------------------------------------------------
+// financials (spec §4, tab 3 — "Peak/Trough highlights"): the quarters with
+// the highest and the lowest REPORTED net profit. Every quarter that shares
+// the extreme is marked (a tie is a tie). Fewer than one observed value, or a
+// flat series, highlights nothing rather than everything.
+// ---------------------------------------------------------------------------
+
+export interface PeakTrough {
+  /** Indices into the rows given, oldest-first as received. */
+  peaks: number[];
+  troughs: number[];
+}
+
+export function peakTrough(rows: readonly { netProfit: MaybeNum }[]): PeakTrough | null {
+  const values = rows.map((r) => r.netProfit);
+  const observed = values.filter(isNum);
+  if (observed.length === 0) return null;
+  const hi = Math.max(...observed);
+  const lo = Math.min(...observed);
+  if (hi === lo) return null;
+  const at = (v: number) => values.flatMap((x, i) => (x === v ? [i] : []));
+  return { peaks: at(hi), troughs: at(lo) };
+}

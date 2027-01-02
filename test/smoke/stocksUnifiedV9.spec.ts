@@ -323,6 +323,9 @@ test.describe("stocks-unified-v9 · dossier modules", () => {
     await expect(chartBtn).toHaveAttribute("aria-pressed", "true");
     await expect(tableBtn).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator("table[data-su-fin-table]")).toHaveCount(0);
+    // Peak/Trough highlights (§4) over the reported net profit: one of each in the chart view
+    await expect(page.locator(".su-fin-peak")).toHaveCount(1);
+    await expect(page.locator(".su-fin-trough")).toHaveCount(1);
 
     await tableBtn.click();
     await expect(group).toHaveAttribute("data-su-fin-view", "table");
@@ -333,12 +336,17 @@ test.describe("stocks-unified-v9 · dossier modules", () => {
     await expect(table.getByRole("columnheader")).toHaveText(["Quarter", "Revenue", "Net Profit", "OPM %"]);
     const rows = table.locator("tbody tr");
     await expect(rows).toHaveCount(8); // "8Q"
-    // newest quarter first; every value is the reported one, Indian digit grouping
+    // newest quarter first (the Peak/Trough mark rides in the same header cell — asserted below);
+    // every value is the reported one, Indian digit grouping
     await expect(rows.first()).toHaveAttribute("data-su-fin-row", "Dec 2025");
-    await expect(rows.first().locator("th")).toHaveText("Dec 2025");
+    await expect(rows.first().locator("th")).toContainText("Dec 2025");
     await expect(rows.first().locator("td")).toHaveText([(107_000).toLocaleString("en-IN"), (10_700).toLocaleString("en-IN"), "27.0"]);
     await expect(rows.last()).toHaveAttribute("data-su-fin-row", "Mar 2024");
     await expect(rows.last().locator("td")).toHaveText([(100_000).toLocaleString("en-IN"), (10_000).toLocaleString("en-IN"), "20.0"]);
+    // the highlights travel with the rows: highest reported net profit is the newest quarter here, lowest the oldest
+    await expect(table.locator(".su-fin-peak")).toHaveCount(1);
+    await expect(rows.first().locator(".su-fin-peak")).toHaveText("▲ Peak");
+    await expect(rows.last().locator(".su-fin-trough")).toHaveText("▼ Trough");
     // the caption carries the count for screen readers
     await expect(table.locator("caption")).toContainText("last 8 quarters");
 

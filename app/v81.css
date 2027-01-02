@@ -620,3 +620,8 @@
 .su-valuation { margin-top: 12px; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 12px 14px; background: var(--bg-surface); }
 .su-valuation input[type="range"] { width: 100%; margin-top: 6px; }
 .su-valuation-out { margin: 8px 0 0; font-size: 13px; color: var(--text-primary); }
+
+/* Financials · Peak/Trough highlight (stocks-unified-v9 spec §4, tab 3). Text mark, theme tokens only. */
+.su-fin-mark { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; font: 700 9px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; vertical-align: middle; }
+.su-fin-peak { color: var(--accent); background: var(--accent-bg); }
+.su-fin-trough { color: var(--neg-fg); background: var(--neg-bg); }

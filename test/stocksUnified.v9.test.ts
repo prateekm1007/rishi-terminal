@@ -21,6 +21,7 @@ import {
   WISDOM_LIMITATIONS,
   promoterQoq,
   formatBps,
+  peakTrough,
   type SuPersonaRow,
 } from "@/lib/stocksUnified/v9";
 import { CANONICAL_PERSONAS } from "@/lib/chat/registry";
@@ -335,5 +336,32 @@ describe("v9 · promoter bps QoQ", () => {
     expect(formatBps(35)).toBe("+35 bps");
     expect(formatBps(-35)).toBe("-35 bps");
     expect(formatBps(0)).toBe("0 bps");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// financials · Peak/Trough highlights (spec §4, tab 3)
+// ---------------------------------------------------------------------------
+
+describe("v9 · financials peak/trough", () => {
+  const q = (netProfit: number | null) => ({ netProfit });
+
+  it("marks the quarters with the highest and the lowest REPORTED net profit", () => {
+    expect(peakTrough([q(100), q(300), q(200), q(50)])).toEqual({ peaks: [1], troughs: [3] });
+  });
+
+  it("marks every quarter that shares an extreme — a tie is a tie", () => {
+    expect(peakTrough([q(100), q(300), q(300), q(50), q(50)])).toEqual({ peaks: [1, 2], troughs: [3, 4] });
+  });
+
+  it("highlights nothing for a flat series, without observed values, or with nothing to compare", () => {
+    expect(peakTrough([q(120), q(120), q(120)])).toBeNull();
+    expect(peakTrough([q(null), q(Number.NaN)])).toBeNull();
+    expect(peakTrough([])).toBeNull();
+    expect(peakTrough([q(120)])).toBeNull(); // one value is both the peak and the trough
+  });
+
+  it("ignores unobserved rows when finding the extremes", () => {
+    expect(peakTrough([q(null), q(5), q(null), q(9)])).toEqual({ peaks: [3], troughs: [1] });
   });
 });

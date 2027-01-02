@@ -1,6 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState, useCallback } from "react";
+import { peakTrough } from "@/lib/stocksUnified/insights";
+
+/** Peak/Trough highlight (spec §4, tab 3): a text mark, so it is read aloud and never colour-only. */
+function FinMark({ kind }: { kind: "peak" | "trough" }) {
+  return kind === "peak" ? (
+    <span className="su-fin-mark su-fin-peak" title="Highest reported net profit of these quarters">▲ Peak</span>
+  ) : (
+    <span className="su-fin-mark su-fin-trough" title="Lowest reported net profit of these quarters">▼ Trough</span>
+  );
+}
 
 type QuarterRow = {
   period: string;
@@ -117,6 +127,8 @@ export function QuarterlyChart({ symbol, refreshMs = 3_600_000 }: Props) {
 
   const maxRev = useMemo(() => Math.max(1, ...data.map((d) => Math.abs(d.revenue))), [data]);
   const maxNp  = useMemo(() => Math.max(1, ...data.map((d) => Math.abs(d.netProfit))), [data]);
+  // Peak/Trough highlights over the REPORTED net profit of these quarters
+  const extremes = useMemo(() => peakTrough(data), [data]);
 
   if (!symbol) return null;
 
@@ -300,6 +312,9 @@ export function QuarterlyChart({ symbol, refreshMs = 3_600_000 }: Props) {
                         {fmtCompact(q.netProfit)}
                       </div>
                       <div>{fmtPeriod(q.period)}</div>
+                      {/* Peak/Trough highlight (spec §4, tab 3) — text, so it is read aloud */}
+                      {extremes?.peaks.includes(idx) && <FinMark kind="peak" />}
+                      {extremes?.troughs.includes(idx) && <FinMark kind="trough" />}
                     </div>
                   </div>
                 );
@@ -327,9 +342,13 @@ export function QuarterlyChart({ symbol, refreshMs = 3_600_000 }: Props) {
                 </tr>
               </thead>
               <tbody>
-                {[...data].reverse().map((q) => (
+                {data.map((q, i) => ({ q, i })).reverse().map(({ q, i }) => (
                   <tr key={q.period} data-su-fin-row={q.period}>
-                    <th scope="row" style={{ padding: "8px 10px", textAlign: "left", fontWeight: 600, color: COLORS.textPrimary }}>{q.period}</th>
+                    <th scope="row" style={{ padding: "8px 10px", textAlign: "left", fontWeight: 600, color: COLORS.textPrimary, whiteSpace: "nowrap" }}>
+                      {q.period}
+                      {extremes?.peaks.includes(i) && <FinMark kind="peak" />}
+                      {extremes?.troughs.includes(i) && <FinMark kind="trough" />}
+                    </th>
                     <td style={{ padding: "8px 10px", textAlign: "right", color: COLORS.textPrimary }}>{q.revenue.toLocaleString("en-IN")}</td>
                     <td style={{ padding: "8px 10px", textAlign: "right", color: COLORS.textPrimary }}>{q.netProfit.toLocaleString("en-IN")}</td>
                     <td style={{ padding: "8px 10px", textAlign: "right", color: COLORS.textPrimary }}>{Number.isFinite(q.opm) ? Number(q.opm).toFixed(1) : "—"}</td>

@@ -19,7 +19,7 @@ import {
   SU_TIMEFRAMES,
   SU_CHAT_MESSAGE,
 } from "@/lib/stocksUnified/contract";
-import type { SuPeer } from "@/lib/stocksUnified/contract";
+import type { QuarterlyProfitRow, SuPeer } from "@/lib/stocksUnified/contract";
 
 describe("instrument_id gate (§3: keyed by canonical instrument_id, never ticker alone)", () => {
   it("parses the canonical EXCHANGE:SYMBOL:ISIN form", () => {
@@ -97,29 +97,32 @@ describe("peer singleton rule (§6 archetype 4: fewer than 2 peers → compariso
 });
 
 describe("quarterly profit unit safety (§2: a series that fails sanity is withheld with a note)", () => {
-  const ok = [["Dec '24", 859], ["Mar '25", 782], ["Jun '25", 1221], ["Sep '25", 1485]];
+  const ok: QuarterlyProfitRow[] = [["Dec '24", 859], ["Mar '25", 782], ["Jun '25", 1221], ["Sep '25", 1485]];
   it("accepts four finite ₹ Cr values on the company's own scale", () => {
     expect(validateQuarterlyProfit(ok, 3200)).toEqual({ ok: true, rows: ok });
   });
   it("accepts a legitimately small company — the check is against ITS scale, not a fixed floor", () => {
-    const small = [["Dec '24", 10], ["Mar '25", 12], ["Jun '25", 11], ["Sep '25", 13]];
+    const small: QuarterlyProfitRow[] = [["Dec '24", 10], ["Mar '25", 12], ["Jun '25", 11], ["Sep '25", 13]];
     expect(validateQuarterlyProfit(small, 48).ok).toBe(true);
   });
   it("rejects a series too short to read", () => {
     expect(validateQuarterlyProfit([["Dec '24", 1]], 3200).ok).toBe(false);
   });
   it("rejects the known broken scale (11–32 against a ₹3,200 Cr annual profit) with a unit reason", () => {
-    const r = validateQuarterlyProfit([["Dec '24", 11], ["Mar '25", 14], ["Jun '25", 32], ["Sep '25", 12]], 3200);
+    const broken: QuarterlyProfitRow[] = [["Dec '24", 11], ["Mar '25", 14], ["Jun '25", 32], ["Sep '25", 12]];
+    const r = validateQuarterlyProfit(broken, 3200);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.reason).toMatch(/unit/i);
   });
   it("makes NO unit verdict without a reference (cannot judge → only finiteness applies)", () => {
-    expect(validateQuarterlyProfit([["Dec '24", 11], ["Mar '25", 14], ["Jun '25", 32], ["Sep '25", 12]], null).ok).toBe(true);
-    expect(validateQuarterlyProfit([["Dec '24", 11], ["Mar '25", 14], ["Jun '25", 32], ["Sep '25", 12]], 0).ok).toBe(true);
+    const tiny: QuarterlyProfitRow[] = [["Dec '24", 11], ["Mar '25", 14], ["Jun '25", 32], ["Sep '25", 12]];
+    expect(validateQuarterlyProfit(tiny, null).ok).toBe(true);
+    expect(validateQuarterlyProfit(tiny, 0).ok).toBe(true);
   });
   it("rejects non-finite and absurd magnitudes rather than plotting them", () => {
     for (const v of [Number.NaN, Number.POSITIVE_INFINITY, 1e9, -1e9]) {
-      expect(validateQuarterlyProfit([["Dec '24", 859], ["Mar '25", 782], ["Jun '25", 1221], ["Sep '25", v]], 3200).ok, String(v)).toBe(false);
+      const rows: QuarterlyProfitRow[] = [["Dec '24", 859], ["Mar '25", 782], ["Jun '25", 1221], ["Sep '25", v]];
+      expect(validateQuarterlyProfit(rows, 3200).ok, String(v)).toBe(false);
     }
   });
 });

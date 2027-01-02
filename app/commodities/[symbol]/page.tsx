@@ -7,6 +7,7 @@ import { CommodityDetailClient } from '../../../components/commodities/Commodity
 import { NamespaceProvider } from '../../../components/shared/NamespaceProvider';
 import { chart, kg, storybook, replay } from '../../../messages/en.json';
 import { commodityWorkspace } from '../../../messages/en.json';
+import { commoditiesV8Dossier } from '../../../messages/en.json';
 import { StorybookIsland } from '@/components/storybook/StorybookIsland';
 import { ProDetails } from '@/components/storybook/ProDetails';
 import { CommodityDossier } from '@/components/commodities/dossier/CommodityDossier';
@@ -62,7 +63,9 @@ export default async function CommodityPage({ params }: PageProps) {
   const instrument = resolveCommodityInstrument(commodity.symbol);
 
   return (
-    <NamespaceProvider ns={{ chart, kg, storybook, commodityWorkspace, replay }}>
+    /* `replay` stays the last namespace: test/p3BarsReplay.route.test.ts pins
+       its presence here by position, and the fill-only overlay is order-free. */
+    <NamespaceProvider ns={{ chart, kg, storybook, commodityWorkspace, commoditiesV8Dossier, replay }}>
       {/* Commodities unified v4 (founder brief 2027-01-02): the dynamic
           Full Dossier — ONE shell for all 23 instruments, hydrated from the
           canonical universe row (layout UniverseProvider) and the detail

@@ -1,13 +1,20 @@
 "use client";
 
-// components/commodities/dossier/CommodityDossier.tsx — Commodities unified v4.
+// components/commodities/dossier/CommodityDossier.tsx — Commodities unified
+// v4, extended in v8 sprint 3 (token: commodities-unified-v8-dossier).
 // The dynamic Full Dossier: ONE shell (the Gold v5 layout) for every
 // instrument, hydrated from the canonical row + the detail bundles. The hero
 // prints the SAME price / % / stamp / status as the screener, the ribbon and
 // the drawer (one store); charts draw only served bars; the macro block is
 // swapped by group + scope (ContextModules); the Balance-of-Forces map and
 // the 9-field Evidence Drawer are populated from verified fields only.
-import { useMemo, useState, type ReactNode } from "react";
+//
+// v8 sprint 3 adds, in the blueprint's module order: the 1D horizon (its
+// bundle is requested only when the horizon is selected, through the shared
+// cache — never on mount); the Spot · Front Month · Futures Curve switch; the
+// technicals matrix; the asset-driver storyboard; the India transmission lab;
+// the 60-Sec Brief dialog; and the personal falsification notes.
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useLanguage } from "@/lib/language";
@@ -25,15 +32,23 @@ import {
 import { deriveForces, forceShares } from "@/lib/commodities/forces";
 import type { CommodityDetailBundle } from "@/lib/commodityDetail/types";
 import type { CommodityTimeframe } from "@/lib/commodityDetail/constants";
+import type { ContractMode } from "@/lib/commodities/dossierModules";
 import { useCommodityUniverse } from "../UniverseProvider";
 import { useDetailBundle } from "./useDetailBundles";
 import { EvidenceDrawer, quoteEvidence, type EvidenceRecord } from "./EvidenceDrawer";
 import { ContextModules } from "./ContextModules";
 import { ComparativeChart, HorizonBars, MiniCard, PriceChart, TufteBullets, type ChartSeries, type OhlcBar } from "./charts";
+import { ContractFrontNote, ContractStructureSwitch, ContractUnavailable } from "./ContractStructureSwitch";
+import { TechnicalsMatrix } from "./TechnicalsMatrix";
+import { AssetDriverStoryboard } from "./AssetDriverStoryboard";
+import { IndiaTransmissionLab } from "./IndiaTransmissionLab";
+import { SixtySecBriefModal } from "./SixtySecBriefModal";
+import { FalsificationChecklist } from "./FalsificationChecklist";
+import "../commoditiesV8Dossier.css";
 
-type Mode = "front" | "spot" | "curve";
 const GRID_TFS: readonly CommodityTimeframe[] = ["1M", "1Y", "2Y", "MAX"];
-const CHART_TFS: readonly CommodityTimeframe[] = ["1W", "1M", "3M", "6M", "1Y", "2Y", "5Y", "MAX"];
+/** The class contract's horizons (COMMODITY_TIMEFRAMES), 1D included. */
+const CHART_TFS: readonly CommodityTimeframe[] = ["1D", "1W", "1M", "3M", "6M", "1Y", "2Y", "5Y", "MAX"];
 
 /** The bundle's visible closes + SMA20 series in chart form. */
 function toChartSeries(bundle: CommodityDetailBundle | null | undefined): ChartSeries | null {
@@ -68,13 +83,16 @@ function bundleValue(bundle: CommodityDetailBundle | null | undefined, metricId:
   return typeof v === "number" && Number.isFinite(v) ? v : null;
 }
 
-function lastBars(bundle: CommodityDetailBundle | null | undefined, tf: string, count: number): OhlcBar[] {
+/** The newest `count` bars of the served series as Tufte bullets. `kind` names
+ *  the bar in the label ("bar", or "intraday bar" for a 1D series); every bar
+ *  is stamped in IST through istClock. */
+function lastBars(bundle: CommodityDetailBundle | null | undefined, tf: string, count: number, kind: string): OhlcBar[] {
   const s = bundle?.price_series;
   if (!s || s.status === "UNAVAILABLE" || s.close.length === 0) return [];
   const out: OhlcBar[] = [];
   for (let i = s.close.length - 1; i >= Math.max(0, s.close.length - count); i--) {
     const ts = s.timestamps[i];
-    out.push({ label: `${tf} bar ${i + 1} of ${s.close.length}`, dateLabel: ts !== undefined ? istClock(ts) : EM_DASH, open: s.open[i], high: s.high[i], low: s.low[i], close: s.close[i] });
+    out.push({ label: `${tf} ${kind} ${i + 1} of ${s.close.length}`, dateLabel: ts !== undefined ? istClock(ts) : EM_DASH, open: s.open[i], high: s.high[i], low: s.low[i], close: s.close[i] });
   }
   return out;
 }
@@ -83,11 +101,12 @@ export function CommodityDossier({ symbol }: { symbol: string }) {
   const { t } = useLanguage();
   const { rows, byId } = useCommodityUniverse();
   const row = byId.get(symbol) ?? null;
-  const [mode, setMode] = useState<Mode>("front");
+  const [mode, setMode] = useState<ContractMode>("front");
   // The page's ?tf= (the v8.8.4 workspace's interval) is the dossier's
   // default horizon, so both modules ask for the SAME bundle URL and the
   // client boundary shares one request (request economy pinned by the
-  // v88 workspace smoke).
+  // v88 workspace smoke). 1D is a class-contract horizon: it is requested
+  // only when it is the selected horizon, never on mount.
   const urlTf = useSearchParams().get("tf");
   const [tf, setTf] = useState<CommodityTimeframe>(() =>
     urlTf && (CHART_TFS as readonly string[]).includes(urlTf.toUpperCase()) ? (urlTf.toUpperCase() as CommodityTimeframe) : "1M",
@@ -95,6 +114,8 @@ export function CommodityDossier({ symbol }: { symbol: string }) {
   const [grid, setGrid] = useState(false);
   const [layers, setLayers] = useState({ sma: true, rsi: true, volume: true });
   const [evidence, setEvidence] = useState<EvidenceRecord | null>(null);
+  const [briefOpen, setBriefOpen] = useState(false);
+  const briefOpenerRef = useRef<HTMLButtonElement>(null);
 
   const bundle = useDetailBundle(row && row.has_full_pro_charts ? row.id : null, tf);
   const gridBundles = [
@@ -106,6 +127,9 @@ export function CommodityDossier({ symbol }: { symbol: string }) {
 
   const forces = useMemo(() => (row ? deriveForces(row, byId) : null), [row, byId]);
   const shares = forces ? forceShares(forces) : null;
+  // The USD/INR the India labs open with: the first implied rate any served
+  // MCX parity leg carries (labelled implied — never an observed FX quote).
+  const fxHint = useMemo(() => rows.find((r) => r.parity?.usd_inr_implied != null && r.parity.usd_inr_implied > 0)?.parity?.usd_inr_implied ?? null, [rows]);
 
   if (!row) {
     return (
@@ -119,9 +143,20 @@ export function CommodityDossier({ symbol }: { symbol: string }) {
   const series = mode === "front" ? toChartSeries(bundle) : null;
   const tech = row.technicals;
   const avgVol = bundleValue(bundle, "volume.avg_20d");
+  // v8: a served intraday series (the 1D horizon once a transport carries it)
+  // is labelled as such and stamped in IST. A bundle whose series is
+  // UNAVAILABLE — the transport's declared state for 1D today — renders the
+  // honest box with the API's own reason, never an empty or synthetic chart.
+  const intraday = bundle != null && bundle.price_series?.status !== "UNAVAILABLE" && bundle.price_series?.cadence === "intraday";
+  const seriesUnavailable = bundle != null && bundle.price_series?.status === "UNAVAILABLE";
+  const seriesReason = seriesUnavailable ? bundle.price_series?.unavailable_reason ?? "" : "";
   // Tufte bullets: the latest TWO bars of the selected horizon (no extra
   // bundle request — the page asks for one URL per horizon).
-  const bullets = lastBars(bundle, tf, 2);
+  const bullets = lastBars(bundle, tf, 2, intraday ? t("commoditiesV8Dossier.intraday.bullet") : "bar");
+  const closeBrief = () => {
+    setBriefOpen(false);
+    briefOpenerRef.current?.focus();
+  };
 
   // ── Comparative rows (labelled, from the same snapshot) ──
   const related = rows.filter((r) => r.scope === row.scope && r.group === row.group && r.id !== row.id && r.change_pct_1d !== null);
@@ -170,6 +205,9 @@ export function CommodityDossier({ symbol }: { symbol: string }) {
             <span className="tag">{row.group}</span>
             <span className="tag">{row.scope === "global" ? "Global · USD" : "MCX India · INR"}</span>
           </div>
+          <button ref={briefOpenerRef} type="button" className="cu-btn btn-xs" style={{ marginTop: 8 }} data-v8-brief-open onClick={() => setBriefOpen(true)}>
+            {t("commoditiesV8Dossier.brief.open")}
+          </button>
         </div>
         <div className="dz-price-card">
           <div className="dz-price">{formatPrice(row)}</div>
@@ -209,18 +247,12 @@ export function CommodityDossier({ symbol }: { symbol: string }) {
         <div className="cs-head">
           <div>
             <div className="cs-kicker">{t("commoditiesUnified.dossier.chartKicker")}</div>
-            <h2>{row.instrument_id} — {mode === "front" ? t("commoditiesUnified.dossier.modeFront") : mode === "spot" ? t("commoditiesUnified.dossier.modeSpot") : t("commoditiesUnified.dossier.modeCurve")}</h2>
+            <h2>{row.instrument_id} — {t(`commoditiesV8Dossier.contract.${mode}`)}</h2>
+            {intraday ? <span className="tag" data-v8-bar-kind="intraday">{t("commoditiesV8Dossier.intraday.tag")}</span> : null}
           </div>
-          <div className="seg-toggle" role="group" aria-label={t("commoditiesUnified.dossier.modes")}>
-            {(["front", "spot", "curve"] as const).map((m) => (
-              <button key={m} type="button" className={mode === m ? "active" : ""} aria-pressed={mode === m} data-cmode={m} onClick={() => setMode(m)}>
-                {m === "front" ? t("commoditiesUnified.dossier.modeFront") : m === "spot" ? t("commoditiesUnified.dossier.modeSpot") : t("commoditiesUnified.dossier.modeCurve")}
-              </button>
-            ))}
-          </div>
+          <ContractStructureSwitch mode={mode} onChange={setMode} />
         </div>
-        <div className="seg-toggle" role="group" aria-label={t("commoditiesUnified.dossier.horizons")}>
-          <button type="button" aria-disabled="true" title={INTRADAY_REPLAY_DISABLED_REASON}>1D</button>
+        <div className="seg-toggle" role="group" aria-label={t("commoditiesUnified.dossier.horizons")} data-v8-horizons="true">
           {CHART_TFS.map((h) => (
             <button key={h} type="button" className={tf === h ? "active" : ""} aria-pressed={tf === h} data-tf={h} onClick={() => setTf(h)}>{h}</button>
           ))}
@@ -237,13 +269,18 @@ export function CommodityDossier({ symbol }: { symbol: string }) {
         </div>
 
         {mode !== "front" ? (
-          <div className="unavail-box">
-            {mode === "spot" ? t("commoditiesUnified.dossier.spotUnavailable") : t("commoditiesUnified.dossier.curveUnavailable")}
-          </div>
+          <ContractUnavailable row={row} mode={mode} />
         ) : !row.has_full_pro_charts ? (
           <div className="unavail-box">{unavailableReason}</div>
         ) : bundle === undefined ? (
           <div className="unavail-box">{t("commoditiesUnified.dossier.loading")}</div>
+        ) : seriesUnavailable ? (
+          // v8 suppression rule: an UNAVAILABLE series (the declared state of
+          // 1D on today's transport) shows the API's reason — no chart, no
+          // indicator cards borrowed from another horizon.
+          <div className="unavail-box" data-v8-series-unavailable={tf}>
+            {t("commoditiesV8Dossier.seriesUnavailable")} {seriesReason}
+          </div>
         ) : (
           <>
             {grid ? (
@@ -293,9 +330,12 @@ export function CommodityDossier({ symbol }: { symbol: string }) {
               </div>
             </div>
             <div className="chart-note">{INTRADAY_REPLAY_DISABLED_REASON}</div>
+            <ContractFrontNote />
           </>
         )}
       </div>
+
+      <TechnicalsMatrix row={row} bundle={bundle} tf={tf} onInspect={(metricId) => inspect(bundleRecord(bundle, metricId))} />
 
       {row.has_full_pro_charts ? (
         <div className="dual-chart-grid">
@@ -313,10 +353,12 @@ export function CommodityDossier({ symbol }: { symbol: string }) {
       <div className="act-gutter"><strong>{t("commoditiesUnified.dossier.act2")}</strong> · {t("commoditiesUnified.dossier.act2Title")}</div>
       <div className="chart-shell">
         <h3>{t("commoditiesUnified.dossier.ohlcTitle")}</h3>
-        {bullets.length > 0 ? <TufteBullets row={row} bars={bullets} /> : <div className="unavail-box">{t("commoditiesUnified.dossier.ohlcUnavailable")}</div>}
+        {bullets.length > 0 ? <TufteBullets row={row} bars={bullets} /> : <div className="unavail-box">{t("commoditiesUnified.dossier.ohlcUnavailable")}{seriesUnavailable ? ` ${seriesReason}` : ""}</div>}
       </div>
 
       <ContextModules row={row} rows={rows} />
+      <IndiaTransmissionLab row={row} fxHint={fxHint} />
+      <AssetDriverStoryboard row={row} />
 
       <div className="chart-shell">
         <div className="cs-kicker">{t("commoditiesUnified.dossier.forcesKicker")}</div>
@@ -361,6 +403,8 @@ export function CommodityDossier({ symbol }: { symbol: string }) {
         <div className="chart-note">{t("commoditiesUnified.dossier.evidenceNote")}</div>
       </div>
 
+      <FalsificationChecklist instrumentId={row.instrument_id} />
+      {briefOpen ? <SixtySecBriefModal row={row} bundle={bundle} onClose={closeBrief} /> : null}
       <EvidenceDrawer record={evidence} instrumentId={row.instrument_id} onClose={() => setEvidence(null)} />
     </section>
   );

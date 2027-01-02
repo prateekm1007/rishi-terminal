@@ -1355,7 +1355,7 @@
       "brent": "Brent",
       "wti": "WTI",
       "indiaOilTitle": "India import exposure",
-      "sprLine": "India's strategic petroleum reserve buffer: 5.33 MMT (about 64.5 days of commercial cover) against the IEA's 90-day norm.",
+      "sprLine": "India's strategic petroleum reserve buffer: {sprMmt} MMT (about {days} days of commercial cover, {total} days in total) against the IEA's {iea}-day norm.",
       "sprIeaLine": "Crude imports price off the seaborne benchmark; a wider Brent−WTI premium raises the landed bill.",
       "sprSource": "Reference figures from the founder brief of 2 Jan 2027 — a reference block, not a live feed.",
       "hormuz": "Strait of Hormuz disruption day counter",
@@ -1557,6 +1557,171 @@
       "addToCompare": "Add to Compare",
       "removeCompare": "Remove from Compare",
       "compareFull": "Compare tray full (3)"
+    }
+  },
+  "commoditiesV8Dossier": {
+    "contract": {
+      "label": "Contract structure",
+      "spot": "Spot",
+      "front": "Front Month",
+      "curve": "Futures Curve",
+      "frontNote": "The series the transport serves: a continuous front-month future — not a spot price and not a dated contract.",
+      "unavailable": "Unavailable",
+      "notRendered": "The registry declares a {mode} series for this instrument, but this dossier does not render one yet. The front-month series is never shown in its place."
+    },
+    "intraday": {
+      "tag": "Intraday bars · stamped in IST",
+      "bullet": "intraday bar"
+    },
+    "seriesUnavailable": "Chart unavailable for this horizon.",
+    "technicals": {
+      "title": "Technicals",
+      "caption": "Read from the served {tf} bundle — one backend calculation; nothing is recomputed in the page.",
+      "sma20": "SMA(20)",
+      "rsi14": "RSI(14)",
+      "macd": "MACD (12, 26, 9)",
+      "macdLine": "MACD line",
+      "macdSignal": "Signal",
+      "macdHist": "Histogram",
+      "volume": "Volume vs 20-day average",
+      "basis": "{bars} bars · needs {warmup}",
+      "warmup": "inside the {warmup}-bar warm-up",
+      "metric": "Metric",
+      "value": "Value",
+      "basisCol": "Basis",
+      "evidence": "Evidence",
+      "loading": "Loading…",
+      "noBundle": "No bundle was served for this instrument.",
+      "vs": "vs",
+      "inspect": "Inspect"
+    },
+    "storyboard": {
+      "kicker": "Asset-driver storyboard",
+      "title": "What drives {group}",
+      "note": "The four steps are a generic driver sequence for the asset group. The figures beside each step are this instrument's own served values — they do not measure the driver named in the step.",
+      "step": "Step {n} of {total}",
+      "prev": "Previous",
+      "next": "Next",
+      "live": "This instrument, live",
+      "metric": {
+        "return_1y": "1Y return",
+        "return_3m": "3M return",
+        "return_1m": "1M return",
+        "rsi14": "RSI(14)",
+        "sma20": "SMA(20)",
+        "spread_anchor": "Spread anchor",
+        "range_position": "52-week position"
+      },
+      "narrative": {
+        "precious": {
+          "debasement": "Monetary debasement: when the money supply outruns real output, a metal nobody prints tends to hold its purchasing power.",
+          "realYields": "Real yields: the opportunity cost of holding a zero-yield metal rises and falls with inflation-adjusted interest rates.",
+          "centralBankBuying": "Central-bank buying: official-sector purchases add a price-insensitive source of demand.",
+          "indiaLandedPrice": "India landed price: the international ounce reaches the Indian buyer through USD/INR and import duty."
+        },
+        "energy": {
+          "chokepoints": "Chokepoints: a share of the world's seaborne oil passes through narrow passages where a disruption removes supply at once.",
+          "opecSupply": "OPEC+ supply: the group's production decisions set the balance between spare capacity and demand.",
+          "sprBuffer": "SPR buffer: strategic stockpiles can absorb a supply shock for a limited number of days of cover.",
+          "indiaCadCpi": "India CAD/CPI: as a large importer, India's current-account deficit and consumer prices move with the crude bill."
+        },
+        "baseMetals": {
+          "electrification": "Electrification demand: grids, motors and batteries pull copper, aluminium and zinc into new end-uses.",
+          "oreGrades": "Ore grades: falling head grades mean more rock must be moved and processed for each tonne of metal.",
+          "smeltingEnergy": "Smelting energy: turning concentrate into metal is electricity-intensive, so power costs set the marginal producer's floor.",
+          "inventory": "Inventory: exchange warehouse stocks are the visible balance between smelter output and consumption."
+        },
+        "agriculture": {
+          "acreageCycle": "Acreage cycle: farmers respond to last season's prices by planting more or less, which sets the next harvest.",
+          "weather": "Weather: a single season's rain, heat or frost at a critical growth stage can move the harvest size.",
+          "storageCarry": "Storage and carry: the cost of holding a crop links this season's price to the next and sets the spread between them.",
+          "calorieDemand": "Global calorie demand: food, feed and biofuel consumption grow with population and incomes."
+        }
+      }
+    },
+    "lab": {
+      "kicker": "India transmission lab",
+      "reference": "Reference figures: {source}, as of {asOf} — a reference, not a live feed.",
+      "illustrative": "Illustrative coefficient — not an observed elasticity.",
+      "userEntered": "User-entered — no stored numbers.",
+      "formula": "Formula",
+      "inputs": "Inputs",
+      "result": "Result",
+      "inrPerUnit": "₹{v} per {unit}",
+      "fxImplied": "USD/INR implied by the served MCX legs — not an observed FX quote.",
+      "fxUnset": "Set USD/INR to compute.",
+      "precious": {
+        "title": "Landed INR parity",
+        "usd": "Benchmark (USD / troy oz)",
+        "fx": "USD/INR",
+        "duty": "Import duty (%)",
+        "dutyDefault": "Default {total}% = {bcd}% BCD + {aidc}% AIDC — editable",
+        "unit": "Landed unit",
+        "landed": "Landed price",
+        "exDuty": "Ex-duty",
+        "dutyPart": "Duty portion"
+      },
+      "energy": {
+        "title": "Crude shock and India's current account",
+        "shock": "Crude shock (USD / bbl)",
+        "fx": "USD/INR",
+        "cad": "Current-account deficit, % of GDP",
+        "inrShock": "Shock in INR / bbl at USD/INR {fx}",
+        "spr": "Strategic petroleum reserve: {mmt} MMT",
+        "sprDays": "Cover: about {commercial} commercial days, {total} days in total, against the IEA's {iea}-day benchmark",
+        "hormuz": "Crude transiting the Strait of Hormuz: {low}–{high}%"
+      },
+      "baseMetals": {
+        "title": "Import parity and power cost",
+        "noUnit": "No USD quote unit is declared for this row — parity cannot be computed.",
+        "usd": "Benchmark (USD / {unit})",
+        "fx": "USD/INR",
+        "powerShare": "Power's share of conversion cost (%)",
+        "powerChange": "Change in power price (%)",
+        "base": "Base parity",
+        "adjusted": "After the power-cost change",
+        "powerAdj": "Power-cost adjustment"
+      },
+      "agriculture": {
+        "title": "MSP, mandi and export duty",
+        "msp": "Minimum support price (₹ / quintal)",
+        "mandi": "Mandi price (₹ / quintal)",
+        "duty": "Export duty (%)",
+        "gap": "Mandi vs MSP",
+        "realised": "Export realised price (₹ / quintal)",
+        "livePrice": "Live contract price for reference: {price} — not an input."
+      }
+    },
+    "brief": {
+      "open": "60-Sec Brief",
+      "title": "{name} — 60-Sec Brief",
+      "close": "Close the 60-Sec Brief",
+      "price": "Price",
+      "stamp": "As of",
+      "status": "Status",
+      "range": "52-week position",
+      "returns": "Returns",
+      "technicals": "Technicals",
+      "unavailable": "Unavailable",
+      "note": "Assembled from the canonical quote and the current bundle. Nothing here is estimated.",
+      "item": {
+        "quote": "quote",
+        "spot": "spot",
+        "futures_curve": "futures curve",
+        "price_series": "price series",
+        "technicals": "technicals",
+        "volume": "volume",
+        "range_52w": "52-week range"
+      }
+    },
+    "falsify": {
+      "kicker": "Personal notes",
+      "title": "Falsification notes",
+      "notMonitored": "Saved on this device only — not monitored; no alerts are evaluated",
+      "placeholder": "What observation would prove your thesis on this instrument wrong?",
+      "add": "Add note",
+      "remove": "Remove note",
+      "empty": "No notes yet for this instrument."
     }
   }
 }

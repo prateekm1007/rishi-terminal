@@ -1,0 +1,71 @@
+/* components/commodities/commoditiesV8Dossier.css — Commodities unified v8,
+   sprint 3 (token: commodities-unified-v8-dossier). Styles for the dossier's
+   new modules only: the technicals matrix, the asset-driver storyboard, the
+   India transmission lab, the 60-Sec Brief dialog and the falsification
+   notes. Every colour and font is a v4 token (--cu-*), so light and dark
+   follow commoditiesUnified.css's token scopes without a rule of their own.
+   Rules are scoped under .cu-dossier exactly like the v4 dossier rules. */
+
+/* ── Technicals matrix ─────────────────────────────────────────────────── */
+.cu-dossier .v8d-matrix td { vertical-align: top; }
+.cu-dossier .v8d-val { font-family: var(--cu-mono); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.cu-dossier .v8d-val.mute { color: var(--cu-mute); }
+.cu-dossier .v8d-val.up { color: var(--cu-up); }
+.cu-dossier .v8d-val.down { color: var(--cu-down); }
+.cu-dossier .v8d-basis { font-size: 12px; color: var(--cu-mute); }
+.cu-dossier .v8d-reason { display: block; margin-top: 3px; font-size: 11px; color: var(--cu-warn); }
+.cu-dossier .v8d-sub { color: var(--cu-mute); font-size: 10.5px; }
+
+/* ── Asset-driver storyboard ───────────────────────────────────────────── */
+.cu-dossier .v8d-story { display: grid; gap: 10px; margin-top: 8px; }
+.cu-dossier .v8d-story-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cu-dossier .v8d-step { font-size: 11.5px; color: var(--cu-mute); letter-spacing: 0.04em; }
+.cu-dossier .v8d-story-line { margin: 0; font-family: var(--cu-serif); font-size: 17px; line-height: 1.45; color: var(--cu-ink); }
+.cu-dossier .v8d-story-metrics { border: 1px solid var(--cu-hair); border-radius: 6px; padding: 10px 12px; background: var(--cu-paper-alt); }
+.cu-dossier .v8d-metric-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px 14px; }
+.cu-dossier .v8d-metric-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; }
+.cu-dossier .v8d-lab-k { font-family: var(--cu-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cu-mute); }
+.cu-dossier .v8d-metric-v { font-size: 13.5px; font-weight: 600; color: var(--cu-ink); }
+.cu-dossier .v8d-metric-v.mute { color: var(--cu-mute); font-weight: 500; }
+
+/* ── India transmission lab ────────────────────────────────────────────── */
+.cu-dossier .v8d-sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 16px; margin: 8px 0 4px; }
+.cu-dossier .v8d-slider { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--cu-ink-2); }
+.cu-dossier .v8d-slider input[type="range"] { width: 100%; accent-color: var(--cu-accent); }
+.cu-dossier .v8d-slider input[type="number"],
+.cu-dossier .v8d-slider select { font: inherit; font-family: var(--cu-mono); color: var(--cu-ink); background: var(--cu-surface); border: 1px solid var(--cu-hair); border-radius: 6px; padding: 5px 8px; }
+.cu-dossier .v8d-slider-v { font-size: 12.5px; color: var(--cu-ink); }
+.cu-dossier .v8d-lab-out { margin-top: 8px; border-top: 1px solid var(--cu-hair); padding-top: 8px; display: grid; gap: 5px; }
+.cu-dossier .v8d-lab-row { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: baseline; font-size: 12.5px; color: var(--cu-ink-2); }
+.cu-dossier .v8d-lab-result strong { font-family: var(--cu-mono); font-size: 14px; color: var(--cu-ink); }
+.cu-dossier .v8d-ref { color: var(--cu-warn); }
+.cu-dossier .v8d-ref-rows { margin: 8px 0 0; padding: 8px 12px 8px 26px; list-style: disc; font-size: 12.5px; color: var(--cu-ink-2); background: var(--cu-warn-soft); border-radius: 6px; }
+.cu-dossier .v8d-ref-rows li { margin: 2px 0; }
+
+/* ── 60-Sec Brief dialog ───────────────────────────────────────────────── */
+/* Above the v4 evidence drawer (120 / 121), below the app-level command palette (130). */
+.cu-dossier .v8d-modal-backdrop { position: fixed; inset: 0; z-index: 125; background: rgba(12, 16, 14, 0.36); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.cu-dossier .v8d-modal { position: relative; z-index: 126; width: min(520px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; background: var(--cu-paper); color: var(--cu-ink); border: 1px solid var(--cu-hair); border-left: 2px solid var(--cu-accent); border-radius: 8px; box-shadow: var(--cu-shadow); padding: 14px 18px 16px; }
+.cu-dossier .v8d-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--cu-hair); padding-bottom: 8px; }
+.cu-dossier .v8d-modal-title { margin: 0; font-family: var(--cu-serif); font-size: 20px; line-height: 1.15; }
+.cu-dossier .v8d-modal .dr-close { font: inherit; font-size: 20px; line-height: 1; width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--cu-hair); background: var(--cu-surface); color: var(--cu-ink); cursor: pointer; flex: none; }
+.cu-dossier .v8d-brief-lines { margin: 10px 0 0; display: grid; gap: 7px; }
+.cu-dossier .v8d-brief-line { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: baseline; font-size: 13.5px; }
+.cu-dossier .v8d-brief-line dt { font-family: var(--cu-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cu-mute); }
+.cu-dossier .v8d-brief-line dd { margin: 0; color: var(--cu-ink); }
+.cu-dossier .v8d-brief-reason { margin: 10px 0 0; padding: 8px 12px; font-size: 12.5px; color: var(--cu-warn); background: var(--cu-warn-soft); border-radius: 6px; }
+
+/* ── Falsification notes ───────────────────────────────────────────────── */
+.cu-dossier .v8d-falsify-form { display: flex; gap: 8px; margin-top: 6px; }
+.cu-dossier .v8d-falsify-form input { flex: 1 1 auto; font: inherit; font-size: 13px; color: var(--cu-ink); background: var(--cu-surface); border: 1px solid var(--cu-hair); border-radius: 6px; padding: 7px 10px; }
+.cu-dossier .v8d-falsify-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.cu-dossier .v8d-falsify-list li { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 7px 10px; font-size: 13px; color: var(--cu-ink); background: var(--cu-surface); border: 1px solid var(--cu-hair); border-radius: 6px; }
+.cu-dossier .v8d-falsify-text { overflow-wrap: anywhere; }
+.cu-dossier .v8d-falsify-remove { font: inherit; font-size: 16px; line-height: 1; width: 24px; height: 24px; border-radius: 4px; border: 1px solid var(--cu-hair); background: var(--cu-surface); color: var(--cu-mute); cursor: pointer; flex: none; }
+.cu-dossier .v8d-not-monitored { color: var(--cu-warn); }
+
+@media (max-width: 560px) {
+  .cu-dossier .v8d-lab-row,
+  .cu-dossier .v8d-brief-line { grid-template-columns: 1fr; gap: 2px; }
+  .cu-dossier .v8d-falsify-form { flex-wrap: wrap; }
+}

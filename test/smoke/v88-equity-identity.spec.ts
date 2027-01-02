@@ -155,8 +155,12 @@ test("story-snapshot: the page's two bundle consumers (workspace + Storybook) sh
   const pageErrors: string[] = [];
   page.on("pageerror", (e) => pageErrors.push(e.message));
 
+  // stocks-unified-v9 (founder order 2027-01-02): the dossier is nine tabs and a tab body mounts
+  // the first time its tab is opened, so the Storybook is reached through its tab (was: on load).
+  // The workspace consumes on load; opening the Story tab mounts the second consumer.
   await page.goto("/stock/TCS", { waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("sdw-identity-line")).toBeVisible({ timeout: 30000 });
+  await page.getByRole("tab", { name: /Story/ }).click();
   await expect(page.locator("[data-storybook-root]")).toBeVisible({ timeout: 30000 });
   // both consumers have settled: the Story's hero carries the shared bundle's quote, not the not-observed state
   await page.waitForLoadState("networkidle");

@@ -57,16 +57,19 @@ test.describe("demo path — the honest walk (DEMO-6)", () => {
     // the verdict sections stay suppressed on seed data
     await expect(main.getByText(/RISHI COMMENTARY/i)).toHaveCount(0);
     await expect(main.getByText(/Pillar Breakdown/i)).toHaveCount(0);
-    // the honest surfaces that DO render on seed data (B-18 controls)
+    // the honest surfaces that DO render on seed data (B-18 controls). Under the v9
+    // nine-tab order each lives in its tab: Fundamentals (2) and Peers (5).
+    await page.getByRole("tab", { name: /Fundamentals/ }).click();
     await expect(main.getByText(/Key Metrics/i).first()).toBeVisible();
+    await page.getByRole("tab", { name: /Peers/ }).click();
     await expect(main.getByText(/Peer Comparison/i).first()).toBeVisible();
   });
 
   test("dissent expand: the Rishi Wisdom section opens to the honest no-verdict record", async ({ page }) => {
     await page.goto("/stock/RELIANCE");
     const main = page.locator("main");
-    // v8.8 §05: the section tabs are gone — the page's anchor navigation scrolls to the Rishi Wisdom section.
-    await page.getByRole("navigation", { name: "Stock detail sections" }).getByRole("link", { name: /Rishi Wisdom/ }).click({ timeout: 20_000 });
+    // stocks-unified-v9 (founder order 2027-01-02): the dossier is nine tabs; open the Rishi Wisdom tab (was: the v8.8 anchor link).
+    await page.getByRole("tab", { name: /Rishi Wisdom/ }).click({ timeout: 20_000 });
     // HONEST CONTRACT (P0-1): on seed data the Rishi Wisdom section body IS the
     // NoVerdictRecord — StockPageClient renders the grid (and its
     // expandable cards) only when verdictsAllowed(dataQuality). There is
@@ -87,8 +90,8 @@ test.describe("demo path — the honest walk (DEMO-6)", () => {
   test("flip expand: the honest state on seed data is the no-verdict record", async ({ page }) => {
     await page.goto("/stock/RELIANCE");
     const main = page.locator("main");
-    // v8.8 §05: the section tabs are gone — the page's anchor navigation scrolls to the Rishi Wisdom section.
-    await page.getByRole("navigation", { name: "Stock detail sections" }).getByRole("link", { name: /Rishi Wisdom/ }).click({ timeout: 20_000 });
+    // stocks-unified-v9 (founder order 2027-01-02): the dossier is nine tabs; open the Rishi Wisdom tab (was: the v8.8 anchor link).
+    await page.getByRole("tab", { name: /Rishi Wisdom/ }).click({ timeout: 20_000 });
     // KNOWN SHAPE (DEMO-5 finding): the flip-conditions VIEW is the dead
     // RishiCouncil component (zero importers) — and on seed data there is
     // no verdict AT ALL, so there is NOTHING to flip: the honest state is

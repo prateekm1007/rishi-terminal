@@ -4,6 +4,8 @@
 // snake_case to match the prototype's `renderDetail()` consumer exactly.
 
 import type { SuFreshness, SuPeer, SuReplayRow, SuTimeframe, SuValueType } from "./contract";
+import type { ScreenerMedians } from "./insights";
+export type { ScreenerMedians };
 
 export interface SuInstrument {
   instrument_id: string;
@@ -55,22 +57,14 @@ export interface SuScreenerRow {
   observed_at: string | null;
 }
 
-export interface SuScatterPoint {
-  instrument_id: string;
-  symbol: string;
-  pe: number;
-  roe: number;
-  sector: string;
-}
-
 export interface SuScreenerResponse {
   total: number;
   page: number;
   limit: number;
   sectors: { key: string; count: number }[];
   rows: SuScreenerRow[];
-  scatterPoints: SuScatterPoint[];
-  excludedOutliers: number;
+  /** v9 §3.4 — medians over the FILTERED set, each with its own coverage. */
+  filtered_medians: ScreenerMedians;
   generated_at: string;
 }
 
@@ -102,6 +96,19 @@ export interface SuSnippet {
 }
 
 // §3C — full dossier bundle
+/** One evaluated framework (v9 §4 tab 6 / §5 council). `score` is the engine's own clamped value or null when not scored. */
+export interface SuPersonaRow {
+  id: string;
+  group: "India" | "Global";
+  name: string;
+  initials: string;
+  title: string;
+  score: number | null;
+  /** The registry's published scoring formula — never invented prose. */
+  methodology: string;
+  lens: string;
+}
+
 export interface SuTimeframeTechnicals {
   rsi: number | null;
   adx: number | null;
@@ -166,7 +173,8 @@ export interface SuDossierBundle {
   peers_comparable: boolean;
   rishi: {
     wisdom: { scores: [string, number][] };
-    persona_rows: { id: string; name: string; initials: string; lens: string }[];
+    /** v9: the frameworks actually EVALUATED on this instrument's observed data — the count shown is this list's length (FD-36). Empty on seed data. */
+    persona_rows: SuPersonaRow[];
     status: SuFreshness;
     note: string;
   };

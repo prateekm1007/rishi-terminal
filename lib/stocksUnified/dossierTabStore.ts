@@ -20,18 +20,19 @@ export const DOSSIER_TABS = [
 export type DossierTabKey = (typeof DOSSIER_TABS)[number]["key"];
 export const DEFAULT_DOSSIER_TAB: DossierTabKey = "chart";
 
-/** `?tab=` spellings the v8.8 single-scroll page accepted — exactly the map its anchor strip shipped — kept working as deep links. */
+/** v8.8 anchor spellings that differ from a tab key; every other v8.8 anchor already spelled its tab's key. */
 const LEGACY_TAB_KEYS: Readonly<Record<string, DossierTabKey>> = {
-  overview: "fundamentals", fundamentals: "fundamentals", technicals: "chart", technical: "chart",
-  "price-action": "financials", chart: "chart", shareholding: "shareholding", peers: "peers",
-  wisdom: "wisdom", evidence: "evidence", chat: "chat", story: "story",
+  overview: "fundamentals", technicals: "chart", technical: "chart", "price-action": "financials",
 };
 
 /** Read `?tab=` (case-insensitive, legacy spellings mapped); anything else is the default tab. */
 export function tabFromSearch(search: string): DossierTabKey {
   const raw = new URLSearchParams(search).get("tab");
   if (raw === null) return DEFAULT_DOSSIER_TAB;
-  return LEGACY_TAB_KEYS[raw.trim().toLowerCase()] ?? DEFAULT_DOSSIER_TAB;
+  const key = raw.trim().toLowerCase();
+  const legacy = LEGACY_TAB_KEYS[key];
+  if (legacy) return legacy;
+  return DOSSIER_TABS.find((t) => t.key === key)?.key ?? DEFAULT_DOSSIER_TAB;
 }
 
 /** The `?tab=` href for a tab (the canonical key — a shareable deep link). */

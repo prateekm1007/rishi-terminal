@@ -23,9 +23,6 @@ export const SU_DEFAULT_TIMEFRAME: SuTimeframe = "1Y";
 /** §3F: the only body the history gate answers with. */
 export const SU_CHAT_MESSAGE = "Chat is disabled until verified market history is available.";
 
-/** §3A: a P/E outside (0, 150] is excluded from the scatter plot and counted. */
-export const SU_SCATTER_PE_MAX = 150;
-
 export type SuFreshness = ProvenanceState;
 export type SuValueType = "Observed" | "Reference" | "Simulated" | "Unavailable";
 
@@ -67,10 +64,6 @@ export function isBareSymbol(raw: unknown): boolean {
 export function clampScore1dp(value: number | null | undefined): number | null {
   if (value === null || value === undefined || !Number.isFinite(value)) return null;
   return Math.round(Math.min(100, Math.max(0, value)) * 10) / 10;
-}
-
-export function isScatterOutlier(pe: number | null | undefined): boolean {
-  return pe === null || pe === undefined || !Number.isFinite(pe) || pe <= 0 || pe > SU_SCATTER_PE_MAX;
 }
 
 // ---------------------------------------------------------------------------

@@ -97,7 +97,7 @@ describe("§3A screener list", () => {
   const all = [row("AAA", "Pharma", 10, 20, 5000, 80), row("BBB", "IT Services", null, 30, 200, 90), row("CCC", "Pharma", 400, 15, 100, null)];
 
   it("serves rows with every price Unavailable when the quote cache is DOWN (C18 — no throw, no number)", async () => {
-    const res = await buildScreenerList({ sector: "all", q: "", sort: "mktCap", order: "desc", page: 1, limit: 50 }, { ...down, allRows: async () => all, nowMs: NOW });
+    const res = await buildScreenerList({ maxPe: null, minRoe: null, max52: null, sector: "all", q: "", sort: "mktCap", order: "desc", page: 1, limit: 50 }, { ...down, allRows: async () => all, nowMs: NOW });
     expect(res.total).toBe(3);
     for (const r of res.rows) {
       expect(r.price).toBeNull();
@@ -109,18 +109,32 @@ describe("§3A screener list", () => {
   });
 
   it("filters by sector and text, sorts with nulls last, and slices the page", () => {
-    const pharma = queryScreenerRows(all, { sector: "Pharma", q: "", sort: "pe", order: "asc", page: 1, limit: 10 });
+    const pharma = queryScreenerRows(all, { maxPe: null, minRoe: null, max52: null, sector: "Pharma", q: "", sort: "pe", order: "asc", page: 1, limit: 10 });
     expect(pharma.map((r) => r.symbol)).toEqual(["AAA", "CCC"]);
-    const search = queryScreenerRows(all, { sector: "all", q: "bbb", sort: "mktCap", order: "desc", page: 1, limit: 10 });
+    const search = queryScreenerRows(all, { maxPe: null, minRoe: null, max52: null, sector: "all", q: "bbb", sort: "mktCap", order: "desc", page: 1, limit: 10 });
     expect(search.map((r) => r.symbol)).toEqual(["BBB"]);
-    const page = queryScreenerRows(all, { sector: "all", q: "", sort: "roe", order: "desc", page: 2, limit: 2 });
+    const page = queryScreenerRows(all, { maxPe: null, minRoe: null, max52: null, sector: "all", q: "", sort: "roe", order: "desc", page: 2, limit: 2 });
     expect(page.map((r) => r.symbol)).toEqual(["CCC"]);
   });
 
-  it("excludes and COUNTS scatter outliers (pe > 150 or null) instead of dropping them silently", async () => {
-    const res = await buildScreenerList({ sector: "all", q: "", sort: "mktCap", order: "desc", page: 1, limit: 50 }, { ...empty, allRows: async () => all, nowMs: NOW });
-    expect(res.scatterPoints.map((p) => p.symbol)).toEqual(["AAA"]);
-    expect(res.excludedOutliers).toBe(2);
+  it("v9 sliders bound the FULL universe before the page is cut (§3.2)", () => {
+    expect(queryScreenerRows(all, { sector: "all", q: "", sort: "mktCap", order: "desc", page: 1, limit: 10, maxPe: 30, minRoe: null, max52: null }).map((r) => r.symbol)).toEqual(["AAA"]);
+    expect(queryScreenerRows(all, { sector: "all", q: "", sort: "mktCap", order: "desc", page: 1, limit: 10, maxPe: null, minRoe: 20, max52: null }).map((r) => r.symbol)).toEqual(["AAA", "BBB"]);
+  });
+
+  it("max 52W position with no observed 52-week range leaves no row — the honest answer, never a guess", async () => {
+    const res = await buildScreenerList({ sector: "all", q: "", sort: "mktCap", order: "desc", page: 1, limit: 50, maxPe: null, minRoe: null, max52: 80 }, { ...empty, allRows: async () => all, nowMs: NOW });
+    expect(res.total).toBe(0);
+    expect(res.rows).toEqual([]);
+  });
+
+  it("reports filtered medians over the whole filtered set with each column's coverage (§3.4, C36)", async () => {
+    const res = await buildScreenerList({ sector: "all", q: "", sort: "mktCap", order: "desc", page: 1, limit: 1, maxPe: null, minRoe: null, max52: null }, { ...empty, allRows: async () => all, nowMs: NOW });
+    expect(res.rows).toHaveLength(1); // the page is one row …
+    expect(res.filtered_medians.rows).toBe(3); // … but the median covers all three
+    // medians run over the OBSERVED values only: P/E 10 and 400 → 205 (BBB's null is not a 0)
+    expect(res.filtered_medians).toMatchObject({ pe: 205, roe: 20, pos52: null, observed: { price: 0, pe: 2, roe: 3, pos52: 0 } });
+    expect(res.filtered_medians.price).toBeNull();
   });
 });
 

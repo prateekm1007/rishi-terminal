@@ -20,8 +20,8 @@ const replayLoader = createResourceLoader<SuReplayResponse>(
   { ttlMs: 60_000, maxEntries: 20 },
 );
 
+/** The ONE snippet drawer instance's latest-wins gate (a newer instrument must win over an older in-flight answer). */
 export const snippetGate = createLatestGate();
-export const bundleGate = createLatestGate();
 
 export const loadSnippet = (id: string, signal?: AbortSignal) => snippetLoader.load(id, { signal });
 export const loadBundle = (id: string, signal?: AbortSignal) => bundleLoader.load(id, { signal });

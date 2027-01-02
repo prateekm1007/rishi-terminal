@@ -1,5 +1,7 @@
-// lib/stocksUnified/server.ts — the composer behind the stocks-unified-v2 API
-// contracts (spec §3 A–F). Server-only.
+// lib/stocksUnified/server.ts — the composer behind the stocks-unified API
+// contracts (v2 spec §3 A–F, extended by the v9 blueprint of 2027-01-02:
+// screener sliders + filtered medians, evaluated persona rows, the Wisdom
+// reply). Server-only.
 //
 // Design rules that bind it (CONSTITUTION C1/C2/C18/C34/C36, FD-37):
 //   - Every value is resolved for ONE canonical instrument_id and carries its
@@ -28,6 +30,7 @@ import { resolveSymbolQuote, sessionCandidateFor } from "@/lib/quoteResolution";
 import { getFundamentalsOverlay } from "@/lib/screener/liveOverlay";
 import { slimIndexWithFundamentals } from "@/lib/scoring/slimIndex";
 import { toScreenerRows, type ScreenerPickerRow } from "@/lib/transport/slimWire";
+import { applyStocksQuery, type StocksQuery } from "@/lib/screener/query";
 import { overlayVerdict } from "@/lib/screener/overlayVerdict";
 import { calculateQvpsDual } from "@/lib/scoring";
 import { verdictsAllowed } from "@/lib/dataQuality";
@@ -43,13 +46,11 @@ import { fetchYahoo5mBars } from "@/lib/bars/yahooBars";
 import { rollupLabelled } from "@/lib/bars/rollup";
 import { defaultWindow, minuteBucket } from "@/lib/bars/window";
 import type { Bar } from "@/lib/bars/types";
-import type { CanonicalPersona } from "@/lib/chat/registry";
 import { CANONICAL_PERSONAS } from "@/lib/chat/registry";
 import {
   SU_TIMEFRAMES,
   SU_DEFAULT_TIMEFRAME,
   clampScore1dp,
-  isScatterOutlier,
   distinctPeerCount,
   peersComparable,
   syncSelfPrice,
@@ -67,7 +68,7 @@ import type {
   SuQuote,
   SuScreenerRow,
   SuScreenerResponse,
-  SuScatterPoint,
+  SuPersonaRow,
   SuSnippet,
   SuDossierBundle,
   SuTimeframeTechnicals,
@@ -76,6 +77,7 @@ import type {
   SuBarsResponse,
   SuReplayResponse,
 } from "./types";
+import { filteredMedians, personaGroup, buildWisdomAnswer, toCsv, type ScreenerMedians, type WisdomAnswer, type WisdomGroup } from "./v9";
 
 // ---------------------------------------------------------------------------
 // canonical identity index
@@ -271,11 +273,19 @@ export interface ScreenerParams {
   order: "asc" | "desc";
   page: number;
   limit: number;
+  /** v9 §3.2 sliders; null = no filter. A row the metric was never observed for cannot satisfy a bound. */
+  maxPe: number | null;
+  minRoe: number | null;
+  max52: number | null;
 }
 
 export interface ScreenerDeps extends QuoteDeps {
   allRows?: () => Promise<ScreenerPickerRow[]>;
   nowMs?: number;
+  /** Each symbol's observed 52-week range position, percent, or null. No batch source persists a
+   *  52-week range today, so the default is "nothing observed" and `max52` then filters every row
+   *  out — the honest answer, never a guess (the /stocks UI keeps that control disabled). */
+  pos52Of?: (symbols: readonly string[]) => Promise<Record<string, number | null>>;
 }
 
 export const SU_SCREENER_MAX_LIMIT = 100;
@@ -292,11 +302,16 @@ function sortValue(r: ScreenerPickerRow, sort: SuSortKey): number | string | nul
 }
 
 /** Filter → sort (nulls always last) → slice, over the FULL universe before the page is cut (the /stocks contract). */
-export function queryScreenerRows(all: readonly ScreenerPickerRow[], p: ScreenerParams): ScreenerPickerRow[] {
+export function queryScreenerRows(all: readonly ScreenerPickerRow[], p: ScreenerParams, pos52: Readonly<Record<string, number | null>> = {}): ScreenerPickerRow[] {
   const needle = p.q.trim().toLowerCase();
+  const meets = (v: number | null, bound: number | null, keep: (v: number, b: number) => boolean): boolean =>
+    bound === null ? true : v !== null && Number.isFinite(v) && keep(v, bound);
   const filtered = all.filter((r) => {
     if (p.sector && p.sector !== "all" && r.sector !== p.sector) return false;
     if (needle && !`${r.symbol} ${r.name} ${r.sector}`.toLowerCase().includes(needle)) return false;
+    if (!meets(r.pe, p.maxPe, (v, b) => v <= b)) return false;
+    if (!meets(r.roe, p.minRoe, (v, b) => v >= b)) return false;
+    if (!meets(pos52[r.symbol] ?? null, p.max52, (v, b) => v <= b)) return false;
     return true;
   });
   const dir = p.order === "asc" ? 1 : -1;
@@ -316,7 +331,9 @@ export function queryScreenerRows(all: readonly ScreenerPickerRow[], p: Screener
 export async function buildScreenerList(p: ScreenerParams, deps: ScreenerDeps = {}): Promise<SuScreenerResponse> {
   const nowMs = deps.nowMs ?? Date.now();
   const all = await (deps.allRows ?? (async () => toScreenerRows(slimIndexWithFundamentals(await getFundamentalsOverlay()))))();
-  const filteredAll = queryScreenerRows(all, { ...p, page: 1, limit: ALL_PAGES });
+  const pos52Of = deps.pos52Of ?? (async (): Promise<Record<string, number | null>> => ({}));
+  const pos52 = await pos52Of(all.map((r) => r.symbol)).catch((): Record<string, number | null> => ({}));
+  const filteredAll = queryScreenerRows(all, { ...p, page: 1, limit: ALL_PAGES }, pos52);
   const pageRows = filteredAll.slice((p.page - 1) * p.limit, p.page * p.limit);
 
   const sectorCounts = new Map<string, number>();
@@ -326,15 +343,18 @@ export async function buildScreenerList(p: ScreenerParams, deps: ScreenerDeps = 
   const index = canonicalInstrumentIndex();
   const bySymbol = new Map([...index.values()].map((i) => [i.symbol, i]));
 
-  // One batched, read-only cache peek for the page's symbols. A failed read leaves every price Unavailable.
+  // One batched, read-only cache peek over the FILTERED symbols: it prices the page's rows and
+  // the filtered-set price median from the same read. A failed read leaves every price Unavailable.
   const peek = deps.peekQuotes ?? defaultPeek;
   const readSession = deps.readSession ?? (() => defaultSession(nowMs));
   const [peeked, snapshot] = await Promise.all([
-    peek(pageRows.map((r) => r.symbol)).catch(() => ({}) as Peeked),
+    peek(filteredAll.map((r) => r.symbol)).catch(() => ({}) as Peeked),
     readSession().catch(() => null),
   ]);
+  const faceOf = (symbol: string): SuQuote =>
+    resolveQuoteFace(sessionCandidateFor(symbol, snapshot), [toCandidate(peeked[symbol])].filter((c): c is CachedQuoteCandidate => c !== null), nowMs);
   const rows: SuScreenerRow[] = pageRows.map((r) => {
-    const face = resolveQuoteFace(sessionCandidateFor(r.symbol, snapshot), [toCandidate(peeked[r.symbol])].filter((c): c is CachedQuoteCandidate => c !== null), nowMs);
+    const face = faceOf(r.symbol);
     const inst = bySymbol.get(r.symbol);
     return {
       instrument_id: inst?.instrument_id ?? `NSE:${r.symbol}`,
@@ -347,7 +367,7 @@ export async function buildScreenerList(p: ScreenerParams, deps: ScreenerDeps = 
       chgPct: face.chgPct,
       pe: r.pe,
       roe: r.roe,
-      pos52: null,
+      pos52: pos52[r.symbol] ?? null,
       mktCapCr: r.mktcap > 0 ? r.mktcap : null,
       hasFullCharts: yahooTickerFromSymbol(r.symbol) !== "",
       data_quality: r.dataQuality,
@@ -357,14 +377,28 @@ export async function buildScreenerList(p: ScreenerParams, deps: ScreenerDeps = 
     };
   });
 
-  // Scatter over the FILTERED universe (not just the page) so the map is stable while paging; outliers are counted, never silently dropped.
-  const scatterPoints: SuScatterPoint[] = [];
-  let excludedOutliers = 0;
-  for (const r of filteredAll) {
-    if (isScatterOutlier(r.pe) || r.roe === null || !Number.isFinite(r.roe)) { excludedOutliers += 1; continue; }
-    scatterPoints.push({ instrument_id: bySymbol.get(r.symbol)?.instrument_id ?? `NSE:${r.symbol}`, symbol: r.symbol, pe: r.pe as number, roe: r.roe, sector: r.sector });
-  }
-  return { total: filteredAll.length, page: p.page, limit: p.limit, sectors, rows, scatterPoints, excludedOutliers, generated_at: new Date(nowMs).toISOString() };
+  // v9 §3.4: the filtered median covers the whole FILTERED set, with each column's coverage stated.
+  const medians = filteredMedians(filteredAll.map((r) => ({ price: faceOf(r.symbol).value, pe: r.pe, roe: r.roe, pos52: pos52[r.symbol] ?? null })));
+  return { total: filteredAll.length, page: p.page, limit: p.limit, sectors, rows, filtered_medians: medians, generated_at: new Date(nowMs).toISOString() };
+}
+
+/** The /stocks page's filtered-set medians: ONE cache read over the filtered symbols; the slice is the page's business. */
+export async function buildScreenerMedians(filtered: readonly ScreenerPickerRow[], deps: ScreenerDeps = {}): Promise<ScreenerMedians> {
+  const nowMs = deps.nowMs ?? Date.now();
+  const peek = deps.peekQuotes ?? defaultPeek;
+  const readSession = deps.readSession ?? (() => defaultSession(nowMs));
+  const [peeked, snapshot] = await Promise.all([
+    peek(filtered.map((r) => r.symbol)).catch(() => ({}) as Peeked),
+    readSession().catch(() => null),
+  ]);
+  return filteredMedians(
+    filtered.map((r) => ({
+      price: resolveQuoteFace(sessionCandidateFor(r.symbol, snapshot), [toCandidate(peeked[r.symbol])].filter((c): c is CachedQuoteCandidate => c !== null), nowMs).value,
+      pe: r.pe,
+      roe: r.roe,
+      pos52: null,
+    })),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -623,9 +657,22 @@ function initialsOf(name: string): string {
   return (words.slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || name.slice(0, 2).toUpperCase());
 }
 
-function personaLens(fullName: string): { id: string; lens: string } {
-  const persona: CanonicalPersona | undefined = CANONICAL_PERSONAS.find((p) => p.fullName === fullName || p.name === fullName);
-  return { id: persona?.id ?? fullName.toLowerCase().replace(/\s+/g, "-"), lens: persona?.label ?? persona?.philosophy ?? "Framework assessment" };
+/** One evaluated framework, resolved against the registry (its ONE owner): group, title and the published scoring formula come from there. */
+function personaRow(scored: { full: string; score: number | null }): SuPersonaRow | null {
+  const persona = CANONICAL_PERSONAS.find((p) => p.fullName === scored.full || p.name === scored.full);
+  const group = persona ? personaGroup(persona.id) : null;
+  const score = clampScore1dp(scored.score);
+  if (!persona || !group || score === null) return null;
+  return {
+    id: persona.id,
+    group,
+    name: scored.full,
+    initials: initialsOf(scored.full),
+    title: persona.label ?? persona.philosophy,
+    score,
+    methodology: persona.formula ?? persona.philosophy,
+    lens: persona.philosophy,
+  };
 }
 
 export async function buildDossierBundle(instrument: CanonicalInstrument, deps: DossierDeps = {}): Promise<{ bundle: SuDossierBundle; complete: boolean }> {
@@ -755,11 +802,8 @@ export async function buildDossierBundle(instrument: CanonicalInstrument, deps: 
   const pillars = allowed && verdict?.resolved && priceScoresPublic()
     ? calculateQvpsDual(verdict.resolved.metrics).long.pillars.slice(0, 5).map((p) => [p.name, clampScore1dp(p.score)] as [string, number | null]).filter((p): p is [string, number] => p[1] !== null)
     : [];
-  const personaRows = allowed && verdict
-    ? verdict.report.scores.map((r) => {
-        const lens = personaLens(r.full);
-        return { id: lens.id, name: r.full, initials: initialsOf(r.full), lens: lens.lens };
-      })
+  const personaRows: SuPersonaRow[] = allowed && verdict
+    ? verdict.report.scores.map((r) => personaRow(r)).filter((r): r is SuPersonaRow => r !== null)
     : [];
 
   const evidence: SuEvidenceRow[] = [];
@@ -874,4 +918,77 @@ export async function buildReplay(instrument: CanonicalInstrument, deps: ReplayD
 export async function historyGate(instrument: CanonicalInstrument, deps: DossierDeps = {}): Promise<ReturnType<typeof chatGate>> {
   const { bundle } = await buildDossierBundle(instrument, deps);
   return chatGate(bundle.capabilities.timeframes);
+}
+
+// ---------------------------------------------------------------------------
+// v9 §5 — the Rishi Wisdom reply. The instrument is bound by the CALLER from
+// the path; nothing in the request body can point the answer at another
+// stock. P0-1: no evaluated framework for THIS instrument → 422, never a
+// fall-through to another instrument's stalwarts.
+// ---------------------------------------------------------------------------
+
+export type WisdomReply =
+  | { status: 200; answer: WisdomAnswer }
+  | { status: 422; body: { error: "WISDOM_UNAVAILABLE" | "NO_VISIBLE_FRAMEWORK"; message: string } };
+
+export interface WisdomRequestBody {
+  mode: "single" | "council";
+  persona_id: string | null;
+  group: WisdomGroup;
+  question: string;
+}
+
+export async function buildWisdomReply(instrument: CanonicalInstrument, body: WisdomRequestBody, deps: DossierDeps = {}): Promise<WisdomReply> {
+  const { bundle } = await buildDossierBundle(instrument, deps);
+  if (bundle.rishi.persona_rows.length === 0) {
+    return {
+      status: 422,
+      body: { error: "WISDOM_UNAVAILABLE", message: `No framework has been evaluated on ${instrument.symbol}'s observed data, so the council stays unavailable for it.` },
+    };
+  }
+  const answer = buildWisdomAnswer(bundle, { mode: body.mode, personaId: body.persona_id, group: body.group, question: body.question });
+  if (!answer) {
+    return { status: 422, body: { error: "NO_VISIBLE_FRAMEWORK", message: "No evaluated framework is visible under this filter." } };
+  }
+  return { status: 200, answer };
+}
+
+// ---------------------------------------------------------------------------
+// v9 §3.4 / §6 — CSV export of EXACTLY what /stocks is showing. It runs the
+// page's own query pipeline (lib/screener/query) with the page's own params
+// over the full universe, so the file can never differ from the table.
+// ---------------------------------------------------------------------------
+
+export const SU_EXPORT_COLUMNS = ["Symbol", "Company", "Sector", "instrument_id", "Price_INR", "PE", "ROE_Pct", "Pos52W_Pct", "Data quality", "Quote freshness"] as const;
+
+export async function buildScreenerExportCsv(query: StocksQuery, deps: ScreenerDeps = {}): Promise<string> {
+  const nowMs = deps.nowMs ?? Date.now();
+  const all = await (deps.allRows ?? (async () => toScreenerRows(slimIndexWithFundamentals(await getFundamentalsOverlay()))))();
+  const rows = applyStocksQuery(all, query);
+  const pos52Of = deps.pos52Of ?? (async (): Promise<Record<string, number | null>> => ({}));
+  const pos52 = await pos52Of(rows.map((r) => r.symbol)).catch((): Record<string, number | null> => ({}));
+  const peek = deps.peekQuotes ?? defaultPeek;
+  const readSession = deps.readSession ?? (() => defaultSession(nowMs));
+  const [peeked, snapshot] = await Promise.all([peek(rows.map((r) => r.symbol)).catch(() => ({}) as Peeked), readSession().catch(() => null)]);
+  const index = canonicalInstrumentIndex();
+  const bySymbol = new Map([...index.values()].map((i) => [i.symbol, i]));
+  const body = rows.map((r) => {
+    const face = resolveQuoteFace(sessionCandidateFor(r.symbol, snapshot), [toCandidate(peeked[r.symbol])].filter((c): c is CachedQuoteCandidate => c !== null), nowMs);
+    return [r.symbol, r.name, r.sector, bySymbol.get(r.symbol)?.instrument_id ?? `NSE:${r.symbol}`, face.value, r.pe, r.roe, pos52[r.symbol] ?? null, r.dataQuality, face.freshness];
+  });
+  return toCsv(SU_EXPORT_COLUMNS, body);
+}
+
+/** The palette's symbol search over the canonical registry (never a network call). */
+export function searchInstruments(q: string, limit: number): { instrument_id: string; symbol: string; name: string; sector: string }[] {
+  const needle = q.trim().toLowerCase();
+  if (!needle) return [];
+  const scored: { row: ReturnType<typeof toInstrument>; rank: number }[] = [];
+  for (const instrument of canonicalInstrumentIndex().values()) {
+    const symbol = instrument.symbol.toLowerCase();
+    const name = instrument.name.toLowerCase();
+    const rank = symbol.startsWith(needle) ? 0 : symbol.includes(needle) ? 1 : name.includes(needle) ? 2 : -1;
+    if (rank >= 0) scored.push({ row: toInstrument(instrument), rank });
+  }
+  return scored.sort((a, b) => a.rank - b.rank || a.row.symbol.localeCompare(b.row.symbol)).slice(0, limit).map((s) => s.row);
 }

@@ -7,7 +7,6 @@ import {
   parseInstrumentId,
   isBareSymbol,
   clampScore1dp,
-  isScatterOutlier,
   distinctPeerCount,
   peersComparable,
   syncSelfPrice,
@@ -61,16 +60,6 @@ describe("rishi wisdom scores (§2: rounded to 1dp server-side, clamped to [0, 1
     expect(clampScore1dp(null)).toBeNull();
     expect(clampScore1dp(Number.NaN)).toBeNull();
     expect(clampScore1dp(Number.POSITIVE_INFINITY)).toBeNull();
-  });
-});
-
-describe("scatter points (§3A: one extreme stock must not flatten the plot)", () => {
-  it("flags non-positive and >150x P/E as outliers", () => {
-    expect(isScatterOutlier(-4)).toBe(true);
-    expect(isScatterOutlier(0)).toBe(true);
-    expect(isScatterOutlier(1020)).toBe(true);
-    expect(isScatterOutlier(149.9)).toBe(false);
-    expect(isScatterOutlier(null)).toBe(true);
   });
 });
 

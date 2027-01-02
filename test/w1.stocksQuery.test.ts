@@ -177,9 +177,12 @@ describe("W1.1/W1.4/W1.5 — table structure pins (source contract)", () => {
   const table = readFileSync("components/screener/StockTable.tsx", "utf8");
 
   // P2-4 (live audit 2026-12-28): P/B and ROE columns added — 7 cells.
-  it("header row has 7 cells (incl. P/B + ROE) matching the 7 body cells", () => {
+  // stocks-unified-v9 (founder order 2027-01-02, spec §3.4 "Select checkbox"):
+  // the compare picker is a leading 8th column; the seven labelled cells are unchanged.
+  it("header row has 8 cells (compare picker + incl. P/B + ROE)", () => {
     const headerCells = (table.match(/<th[\s>]/g) ?? []).length;
-    expect(headerCells).toBe(7);
+    expect(headerCells).toBe(8);
+    expect(table).toMatch(/<th className="su-cb" scope="col"><span className="su-sr-only">Compare<\/span><\/th>/);
     expect(table).toContain("Symbol");
     expect(table).toContain("Price");
     expect(table).toContain("P/E");

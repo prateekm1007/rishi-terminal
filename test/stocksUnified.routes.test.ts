@@ -97,11 +97,20 @@ describe("gates fire BEFORE any upstream work", () => {
 
 describe("success and state headers (§5.6)", () => {
   it("screener 200 carries the short public horizon", async () => {
-    vi.mocked(server.buildScreenerList).mockResolvedValueOnce({ total: 0, page: 1, limit: 50, sectors: [], rows: [], scatterPoints: [], excludedOutliers: 0, generated_at: "" });
+    vi.mocked(server.buildScreenerList).mockResolvedValueOnce({ total: 0, page: 1, limit: 50, sectors: [], rows: [], filtered_medians: { rows: 0, price: null, pe: null, roe: null, pos52: null, observed: { price: 0, pe: 0, roe: 0, pos52: 0 } }, generated_at: "" });
     const res = await screenerGET(new NextRequest("https://x.test/api/v1/stocks/screener?sector=Pharma&q=lup&sort=pe&order=asc&page=2&limit=25"));
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("public, max-age=0, s-maxage=60, stale-while-revalidate=300");
-    expect(server.buildScreenerList).toHaveBeenCalledWith({ sector: "Pharma", q: "lup", sort: "pe", order: "asc", page: 2, limit: 25 });
+    expect(server.buildScreenerList).toHaveBeenCalledWith({ sector: "Pharma", q: "lup", sort: "pe", order: "asc", page: 2, limit: 25, maxPe: null, minRoe: null, max52: null });
+  });
+
+  it("screener accepts the v9 sliders and `dir`, and refuses a non-positive bound before any work", async () => {
+    await screenerGET(new NextRequest("https://x.test/api/v1/stocks/screener?dir=asc&maxPe=25&minRoe=15&max52=80"));
+    expect(server.buildScreenerList).toHaveBeenCalledWith(expect.objectContaining({ order: "asc", maxPe: 25, minRoe: 15, max52: 80 }));
+    vi.mocked(server.buildScreenerList).mockClear();
+    const bad = await screenerGET(new NextRequest("https://x.test/api/v1/stocks/screener?maxPe=0"));
+    expect(bad.status).toBe(400);
+    expect(server.buildScreenerList).not.toHaveBeenCalled();
   });
 
   it("snippet 200 is cacheable and resolves the canonical instrument", async () => {

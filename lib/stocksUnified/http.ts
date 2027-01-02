@@ -1,5 +1,7 @@
-// lib/stocksUnified/http.ts — shared request/response plumbing for the six
-// stocks-unified-v2 route handlers (spec §3). Server-only.
+// lib/stocksUnified/http.ts — shared request/response plumbing for the
+// stocks-unified route handlers (v2 spec §3 + the v9 blueprint: screener
+// sliders and filtered medians, CSV export, symbol search, the Wisdom reply).
+// Server-only.
 //
 //   - input gates BEFORE any upstream call: malformed params → 400 (zod), a
 //     bare ticker → 400, an unknown canonical id → 404 — all `no-store`
@@ -47,17 +49,43 @@ export function parseOrRefusal<T>(schema: z.ZodType<T>, input: Record<string, st
   return { response: sendJson({ error: "Invalid parameters" }, 400, SU_NO_STORE) };
 }
 
-const order = z.enum(["asc", "desc"]).default("desc");
 const page = z.coerce.number().int().min(1).default(1);
 const tf = z.enum(SU_TIMEFRAMES);
 
-export const screenerQuerySchema = z.object({
-  sector: z.string().trim().max(60).default("all"),
-  q: z.string().trim().max(80).default(""),
-  sort: z.enum(["mktCap", "pe", "roe", "symbol", "consensus"]).default("mktCap"),
-  order,
-  page,
-  limit: z.coerce.number().int().min(1).max(SU_SCREENER_MAX_LIMIT).default(50),
+/** A v9 slider bound: a positive number, or absent/null for "no filter". Anything else is a 400 (the API is strict — C2). */
+const bound = z.coerce.number().positive().max(100_000).nullish();
+
+/** `dir` is the v9 name for the direction; `order` keeps the v2 spelling working. */
+export const screenerQuerySchema = z
+  .object({
+    sector: z.string().trim().max(60).default("all"),
+    q: z.string().trim().max(80).default(""),
+    sort: z.enum(["mktCap", "pe", "roe", "symbol", "consensus"]).default("mktCap"),
+    // plain optional enums: in zod 4 `enum.default(x).optional()` returns x even for a supplied value
+    order: z.enum(["asc", "desc"]).optional(),
+    dir: z.enum(["asc", "desc"]).optional(),
+    page,
+    limit: z.coerce.number().int().min(1).max(SU_SCREENER_MAX_LIMIT).default(50),
+    maxPe: bound,
+    minRoe: bound,
+    max52: z.coerce.number().positive().max(100).nullish(),
+  })
+  .transform((d) => ({
+    sector: d.sector,
+    q: d.q,
+    sort: d.sort,
+    order: d.dir ?? d.order ?? "desc",
+    page: d.page,
+    limit: d.limit,
+    maxPe: d.maxPe ?? null,
+    minRoe: d.minRoe ?? null,
+    max52: d.max52 ?? null,
+  }));
+
+/** `GET /api/v1/stocks/search?q=` — the Ctrl+K palette's symbol lookup. */
+export const searchQuerySchema = z.object({
+  q: z.string().trim().min(1).max(40),
+  limit: z.coerce.number().int().min(1).max(10).default(8),
 });
 
 export const barsQuerySchema = z.object({ tf });
@@ -73,6 +101,17 @@ export const chatBodySchema = z.object({
   message: z.string().trim().min(1).max(2000),
   history: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(4000) })).max(20).optional(),
 });
+
+/** The Wisdom request body (v9 §6). The instrument comes from the PATH — the body cannot name another stock. */
+export const wisdomBodySchema = z
+  .object({
+    mode: z.enum(["single", "council"]),
+    persona_id: z.string().trim().min(1).max(60).nullish(),
+    group: z.enum(["All", "India", "Global"]).default("All"),
+    question: z.string().trim().max(400).default(""),
+  })
+  .strict()
+  .transform((b) => ({ mode: b.mode, persona_id: b.persona_id ?? null, group: b.group, question: b.question }));
 
 export function queryObject(url: string): Record<string, string | string[]> {
   const out: Record<string, string | string[]> = {};

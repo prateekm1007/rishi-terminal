@@ -30,9 +30,18 @@ export interface StocksQuery {
   preset?: string | null;
   sort?: StocksSortKey;
   dir?: StocksSortDir;
+  /** stocks-unified-v9 §3.2 multi-metric sliders. `maxPe`: keep rows whose
+   *  P/E is at or under the cap (a row with no P/E does not qualify).
+   *  `minRoe`: keep rows whose ROE is at or over the floor. null = no filter. */
+  maxPe?: number | null;
+  minRoe?: number | null;
 }
 
 export const STOCKS_SORT_KEYS: readonly StocksSortKey[] = ["symbol", "pe", "roe", "consensus"];
+
+/** The sliders' resting positions: Max P/E at its top and Min ROE at 0 mean "no bound". */
+export const SLIDER_MAX_PE = 60;
+export const SLIDER_MIN_ROE_TOP = 40;
 
 /** Display slice size (F008): the page renders one 50-row slice;
  *  app/stocks/page.tsx re-exports this as PAGE_SIZE and the client
@@ -41,6 +50,11 @@ export const STOCKS_PAGE_SIZE = 50;
 
 /** Validate raw transport params into a StocksQuery (invalid -> defaults:
  *  sort=consensus desc, the table's historical default). */
+/** A slider bound is kept only as a finite number above zero; anything else is "no filter" (never a silent 0). */
+function sliderBound(raw: number | null | undefined): number | null {
+  return typeof raw === "number" && Number.isFinite(raw) && raw > 0 ? raw : null;
+}
+
 export function normalizeStocksQuery(raw: StocksQuery): Required<StocksQuery> {
   const sort = raw.sort && STOCKS_SORT_KEYS.includes(raw.sort) ? raw.sort : "consensus";
   const dir: StocksSortDir =
@@ -57,10 +71,12 @@ export function normalizeStocksQuery(raw: StocksQuery): Required<StocksQuery> {
     preset,
     sort,
     dir,
+    maxPe: sliderBound(raw.maxPe),
+    minRoe: sliderBound(raw.minRoe),
   };
 }
 
-/** Run the whole-dataset query: preset -> search -> sector -> sort.
+/** Run the whole-dataset query: preset -> search -> sector -> sliders -> sort.
  *  Numeric sorts are strictly numeric over the displayed row field with
  *  null/NaN ALWAYS last (both directions); ties break by symbol so the
  *  order is deterministic across renders (rule 18). */
@@ -86,6 +102,13 @@ export function applyStocksQuery(
   if (query.sector !== "All") {
     result = result.filter((s) => s.sector === query.sector);
   }
+
+  // v9 sliders over the full universe. A row the metric was never observed
+  // for cannot satisfy a bound on it, so it leaves the result (rule 16).
+  const observed = (v: number | null): v is number => v !== null && Number.isFinite(v);
+  const { maxPe, minRoe } = query;
+  if (maxPe !== null) result = result.filter((s) => observed(s.pe) && s.pe <= maxPe);
+  if (minRoe !== null) result = result.filter((s) => observed(s.roe) && s.roe >= minRoe);
 
   const dirSign = query.dir === "desc" ? -1 : 1;
   result.sort((a, b) => {
@@ -119,6 +142,8 @@ export function stocksHref(query: StocksQuery, page = 1): string {
     params.set("sort", q.sort);
     params.set("dir", q.dir);
   }
+  if (q.maxPe !== null) params.set("maxPe", String(q.maxPe));
+  if (q.minRoe !== null) params.set("minRoe", String(q.minRoe));
   if (page > 1) params.set("page", String(page));
   const qs = params.toString();
   return qs ? `/stocks?${qs}` : "/stocks";
@@ -141,6 +166,8 @@ export function parseStocksParams(
       preset: pick("preset"),
       sort: pick("sort") as StocksSortKey | undefined,
       dir: pick("dir") as StocksSortDir | undefined,
+      maxPe: Number(pick("maxPe")),
+      minRoe: Number(pick("minRoe")),
     }),
     page: Number.isNaN(rawPage) ? 1 : rawPage,
   };

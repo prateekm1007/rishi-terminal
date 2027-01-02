@@ -422,13 +422,14 @@ describe("commodities unified v4 — persisted state survives a blocked localSto
   });
 
   it("corrupt or foreign persisted values reset to defaults — never to a crash", () => {
-    safeStorageSet("rishi_commodities_screener_v4", "{not json");
+    // v8 key names (blueprint §8): screener prefs and the commodities pins.
+    safeStorageSet("rishi_commodities_screener_v5", "{not json");
     expect(readScreenerPrefs()).toEqual({ scope: "global", layout: "table", preset: "overview" });
-    safeStorageSet("rishi_commodities_screener_v4", JSON.stringify({ scope: "xxx", layout: 3, preset: "coder" }));
+    safeStorageSet("rishi_commodities_screener_v5", JSON.stringify({ scope: "xxx", layout: 3, preset: "coder" }));
     expect(readScreenerPrefs()).toEqual({ scope: "global", layout: "table", preset: "overview" });
-    safeStorageSet("rishi_pulse_pins_v3", JSON.stringify({ a: 1 }));
+    safeStorageSet("rishi_comm_pins_v5", JSON.stringify({ a: 1 }));
     expect(readPins()).toEqual([]);
-    safeStorageSet("rishi_pulse_pins_v3", JSON.stringify(["GOLD", 7, "WTI"]));
+    safeStorageSet("rishi_comm_pins_v5", JSON.stringify(["GOLD", 7, "WTI"]));
     expect(readPins()).toEqual(["GOLD", "WTI"]);
   });
 });

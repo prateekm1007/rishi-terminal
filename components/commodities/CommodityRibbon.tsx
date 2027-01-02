@@ -9,13 +9,14 @@
 // (no navigation); anywhere else it routes to /commodities/<id>. The active
 // (emerald) chip is synced to the URL — or to the open drawer on the
 // screener. Horizontal wheel + chevron scrolling; the track is a list.
-import { useEffect, useRef, useState, type WheelEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type WheelEvent } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/language";
 import { formatPct, formatPrice, readScreenerPrefs, writeScreenerPrefs, type CommodityScope } from "@/lib/commodities/universeCore";
 import { useCommodityUniverse } from "./UniverseProvider";
+import { captureFocusKey, restoreFocusKey, type FocusKey } from "./focusPreservingMove";
 
 export function CommodityRibbon() {
   const { t } = useLanguage();
@@ -36,15 +37,25 @@ export function CommodityRibbon() {
 
   const [mounted, setMounted] = useState(false);
   const navRef = useRef<HTMLElement>(null);
+  /** The chip focused inside the ribbon just before it moved (see focusPreservingMove). */
+  const moveFocusRef = useRef<FocusKey | null>(null);
 
   // After hydration the ribbon lives in a viewport-fixed layer (see CSS):
   // the first byte stays in-flow so SSR and hydration agree. Header and
   // ribbon heights are MEASURED (a wrapping ticker changes the header), so
-  // the fixed layer and its in-flow slot always line up.
+  // the fixed layer and its in-flow slot always line up. The move re-creates
+  // the ribbon's DOM, so a focused chip's key is captured first and restored
+  // once the fixed layer is in the document.
   useEffect(() => {
-    const id = setTimeout(() => setMounted(true), 0);
+    const id = setTimeout(() => {
+      moveFocusRef.current = captureFocusKey(navRef.current);
+      setMounted(true);
+    }, 0);
     return () => clearTimeout(id);
   }, []);
+  useLayoutEffect(() => {
+    if (mounted) restoreFocusKey(navRef.current, moveFocusRef.current);
+  }, [mounted]);
   useEffect(() => {
     const measure = () => {
       const header = document.querySelector(".shell-header")?.getBoundingClientRect().height ?? 0;

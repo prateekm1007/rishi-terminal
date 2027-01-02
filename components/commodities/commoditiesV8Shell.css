@@ -1,0 +1,277 @@
+/* components/commodities/commoditiesV8Shell.css — Commodities unified v8
+   (sprint 1): the UnifiedTopBar and the Command Palette.
+
+   Every rule is scoped to a .cu-topbar-* / .ut-* / .cp-* class (never a bare
+   element selector), so nothing here reaches the shell or sibling modules.
+   The design tokens (--cu-paper, --cu-ink, --cu-accent, --cu-mono, ...) are
+   the ones v4 declares ONCE in commoditiesUnified.css for light and dark;
+   this file only consumes them — the token block's selector list there names
+   these classes too. */
+
+/* ── Top bar ─────────────────────────────────────────────────────────── */
+/* Same lifecycle as the v4 ribbon: in-flow for the first byte (SSR and
+   hydration agree), then moved into a viewport-fixed layer directly below
+   the shell header, leaving a slot of its measured height in flow. The
+   layer hangs from main.shell-main's content edge: the shell header's
+   measured height (--cu-header-h) plus main's own top padding
+   (--cu-main-pt, 12px desktop / 10px mobile, measured by this bar). The
+   ribbon's fixed offset adds --cu-topbar-h (commoditiesUnified.css), so
+   shell header → top bar → ribbon stack without overlap. */
+.cu-topbar-slot { height: var(--cu-topbar-h, 44px); }
+.cu-topbar {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 14px;
+  background: var(--cu-paper-alt);
+  border-bottom: 1px solid var(--cu-hair);
+  font-size: 12px;
+}
+.cu-topbar.is-fixed {
+  position: fixed;
+  top: calc(var(--cu-header-h, 0px) + var(--cu-main-pt, 12px));
+  left: 0;
+  right: 0;
+  z-index: 91;
+  box-shadow: 0 6px 16px rgba(23, 26, 24, 0.06);
+}
+[data-theme="dark"] .cu-topbar.is-fixed { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4); }
+.cu-topbar .ut-left,
+.cu-topbar .ut-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cu-topbar .ut-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--cu-serif);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--cu-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.cu-topbar .ut-brand:hover { color: var(--cu-accent); }
+.cu-topbar .ut-brand-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background: var(--cu-accent);
+  color: var(--cu-accent-ink);
+  font-family: var(--cu-mono);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cu-topbar .ut-brand em { font-style: italic; color: var(--cu-accent); }
+.cu-topbar .ut-crumb { min-width: 0; }
+.cu-topbar .ut-crumb ol {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 8px;
+  list-style: none;
+  font-family: var(--cu-mono);
+  font-size: 11px;
+  color: var(--cu-mute);
+  background: var(--cu-surface);
+  border: 1px solid var(--cu-hair);
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cu-topbar .ut-crumb li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.cu-topbar .ut-crumb [aria-current="page"] { color: var(--cu-ink); font-weight: 600; }
+.cu-topbar .ut-back {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--cu-accent);
+  background: var(--cu-surface);
+  border: 1px solid var(--cu-hair);
+  border-radius: 5px;
+  padding: 4px 10px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.cu-topbar .ut-back:hover { border-color: var(--cu-accent); }
+.cu-topbar .ut-jump {
+  font: inherit;
+  font-size: 12px;
+  color: var(--cu-ink-2);
+  background: var(--cu-surface);
+  border: 1px solid var(--cu-hair);
+  border-radius: 6px;
+  padding: 5px 9px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.cu-topbar .ut-jump:hover { border-color: var(--cu-hair-strong); color: var(--cu-ink); }
+.cu-topbar .ut-kbd,
+.cp-dialog .cp-kbd {
+  font-family: var(--cu-mono);
+  font-size: 9.5px;
+  color: var(--cu-mute);
+  background: var(--cu-paper-alt);
+  border: 1px solid var(--cu-hair);
+  border-radius: 3px;
+  padding: 1px 4px;
+}
+.cu-topbar .ut-seg {
+  display: inline-flex;
+  border: 1px solid var(--cu-hair);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--cu-surface);
+  min-width: 0;
+}
+.cu-topbar .ut-seg a {
+  font-size: 11.5px;
+  padding: 5px 10px;
+  color: var(--cu-mute);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.cu-topbar .ut-seg a:hover { color: var(--cu-ink); background: var(--cu-paper-alt); }
+.cu-topbar .ut-seg a[aria-current="page"] { background: var(--cu-accent); color: var(--cu-accent-ink); font-weight: 600; }
+.cu-topbar :is(a, button):focus-visible { outline: 2px solid var(--cu-accent); outline-offset: 1px; }
+
+@media (max-width: 1100px) {
+  /* The switcher's active segment already says where you are; the route
+     pill is the first thing to go when width gets tight. */
+  .cu-topbar .ut-crumb { display: none; }
+}
+@media (max-width: 900px) {
+  /* The right group may wrap under the brand; the switcher scrolls inside
+     its own box so a long instrument name never widens the viewport. */
+  .cu-topbar { flex-wrap: wrap; row-gap: 6px; }
+  .cu-topbar .ut-right { flex: 1 1 auto; justify-content: flex-end; }
+  .cu-topbar .ut-seg { flex: 0 1 auto; overflow-x: auto; scrollbar-width: none; }
+  .cu-topbar .ut-seg::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 640px) {
+  /* Two rows: brand (and the back link) on the first; Jump + the switcher
+     on the second. The keyboard hint is dropped — touch keyboards have no
+     Ctrl key. */
+  .cu-topbar { padding: 6px 10px; }
+  .cu-topbar .ut-right { flex: 1 0 100%; order: 3; justify-content: space-between; }
+  .cu-topbar .ut-kbd { display: none; }
+  .cu-topbar .ut-seg { flex: 1 1 auto; }
+}
+
+/* ── Command palette ─────────────────────────────────────────────────── */
+/* A modal layer above the snippet drawer (120/121) and the shell header
+   (100); below the legal disclaimer modal (9999). */
+.cp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh 16px 16px;
+  background: rgba(12, 16, 14, 0.45);
+}
+.cp-dialog {
+  width: min(580px, 100%);
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--cu-paper);
+  color: var(--cu-ink);
+  border: 1px solid var(--cu-hair-strong);
+  border-radius: 10px;
+  box-shadow: var(--cu-shadow);
+}
+/* The dialog's accessible name — read by screen readers, not shown twice. */
+.cp-dialog .cp-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.cp-dialog .cp-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--cu-hair);
+  background: var(--cu-paper-alt);
+}
+.cp-dialog .cp-input-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  font-size: 14px;
+  color: var(--cu-ink);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+.cp-dialog .cp-input-row input::placeholder { color: var(--cu-mute); }
+.cp-dialog .cp-list { flex: 1 1 auto; margin: 0; padding: 6px; overflow-y: auto; }
+.cp-dialog .cp-grp {
+  font-family: var(--cu-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--cu-mute);
+  font-weight: 600;
+  padding: 6px 8px 3px;
+}
+.cp-dialog .cp-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cu-ink);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.cp-dialog .cp-item[aria-selected="true"],
+.cp-dialog .cp-item:hover { background: var(--cu-accent-soft); color: var(--cu-accent); }
+.cp-dialog .cp-item-main { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; min-width: 0; }
+.cp-dialog .cp-item-name { font-weight: 600; }
+.cp-dialog .cp-item-sub { font-family: var(--cu-mono); font-size: 10.5px; color: var(--cu-mute); white-space: nowrap; }
+.cp-dialog .cp-empty { padding: 16px 14px; text-align: center; color: var(--cu-mute); font-size: 12.5px; }
+.cp-dialog .cp-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 7px 12px;
+  border-top: 1px solid var(--cu-hair);
+  background: var(--cu-paper-alt);
+  font-family: var(--cu-mono);
+  font-size: 10px;
+  color: var(--cu-mute);
+}
+@media (max-width: 640px) {
+  .cp-backdrop { padding: 8vh 8px 8px; }
+  /* Keyboard hints are meaningless on a touch keyboard. */
+  .cp-dialog .cp-foot { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cu-topbar *, .cp-dialog *, .cp-backdrop * { transition: none !important; scroll-behavior: auto !important; }
+}

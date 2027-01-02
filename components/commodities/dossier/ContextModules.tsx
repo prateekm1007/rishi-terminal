@@ -16,6 +16,8 @@ import {
   formatRatio,
   type CommodityUniverseRow,
 } from "@/lib/commodities/universeCore";
+import { INDIA_REFERENCE } from "@/lib/commodities/transmissionLab";
+import { fillTemplate } from "@/lib/commodities/dossierModules";
 
 function Card({ title, children, note }: { title: string; children: React.ReactNode; note?: string }) {
   return (
@@ -140,7 +142,16 @@ export function ContextModules({ row, rows }: { row: CommodityUniverseRow; rows:
       </Card>,
       <Card key="india-oil" title={t("commoditiesUnified.dossier.indiaOilTitle")}>
         <ul>
-          <li>{t("commoditiesUnified.dossier.sprLine")}</li>
+          {/* The SPR figures come from the ONE reference constant (commodities
+              unified v8) — the sentence is a template, never a second copy. */}
+          <li>
+            {fillTemplate(t("commoditiesUnified.dossier.sprLine"), {
+              sprMmt: INDIA_REFERENCE.energy.sprMmt,
+              days: INDIA_REFERENCE.energy.sprCommercialDays,
+              total: INDIA_REFERENCE.energy.sprTotalDays,
+              iea: INDIA_REFERENCE.energy.ieaBenchmarkDays,
+            })}
+          </li>
           <li>{t("commoditiesUnified.dossier.sprIeaLine")}</li>
         </ul>
         <div className="chart-note">{t("commoditiesUnified.dossier.sprSource")}</div>

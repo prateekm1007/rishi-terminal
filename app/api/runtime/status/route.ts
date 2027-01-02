@@ -13,13 +13,22 @@ function present(name: string): boolean {
 export async function GET() {
   const cg =
     present("COINGECKO_DEMO_API_KEY") || present("COINGECKO_API_KEY");
+  // v8.8.4 (ask-rishi-contract): the env-sourced chat provider label. The
+  // server is the authority for WHICH provider serves chat (C2) —
+  // /api/chat stamps the per-reply provider on provenance.provider, and
+  // this label answers "which provider will serve my request" BEFORE one
+  // is sent, so the chat surfaces' open-time notice can render it verbatim
+  // instead of hardcoding a provider client-side. An id label only, never
+  // a key, a base URL or a model name.
+  const chatProvider = resolveAiProvider();
   return NextResponse.json(
     {
       researchFeedsEnabled: researchFeedGateEnabled(
         process.env.DATA_MODE,
         process.env.ALLOW_RESEARCH_ONLY_FEEDS,
       ),
-      chatConfigured: resolveAiProvider() !== null,
+      chatConfigured: chatProvider !== null,
+      chatProvider: chatProvider?.id ?? null,
       keys: {
         FMP_API_KEY: present("FMP_API_KEY"),
         FINNHUB_API_KEY: present("FINNHUB_API_KEY"),

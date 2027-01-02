@@ -1,5 +1,7 @@
 "use client";
 
+import type { ComposerGateResearch } from "@/lib/chat/composerGate";
+
 /**
  * Ask Rishi request store — the page → shell channel for the Ask Rishi
  * sheet (v8.7 §01: the Today hero's command bar and prompt chips open the
@@ -11,7 +13,17 @@
  */
 export interface AskRequest {
   question: string;
+  /** Research-chat context (v8.8.4 ask-rishi-contract): present when a
+   *  stock-detail Research Chat section opened the sheet — the
+   *  server-resolved observed-inputs state for the instrument travels with
+   *  the question so the sheet's composer can disable honestly when the
+   *  record is seed-only. */
+  research?: AskResearchContext;
 }
+
+/** The instrument context the stock page resolved (observed history and
+ *  fundamentals exist — false = seed-only record). */
+export type AskResearchContext = ComposerGateResearch;
 
 export const MAX_QUESTION_CHARS = 2000; // the /api/chat route's own limit
 
@@ -29,11 +41,15 @@ function subscribe(l: () => void) {
   };
 }
 
-/** Ask the shell to open the Ask Rishi sheet with this question prefilled. */
-export function requestAsk(question: string) {
+/** Ask the shell to open the Ask Rishi sheet with this question prefilled
+ *  (and, when a research-chat section asked, the instrument context). */
+export function requestAsk(question: string, research?: AskResearchContext) {
   const trimmed = question.trim();
   if (!trimmed) return;
-  current = { question: trimmed.slice(0, MAX_QUESTION_CHARS) };
+  current = {
+    question: trimmed.slice(0, MAX_QUESTION_CHARS),
+    ...(research ? { research } : {}),
+  };
   emit();
 }
 

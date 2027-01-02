@@ -26,12 +26,14 @@ import {
   rowsToCsv,
   sortRows,
   statusLabel,
+  universeSpec,
   writeScreenerPrefs,
   type CommodityUniverseRow,
   type ScreenerFilter,
   type SortDir,
   type SortKey,
 } from "@/lib/commodities/universeCore";
+import { requestedDrawerId } from "@/lib/commodities/shellNav";
 import { useCommodityUniverse } from "./UniverseProvider";
 import { SnippetDrawer } from "./SnippetDrawer";
 
@@ -69,6 +71,21 @@ export function CommoditiesScreener() {
   useEffect(() => {
     writeScreenerPrefs({ scope: "global", layout, preset });
   }, [layout, preset]);
+
+  // Commodities unified v8: the command palette deep-links a row's drawer as
+  // /commodities/screener?item=<id> (its Enter from any other Commodities
+  // route). The parameter is read once per mount; an id the universe does not
+  // serve is ignored and the table is shown unfiltered. An UNAVAILABLE row's
+  // drawer still opens — it states its reason.
+  useEffect(() => {
+    const requested = typeof window === "undefined" ? null : requestedDrawerId(window.location.search);
+    if (requested === null || universeSpec(requested) === null) return;
+    const id = setTimeout(() => {
+      setDrawerId(requested);
+      document.querySelector<HTMLElement>(`[data-open-snippet="${requested}"]`)?.scrollIntoView({ block: "center" });
+    }, 0);
+    return () => clearTimeout(id);
+  }, [setDrawerId]);
 
   const visible = useMemo(
     () => rows.filter((r) => matchesFilter(r, filter)).filter((r) => matchesQuery(r, query)),
@@ -124,7 +141,15 @@ export function CommoditiesScreener() {
   // a subtree-scoped handler would silently stop answering `/` and ↑/↓.
   useEffect(() => {
     const onKeyDown = (e: globalThis.KeyboardEvent) => {
+      // A keystroke another control already handled (preventDefault — e.g. the
+      // command palette's Enter / Esc / arrows) is never a screener shortcut.
+      // The palette's own close removes its focused input from the DOM inside
+      // the same event, so an activeElement check alone would not catch it.
+      if (e.defaultPrevented) return;
       const target = document.activeElement;
+      // The command palette owns its own keystrokes while it is open: its Esc
+      // closes the palette alone, never the drawer behind it as well.
+      if (target instanceof HTMLElement && target.closest("[data-cu-command-palette]") !== null) return;
       const typing = target === searchRef.current || (target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable));
       if (e.key === "/" && !typing) {
         e.preventDefault();

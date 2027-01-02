@@ -3,7 +3,9 @@
    nothing here reaches the shell or sibling modules. Tokens follow the prototype's
    paper/ink palette; light and dark ride the shell's data-theme. */
 
-:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer, .cu-drawer-backdrop) {
+/* v8 shell: .cu-topbar / .cp-dialog / .cp-backdrop (commoditiesV8Shell.css)
+   are listed here too so they consume these SAME tokens — declared once. */
+:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer, .cu-drawer-backdrop, .cu-topbar, .cp-dialog, .cp-backdrop) {
   --cu-paper: #fcfbf7;
   --cu-paper-alt: #f4f2ec;
   --cu-surface: #ffffff;
@@ -27,7 +29,7 @@
   font-size: 14.5px;
   line-height: 1.5;
 }
-[data-theme="dark"] :is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer, .cu-drawer-backdrop) {
+[data-theme="dark"] :is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer, .cu-drawer-backdrop, .cu-topbar, .cp-dialog, .cp-backdrop) {
   --cu-paper: #111513;
   --cu-paper-alt: #181d1a;
   --cu-surface: #151a17;
@@ -47,19 +49,20 @@
   --cu-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
-/* Two sticky layers (shell header + commodity ribbon) own the top of every
-   Commodities viewport: scroll-padding keeps programmatic scrolls, focus
-   rings and anchor targets clear of them instead of underneath. */
+/* Three sticky layers (shell header + v8 top bar + commodity ribbon) own the
+   top of every Commodities viewport: scroll-padding keeps programmatic
+   scrolls, focus rings and anchor targets clear of them instead of
+   underneath. --cu-topbar-h is measured by the v8 top bar (absent → 0). */
 html:has(.cu-ribbon) {
-  scroll-padding-top: calc(var(--cu-header-h, 0px) + var(--cu-ribbon-h, 54px) + 24px);
+  scroll-padding-top: calc(var(--cu-header-h, 0px) + var(--cu-topbar-h, 0px) + var(--cu-ribbon-h, 54px) + 24px);
 }
 
-:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer) .mono { font-family: var(--cu-mono); font-variant-numeric: tabular-nums; }
-:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer) .mute { color: var(--cu-mute); }
-:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer) .up { color: var(--cu-up); }
-:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer) .down { color: var(--cu-down); }
-:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer) .r { text-align: right; }
-:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer) .num { font-family: var(--cu-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer, .cp-dialog) .mono { font-family: var(--cu-mono); font-variant-numeric: tabular-nums; }
+:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer, .cp-dialog) .mute { color: var(--cu-mute); }
+:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer, .cp-dialog) .up { color: var(--cu-up); }
+:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer, .cp-dialog) .down { color: var(--cu-down); }
+:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer, .cp-dialog) .r { text-align: right; }
+:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer, .cp-dialog) .num { font-family: var(--cu-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ── Persistent top commodity ribbon ─────────────────────────────────── */
 /* In-flow for the first byte; after hydration the ribbon moves into a
@@ -135,11 +138,14 @@ html:has(.cu-ribbon) {
   color: var(--cu-ink-2);
 }
 /* The fixed layer sits directly below the shell header (height measured at
-   runtime into --cu-header-h) plus main's own 12px top padding, so it lines
-   up with the slot it left behind; z 90 keeps it under the header (100). */
+   runtime into --cu-header-h) plus main's own top padding (--cu-main-pt,
+   measured by the v8 top bar; 12px when absent) so it lines up with the slot
+   it left behind; z 90 keeps it under the header (100).
+   v8: the UnifiedTopBar is a fixed layer directly above (--cu-topbar-h,
+   measured by it; 0 when absent), so the ribbon stacks below it. */
 .cu-ribbon.is-fixed {
   position: fixed;
-  top: calc(var(--cu-header-h, 0px) + 12px);
+  top: calc(var(--cu-header-h, 0px) + var(--cu-main-pt, 12px) + var(--cu-topbar-h, 0px));
   left: 0;
   right: 0;
   z-index: 90;

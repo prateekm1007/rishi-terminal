@@ -1,8 +1,8 @@
-// app/api/v1/stocks/screener/route.ts — stocks-unified-v2 §3A: the opening
+// app/api/v1/stocks/screener/route.ts — stocks-unified v2 §3A + v9 sliders: the opening
 // screener list for all ~900 equities.
 //
-//   GET /api/v1/stocks/screener?sector=all&q=&sort=mktCap&order=desc&page=1&limit=50
-//   → { total, page, limit, sectors, rows[], scatterPoints[], excludedOutliers }
+//   GET /api/v1/stocks/screener?sector=all&q=&sort=mktCap&dir=desc&maxPe=&minRoe=&page=1&limit=50
+//   → { total, page, limit, sectors, rows[], filtered_medians }
 //
 //   - invalid params → 400, no-store, BEFORE any work
 //   - per-IP rate limit (fails open) → 429

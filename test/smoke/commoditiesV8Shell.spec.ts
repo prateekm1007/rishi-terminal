@@ -173,6 +173,11 @@ const option = (page: Page, id: string) => palette(page).locator(`[role="option"
 async function gotoReady(page: Page, path: string) {
   await page.goto(path, { waitUntil: "domcontentloaded" });
   await expect(page.locator("[data-cu-topbar]")).toBeVisible({ timeout: 20_000 });
+  // …and hydrated: `is-fixed` is set by the bar's mount effect, so a keypress
+  // or click issued after this point reaches a live handler. Without this wait
+  // the Ctrl+K test pressed the key on the server-rendered markup and, under
+  // load, the palette never opened ("element(s) not found", one run in four).
+  await expect(page.locator(".cu-topbar.is-fixed")).toBeVisible({ timeout: 20_000 });
 }
 
 test.describe("commodities unified v8 shell — top bar on every route", () => {

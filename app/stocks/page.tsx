@@ -10,15 +10,16 @@ import { slimIndexWithFundamentals } from '@/lib/scoring/slimIndex';
 import { getFundamentalsOverlay } from '@/lib/screener/liveOverlay';
 import { toScreenerRows, type ScreenerPickerRow } from '@/lib/transport/slimWire';
 import { verdictsAllowed } from '@/lib/dataQuality';
-import { applyStocksQuery, parseStocksParams, STOCKS_PAGE_SIZE } from '@/lib/screener/query';
+import { applyStocksQuery, parseStocksParams, stocksHref, STOCKS_PAGE_SIZE } from '@/lib/screener/query';
 import { ScreenerClient } from '@/components/screener/ScreenerClient';
-// stocks-unified-v2 (founder order 2027-01-02): the Quick Snippet flow, the
-// On-click preference, My Brief and the quality-vs-valuation map wrap the
-// existing screener; the table, pills, query engine and pagination are unchanged.
+// stocks-unified v2/v9 (founder order 2027-01-02): the Quick Snippet flow, the
+// On-click preference, My Brief, the multi-metric sliders, saved screens, the
+// compare tray, the CSV export and the ⌘K palette wrap the existing screener.
+// v9's explicit 900-stock exclusion: NO scatter plot on this page.
 import { StocksUnifiedGate, type SuStockRef } from '@/components/stocksUnified/StocksUnifiedGate';
-import { ScatterMap, type ScatterPoint } from '@/components/stocksUnified/ScatterMap';
+import { ScreenerV9Bar } from '@/components/stocksUnified/ScreenerV9Bar';
 import { identityFieldsFor } from '@/lib/registry/equityIdentityTable';
-import { isScatterOutlier } from '@/lib/stocksUnified/contract';
+import { buildScreenerMedians } from '@/lib/stocksUnified/server';
 import { NamespaceProvider } from '@/components/shared/NamespaceProvider';
 import { screener } from '@/messages/en.json';
 import { routeMetadata } from "@/lib/seo/routeMetadata";
@@ -160,26 +161,26 @@ export default async function StocksPage({ searchParams }: PageProps) {
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = page < 1 || page > totalPages ? 1 : page;
   const sectors = ["All", ...Array.from(new Set(all.map((s) => s.sector))).sort()];
-  // Canonical identity for every row and dot this page renders: the snippet
-  // API is keyed by instrument_id, never by a bare ticker (C34). Rows the
-  // identity table does not cover have no entry and navigate as plain links.
+  // Canonical identity for every row this page renders: the snippet API is
+  // keyed by instrument_id, never by a bare ticker (C34). Rows the identity
+  // table does not cover have no entry and navigate as plain links.
   const stockRefs: Record<string, SuStockRef> = {};
+  const instrumentIds: Record<string, string> = {};
   for (const r of filtered) {
     const id = identityFieldsFor(r.symbol)?.instrumentId;
-    if (id && !(r.symbol in stockRefs)) stockRefs[r.symbol] = { id, name: r.name, sector: r.sector };
+    if (id && !(r.symbol in instrumentIds)) {
+      instrumentIds[r.symbol] = id;
+      stockRefs[r.symbol] = { id, name: r.name, sector: r.sector };
+    }
   }
-  // Scatter over the FILTERED universe; outliers (P/E outside (0, 150] or no
-  // ROE) are counted, never silently dropped (spec §3A).
-  const scatterPoints: ScatterPoint[] = [];
-  let excludedOutliers = 0;
-  for (const r of filtered) {
-    if (isScatterOutlier(r.pe) || r.roe === null || !Number.isFinite(r.roe)) { excludedOutliers += 1; continue; }
-    scatterPoints.push({ symbol: r.symbol, name: r.name, sector: r.sector, pe: r.pe as number, roe: r.roe });
-  }
+  // v9 §3.4: the filtered median covers the WHOLE filtered set (one cache read), not the 50-row slice.
+  const medians = await buildScreenerMedians(filtered);
+  // The export runs this page's own pipeline with this page's own parameters.
+  const exportHref = stocksHref(query).replace(/^\/stocks(?=\?|$)/, '/api/v1/stocks/screener/export.csv');
   return (
     <NamespaceProvider ns={{ screener }}>
       <StocksUnifiedGate stocks={stockRefs}>
-      <ScatterMap points={scatterPoints} excludedOutliers={excludedOutliers} />
+      <ScreenerV9Bar query={query} exportHref={exportHref} />
       <ScreenerClient
         rows={rows}
         totalCount={filtered.length}
@@ -188,6 +189,8 @@ export default async function StocksPage({ searchParams }: PageProps) {
         pillNote={pillExplanation(pills)}
         sectors={sectors}
         query={{ ...query, page: current, totalPages }}
+        filteredMedians={medians}
+        instrumentIds={instrumentIds}
       />
       </StocksUnifiedGate>
     </NamespaceProvider>

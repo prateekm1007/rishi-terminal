@@ -1436,5 +1436,127 @@
       "evidenceNote": "A fresh quote never refreshes any other metric; freshness state and value type stay distinct per field.",
       "inspect": "Inspect"
     }
+  },
+  "commoditiesV8Screener": {
+    "preset": {
+      "label": "Screener column presets",
+      "overview": "Overview",
+      "performance": "Performance",
+      "technicals": "Technicals",
+      "spreads": "Spreads & Ratios"
+    },
+    "density": {
+      "label": "Row density",
+      "comfortable": "Comfortable",
+      "compact": "Compact"
+    },
+    "columns": {
+      "toggle": "Columns \u25be",
+      "chooser": "Visible columns \u2014 {preset}",
+      "reset": "Reset columns",
+      "note": "Hidden columns never change the CSV export."
+    },
+    "breadth": {
+      "label": "Market breadth of the filtered rows: {advancing} advancing, {declining} declining, {flat} flat, {unavailable} unavailable of {total} filtered",
+      "advancing": "Adv",
+      "declining": "Dec",
+      "flat": "Flat",
+      "unavailable": "Unavailable",
+      "ofFiltered": "of {total} filtered"
+    },
+    "heat": {
+      "label": "1D heat strip \u2014 one tile per filtered row, coloured by the size of its 1-day move",
+      "unavailable": "UNAVAILABLE",
+      "tile": "{name}: {change} in 1 day \u2014 open snippet drawer",
+      "tileUnavailable": "{name}: unavailable \u2014 open snippet drawer",
+      "legendSurge": "\u2265 5%",
+      "legendRally": "1.5 \u2013 5%",
+      "legendMildUp": "0 \u2013 1.5%",
+      "legendFlat": "flat",
+      "legendMildDown": "0 to \u22121%",
+      "legendSelloff": "\u2264 \u22121%"
+    },
+    "chips": {
+      "label": "Active filters",
+      "filter": "Filter: {name}",
+      "search": "Search: \u201c{query}\u201d",
+      "sort": "Sort: {column} {direction}",
+      "removeFilter": "Remove the filter",
+      "removeSearch": "Remove the search",
+      "removeSort": "Reset the sort to 1D % descending",
+      "ascending": "ascending",
+      "descending": "descending",
+      "resetAll": "Reset all"
+    },
+    "savedScreens": {
+      "label": "Saved screens",
+      "nameLabel": "Name for the saved screen",
+      "namePlaceholder": "Name this screen\u2026",
+      "save": "Save screen",
+      "apply": "Apply saved screen {name}",
+      "delete": "Delete saved screen {name}",
+      "saved": "Saved \u201c{name}\u201d.",
+      "deleted": "Deleted \u201c{name}\u201d.",
+      "nameRequired": "Give the screen a name first.",
+      "limitReached": "The list already holds {max} screens \u2014 delete one first.",
+      "summary": "{filter} \u00b7 {sort}"
+    },
+    "spreads": {
+      "title": "Spreads & Ratios Desk",
+      "subtitle": "Every spread below is defined on instruments already in the universe; nothing extra is fetched and no number is estimated.",
+      "count": "{total} spreads \u00b7 {quoted} with both legs quoted",
+      "instrument": "Spread",
+      "legs": "Legs",
+      "formula": "Formula",
+      "value": "Value",
+      "freshness": "Freshness (worse leg)",
+      "unavailable": "UNAVAILABLE",
+      "legPrice": "{price} {unit} \u00b7 {currency}",
+      "notQuoted": "not quoted"
+    },
+    "compare": {
+      "trayLabel": "Comparison tray",
+      "count": "Compare {count} / {max}",
+      "open": "Compare Side-by-Side",
+      "clearAll": "Clear all",
+      "remove": "Remove {name} from the comparison",
+      "full": "The tray holds at most {max} instruments.",
+      "title": "Side-by-Side Commodity Comparison",
+      "close": "Close the comparison",
+      "notComparable": "Raw values are not comparable: these instruments are quoted in different units or currencies ({units}). No cross-unit conversion is computed.",
+      "comparable": "Every compared instrument is quoted in the same unit ({units}). Each value keeps its unit and currency.",
+      "parityNote": "MCX rows are shown with their disclosed landed-parity lineage to the international benchmark instead of a numeric ratio.",
+      "attr": {
+        "instrumentId": "Instrument ID",
+        "marketGroup": "Market \u00b7 Group",
+        "price": "Price",
+        "change1d": "1D %",
+        "status": "Status \u00b7 As of",
+        "spread": "Spread / Anchor",
+        "rangePosition": "52W Range Position",
+        "returns": "Returns 1M \u00b7 3M \u00b7 1Y",
+        "technicals": "SMA20 \u00b7 RSI14 \u00b7 MACD Hist",
+        "volume": "Volume / 20d avg",
+        "parity": "Landed-parity lineage"
+      },
+      "unitIndex": "index",
+      "unitContracts": "contracts",
+      "noParity": "Observed quote \u2014 no landed-parity lineage.",
+      "benchmark": "{id} {price} USD",
+      "impliedRate": "Implied USD/INR {value}",
+      "attrLabel": "Attribute"
+    },
+    "drawer": {
+      "previous": "Previous row",
+      "next": "Next row",
+      "position": "Row {index} of {total}",
+      "notInRows": "Not in the visible rows",
+      "copyId": "Copy ID",
+      "copied": "Copied {id}",
+      "copyFailed": "Copy failed \u2014 select the text",
+      "addToCompare": "Add to Compare",
+      "removeCompare": "Remove from Compare",
+      "compareFull": "Compare tray full (3)"
+    }
   }
 }

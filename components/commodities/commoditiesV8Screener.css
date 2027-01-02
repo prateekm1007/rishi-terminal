@@ -1,0 +1,316 @@
+/* components/commodities/commoditiesV8Screener.css — Commodities unified v8
+   (sprint 2): the screener's Spreads & Ratios Desk, breadth bar, heat strip,
+   active filter chips, Columns chooser, saved screens, density toggle, the
+   sticky header + frozen anchor column, the drawer's stepper / Copy ID /
+   Add to Compare, and the compare tray + modal.
+
+   Every rule is scoped to a class (never a bare element selector) so nothing
+   here reaches the shell or sibling modules. The design tokens (--cu-paper,
+   --cu-ink, --cu-accent, --cu-up, --cu-down, --cu-mono, ...) are the ones v4
+   declares ONCE in commoditiesUnified.css for light and dark, on .cu-screener
+   and .cu-drawer; this file only consumes them. The tray and the modal are
+   rendered inside .cu-screener, so they inherit the same tokens.
+
+   Fixed-layer z-order (coordinated with the existing layers):
+     90 ribbon · 91 top bar · 100 shell header · 110 compare tray (new) ·
+     120 drawer backdrop · 121 drawer · 125 compare modal (new) ·
+     130 command palette · 9999 legal disclaimer.
+   The tray sits ABOVE the ribbon layer and BELOW the drawer backdrop (it dims
+   with the page while a drawer is open, so it never covers the drawer's
+   footer); the modal sits ABOVE the drawer (it is opened with a drawer
+   possibly open behind it) and BELOW the command palette. */
+
+/* ── View tabs: four presets wrap instead of widening the viewport ────── */
+.cu-screener .vt-list { flex-wrap: wrap; }
+.cu-screener .scr-viewtabs { row-gap: 4px; }
+.cu-screener .sv8-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* ── Density toggle ──────────────────────────────────────────────────── */
+.cu-screener .sv8-seg { display: inline-flex; border: 1px solid var(--cu-hair); border-radius: 6px; overflow: hidden; background: var(--cu-surface); }
+.cu-screener .sv8-seg button { font: inherit; font-size: 11.5px; padding: 4px 10px; border: 0; background: transparent; color: var(--cu-mute); cursor: pointer; white-space: nowrap; }
+.cu-screener .sv8-seg button:hover { color: var(--cu-ink); }
+.cu-screener .sv8-seg button[aria-pressed="true"] { background: var(--cu-accent-soft); color: var(--cu-accent); font-weight: 600; }
+.cu-screener .sv8-seg button:focus-visible { outline: 2px solid var(--cu-accent); outline-offset: -2px; }
+
+/* ── Columns ▾ chooser ───────────────────────────────────────────────── */
+.cu-screener .sv8-colwrap { position: relative; display: inline-flex; }
+.cu-screener .sv8-colpop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  min-width: 230px;
+  max-width: min(280px, 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px 10px;
+  background: var(--cu-surface);
+  border: 1px solid var(--cu-hair-strong);
+  border-radius: 8px;
+  box-shadow: var(--cu-shadow);
+}
+.cu-screener .sv8-colpop label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer; padding: 3px 2px; border-radius: 4px; }
+.cu-screener .sv8-colpop label:hover { background: var(--cu-paper-alt); }
+.cu-screener .sv8-colpop input { margin: 0; accent-color: var(--cu-accent); }
+.cu-screener .sv8-colpop-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--cu-hair); margin-top: 6px; padding-top: 8px; }
+.cu-screener .sv8-colpop-note { font-size: 10.5px; color: var(--cu-mute); line-height: 1.35; max-width: 18ch; }
+
+/* ── Saved screens ───────────────────────────────────────────────────── */
+.cu-screener .sv8-screens { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+.cu-screener .sv8-screens-lbl { font-family: var(--cu-mono); font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cu-mute); font-weight: 600; }
+.cu-screener .sv8-screen { display: inline-flex; align-items: stretch; border: 1px solid var(--cu-hair); border-radius: 5px; background: var(--cu-paper-alt); overflow: hidden; max-width: 100%; }
+.cu-screener .sv8-screen > button { font: inherit; font-size: 11px; padding: 3px 8px; border: 0; background: transparent; color: var(--cu-ink-2); cursor: pointer; }
+.cu-screener .sv8-screen-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cu-screener .sv8-screen > button:hover { color: var(--cu-accent); background: var(--cu-accent-soft); }
+.cu-screener .sv8-screen > button.sv8-screen-del { border-left: 1px solid var(--cu-hair); color: var(--cu-mute); padding: 3px 6px; }
+.cu-screener .sv8-screen > button.sv8-screen-del:hover { color: var(--cu-down); background: transparent; }
+.cu-screener .sv8-screen-form { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+.cu-screener .sv8-screen-form input { font: inherit; font-size: 12px; padding: 4px 8px; border: 1px solid var(--cu-hair); border-radius: 5px; background: var(--cu-surface); color: var(--cu-ink); width: 190px; max-width: 100%; }
+.cu-screener .sv8-screen-form input::placeholder { color: var(--cu-mute); }
+.cu-screener .sv8-screen-form input:focus-visible { outline: 2px solid var(--cu-accent); outline-offset: 1px; }
+.cu-screener .sv8-status { flex-basis: 100%; font-size: 11px; color: var(--cu-mute); min-height: 1em; }
+.cu-screener .sv8-status.is-error { color: var(--cu-down); }
+
+/* ── Breadth bar + heat strip ────────────────────────────────────────── */
+.cu-screener .sv8-heat { background: var(--cu-surface); border: 1px solid var(--cu-hair); border-radius: 8px; padding: 10px 12px 12px; margin-bottom: 12px; }
+.cu-screener .sv8-heat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.cu-screener .sv8-heat-title { font-family: var(--cu-mono); font-size: 10px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--cu-ink-2); font-weight: 600; }
+.cu-screener .sv8-legend { display: flex; gap: 4px 9px; flex-wrap: wrap; font-family: var(--cu-mono); font-size: 9.5px; color: var(--cu-mute); }
+.cu-screener .sv8-legend > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.cu-screener .sv8-swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none; border: 1px solid transparent; }
+.cu-screener .sv8-breadth { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.cu-screener .sv8-breadth-bar { flex: 1 1 160px; height: 7px; background: var(--cu-muted-bg); border-radius: 99px; overflow: hidden; display: flex; }
+.cu-screener .sv8-breadth-bar > span { display: block; height: 100%; }
+.cu-screener .sv8-br-adv { background: var(--cu-up); }
+.cu-screener .sv8-br-dec { background: var(--cu-down); }
+.cu-screener .sv8-br-flat { background: var(--cu-hair-strong); opacity: 0.45; }
+.cu-screener .sv8-br-na { background: var(--cu-hair); }
+.cu-screener .sv8-breadth-stats { display: flex; gap: 4px 10px; flex-wrap: wrap; font-family: var(--cu-mono); font-size: 10.5px; color: var(--cu-ink-2); white-space: nowrap; }
+.cu-screener .sv8-heat-grplbl { font-family: var(--cu-mono); font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cu-mute); margin: 7px 0 3px; }
+.cu-screener .sv8-heat-grplbl:first-of-type { margin-top: 0; }
+.cu-screener .sv8-heat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 5px; }
+.cu-screener .sv8-tile {
+  font: inherit;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 8px;
+  text-align: left;
+  cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--cu-ink) 8%, transparent);
+  border-radius: 5px;
+  background: var(--cu-paper-alt);
+  color: var(--cu-ink-2);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.cu-screener .sv8-tile:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(23, 26, 24, 0.12); }
+.cu-screener .sv8-tile:focus-visible,
+.cu-screener .sv8-tile.is-sel { outline: 2px solid var(--cu-ink); outline-offset: 1px; }
+.cu-screener .sv8-tile .h-sym { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cu-screener .sv8-tile .h-pct { font-family: var(--cu-mono); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Buckets — the prototype's heatStyle thresholds; colours from the v4 tokens
+   so light and dark ride the shell's data-theme. Solid fills carry the paper
+   colour as text (near-white on green in light, near-black in dark). */
+.cu-screener .sv8-tile.surge { background: var(--cu-up); color: var(--cu-paper); border-color: transparent; }
+.cu-screener .sv8-tile.rally { background: color-mix(in srgb, var(--cu-up) 80%, var(--cu-surface)); color: var(--cu-paper); border-color: transparent; }
+.cu-screener .sv8-tile.mild-up { background: color-mix(in srgb, var(--cu-up) 14%, var(--cu-surface)); color: var(--cu-up); border-color: transparent; }
+.cu-screener .sv8-tile.flat { background: var(--cu-paper-alt); color: var(--cu-ink-2); }
+.cu-screener .sv8-tile.mild-down { background: color-mix(in srgb, var(--cu-down) 14%, var(--cu-surface)); color: var(--cu-down); border-color: transparent; }
+.cu-screener .sv8-tile.selloff { background: var(--cu-down); color: var(--cu-paper); border-color: transparent; }
+.cu-screener .sv8-tile.unavailable { background: var(--cu-muted-bg); color: var(--cu-mute); border-style: dashed; border-color: var(--cu-hair); }
+.cu-screener .sv8-swatch.surge { background: var(--cu-up); }
+.cu-screener .sv8-swatch.rally { background: color-mix(in srgb, var(--cu-up) 80%, var(--cu-surface)); }
+.cu-screener .sv8-swatch.mild-up { background: color-mix(in srgb, var(--cu-up) 14%, var(--cu-surface)); }
+.cu-screener .sv8-swatch.flat { background: var(--cu-paper-alt); border-color: var(--cu-hair); }
+.cu-screener .sv8-swatch.mild-down { background: color-mix(in srgb, var(--cu-down) 14%, var(--cu-surface)); }
+.cu-screener .sv8-swatch.selloff { background: var(--cu-down); }
+
+/* ── Active filter chips + Reset all ─────────────────────────────────── */
+.cu-screener .sv8-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+.cu-screener .sv8-chips-lbl { font-family: var(--cu-mono); font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cu-mute); font-weight: 600; }
+.cu-screener .sv8-chip { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; font-size: 11.5px; padding: 3px 4px 3px 9px; border: 1px solid var(--cu-hair); border-radius: 999px; background: var(--cu-paper-alt); color: var(--cu-ink-2); }
+.cu-screener .sv8-chip-lbl { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cu-screener .sv8-chip button { font: inherit; font-size: 14px; line-height: 1; border: 0; background: transparent; color: var(--cu-mute); cursor: pointer; padding: 0 5px; border-radius: 999px; }
+.cu-screener .sv8-chip button:hover { color: var(--cu-down); }
+.cu-screener .sv8-chip button:focus-visible,
+.cu-screener .sv8-reset:focus-visible { outline: 2px solid var(--cu-accent); outline-offset: 1px; }
+.cu-screener .sv8-reset { font: inherit; font-size: 11.5px; padding: 3px 10px; border: 1px solid var(--cu-hair-strong); border-radius: 999px; background: var(--cu-surface); color: var(--cu-ink); cursor: pointer; }
+.cu-screener .sv8-reset:hover { background: var(--cu-paper-alt); }
+
+/* ── Table: sticky header row, frozen anchor column, density ────────── */
+/* The wrapper becomes a bounded scroll region at desktop widths: the header
+   sticks to its top edge and the Instrument column (name + instrument_id)
+   stays frozen on the left while the rest scrolls. Rows carry an opaque
+   background so the frozen cell never shows scrolled content through it. */
+@media (min-width: 641px) {
+  .cu-screener .tbl-wrap { max-height: 62vh; overflow: auto; }
+}
+.cu-screener table.scr-tbl { border-collapse: separate; border-spacing: 0; }
+.cu-screener .scr-tbl tbody tr { background: var(--cu-surface); }
+.cu-screener .scr-tbl tbody tr:last-child td { border-bottom: 0; }
+.cu-screener .scr-tbl thead th { position: sticky; top: 0; z-index: 4; }
+.cu-screener .scr-tbl th.anchor,
+.cu-screener .scr-tbl td.anchor { position: sticky; left: 0; z-index: 3; background: inherit; box-shadow: 1px 0 0 var(--cu-hair); }
+.cu-screener .scr-tbl thead th.anchor { z-index: 5; background: var(--cu-paper-alt); }
+.cu-screener .tbl-wrap[data-density="compact"] .scr-tbl td { padding: 4px 10px; font-size: 12px; }
+.cu-screener .tbl-wrap[data-density="compact"] .scr-tbl th { padding: 6px 10px; }
+.cu-screener .tbl-wrap:focus-visible { outline: 2px solid var(--cu-accent); outline-offset: 2px; }
+.cu-screener .sv8-actions { display: inline-flex; align-items: center; gap: 2px; }
+.cu-screener .sv8-cmp-row {
+  font: inherit;
+  font-family: var(--cu-mono);
+  font-size: 11px;
+  padding: 4px 7px;
+  margin-right: 4px;
+  border: 1px solid var(--cu-hair-strong);
+  border-radius: 6px;
+  background: var(--cu-surface);
+  color: var(--cu-ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cu-screener .sv8-cmp-row[aria-pressed="true"] { background: var(--cu-accent-soft); color: var(--cu-accent); border-color: var(--cu-accent); }
+.cu-screener .sv8-cmp-row:disabled { opacity: 0.5; cursor: not-allowed; }
+.cu-screener .sv8-cmp-row:focus-visible { outline: 2px solid var(--cu-accent); outline-offset: 1px; }
+/* At ≤ 640px the frozen column and the bounded region are released: the page
+   scrolls and the table scrolls sideways inside its own region. */
+@media (max-width: 640px) {
+  .cu-screener .scr-tbl th.anchor,
+  .cu-screener .scr-tbl td.anchor { position: static; box-shadow: none; }
+  .cu-screener .tbl-wrap { max-height: none; }
+  .cu-screener .sv8-screen-form { margin-left: 0; width: 100%; }
+  .cu-screener .sv8-screen-form input { flex: 1 1 140px; width: auto; min-width: 0; }
+  .cu-screener .sv8-tile { padding: 5px 7px; }
+}
+
+/* ── Spreads & Ratios Desk ───────────────────────────────────────────── */
+.cu-screener .sv8-desk-head { margin: 0 0 10px; }
+.cu-screener .sv8-desk-title { font-family: var(--cu-serif); font-size: 20px; margin: 0; font-weight: 600; line-height: 1.2; }
+.cu-screener .sv8-desk-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--cu-ink-2); max-width: 80ch; }
+.cu-screener .sv8-desk-wrap { overflow-x: auto; border: 1px solid var(--cu-hair); border-radius: 8px; background: var(--cu-surface); }
+.cu-screener table.sv8-desk { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.cu-screener .sv8-desk th { text-align: left; font-family: var(--cu-mono); font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--cu-mute); padding: 9px 10px; border-bottom: 1px solid var(--cu-hair); background: var(--cu-paper-alt); white-space: nowrap; }
+.cu-screener .sv8-desk td { padding: 9px 10px; border-bottom: 1px solid var(--cu-hair); vertical-align: top; }
+.cu-screener .sv8-desk tbody tr:last-child td { border-bottom: 0; }
+.cu-screener .sv8-desk-name { font-weight: 600; white-space: nowrap; }
+.cu-screener .sv8-desk-kind { display: block; font-family: var(--cu-mono); font-size: 9.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--cu-mute); margin-top: 2px; }
+.cu-screener .sv8-leg { display: flex; flex-direction: column; gap: 2px; min-width: 180px; }
+.cu-screener .sv8-leg-name { font-weight: 600; white-space: nowrap; }
+.cu-screener .sv8-leg-id { font-family: var(--cu-mono); font-size: 10.5px; color: var(--cu-mute); }
+.cu-screener .sv8-leg-price { font-family: var(--cu-mono); font-size: 11.5px; }
+.cu-screener .sv8-leg-price.na { color: var(--cu-mute); }
+.cu-screener .sv8-desk-formula { font-family: var(--cu-mono); font-size: 11.5px; }
+.cu-screener .sv8-desk-value { font-family: var(--cu-mono); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.cu-screener .sv8-desk-value.na { color: var(--cu-mute); font-weight: 500; }
+.cu-screener .sv8-reason { display: block; margin-top: 4px; font-size: 11px; color: var(--cu-down); max-width: 36ch; white-space: normal; }
+.cu-screener .sv8-fresh { font-family: var(--cu-mono); font-size: 10.5px; color: var(--cu-ink-2); white-space: nowrap; }
+
+/* ── Drawer: stepper, position, Copy ID, Add to Compare ──────────────── */
+.cu-drawer .dr-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+.cu-drawer .dr-pos { font-family: var(--cu-mono); font-size: 10px; color: var(--cu-mute); white-space: nowrap; margin-right: 4px; }
+.cu-drawer .dr-tool {
+  font: inherit;
+  font-family: var(--cu-mono);
+  font-size: 13px;
+  line-height: 1;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--cu-hair);
+  border-radius: 6px;
+  background: var(--cu-surface);
+  color: var(--cu-ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cu-drawer .dr-tool:hover:not(:disabled) { border-color: var(--cu-hair-strong); color: var(--cu-ink); }
+.cu-drawer .dr-tool:disabled { opacity: 0.45; cursor: not-allowed; }
+.cu-drawer .dr-tool:focus-visible { outline: 2px solid var(--cu-accent); outline-offset: 1px; }
+.cu-drawer .dr-tool.is-on { background: var(--cu-accent-soft); color: var(--cu-accent); border-color: var(--cu-accent); }
+.cu-drawer .dr-id { user-select: all; }
+.cu-drawer .dr-copy-state { font-size: 11px; margin-top: 5px; color: var(--cu-mute); min-height: 1em; }
+.cu-drawer .dr-copy-state.ok { color: var(--cu-up); }
+.cu-drawer .dr-copy-state.fail { color: var(--cu-down); }
+.cu-drawer .dr-foot-left { display: flex; flex-direction: column; min-width: 0; }
+.cu-drawer .dr-foot-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ── Compare tray (above the ribbon layer, below the drawer backdrop) ── */
+.cmp-tray {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 110;
+  display: flex;
+  align-items: center;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  max-width: min(94vw, 900px);
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--cu-ink);
+  color: var(--cu-paper);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
+  font-size: 12px;
+}
+[data-theme="dark"] .cmp-tray { background: var(--cu-surface); color: var(--cu-ink); border: 1px solid var(--cu-hair-strong); }
+.cmp-tray .cmp-count { font-family: var(--cu-mono); font-size: 11px; opacity: 0.85; white-space: nowrap; }
+.cmp-tray .cmp-chips { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.cmp-tray .cmp-pill { display: inline-flex; align-items: center; gap: 5px; max-width: 200px; padding: 3px 4px 3px 8px; border-radius: 5px; background: rgba(127, 127, 127, 0.28); font-family: var(--cu-mono); font-size: 11px; }
+.cmp-tray .cmp-pill > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-tray .cmp-pill button { font: inherit; font-size: 14px; line-height: 1; border: 0; background: transparent; color: inherit; opacity: 0.8; cursor: pointer; padding: 0 4px; border-radius: 4px; }
+.cmp-tray .cmp-pill button:hover { opacity: 1; }
+.cmp-tray .cmp-pill button:focus-visible { outline: 2px solid var(--cu-accent); outline-offset: 1px; }
+.cmp-tray .cu-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.cmp-tray .cmp-tray-btns { display: inline-flex; gap: 6px; margin-left: auto; }
+.cu-screener.has-tray { padding-bottom: 120px; }
+@media (max-width: 640px) {
+  .cmp-tray { left: 8px; right: 8px; transform: none; max-width: none; bottom: 8px; padding: 8px 10px; }
+  .cmp-tray .cmp-tray-btns { margin-left: 0; width: 100%; }
+  .cmp-tray .cmp-tray-btns .cu-btn { flex: 1 1 auto; }
+}
+
+/* ── Compare modal (above the drawer, below the command palette) ─────── */
+.cmp-backdrop { position: fixed; inset: 0; z-index: 125; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(12, 16, 14, 0.45); }
+.cmp-modal {
+  width: min(920px, 100%);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--cu-paper);
+  color: var(--cu-ink);
+  border: 1px solid var(--cu-hair-strong);
+  border-radius: 10px;
+  box-shadow: var(--cu-shadow);
+}
+.cmp-modal .cmp-m-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--cu-hair); background: var(--cu-paper-alt); }
+.cmp-modal .cmp-m-head h2 { font-family: var(--cu-serif); font-size: 20px; margin: 0; line-height: 1.2; font-weight: 600; }
+.cmp-modal .cmp-m-close { font: inherit; font-size: 20px; line-height: 1; width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--cu-hair); background: var(--cu-surface); color: var(--cu-ink); cursor: pointer; flex: none; }
+.cmp-modal .cmp-m-close:focus-visible { outline: 2px solid var(--cu-accent); outline-offset: 1px; }
+.cmp-modal .cmp-m-body { overflow: auto; padding: 12px 16px 16px; }
+.cmp-modal .cmp-note { margin: 0 0 10px; padding: 8px 10px; border-radius: 6px; font-size: 12.5px; line-height: 1.5; color: var(--cu-ink-2); border: 1px solid var(--cu-warn); background: var(--cu-warn-soft); }
+.cmp-modal .cmp-note.ok { border-color: var(--cu-accent); background: var(--cu-accent-soft); }
+.cmp-modal .cmp-note + .cmp-note { margin-top: -4px; }
+.cmp-modal table.cmp-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.cmp-modal .cmp-tbl th,
+.cmp-modal .cmp-tbl td { padding: 8px 10px; border-bottom: 1px solid var(--cu-hair); text-align: left; vertical-align: top; }
+.cmp-modal .cmp-tbl th { background: var(--cu-paper-alt); font-family: var(--cu-mono); font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--cu-mute); white-space: nowrap; }
+.cmp-modal .cmp-tbl tbody tr:last-child td { border-bottom: 0; }
+.cmp-modal .cmp-tbl td:first-child { font-family: var(--cu-mono); font-size: 10.5px; color: var(--cu-mute); white-space: nowrap; }
+.cmp-modal .cmp-tbl td + td { min-width: 190px; }
+.cmp-modal .cmp-val { font-family: var(--cu-mono); font-weight: 600; white-space: nowrap; }
+.cmp-modal .cmp-unit { display: block; margin-top: 2px; font-family: var(--cu-mono); font-size: 10.5px; font-weight: 400; color: var(--cu-mute); white-space: normal; }
+.cmp-modal .cmp-na { color: var(--cu-mute); }
+.cmp-modal .cmp-lineage { font-family: var(--cu-mono); font-size: 11px; line-height: 1.5; white-space: normal; }
+.cmp-modal .cmp-lineage small { display: block; margin-top: 3px; font-family: inherit; font-size: 10.5px; color: var(--cu-mute); }
+.cmp-modal .mono { font-family: var(--cu-mono); font-variant-numeric: tabular-nums; }
+.cmp-modal .up { color: var(--cu-up); }
+.cmp-modal .down { color: var(--cu-down); }
+.cmp-modal .mute { color: var(--cu-mute); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cu-screener .sv8-tile { transition: none !important; }
+}

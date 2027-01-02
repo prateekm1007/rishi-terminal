@@ -6,7 +6,12 @@
 // nothing is fetched or formatted here beyond the shared helpers. Opened by
 // a Screener row/card or a ribbon chip while on the Screener; only
 // "Open Full Dossier →" (or Enter) navigates to /commodities/<id>.
-import { useId } from "react";
+// Commodities unified v8 (sprint 2): the header gains a ‹ / › stepper that
+// follows the host's visible-row order (disabled at either end, never
+// wrapping), the footer gains Copy ID (an honest "copy failed — select the
+// text" state on any clipboard failure — never a false success) and
+// Add to Compare / Remove for the compare tray.
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/language";
 import {
@@ -22,17 +27,52 @@ import {
 } from "@/lib/commodities/universeCore";
 import { useCommodityUniverse } from "./UniverseProvider";
 
-export function SnippetDrawer({ row, onClose }: { row: CommodityUniverseRow | null; onClose: () => void }) {
+export interface SnippetDrawerProps {
+  row: CommodityUniverseRow | null;
+  onClose: () => void;
+  /** v8: the row's zero-based index among the host's visible rows (−1 when
+   *  it is filtered out of them) and the count of those rows. */
+  position: { index: number; total: number };
+  /** v8: moves the drawer to the previous / next visible row; null when the
+   *  host offers no row order (then no stepper is rendered). */
+  onStep: ((delta: 1 | -1) => void) | null;
+  /** v8: whether this row sits in the compare tray. */
+  inCompare: boolean;
+  /** v8: the tray is at its cap and this row is not in it. */
+  compareFull: boolean;
+  /** v8: adds / removes this row from the tray; null when the host has no tray. */
+  onToggleCompare: (() => void) | null;
+}
+
+type CopyState = "idle" | "copied" | "failed";
+
+export function SnippetDrawer({ row, onClose, position, onStep, inCompare, compareFull, onToggleCompare }: SnippetDrawerProps) {
   const { t } = useLanguage();
   const router = useRouter();
   const { pins, togglePin } = useCommodityUniverse();
   const titleId = useId();
+  // Reset per row: the host keys the drawer by row id.
+  const [copyState, setCopyState] = useState<CopyState>("idle");
   if (!row) return null;
 
   const openFull = () => {
     onClose();
     router.push(`/commodities/${row.id}`);
   };
+  // Copies the canonical instrument_id. Any failure — no Clipboard API, a
+  // rejected write, a permissions denial — is reported as a failure; the id
+  // text itself is selectable in one click (user-select: all).
+  const copyId = async () => {
+    try {
+      const clipboard = typeof navigator !== "undefined" ? navigator.clipboard : undefined;
+      if (!clipboard || typeof clipboard.writeText !== "function") throw new Error("clipboard unavailable");
+      await clipboard.writeText(row.instrument_id);
+      setCopyState("copied");
+    } catch {
+      setCopyState("failed");
+    }
+  };
+  const v8 = (key: string) => t(`commoditiesV8Screener.drawer.${key}`);
   const pinned = pins.includes(row.id);
   const quoted = row.status !== "UNAVAILABLE";
   const statusClass = row.status === "UNAVAILABLE" ? "tag-unavail" : row.status === "DERIVED" ? "tag-derived" : "tag-quoted";
@@ -43,6 +83,9 @@ export function SnippetDrawer({ row, onClose }: { row: CommodityUniverseRow | nu
     : EM_DASH;
   const tech = row.technicals;
   const hasTech = tech.sma20 !== null || tech.rsi14 !== null || tech.macd_hist !== null;
+  const inRows = position.index >= 0;
+  const atStart = !inRows || position.index === 0;
+  const atEnd = !inRows || position.index >= position.total - 1;
 
   return (
     <>
@@ -50,7 +93,7 @@ export function SnippetDrawer({ row, onClose }: { row: CommodityUniverseRow | nu
       <aside className="cu-drawer open" role="dialog" aria-modal="false" aria-labelledby={titleId} data-drawer-for={row.id}>
         <div className="dr-head">
           <div>
-            <div className="mono mute" style={{ fontSize: 10.5 }}>{row.instrument_id}</div>
+            <div className="mono mute dr-id" style={{ fontSize: 10.5 }}>{row.instrument_id}</div>
             <h2 className="dr-title" id={titleId}>{row.emoji} {row.name}</h2>
             <div className="dr-meta">
               <span className={`tag ${statusClass}`}>{statusLabel(row.status, row.source)}</span>
@@ -58,9 +101,26 @@ export function SnippetDrawer({ row, onClose }: { row: CommodityUniverseRow | nu
               <span>{row.scope === "global" ? "Global" : "MCX India"}</span>
             </div>
           </div>
-          <button type="button" className="dr-close" onClick={onClose} aria-label={t("commoditiesUnified.drawer.close")} autoFocus>
-            ×
-          </button>
+          <div className="dr-actions">
+            {onStep ? (
+              <>
+                <span className="dr-pos" data-drawer-position="true">
+                  {inRows
+                    ? v8("position").replace("{index}", String(position.index + 1)).replace("{total}", String(position.total))
+                    : v8("notInRows")}
+                </span>
+                <button type="button" className="dr-tool" onClick={() => onStep(-1)} disabled={atStart} aria-label={v8("previous")} title={v8("previous")} data-drawer-step="prev">
+                  ‹
+                </button>
+                <button type="button" className="dr-tool" onClick={() => onStep(1)} disabled={atEnd} aria-label={v8("next")} title={v8("next")} data-drawer-step="next">
+                  ›
+                </button>
+              </>
+            ) : null}
+            <button type="button" className="dr-close" onClick={onClose} aria-label={t("commoditiesUnified.drawer.close")} autoFocus>
+              ×
+            </button>
+          </div>
         </div>
         <div className="dr-body">
           <div className="dr-price-row">
@@ -155,11 +215,32 @@ export function SnippetDrawer({ row, onClose }: { row: CommodityUniverseRow | nu
           </div>
         </div>
         <div className="dr-foot">
-          <div>
-            <button type="button" className="cu-btn" onClick={onClose}>{t("commoditiesUnified.drawer.keepScreening")}</button>
-            <button type="button" className="cu-btn btn-xs" onClick={() => togglePin(row.id)} aria-pressed={pinned} style={{ marginLeft: 6 }}>
-              {pinned ? t("commoditiesUnified.drawer.pinned") : t("commoditiesUnified.drawer.pin")}
-            </button>
+          <div className="dr-foot-left">
+            <div className="dr-foot-btns">
+              <button type="button" className="cu-btn" onClick={onClose}>{t("commoditiesUnified.drawer.keepScreening")}</button>
+              <button type="button" className="cu-btn btn-xs" onClick={() => togglePin(row.id)} aria-pressed={pinned}>
+                {pinned ? t("commoditiesUnified.drawer.pinned") : t("commoditiesUnified.drawer.pin")}
+              </button>
+              {onToggleCompare ? (
+                <button
+                  type="button"
+                  className={`cu-btn btn-xs ${inCompare ? "is-on" : ""}`}
+                  onClick={onToggleCompare}
+                  aria-pressed={inCompare}
+                  disabled={!inCompare && compareFull}
+                  data-drawer-compare="true"
+                  data-compare-state={inCompare ? "in" : compareFull ? "full" : "out"}
+                >
+                  {inCompare ? v8("removeCompare") : compareFull ? v8("compareFull") : v8("addToCompare")}
+                </button>
+              ) : null}
+              <button type="button" className="cu-btn btn-xs" onClick={copyId} data-drawer-copy="true">
+                {v8("copyId")}
+              </button>
+            </div>
+            <div className={`dr-copy-state ${copyState}`} aria-live="polite" data-copy-state={copyState}>
+              {copyState === "copied" ? v8("copied").replace("{id}", row.instrument_id) : copyState === "failed" ? v8("copyFailed") : ""}
+            </div>
             <div className="dr-hint">{t("commoditiesUnified.drawer.hint")}</div>
           </div>
           <button type="button" className="cu-btn btn-primary" onClick={openFull} data-open-full={row.id}>

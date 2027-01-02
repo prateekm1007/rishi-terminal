@@ -908,10 +908,15 @@ export function safeStorageSet(key: string, value: string): void {
  *  Key: the blueprint's v8 name — a v4 preference under the old
  *  `rishi_commodities_screener_v4` key is not migrated (it only held the
  *  scope/layout/preset choice, which resets to its defaults). */
+/** The screener's column presets. Commodities unified v8 (sprint 2) splits
+ *  v4's merged "Performance & Spreads" into `performance` (multi-horizon
+ *  returns) and `spreads` (the Spreads & Ratios Desk). */
+export type ScreenerPreset = "overview" | "performance" | "technicals" | "spreads";
+
 export interface ScreenerPrefs {
   scope: CommodityScope;
   layout: "table" | "grid";
-  preset: "overview" | "performance" | "technicals";
+  preset: ScreenerPreset;
 }
 
 export const SCREENER_PREFS_KEY = "rishi_commodities_screener_v5";
@@ -924,10 +929,12 @@ export function readScreenerPrefs(): ScreenerPrefs {
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return defaults;
     const p = parsed as Partial<Record<keyof ScreenerPrefs, unknown>>;
+    const preset: ScreenerPreset | null =
+      p.preset === "overview" || p.preset === "performance" || p.preset === "technicals" || p.preset === "spreads" ? p.preset : null;
     return {
       scope: p.scope === "mcx" ? "mcx" : "global",
       layout: p.layout === "grid" ? "grid" : "table",
-      preset: p.preset === "performance" || p.preset === "technicals" ? p.preset : "overview",
+      preset: preset ?? "overview",
     };
   } catch {
     return defaults;

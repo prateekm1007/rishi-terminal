@@ -524,14 +524,6 @@ export function pctReturn(endClose: number | null, startClose: number | null): n
   return Number.isFinite(r) ? Number(r.toFixed(2)) : null;
 }
 
-function lastFinite(xs: readonly (number | null)[]): number | null {
-  for (let i = xs.length - 1; i >= 0; i--) {
-    const v = xs[i];
-    if (typeof v === "number" && Number.isFinite(v)) return v;
-  }
-  return null;
-}
-
 /** Close of the daily bar nearest to `targetMs`, within `toleranceDays`. */
 function closeNear(series: BarSeriesInput, targetMs: number, toleranceDays: number): number | null {
   let best = -1;

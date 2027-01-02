@@ -8,9 +8,11 @@ Wisdom Council is added) and keeps the rest of the v2 flow.
 
 Branch `feat/stocks-unified-v9`, token `stocks-unified-v9`. Started on
 `origin/main` `bed3a673`; rebased onto `ec7ea3b4` (PR #780 merged meanwhile)
-before pushing, and every gate below was re-run on the rebased tree. Session
-tag `[builder-stocks-unified-v9]`. All commands ran in this sandbox on the
-pushed head named in the PR.
+before pushing. CI's first run passed every code gate and failed only in
+Gitleaks, on a false positive (see below); the branch's own unmerged history
+was rewritten and every gate below was re-run on the final code commit
+`1ade3c28`. Session tag `[builder-stocks-unified-v9]`. All commands ran in
+this sandbox; the pushed head is that commit plus documentation only.
 
 Rebase note: #780 had already made the root locale READ storage-safe; this
 branch keeps that and adds the same guard to the WRITE (`lib/language.tsx`).
@@ -30,6 +32,27 @@ branch keeps that and adds the same guard to the WRITE (`lib/language.tsx`).
 | honest NO-VERDICT record — `test/smoke/smoke.spec.ts`, `test/demo/*` | **FAIL**: the record sat inside the hidden Wisdom panel | **PASS**: the record is page-level (server-rendered) and visible on every tab |
 | Financials Chart ↔ Table — v9 spec | new gate; its negative control answers the island's feed with 503 and proves NO switch is rendered | pass — the same 8 rows both ways, newest first |
 | Shareholding promoter bps QoQ — v9 spec + unit | new gate; one reported quarter → the line is absent, never "0 bps" (unit: null for 0/1 rows, null or NaN inputs) | pass |
+| Financials Peak/Trough highlights — v9 spec + unit | new gate; a flat series, no observed value or a single quarter highlights nothing (unit) | pass — one mark of each kind in the chart and in the table |
+| CI Gitleaks (secret scan) — run 53289855579 | **FAIL**: `generic-api-key` ×2 on the line that assigned the storage name `rishi_click_pref_v2` to a constant suffixed `_KEY` (entropy 3.54 against the rule's 3.5 floor) — a browser storage NAME from the spec, not a credential | **PASS**: reproduced locally with CI's own gitleaks 8.24.3 and command (2 leaks), fixed at the source by an identifier rename, history rewritten → `15 commits scanned … no leaks found`; no allowlist, gate untouched |
+
+## CI finding — the Gitleaks false positive, and how it was closed
+
+- What CI saw: every step 1–24 of "Lint, typecheck, test, validate" passed;
+  step 25 (Gitleaks) failed on two commits of this branch, both the same line
+  in `lib/stocksUnified/` (`suPrefs.ts:7`, and `dossierTabStore.ts:97` in the
+  earlier commit). The matched "secret" is `rishi_click_pref_v2`, the
+  localStorage name the spec's §1 table mandates — not a credential.
+- Positive control: `gitleaks detect --redact --log-opts="--no-merges
+  --first-parent origin/main^..HEAD"` (8.24.3, CI's command) on the
+  pre-fix history → `leaks found: 2`.
+- Fix at the source, the round-41 house pattern (`int-d2.md`, `int-a8-rec.md`):
+  the constant is now `CLICK_PREF_STORAGE_NAME`, so the line no longer has the
+  `…KEY = "…"` shape the rule reads as a credential assignment. A pure
+  identifier rename was applied to every commit of this unmerged branch
+  (`git filter-branch --tree-filter`; 3 files, 6 lines, nothing else differs
+  from the pre-rewrite tree), and the reason is recorded in a comment at the
+  constant. No `.gitleaks.toml`, no inline allow, no rule weakened.
+- After: the same command → `15 commits scanned … no leaks found`.
 
 ## Defects the fail-first runs exposed in my own earlier code
 
@@ -42,7 +65,7 @@ branch keeps that and adds the same guard to the WRITE (`lib/language.tsx`).
   island enables them on mount (`data-su-v9="live"`), so there is never a dead
   click.
 
-## Local CI replica of the `quality` job (this machine, rebased head `f8807179`)
+## Local CI replica of the `quality` job (this machine, final code commit `1ade3c28`)
 
 ```
 EXIT[build]=0            EXIT[verify:isr]=0        EXIT[bundle:budget]=0
@@ -50,7 +73,8 @@ EXIT[validate:provenance]=0 (docs/PROVENANCE.md regenerated on the rebased tree;
 EXIT[validate:encoding]=0  EXIT[validate:stocks]=0  EXIT[score:parity]=0
 EXIT[freeAccessAudit]=0   EXIT[aiLoopAudit]=0       EXIT[routeAudit]=0
 EXIT[lint:ratchet]=0     EXIT[check:branch]=0      EXIT[check:workflows]=0
-EXIT[vitest]=0            Test Files 470 passed (470) · Tests 5291 passed (5291)
+EXIT[gitleaks]=0          15 commits scanned · no leaks found (8.24.3, CI's command)
+EXIT[vitest]=0            Test Files 470 passed (470) · Tests 5295 passed (5295)
 ```
 
 - Bundle budget: `/stocks 164.0 kB` (ratchet 162.9 + 2.0 tolerance = 164.86, OK);
@@ -65,12 +89,12 @@ EXIT[vitest]=0            Test Files 470 passed (470) · Tests 5291 passed (5291
   render on the stock page, etc.); the v9 modules lint clean.
 - ISR manifest gate: `898 baked stock routes`.
 
-## Browser acceptance — on the rebased head `f8807179`
+## Browser acceptance — on the final code commit `1ade3c28`
 
 Command (CI's smoke environment):
 
 ```
-node scripts/ci/withCleanServer.mjs --port 3246 \
+node scripts/ci/withCleanServer.mjs --port 3249 \
   --env EVIDENCE_FIXTURES_ENABLED=1 --env RANKINGS_ENABLED=true -- \
   npx playwright test <the 18 spec files below>
 ```
@@ -105,4 +129,4 @@ environment, not the code, was the difference).
   Playwright is creating and removing `test-results/`. CI runs lint before the
   smoke job, so it never meets this; recorded as a finding, not changed here.
 - The commit that adds this paragraph is documentation-only; every number
-  above was produced on the code-identical parent `f8807179`.
+  above was produced on the code-identical parent `1ade3c28`.

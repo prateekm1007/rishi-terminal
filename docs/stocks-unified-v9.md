@@ -38,7 +38,7 @@ record this as a numbered decision (FD-38) since it supersedes a v8.8 pin.
 | Dossier chrome | Hero shows the ISIN and canonical `instrument_id`; previous/next stepper through the registry's symbol order; the rail's **✦ Ask a Rishi →** opens tab 6 | server-rendered, zero JS |
 | Tab 1 · Chart | Timeframe lenses (RSI, MACD, VWAP per verified timeframe), 52-week drawdown/rebound thermometer, rule-based technical signal gauge, intraday replay | lazy island, bundle-fed |
 | Tab 2 · Fundamentals | Key metrics, explorable valuation arithmetic, **rule-based X-ray** (strengths / watchouts with the value each line judged) | lazy island |
-| Tab 3 · Financials | Last 8 quarters as a bar chart **or as a table** (Chart ↔ Table switch; newest quarter first; the same rows both ways). The switch is offered only when rows exist — the unavailable state has nothing to switch | lazy island; the view is component state (resets on reload) |
+| Tab 3 · Financials | Last 8 quarters as a bar chart **or as a table** (Chart ↔ Table switch; newest quarter first; the same rows both ways), with **Peak / Trough highlights** over the reported net profit (ties all marked; a flat series highlights nothing) and the QoQ deltas. The switch is only offered when rows exist — the unavailable state has nothing to switch | lazy island; the view is component state (resets on reload) |
 | Tab 4 · Shareholding | Latest pattern, promoter trend, and **promoter bps QoQ** — the step between the two most recent reported quarters in basis points, with both periods named. One reported quarter → no line (never a fabricated "0 bps") | lazy island |
 | Tab 5 · Peers | P/E-vs-ROE quadrant and peer median beside the peer table; suppressed under the singleton gate | lazy island |
 | Tab 6 & `/stocks/wisdom/[symbol]` | **Rishi Wisdom Council**: evaluated frameworks as cards, India/Global filter, five-field answers, side-by-side full council, threads keyed by `instrument_id` | `POST /api/v1/stocks/:id/rishi-wisdom/ask` |
@@ -115,6 +115,13 @@ outward. A bare ticker is refused with 400 — the API is keyed by the canonical
   registry's published formulas and a fixed disclaimer; `docs/FOUNDER_DECISIONS.md`
   records no named-persona disclaimer decision, so enabling it for all 900
   stocks is an OWNER_ACTION before launch.
+- **⌘ Jump on the standalone council page** — the palette is mounted on
+  `/stocks`; `/stocks/wisdom/:symbol` switches instruments through its matrix
+  card and the shell's search, and says so when a sector is capped.
+- **One-tap prompt chips in the council composer (spec §5.6)** — deliberately
+  not built: a reply is assembled from the instrument's own bundle, not
+  generated per question, so preset questions would imply question-specific
+  answers the endpoint cannot give.
 
 ## Defects found and fixed while building
 

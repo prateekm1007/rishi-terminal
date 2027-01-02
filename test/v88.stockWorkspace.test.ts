@@ -8,16 +8,29 @@
  * Fail-first on main: subtabs.ts exposed the eight-tab strip for /stock/*,
  * StockPageClient switched bodies on `activeTab`, and the tabbed client sat
  * on the page below a second chart workspace.
+ *
+ * SUPERSEDED IN PART by the founder's order of 2027-01-02 — "Rishi Stocks
+ * Unified v2" (prototype `…native_single_dom_screener_full_lupin_dossier.html`
+ * + "Scaling Stocks Unified v2 to All ~900 Equities" spec §4): the stock
+ * detail's nine sections are now a 9-TAB dossier with `?tab=` deep links.
+ * What that order keeps, and these pins still enforce: the section LIST is
+ * unchanged (chart first, story last), there is exactly ONE chart workspace,
+ * no look-alike bodies, every research module still present, and StockPageClient
+ * owns no tab state of its own (visibility is CSS on the shell's one attribute).
+ * The anchor strip itself survives unchanged for the commodity workspace.
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { subTabsForPath } from '../lib/shell/subtabs';
 import { STOCK_DETAIL_SECTIONS, stockDetailSection } from '../components/stock/detail/stockDetailSections';
+import { DOSSIER_TABS, tabFromSearch } from '../lib/stocksUnified/dossierTabStore';
 
 const read = (p: string) => readFileSync(p, 'utf8');
 const page = read('app/stock/[symbol]/page.tsx');
 const client = read('components/stock/StockPageClient.tsx');
+const tabs = read('components/stocksUnified/DossierTabs.tsx');
+const shell = read('components/stocksUnified/SuDossierShell.tsx');
 
 describe('v8.8 §05 — no look-alike tabs on the stock page', () => {
   it('the shell shows no section tab strip on /stock/* (the page has its own anchor navigation)', () => {
@@ -28,10 +41,10 @@ describe('v8.8 §05 — no look-alike tabs on the stock page', () => {
     expect(subTabsForPath('/pulse').length).toBe(6);
   });
 
-  it('StockPageClient no longer switches bodies on a tab; the page is anchor nav → one chart workspace → research sections → story', () => {
+  it('StockPageClient owns no tab state; the page is dossier shell → tab bar → one chart workspace → research sections → story', () => {
     expect(client).not.toMatch(/activeTab/);
     expect(client).not.toMatch(/setActiveTab/);
-    const marks = ['<AnchorNav />', '<StockDetailWorkspaceLazy', '<StockPageClient', '<section id="sd-sec-story"', '<ProDetails>'].map((m) => page.indexOf(m));
+    const marks = ['<SuDossierShell key={key}>', '<DossierTabs />', '<section id="sd-sec-chart"', '<StockDetailWorkspaceLazy', '<StockPageClient', '<section id="sd-sec-story"', '<ProDetails>'].map((m) => page.indexOf(m));
     expect(marks.every((i) => i > 0), 'every page-level mark is present').toBe(true);
     expect(marks.every((v, i, a) => i === 0 || v > a[i - 1]), 'in spec order').toBe(true);
     // exactly ONE chart workspace on the page — never a second one below the tabs
@@ -52,10 +65,32 @@ describe('v8.8 §05 — no look-alike tabs on the stock page', () => {
     expect(client).toMatch(/import\('\.\/WisdomSidebar'\)\.then\(\(m\) => m\.WisdomSidebar\)/);
   });
 
-  it('the section list is the single source for the anchor navigation and the headings — chart first, story last', () => {
+  it('the section list is the single source for the tab bar and the headings — chart first, story last', () => {
     expect(STOCK_DETAIL_SECTIONS.map((s) => s.id)).toEqual(['sd-sec-chart', 'sd-sec-fundamentals', 'sd-sec-financials', 'sd-sec-shareholding', 'sd-sec-peers', 'sd-sec-wisdom', 'sd-sec-evidence', 'sd-sec-chat', 'sd-sec-story']);
     expect(STOCK_DETAIL_SECTIONS.map((s) => s.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
     expect(stockDetailSection('sd-sec-evidence').title).toBe('Evidence & Filings'); // the spec's own name (§05 D)
+    // stocks-unified-v2 (founder order 2027-01-02): the nine tabs ARE these nine sections —
+    // same ids, same numbering — rendered as a role="tablist" whose state lives in the URL.
+    expect(DOSSIER_TABS.map((t) => t.id)).toEqual(STOCK_DETAIL_SECTIONS.map((s) => s.id));
+    expect(DOSSIER_TABS.map((t) => t.n)).toEqual(STOCK_DETAIL_SECTIONS.map((s) => s.n));
+    expect(tabs).toMatch(/role="tablist"/);
+    expect(tabs).toMatch(/role="tab"\s+aria-selected=/);
+    expect(tabs).toMatch(/DOSSIER_TABS\.map/);
+    expect(tabs).toMatch(/store\.set\(t\.key\)/);
+    // ONE attribute on the shell drives every panel's visibility; the shell is keyed per instrument.
+    expect(shell).toMatch(/data-su-active=\{state\.active\}/);
+    expect(shell).toMatch(/tabFromSearch\(window\.location\.search\)/);
+    expect(shell).toMatch(/addEventListener\("popstate"/);
+    // nine one-visible-panel rules in the stylesheet
+    expect(read('app/v81.css').match(/\.su-dossier\[data-su-active="[a-z]+"\] \.su-panel:not\(\[data-su-panel="[a-z]+"\]\)/g)).toHaveLength(9);
+    // the client-only chart islands mount on first visit of their tab (§5.4)
+    for (const tab of ['financials', 'shareholding', 'wisdom']) expect(client, `no visit gate for ${tab}`).toContain(`<SuVisitGate tab="${tab}">`);
+    expect(page).toContain('<SuVisitGate tab="story">');
+    // every on-demand island is behind next/dynamic with ssr:false (bundle ratchet)
+    const lazy = read('components/stocksUnified/SuDossierLazy.tsx');
+    expect(lazy.match(/ssr: false/g)).toHaveLength(5);
+    // the anchor strip survives, unchanged, for the commodity workspace
+    expect(read('components/commodityWorkspace/CommodityAnchorNav.tsx')).toMatch(/<AnchorNav/);
     const nav = read('components/stock/detail/AnchorNav.tsx');
     expect(nav).toMatch(/STOCK_DETAIL_SECTIONS\.map/);
     expect(nav).not.toMatch(/IntersectionObserver/); // links only — the scroll-spy loads on demand
@@ -66,10 +101,14 @@ describe('v8.8 §05 — no look-alike tabs on the stock page', () => {
   });
 
   it('legacy ?tab= links still land somewhere sensible (no route breaks)', () => {
-    const spy = read('components/stock/detail/AnchorSpy.tsx');
-    for (const tab of ['overview', 'fundamentals', 'technicals', 'technical', 'price-action', 'wisdom', 'chat', 'evidence', 'peers']) {
-      expect(spy, `legacy tab ${tab} is unmapped`).toMatch(new RegExp(`\\n\\s+"?${tab.replace('-', '\\-')}"?: "sd-sec-[a-z]+"`));
+    // stocks-unified-v2: the legacy spellings are mapped by the dossier's own tab store
+    // (tabFromSearch) and by the v8.8 anchor strip the commodity workspace still uses.
+    // exactly the targets the v8.8 anchor strip shipped (components/stock/detail/AnchorSpy.tsx)
+    const legacy: Record<string, string> = { overview: 'fundamentals', fundamentals: 'fundamentals', technicals: 'chart', technical: 'chart', 'price-action': 'financials', wisdom: 'wisdom', chat: 'chat', evidence: 'evidence', peers: 'peers' };
+    for (const [tab, target] of Object.entries(legacy)) {
+      expect(tabFromSearch(`?tab=${tab}`), `legacy tab ${tab}`).toBe(target);
     }
+    const spy = read('components/stock/detail/AnchorSpy.tsx');
     expect(spy).toMatch(/useSearchParams\(\)\.get\("tab"\)/);
     expect(client).not.toMatch(/LegacyTabScroll|useSearchParams/);
     // every mapped target exists on the page (the two server slots name their section through the shared list)

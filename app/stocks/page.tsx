@@ -6,12 +6,19 @@
 // never enter the client bundle; the preset filters and stat pills run on
 // the slim rows instead. The screening/query FUNCTION is unchanged — only
 // the product surface name changed (founder directive 6, 2026-10-06).
-import { getSlimIndex, slimIndexWithFundamentals } from '@/lib/scoring/slimIndex';
+import { slimIndexWithFundamentals } from '@/lib/scoring/slimIndex';
 import { getFundamentalsOverlay } from '@/lib/screener/liveOverlay';
 import { toScreenerRows, type ScreenerPickerRow } from '@/lib/transport/slimWire';
 import { verdictsAllowed } from '@/lib/dataQuality';
 import { applyStocksQuery, parseStocksParams, STOCKS_PAGE_SIZE } from '@/lib/screener/query';
 import { ScreenerClient } from '@/components/screener/ScreenerClient';
+// stocks-unified-v2 (founder order 2027-01-02): the Quick Snippet flow, the
+// On-click preference, My Brief and the quality-vs-valuation map wrap the
+// existing screener; the table, pills, query engine and pagination are unchanged.
+import { StocksUnifiedGate, type SuStockRef } from '@/components/stocksUnified/StocksUnifiedGate';
+import { ScatterMap, type ScatterPoint } from '@/components/stocksUnified/ScatterMap';
+import { identityFieldsFor } from '@/lib/registry/equityIdentityTable';
+import { isScatterOutlier } from '@/lib/stocksUnified/contract';
 import { NamespaceProvider } from '@/components/shared/NamespaceProvider';
 import { screener } from '@/messages/en.json';
 import { routeMetadata } from "@/lib/seo/routeMetadata";
@@ -153,8 +160,26 @@ export default async function StocksPage({ searchParams }: PageProps) {
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = page < 1 || page > totalPages ? 1 : page;
   const sectors = ["All", ...Array.from(new Set(all.map((s) => s.sector))).sort()];
+  // Canonical identity for every row and dot this page renders: the snippet
+  // API is keyed by instrument_id, never by a bare ticker (C34). Rows the
+  // identity table does not cover have no entry and navigate as plain links.
+  const stockRefs: Record<string, SuStockRef> = {};
+  for (const r of filtered) {
+    const id = identityFieldsFor(r.symbol)?.instrumentId;
+    if (id && !(r.symbol in stockRefs)) stockRefs[r.symbol] = { id, name: r.name, sector: r.sector };
+  }
+  // Scatter over the FILTERED universe; outliers (P/E outside (0, 150] or no
+  // ROE) are counted, never silently dropped (spec §3A).
+  const scatterPoints: ScatterPoint[] = [];
+  let excludedOutliers = 0;
+  for (const r of filtered) {
+    if (isScatterOutlier(r.pe) || r.roe === null || !Number.isFinite(r.roe)) { excludedOutliers += 1; continue; }
+    scatterPoints.push({ symbol: r.symbol, name: r.name, sector: r.sector, pe: r.pe as number, roe: r.roe });
+  }
   return (
     <NamespaceProvider ns={{ screener }}>
+      <StocksUnifiedGate stocks={stockRefs}>
+      <ScatterMap points={scatterPoints} excludedOutliers={excludedOutliers} />
       <ScreenerClient
         rows={rows}
         totalCount={filtered.length}
@@ -164,6 +189,7 @@ export default async function StocksPage({ searchParams }: PageProps) {
         sectors={sectors}
         query={{ ...query, page: current, totalPages }}
       />
+      </StocksUnifiedGate>
     </NamespaceProvider>
   );
 }

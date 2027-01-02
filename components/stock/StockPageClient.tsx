@@ -12,6 +12,12 @@ import { ConsensusHero }          from './ConsensusHero';
 import { LivePriceWidget }        from './LivePriceWidget';
 import { NoVerdictRecord }        from './NoVerdictRecord';
 import { verdictsAllowed } from '@/lib/dataQuality';
+// stocks-unified-v2 (founder order 2027-01-02): the research sections are the
+// dossier's panels 2–8. SuVisitGate mounts each client-only chart island the
+// first time its tab is opened (§5.4); the sections' server-rendered bodies
+// stay in the first byte.
+import { SuVisitGate } from '@/components/stocksUnified/SuDossierShell';
+import { SuChatGateLazy } from '@/components/stocksUnified/SuDossierLazy';
 // A1: content rides the first byte — static imports (see the contract
 // note above the dynamic surfaces).
 import RishiScoreDual            from '../score/RishiScoreDual';
@@ -113,9 +119,13 @@ interface Props {
    *  same page ("No verdict — seed data" beside "VERDICT IN THE
    *  RECORD: 70") — it names the record instead. */
   hasLedgerVerdict?: boolean;
+  /** stocks-unified-v2: the canonical instrument_id this dossier is scoped to. */
+  instrumentId: string;
+  /** stocks-unified-v2: the 52-week range track (an on-demand island fed by the dossier bundle). */
+  rangeBox: ReactNode;
 }
 
-export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, eliteGraph, initialQuote, initialPeerPrices, evidenceSection, chatSection, renderedAtMs, parallel, hasLedgerVerdict = false }: Props) {
+export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, eliteGraph, initialQuote, initialPeerPrices, evidenceSection, chatSection, renderedAtMs, parallel, hasLedgerVerdict = false, instrumentId, rangeBox }: Props) {
   const [showGraph, setShowGraph] = useState(false);
   const { t } = useLanguage();
   const { track } = useActivationEvents(); // DEMO-5: the stock_viewed activation event (consent-gated, fail-closed)
@@ -350,19 +360,19 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                 lastUpdated: initialQuote.lastUpdated,
               } : null;
             })()} />
+              {rangeBox}
             </div>
           </div>
         </div>
       </div>
 
-      {/* v8.8 §05 D — the single-scroll research sections that follow the
-          chart workspace (the page mounts it above this component). Distinct
-          sections with anchor navigation; the former look-alike tabs are gone
-          and legacy ?tab= links scroll to the matching section (AnchorSpy). */}
+      {/* stocks-unified-v2: the research sections that follow the chart
+          workspace are the dossier's panels 2–8, shown one tab at a time
+          (CSS on .su-dossier[data-su-active]); their bodies are unchanged. */}
       <div className="content-wrapper" style={{ padding: '8px 24px 28px' }}>
         <ResearchEvidence resolved={resolved} consensus={consensus} />
         <div className="sd-sections">
-          <section id="sd-sec-fundamentals" className="sd-section" aria-labelledby="sd-h-fundamentals">
+          <section id="sd-sec-fundamentals" className="sd-section su-panel" data-su-panel="fundamentals" aria-labelledby="sd-h-fundamentals">
             <SectionHead s={stockDetailSection('sd-sec-fundamentals')} evidence="fundamentals" />
             {!allowed && (
               <div className="bento-card" style={{ borderColor: 'var(--warn-border)' }}>
@@ -384,29 +394,29 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
           </section>
 
           <div className="sd-two-col">
-            <section id="sd-sec-financials" className="sd-section" aria-labelledby="sd-h-financials">
+            <section id="sd-sec-financials" className="sd-section su-panel" data-su-panel="financials" aria-labelledby="sd-h-financials">
               <SectionHead s={stockDetailSection('sd-sec-financials')} evidence="financials" />
-              <QuarterlyChart symbol={stock.symbol} />
+              <SuVisitGate tab="financials"><QuarterlyChart symbol={stock.symbol} /></SuVisitGate>
             </section>
-            <section id="sd-sec-shareholding" className="sd-section" aria-labelledby="sd-h-shareholding">
+            <section id="sd-sec-shareholding" className="sd-section su-panel" data-su-panel="shareholding" aria-labelledby="sd-h-shareholding">
               <SectionHead s={stockDetailSection('sd-sec-shareholding')} evidence="shareholding" />
-              <ShareholdingChart symbol={stock.symbol} />
+              <SuVisitGate tab="shareholding"><ShareholdingChart symbol={stock.symbol} /></SuVisitGate>
             </section>
           </div>
 
-          <section id="sd-sec-peers" className="sd-section" aria-labelledby="sd-h-peers">
+          <section id="sd-sec-peers" className="sd-section su-panel" data-su-panel="peers" aria-labelledby="sd-h-peers">
             <SectionHead s={stockDetailSection('sd-sec-peers')} evidence="peers" />
             <PeerComparison stock={stock} peers={detail.peers} initialPrices={initialPeerPrices} />
           </section>
 
-          <section id="sd-sec-wisdom" className="sd-section" aria-labelledby="sd-h-wisdom">
+          <section id="sd-sec-wisdom" className="sd-section su-panel" data-su-panel="wisdom" aria-labelledby="sd-h-wisdom">
             <SectionHead s={stockDetailSection('sd-sec-wisdom')} evidence="verdict" />
             <div className="wisdom-reveal">
               {allowed ? <ConsensusHero consensus={consensus} /> : <NoVerdictRecord />}
             </div>
             {allowed ? (
               <div className="wisdom-reveal-delay-1">
-                <BullBearBar topBull={consensus.topBull ?? undefined} topBear={consensus.topBear ?? undefined} spread={consensus.tensionSpread} />
+                <SuVisitGate tab="wisdom"><BullBearBar topBull={consensus.topBull ?? undefined} topBear={consensus.topBear ?? undefined} spread={consensus.tensionSpread} /></SuVisitGate>
               </div>
             ) : null}
                 <div className="wisdom-reveal-delay-2 card-sacred" style={{ padding: 24, position: 'relative' }}>
@@ -507,16 +517,20 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                 </div>
             {allowed ? (
               <>
-                <div className="wisdom-reveal-delay-1"><PhilosophyRadar scores={verdicts} /></div>
-                <div className="wisdom-reveal-delay-2" id="sd-rishi-grid"><RishiGrid symbol={stock.symbol} verdicts={verdicts} totalRishis={consensus.scoresCount} /></div>
+                <div className="wisdom-reveal-delay-1"><SuVisitGate tab="wisdom"><PhilosophyRadar scores={verdicts} /></SuVisitGate></div>
+                <div className="wisdom-reveal-delay-2" id="sd-rishi-grid"><SuVisitGate tab="wisdom"><RishiGrid symbol={stock.symbol} verdicts={verdicts} totalRishis={consensus.scoresCount} /></SuVisitGate></div>
               </>
             ) : null}
-            <div className="wisdom-reveal-delay-2"><WisdomSidebar stock={stock} scores={allowed ? verdicts : []} parallel={parallel} /></div>
+            <div className="wisdom-reveal-delay-2"><SuVisitGate tab="wisdom"><WisdomSidebar stock={stock} scores={allowed ? verdicts : []} parallel={parallel} /></SuVisitGate></div>
           </section>
 
           {evidenceSection}
 
           {chatSection}
+          {/* §3F mirror: the server refuses chat without verified history; this island hides the
+              ask affordance and says why once the bundle has resolved. The section itself stays
+              server-rendered in the first byte. */}
+          <SuChatGateLazy instrumentId={instrumentId} />
         </div>
       </div>
 

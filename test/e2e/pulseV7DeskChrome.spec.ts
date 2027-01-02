@@ -89,8 +89,13 @@ async function openPulse(page: Page, path = "/pulse") {
     expectedHint(path),
     { timeout: 15_000 },
   );
-  // the desk is hydrated once the masthead utilities are interactive
-  await expect(page.locator("#openCmdPalette")).toBeVisible({ timeout: 15_000 });
+  // the desk is hydrated once the masthead utilities are interactive.
+  // The settle above can be followed by ANOTHER segment swap (count 1 → 2 → 1
+  // again), and a strict locator throws on the transient pair without
+  // retrying (CI runs 53278380494 and 53287195662: "resolved to 2 elements").
+  // The streamed copy is never visible, so the assertion targets the visible
+  // copy and lets Playwright retry until it is on screen.
+  await expect(page.locator("#openCmdPalette").filter({ visible: true }).last()).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(600);
 }
 

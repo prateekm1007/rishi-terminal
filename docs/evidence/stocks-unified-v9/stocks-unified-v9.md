@@ -6,9 +6,15 @@ Founder order 2027-01-02 (in-session): the v9 prototype
 scaling spec on two points (the screener scatter plot is removed; the Rishi
 Wisdom Council is added) and keeps the rest of the v2 flow.
 
-Branch `feat/stocks-unified-v9`, token `stocks-unified-v9`, based on
-`origin/main` `bed3a673`. Session tag `[builder-stocks-unified-v9]`. All
-commands ran in this sandbox on the pushed head named in the PR.
+Branch `feat/stocks-unified-v9`, token `stocks-unified-v9`. Started on
+`origin/main` `bed3a673`; rebased onto `ec7ea3b4` (PR #780 merged meanwhile)
+before pushing, and every gate below was re-run on the rebased tree. Session
+tag `[builder-stocks-unified-v9]`. All commands ran in this sandbox on the
+pushed head named in the PR.
+
+Rebase note: #780 had already made the root locale READ storage-safe; this
+branch keeps that and adds the same guard to the WRITE (`lib/language.tsx`).
+`docs/PROVENANCE.md` was regenerated on the rebased tree, not merged by hand.
 
 ## Fail-first (C5)
 
@@ -22,6 +28,8 @@ commands ran in this sandbox on the pushed head named in the PR.
 | axe `/stocks` — `test/smoke/a11y-wcag.spec.ts` | **FAIL**: `target-size [serious] ×125` — the v2 scatter's dot links | **PASS** once the v9 explicit exclusion removed the scatter |
 | axe `/stock/RELIANCE` — same spec | **FAIL**: `aria-allowed-attr [critical]` — `aria-selected` stamped on the rail's "Ask a Rishi" link | **PASS** after the shell restricted `aria-selected` to `role="tab"` |
 | honest NO-VERDICT record — `test/smoke/smoke.spec.ts`, `test/demo/*` | **FAIL**: the record sat inside the hidden Wisdom panel | **PASS**: the record is page-level (server-rendered) and visible on every tab |
+| Financials Chart ↔ Table — v9 spec | new gate; its negative control answers the island's feed with 503 and proves NO switch is rendered | pass — the same 8 rows both ways, newest first |
+| Shareholding promoter bps QoQ — v9 spec + unit | new gate; one reported quarter → the line is absent, never "0 bps" (unit: null for 0/1 rows, null or NaN inputs) | pass |
 
 ## Defects the fail-first runs exposed in my own earlier code
 
@@ -34,33 +42,54 @@ commands ran in this sandbox on the pushed head named in the PR.
   island enables them on mount (`data-su-v9="live"`), so there is never a dead
   click.
 
-## Local CI replica of the `quality` job (this machine, pushed head)
+## Local CI replica of the `quality` job (this machine, rebased head `f8807179`)
 
 ```
 EXIT[build]=0            EXIT[verify:isr]=0        EXIT[bundle:budget]=0
-EXIT[provenance]=0 (regenerated docs/PROVENANCE.md committed: /stocks/wisdom/* = seed, SeedDataBanner present)
-EXIT[encoding]=0         EXIT[validate:stocks]=0   EXIT[score:parity]=0
-EXIT[freeAccessAudit]=0  EXIT[aiLoopAudit]=0       EXIT[routeAudit]=0
+EXIT[validate:provenance]=0 (docs/PROVENANCE.md regenerated on the rebased tree; re-running the audit changes nothing)
+EXIT[validate:encoding]=0  EXIT[validate:stocks]=0  EXIT[score:parity]=0
+EXIT[freeAccessAudit]=0   EXIT[aiLoopAudit]=0       EXIT[routeAudit]=0
 EXIT[lint:ratchet]=0     EXIT[check:branch]=0      EXIT[check:workflows]=0
-EXIT[vitest]=0
+EXIT[vitest]=0            Test Files 470 passed (470) · Tests 5291 passed (5291)
 ```
 
 - Bundle budget: `/stocks 164.0 kB` (ratchet 162.9 + 2.0 tolerance = 164.86, OK);
-  `/stock/[symbol] 172.8 kB` (ratchet 171.2 + 2.0 = 173.18, OK). Untouched
-  `main` (`deb0018d`) measured 172.4 kB for `/stock/[symbol]` on this machine,
-  so the branch's true first-load delta is **+0.4 kB**: the tab controller, the
-  visit gates and four lazy-island mounts. Every v9 module (pulse strip, X-ray,
-  peer quadrant, Wisdom Council, screener tools) sits behind `dynamic()` and
-  costs the first load nothing.
-- ESLint ratchet: `0 errors, 198 warnings` — unchanged from the branch's v2
-  state; the v9 code added no net warning.
-- ISR manifest gate: `898 baked stock routes (cap 60s)`.
+  `/stock/[symbol] 172.9 kB` (ratchet 171.2 + 2.0 = 173.18, OK). Untouched
+  `main` measured 172.4 kB for `/stock/[symbol]` on this machine, so the
+  branch's true first-load delta is **+0.5 kB**: the tab controller, the
+  visit gates and the lazy-island mounts. Every v9 module (pulse strip, X-ray,
+  peer quadrant, Wisdom Council, screener tools, the Chart ↔ Table switch)
+  sits behind `dynamic()` and costs the first load nothing.
+- ESLint ratchet: `0 errors, 199 warnings` (baseline 217). The four warnings in
+  the branch's source files sit on pre-existing lines (`Date.now()` during
+  render on the stock page, etc.); the v9 modules lint clean.
+- ISR manifest gate: `898 baked stock routes`.
 
-## Browser acceptance — `test/smoke/stocksUnifiedV9.spec.ts`
+## Browser acceptance — on the rebased head `f8807179`
 
-Command: `node scripts/ci/withCleanServer.mjs --port N -- npx playwright test …`
-Result: recorded verbatim in the PR body from the run on the pushed head
-(spec-by-spec counts, including the positive and negative controls above).
+Command (CI's smoke environment):
+
+```
+node scripts/ci/withCleanServer.mjs --port 3246 \
+  --env EVIDENCE_FIXTURES_ENABLED=1 --env RANKINGS_ENABLED=true -- \
+  npx playwright test <the 18 spec files below>
+```
+
+Result, verbatim: `112 passed (3.1m)`, `PW_EXIT=0`, no retries, no flaky.
+
+| Spec file | Tests |
+|---|---|
+| `test/smoke/stocksUnifiedV9.spec.ts` (the v9 acceptance spec) | 31 |
+| `test/smoke/pr-u-tab-coverage.spec.ts` · `test/smoke/shell.spec.ts` · `test/demo/demo-path.spec.ts` | 20 · 13 · 6 |
+| `test/smoke/a11y-wcag.spec.ts` (axe, 7 routes incl. `/stocks` and `/stock/RELIANCE`) · `test/demo/a11y-demo-path.spec.ts` | 7 · 4 |
+| `test/smoke/hydration-pins.spec.ts` · `evidence-fixtures.spec.ts` · `v88-equity-identity.spec.ts` · `a8-presentation.spec.ts` | 4 · 4 · 3 · 3 |
+| `test/smoke/smoke.spec.ts` · `a5-navigation.spec.ts` · `theme-language-toggles.spec.ts` | 7 · 3 · 2 |
+| `breadcrumb`, `c5-cls-stock`, `dossier-removed`, `b1-panel-removed`, `chat-slash-focus` | 1 each |
+
+The two fixture-route suites (`a8-presentation`, `evidence-fixtures`) and the
+chat focus spec had failed locally in earlier runs only because the smoke
+environment above was not set; with it they pass (positive control that the
+environment, not the code, was the difference).
 
 ## Notable environment facts (so a re-run can be interpreted)
 
@@ -68,3 +97,12 @@ Result: recorded verbatim in the PR body from the run on the pushed head
   are unavailable and the legal disclaimer cannot record acceptance when
   storage is blocked, so the blocked-storage tests dismiss it when it appears
   (the app's fail-safe is correct — it never claims an acceptance it cannot store).
+- The Chart ↔ Table and promoter-bps browser tests answer the two islands'
+  own feed (`/api/fundamentals?…type=quarterly|shareholding`) with fixed rows,
+  so the assertions hold with or without outbound network; each carries a
+  negative control that proves the control is absent when it should be.
+- `npm run lint:ratchet` crashes (`ENOENT … test-results`) if it runs while
+  Playwright is creating and removing `test-results/`. CI runs lint before the
+  smoke job, so it never meets this; recorded as a finding, not changed here.
+- The commit that adds this paragraph is documentation-only; every number
+  above was produced on the code-identical parent `f8807179`.

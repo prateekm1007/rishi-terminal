@@ -33,6 +33,8 @@ import {
   buildCommodityDetailBundle,
 } from "@/lib/commodityDetail/bundle";
 import { parseCommodityDetailRequest } from "@/lib/commodityDetail/instruments";
+import { applyCanonicalQuote } from "@/lib/commodityDetail/canonicalQuote";
+import { getCanonicalQuoteRow } from "@/lib/commodities/universeServer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -73,11 +75,19 @@ export async function GET(
       return send({ error: "Unknown symbol" }, 404, CACHE_NO_STORE);
     }
 
-    const result = await buildCommodityDetailBundle({
-      symbol: parsed.symbol,
-      timeframe: parsed.timeframe,
-      nowMs: Date.now(),
-    });
+    const nowMs = Date.now();
+    const [result, canonical] = await Promise.all([
+      buildCommodityDetailBundle({ symbol: parsed.symbol, timeframe: parsed.timeframe, nowMs }),
+      getCanonicalQuoteRow(parsed.symbol, nowMs).catch(() => null),
+    ]);
+    // Commodities unified v4: the bundle's quote block is bar-basis (last
+    // daily close); the canonical quote-path observation is overlaid on it
+    // so every consumer (storybook shell, v8.8.4 workspace, dossier) prints
+    // the same price / % / stamp as the screener. Bars and indicators stay
+    // the bundle's own. A missing canonical row leaves the bundle untouched.
+    if (result.httpStatus === 200 && canonical) {
+      result.bundle = applyCanonicalQuote(result.bundle, canonical);
+    }
     if (result.httpStatus === 200) {
       // C34: refuse to serve a bundle with any record bound to another symbol.
       assertCommoditySymbolIsolation(result.bundle, parsed.symbol);

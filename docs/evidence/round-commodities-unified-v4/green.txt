@@ -1,0 +1,59 @@
+# Gates on the branch head (local, 2027-01-02T08:53Z)
+$ npx tsc --noEmit -> exit 0
+$ npm run lint:ratchet -> ESLint ratchet: 0 errors, 200 warnings (total 200)
+$ npx vitest run ->  Test Files  462 passed (462)       Tests  5158 passed (5158) 
+$ npm run build -> exit 0 (Compiled successfully); verify:isr -> ISR manifest gate: PASS — / initialRevalidateSeconds=60s, /commodities initial
+$ npm run bundle:budget -> exit 0 (no route over budget/ratchet; /commodities routes are outside the three ratcheted routes)
+$ npm run freeAccessAudit -> freeAccessAudit: PASS — no product-access dependency on tiers or payments.
+$ npm run aiLoopAudit -> aiLoopAudit: OK — unified AI-loop architecture invariants hold (8/8 checks).
+$ npm run routeAudit -> routeIntegrity: PASS — every internal link resolves to a real route
+$ npm run validate:encoding -> ✅ Encoding validation passed — no mojibake detected
+$ npm run validate:stocks -> Validation complete — all T12 gates passed.
+$ npm run score:parity -> 0 mismatches / 0 non-finite of 898
+$ npm run check:workflows -> workflow-lint: PASS — 16 workflow(s) checked
+$ npm run check:migrations -> migration-prefix: PASS — 45 migrations, every prefix unique (frozen legacy duplicate: 030)
+$ npx tsx scripts/i18nCoverage.ts --locale=hi -> i18n-coverage: hi — 100% of core-flow keys translated, 0 missing
+
+## Browser probe (Playwright chromium headless, local production build; unrelated shell /api/** answered 503 by the probe, localStorage throwing)
+$ node docs/evidence/round-commodities-unified-v4/cu-probe.mjs http://localhost:3100 /tmp/render
+PASS ribbon shows 14 global chips — got 14
+PASS ribbon scope toggle shows 9 MCX chips — got 9
+PASS screener renders 23 rows — got 23
+PASS GOLD ribbon chip === screener row price — $3,588.90 vs $3,588.90
+PASS row click opens drawer without navigating — http://localhost:3100/commodities/screener
+PASS drawer open keeps filters/search/sort — 14/14, q=o, f=global, sort=ascending
+PASS drawer names the clicked instrument — 🛢️ Brent Crude
+PASS Esc closes the drawer
+PASS / focuses the search
+PASS ArrowDown opens/advances the drawer through rows — ALUMINUM -> ALUMINUM
+PASS Enter opens the full dossier route — http://localhost:3100/commodities/ALUMINUM
+PASS CSV exports exactly the filtered rows (+header) — 10 lines for 9 rows
+PASS CSV header matches the contract — id,instrument_id,name,scope,group,venue,unit,price,change_pct_1d,status,as_of_ist,spread_anchor
+PASS CSV carries only MCX rows
+PASS zero duplicate DOM ids (screener)
+PASS no internal QA UI (Coder Audit Spec / AUDIT / Live ECS)
+PASS no console errors with localStorage blocked (screener) — env-only: 
+PASS Cards layout renders one card per row
+PASS GOLD dossier hero === ribbon chip — $3,588.90 vs $3,588.90
+PASS GOLD dossier has the chart shell + evidence table + forces
+PASS GOLD dossier shows a provenance note on 5Y/MAX (after selecting 5Y)
+PASS no console errors on GOLD dossier — env-only: 500 /api/gurus, 503 /api/v1/bars, 503 /api/history, 503 /api/news
+PASS zero duplicate DOM ids (dossier)
+PASS BRENT has no Gold copy (WGC / jewellery / 15% duty)
+PASS BRENT shows the Brent−WTI spread module
+PASS BRENT shows the India exposure module with attributed SPR reference
+PASS BRENT dossier: no console errors — env-only: 500 /api/gurus, 503 /api/v1/bars, 503 /api/history, 503 /api/news
+PASS GOLDMCX shows the landed-parity translator and DERIVED tag
+PASS GOLDMCX never claims an MCX observation
+PASS GOLDMCX ribbon chip present after scope switch — chips=0
+PASS GOLDMCX dossier: no console errors — env-only: 500 /api/gurus, 503 /api/v1/bars, 503 /api/history, 503 /api/news
+PASS LEADMCX renders an honest UNAVAILABLE state with its reason
+PASS LEADMCX dossier: no console errors — env-only: 500 /api/gurus, 503 /api/v1/bars, 503 /api/history, 503 /api/news, 503 /api/commodity-detail/LEADMCX
+PASS COPPER shows the Copper/Gold ratio module (no safe-haven copy)
+PASS COPPER dossier: no console errors — env-only: 500 /api/gurus, 503 /api/v1/bars, 503 /api/history, 503 /api/news
+PASS mobile ribbon is horizontally scrollable — 2464 > 374
+PASS mobile ribbon scrolls — 400
+37/37 checks passed
+
+## Single print on /commodities/GOLD (visible text): '+1.79%' occurrences 0 · '+1.56%' occurrences 12 · legacy workspace cards: 'Reference price 3,588.90', '24h change (percent) +1.56%', 'Last chart close 3,596.70' (labelled bar value)
+## GET /api/commodity-detail/GOLD?tf=1M -> quote.ltp=3588.9 percentage_change=1.5649 observed_at=1798754395000 (canonical) | price_series.close[-1]=3596.699951171875 (bar)

@@ -172,3 +172,5 @@ export function parseEvidenceKey(key: string): { type: string; key: string; metr
   if (parts.length !== 3 || parts.some((p) => p.length === 0)) return null;
   return { type: parts[0]!, key: parts[1]!, metric: parts[2]! };
 }
+
+export { applyCanonicalQuote, type CanonicalQuoteLike } from "./canonicalQuote";

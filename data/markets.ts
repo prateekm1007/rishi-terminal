@@ -148,6 +148,20 @@ export const COMMODITIES: CommodityData[] = [
   { symbol: 'GOLDMCX', name: 'Gold MCX', emoji: '🥇', category: 'MCX India', price: null, unit: '/10g', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'mid', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
   { symbol: 'SILVERMCX', name: 'Silver MCX', emoji: '🥈', category: 'MCX India', price: null, unit: '/kg', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'mid', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
   { symbol: 'CRUDEOILMCX', name: 'Crude Oil MCX', emoji: '🛢️', category: 'MCX India', price: null, unit: '/bbl', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'decline', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
+  // Commodities unified v4 (founder brief 2027-01-02): the MCX India scope
+  // grows from 3 to 9 rows so the ribbon, screener and dossier cover the
+  // full 14 Global + 9 MCX universe. Every field stays null (no seed value
+  // is ever a price); the quote path derives each row from its
+  // international benchmark × USD/INR (lib/livePrice MCX_DERIVED_SYMBOLS)
+  // or serves an honest UNAVAILABLE when no benchmark feed exists
+  // (LEADMCX — no lead future on the configured transport; MENTHAOIL — a
+  // uniquely Indian contract with no international leg).
+  { symbol: 'NATGASMCX', name: 'Natural Gas MCX', emoji: '🔥', category: 'MCX India', price: null, unit: '/MMBtu', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'early', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
+  { symbol: 'COPPERMCX', name: 'Copper MCX', emoji: '🔶', category: 'MCX India', price: null, unit: '/kg', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'mid', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
+  { symbol: 'ALUMCX', name: 'Aluminium MCX', emoji: '🟡', category: 'MCX India', price: null, unit: '/kg', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'mid', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
+  { symbol: 'ZINCMCX', name: 'Zinc MCX', emoji: '⬛', category: 'MCX India', price: null, unit: '/kg', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'mid', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
+  { symbol: 'LEADMCX', name: 'Lead MCX', emoji: '🪫', category: 'MCX India', price: null, unit: '/kg', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'mid', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
+  { symbol: 'MENTHAOIL', name: 'Mentha Oil MCX', emoji: '🌿', category: 'MCX India', price: null, unit: '/kg', change: null, changePct: null, high52w: null, low52w: null, contango: null, supercyclePhase: 'early', supercycleScore: null, inventoryDays: null, inventoryVs5YAvg: null, productionCost: null, costMargin: null, seasonalityIndex: null, usdCorrelation: null },
 ];
 
 /** Minimal row shape the summary aggregates over (structural — both

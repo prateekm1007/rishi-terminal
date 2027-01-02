@@ -11,6 +11,8 @@ import { observedPrice, presentationState } from '../../lib/pricePresentation';
 import GuruHeuristicNote from '../../components/shared/GuruHeuristicNote';
 import SimulatedPersonaChip from '../../components/shared/SimulatedPersonaChip';
 import { useCommoditiesInitialPrices } from '../../components/commodities/CommoditiesSnapshot';
+import { useCommodityUniverse } from '../../components/commodities/UniverseProvider';
+import { rowToPriceData } from '../../lib/commodities/universeCore';
 
 const KEY_COMMODITY_SYMS = ['GOLD', 'SILVER', 'WTI', 'BRENT'];
 
@@ -46,6 +48,7 @@ function displayUnit(unit: string): string {
     case '/10g': return 'INR / 10g';
     case '/kg': return 'INR / kg';
     case '/bbl': return 'INR / bbl';
+    case '/MMBtu': return 'INR / MMBtu';
     default: return unit;
   }
 }
@@ -93,7 +96,15 @@ export default function CommoditiesPage() {
   const { prices: allPrices, loading: allLoading, error, observedAt, settled: allSettled } = useLivePrices(commoditySymbols, 60000, initialPrices);
   // Key GOLD/SILVER/WTI/BRENT rows win over the slower 17-symbol map so a
   // late empty/partial all-batch cannot blank cards the ticker already filled.
-  const prices = useMemo(() => ({ ...allPrices, ...keyPrices }), [allPrices, keyPrices]);
+  // Commodities unified v4 (2027-01-02): the canonical universe rows are the
+  // LAST overlay, so an overview card prints the same price / % / stamp /
+  // status as the screener, ribbon, drawer and dossier hero (one snapshot
+  // per instrument — the dual-print defect). An UNAVAILABLE row is an
+  // explicit null entry (never a fallback to a sibling's value).
+  const universe = useCommodityUniverse();
+  const universePrices = useMemo(() => Object.fromEntries(universe.rows.map((row) => [row.id, rowToPriceData(row)])), [universe.rows]);
+  const basePrices = useMemo(() => ({ ...allPrices, ...keyPrices }), [allPrices, keyPrices]);
+  const prices = useMemo(() => ({ ...basePrices, ...universePrices }), [basePrices, universePrices]);
   const loading = allLoading || keyLoading;
   // Header waits for BOTH first fetches to finish. `loading` can start
   // false when the ticker already wrote a shared-cache row, which used to

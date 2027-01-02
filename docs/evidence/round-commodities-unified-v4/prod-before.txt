@@ -1,0 +1,10 @@
+# Live ECS audit BEFORE — main deb0018d, 2027-01-02 07:52–07:53Z (read-only GETs; deploy 53206150108 had completed success at 22:25:49Z, no in-flight deploy)
+GET /api/version -> sha deb0018debb2357abaee7912d390c6c39da608b0 host aws-ecs
+GET /commodities/screener -> 404 (18855 B)
+GET /commodities -> 200; server HTML prints GOLD $3,588.90 +1.56%, SILVER $42.54, WTI $80.64; badges on one screen: CACHED x8, LIVE x1
+GET /commodities/GOLD -> 200; badges on one screen: CACHED x2, DELAYED x3, STALE x3, LIVE x2 (badge drift); 'No price observation for GOLD — no 52-week position is published' in Fundamentals
+GET /api/commodity-detail/GOLD -> quote.ltp=3596.699951171875 percentage_change=1.7857 (LAST DAILY BAR close) | price_series.provider_meta.regular_market_price=3588.9 | range_52w 3425.2–5586.2 position 7.94%
+POST /api/prices/batch {GOLD,...} -> GOLD status=LIVE price=3588.9 changePercent24h=1.5649 (regularMarketPrice)  <-- TWO observation channels for one instrument = the dual print
+  BRENT price=90.26 changePercent24h=7.0446 (batch) vs detail +3.79% (bars); SILVER 42.54 vs 42.44; WTI 80.64 vs 80.87; COPPER 6.026 vs 5.98
+  ZINC, COTTON -> UNAVAILABLE (ZNC=F/CT=F chart meta carry no regularMarketPrice); GOLDMCX status=DERIVED price=107943.43 source=mcx-derived (two-legged, no duty) — NOT an MCX observation
+  'Unknown symbol: NATGASMCX' -> the 6 brief MCX rows were not in the registry (17 rows: 14 global + 3 MCX)

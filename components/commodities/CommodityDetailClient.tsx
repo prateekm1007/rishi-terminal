@@ -57,6 +57,7 @@ const TABS = [
 const KIND_LABEL: Record<CommodityInstrument['instrument_kind'], string> = {
   continuous_front_month_future: 'Continuous front-month future',
   mcx_derived_usd_inr: 'MCX-derived · international future × USD/INR',
+  mcx_no_benchmark: 'MCX contract · no benchmark feed connected',
 };
 
 function scoreColor(s: number) {

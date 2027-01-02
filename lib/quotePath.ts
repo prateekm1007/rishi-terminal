@@ -37,6 +37,7 @@ import {
   COMMODITY_STATIC_USD,
   STOCK_ALIASES,
   MCX_DERIVED_SYMBOLS,
+  MCX_NO_BENCHMARK_SYMBOLS,
 } from "@/lib/livePrice";
 
 /** NSE-equity predicate: everything fetchLivePrice would NOT route to a
@@ -53,6 +54,9 @@ export function isEquitySymbol(symbol: string): boolean {
     // #619 P1-9: MCX ids derive from futures × USD/INR (livePrice 4c) —
     // they must never fall through to the equity research fills.
     !MCX_DERIVED_SYMBOLS[symbol] &&
+    // Commodities unified v4: MCX rows without a benchmark (livePrice 4d)
+    // are unavailable commodities, never equities.
+    !MCX_NO_BENCHMARK_SYMBOLS[symbol] &&
     !isBondSymbol(symbol)
   );
 }

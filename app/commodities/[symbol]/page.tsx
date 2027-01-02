@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { SITE_URL } from '@/lib/seo/site';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -8,6 +9,7 @@ import { chart, kg, storybook, replay } from '../../../messages/en.json';
 import { commodityWorkspace } from '../../../messages/en.json';
 import { StorybookIsland } from '@/components/storybook/StorybookIsland';
 import { ProDetails } from '@/components/storybook/ProDetails';
+import { CommodityDossier } from '@/components/commodities/dossier/CommodityDossier';
 import { resolveCommodityInstrument } from '@/lib/commodityDetail/instruments';
 
 // X4 (Round 11): the commodity detail tree's namespaces (chart labels,
@@ -61,6 +63,17 @@ export default async function CommodityPage({ params }: PageProps) {
 
   return (
     <NamespaceProvider ns={{ chart, kg, storybook, commodityWorkspace, replay }}>
+      {/* Commodities unified v4 (founder brief 2027-01-02): the dynamic
+          Full Dossier — ONE shell for all 23 instruments, hydrated from the
+          canonical universe row (layout UniverseProvider) and the detail
+          bundles. Its hero prints the same price / % / stamp / status as
+          the screener, ribbon and drawer. The Storybook v4 shell and the
+          v8.8.4 workspace stay mounted below (nothing deleted or hidden). */}
+      {/* useSearchParams() inside the dossier reads ?tf=; a Suspense boundary
+          lets the static shell prerender while the dossier streams in. */}
+      <Suspense fallback={null}>
+        <CommodityDossier symbol={commodity.symbol} />
+      </Suspense>
       {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
           modules, which stay mounted below inside the OPEN "Pro details"
           disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}

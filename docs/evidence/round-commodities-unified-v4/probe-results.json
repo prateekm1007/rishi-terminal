@@ -1,0 +1,173 @@
+[
+  {
+    "name": "ribbon shows 14 global chips",
+    "ok": true,
+    "detail": "got 14"
+  },
+  {
+    "name": "ribbon scope toggle shows 9 MCX chips",
+    "ok": true,
+    "detail": "got 9"
+  },
+  {
+    "name": "screener renders 23 rows",
+    "ok": true,
+    "detail": "got 23"
+  },
+  {
+    "name": "GOLD ribbon chip === screener row price",
+    "ok": true,
+    "detail": "$3,588.90 vs $3,588.90"
+  },
+  {
+    "name": "row click opens drawer without navigating",
+    "ok": true,
+    "detail": "http://localhost:3100/commodities/screener"
+  },
+  {
+    "name": "drawer open keeps filters/search/sort",
+    "ok": true,
+    "detail": "14/14, q=o, f=global, sort=ascending"
+  },
+  {
+    "name": "drawer names the clicked instrument",
+    "ok": true,
+    "detail": "🛢️ Brent Crude"
+  },
+  {
+    "name": "Esc closes the drawer",
+    "ok": true
+  },
+  {
+    "name": "/ focuses the search",
+    "ok": true
+  },
+  {
+    "name": "ArrowDown opens/advances the drawer through rows",
+    "ok": true,
+    "detail": "ALUMINUM -> ALUMINUM"
+  },
+  {
+    "name": "Enter opens the full dossier route",
+    "ok": true,
+    "detail": "http://localhost:3100/commodities/ALUMINUM"
+  },
+  {
+    "name": "CSV exports exactly the filtered rows (+header)",
+    "ok": true,
+    "detail": "10 lines for 9 rows"
+  },
+  {
+    "name": "CSV header matches the contract",
+    "ok": true,
+    "detail": "id,instrument_id,name,scope,group,venue,unit,price,change_pct_1d,status,as_of_ist,spread_anchor"
+  },
+  {
+    "name": "CSV carries only MCX rows",
+    "ok": true
+  },
+  {
+    "name": "zero duplicate DOM ids (screener)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "no internal QA UI (Coder Audit Spec / AUDIT / Live ECS)",
+    "ok": true
+  },
+  {
+    "name": "no console errors with localStorage blocked (screener)",
+    "ok": true,
+    "detail": "env-only: "
+  },
+  {
+    "name": "Cards layout renders one card per row",
+    "ok": true
+  },
+  {
+    "name": "GOLD dossier hero === ribbon chip",
+    "ok": true,
+    "detail": "$3,588.90 vs $3,588.90"
+  },
+  {
+    "name": "GOLD dossier has the chart shell + evidence table + forces",
+    "ok": true
+  },
+  {
+    "name": "GOLD dossier shows a provenance note on 5Y/MAX (after selecting 5Y)",
+    "ok": true
+  },
+  {
+    "name": "no console errors on GOLD dossier",
+    "ok": true,
+    "detail": "env-only: 500 /api/gurus, 503 /api/v1/bars, 503 /api/history, 503 /api/news"
+  },
+  {
+    "name": "zero duplicate DOM ids (dossier)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "BRENT has no Gold copy (WGC / jewellery / 15% duty)",
+    "ok": true
+  },
+  {
+    "name": "BRENT shows the Brent−WTI spread module",
+    "ok": true
+  },
+  {
+    "name": "BRENT shows the India exposure module with attributed SPR reference",
+    "ok": true
+  },
+  {
+    "name": "BRENT dossier: no console errors",
+    "ok": true,
+    "detail": "env-only: 500 /api/gurus, 503 /api/v1/bars, 503 /api/history, 503 /api/news"
+  },
+  {
+    "name": "GOLDMCX shows the landed-parity translator and DERIVED tag",
+    "ok": true
+  },
+  {
+    "name": "GOLDMCX never claims an MCX observation",
+    "ok": true
+  },
+  {
+    "name": "GOLDMCX ribbon chip present after scope switch",
+    "ok": true,
+    "detail": "chips=0"
+  },
+  {
+    "name": "GOLDMCX dossier: no console errors",
+    "ok": true,
+    "detail": "env-only: 500 /api/gurus, 503 /api/v1/bars, 503 /api/history, 503 /api/news"
+  },
+  {
+    "name": "LEADMCX renders an honest UNAVAILABLE state with its reason",
+    "ok": true
+  },
+  {
+    "name": "LEADMCX dossier: no console errors",
+    "ok": true,
+    "detail": "env-only: 500 /api/gurus, 503 /api/v1/bars, 503 /api/history, 503 /api/news, 503 /api/commodity-detail/LEADMCX"
+  },
+  {
+    "name": "COPPER shows the Copper/Gold ratio module (no safe-haven copy)",
+    "ok": true
+  },
+  {
+    "name": "COPPER dossier: no console errors",
+    "ok": true,
+    "detail": "env-only: 500 /api/gurus, 503 /api/v1/bars, 503 /api/history, 503 /api/news"
+  },
+  {
+    "name": "mobile ribbon is horizontally scrollable",
+    "ok": true,
+    "detail": "2464 > 374"
+  },
+  {
+    "name": "mobile ribbon scrolls",
+    "ok": true,
+    "detail": "400"
+  }
+]

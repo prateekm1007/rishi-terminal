@@ -104,35 +104,51 @@ export function CommoditiesScreener() {
     URL.revokeObjectURL(url);
   };
 
+  // Refs so the document-scoped listener always sees the latest callbacks
+  // without re-subscribing on every render.
+  const drawerIdRef = useRef(drawerId);
+  drawerIdRef.current = drawerId;
+  const openFullRef = useRef(openFull);
+  openFullRef.current = openFull;
+  const stepRef = useRef<(d: 1 | -1) => void>(() => {});
   const step = (delta: 1 | -1) => {
     if (sorted.length === 0) return;
     const cur = sorted.findIndex((r) => r.id === drawerId);
     const next = cur < 0 ? 0 : (cur + delta + sorted.length) % sorted.length;
     setDrawerId(sorted[next].id);
   };
+  stepRef.current = step;
 
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const typing = document.activeElement === searchRef.current;
-    if (e.key === "/" && !typing) {
-      e.preventDefault();
-      searchRef.current?.focus();
-      return;
-    }
-    if (e.key === "Escape" && drawerId) {
-      setDrawerId(null);
-      return;
-    }
-    if (typing) return;
-    if (e.key === "Enter" && drawerId) {
-      e.preventDefault();
-      openFull(drawerId);
-      return;
-    }
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      step(e.key === "ArrowDown" ? 1 : -1);
-    }
-  };
+  // Keyboard contract is document-scoped (the prototype's rule): after the
+  // drawer closes, focus falls to <body>, which is outside this subtree —
+  // a subtree-scoped handler would silently stop answering `/` and ↑/↓.
+  useEffect(() => {
+    const onKeyDown = (e: globalThis.KeyboardEvent) => {
+      const target = document.activeElement;
+      const typing = target === searchRef.current || (target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable));
+      if (e.key === "/" && !typing) {
+        e.preventDefault();
+        searchRef.current?.focus();
+        return;
+      }
+      if (e.key === "Escape" && drawerIdRef.current) {
+        setDrawerId(null);
+        return;
+      }
+      if (typing) return;
+      if (e.key === "Enter" && drawerIdRef.current) {
+        e.preventDefault();
+        openFullRef.current(drawerIdRef.current);
+        return;
+      }
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        stepRef.current(e.key === "ArrowDown" ? 1 : -1);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [setDrawerId]);
 
   const th = (label: string, key: SortKey, right = false) => {
     const active = sortKey === key;
@@ -289,7 +305,7 @@ export function CommoditiesScreener() {
   };
 
   return (
-    <div className="cu-screener" onKeyDown={onKeyDown} data-cu-screener="true">
+    <div className="cu-screener" data-cu-screener="true">
       <div className="scr-head">
         <div>
           <div className="scr-kicker">{t("commoditiesUnified.screener.kicker")}</div>

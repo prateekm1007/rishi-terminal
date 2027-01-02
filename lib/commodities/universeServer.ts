@@ -20,6 +20,7 @@ import { initialPriceSnapshot } from "@/lib/dashboardSnapshot";
 import { fetchDailySeries52W, fetchOhlcvSeries, type PriceSeries } from "@/lib/stockDetail/ohlcv";
 import { averageVolume20 } from "@/lib/stockDetail/vwap";
 import { macdSeries, rsiSeries, smaSeries } from "@/lib/stockDetail/indicatorSeries";
+import { unitConversionFor } from "@/lib/commodityDetail/instruments";
 import {
   COMMODITY_UNIVERSE,
   buildUniverseRows,
@@ -129,11 +130,12 @@ function lastFinite(xs: readonly (number | null)[]): number | null {
   return null;
 }
 
-function toBars(s: PriceSeries): BarSeriesInput {
-  return { timestamps: s.timestamps, open: s.open, high: s.high, low: s.low, close: s.close, volume: s.volume };
+function toBars(s: PriceSeries, factor: number): BarSeriesInput {
+  const scale = (xs: readonly number[]) => (factor === 1 ? [...xs] : xs.map((v) => v * factor));
+  return { timestamps: s.timestamps, open: scale(s.open), high: scale(s.high), low: scale(s.low), close: scale(s.close), volume: s.volume };
 }
 
-function technicalsFromDaily(daily: PriceSeries | null): TechnicalSnapshot {
+function technicalsFromDaily(daily: BarSeriesInput | null): TechnicalSnapshot {
   if (!daily || daily.close.length < 30) return { sma20: null, rsi14: null, macd_hist: null, volume: null, avg_vol_20d: null };
   const closes = daily.close.map((c) => (typeof c === "number" && Number.isFinite(c) ? c : NaN));
   // Indicator series refuse a non-finite input; close-only bars are rare but
@@ -158,10 +160,15 @@ async function depthFor(yahoo: string, symbol: string, nowMs: number): Promise<D
   const dailySeries = daily.status === "fulfilled" && daily.value.status !== "UNAVAILABLE" ? daily.value : null;
   const monthlySeries = monthly.status === "fulfilled" && monthly.value.status !== "UNAVAILABLE" ? monthly.value : null;
   if (!dailySeries && !monthlySeries) return emptyDepth();
+  // C34: the cents-quoted contracts (chart meta currency "USX") are scaled to
+  // the registry's dollar unit through the ONE conversion function the detail
+  // bundle uses — a raw 441.25¢ bar must never be compared with a $4.41 quote.
+  const factor = unitConversionFor(yahoo)?.factor ?? 1;
+  const dailyBars = dailySeries ? toBars(dailySeries, factor) : null;
   return computeDepth({
-    daily: dailySeries ? toBars(dailySeries) : null,
-    monthly: monthlySeries ? toBars(monthlySeries) : null,
-    technicals: technicalsFromDaily(dailySeries),
+    daily: dailyBars,
+    monthly: monthlySeries ? toBars(monthlySeries, factor) : null,
+    technicals: technicalsFromDaily(dailyBars),
   });
 }
 
@@ -253,4 +260,16 @@ export async function getCommodityUniverseSnapshot(nowMs = Date.now()): Promise<
   const depth = fresh(cacheState.depth, DEPTH_TTL_MS, nowMs)?.depth ?? {};
   const rows = buildUniverseRows({ registry: registryMeta(), quotes, depth, nowMs });
   return { generated_at: new Date(nowMs).toISOString(), now_ms: nowMs, rows };
+}
+
+/** The canonical quote-path row for ONE instrument (no depth, no fan-out):
+ *  the detail route overlays it on the bundle's bar-basis quote block so
+ *  every consumer of /api/commodity-detail prints the same number as the
+ *  screener, ribbon, drawer and dossier hero (commodities unified v4). */
+export async function getCanonicalQuoteRow(symbol: string, nowMs = Date.now()): Promise<CommodityUniverseRow | null> {
+  const spec = COMMODITY_UNIVERSE.find((s) => s.id === symbol.toUpperCase());
+  if (!spec) return null;
+  const point = await fetchLivePrice(spec.id);
+  const rows = buildUniverseRows({ registry: registryMeta(), quotes: { [spec.id]: toQuoteInput(point) }, depth: {}, nowMs });
+  return rows.find((r) => r.id === spec.id) ?? null;
 }

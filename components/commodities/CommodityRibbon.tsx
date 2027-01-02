@@ -10,6 +10,7 @@
 // (emerald) chip is synced to the URL — or to the open drawer on the
 // screener. Horizontal wheel + chevron scrolling; the track is a list.
 import { useEffect, useRef, useState, type WheelEvent } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/language";
@@ -32,6 +33,36 @@ export function CommodityRibbon() {
     const id = setTimeout(() => setScope(readScreenerPrefs().scope), 0);
     return () => clearTimeout(id);
   }, []);
+
+  const [mounted, setMounted] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+
+  // After hydration the ribbon lives in a viewport-fixed layer (see CSS):
+  // the first byte stays in-flow so SSR and hydration agree. Header and
+  // ribbon heights are MEASURED (a wrapping ticker changes the header), so
+  // the fixed layer and its in-flow slot always line up.
+  useEffect(() => {
+    const id = setTimeout(() => setMounted(true), 0);
+    return () => clearTimeout(id);
+  }, []);
+  useEffect(() => {
+    const measure = () => {
+      const header = document.querySelector(".shell-header")?.getBoundingClientRect().height ?? 0;
+      const nav = navRef.current?.getBoundingClientRect().height ?? 0;
+      document.documentElement.style.setProperty("--cu-header-h", `${Math.round(header)}px`);
+      if (nav > 0) document.documentElement.style.setProperty("--cu-ribbon-h", `${Math.round(nav)}px`);
+    };
+    measure();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    const header = document.querySelector(".shell-header");
+    if (ro && header) ro.observe(header);
+    if (ro && navRef.current) ro.observe(navRef.current);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [mounted]);
 
   const isScreener = pathname === "/commodities/screener";
   const isOverview = pathname === "/commodities" || pathname === "/commodities/";
@@ -80,8 +111,8 @@ export function CommodityRibbon() {
     else router.push(`/commodities/${id}`);
   };
 
-  return (
-    <nav className="cu-ribbon" aria-label={t("commoditiesUnified.ribbon.label")}>
+  const nav = (
+    <nav ref={navRef} className={`cu-ribbon ${mounted ? "is-fixed" : ""}`} aria-label={t("commoditiesUnified.ribbon.label")}>
       <Link href="/commodities/screener" className={`cr-chip cr-nav ${isScreener ? "active" : ""}`} aria-current={isScreener ? "page" : undefined}>
         <span className="cr-name" aria-hidden="true">≡</span>
         <span className="cr-name">{t("commoditiesUnified.ribbon.screener")}</span>
@@ -131,5 +162,12 @@ export function CommodityRibbon() {
       </div>
       <button type="button" className="cr-scroll-btn" onClick={() => nudge(240)} aria-label={t("commoditiesUnified.ribbon.scrollRight")}>›</button>
     </nav>
+  );
+  if (!mounted) return nav;
+  return (
+    <>
+      <div className="cu-ribbon-slot" aria-hidden="true" />
+      {createPortal(nav, document.body)}
+    </>
   );
 }

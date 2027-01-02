@@ -1,0 +1,13 @@
+# Fail-first controls (commodities unified v4)
+
+## R1 — the canonical-quote overlay (test/commodityCanonicalQuote.test.ts): without the overlay the bundle's quote block carries the bar-basis print
+
+## R2 — root error with a blocked localStorage, BEFORE lib/language.tsx read was guarded (local next start, Playwright, addInitScript making localStorage throw):
+   status 200 {"exists":false,"rows":0,"bodyLen":213}  error: SecurityError: The operation is insecure.  error: [app/global-error] root error: {name: SecurityError}
+   -> the shell's root error boundary replaced the page; the brief's §6 'unresponsive localStorage fallback' defect is in the ROOT locale read, not only in commodity surfaces
+
+## R3 — ribbon persistence BEFORE the fixed layer (measured after window.scrollTo(0,600)): {"scrollY":600,"header":{"y":0,"h":160},"main":{"y":-440},"ribbon":{"y":-324,"h":53}} -> sticky inside main.shell-main (overflow-y:auto) scrolls away
+
+## R4 — cents-quoted depth BEFORE the unit conversion (local /api/commodities/universe): WHEAT range_position_pct=-180.9 CORN=-269.9 SOYBEAN=-325.3 (raw 441.25c bars compared with a $4.41 quote)
+
+## R5 — mobile ribbon BEFORE the two-row layout at 390px: track clientWidth=4px (scrollWidth 428)

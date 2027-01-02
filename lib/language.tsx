@@ -96,7 +96,16 @@ export function LanguageProvider({
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    const saved = (typeof window !== 'undefined' ? localStorage.getItem('rishi_locale') : null) as Locale | null;
+    // A blocked localStorage (private browsing / sandboxed iframe) must not
+    // take the root provider down with it — the locale simply stays default.
+    let saved: Locale | null = null;
+    if (typeof window !== 'undefined') {
+      try {
+        saved = localStorage.getItem('rishi_locale') as Locale | null;
+      } catch {
+        saved = null;
+      }
+    }
     if (saved && ['en', 'hi', 'bn', 'mr', 'te', 'ta', 'pseudo'].includes(saved)) {
       setLocaleState(saved);
     }

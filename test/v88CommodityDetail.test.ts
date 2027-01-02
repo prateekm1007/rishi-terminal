@@ -36,6 +36,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
 
 vi.mock("@/lib/rateLimit", () => ({ checkRateLimit: vi.fn(async () => ({ allowed: true, count: 0 })) }));
+// Commodities unified v4: the route overlays the canonical quote-path row on
+// the bundle's quote block. The row is served by the universe module (its own
+// transport); here it is a controllable stub so the chart/daily call counts
+// below stay exact — the overlay itself is covered by the dedicated test.
+vi.mock("@/lib/commodities/universeServer", () => ({ getCanonicalQuoteRow: vi.fn(async () => null) }));
 // Passthrough: every test calls the REAL builder; the isolation test swaps one answer.
 vi.mock("@/lib/commodityDetail/bundle", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/commodityDetail/bundle")>();
@@ -44,6 +49,7 @@ vi.mock("@/lib/commodityDetail/bundle", async (importOriginal) => {
 
 import { GET } from "@/app/api/commodity-detail/[symbol]/route";
 import { checkRateLimit } from "@/lib/rateLimit";
+import { getCanonicalQuoteRow } from "@/lib/commodities/universeServer";
 import { resetProviderHealth } from "@/lib/registry/providerHealth";
 import {
   CommoditySymbolIsolationError,
@@ -665,6 +671,31 @@ describe("the route — gates before any upstream call; cache headers by outcome
     const stockTf = await call("RELIANCE", "tf=zzz");
     expect(stockTf.status).toBe(404);
     for (const r of [malformed, stock, unknown, badTf, stockTf]) expect(r.stub).not.toHaveBeenCalled();
+  });
+
+  it("commodities unified v4: the route overlays the canonical quote-path row on the bundle's quote block (one print per instrument)", async () => {
+    vi.mocked(getCanonicalQuoteRow).mockResolvedValueOnce({
+      id: "GOLD", instrument_id: "COMEX:GC:FRONT", name: "Gold", emoji: "", scope: "global", group: "Precious Metals", venue: "COMEX / Global",
+      unit: "USD / troy oz", currency: "USD", price: 3588.9, change_pct_1d: 1.565, change_abs_1d: 55.3, status: "DELAYED", source: "yahoo",
+      as_of_ist: "2027-01-01T03:29:55+05:30", as_of_label: "Fri 1 Jan, 03:29 IST", day_low: null, day_high: null, range_52w_low: null, range_52w_high: null,
+      range_position_pct: null, returns: { "1W": null, "1M": null, "3M": null, "6M": null, "1Y": null, "2Y": null, "5Y": null, MAX: null },
+      technicals: { sma20: null, rsi14: null, macd_hist: null, volume: null, avg_vol_20d: null },
+      spread_anchor: { label: "Gold/Silver", value: null, unit: "oz", display: "—" }, parity: null, unavailable_reason: null, missing_bar_warning: {},
+      has_full_pro_charts: true, yahoo: "GC=F",
+    } as never);
+    const r = await call("GOLD", "tf=1M");
+    expect(r.status).toBe(200);
+    const body = r.body as { quote: { ltp: number; percentage_change: number; observed_at: number }; evidence: { metric_id: string; value: number }[]; price_series: { close: number[] } };
+    expect(body.quote.ltp).toBe(3588.9);
+    expect(body.quote.percentage_change).toBe(1.565);
+    expect(body.quote.observed_at).toBe(Date.parse("2027-01-01T03:29:55+05:30"));
+    expect(body.evidence.find((e) => e.metric_id === "quote.ltp")!.value).toBe(3588.9);
+    // bars are the bundle's own — the overlay never touches them
+    expect(body.price_series.close[body.price_series.close.length - 1]).not.toBe(3588.9);
+    // without a canonical row the bundle's own (bar-basis) quote block is served unchanged
+    const plain = await call("GOLD", "tf=1M");
+    const raw = await buildCommodityDetailBundle({ symbol: "GOLD", timeframe: "1M", nowMs: NOW, fetchImpl: upstream(healthy) });
+    expect((plain.body as { quote: { ltp: number } }).quote.ltp).toBe(raw.httpStatus === 200 ? raw.bundle.quote.ltp : null);
   });
 
   it("upstream down through the route → 503 no-store, no numbers; 429 when the limiter refuses", async () => {

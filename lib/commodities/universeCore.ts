@@ -24,6 +24,7 @@
 //     stamp with the +05:30 offset.
 
 import { istParts } from "@/lib/marketHours";
+import type { PriceData } from "@/hooks/useLivePrices";
 import { formatIstStamp, isDelayedSource, type PresentationEntry } from "@/lib/pricePresentation";
 
 // ── Vocabulary ────────────────────────────────────────────────────────────
@@ -390,9 +391,13 @@ export function buildUniverseRows(args: BuildUniverseArgs): CommodityUniverseRow
       day_high: price === null ? null : finitePositive(d.day_high),
       range_52w_low: price === null ? null : rangeLow,
       range_52w_high: price === null ? null : rangeHigh,
+      /** Position of the canonical price inside the served 52-week band,
+       *  clamped to 0–100 for display (a quote outside the bars' extremes —
+       *  a quote-vs-bars timing gap — pins to the nearer edge, never a
+       *  negative or >100 bar). */
       range_position_pct:
         price !== null && rangeLow !== null && rangeHigh !== null && rangeHigh > rangeLow
-          ? Number((((price - rangeLow) / (rangeHigh - rangeLow)) * 100).toFixed(1))
+          ? Math.min(100, Math.max(0, Number((((price - rangeLow) / (rangeHigh - rangeLow)) * 100).toFixed(1))))
           : null,
       returns: price === null ? { ...NULL_RETURNS } : { ...d.returns },
       technicals: price === null ? { ...NULL_TECHNICALS } : { ...d.technicals },
@@ -727,6 +732,26 @@ export function rowsToCsv(rows: readonly CommodityUniverseRow[]): string {
 }
 
 export const CSV_FILENAME = "rishi_commodities_screener.csv";
+
+// ── Overview-card adapter ─────────────────────────────────────────────────
+
+/** The canonical row as the client price-map entry the overview page (and
+ *  any legacy `useLivePrices` consumer) reads — ONE mapper, so a card can
+ *  never print a different price / % / stamp / status than the screener.
+ *  `change` carries the PERCENT channel by the repo's PriceData convention
+ *  (lib/livePrice: every fetcher serves its move as a percent on `change`). */
+export function rowToPriceData(row: CommodityUniverseRow): PriceData {
+  return {
+    price: row.price,
+    change: row.change_pct_1d,
+    changePercent24h: row.change_pct_1d,
+    changeAbs: row.change_abs_1d,
+    volume24h: null,
+    lastUpdated: row.as_of_ist,
+    status: row.status,
+    source: row.source,
+  };
+}
 
 // ── Persisted state: localStorage with an in-memory fallback ─────────────
 // Private browsing / sandboxed iframes can throw on every storage access;

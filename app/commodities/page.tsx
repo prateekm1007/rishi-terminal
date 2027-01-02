@@ -12,6 +12,7 @@ import GuruHeuristicNote from '../../components/shared/GuruHeuristicNote';
 import SimulatedPersonaChip from '../../components/shared/SimulatedPersonaChip';
 import { useCommoditiesInitialPrices } from '../../components/commodities/CommoditiesSnapshot';
 import { useCommodityUniverse } from '../../components/commodities/UniverseProvider';
+import { rowToPriceData } from '../../lib/commodities/universeCore';
 
 const KEY_COMMODITY_SYMS = ['GOLD', 'SILVER', 'WTI', 'BRENT'];
 
@@ -101,23 +102,9 @@ export default function CommoditiesPage() {
   // per instrument — the dual-print defect). An UNAVAILABLE row is an
   // explicit null entry (never a fallback to a sibling's value).
   const universe = useCommodityUniverse();
-  const universePrices = useMemo(() => {
-    const out: Record<string, PriceData> = {};
-    for (const row of universe.rows) {
-      out[row.id] = {
-        price: row.price,
-        change: row.change_pct_1d,
-        changePercent24h: row.change_pct_1d,
-        changeAbs: row.change_abs_1d,
-        volume24h: null,
-        lastUpdated: row.as_of_ist,
-        status: row.status,
-        source: row.source,
-      };
-    }
-    return out;
-  }, [universe.rows]);
-  const prices = useMemo(() => ({ ...allPrices, ...keyPrices, ...universePrices }), [allPrices, keyPrices, universePrices]);
+  const universePrices = useMemo(() => Object.fromEntries(universe.rows.map((row) => [row.id, rowToPriceData(row)])), [universe.rows]);
+  const basePrices = useMemo(() => ({ ...allPrices, ...keyPrices }), [allPrices, keyPrices]);
+  const prices = useMemo(() => ({ ...basePrices, ...universePrices }), [basePrices, universePrices]);
   const loading = allLoading || keyLoading;
   // Header waits for BOTH first fetches to finish. `loading` can start
   // false when the ticker already wrote a shared-cache row, which used to

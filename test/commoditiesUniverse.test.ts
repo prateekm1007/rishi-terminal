@@ -472,3 +472,28 @@ describe("commodities unified v4 — the rendered ribbon/drawer contract", () =>
 
 // Compile-time check that the server payload type is the one the client reads.
 export type _UniversePayloadIsWire = UniversePayload;
+
+// ── Unit identity at the depth boundary ───────────────────────────────────
+
+describe("commodities unified v4 — depth respects the quoting unit (C34)", () => {
+  it("the cents-quoted contracts are exactly the four agri legs; every other global leg converts by 1", async () => {
+    const { unitConversionFor } = await import("@/lib/commodityDetail/instruments");
+    const cents = COMMODITY_UNIVERSE.filter((s) => s.yahoo && unitConversionFor(s.yahoo)?.factor === 0.01).map((s) => s.id).sort();
+    expect(cents).toEqual(["CORN", "COTTON", "SOYBEAN", "WHEAT"]);
+    for (const s of COMMODITY_UNIVERSE.filter((x) => x.yahoo && !cents.includes(x.id))) {
+      expect(unitConversionFor(s.yahoo!), s.id).toBeNull();
+    }
+  });
+
+  it("a 441.25¢ bar scaled by the conversion lands beside its $4.41 quote (the −269% range defect)", () => {
+    const cents = dailyBars(300, 420, 0.5);
+    const scaled = { ...cents, close: cents.close.map((c) => c * 0.01), low: cents.low.map((c) => c * 0.01), high: cents.high.map((c) => c * 0.01) };
+    const d = computeDepth({ daily: scaled, monthly: null, technicals: { sma20: null, rsi14: null, macd_hist: null, volume: null, avg_vol_20d: null } });
+    expect(d.range_52w_low).toBeGreaterThan(4);
+    expect(d.range_52w_low).toBeLessThan(6);
+    const rows = buildUniverseRows({ registry, quotes: { ...ALL_QUOTED, CORN: q(4.4175, -0.5) }, depth: { CORN: d }, nowMs: NOW });
+    const pos = rows.find((r) => r.id === "CORN")!.range_position_pct!;
+    expect(pos).toBeGreaterThanOrEqual(0);
+    expect(pos).toBeLessThanOrEqual(100);
+  });
+});

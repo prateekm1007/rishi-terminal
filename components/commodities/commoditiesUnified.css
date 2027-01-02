@@ -1,9 +1,9 @@
 /* components/commodities/commoditiesUnified.css — Commodities unified v4.
-   Scoped under .cu-root (never a bare element selector) so nothing here
-   reaches the shell or sibling modules. Tokens follow the prototype's
+   Every rule is scoped to a .cu-* class (never a bare element selector) so
+   nothing here reaches the shell or sibling modules. Tokens follow the prototype's
    paper/ink palette; light and dark ride the shell's data-theme. */
 
-.cu-root {
+:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer, .cu-drawer-backdrop) {
   --cu-paper: #fcfbf7;
   --cu-paper-alt: #f4f2ec;
   --cu-surface: #ffffff;
@@ -27,8 +27,7 @@
   font-size: 14.5px;
   line-height: 1.5;
 }
-.cu-root[data-theme="dark"],
-[data-theme="dark"] .cu-root {
+[data-theme="dark"] :is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer, .cu-drawer-backdrop) {
   --cu-paper: #111513;
   --cu-paper-alt: #181d1a;
   --cu-surface: #151a17;
@@ -48,17 +47,28 @@
   --cu-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
-.cu-root .mono { font-family: var(--cu-mono); font-variant-numeric: tabular-nums; }
-.cu-root .mute { color: var(--cu-mute); }
-.cu-root .up { color: var(--cu-up); }
-.cu-root .down { color: var(--cu-down); }
-.cu-root .r { text-align: right; }
-.cu-root .num { font-family: var(--cu-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Two sticky layers (shell header + commodity ribbon) own the top of every
+   Commodities viewport: scroll-padding keeps programmatic scrolls, focus
+   rings and anchor targets clear of them instead of underneath. */
+html:has(.cu-ribbon) {
+  scroll-padding-top: calc(var(--cu-header-h, 0px) + var(--cu-ribbon-h, 54px) + 24px);
+}
+
+:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer) .mono { font-family: var(--cu-mono); font-variant-numeric: tabular-nums; }
+:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer) .mute { color: var(--cu-mute); }
+:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer) .up { color: var(--cu-up); }
+:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer) .down { color: var(--cu-down); }
+:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer) .r { text-align: right; }
+:is(.cu-ribbon, .cu-screener, .cu-dossier, .cu-drawer) .num { font-family: var(--cu-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ── Persistent top commodity ribbon ─────────────────────────────────── */
+/* In-flow for the first byte; after hydration the ribbon moves into a
+   viewport-fixed layer (main.shell-main is overflow:auto, so a sticky child
+   would scroll away with it — measured: y=-324 after a 600px scroll). The
+   slot keeps the ribbon's height in flow so nothing jumps. */
+.cu-ribbon-slot { height: var(--cu-ribbon-h, 54px); }
 .cu-ribbon {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 30;
   display: flex;
   align-items: center;
@@ -124,10 +134,28 @@
   background: var(--cu-muted-bg);
   color: var(--cu-ink-2);
 }
+/* The fixed layer sits directly below the shell header (height measured at
+   runtime into --cu-header-h) plus main's own 12px top padding, so it lines
+   up with the slot it left behind; z 90 keeps it under the header (100). */
+.cu-ribbon.is-fixed {
+  position: fixed;
+  top: calc(var(--cu-header-h, 0px) + 12px);
+  left: 0;
+  right: 0;
+  z-index: 90;
+  box-shadow: 0 6px 16px rgba(23, 26, 24, 0.06);
+}
+[data-theme="dark"] .cu-ribbon.is-fixed { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4); }
+
 @media (max-width: 640px) {
-  .cu-ribbon { padding: 6px 8px; gap: 6px; }
+  /* Two rows: Screener / Overview / scope on the first, the instrument
+     track full-width on the second — a single row squeezed the track to a
+     few pixels at 390px (measured: clientWidth 4). */
+  .cu-ribbon { padding: 6px 8px; gap: 6px; flex-wrap: wrap; }
   .cu-ribbon .cr-chip.cr-nav { padding: 5px 8px; }
   .cu-ribbon .cr-scroll-btn { display: none; }
+  .cu-ribbon .cr-sep { display: none; }
+  .cu-ribbon .cr-track { flex: 1 0 100%; order: 3; }
 }
 
 /* ── Screener ────────────────────────────────────────────────────────── */
@@ -186,7 +214,11 @@
 .cu-screener .scr-tbl tbody tr { cursor: pointer; }
 .cu-screener .scr-tbl tbody tr:hover { background: var(--cu-paper-alt); }
 .cu-screener .scr-tbl tbody tr.is-selected { background: var(--cu-accent-soft); box-shadow: inset 3px 0 0 var(--cu-accent); }
+/* The Instrument column sizes to its content so the PRO CHARTS tag never
+   crowds the Group column. */
+.cu-screener .scr-tbl td:first-child { min-width: 200px; }
 .cu-screener .sym-cell { display: flex; flex-direction: column; gap: 2px; }
+.cu-screener .sym-top { white-space: nowrap; }
 .cu-screener .sym-top { display: flex; align-items: center; gap: 6px; }
 .cu-screener .sym-name { font-weight: 600; white-space: nowrap; }
 .cu-screener .sym-id { font-family: var(--cu-mono); font-size: 10.5px; color: var(--cu-mute); }
@@ -213,7 +245,7 @@
 .cu-screener .scr-foot strong { color: var(--cu-ink-2); }
 
 /* ── Side-peek snippet drawer ────────────────────────────────────────── */
-.cu-drawer-backdrop { position: fixed; inset: 0; background: rgba(12, 16, 14, 0.36); opacity: 0; pointer-events: none; transition: opacity 180ms ease; z-index: 40; }
+.cu-drawer-backdrop { position: fixed; inset: 0; background: rgba(12, 16, 14, 0.36); opacity: 0; pointer-events: none; transition: opacity 180ms ease; z-index: 120; }
 .cu-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
 .cu-drawer {
   position: fixed;
@@ -226,7 +258,9 @@
   box-shadow: var(--cu-shadow);
   transform: translateX(102%);
   transition: transform 220ms ease;
-  z-index: 41;
+  /* Above the shell header (z 100) so the close control is never covered;
+     below the legal disclaimer modal (9999). */
+  z-index: 121;
   display: flex;
   flex-direction: column;
 }
@@ -340,5 +374,5 @@
   .cu-screener .search-box { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cu-root *, .cu-drawer, .cu-drawer-backdrop { transition: none !important; scroll-behavior: auto !important; }
+  .cu-ribbon *, .cu-screener *, .cu-dossier *, .cu-drawer, .cu-drawer-backdrop { transition: none !important; scroll-behavior: auto !important; }
 }

@@ -1,13 +1,13 @@
-/* Commodities unified v4 — local browser probe (Playwright, chromium).
- * Usage: node scripts/cu-probe.cjs <baseUrl> <outDir>
+/* Commodities unified v4 — browser probe (Playwright, chromium).
+ * Usage: node docs/evidence/round-commodities-unified-v4/cu-probe.mjs <baseUrl> <outDir>
  * Verifies the brief's PR acceptance checklist against a running `next start`:
  * identical prints across surfaces, two-tier click contract, state
  * preservation, CSV = filtered set, keyboard, zero duplicate ids, zero
  * console errors with localStorage blocked, no internal QA UI, no Gold copy
  * on non-bullion routes, mobile ribbon scrolling. */
-const { chromium } = require("playwright");
-const fs = require("fs");
-const path = require("path");
+import { chromium } from "playwright";
+import fs from "node:fs";
+import path from "node:path";
 
 const BASE = process.argv[2] || "http://localhost:3000";
 const OUT = process.argv[3] || "/tmp/render";
@@ -56,7 +56,7 @@ async function newPage(browser, opts = {}) {
 (async () => {
   const browser = await chromium.launch();
   // ── Blocked storage context (private browsing) ──
-  const { ctx, page, consoleErrors, failedResources, moduleErrors } = await newPage(browser);
+  const { ctx, page, failedResources, moduleErrors } = await newPage(browser);
   await ctx.addInitScript(() => {
     const thrower = () => { throw new DOMException("The operation is insecure.", "SecurityError"); };
     Object.defineProperty(window, "localStorage", { get() { return { getItem: thrower, setItem: thrower, removeItem: thrower }; } });
@@ -89,7 +89,7 @@ async function newPage(browser, opts = {}) {
   await page.click('th[data-sort="name"]');
   await page.waitForTimeout(200);
   const beforeRows = await page.locator("[data-screener-table] tbody tr[data-open-snippet]").count();
-  const firstId = await page.locator("[data-screener-table] tbody tr[data-open-snippet]").first().getAttribute("data-open-snippet");
+  void 0;
   await page.evaluate(() => window.scrollTo(0, 260));
   await page.locator("[data-screener-table] tbody tr[data-open-snippet]").nth(1).click();
   await page.waitForSelector(".cu-drawer.open", { timeout: 10_000 });

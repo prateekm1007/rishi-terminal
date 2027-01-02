@@ -15,7 +15,7 @@ $ npm run check:migrations -> migration-prefix: PASS — 45 migrations, every pr
 $ npx tsx scripts/i18nCoverage.ts --locale=hi -> i18n-coverage: hi — 100% of core-flow keys translated, 0 missing
 
 ## Browser probe (Playwright chromium headless, local production build; unrelated shell /api/** answered 503 by the probe, localStorage throwing)
-$ node scripts/cu-probe.cjs http://localhost:3100 /tmp/render
+$ node docs/evidence/round-commodities-unified-v4/cu-probe.mjs http://localhost:3100 /tmp/render
 PASS ribbon shows 14 global chips — got 14
 PASS ribbon scope toggle shows 9 MCX chips — got 9
 PASS screener renders 23 rows — got 23

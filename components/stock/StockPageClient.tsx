@@ -17,7 +17,7 @@ import { verdictsAllowed } from '@/lib/dataQuality';
 // first time its tab is opened (§5.4); the sections' server-rendered bodies
 // stay in the first byte.
 import { SuVisitGate } from '@/components/stocksUnified/SuDossierShell';
-import { SuChatGateLazy } from '@/components/stocksUnified/SuDossierLazy';
+import { SuIslandLazy } from '@/components/stocksUnified/SuDossierLazy';
 // A1: content rides the first byte — static imports (see the contract
 // note above the dynamic surfaces).
 import RishiScoreDual            from '../score/RishiScoreDual';
@@ -390,6 +390,9 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
                 (P/B Ratio, bank "hidden for banks") must SSR here. */}
             <div className="wisdom-reveal-delay-1">
               {resolved ? <MetricsPanel resolved={resolved} /> : null}
+              {/* stocks-unified-v2 §8: the explorable valuation sliders — an on-demand island fed by the dossier bundle;
+                  it shows a disabled notice whenever the price or P/E is unobserved. */}
+              <SuIslandLazy kind="valuation" instrumentId={instrumentId} />
             </div>
           </section>
 
@@ -530,7 +533,7 @@ export function StockPageClient({ stock, consensus, detail, resolved, qvpsDual, 
           {/* §3F mirror: the server refuses chat without verified history; this island hides the
               ask affordance and says why once the bundle has resolved. The section itself stays
               server-rendered in the first byte. */}
-          <SuChatGateLazy instrumentId={instrumentId} />
+          <SuIslandLazy kind="chat" instrumentId={instrumentId} />
         </div>
       </div>
 

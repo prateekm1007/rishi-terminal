@@ -5,7 +5,7 @@
 // listens for other tabs' `storage` events. Fail-closed: a blocked storage or
 // an unparseable value yields the fallback — never a throw (sandbox-safe).
 import { useSyncExternalStore } from "react";
-import { safeGet, safeSet } from "./dossierTabStore";
+import { safeGet, safeSet } from "./suPrefs";
 
 const parsed = new Map<string, unknown>();
 const LOCAL_EVENT = "rishi:storage";

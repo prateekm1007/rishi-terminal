@@ -5,13 +5,10 @@ import {
   DOSSIER_TABS,
   tabFromSearch,
   searchForTab,
-  createDossierTabStore,
-  parseClickPref,
-  journalKey,
-  parseJournal,
-  previewSymbolFromSearch,
-  CLICK_PREF_STORAGE_NAME,
+  dossierTabs,
 } from "@/lib/stocksUnified/dossierTabStore";
+import { beforeEach } from "vitest";
+import { parseClickPref, journalKey, parseJournal, previewSymbolFromSearch, CLICK_PREF_STORAGE_NAME } from "@/lib/stocksUnified/suPrefs";
 
 describe("nine tabs in spec order", () => {
   it("is exactly the prototype's nine, numbered 1–9, with the v8.8 section ids", () => {
@@ -47,31 +44,33 @@ describe("?tab= deep links (§4)", () => {
 });
 
 describe("tab store (§5.4: a tab body mounts on first visit and stays mounted)", () => {
+  beforeEach(() => dossierTabs.reset());
   it("starts on Chart with only Chart visited", () => {
-    const s = createDossierTabStore();
-    expect(s.getState().active).toBe("chart");
-    expect([...s.getState().visited]).toEqual(["chart"]);
+    expect(dossierTabs.getState().active).toBe("chart");
+    expect([...dossierTabs.getState().visited]).toEqual(["chart"]);
   });
   it("switching marks the tab visited and notifies subscribers exactly once", () => {
-    const s = createDossierTabStore();
     let calls = 0;
-    const off = s.subscribe(() => { calls += 1; });
-    s.set("financials");
-    expect(s.getState()).toEqual({ active: "financials", visited: new Set(["chart", "financials"]) });
+    const off = dossierTabs.subscribe(() => { calls += 1; });
+    dossierTabs.activate("financials", { push: false });
+    expect(dossierTabs.getState()).toEqual({ active: "financials", visited: new Set(["chart", "financials"]) });
     expect(calls).toBe(1);
-    s.visit("financials");
-    expect(calls).toBe(1); // already visited — no state change
-    s.visit("peers");
-    expect(calls).toBe(2);
+    dossierTabs.activate("financials", { push: false });
+    expect(calls).toBe(2); // re-activating still notifies (the DOM sync reads the store)
     off();
-    s.set("peers");
+    dossierTabs.activate("peers", { push: false });
     expect(calls).toBe(2); // unsubscribed
   });
   it("re-visiting a tab keeps every previously visited tab mounted", () => {
-    const s = createDossierTabStore();
-    s.set("peers"); s.set("chart");
-    expect([...s.getState().visited]).toEqual(["chart", "peers"]);
-    expect(s.getState().active).toBe("chart");
+    dossierTabs.activate("peers", { push: false });
+    dossierTabs.activate("chart", { push: false });
+    expect([...dossierTabs.getState().visited]).toEqual(["chart", "peers"]);
+    expect(dossierTabs.getState().active).toBe("chart");
+  });
+  it("reset() drops a previous instrument's tabs (island state never bleeds across instruments)", () => {
+    dossierTabs.activate("peers", { push: false });
+    dossierTabs.reset();
+    expect([...dossierTabs.getState().visited]).toEqual(["chart"]);
   });
 });
 

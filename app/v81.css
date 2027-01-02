@@ -462,3 +462,6 @@
 .su-scatter svg { display: block; max-width: 520px; }
 .su-scatter a { text-decoration: none; }
 .su-scatter a:focus-visible circle { stroke: var(--accent); stroke-width: 3; }
+.su-valuation { margin-top: 12px; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 12px 14px; background: var(--bg-surface); }
+.su-valuation input[type="range"] { width: 100%; margin-top: 6px; }
+.su-valuation-out { margin: 8px 0 0; font-size: 13px; color: var(--text-primary); }

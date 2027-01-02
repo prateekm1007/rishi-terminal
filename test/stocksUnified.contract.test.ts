@@ -16,6 +16,7 @@ import {
   chatGate,
   buildReplayRows,
   formatInr,
+  impliedValuation,
   SU_TIMEFRAMES,
   SU_CHAT_MESSAGE,
 } from "@/lib/stocksUnified/contract";
@@ -189,5 +190,29 @@ describe("presentation", () => {
   });
   it("declares the four dossier timeframes in display order", () => {
     expect(SU_TIMEFRAMES).toEqual(["1M", "3M", "1Y", "5Y"]);
+  });
+
+});
+
+describe("explorable valuation arithmetic (§8: finite inputs or an explicit absence)", () => {
+  it("compounds earnings for five years and re-rates the multiple", () => {
+    const r = impliedValuation({ price: 2111.2, pe: 17.1, growthPct: 12, exitPe: 22, years: 5 });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.impliedPrice).toBeCloseTo(2111.2 * Math.pow(1.12, 5) * (22 / 17.1), 6);
+      expect(r.annualizedPct).toBeCloseTo((Math.pow(Math.pow(1.12, 5) * (22 / 17.1), 1 / 5) - 1) * 100, 6);
+    }
+  });
+  it("shows a disabled notice — never 0 or NaN — when price or P/E is unobserved", () => {
+    for (const bad of [{ price: null, pe: 17.1 }, { price: 2111.2, pe: null }, { price: 0, pe: 17.1 }, { price: 2111.2, pe: Number.NaN }]) {
+      const r = impliedValuation({ growthPct: 12, exitPe: 22, years: 5, ...bad });
+      expect(r.ok, JSON.stringify(bad)).toBe(false);
+      if (!r.ok) expect(r.reason).toMatch(/unavailable/i);
+    }
+  });
+  it("refuses assumptions outside the computable range", () => {
+    expect(impliedValuation({ price: 100, pe: 10, growthPct: -100, exitPe: 10, years: 5 }).ok).toBe(false);
+    expect(impliedValuation({ price: 100, pe: 10, growthPct: 10, exitPe: 0, years: 5 }).ok).toBe(false);
+    expect(impliedValuation({ price: 100, pe: 10, growthPct: 10, exitPe: 10, years: 0 }).ok).toBe(false);
   });
 });

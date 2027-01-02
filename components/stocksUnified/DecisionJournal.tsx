@@ -6,7 +6,7 @@
 // canonical instrument_id, sandbox-safe (memory fallback when storage throws).
 // The note is the user's own text; nothing here evaluates or scores it.
 import { useState } from "react";
-import { journalKey, parseJournal } from "@/lib/stocksUnified/dossierTabStore";
+import { journalKey, parseJournal } from "@/lib/stocksUnified/suPrefs";
 import { setStorageValue, useStorageValue } from "@/lib/stocksUnified/useStorageValue";
 
 export function DecisionJournal({ instrumentId, symbol }: { instrumentId: string; symbol: string }) {

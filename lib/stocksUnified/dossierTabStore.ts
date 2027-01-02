@@ -1,8 +1,9 @@
-// lib/stocksUnified/dossierTabStore.ts — client-safe state for the 9-tab stock
-// dossier (spec §4: `/stock/:symbol?tab=…&tf=…` deep links; §5.4: tab 2–9
-// bodies mount on first visit). No React here — the store is consumed through
-// useSyncExternalStore, so the heavy page tree never re-renders on a tab
-// switch; panel visibility is CSS driven by ONE attribute on the dossier root.
+// lib/stocksUnified/dossierTabStore.ts — client-safe tab state for the 9-tab
+// stock dossier (spec §4 `?tab=` deep links; §5.4 tab bodies mount on first
+// visit). It ships in /stock/[symbol]'s first-load bundle, so it is deliberately
+// tiny: a module-level store (one dossier is mounted per page; the shell resets
+// it on mount) consumed through useSyncExternalStore — no React, no context.
+// Storage/journal helpers live in ./suPrefs and are loaded only where used.
 
 export const DOSSIER_TABS = [
   { key: "chart", id: "sd-sec-chart", n: 1, title: "Chart" },
@@ -19,16 +20,12 @@ export const DOSSIER_TABS = [
 export type DossierTabKey = (typeof DOSSIER_TABS)[number]["key"];
 export const DEFAULT_DOSSIER_TAB: DossierTabKey = "chart";
 
-/** `?tab=` spellings the v8.8 single-scroll page accepted, kept working as deep links. */
+/** `?tab=` spellings the v8.8 single-scroll page accepted — exactly the map its anchor strip shipped — kept working as deep links. */
 const LEGACY_TAB_KEYS: Readonly<Record<string, DossierTabKey>> = {
-  overview: "fundamentals", technicals: "chart", technical: "chart", "price-action": "financials", chart: "chart",
-  fundamentals: "fundamentals", financials: "financials", shareholding: "shareholding",
-  peers: "peers", wisdom: "wisdom", evidence: "evidence", chat: "chat", story: "story",
+  overview: "fundamentals", fundamentals: "fundamentals", technicals: "chart", technical: "chart",
+  "price-action": "financials", chart: "chart", shareholding: "shareholding", peers: "peers",
+  wisdom: "wisdom", evidence: "evidence", chat: "chat", story: "story",
 };
-
-export function isDossierTabKey(v: unknown): v is DossierTabKey {
-  return typeof v === "string" && DOSSIER_TABS.some((t) => t.key === v);
-}
 
 /** Read `?tab=` (case-insensitive, legacy spellings mapped); anything else is the default tab. */
 export function tabFromSearch(search: string): DossierTabKey {
@@ -37,7 +34,7 @@ export function tabFromSearch(search: string): DossierTabKey {
   return LEGACY_TAB_KEYS[raw.trim().toLowerCase()] ?? DEFAULT_DOSSIER_TAB;
 }
 
-/** The `?tab=` value for a tab (the canonical key). */
+/** The `?tab=` href for a tab (the canonical key — a shareable deep link). */
 export function searchForTab(tab: DossierTabKey): string {
   return `?tab=${tab}`;
 }
@@ -48,104 +45,29 @@ export interface DossierTabState {
   visited: ReadonlySet<DossierTabKey>;
 }
 
-export interface DossierTabStore {
-  getState(): DossierTabState;
-  subscribe(listener: () => void): () => void;
-  /** Switch tab and mirror it into the URL (pushState so Back walks the tab history). */
-  set(tab: DossierTabKey, opts?: { replace?: boolean }): void;
-  /** Mark a tab visited without navigating (used on mount from `?tab=`). */
-  visit(tab: DossierTabKey): void;
-}
+const listeners = new Set<() => void>();
+let state: DossierTabState = { active: DEFAULT_DOSSIER_TAB, visited: new Set([DEFAULT_DOSSIER_TAB]) };
 
-export function createDossierTabStore(initial: DossierTabState = { active: DEFAULT_DOSSIER_TAB, visited: new Set([DEFAULT_DOSSIER_TAB]) }): DossierTabStore {
-  let state = initial;
-  const listeners = new Set<() => void>();
-  const emit = () => listeners.forEach((l) => l());
-  return {
-    getState: () => state,
-    subscribe(l) {
-      listeners.add(l);
-      return () => { listeners.delete(l); };
-    },
-    set(tab, opts = {}) {
-      const visited = new Set(state.visited);
-      visited.add(tab);
-      state = { active: tab, visited };
-      emit();
-      if (typeof window !== "undefined") {
-        const url = new URL(window.location.href);
-        url.searchParams.set("tab", tab);
-        if (opts.replace) window.history.replaceState(null, "", url);
-        else window.history.pushState(null, "", url);
-      }
-    },
-    visit(tab) {
-      if (state.visited.has(tab)) return;
-      const visited = new Set(state.visited);
-      visited.add(tab);
-      state = { ...state, visited };
-      emit();
-    },
-  };
-}
-
-// ---------------------------------------------------------------------------
-// click preference + per-instrument journal (the four client persistence keys,
-// sandbox-safe: strict privacy modes and embedded webviews throw on localStorage)
-// ---------------------------------------------------------------------------
-
-export const CLICK_PREF_STORAGE_NAME = "rishi_click_pref_v2";
-export type ClickPref = "snippet" | "detail";
-
-const memStore: Record<string, string> = Object.create(null);
-
-export function safeGet(key: string): string | null {
-  try {
-    const v = window.localStorage.getItem(key);
-    if (v !== null) return v;
-  } catch { /* storage blocked — fall through to memory */ }
-  return key in memStore ? memStore[key] : null;
-}
-
-export function safeSet(key: string, value: string): void {
-  memStore[key] = value;
-  try {
-    window.localStorage.setItem(key, value);
-  } catch { /* memory copy above is the fallback */ }
-}
-
-export function parseClickPref(raw: string | null): ClickPref {
-  return raw === "detail" ? "detail" : "snippet";
-}
-
-export const JOURNAL_KEY_PREFIX = "rishi_j_";
-
-/** Journal storage is isolated strictly by canonical instrument_id — never by bare symbol. */
-export function journalKey(instrumentId: string): string {
-  return `${JOURNAL_KEY_PREFIX}${instrumentId}`;
-}
-
-export interface JournalRecord {
-  hyp: string;
-  /** ISO date of the last save. */
-  savedAt: string;
-}
-
-export function parseJournal(raw: string | null): JournalRecord | null {
-  if (!raw) return null;
-  try {
-    const v: unknown = JSON.parse(raw);
-    if (typeof v !== "object" || v === null) return null;
-    const r = v as Record<string, unknown>;
-    if (typeof r.hyp !== "string" || typeof r.savedAt !== "string") return null;
-    return { hyp: r.hyp.slice(0, 4000), savedAt: r.savedAt };
-  } catch {
-    return null;
-  }
-}
-
-/** `?preview=SYMBOL` on /stocks — set with replaceState so mobile Back closes the drawer (§4). */
-export function previewSymbolFromSearch(search: string): string | null {
-  const v = new URLSearchParams(search).get("preview");
-  return v && /^[A-Za-z0-9&_^=-]{1,20}$/.test(v) ? v.toUpperCase() : null;
-}
+export const dossierTabs = {
+  getState: (): DossierTabState => state,
+  isVisited: (tab: DossierTabKey): boolean => state.visited.has(tab),
+  subscribe(listener: () => void): () => void {
+    listeners.add(listener);
+    return () => { listeners.delete(listener); };
+  },
+  /** Switch the active tab and, unless the URL already names it, push it so Back walks the tab history. */
+  activate(tab: DossierTabKey, opts: { push: boolean }): void {
+    state = { active: tab, visited: new Set(state.visited).add(tab) };
+    listeners.forEach((l) => l());
+    if (opts.push && typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", tab);
+      window.history.pushState(null, "", url);
+    }
+  },
+  /** The shell calls this on mount so a new instrument never inherits the previous one's tabs. */
+  reset(tab: DossierTabKey = DEFAULT_DOSSIER_TAB): void {
+    state = { active: tab, visited: new Set([tab]) };
+    listeners.forEach((l) => l());
+  },
+};

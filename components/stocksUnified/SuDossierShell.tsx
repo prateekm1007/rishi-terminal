@@ -1,65 +1,79 @@
 "use client";
 
 // components/stocksUnified/SuDossierShell.tsx — the 9-tab stock dossier's
-// client shell (stocks-unified-v2 §4/§5.4).
-//
-// One client component owns the tab store for ONE instrument mount (the page
-// keys it by symbol, so island state never bleeds across instruments). Panel
-// visibility is CSS driven by the single `data-su-active` attribute on this
-// root, so a tab switch re-renders nothing below it; the server-rendered
-// section bodies stay in the first byte, and only client-only chart islands
-// mount on first visit (SuVisitGate).
-import { createContext, useContext, useEffect, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { createDossierTabStore, tabFromSearch, type DossierTabKey, type DossierTabStore } from "@/lib/stocksUnified/dossierTabStore";
+// client controller (stocks-unified-v2 §4/§5.4). It ships in
+// /stock/[symbol]'s first-load bundle, so it holds NO React state and no
+// context: the tab strip is server-rendered (DossierTabStrip, zero JS), the
+// section bodies are server-rendered, and this shell only
+//   - adopts `?tab=` on mount and follows Back/Forward,
+//   - handles clicks on the strip (every tab is a plain focusable link, so
+//     the keyboard reaches all nine through Tab),
+//   - mirrors the active tab onto the root's `data-su-active` attribute (CSS
+//     shows that one panel) and onto the strip's anchors.
+// SuVisitGate mounts a client-only island the first time its tab is opened.
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { dossierTabs, tabFromSearch, type DossierTabKey } from "@/lib/stocksUnified/dossierTabStore";
 
-const TabStoreContext = createContext<DossierTabStore | null>(null);
+function syncDom(root: HTMLElement, active: DossierTabKey): void {
+  root.dataset.suActive = active;
+  root.dataset.suVisited = [...dossierTabs.getState().visited].join(",");
+  root.querySelectorAll<HTMLElement>("[data-su-tab]").forEach((a) => {
+    const on = a.dataset.suTab === active;
+    a.setAttribute("aria-selected", on ? "true" : "false");
+    a.classList.toggle("active", on);
+  });
+}
 
 export function SuDossierShell({ children }: { children: ReactNode }) {
-  const [store] = useState(createDossierTabStore);
-  const state = useSyncExternalStore(store.subscribe, store.getState, store.getState);
+  const rootRef = useRef<HTMLDivElement>(null);
 
-  // Deep link: adopt `?tab=` once on mount, before paint, so a shared
-  // /stock/LUPIN?tab=peers link opens on Peers. The server always renders the
-  // Chart tab (the page is ISR and never reads searchParams).
+  // Adopt `?tab=` once per mount, before paint (the server always renders the
+  // Chart tab because the page is ISR and never reads searchParams).
   useLayoutEffect(() => {
-    const tab = tabFromSearch(window.location.search);
-    store.visit(tab);
-    store.set(tab, { replace: true });
-  }, [store]);
+    const root = rootRef.current;
+    if (!root) return;
+    dossierTabs.reset(tabFromSearch(window.location.search));
+    syncDom(root, dossierTabs.getState().active);
+  }, []);
 
-  // Back/Forward walk the tab history the store pushed.
+  // Back/Forward walk the tab history this shell pushed.
   useEffect(() => {
     const onPop = () => {
+      const root = rootRef.current;
+      if (!root) return;
       const tab = tabFromSearch(window.location.search);
-      store.visit(tab);
-      // popstate already moved the URL; mirror it into the store without pushing again.
-      store.set(tab, { replace: true });
+      dossierTabs.activate(tab, { push: false }); // popstate already moved the URL
+      syncDom(root, tab);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [store]);
+  }, []);
 
+  const onClick = (e: ReactMouseEvent<HTMLDivElement>) => {
+    // A modified click keeps its default: the href is a shareable deep link.
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    const a = (e.target as Element | null)?.closest?.("[data-su-tab]") as HTMLElement | null;
+    const tab = a?.dataset.suTab as DossierTabKey | undefined;
+    if (!tab || !rootRef.current) return;
+    e.preventDefault();
+    dossierTabs.activate(tab, { push: true });
+    syncDom(rootRef.current, tab);
+  };
+
+  // The server renders data-su-active="chart"; the attributes below are kept in
+  // step imperatively, so this element never re-renders on a tab switch.
   return (
-    <TabStoreContext.Provider value={store}>
-      <div className="su-dossier" data-su-active={state.active} data-su-visited={[...state.visited].join(",")}>
-        {children}
-      </div>
-    </TabStoreContext.Provider>
+    <div ref={rootRef} className="su-dossier" data-su-active="chart" data-su-visited="chart" onClick={onClick} suppressHydrationWarning>
+      {children}
+    </div>
   );
-}
-
-export function useDossierTabStore(): DossierTabStore {
-  const store = useContext(TabStoreContext);
-  if (!store) throw new Error("useDossierTabStore must be used inside <SuDossierShell>");
-  return store;
 }
 
 /** Renders its children only after the tab has been opened once; keeps them mounted afterwards (§5.4). */
 export function SuVisitGate({ tab, children, fallback = null }: { tab: DossierTabKey; children: ReactNode; fallback?: ReactNode }) {
-  const store = useDossierTabStore();
   const visited = useSyncExternalStore(
-    store.subscribe,
-    () => store.getState().visited.has(tab),
+    dossierTabs.subscribe,
+    () => dossierTabs.isVisited(tab),
     // Server + hydration snapshot: the Chart tab is the first-byte surface.
     () => tab === "chart",
   );

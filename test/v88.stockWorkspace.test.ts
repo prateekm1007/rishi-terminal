@@ -29,7 +29,7 @@ import { DOSSIER_TABS, tabFromSearch } from '../lib/stocksUnified/dossierTabStor
 const read = (p: string) => readFileSync(p, 'utf8');
 const page = read('app/stock/[symbol]/page.tsx');
 const client = read('components/stock/StockPageClient.tsx');
-const tabs = read('components/stocksUnified/DossierTabs.tsx');
+const tabs = read('components/stocksUnified/DossierTabStrip.tsx');
 const shell = read('components/stocksUnified/SuDossierShell.tsx');
 
 describe('v8.8 §05 — no look-alike tabs on the stock page', () => {
@@ -44,7 +44,7 @@ describe('v8.8 §05 — no look-alike tabs on the stock page', () => {
   it('StockPageClient owns no tab state; the page is dossier shell → tab bar → one chart workspace → research sections → story', () => {
     expect(client).not.toMatch(/activeTab/);
     expect(client).not.toMatch(/setActiveTab/);
-    const marks = ['<SuDossierShell key={key}>', '<DossierTabs />', '<section id="sd-sec-chart"', '<StockDetailWorkspaceLazy', '<StockPageClient', '<section id="sd-sec-story"', '<ProDetails>'].map((m) => page.indexOf(m));
+    const marks = ['<SuDossierShell key={key}>', '<DossierTabStrip />', '<section id="sd-sec-chart"', '<StockDetailWorkspaceLazy', '<StockPageClient', '<section id="sd-sec-story"', '<ProDetails>'].map((m) => page.indexOf(m));
     expect(marks.every((i) => i > 0), 'every page-level mark is present').toBe(true);
     expect(marks.every((v, i, a) => i === 0 || v > a[i - 1]), 'in spec order').toBe(true);
     // exactly ONE chart workspace on the page — never a second one below the tabs
@@ -76,10 +76,17 @@ describe('v8.8 §05 — no look-alike tabs on the stock page', () => {
     expect(tabs).toMatch(/role="tablist"/);
     expect(tabs).toMatch(/role="tab"\s+aria-selected=/);
     expect(tabs).toMatch(/DOSSIER_TABS\.map/);
-    expect(tabs).toMatch(/store\.set\(t\.key\)/);
+    // the strip is static content: server-rendered, zero client JS; the shell handles its clicks
+    expect(tabs).not.toMatch(/^["']use client["'];?$/m);
+    expect(shell).toMatch(/closest\?\.\("\[data-su-tab\]"\)/);
+    // no React state or context in the controller — the strip is server-rendered and the DOM is synced imperatively
+    expect(shell).not.toMatch(/createContext|useState\(/);
+    expect(shell).toMatch(/root\.dataset\.suActive = active/);
+    expect(shell).toMatch(/dossierTabs\.activate\(tab, \{ push: true \}\)/);
+    expect(shell).toMatch(/aria-selected/); // the active tab is mirrored onto the anchors
     // ONE attribute on the shell drives every panel's visibility; the shell is keyed per instrument.
-    expect(shell).toMatch(/data-su-active=\{state\.active\}/);
-    expect(shell).toMatch(/tabFromSearch\(window\.location\.search\)/);
+    expect(shell).toMatch(/data-su-active="chart"/); // the first-byte default; the controller adopts ?tab= on mount
+    expect(shell).toMatch(/dossierTabs\.reset\(tabFromSearch\(window\.location\.search\)\)/);
     expect(shell).toMatch(/addEventListener\("popstate"/);
     // nine one-visible-panel rules in the stylesheet
     expect(read('app/v81.css').match(/\.su-dossier\[data-su-active="[a-z]+"\] \.su-panel:not\(\[data-su-panel="[a-z]+"\]\)/g)).toHaveLength(9);
@@ -88,7 +95,9 @@ describe('v8.8 §05 — no look-alike tabs on the stock page', () => {
     expect(page).toContain('<SuVisitGate tab="story">');
     // every on-demand island is behind next/dynamic with ssr:false (bundle ratchet)
     const lazy = read('components/stocksUnified/SuDossierLazy.tsx');
-    expect(lazy.match(/ssr: false/g)).toHaveLength(5);
+    expect(lazy.match(/ssr: false/g)).toHaveLength(1); // ONE loadable carries every on-demand island
+    // the first-load tab store carries ONLY tab state — storage/journal helpers live in suPrefs (lazy-only)
+    expect(read('lib/stocksUnified/dossierTabStore.ts')).not.toMatch(/localStorage|journalKey|CLICK_PREF/);
     // the anchor strip survives, unchanged, for the commodity workspace
     expect(read('components/commodityWorkspace/CommodityAnchorNav.tsx')).toMatch(/<AnchorNav/);
     const nav = read('components/stock/detail/AnchorNav.tsx');

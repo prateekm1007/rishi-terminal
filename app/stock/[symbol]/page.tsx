@@ -45,9 +45,9 @@ import { identityFieldsFor } from '@/lib/registry/equityIdentityTable'; // v88eq
 // 9-Tab Dossier"): the v8.8 single-scroll anchor strip becomes a 9-tab bar
 // with URL state. Section bodies and ids are unchanged — they are now panels.
 import { SuDossierShell, SuVisitGate } from '@/components/stocksUnified/SuDossierShell';
-import { DossierTabs } from '@/components/stocksUnified/DossierTabs';
+import { DossierTabStrip } from '@/components/stocksUnified/DossierTabStrip';
 import { KeyNumbersRail } from '@/components/stocksUnified/KeyNumbersRail';
-import { SuRangeBoxLazy, SuStoryStripLazy, SuReplayStripLazy, DecisionJournalLazy } from '@/components/stocksUnified/SuDossierLazy';
+import { SuIslandLazy } from '@/components/stocksUnified/SuDossierLazy';
 import { yahooTickerFromSymbol } from '@/lib/registry/yahooTicker'; // declared chart mapping for the rail (verified bars come from the bundle)
 
 /** P0 (Round 52): the ISR generation clock. Reads the time once per
@@ -372,17 +372,17 @@ export default async function StockPage({ params }: StockPageProps) {
           mounted below inside the OPEN "Pro details" disclosure
           (data-storybook-pro-details). Nothing is deleted. */}
       <SuDossierShell key={key}>
-      <DossierTabs />
+      <DossierTabStrip />
       <div className="su-grid">
       <div className="su-main">
       <section id="sd-sec-chart" className="sd-chart-host su-panel" data-su-panel="chart" aria-label="Chart">
         <StockDetailWorkspaceLazy key={key} symbol={key} companyName={stock.name} sector={stock.sector} identity={workspaceIdentity} />
-        <SuReplayStripLazy instrumentId={dossierInstrumentId} />
-        <SuStoryStripLazy instrumentId={dossierInstrumentId} />
+        <SuIslandLazy kind="replay" instrumentId={dossierInstrumentId} />
+        <SuIslandLazy kind="story" instrumentId={dossierInstrumentId} />
       </section>
       <StockPageClient
         instrumentId={dossierInstrumentId}
-        rangeBox={<SuRangeBoxLazy instrumentId={dossierInstrumentId} />}
+        rangeBox={<SuIslandLazy kind="range" instrumentId={dossierInstrumentId} />}
         stock={stock}
         consensus={sanitized}
         detail={stockDetail}
@@ -406,7 +406,7 @@ export default async function StockPage({ params }: StockPageProps) {
         initialPrices={initialPeerPrices[key] ? { [key]: { price: initialPeerPrices[key].price, change: initialPeerPrices[key].change ?? null, changePercent24h: initialPeerPrices[key].changePercent24h ?? null, changeAbs: initialPeerPrices[key].changeAbs ?? null, volume24h: initialPeerPrices[key].volume24h ?? null, lastUpdated: initialPeerPrices[key].lastUpdated ?? null, status: initialPeerPrices[key].status ?? null, source: initialPeerPrices[key].source ?? null } } : null}
       />
       </SuVisitGate>
-      <DecisionJournalLazy instrumentId={dossierInstrumentId} symbol={key} />
+      <SuIslandLazy kind="journal" instrumentId={dossierInstrumentId} symbol={key} />
       </section>
       <ProDetails>
       {/* AUDIT 2026-12-27: the ledger's own record for this symbol, shown

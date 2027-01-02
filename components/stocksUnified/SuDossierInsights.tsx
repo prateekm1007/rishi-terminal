@@ -10,7 +10,8 @@
 // input is missing the panel says Unavailable — no panel is ever filled from
 // another instrument, a fixture or a plausible phrase (FD-37 rule 1).
 import { useEffect, useState, type ReactElement } from "react";
-import { formatInr } from "@/lib/stocksUnified/contract";
+import { formatInr, impliedValuation } from "@/lib/stocksUnified/contract";
+import { DecisionJournal } from "./DecisionJournal";
 import { bundleGate, loadBundle, loadReplay } from "@/lib/stocksUnified/loaders";
 import type { SuDossierBundle, SuReplayResponse } from "@/lib/stocksUnified/types";
 
@@ -200,4 +201,61 @@ export function SuChatGate({ instrumentId }: { instrumentId: string }) {
       Research Chat is disabled for this instrument — no verified market history is available yet.
     </div>
   );
+}
+
+// ---------------------------------------------------------------------------
+// explorable valuation arithmetic (prototype "Bret Victor" sliders; §8)
+// ---------------------------------------------------------------------------
+export const SuValuationExplorer = withRetry(function SuValuationExplorerBody({ instrumentId, onRetry }: { instrumentId: string } & { onRetry: () => void }) {
+  const phase = useBundle(instrumentId);
+  const [growthPct, setGrowthPct] = useState(12);
+  const [exitPe, setExitPe] = useState(22);
+  if (phase.state === "loading") return <div className="su-skeleton" aria-busy="true" data-su-valuation="loading" />;
+  if (phase.state === "error") return <ErrorCard message={phase.message} onRetry={onRetry} />;
+  const { price } = { price: phase.value.quote.value };
+  const pe = phase.value.fundamentals.pe;
+  const seed = phase.value.fundamentals.freshness === "SIMULATED";
+  const outcome = impliedValuation({ price, pe, growthPct, exitPe, years: 5 });
+  return (
+    <div className="su-valuation" data-su-valuation={outcome.ok ? "ready" : "disabled"} data-su-valuation-basis={seed ? "seed" : "observed"}>
+      <div className="su-eyebrow">Explorable valuation arithmetic</div>
+      <p className="su-rail-note">
+        {seed && price !== null ? "P/E is illustrative seed data — the result is an illustration, not an observation. " : ""}
+        Price × (1 + growth)⁵ × (exit P/E ÷ current P/E). Assumptions are yours; nothing here is a forecast.
+      </p>
+      <div className="su-kpis">
+        <label className="su-kpi">
+          <span>EPS growth / yr</span>
+          <b>{growthPct}%</b>
+          <input type="range" min={0} max={30} step={1} value={growthPct} onChange={(e) => setGrowthPct(Number(e.target.value))} aria-label="Assumed annual EPS growth, percent" />
+        </label>
+        <label className="su-kpi">
+          <span>Exit P/E</span>
+          <b>{exitPe}x</b>
+          <input type="range" min={8} max={45} step={1} value={exitPe} onChange={(e) => setExitPe(Number(e.target.value))} aria-label="Assumed exit P/E" />
+        </label>
+      </div>
+      {outcome.ok ? (
+        <p className="su-valuation-out" data-su-valuation-out="finite">
+          5-year implied price <strong className="su-num">{formatInr(outcome.impliedPrice)}</strong> · annualised{" "}
+          <strong className="su-num">{outcome.annualizedPct >= 0 ? "+" : ""}{outcome.annualizedPct.toFixed(1)}% / yr</strong>
+        </p>
+      ) : (
+        <p className="su-unavail" role="status" data-su-valuation-out="unavailable">{outcome.reason}</p>
+      )}
+    </div>
+  );
+});
+
+/** Every bundle-fed island behind ONE dynamic import (bundle ratchet): the page picks which by `kind`. */
+export type SuInsightKind = "range" | "story" | "replay" | "chat" | "valuation" | "journal";
+export function SuInsightIsland({ kind, instrumentId, symbol }: { kind: SuInsightKind; instrumentId: string; symbol?: string }) {
+  switch (kind) {
+    case "journal": return <DecisionJournal instrumentId={instrumentId} symbol={symbol ?? instrumentId} />;
+    case "range": return <SuRangeBox instrumentId={instrumentId} />;
+    case "story": return <SuStoryStrip instrumentId={instrumentId} />;
+    case "replay": return <SuReplayStrip instrumentId={instrumentId} />;
+    case "chat": return <SuChatGate instrumentId={instrumentId} />;
+    case "valuation": return <SuValuationExplorer instrumentId={instrumentId} />;
+  }
 }

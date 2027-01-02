@@ -267,3 +267,46 @@ export function formatInr(value: number | null | undefined): string {
   const formatted = formatInstrumentPrice(value, "inr-equity");
   return formatted ? formatted.text : "Unavailable";
 }
+
+// ---------------------------------------------------------------------------
+// explorable valuation arithmetic (prototype "Bret Victor · Explorable
+// Valuation Arithmetic"; spec §8 — finite inputs or an explicit absence)
+// ---------------------------------------------------------------------------
+
+export interface ValuationInputs {
+  /** Observed price per share (same unit on both sides of the arithmetic). */
+  price: number | null;
+  /** Observed trailing P/E (x). */
+  pe: number | null;
+  /** Assumed annual EPS growth, percent. */
+  growthPct: number;
+  /** Assumed exit P/E (x). */
+  exitPe: number;
+  /** Holding period in years. */
+  years: number;
+}
+
+export type ValuationOutcome =
+  | { ok: true; impliedPrice: number; annualizedPct: number }
+  | { ok: false; reason: string };
+
+/**
+ * Price × (1 + g)^years × (exit P/E ÷ current P/E): earnings compound at the
+ * assumed rate and the multiple re-rates to the assumed exit multiple. Every
+ * input must be a finite positive number; a missing observation yields an
+ * explicit absence (never 0, NaN or a guessed value).
+ */
+export function impliedValuation(v: ValuationInputs): ValuationOutcome {
+  if (v.price === null || v.pe === null || !Number.isFinite(v.price) || !Number.isFinite(v.pe) || v.price <= 0 || v.pe <= 0) {
+    return { ok: false, reason: "Needs an observed price and trailing P/E — both are unavailable right now." };
+  }
+  if (![v.growthPct, v.exitPe, v.years].every((n) => Number.isFinite(n)) || v.exitPe <= 0 || v.years <= 0 || v.growthPct <= -100) {
+    return { ok: false, reason: "Assumptions are outside the computable range." };
+  }
+  const impliedPrice = v.price * Math.pow(1 + v.growthPct / 100, v.years) * (v.exitPe / v.pe);
+  const annualizedPct = (Math.pow(impliedPrice / v.price, 1 / v.years) - 1) * 100;
+  if (!Number.isFinite(impliedPrice) || !Number.isFinite(annualizedPct)) {
+    return { ok: false, reason: "Assumptions are outside the computable range." };
+  }
+  return { ok: true, impliedPrice, annualizedPct };
+}

@@ -15,7 +15,7 @@
 // The drawers themselves load on demand and never enter the first-load bundle.
 import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import dynamic from "next/dynamic";
-import { CLICK_PREF_STORAGE_NAME, parseClickPref, previewSymbolFromSearch, type ClickPref } from "@/lib/stocksUnified/dossierTabStore";
+import { CLICK_PREF_STORAGE_NAME, parseClickPref, previewSymbolFromSearch, type ClickPref } from "@/lib/stocksUnified/suPrefs";
 import { setStorageValue, useStorageValue } from "@/lib/stocksUnified/useStorageValue";
 import { NOTE_STORAGE_NAME, PINS_STORAGE_NAME, readNote, readPins, togglePin, writeNote, writePins } from "@/lib/today/briefStore";
 import { prefetchSnippet } from "@/lib/stocksUnified/loaders";

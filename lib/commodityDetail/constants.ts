@@ -13,8 +13,10 @@ export type CommodityTimeframe = (typeof COMMODITY_TIMEFRAMES)[number];
 export const COMMODITY_MODES = ["spot", "front_month", "futures_curve"] as const;
 export type CommodityMode = (typeof COMMODITY_MODES)[number];
 
-/** How a registry commodity row is served. */
-export type CommodityInstrumentKind = "continuous_front_month_future" | "mcx_derived_usd_inr";
+/** How a registry commodity row is served. `mcx_no_benchmark` (commodities
+ *  unified v4) is an MCX India row with no international leg on the wired
+ *  transport — every metric fails closed to UNAVAILABLE, nothing derived. */
+export type CommodityInstrumentKind = "continuous_front_month_future" | "mcx_derived_usd_inr" | "mcx_no_benchmark";
 
 /** True when `tf` is one of the class's intervals (a query string is untrusted). */
 export function isCommodityTimeframe(tf: unknown): tf is CommodityTimeframe {

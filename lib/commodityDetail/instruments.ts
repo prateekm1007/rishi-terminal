@@ -88,7 +88,12 @@ export function resolveCommodityInstrument(symbol: string): CommodityInstrument 
   if (!canonical) return null;
   const row = COMMODITY_BY_SYMBOL.get(canonical)!;
   const isMcxDerived = Object.prototype.hasOwnProperty.call(MCX_DERIVED_SYMBOLS, canonical);
-  const yahooInstrument = isMcxDerived ? null : YAHOO_COMMODITY_SYMBOLS[canonical] ?? null;
+  // Commodities unified v4: an MCX India registry row without a derivation
+  // leg (no benchmark future on the transport) is its own kind — never a
+  // "continuous future" with a null instrument.
+  const isMcxNoBenchmark = !isMcxDerived && row.category === "MCX India";
+  const isInternational = !isMcxDerived && !isMcxNoBenchmark;
+  const yahooInstrument = isInternational ? YAHOO_COMMODITY_SYMBOLS[canonical] ?? null : null;
   return {
     instrument_id: row.symbol,
     symbol: row.symbol,
@@ -96,7 +101,11 @@ export function resolveCommodityInstrument(symbol: string): CommodityInstrument 
     category: row.category,
     unit: row.unit,
     currency: currencyForUnit(row.unit),
-    instrument_kind: isMcxDerived ? "mcx_derived_usd_inr" : "continuous_front_month_future",
+    instrument_kind: isMcxDerived
+      ? "mcx_derived_usd_inr"
+      : isMcxNoBenchmark
+        ? "mcx_no_benchmark"
+        : "continuous_front_month_future",
     yahoo_instrument: yahooInstrument,
     requires_cents_normalisation: unitConversionFor(yahooInstrument) !== null,
   };
@@ -104,7 +113,7 @@ export function resolveCommodityInstrument(symbol: string): CommodityInstrument 
 
 /** The MCX derivation legs for an MCX-derived row (from the ONE map in
  *  lib/livePrice.ts), or null. */
-export function mcxDerivationFor(symbol: string): { future: string; grams?: number; troyOunceGrams?: number } | null {
+export function mcxDerivationFor(symbol: string): { future: string; grams?: number; troyOunceGrams?: number; unitFactor?: number; dutyPct?: number } | null {
   return Object.prototype.hasOwnProperty.call(MCX_DERIVED_SYMBOLS, symbol)
     ? MCX_DERIVED_SYMBOLS[symbol]
     : null;

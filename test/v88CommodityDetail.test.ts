@@ -228,8 +228,11 @@ function rsiRef(closes: number[], period = 14): number {
 
 describe("commodity instruments — the class constants and the registry", () => {
   it("every registry row resolves to one canonical instrument, and the 14 international rows map to the SAME Yahoo contract the quote path uses", () => {
-    expect(COMMODITIES).toHaveLength(17);
-    const kinds = { continuous_front_month_future: 0, mcx_derived_usd_inr: 0 };
+    // Commodities unified v4 (2027-01-02): the registry grew 17 → 23 — the
+    // MCX India scope is now nine rows (seven benchmark-derived, two with no
+    // international leg on the wired transport).
+    expect(COMMODITIES).toHaveLength(23);
+    const kinds = { continuous_front_month_future: 0, mcx_derived_usd_inr: 0, mcx_no_benchmark: 0 };
     for (const row of COMMODITIES) {
       const inst = resolveCommodityInstrument(row.symbol.toLowerCase())!;
       expect(inst.instrument_id, row.symbol).toBe(row.symbol);
@@ -241,10 +244,14 @@ describe("commodity instruments — the class constants and the registry", () =>
         expect(inst.yahoo_instrument, row.symbol).toBe(YAHOO_COMMODITY_SYMBOLS[row.symbol]);
       } else {
         expect(inst.yahoo_instrument).toBeNull();
-        expect(mcxDerivationFor(row.symbol)?.future).toBeTruthy();
+        if (inst.instrument_kind === "mcx_derived_usd_inr") {
+          expect(mcxDerivationFor(row.symbol)?.future).toBeTruthy();
+        } else {
+          expect(mcxDerivationFor(row.symbol), `${row.symbol} must carry no derivation`).toBeNull();
+        }
       }
     }
-    expect(kinds).toEqual({ continuous_front_month_future: 14, mcx_derived_usd_inr: 3 });
+    expect(kinds).toEqual({ continuous_front_month_future: 14, mcx_derived_usd_inr: 7, mcx_no_benchmark: 2 });
   });
 
   it("the three repaired rows (PLATINUM, PALLADIUM, ZINC) resolve to real Yahoo contracts, not *.NS", () => {
@@ -393,10 +400,12 @@ describe("MCX-derived rows — DERIVED quote, no history numbers anywhere", () =
     const res = await build("GOLDMCX", "1M", upstream(healthy));
     expect(res.httpStatus).toBe(200);
     const b = res.bundle;
-    // independent reference: GC=F 3500 USD/oz × 85 INR/USD ÷ 31.1034768 g/oz × 10 g
+    // independent reference: GC=F last close USD/oz × 85 INR/USD ÷ 31.1034768 g/oz × 10 g
+    // × (1 + 15% duty) — the landed parity the quote path serves since
+    // commodities unified v4 (duty modelled for gold/silver only).
     const legs = mcxDerivationFor("GOLDMCX")!;
     const lastClose = RAW["GC=F"]![RAW["GC=F"]!.length - 1]!.c;
-    expect(b.quote.ltp).toBeCloseTo((lastClose * 85 / legs.troyOunceGrams!) * legs.grams!, 4);
+    expect(b.quote.ltp).toBeCloseTo(((lastClose * 85 / legs.troyOunceGrams!) * legs.grams!) * 1.15, 4);
     expect(b.quote.value_type).toBe("derived");
     expect(b.quote.derivation).toContain("international future GC=F (USD) × USD/INR spot");
     expect(b.quote.previous_close).toBeNull();

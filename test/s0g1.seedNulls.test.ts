@@ -184,8 +184,9 @@ describe("S0G-1 — seed price fields are null (unavailable), never invented lev
     });
   });
 
-  it("C37: every commodity record x every commodity scorer returns null (17 records x 6 scorers)", () => {
-    expect(COMMODITIES.length).toBe(17);
+  it("C37: every commodity record x every commodity scorer returns null (23 records x 6 scorers)", () => {
+    // Commodities unified v4 (2027-01-02): registry 17 → 23 (nine MCX rows).
+    expect(COMMODITIES.length).toBe(23);
     expectAllNull(COMMODITIES, {
       gold: scoreGoldRishi,
       crude: scoreCrudeRishi,

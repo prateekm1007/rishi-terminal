@@ -19,6 +19,8 @@ import { describe, expect, it } from "vitest";
 import {
   YAHOO_COMMODITY_SYMBOLS,
   MCX_DERIVED_SYMBOLS,
+  MCX_NO_BENCHMARK_SYMBOLS,
+  mcxLandedParity,
   normalizeFutureUnits,
 } from "@/lib/livePrice";
 import { isEquitySymbol } from "@/lib/quotePath";
@@ -55,6 +57,20 @@ describe("commodity quote map — every page id has a transport (#619 P1-9)", ()
       expect(isEquitySymbol(id), `${id} must not classify as an equity`).toBe(false);
       expect(MCX_DERIVED_SYMBOLS[id], `${id} has no derivation spec`).toBeTruthy();
     }
+  });
+
+  it("commodities unified v4: the six new MCX ids are never equities; benchmark rows carry a leg, no-benchmark rows carry none", () => {
+    for (const id of ["NATGASMCX", "COPPERMCX", "ALUMCX", "ZINCMCX", "LEADMCX", "MENTHAOIL"]) {
+      expect(isEquitySymbol(id), `${id} must not classify as an equity`).toBe(false);
+    }
+    expect(MCX_DERIVED_SYMBOLS.NATGASMCX.future).toBe("NG=F");
+    expect(MCX_DERIVED_SYMBOLS.COPPERMCX.future).toBe("HG=F");
+    expect(MCX_DERIVED_SYMBOLS.ALUMCX.future).toBe("ALI=F");
+    expect(MCX_DERIVED_SYMBOLS.ZINCMCX.future).toBe("ZNC=F");
+    expect(MCX_NO_BENCHMARK_SYMBOLS.LEADMCX).toBe(true);
+    expect(MCX_NO_BENCHMARK_SYMBOLS.MENTHAOIL).toBe(true);
+    expect(MCX_DERIVED_SYMBOLS.LEADMCX).toBeUndefined();
+    expect(MCX_DERIVED_SYMBOLS.MENTHAOIL).toBeUndefined();
   });
 
   it("ZINC rides the COMEX contract (ZNC=F — verified via the provider's own metadata)", () => {

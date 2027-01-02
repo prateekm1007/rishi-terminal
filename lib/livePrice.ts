@@ -524,12 +524,46 @@ export interface McxDerivation {
   grams?: number;
   /** Troy-ounce conversion (only for the metal legs). */
   troyOunceGrams?: number;
+  /** Commodities unified v4: the multiplier from the benchmark's USD quote
+   *  (in ITS own unit) to the MCX quoting unit, for legs that are neither
+   *  ounce-to-gram nor flat — copper $/lb → ₹/kg (2.2046226218 kg⁻¹·lb),
+   *  aluminium/zinc $/ton → ₹/kg (0.001). Never combined with `grams`. */
+  unitFactor?: number;
+  /** Commodities unified v4: the customs duty, in percent, that the landed
+   *  parity carries (the founder brief's USD → INR translator: benchmark ×
+   *  USD/INR × (1 + duty)). Undefined = the duty is NOT modelled and the
+   *  parity is served ex-duty; the universe contract discloses which. */
+  dutyPct?: number;
 }
 
 export const MCX_DERIVED_SYMBOLS: Record<string, McxDerivation> = {
-  GOLDMCX:      { future: 'GC=F', grams: 10, troyOunceGrams: 31.1034768 },
-  SILVERMCX:    { future: 'SI=F', grams: 1000, troyOunceGrams: 31.1034768 },
+  GOLDMCX:      { future: 'GC=F', grams: 10, troyOunceGrams: 31.1034768, dutyPct: 15 },
+  SILVERMCX:    { future: 'SI=F', grams: 1000, troyOunceGrams: 31.1034768, dutyPct: 15 },
   CRUDEOILMCX:  { future: 'CL=F' },
+  // Commodities unified v4 (founder brief 2027-01-02): the MCX scope grows
+  // to nine rows. Each new leg rides a Yahoo contract ALREADY verified on
+  // the quote path (NG=F, HG=F, ALI=F, ZNC=F — see the map above); LEADMCX
+  // and MENTHAOIL deliberately have NO entry because no benchmark future
+  // answered on the configured transport (PB=F: "No data found" on
+  // 2027-01-02; mentha oil is a uniquely Indian contract) — they fail
+  // closed to UNAVAILABLE rather than deriving from a proxy.
+  NATGASMCX:    { future: 'NG=F' },
+  COPPERMCX:    { future: 'HG=F', unitFactor: 2.2046226218 },
+  ALUMCX:       { future: 'ALI=F', unitFactor: 0.001 },
+  ZINCMCX:      { future: 'ZNC=F', unitFactor: 0.001 },
+};
+
+/** Pounds per kilogram — the exact international avoirdupois definition
+ *  (1 lb = 0.45359237 kg), used by the copper $/lb → ₹/kg leg. */
+export const LBS_PER_KG = 2.2046226218487757;
+
+/** MCX India registry rows with NO international leg on the wired transport
+ *  (commodities unified v4). They are commodities — never equities — and
+ *  carry no derivation: the price path answers null (UNAVAILABLE) before
+ *  the equity fallback chain can mis-route them (the CORN-ETF defect class). */
+export const MCX_NO_BENCHMARK_SYMBOLS: Readonly<Record<string, true>> = {
+  LEADMCX: true,
+  MENTHAOIL: true,
 };
 
 /**
@@ -1278,26 +1312,58 @@ async function fetchMcxDerived(symbol: string): Promise<PricePoint | null> {
     getForexRate('USD/INR'),
   ]);
   if (!future || !usdinr || !(future.price > 0) || !(usdinr.price > 0)) return null;
-  const usd = future.price;
-  const inr = usd * usdinr.price;
-  let price: number;
-  if (spec.grams && spec.troyOunceGrams) {
-    // Metals: the future is USD per troy ounce; the MCX quote is ₹ per
-    // `grams` (gold 10 g, silver 1 kg).
-    price = (inr / spec.troyOunceGrams) * spec.grams;
-  } else {
-    // Flat per-unit conversion (crude: ₹ per barrel).
-    price = inr;
-  }
+  const price = mcxLandedParity(spec, future.price, usdinr.price);
+  if (price === null) return null;
+  // Commodities unified v4: a two-legged DERIVED move is disclosed only when
+  // BOTH legs disclosed their own percent — (1+f)(1+x)−1 — and is labelled a
+  // derivation downstream; one missing leg leaves it null, never 0.
+  const f = future.changePercent24h;
+  const x = usdinr.changePercent24h;
+  const changePct =
+    typeof f === 'number' && Number.isFinite(f) && typeof x === 'number' && Number.isFinite(x)
+      ? ((1 + f / 100) * (1 + x / 100) - 1) * 100
+      : null;
   return {
     price,
-    change: null, // a two-legged derivation discloses no native change
-    changePercent24h: null,
+    change: changePct,
+    changePercent24h: changePct,
     changeAbs: null,
     source: 'mcx-derived',
     status: 'DERIVED',
     observedAt: future.observedAt,
   };
+}
+
+/**
+ * Commodities unified v4 — the USD → INR landed-parity translator (PURE).
+ *
+ *   parity = benchmark(USD, its own unit) × USD/INR × unit conversion × (1 + duty)
+ *
+ * Unit conversion is exactly ONE of: ounce→gram (`grams`/`troyOunceGrams`),
+ * a flat multiplier (`unitFactor`), or identity. The duty applies only when
+ * the spec models one (gold/silver 15% per the founder brief); an ex-duty
+ * parity is still returned and the caller discloses `dutyPct` as undefined.
+ * Fails closed to null on a non-finite or non-positive result.
+ */
+export function mcxLandedParity(
+  spec: McxDerivation,
+  benchmarkUsd: number,
+  usdInr: number,
+): number | null {
+  if (!(benchmarkUsd > 0) || !(usdInr > 0)) return null;
+  if (!Number.isFinite(benchmarkUsd) || !Number.isFinite(usdInr)) return null;
+  const inr = benchmarkUsd * usdInr;
+  let unitPrice: number;
+  if (spec.grams && spec.troyOunceGrams) {
+    unitPrice = (inr / spec.troyOunceGrams) * spec.grams;
+  } else if (typeof spec.unitFactor === 'number') {
+    unitPrice = inr * spec.unitFactor;
+  } else {
+    unitPrice = inr;
+  }
+  const duty = typeof spec.dutyPct === 'number' && Number.isFinite(spec.dutyPct) ? spec.dutyPct : 0;
+  const parity = unitPrice * (1 + duty / 100);
+  return Number.isFinite(parity) && parity > 0 ? parity : null;
 }
 
 async function fetchLivePriceInner(
@@ -1352,6 +1418,12 @@ async function fetchLivePriceInner(
   //     derivation disclosed, never presented as a direct observation.
   if (MCX_DERIVED_SYMBOLS[symbol]) {
     return attempt(PROVIDER_IDS.YAHOO, () => fetchMcxDerived(symbol));
+  }
+  // 4d. Commodities unified v4: an MCX registry row with no benchmark leg
+  //     answers null HERE — an honest UNAVAILABLE — and can never fall
+  //     through to the equity chain below.
+  if (MCX_NO_BENCHMARK_SYMBOLS[symbol]) {
+    return null;
   }
   // 5. Static commodity reference values — served but honestly labelled
   //    STATIC (T47: never presented as live). A reference table has no

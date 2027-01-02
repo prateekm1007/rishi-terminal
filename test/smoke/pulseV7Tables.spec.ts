@@ -144,6 +144,13 @@ async function fixtures(page: Page) {
 }
 
 async function boot(page: Page, theme: string) {
+  // The fixtures above are dated (AT, the tenors' 29 Dec observation…), so
+  // the page's clock is pinned to the same reference instant — otherwise every
+  // freshness verdict drifts with the wall clock: the 4-day yield budget
+  // turned the fixtures' `CACHED · 29 Dec 2026` toast STALE on 2 Jan 2027 and
+  // the run failed with no code change. `setFixedTime` freezes Date.now()
+  // only; timers keep running, so hydration and polling behave as usual.
+  await page.clock.setFixedTime(new Date(AT));
   // The DEMO-6 pattern: accept the first-visit disclaimer so the modal does
   // not overlay every scanned state; the theme preset is the shell's own key.
   await page.addInitScript((t) => {

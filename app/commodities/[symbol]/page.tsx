@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { SITE_URL } from '@/lib/seo/site';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -68,7 +69,11 @@ export default async function CommodityPage({ params }: PageProps) {
           bundles. Its hero prints the same price / % / stamp / status as
           the screener, ribbon and drawer. The Storybook v4 shell and the
           v8.8.4 workspace stay mounted below (nothing deleted or hidden). */}
-      <CommodityDossier symbol={commodity.symbol} />
+      {/* useSearchParams() inside the dossier reads ?tf=; a Suspense boundary
+          lets the static shell prerender while the dossier streams in. */}
+      <Suspense fallback={null}>
+        <CommodityDossier symbol={commodity.symbol} />
+      </Suspense>
       {/* P2-STORYBOOK-DOCK: the Storybook v4 shell rides ABOVE the existing
           modules, which stay mounted below inside the OPEN "Pro details"
           disclosure (data-storybook-pro-details) — nothing is deleted or hidden. */}

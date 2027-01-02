@@ -98,6 +98,26 @@ test.describe("v3 commodities cold-load and bonds KPI containment", () => {
       releaseSlow = resolve;
     });
 
+    // Commodities unified v4: the cards read the canonical universe payload
+    // (one print per instrument), so the same fixtures are served there too.
+    await page.route("**/api/commodities/universe", async (route) => {
+      const nowMs = Date.now();
+      const rows = Object.keys(TICKER_QUOTES).map((id) => {
+        const q = quoteEntry(id);
+        return {
+          id, instrument_id: id, name: id, emoji: "", scope: "global", group: "Energy", venue: "Test", unit: "USD / x", currency: "USD",
+          price: q.price, change_pct_1d: q.changePercent24h, change_abs_1d: null, status: "CACHED", source: "yahoo",
+          as_of_ist: "2026-12-28T06:46:53+05:30", as_of_label: "Mon 28 Dec, 06:46 IST",
+          day_low: null, day_high: null, range_52w_low: null, range_52w_high: null, range_position_pct: null,
+          returns: { "1W": null, "1M": null, "3M": null, "6M": null, "1Y": null, "2Y": null, "5Y": null, MAX: null },
+          technicals: { sma20: null, rsi14: null, macd_hist: null, volume: null, avg_vol_20d: null },
+          spread_anchor: { label: "—", value: null, unit: null, display: "—" }, parity: null, unavailable_reason: null,
+          missing_bar_warning: {}, has_full_pro_charts: true, yahoo: null,
+        };
+      });
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ generated_at: new Date(nowMs).toISOString(), now_ms: nowMs, rows }) });
+    });
+
     await page.route("**/api/prices/batch", async (route) => {
       const body = route.request().postDataJSON() as { symbols?: string[] };
       const symbols = Array.isArray(body?.symbols) ? body.symbols : [];

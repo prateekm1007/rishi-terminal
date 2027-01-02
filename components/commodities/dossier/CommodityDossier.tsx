@@ -9,6 +9,7 @@
 // the 9-field Evidence Drawer are populated from verified fields only.
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useLanguage } from "@/lib/language";
 import {
   EM_DASH,
@@ -67,11 +68,15 @@ function bundleValue(bundle: CommodityDetailBundle | null | undefined, metricId:
   return typeof v === "number" && Number.isFinite(v) ? v : null;
 }
 
-function lastBar(bundle: CommodityDetailBundle | null | undefined, label: string, dateLabel: string): OhlcBar | null {
+function lastBars(bundle: CommodityDetailBundle | null | undefined, tf: string, count: number): OhlcBar[] {
   const s = bundle?.price_series;
-  if (!s || s.status === "UNAVAILABLE" || s.close.length === 0) return null;
-  const i = s.close.length - 1;
-  return { label, dateLabel, open: s.open[i], high: s.high[i], low: s.low[i], close: s.close[i] };
+  if (!s || s.status === "UNAVAILABLE" || s.close.length === 0) return [];
+  const out: OhlcBar[] = [];
+  for (let i = s.close.length - 1; i >= Math.max(0, s.close.length - count); i--) {
+    const ts = s.timestamps[i];
+    out.push({ label: `${tf} bar ${i + 1} of ${s.close.length}`, dateLabel: ts !== undefined ? istClock(ts) : EM_DASH, open: s.open[i], high: s.high[i], low: s.low[i], close: s.close[i] });
+  }
+  return out;
 }
 
 export function CommodityDossier({ symbol }: { symbol: string }) {
@@ -79,7 +84,14 @@ export function CommodityDossier({ symbol }: { symbol: string }) {
   const { rows, byId } = useCommodityUniverse();
   const row = byId.get(symbol) ?? null;
   const [mode, setMode] = useState<Mode>("front");
-  const [tf, setTf] = useState<CommodityTimeframe>("1M");
+  // The page's ?tf= (the v8.8.4 workspace's interval) is the dossier's
+  // default horizon, so both modules ask for the SAME bundle URL and the
+  // client boundary shares one request (request economy pinned by the
+  // v88 workspace smoke).
+  const urlTf = useSearchParams().get("tf");
+  const [tf, setTf] = useState<CommodityTimeframe>(() =>
+    urlTf && (CHART_TFS as readonly string[]).includes(urlTf.toUpperCase()) ? (urlTf.toUpperCase() as CommodityTimeframe) : "1M",
+  );
   const [grid, setGrid] = useState(false);
   const [layers, setLayers] = useState({ sma: true, rsi: true, volume: true });
   const [evidence, setEvidence] = useState<EvidenceRecord | null>(null);
@@ -91,7 +103,6 @@ export function CommodityDossier({ symbol }: { symbol: string }) {
     useDetailBundle(row && grid && row.has_full_pro_charts ? row.id : null, GRID_TFS[2]),
     useDetailBundle(row && grid && row.has_full_pro_charts ? row.id : null, GRID_TFS[3]),
   ];
-  const weekBundle = useDetailBundle(row && row.has_full_pro_charts ? row.id : null, "1W");
 
   const forces = useMemo(() => (row ? deriveForces(row, byId) : null), [row, byId]);
   const shares = forces ? forceShares(forces) : null;
@@ -108,9 +119,9 @@ export function CommodityDossier({ symbol }: { symbol: string }) {
   const series = mode === "front" ? toChartSeries(bundle) : null;
   const tech = row.technicals;
   const avgVol = bundleValue(bundle, "volume.avg_20d");
-  const monthBar = lastBar(bundle, `1M bar ${bundle?.price_series?.close.length ?? 0}`, bundle?.price_series?.timestamps?.length ? istClock(bundle.price_series.timestamps[bundle.price_series.timestamps.length - 1]!) : EM_DASH);
-  const weekBar = lastBar(weekBundle, `1W bar ${weekBundle?.price_series?.close.length ?? 0}`, weekBundle?.price_series?.timestamps?.length ? istClock(weekBundle.price_series.timestamps[weekBundle.price_series.timestamps.length - 1]!) : EM_DASH);
-  const bullets = [monthBar, weekBar].filter((b): b is OhlcBar => b !== null);
+  // Tufte bullets: the latest TWO bars of the selected horizon (no extra
+  // bundle request — the page asks for one URL per horizon).
+  const bullets = lastBars(bundle, tf, 2);
 
   // ── Comparative rows (labelled, from the same snapshot) ──
   const related = rows.filter((r) => r.scope === row.scope && r.group === row.group && r.id !== row.id && r.change_pct_1d !== null);
@@ -147,7 +158,7 @@ export function CommodityDossier({ symbol }: { symbol: string }) {
       <header className="dz-hero">
         <div>
           <div className="dz-kicker">{row.instrument_id} · {row.venue} · {row.unit}</div>
-          <h1>{row.emoji} {row.name}</h1>
+          <h2 className="dz-title">{row.emoji} {row.name}</h2>
           <p className="dz-sub">
             {quoted
               ? `${row.name} ${row.scope === "mcx" ? "is served as a landed INR parity at" : "last traded at"} ${formatPrice(row)} (${formatPct(row.change_pct_1d)} on the day)${row.range_position_pct !== null ? `, at ${row.range_position_pct}% of its 52-week band` : ""}.`

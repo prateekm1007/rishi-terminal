@@ -7,29 +7,24 @@
 // or unavailable bundle is kept as null — the chart renders its honest
 // UNAVAILABLE box, never a placeholder series.
 import { useEffect, useState } from "react";
+import { fetchCommodityDetailBundle } from "@/lib/commodityDetail/clientBundle";
 import type { CommodityDetailBundle } from "@/lib/commodityDetail/types";
 import type { CommodityTimeframe } from "@/lib/commodityDetail/constants";
 
 const CACHE_MS = 60_000;
 const cache = new Map<string, { at: number; bundle: CommodityDetailBundle | null }>();
 
+/** Through the v8.8.4 client boundary: one shared request per URL across
+ *  the whole page (the workspace asks for the same URLs) and the identity
+ *  checks (C34) that boundary performs on every response. */
 async function fetchBundle(symbol: string, tf: CommodityTimeframe): Promise<CommodityDetailBundle | null> {
   const key = `${symbol}:${tf}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.bundle;
-  try {
-    const res = await fetch(`/api/commodity-detail/${encodeURIComponent(symbol)}?tf=${tf}`, { cache: "no-store" });
-    if (!res.ok) {
-      cache.set(key, { at: Date.now(), bundle: null });
-      return null;
-    }
-    const bundle = (await res.json()) as CommodityDetailBundle;
-    cache.set(key, { at: Date.now(), bundle });
-    return bundle;
-  } catch {
-    cache.set(key, { at: Date.now(), bundle: null });
-    return null;
-  }
+  const res = await fetchCommodityDetailBundle(symbol, tf);
+  const bundle = res.ok ? res.bundle : null;
+  cache.set(key, { at: Date.now(), bundle });
+  return bundle;
 }
 
 export function useDetailBundle(symbol: string | null, tf: CommodityTimeframe): CommodityDetailBundle | null | undefined {
